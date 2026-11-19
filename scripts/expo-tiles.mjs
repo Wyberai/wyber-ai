@@ -24,11 +24,7 @@ const POWERS = [
   ['power-seo-aeo-friendly', 'SEO + AEO friendly', 'On websites: readable by Google and by AI answer engines.'],
 ]
 const OFFERS = [
-  ['service-live-build', 'Live build', 'Bring one real problem to booth S23 and watch WyberAi build the first screen from your own description.'],
-  ['service-site-check', 'Site check', 'Give us your website address. We run it through our AI slop, SEO and AI-readability checks and show you what to fix.'],
-  ['service-website-launch', 'Website launch', 'Describe your business and get a live website with a WhatsApp enquiry button, ready for your own domain.'],
-  ['service-automation', 'Automation', 'Replace daily sheet and WhatsApp work with a tool built from your own description.'],
-  ['service-client-prototype', 'Client prototypes', 'Win the pitch with a working prototype, not a deck. Real code you keep.'],
+  ['service-live-build', 'Live build', 'Bring your problem. We build a solution live at booth S23.'],
 ]
 const TILES = [...SERVICES, ...OFFERS, ...POWERS]
 const html = (t, d) => `<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
