@@ -107,15 +107,23 @@ const brochure = async () => {
 
 const card = async side => {
   const q = await qr(URL_CARD, '#05060a', '#ffffff')
-  const front = `<div class="logo" style="position:absolute;left:70px;top:70px;font-size:50px"><img src="${ICON}" width="76" height="76"><span>Wyber<b>Ai</b></span></div>
-    <div style="position:absolute;left:70px;top:215px;font-size:78px;line-height:1;font-weight:900;letter-spacing:-.045em">Vibe coding<br><span class="sky">with superpowers.</span></div>
-    <div class="mono" style="position:absolute;left:70px;bottom:62px;font-size:20px;color:#9aa4b5;letter-spacing:.1em">AN AI AGENT PLANS IT, BUILDS IT,<br>REPAIRS IT AND CHECKS IT.</div>`
-  const back = `${PHOTO ? `<img src="${PHOTO}" width="190" height="190" style="position:absolute;left:70px;top:70px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:5px solid #0ea5e9;background:#fff">` : ''}
-    <div style="position:absolute;left:${PHOTO ? 300 : 70}px;top:${PHOTO ? 104 : 80}px;font-size:58px;font-weight:900;letter-spacing:-.04em;line-height:1.02">${NAME}</div>
-    <div class="mono sky" style="position:absolute;left:${PHOTO ? 300 : 70}px;top:${PHOTO ? 180 : 150}px;font-size:20px;letter-spacing:.14em">WYBERAI</div>
-    <div style="position:absolute;left:70px;top:330px;font-size:34px;line-height:1.15;font-weight:900;letter-spacing:-.03em">Vibe coding<br><span class="sky">with superpowers.</span></div>
-    <div class="mono" style="position:absolute;left:70px;bottom:62px;font-size:24px;line-height:1.6">WYBERAI.COM<br><span class="sky">HELLO@WYBERAI.COM</span></div>
-    <img src="${q}" width="190" height="190" style="position:absolute;right:70px;bottom:62px;border-radius:12px;background:#fff">`
+  const CHECKS = ['Data leak test', 'Secret-key guard', 'Security checklist', 'AI slop remover', 'Own design system', 'SEO + AEO friendly']
+  const TYPES5 = ['WEBSITES', 'WEB APPS', 'MOBILE APPS', 'SAAS', 'REPLACE YOUR SAAS']
+  const chip = (t, last) => last
+    ? `<span style="background:#0ea5e9;color:#03111c;border-radius:99px;padding:8px 18px;font-size:17px" class="mono">${t}</span>`
+    : `<span style="border:2px solid #2a3650;border-radius:99px;padding:6px 16px;font-size:17px" class="mono">${t}</span>`
+  const front = `<div class="logo" style="position:absolute;left:70px;top:62px;font-size:46px"><img src="${ICON}" width="68" height="68"><span>Wyber<b>Ai</b></span></div>
+    <div style="position:absolute;left:70px;top:176px;font-size:84px;line-height:1;font-weight:900;letter-spacing:-.05em">Vibe coding<br><span class="sky">with superpowers.</span></div>
+    <div style="position:absolute;left:70px;top:384px;font-size:27px;line-height:1.35;font-weight:700;color:#f2f4f8">Vibe coding gives you a base.<br>WyberAi gives you the whole app.</div>
+    <div class="mono" style="position:absolute;left:70px;top:480px;font-size:17px;color:#9aa4b5;letter-spacing:.08em">AN AI AGENT PLANS IT, BUILDS IT, REPAIRS IT AND CHECKS IT.</div>
+    <div style="position:absolute;left:70px;bottom:46px;display:flex;gap:10px">${TYPES5.map((t, i) => chip(t, i === 4)).join('')}</div>`
+  const back = `${PHOTO ? `<img src="${PHOTO}" style="position:absolute;left:0;top:0;width:410px;height:600px;object-fit:cover;object-position:50% 10%"><div style="position:absolute;left:0;top:0;width:410px;height:600px;background:linear-gradient(90deg,transparent 70%,#05060a 100%)"></div>` : ''}
+    <div style="position:absolute;left:${PHOTO ? 450 : 70}px;top:58px;font-size:64px;font-weight:900;letter-spacing:-.045em;line-height:1">${NAME}</div>
+    <div class="mono sky" style="position:absolute;left:${PHOTO ? 450 : 70}px;top:134px;font-size:19px;letter-spacing:.16em">WYBERAI</div>
+    <div style="position:absolute;left:${PHOTO ? 450 : 70}px;top:196px;font-size:34px;line-height:1.1;font-weight:900;letter-spacing:-.03em">Vibe coding <span class="sky">with superpowers.</span></div>
+    <div style="position:absolute;left:${PHOTO ? 450 : 70}px;top:262px;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;width:540px">${CHECKS.map(c => `<div style="font-size:22px;font-weight:700;display:flex;gap:10px;align-items:center"><i style="width:10px;height:10px;border-radius:50%;background:#0ea5e9;display:block;flex:none"></i>${c}</div>`).join('')}</div>
+    <div class="mono" style="position:absolute;left:${PHOTO ? 450 : 70}px;bottom:50px;font-size:24px;line-height:1.6">WYBERAI.COM<br><span class="sky">HELLO@WYBERAI.COM</span></div>
+    <img src="${q}" width="150" height="150" style="position:absolute;right:56px;bottom:46px;border-radius:12px;background:#fff">`
   return `<!doctype html><html><head><meta charset="utf-8">${FONT}<style>${BASE}html,body{width:1050px;height:600px;overflow:hidden}.c{position:relative;width:1050px;height:600px;background:radial-gradient(ellipse 70% 90% at 95% 5%,rgba(14,165,233,.25),transparent 65%),#05060a}</style></head><body><div class="c">${side === 'front' ? front : back}</div></body></html>`
 }
 
