@@ -63,6 +63,7 @@ const brochure = async () => {
       <h1 style="margin:10px 0 0;font-size:66px;line-height:1;font-weight:900;letter-spacing:-.045em">Vibe coding<br><span class="sky">with superpowers.</span></h1>
       <p style="margin:18px 0 0;font-size:19px;line-height:1.5;font-weight:700;max-width:178mm">Vibe coding gives you a base. WyberAi gives you the whole app.</p>
       <p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:#9aa4b5;max-width:150mm">An AI agent plans it, builds it, repairs it and checks it, with login, database and API wired up. Saves <b style="color:#f2f4f8">hundreds of hours</b> of research and vibe coding.</p>
+      <div class="mono" style="margin-top:10px;display:inline-block;border:1px solid rgba(14,165,233,.5);border-radius:999px;padding:7px 14px;font-size:10px;color:#0ea5e9;letter-spacing:.1em">OUR OWN DESIGN SYSTEM · 150+ ORIGINAL COMPONENTS · 31 DESIGN DIRECTIONS</div>
       <div class="mono" style="margin-top:12mm;font-size:11px;color:#6b7488">WHAT YOU CAN BUILD</div>
       <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
         ${TYPES.map(t => `<div style="${CARD}"><div class="mono" style="font-size:10px;color:#6b7488">${t.tag}</div><div style="font-size:18px;font-weight:900;letter-spacing:-.03em;margin-top:6px">${t.title}</div><div style="font-size:12px;line-height:1.5;color:#9aa4b5;margin-top:6px">${t.p}</div></div>`).join('')}
