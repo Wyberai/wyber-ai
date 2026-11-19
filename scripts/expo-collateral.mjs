@@ -12,7 +12,10 @@ const OUT = path.resolve(process.argv[2] || path.join(os.homedir(), 'OneDrive', 
 fs.mkdirSync(OUT, { recursive: true })
 const pub = p => pathToFileURL(path.resolve('public', p)).href
 const ICON = pub('brand/wyberai-icon-512.png')
-const URL_BROCHURE = 'https://wyberai.com/gujaratexpo?utm_source=brochure&utm_campaign=teg2026'
+// Optional: PHOTO=<path to a portrait> and NAME=<name> put a round photo and a name on the back of the visiting card. The photo is read from disk and never copied into the repo.
+const PHOTO = process.env.PHOTO ? pathToFileURL(path.resolve(process.env.PHOTO)).href : null
+const NAME = process.env.NAME || ''
+const URL_BROCHURE ='https://wyberai.com/gujaratexpo?utm_source=brochure&utm_campaign=teg2026'
 const URL_CARD = 'https://wyberai.com/gujaratexpo?utm_source=card&utm_campaign=teg2026'
 const qr = async (u, dark = '#05060a', light = '#ffffff') => QRCode.toDataURL(u, { margin: 1, width: 400, color: { dark, light } })
 
@@ -111,7 +114,8 @@ const card = async side => {
     <div style="position:absolute;left:70px;top:120px;font-size:84px;font-weight:900;letter-spacing:-.05em;line-height:1">Booth <span class="sky">S23</span></div>
     <div style="position:absolute;left:70px;top:250px;font-size:24px;line-height:1.5;color:#9aa4b5">27–29 Nov 2026 · from 9:30 AM<br>Gujarat University Convention<br>and Exhibition Centre, Ahmedabad</div>
     <div class="mono" style="position:absolute;left:70px;bottom:62px;font-size:24px;line-height:1.6">WYBERAI.COM<br><span class="sky">HELLO@WYBERAI.COM</span></div>
-    <img src="${q}" width="190" height="190" style="position:absolute;right:70px;bottom:62px;border-radius:12px;background:#fff">`
+    <img src="${q}" width="190" height="190" style="position:absolute;right:70px;bottom:62px;border-radius:12px;background:#fff">
+    ${PHOTO ? `<div style="position:absolute;right:70px;top:58px;width:190px;text-align:center"><img src="${PHOTO}" width="156" height="156" style="display:block;margin:0 auto;border-radius:50%;object-fit:cover;object-position:50% 12%;border:4px solid #0ea5e9;background:#fff"><div style="margin-top:14px;font-size:26px;font-weight:900;letter-spacing:-.02em;line-height:1.1">${NAME}</div></div>` : ''}`
   return `<!doctype html><html><head><meta charset="utf-8">${FONT}<style>${BASE}html,body{width:1050px;height:600px;overflow:hidden}.c{position:relative;width:1050px;height:600px;background:radial-gradient(ellipse 70% 90% at 95% 5%,rgba(14,165,233,.25),transparent 65%),#05060a}</style></head><body><div class="c">${side === 'front' ? front : back}</div></body></html>`
 }
 
