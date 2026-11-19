@@ -16,7 +16,7 @@ const ICON = pub('brand/wyberai-icon-512.png')
 const PHOTO = process.env.PHOTO ? pathToFileURL(path.resolve(process.env.PHOTO)).href : null
 const NAME = process.env.NAME || ''
 const URL_BROCHURE ='https://wyberai.com/gujaratexpo?utm_source=brochure&utm_campaign=teg2026'
-const URL_CARD = 'https://wyberai.com/gujaratexpo?utm_source=card&utm_campaign=teg2026'
+const URL_CARD = 'https://wyberai.com/?utm_source=card&utm_campaign=teg2026'
 const qr = async (u, dark = '#05060a', light = '#ffffff') => QRCode.toDataURL(u, { margin: 1, width: 400, color: { dark, light } })
 
 const FONT = `<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">`
@@ -110,12 +110,12 @@ const card = async side => {
   const front = `<div class="logo" style="position:absolute;left:70px;top:70px;font-size:50px"><img src="${ICON}" width="76" height="76"><span>Wyber<b>Ai</b></span></div>
     <div style="position:absolute;left:70px;top:215px;font-size:78px;line-height:1;font-weight:900;letter-spacing:-.045em">Vibe coding<br><span class="sky">with superpowers.</span></div>
     <div class="mono" style="position:absolute;left:70px;bottom:62px;font-size:20px;color:#9aa4b5;letter-spacing:.1em">AN AI AGENT PLANS IT, BUILDS IT,<br>REPAIRS IT AND CHECKS IT.</div>`
-  const back = `<div class="mono sky" style="position:absolute;left:70px;top:70px;font-size:22px">TECH EXPO GUJARAT 2026</div>
-    <div style="position:absolute;left:70px;top:120px;font-size:84px;font-weight:900;letter-spacing:-.05em;line-height:1">Booth <span class="sky">S23</span></div>
-    <div style="position:absolute;left:70px;top:250px;font-size:24px;line-height:1.5;color:#9aa4b5">27–29 Nov 2026 · from 9:30 AM<br>Gujarat University Convention<br>and Exhibition Centre, Ahmedabad</div>
+  const back = `${PHOTO ? `<img src="${PHOTO}" width="190" height="190" style="position:absolute;left:70px;top:70px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:5px solid #0ea5e9;background:#fff">` : ''}
+    <div style="position:absolute;left:${PHOTO ? 300 : 70}px;top:${PHOTO ? 104 : 80}px;font-size:58px;font-weight:900;letter-spacing:-.04em;line-height:1.02">${NAME}</div>
+    <div class="mono sky" style="position:absolute;left:${PHOTO ? 300 : 70}px;top:${PHOTO ? 180 : 150}px;font-size:20px;letter-spacing:.14em">WYBERAI</div>
+    <div style="position:absolute;left:70px;top:330px;font-size:34px;line-height:1.15;font-weight:900;letter-spacing:-.03em">Vibe coding<br><span class="sky">with superpowers.</span></div>
     <div class="mono" style="position:absolute;left:70px;bottom:62px;font-size:24px;line-height:1.6">WYBERAI.COM<br><span class="sky">HELLO@WYBERAI.COM</span></div>
-    <img src="${q}" width="190" height="190" style="position:absolute;right:70px;bottom:62px;border-radius:12px;background:#fff">
-    ${PHOTO ? `<div style="position:absolute;right:70px;top:58px;width:190px;text-align:center"><img src="${PHOTO}" width="156" height="156" style="display:block;margin:0 auto;border-radius:50%;object-fit:cover;object-position:50% 12%;border:4px solid #0ea5e9;background:#fff"><div style="margin-top:14px;font-size:26px;font-weight:900;letter-spacing:-.02em;line-height:1.1">${NAME}</div></div>` : ''}`
+    <img src="${q}" width="190" height="190" style="position:absolute;right:70px;bottom:62px;border-radius:12px;background:#fff">`
   return `<!doctype html><html><head><meta charset="utf-8">${FONT}<style>${BASE}html,body{width:1050px;height:600px;overflow:hidden}.c{position:relative;width:1050px;height:600px;background:radial-gradient(ellipse 70% 90% at 95% 5%,rgba(14,165,233,.25),transparent 65%),#05060a}</style></head><body><div class="c">${side === 'front' ? front : back}</div></body></html>`
 }
 
@@ -163,7 +163,7 @@ await page.setViewport({ width: 1050, height: 600, deviceScaleFactor: 1 })
 for (const side of ['front', 'back']) { await load(await card(side)); await page.screenshot({ path: path.join(OUT, `wyberai-visiting-card-${side}.png`) }); console.log('png card', side) }
 if (!process.env.ONLY) for (const t of SERVICES) { await page.setViewport({ width: 1000, height: 1000, deviceScaleFactor: 1 }); await load(tile(t)); await page.screenshot({ path: path.join(OUT, `service-${t.slug}.png`) }); console.log('png service', t.slug) }
 await page.setViewport({ width: 1200, height: 1200, deviceScaleFactor: 1 })
-await load(await cardSquare()); await page.screenshot({ path: path.join(OUT, 'wyberai-visiting-card-1x1.png') }); console.log('png card square')
+
 }
 await page.setViewport({ width: 1000, height: 1000, deviceScaleFactor: 1 })
 if (!process.env.ONLY || process.env.ONLY === 'brochure') { await load(thumb()); await page.screenshot({ path: path.join(OUT, 'wyberai-brochure-thumbnail-1x1.png') }); console.log('png thumb') }
