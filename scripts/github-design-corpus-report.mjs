@@ -28,10 +28,13 @@ const rankTable = (m, n, label, denom = N) => table(top(m, n).map(([k, v]) => [S
 const median = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)] }
 
 // ───────── aggregates ─────────
-const norm = f => f.toLowerCase().replace(/\s+/g, ' ').trim()
-const canon = new Map() // normalised name -> display name (most common spelling)
-for (const r of corpus) for (const f of r.fonts) { const k = norm(f); canon.set(k, canon.get(k) || f) }
-const fontsOf = r => [...new Set(r.fonts.map(norm))]
+// Merge spelling variants: "Inter", "Inter Variable", "InterVariable", "Inter var", "Inter Fallback" are one family.
+const cleanFont = f => f.replace(/[-_]/g, ' ').replace(/[ ]+(variable|var|fallback)$/i, '').replace(/([a-z])Variable$/, '$1').replace(/[ ]+/g, ' ').trim()
+const norm = f => cleanFont(f).toLowerCase().replace(/[ ]+/g, '')
+const prettyFont = f => { const c = cleanFont(f); return c === c.toLowerCase() ? c.replace(/(^| )[a-z]/g, x => x.toUpperCase()) : c }
+const canon = new Map() // normalised key -> display name (first seen)
+for (const r of corpus) for (const f of r.fonts) { const k = norm(f); if (k && !canon.has(k)) canon.set(k, prettyFont(f)) }
+const fontsOf = r => [...new Set(r.fonts.map(norm).filter(k => k && !/^sfmono/.test(k)))]
 const fontRepos = count(corpus, fontsOf)
 const reposWithFonts = corpus.filter(r => r.fonts.length).length
 const pairRepos = new Map(); let pairable = 0
@@ -42,7 +45,7 @@ for (const r of corpus) {
   for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) { const k = `${f[i]} + ${f[j]}`; pairRepos.set(k, (pairRepos.get(k) || 0) + 1) }
 }
 const display = k => k.split(' + ').map(x => canon.get(x) || x).join(' + ')
-const MONO = /(mono|code|courier|consolas|menlo|plex mono|fira code|jetbrains)/i
+const MONO = /(mono|code|courier|consolas|menlo|jetbrains)/i
 const nonMonoPairs = new Map([...pairRepos].filter(([k]) => !k.split(' + ').some(x => MONO.test(x))))
 
 const withPrimary = corpus.filter(r => r.tokens.primaryHue)
@@ -51,7 +54,7 @@ const withTheme = corpus.filter(r => r.tokens.defaultTheme)
 const themeCount = count(withTheme, r => r.tokens.defaultTheme)
 const hexRepos = count(corpus, r => [...new Set(r.topHexes)])
 const tokenNameRepos = count(corpus, r => [...new Set(r.tokens.cssVars)])
-const radiusRepos = count(corpus, r => [...new Set(r.tokens.radius)])
+const radiusRepos = count(corpus, r => [...new Set(r.tokens.radius.filter(v => !/calc/.test(v)))])
 const radiusKeyRepos = count(corpus, r => [...new Set(r.tokens.radiusKeys)])
 const withRadius = corpus.filter(r => r.tokens.radius.length).length
 const withSpacingKeys = corpus.filter(r => r.tokens.spacingKeys.length).length
@@ -69,6 +72,7 @@ const heroRepos = count(corpus, r => r.heroVariants)
 const withHero = corpus.filter(r => (r.sections || {}).hero).length
 const withHeroVariant = corpus.filter(r => r.heroVariants.length).length
 const business = count(corpus, r => r.business.length ? r.business : ['unclassified'])
+const sources = count(corpus, r => r.sources || [])
 const frameworks = count(corpus, r => r.stack.frameworks)
 const uiLibs = count(corpus, r => r.stack.uiLibs)
 const twVer = count(corpus, r => r.stack.tailwind)
@@ -102,6 +106,8 @@ try { SUGGESTIONS = (await import('./github-design-corpus-suggestions.mjs')).def
 // ───────── report ─────────
 const reasonRows = Object.entries(summary.skipReasons).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, v])
 const date = summary.generatedAt.slice(0, 10)
+const selectedN = summary.candidatesConsidered - skipped.filter(x => /^(no licence|licence not|not selected)/.test(x.reason)).length
+const onlyPkg = corpus.filter(r => r.evidence.designFilesParsed === 0 && r.evidence.componentFilesNamed === 0).length
 const md = []
 md.push(`# GitHub design corpus — report
 
@@ -112,7 +118,7 @@ Generated ${date} by \`scripts/github-design-corpus.mjs\` and \`scripts/github-d
 ${table([
   ['Target', '1,000 analysed repos'],
   ['Requested (distinct repos found by the GitHub search API)', summary.candidatesFound.toLocaleString('en-US')],
-  ['Considered for analysis', summary.candidatesConsidered.toLocaleString('en-US')],
+  ['Licensed and selected for analysis (round-robin across searches, cap 5,500)', selectedN.toLocaleString('en-US')],
   ['Skipped (total, with reasons below)', summary.skippedTotal.toLocaleString('en-US')],
   ['Repo file trees fetched', summary.treesFetched.toLocaleString('en-US')],
   ['**Analysed** (at least one config, style, package or named-component fact extracted)', `**${N.toLocaleString('en-US')}**`],
@@ -134,7 +140,9 @@ Licences of the analysed repos: ${top(licences, 12).map(([k, v]) => `${k} ${v}`)
 
 ## 2. How the data was collected
 
-- Source: GitHub REST API (search + git trees) with an authenticated token, plus \`raw.githubusercontent.com\` for small files. Searches were topic queries (${'design-system, tailwindcss, shadcn, ui-kit, landing-page, nextjs, react-native, expo, admin-dashboard, saas, ecommerce, portfolio, restaurant, clinic, healthcare, law-firm, fintech and others'}) and keyword queries (dental clinic, law firm, restaurant, ecommerce, fintech dashboard, portfolio, SaaS landing page, hospital, real estate, agency, banking app, food delivery, booking, medical app), each split into four star bands (20–49, 50–199, 200–999, 1,000+), public, not forks, not archived, pushed after 1 Jan 2022.
+- Source: GitHub REST API (search + git trees) with an authenticated token, plus \`raw.githubusercontent.com\` for small files. Searches were topic queries (${'design-system, tailwindcss, shadcn, ui-kit, landing-page, nextjs, react-native, expo, admin-dashboard, saas, ecommerce, portfolio, restaurant, clinic, healthcare, law-firm, fintech and others'}) and keyword queries (dental clinic, law firm, restaurant, ecommerce, fintech dashboard, portfolio, SaaS landing page, hospital, real estate, agency, banking app, food delivery, booking, medical app), each split into four star bands (20–49, 50–199, 200–999, 1,000+) and read to at most three pages of 100 results, public, not forks, not archived, pushed after 1 Jan 2022.
+- Collection runs that hit the network: ${(summary.runs || []).map((r, i) => `run ${i + 1}: ${r.network.toLocaleString('en-US')} requests in about ${Math.round(r.elapsedSec / 60)} min`).join('; ') || 'none recorded'}. Runs 1 and 2 used earlier settings (a candidate cap that stopped collection inside the first few topics); run 3 read every query, and everything cached by runs 1 and 2 was reused. Latest run: ${summary.runStats.network.toLocaleString('en-US')} network requests, ${summary.runStats.cacheHits.toLocaleString('en-US')} cache hits (a pure re-run from cache that reproduced the same corpus.jsonl byte for byte).
+- Selection: the search pool was larger than the analysis cap, so licensed candidates were taken round-robin across the searches (highest stars first within each search) until 5,500 were selected; the rest are listed in skipped.jsonl as "not selected". This tilts the analysed set toward higher-star repos (see the star-band table).
 - Search rate limit (30 requests/minute) respected with a 2.3 s gap; every API and file response is cached on disk (\`.cache/github-design-corpus/\`, git-ignored), so a re-run makes no network calls.
 - Per repo, only small files were read: \`package.json\`, tailwind config, shadcn \`components.json\`, up to four global/theme CSS files, up to three theme/token/colour files, the top 3,000 characters of the README, and Next.js layout files (for font names only; the layout file itself is not stored). Repo file trees were reduced to file names before caching.
 - **No component source code was copied or stored.** Component categories come from file and folder *names* only.
@@ -224,6 +232,14 @@ ${rankTable(business, 14, 'Type')}
 
 A repo can match several types. "unclassified" means no keyword matched.
 
+### 3.8 Which searches found the analysed repos
+
+A repo is listed under every query that returned it, so shares add up to more than 100%. Top 15 queries by analysed repos:
+
+${rankTable(sources, 15, 'Search (topic: or kw:)')}
+
+${sources.size} distinct topic/keyword searches contributed at least one analysed repo.
+
 ## 4. Ten specific suggestions for WyberAi
 
 These are suggestions only. \`src/lib/design-directions.ts\` and \`src/lib/wyber-ui-kit.ts\` were NOT edited. Each cites the corpus numbers it rests on; no third-party code was used or is proposed to be copied.
@@ -237,6 +253,9 @@ ${SUGGESTIONS.map((s, i) => `${i + 1}. **${s.title}** — ${s.body}`).join('\n')
 - Palettes are token values found in config/CSS only. Repos that set colours inside component code, Sass partials not matching the file-name filter, or CSS-in-JS were under-counted. Hex counts include framework defaults (for example Tailwind's own palette) and therefore overstate those colours.
 - Font detection reads config, CSS and Next.js layout files only; fonts set elsewhere are missed. A stack starting with a system font was treated as "no font".
 - Only the first definition of each CSS variable was used (normally the light theme). Dark-theme palettes were not extracted.
+- ${onlyPkg.toLocaleString('en-US')} analysed repos contributed only package.json facts (no style, font or component-name data); the 'analysed' count includes them, and the two subset counts in section 1 show the stricter numbers.
+- Licence information is GitHub's detected SPDX id from the search API; licence files were not read or verified by hand.
+- ${(skipped.filter(x => /^not selected/.test(x.reason)).length).toLocaleString('en-US')} licensed candidates were found but not analysed because of the 5,500 analysis cap.
 - Business type is a keyword guess from the repo name, description and topics, not a verified classification. ${pct(bizN('unclassified'))} of repos matched no keyword.
 - Layout pattern counts depend on naming conventions; a repo with a hero folder named \`top-banner\` is invisible to this analysis.
 - GraphQL was not used (REST only). Only the default branch of each repo was read, at collection time (${date}). Monorepo \`package.json\` files were read to depth 3 only.
@@ -246,7 +265,9 @@ ${SUGGESTIONS.map((s, i) => `${i + 1}. **${s.title}** — ${s.body}`).join('\n')
 
 ## 6. Sentence the founder may print
 
-> Analysed ${N.toLocaleString('en-US')} public, open-licensed GitHub repositories to inform our design system.
+> WyberAi analysed ${N.toLocaleString('en-US')} public, open-licensed GitHub repositories (design tokens, fonts and component names) to study how modern web and mobile interfaces are built.
+
+Do not print "our design system is built from these repos" or "learned from" claims until the suggestions in section 4 are actually implemented in design-directions.ts and wyber-ui-kit.ts; today the corpus is evidence and a to-do list, not yet shipped design-system content. The sentence above says only what was done.
 `)
 fs.writeFileSync(path.join(DIR, 'REPORT.md'), md.join('\n'))
 console.log(`REPORT.md written: ${N} analysed repos, ${SUGGESTIONS.length} suggestions`)

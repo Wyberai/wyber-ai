@@ -25,7 +25,9 @@ const args = Object.fromEntries(process.argv.slice(2).map(a => {
   const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]
 }))
 const OFFLINE = !!args.offline
-const MAX_CANDIDATES = Number(args['max-candidates'] || 3500)
+const MAX_CANDIDATES = Number(args['max-candidates'] || 100000) // collection is not capped by default: every query is read
+const MAX_ANALYSE = Number(args['max-analyse'] || 5500) // analysis cap, applied round-robin across searches so no topic dominates
+const MAX_PAGES = Number(args['max-pages'] || 3) // pages (100 repos each) per query, so every topic/keyword contributes
 const LIMIT = args.limit ? Number(args.limit) : Infinity
 
 let TOKEN = process.env.GITHUB_TOKEN || ''
@@ -128,19 +130,23 @@ function searchUrl(q, page) {
 async function collectCandidates() {
   const seen = new Map()
   const queries = []
-  for (const t of TOPICS) for (const [b] of BANDS) queries.push(`topic:${t} stars:${b} pushed:>2022-01-01 fork:false archived:false`)
-  for (const k of KEYWORDS) for (const [b] of BANDS) queries.push(`${k} in:name,description,readme stars:${b} pushed:>2022-01-01 fork:false archived:false`)
+  for (const t of TOPICS) for (const [b] of BANDS) queries.push({ label: `topic:${t}`, q: `topic:${t} stars:${b} pushed:>2022-01-01 fork:false archived:false` })
+  for (const k of KEYWORDS) for (const [b] of BANDS) queries.push({ label: `kw:${k}`, q: `${k} in:name,description,readme stars:${b} pushed:>2022-01-01 fork:false archived:false` })
   let qn = 0
-  for (const q of queries) {
+  for (const { label, q } of queries) {
     qn++
-    for (let page = 1; page <= 10; page++) {
+    for (let page = 1; page <= MAX_PAGES; page++) {
       const r = await cached('search', searchUrl(q, page), { api: true, resource: 'search', json: true,
         derive: b => ({ total_count: b.total_count, items: b.items.map(i => ({
           full_name: i.full_name, stars: i.stargazers_count, license: i.license ? i.license.spdx_id : null,
           default_branch: i.default_branch, description: (i.description || '').slice(0, 300),
           topics: i.topics || [], language: i.language, pushed_at: i.pushed_at, size: i.size })) }) })
       if (r.status !== 200 || !r.data) { if (r.status !== 0) console.log(`  search failed status=${r.status} q#${qn} p${page}`); break }
-      for (const it of r.data.items) if (!seen.has(it.full_name)) seen.set(it.full_name, { ...it, queries: [q.split(' ')[0]] })
+      for (const it of r.data.items) {
+        const e = seen.get(it.full_name)
+        if (!e) seen.set(it.full_name, { ...it, sources: [label] })
+        else if (!e.sources.includes(label)) e.sources.push(label)
+      }
       if (r.data.items.length < 100) break
       if (seen.size >= MAX_CANDIDATES) break
     }
@@ -335,7 +341,7 @@ function tailwindFacts(src) {
     }
   }
   const br = grab('borderRadius')
-  if (br) { out.radiusKeys = topLevelKeys(br).slice(0, 20); out.radiusValues = [...br.matchAll(/['"]?([\d.]+(?:rem|px)|calc\([^)]*\))['"]?/g)].map(x => x[1]).slice(0, 12) }
+  if (br) { out.radiusKeys = topLevelKeys(br).slice(0, 20); out.radiusValues = [...br.matchAll(/:\s*['"]([\d.]+(?:rem|px))['"]/g)].map(x => x[1]).slice(0, 12) }
   const sp = grab('spacing'); if (sp) out.spacingKeys = topLevelKeys(sp).slice(0, 30)
   const sh = grab('boxShadow'); if (sh) out.shadowKeys = topLevelKeys(sh).slice(0, 12)
   out.hexes = [...(colors || '').matchAll(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g)].map(m => normHex('#' + m[1])).slice(0, 80)
@@ -427,11 +433,11 @@ const NAV_CATS = {
   breadcrumbs: /(^|-)breadcrumbs?(-|$)/, footer: /(^|-)footer(-|$)/,
 }
 const SECTION_CATS = {
-  hero: /(^|-)hero(-|$)/, features: /(^|-)(features?|benefits?|services?)(-|$)/, pricing: /(^|-)(pricing|plans?)(-|$)/, testimonials: /(^|-)(testimonials?|reviews?|social-proof)(-|$)/,
-  faq: /(^|-)faq(s)?(-|$)/, cta: /(^|-)(cta|call-to-action)(-|$)/, stats: /(^|-)(stats?|metrics|counters?|numbers)(-|$)/, 'logo cloud / clients': /(^|-)(logos?|logo-cloud|clients|partners|brands|trusted)(-|$)/,
-  team: /(^|-)(team|members?)(-|$)/, 'blog / posts': /(^|-)(blog|posts?|articles?)(-|$)/, contact: /(^|-)contact(-|$)/, newsletter: /(^|-)(newsletter|subscribe)(-|$)/,
-  'bento grid': /(^|-)bento(-|$)/, gallery: /(^|-)(gallery|portfolio|projects?|work)(-|$)/, 'timeline / process': /(^|-)(timeline|process|how-it-works|roadmap)(-|$)/,
-  integrations: /(^|-)integrations?(-|$)/, about: /(^|-)about(-|$)/, 'menu / products grid': /(^|-)(menu|products?|catalog|shop)(-|$)/, 'booking / appointment': /(^|-)(booking|appointment|reservation|schedule)(-|$)/,
+  hero: /(^|-)hero(-|$)/, features: /(^|-)(features?|benefits?)(-|$)/, pricing: /(^|-)(pricing|plans?)(-|$)/, testimonials: /(^|-)(testimonials?|reviews?|social-proof)(-|$)/,
+  faq: /(^|-)faq(s)?(-|$)/, cta: /(^|-)(cta|call-to-action)(-|$)/, stats: /(^|-)(stats?|metrics)(-|$)/, 'logo cloud / clients': /(^|-)(logo-cloud|logos|clients|partners|trusted-by|trusted)(-|$)/,
+  team: /(^|-)(team|members?)(-|$)/, 'blog / posts': /(^|-)(blog|articles?)(-|$)/, contact: /(^|-)contact(-|$)/, newsletter: /(^|-)(newsletter|subscribe)(-|$)/,
+  'bento grid': /(^|-)bento(-|$)/, gallery: /(^|-)(gallery|portfolio|showcase|case-stud(y|ies))(-|$)/, 'timeline / process': /(^|-)(timeline|process|how-it-works|roadmap)(-|$)/,
+  integrations: /(^|-)integrations?(-|$)/, about: /(^|-)about(-|$)/, 'products / catalog grid': /(^|-)(products?|catalog|shop|storefront)(-|$)/, 'booking / appointment': /(^|-)(booking|appointment|reservation|schedule)(-|$)/,
 }
 const HERO_VARIANTS = {
   split: /hero.*(split|two-col|side)|(split|two-col).*hero/, centered: /hero.*(cent(er|re)|simple|minimal)|(cent(er|re)).*hero/,
@@ -440,9 +446,9 @@ const HERO_VARIANTS = {
   'with form / search': /hero.*(form|search|signup|email)/, 'with product mockup': /hero.*(mockup|screenshot|device|dashboard|app)/,
 }
 const APP_LAYOUTS = {
-  'dashboard shell': /(^|-)(dashboard-(layout|shell)|app-shell|admin-layout|dashboard-layout)(-|$)/, 'auth layout': /(^|-)(auth-layout|login|sign-?in|sign-?up|register)(-|$)/,
+  'dashboard shell': /(^|-)(dashboard-(layout|shell)|app-shell|admin-layout|dashboard-layout)(-|$)/, 'auth / login / sign-up': /(^|-)(auth-layout|login|sign-?in|sign-?up|register)(-|$)/,
   'kanban / board': /(^|-)(kanban|board)(-|$)/, 'settings page': /(^|-)settings(-|$)/, 'profile page': /(^|-)profile(-|$)/, 'onboarding': /(^|-)onboarding(-|$)/,
-  'checkout / cart': /(^|-)(checkout|cart|basket)(-|$)/, 'feed / list': /(^|-)(feed|timeline-feed|list-view)(-|$)/, 'detail screen': /(^|-)(detail|details|product-detail)(-|$)/,
+  'checkout / cart': /(^|-)(checkout|cart|basket)(-|$)/, 'feed / list': /(^|-)(feed|timeline-feed|list-view)(-|$)/, 'detail screen / page': /(^|-)(detail|details|product-detail)(-|$)/,
 }
 function categorise(names, dict) {
   const res = {}
@@ -566,7 +572,7 @@ async function analyseRepo(c) {
   return {
     ok: {
       repo: c.full_name, stars: c.stars, licence: c.license, language: c.language, topics: c.topics.slice(0, 12),
-      business: businessTypes(c, readmeTop), stack, shadcn,
+      business: businessTypes(c, readmeTop), sources: c.sources.slice(0, 8), stack, shadcn,
       tokens, palette, topHexes, fonts,
       components, sections, navigation, appLayouts, heroVariants,
       evidence: { designFilesParsed: designFiles, packageJson: !!pkg, treeFiles: tree.blobs, treeTruncated: tree.truncated, componentFilesNamed: names.length },
@@ -584,14 +590,39 @@ async function pool(items, n, fn) {
 async function main() {
   fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(CACHE, { recursive: true })
   const t0 = Date.now()
+  let prev = null
+  try { prev = JSON.parse(fs.readFileSync(path.join(OUT, 'summary.json'), 'utf8')) } catch {}
+  const runs = prev ? (prev.runs || (prev.firstRun ? [prev.firstRun] : [])) : []
+  if (prev && prev.runStats && prev.runStats.network > 0 && !runs.some(r => r.generatedAt === prev.generatedAt)) runs.push({ ...prev.runStats, elapsedSec: prev.elapsedSec, generatedAt: prev.generatedAt })
   const all = await collectCandidates()
   const candidates = all.slice(0, LIMIT)
   const analysed = [], skipped = []
   const todo = []
+  const licensed = []
   for (const c of candidates) {
     const why = licenceVerdict(c.license)
     if (why) skipped.push({ repo: c.full_name, stars: c.stars, licence: c.license, reason: why })
-    else todo.push(c)
+    else licensed.push(c)
+  }
+  // Stratified selection: round-robin over search sources (highest stars first inside each) up to MAX_ANALYSE.
+  const lists = new Map()
+  for (const c of licensed) for (const src of c.sources) { if (!lists.has(src)) lists.set(src, []); lists.get(src).push(c) }
+  for (const l of lists.values()) l.sort((a, b) => b.stars - a.stars)
+  const picked = new Set(), ptr = new Map([...lists.keys()].map(k => [k, 0]))
+  let progress = true
+  while (picked.size < Math.min(MAX_ANALYSE, licensed.length) && progress) {
+    progress = false
+    for (const [src, l] of lists) {
+      let i = ptr.get(src)
+      while (i < l.length && picked.has(l[i].full_name)) i++
+      if (i < l.length) { picked.add(l[i].full_name); i++; progress = true }
+      ptr.set(src, i)
+      if (picked.size >= MAX_ANALYSE) break
+    }
+  }
+  for (const c of licensed) {
+    if (picked.has(c.full_name)) todo.push(c)
+    else skipped.push({ repo: c.full_name, stars: c.stars, licence: c.license, reason: 'not selected: analysis cap reached (round-robin across searches)' })
   }
   console.log(`[analyse] ${todo.length} licensed candidates to analyse; ${skipped.length} skipped on licence`)
   let done = 0
@@ -619,7 +650,7 @@ async function main() {
     candidatesFound: all.length, candidatesConsidered: candidates.length,
     skippedTotal: skipped.length, skipReasons, treesFetched: fetchedTrees, analysed: analysed.length,
     analysedWithDesignFiles: analysed.filter(a => a.evidence.designFilesParsed > 0).length,
-    runStats: stats, searchQueriesCached: countFiles(path.join(CACHE, 'search')), elapsedSec: Math.round((Date.now() - t0) / 1000),
+    runs, runStats: stats, searchQueriesCached: countFiles(path.join(CACHE, 'search')), elapsedSec: Math.round((Date.now() - t0) / 1000),
   }
   fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify(summary, null, 2) + '\n')
   console.log('[done]', JSON.stringify(summary))
