@@ -57,6 +57,13 @@ export interface PreviewShellOpts {
   insets?: PreviewInsets
 }
 
+// The app's libraries come from a CDN and nothing in the app can run until all of them have arrived, which on a first
+// load or a slow connection takes well over a few seconds. The editor removes the preview as soon as it hears of an
+// error, so giving up early also cancelled the download. Waiting for libraries and a blank app are timed separately.
+export const SLOW_NOTICE_MS = 8_000
+export const LIBRARY_LIMIT_MS = 90_000
+export const BLANK_SCREEN_MS = 8_000
+
 const DEFAULT_INSETS: PreviewInsets = { top: 47, bottom: 34 } // iPhone-ish default
 
 /**
@@ -90,10 +97,14 @@ body{background:#FFFFFF;-webkit-font-smoothing:antialiased;overflow:hidden;touch
 #wyber-fallback{display:none;position:fixed;inset:0;background:#0A0A0B;color:#F5F5F7;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
 #wyber-fallback .t{font-size:16px;font-weight:600;margin-bottom:6px}
 #wyber-fallback .s{font-size:13px;color:#9A9AA5;max-width:280px;line-height:1.5}
+#wyber-loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#0A0A0B;color:#9A9AA5;font:13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
+#wyber-loading i{width:24px;height:24px;border-radius:50%;border:2px solid rgba(14,165,233,0.2);border-top-color:#0EA5E9;animation:wyber-spin 0.8s linear infinite}
+@keyframes wyber-spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div id="root"></div>
+<div id="wyber-loading"><i></i><span id="wyber-loading-text">Loading preview…</span></div>
 <div id="wyber-fallback"><div class="t">Preview unavailable</div><div class="s">This screen uses a feature we can’t render in the in-app preview yet. It will still work in a full build.</div></div>
 <script>
 (function(){
@@ -101,16 +112,25 @@ body{background:#FFFFFF;-webkit-font-smoothing:antialiased;overflow:hidden;touch
   window.__WYBER_PLATFORM__ = g.platform;
   window.__WYBER_INSETS__ = g.insets;
   var shown=false;
-  function calm(msg, detail){ if(shown)return; shown=true; var el=document.getElementById('wyber-fallback'); if(el)el.style.display='flex';
+  function doneLoading(){ var l=document.getElementById('wyber-loading'); if(l)l.remove(); }
+  function blank(){ var r=document.getElementById('root'); return !!r && r.childElementCount===0; }
+  function calm(msg, detail){ if(shown)return; shown=true; doneLoading(); var el=document.getElementById('wyber-fallback'); if(el)el.style.display='flex';
     try{ (window.parent||window).postMessage({type:'wyber-preview-error',message:String(msg||'load'),detail:String(detail||'')}, '*'); }catch(e){}
     try{ window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({type:'preview-error',message:String(msg||'load'),detail:String(detail||'')})); }catch(e){} }
   window.addEventListener('error', function(ev){ var loc = ev && ev.filename ? (String(ev.filename).split('/').pop()+':'+ev.lineno) : ''; calm(ev && ev.message, (ev && ev.error && ev.error.stack) || loc); });
   window.addEventListener('unhandledrejection', function(ev){ var r = ev && ev.reason; calm(r && (r.message||r), r && r.stack); });
-  // Blank-screen watchdog: nothing mounted after 8s → calm card.
-  setTimeout(function(){ var r=document.getElementById('root'); if(r && r.childElementCount===0) calm('timeout'); }, 8000);
+  var root=document.getElementById('root');
+  new MutationObserver(function(){ if(!blank()) doneLoading(); }).observe(root, { childList: true });
+  var slow=setTimeout(function(){ var t=document.getElementById('wyber-loading-text'); if(t)t.textContent='Still loading. The first load can take a little longer.'; }, ${SLOW_NOTICE_MS});
+  var limit=setTimeout(function(){ if(blank()) calm('timeout'); }, ${LIBRARY_LIMIT_MS});
+  // Called by the first line of the app's module, which only runs once every import has arrived. From here a screen
+  // that stays empty is the app's own problem.
+  window.__wyberStarted=function(){ clearTimeout(slow); clearTimeout(limit); setTimeout(function(){ if(blank()) calm('timeout'); }, ${BLANK_SCREEN_MS}); };
+  window.__wyberLoadFailed=function(){ calm('A library this app uses could not be downloaded. Check your connection, then refresh the preview.'); };
 })();
 </script>
-<script type="module">
+<script type="module" onerror="window.__wyberLoadFailed()">
+window.__wyberStarted&&window.__wyberStarted();
 ${js}
 </script>
 </body></html>`
