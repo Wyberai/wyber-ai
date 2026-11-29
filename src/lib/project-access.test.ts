@@ -17,9 +17,11 @@ function world() {
       { org_id: 'OTHER', user_id: 'X', role: 'owner' },
     ],
     project_collaborators: [
-      { project_id: 'solo', collaborator_id: 'EDIT', role: 'editor', status: 'accepted' },
-      { project_id: 'solo', collaborator_id: 'WATCH', role: 'viewer', status: 'accepted' },
-      { project_id: 'solo', collaborator_id: 'PENDING', role: 'editor', status: 'pending' },
+      { project_id: 'solo', owner_id: 'A', collaborator_id: 'EDIT', role: 'editor', status: 'accepted' },
+      { project_id: 'solo', owner_id: 'A', collaborator_id: 'WATCH', role: 'viewer', status: 'accepted' },
+      { project_id: 'solo', owner_id: 'A', collaborator_id: 'PENDING', role: 'editor', status: 'pending' },
+      // Written by someone who does not own the project, naming themselves.
+      { project_id: 'solo', owner_id: 'FORGE', collaborator_id: 'FORGE', role: 'editor', status: 'accepted' },
     ],
   })
 }
@@ -46,6 +48,10 @@ describe('project access', () => {
     expect(await canEditProject(db, 'EDIT', 'solo')).toBe(true)
     expect(await canEditProject(db, 'WATCH', 'solo')).toBe(false)
     expect(await canEditProject(db, 'PENDING', 'solo')).toBe(false)
+  })
+  it('an accepted row that the project owner did not create grants nothing', async () => {
+    expect(await canEditProject(world(), 'FORGE', 'solo')).toBe(false)
+    expect((await projectRole(world(), 'FORGE', 'solo')).role).toBe(null)
   })
   it('a stranger cannot edit a private project or a public one', async () => {
     const db = world()

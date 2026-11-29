@@ -20,7 +20,8 @@ export async function projectRole(db: Db, userId: string, projectId: string): Pr
     if (m) return { exists: true, role: m.role === 'viewer' ? 'org-viewer' : 'org-editor' }
   }
 
-  const { data: c } = await db.from('project_collaborators').select('role').eq('project_id', projectId).eq('collaborator_id', userId).eq('status', 'accepted').maybeSingle()
+  // Only a row the project's owner created counts: a row naming someone else as owner never came from an invite.
+  const { data: c } = await db.from('project_collaborators').select('role').eq('project_id', projectId).eq('owner_id', p.user_id).eq('collaborator_id', userId).eq('status', 'accepted').maybeSingle()
   if (c) return { exists: true, role: c.role === 'editor' ? 'collab-editor' : 'collab-viewer' }
 
   return { exists: true, role: null }

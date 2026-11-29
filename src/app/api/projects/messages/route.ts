@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { createClient as createSessionClient } from '@/lib/supabase/server';
+import { projectRole } from '@/lib/project-access';
 
 // Pure service-role client — no cookies, safe to call during hydration
 function adminClient() {
@@ -15,7 +16,7 @@ function adminClient() {
 // writes below, so it must do its own ownership check — without this, anyone
 // who knows/guesses a projectId (a UUID) could read or write another user's
 // entire chat history with no login at all.
-async function verifyProjectAccess(projectId: string): Promise<boolean> {
+async function verifyProjectAccess(projectId: string, write = false): Promise<boolean> {
   const session = await createSessionClient();
   const { data: { user } } = await session.auth.getUser();
   if (!user) return false;
@@ -36,7 +37,9 @@ async function verifyProjectAccess(projectId: string): Promise<boolean> {
       .maybeSingle();
     if (membership) return true;
   }
-  return false;
+  // Invited teammates: an editor may read and write, a viewer may only read.
+  const { role } = await projectRole(admin, user.id, projectId);
+  return role === 'collab-editor' || (!write && role === 'collab-viewer');
 }
 
 // GET /api/projects/messages?projectId=xxx — load chat history
@@ -73,7 +76,7 @@ export async function POST(req: NextRequest) {
     if (!projectId || !role || content === undefined) {
       return NextResponse.json({ error: 'Missing params' }, { status: 400 });
     }
-    if (!(await verifyProjectAccess(projectId))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!(await verifyProjectAccess(projectId, true))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const supabase = adminClient();
     const { error } = await supabase.from('project_messages').insert({
       project_id: projectId,
@@ -106,7 +109,7 @@ export async function PATCH(req: NextRequest) {
     if (!projectId || !messageId) {
       return NextResponse.json({ error: 'Missing params' }, { status: 400 });
     }
-    if (!(await verifyProjectAccess(projectId))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!(await verifyProjectAccess(projectId, true))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const supabase = adminClient();
 
     const { data: target, error: findErr } = await supabase
