@@ -4,7 +4,7 @@
 // answers 404. proxy-gate.test.ts fails if a new non-public top-level page directory is added without being listed
 // here, so a protected page can never silently become public.
 export const PROTECTED_TOP_LEVEL = [
-  'admin', 'affiliate', 'agent', 'ai-employees', 'api-keys', 'clients', 'dashboard', 'go', 'gtm', 'maintenance',
+  'admin', 'affiliate', 'agent', 'ai-employees', 'api-keys', 'clients', 'dashboard', 'go', 'gtm', 'invite', 'maintenance',
   'onboarding', 'org', 'project', 'settings', 'vibe-cup', 'workflows',
 ] as const
 
