@@ -136,3 +136,20 @@ describe('a mobile project leaves the editor as an Expo project', () => {
     expect(read('src/app/project/[id]/page.tsx')).toContain('github_repo: project.github_repo')
   })
 })
+
+describe('web top-bar GitHub button', () => {
+  const src = fs.readFileSync(path.join(process.cwd(), 'src/components/editor/TopBar.tsx'), 'utf8')
+
+  it('matches the message the route sends when no repository is linked, and opens the GitHub tab', () => {
+    const route = fs.readFileSync(path.join(process.cwd(), 'src/app/api/github/route.ts'), 'utf8')
+    expect(route).toContain("error: 'No GitHub repo connected'")
+    expect(src).toContain("data.error === 'No GitHub repo connected'")
+    expect(src).toContain("'wyber-open-panel-tab', { detail: 'github' }")
+  })
+
+  it('shows other failures instead of swallowing them', () => {
+    const handler = src.slice(src.indexOf('const handleGitHubPush'), src.indexOf('const handleCustomDomain'))
+    expect(handler).not.toContain('catch {}')
+    expect(handler.match(/alert\(t\('githubPushFailedPrefix'\)/g)).toHaveLength(2)
+  })
+})
