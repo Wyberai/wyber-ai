@@ -15,6 +15,8 @@ import { isLaunchReadyWebsite, floorWebsiteTier, WEBSITE_LAUNCH_READY_CONTRACT }
 import { isLaunchReadySaas, floorSaasTier, SAAS_LAUNCH_READY_CONTRACT } from '@/lib/saas-ready'
 import { isReplacementBrief } from '@/lib/byos/acceptance'
 import { isLaunchReadyMobile, floorMobileTier, MOBILE_LAUNCH_READY_CONTRACT } from '@/lib/mobile-ready'
+import { toOpenShapePrompt } from '@/lib/open-shape'
+import { NOT_A_RECORD_APP } from '@/lib/app-spec/choose'
 import { notify } from '@/lib/push'
 import { userCurrency } from '@/lib/user-currency'
 import { withCacheBreakpoint } from '@/lib/anthropic-cache'
@@ -3920,7 +3922,7 @@ export async function POST(req: NextRequest) {
     // matters when it's the explicit 'gpt' choice from the model dropdown,
     // checked once the caller's plan is known (below, alongside the existing
     // tierAllowedForPlan gate).
-    let { prompt, fileContext, history, image, userId, projectId, knowledge, stage = 'full', stageFiles = [], stagePurposes = [], projectType, selfHeal = false, assets = [], attachedText = [], documents = [], isFirstBuild, paletteId, internalPass = false, modelTier, totalPlannedFiles, buildId, finalPass = false, buildComplexity, turnId } = body
+    let { prompt, fileContext, history, image, userId, projectId, knowledge, stage = 'full', stageFiles = [], stagePurposes = [], projectType, selfHeal = false, assets = [], attachedText = [], documents = [], isFirstBuild, paletteId, internalPass = false, modelTier, totalPlannedFiles, buildId, finalPass = false, buildComplexity, turnId, appShape } = body
     // Two-model policy (src/lib/models.ts): no client-chosen tier. Dropping it
     // here sends every request down the same automatic path the editor uses
     // (it sends no modelTier), so a stale client, the MCP connector, or a
@@ -5465,6 +5467,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         + (isLaunchReadyMobile(projectType) ? MOBILE_LAUNCH_READY_CONTRACT : '')
         + (projectType === 'mobile' ? '' : wyberDNA)
         + (useToolUse ? toolUseOutputRule : outputRule)
+      // An app the templates turned down on its first build keeps the open contract on every later edit (open-shape.ts).
+      if (appShape === 'open') staticSystemPrompt = toOpenShapePrompt(staticSystemPrompt, { web: WEBAPP_LAUNCH_READY_CONTRACT, mobile: MOBILE_LAUNCH_READY_CONTRACT })
       // Both staged-pass prompts below override rule 9's "end with a question"
       // guidance on purpose: rule 9 is written for an interactive turn where a
       // real person reads the question and replies. Scaffold/fill passes are
@@ -5559,6 +5563,13 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     let generatedText = ''
 
     const encoder = new TextEncoder()
+    // Set when this build's templates answer "not a record app": the free-form build below then gets the open contract.
+    let openShape = appShape === 'open'
+    const buildOpenShape = () => {
+      openShape = true
+      staticSystemPrompt = toOpenShapePrompt(staticSystemPrompt, { web: WEBAPP_LAUNCH_READY_CONTRACT, mobile: MOBILE_LAUNCH_READY_CONTRACT })
+      systemBlocks[0] = { ...systemBlocks[0], text: staticSystemPrompt }
+    }
     // TWO message breakpoints: one on the last HISTORY message (matches the prefix a
     // previous turn already cached — windowedHistory() on the client keeps growth
     // append-only), and one on the NEW user message. The new message carries the full
@@ -5806,6 +5817,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
             }
           } else {
             console.log(`[app-spec] falling back to the free-form build: ${appResult.reason.slice(0, 300)}`)
+            if (appResult.reason === NOT_A_RECORD_APP) buildOpenShape()
           }
         } catch (appErr) {
           console.log('[app-spec] threw, falling back to the free-form build:', String(appErr))
@@ -5918,6 +5930,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
             }
           } else {
             console.log(`[mobile-spec] falling back to the free-form build: ${mobResult.reason.slice(0, 300)}`)
+            if (mobResult.reason === NOT_A_RECORD_APP) buildOpenShape()
           }
         } catch (mobErr) {
           console.log('[mobile-spec] threw, falling back to the free-form build:', String(mobErr))
@@ -6945,6 +6958,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         'X-Credits-Tier': resolvedTier,
         'X-Supabase-Status': supabaseStatus,
         'X-Build-Complexity': responseBuildComplexity === undefined ? '' : (responseBuildComplexity ? 'HIGH' : 'LOW'),
+        'X-App-Shape': openShape ? 'open' : '',
       },
     })
   } catch (err) {

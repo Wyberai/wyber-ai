@@ -2,7 +2,8 @@ import { scrubClaims } from '../build-spec/claims'
 import { askForJson } from '../build-spec/ask'
 import { parseFactsFromPrompt, stripFactsSuffix } from '../build-spec/facts'
 import type { ModelCall } from '../build-spec/types'
-import { chooseShape } from './choose'
+import { chooseShape, specFitCheckEnabled, NOT_A_RECORD_APP } from './choose'
+import { APP_LIMITS } from './intents'
 import { askLookBrief, drawLook } from '../build-spec/look'
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
 import { buildModelPrompt, normalizeModel, validateModel } from './model'
@@ -21,8 +22,13 @@ export async function generateApp(input: AppGenerateInput, deps: { writeModel: M
   const usage = { inputTokens: 0, outputTokens: 0 }
   const notes: string[] = []
   let spec: AppSpec
+  // The model reads the whole brief and chooses the shape (a keyword count let "invoice" and "GST" outweigh "job cards" and dropped the
+  // job board). It also lists what this kind of app cannot do, so the owner is told. The keyword result stays as the fallback. This runs
+  // first: when no shape fits, the build leaves for the free-form path before a design is claimed.
+  const facts = input.facts ?? parseFactsFromPrompt(input.prompt)
+  const shape = await chooseShape(stripFactsSuffix(input.prompt), deps.writeModel, r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens }, APP_LIMITS, facts, specFitCheckEnabled())
+  if (!shape.fits) return { ok: false, reason: NOT_A_RECORD_APP, usage }
   try {
-    const facts = input.facts ?? parseFactsFromPrompt(input.prompt)
     const lookBrief = input.directionId ? null : await askLookBrief(stripFactsSuffix(input.prompt), 'app', deps.writeModel, r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens })
     if (!lookBrief && !input.directionId) notes.push('look: kept the keyword choice')
     // THE RULE: a design that exists is never built again unless the user asked for exactly that.
@@ -41,9 +47,6 @@ export async function generateApp(input: AppGenerateInput, deps: { writeModel: M
   } catch (e) { return { ok: false, reason: 'plan: ' + String(e), usage } }
   if (spec.brief.note) notes.push(spec.brief.note)
 
-  // The model reads the whole brief and chooses the shape (a keyword count let "invoice" and "GST" outweigh "job cards" and dropped the
-  // job board). It also lists what this kind of app cannot do, so the owner is told. The keyword result stays as the fallback.
-  const shape = await chooseShape(stripFactsSuffix(input.prompt), deps.writeModel, r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens }, undefined, spec.brief.facts)
   if (shape.chosen) {
     spec.brief = { ...shape.brief }
     spec.blueprint = shape.brief.intent

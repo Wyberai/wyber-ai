@@ -4,7 +4,8 @@ import { parseFactsFromPrompt, stripFactsSuffix } from '../build-spec/facts'
 import type { ModelCall } from '../build-spec/types'
 import { buildModelPrompt, normalizeModel, validateModel } from '../app-spec/model'
 import type { AppIntentBrief } from '../app-spec/intents'
-import { chooseShape } from '../app-spec/choose'
+import { chooseShape, specFitCheckEnabled, NOT_A_RECORD_APP } from '../app-spec/choose'
+import { APP_LIMITS } from '../app-spec/intents'
 import type { AppModel, OwnerFacts } from '../app-spec/types'
 import { planMobile, type MobileSpec } from './plan'
 import { renderMobileApp } from './render'
@@ -29,14 +30,16 @@ export async function generateMobileApp(input: MobileGenerateInput, deps: { writ
   const usage = { inputTokens: 0, outputTokens: 0 }
   const notes: string[] = []
   const facts = input.facts ?? parseFactsFromPrompt(input.prompt)
+  // The model reads the whole brief to choose what the app is for, and says what a phone app built here cannot do (see app-spec/choose).
+  // It runs first: when no shape fits, the build leaves for the free-form path.
+  const shape = await chooseShape(stripFactsSuffix(input.prompt), deps.writeModel, r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens }, APP_LIMITS, facts, specFitCheckEnabled())
+  if (!shape.fits) return { ok: false, reason: NOT_A_RECORD_APP, usage }
   let spec: MobileSpec
   try {
     spec = planMobile(stripFactsSuffix(input.prompt), { seed: input.seed, facts, directionId: input.directionId })
   } catch (e) { return { ok: false, reason: 'plan: ' + String(e), usage } }
   if (spec.brief.note) notes.push(spec.brief.note)
 
-  // The model reads the whole brief to choose what the app is for, and says what a phone app built here cannot do (see app-spec/choose).
-  const shape = await chooseShape(stripFactsSuffix(input.prompt), deps.writeModel, r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens }, undefined, facts)
   if (shape.chosen) spec.brief = shape.brief
   else notes.push('shape: kept the keyword choice')
 
