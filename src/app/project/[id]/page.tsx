@@ -1,6 +1,7 @@
 ﻿import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { isAdminEmail } from '@/lib/admin'
 import { getOrgRole } from '@/lib/org-access'
+import { projectRole, type ProjectRole } from '@/lib/project-access'
 import { redirect } from 'next/navigation'
 import { IDELayout } from '@/components/editor/IDELayout'
 import { resolveRegion } from '@/lib/region'
@@ -49,6 +50,17 @@ export default async function ProjectPage({ params, searchParams }: Props) {
     project = (await adminDb.from('projects').select('*').eq('id', id).single()).data
   }
 
+  // Invited teammates. Asked with the service client, so opening a shared project does not depend on row-level security.
+  let collabRole: ProjectRole | null = null
+  if (!project || project.user_id !== user.id) {
+    const adminDb = await createAdminClient()
+    const { role } = await projectRole(adminDb, user.id, id)
+    if (role === 'collab-editor' || role === 'collab-viewer') {
+      collabRole = role
+      project ??= (await adminDb.from('projects').select('*').eq('id', id).single()).data
+    }
+  }
+
   if (!project) redirect('/dashboard')
   const supportMode = admin && project.user_id !== user.id
 
@@ -64,7 +76,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
     orgRole = await getOrgRole(await createAdminClient(), project.org_id, user.id)
   }
 
-  if (project.user_id !== user.id && !project.is_public && !supportMode && !orgRole) redirect('/dashboard')
+  if (project.user_id !== user.id && !project.is_public && !supportMode && !orgRole && !collabRole) redirect('/dashboard')
 
   const { data: profile } = await supabase
     .from('profiles')
@@ -92,11 +104,19 @@ export default async function ProjectPage({ params, searchParams }: Props) {
     </div>
   ) : null
 
+  // A viewer's changes are refused by the server; say so before they spend time on one.
+  const viewerBanner = collabRole === 'collab-viewer' ? (
+    <div style={{ background: '#0c2a3f', color: '#bae6fd', fontSize: 12, fontWeight: 600, textAlign: 'center', padding: '5px 12px', borderBottom: '1px solid rgba(186,230,253,0.25)' }}>
+      View only — you were invited as a viewer, so changes can’t be saved.
+    </div>
+  ) : null
+
   if (canvasType === 'mobile') {
     return (
       <>
         {watchdog}
         {supportBanner}
+        {viewerBanner}
         <MobileLayout
           initialProject={{ id, name: project.name || 'Untitled', files: project.files, project_type: project.project_type, user_id: user.id }}
           initialProfile={initialProfile}
@@ -121,6 +141,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
     <>
       {watchdog}
       {supportBanner}
+      {viewerBanner}
       <IDELayout
         initialProject={project}
         initialProfile={initialProfile}

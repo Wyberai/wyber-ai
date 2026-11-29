@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { createClient as createSessionClient } from '@/lib/supabase/server';
+import { projectRole } from '@/lib/project-access';
 import { isAdminEmail } from '@/lib/admin';
 
 function adminClient() {
@@ -15,7 +16,7 @@ function adminClient() {
 // ownership check — it previously had NONE, letting anyone with a projectId
 // read or overwrite another user's project knowledge. Same owner/org/admin
 // rule as the messages route (admin = remote support mode).
-async function verifyProjectAccess(projectId: string): Promise<boolean> {
+async function verifyProjectAccess(projectId: string, write = false): Promise<boolean> {
   const session = await createSessionClient();
   const { data: { user } } = await session.auth.getUser();
   if (!user) return false;
@@ -33,7 +34,9 @@ async function verifyProjectAccess(projectId: string): Promise<boolean> {
       .maybeSingle();
     if (membership) return true;
   }
-  return false;
+  // Invited teammates: an editor may read and write, a viewer may only read.
+  const { role } = await projectRole(admin, user.id, projectId);
+  return role === 'collab-editor' || (!write && role === 'collab-viewer');
 }
 
 // GET /api/projects/knowledge?projectId=xxx
@@ -60,7 +63,7 @@ export async function POST(req: NextRequest) {
   try {
     const { projectId, knowledge } = await req.json();
     if (!projectId) return NextResponse.json({ error: 'Missing projectId' }, { status: 400 });
-    if (!(await verifyProjectAccess(projectId))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!(await verifyProjectAccess(projectId, true))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const supabase = adminClient();
     const { error } = await supabase
       .from('projects')
