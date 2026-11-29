@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
-import { pushFilesToGitHub, listUserRepos, createRepo } from '@/lib/github/client';
+import { pushFilesToGitHub, listUserRepos, createRepo, getPushableRepo } from '@/lib/github/client';
+import { buildExpoProject, expoRunGuide } from '@/lib/expo-project';
+import { scanForExposedSecrets } from '@/lib/security-scan';
 
 // Both handlers used to trust a client-supplied `userId` with no session check
 // at all — anyone could pass any user's id and list/push to THEIR connected
@@ -16,7 +18,7 @@ async function requireUser() {
   return user;
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -25,8 +27,19 @@ export async function GET() {
   // Not connected yet is the normal first state of the panel, not an auth failure: answer 200 so it is not logged as an error.
   if (!conn?.access_token) return NextResponse.json({ connected: false, repos: null });
 
-  const repos = await listUserRepos(conn.access_token);
-  return NextResponse.json({ repos });
+  // The repo already linked to this project, so the panel remembers it after being closed and reopened.
+  const projectId = req.nextUrl.searchParams.get('projectId');
+  const { data: linked } = projectId
+    ? await supabase.from('projects').select('github_repo,last_commit_sha').eq('id', projectId).eq('user_id', user.id).maybeSingle()
+    : { data: null };
+
+  try {
+    const repos = await listUserRepos(conn.access_token);
+    return NextResponse.json({ repos, linkedRepo: linked?.github_repo ?? null, lastCommitSha: linked?.last_commit_sha ?? null });
+  } catch (err) {
+    console.error('GitHub repo list failed:', err);
+    return NextResponse.json({ repos: null, error: 'GitHub rejected the saved connection. Connect GitHub again.' }, { status: 502 });
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -40,29 +53,56 @@ export async function POST(req: NextRequest) {
   if (!conn?.access_token) return NextResponse.json({ error: 'GitHub not connected' }, { status: 401 });
 
   // Ownership check on every action — projectId is client-supplied.
-  const { data: project } = await supabase.from('projects').select('user_id,github_repo,github_branch,name').eq('id', projectId).maybeSingle();
+  const { data: project } = await supabase.from('projects').select('user_id,github_repo,github_branch,name,project_type').eq('id', projectId).maybeSingle();
   if (!project || project.user_id !== user.id) return NextResponse.json({ error: 'Project not found' }, { status: 404 });
 
-  if (action === 'create_repo') {
-    const repo = await createRepo(conn.access_token, repoName, true);
-    await supabase.from('projects').update({ github_repo: repo.full_name, github_branch: repo.default_branch }).eq('id', projectId);
-    return NextResponse.json({ repo });
-  }
+  // A GitHub failure throws; without this the panel got a non-JSON 500 and stayed on "Pushing..." for good.
+  try {
+    if (action === 'create_repo') {
+      const repo = await createRepo(conn.access_token, repoName, true);
+      await supabase.from('projects').update({ github_repo: repo.full_name, github_branch: repo.default_branch, last_commit_sha: null }).eq('id', projectId);
+      return NextResponse.json({ repo });
+    }
 
-  if (action === 'push') {
-    if (!project.github_repo) return NextResponse.json({ error: 'No GitHub repo connected' }, { status: 400 });
+    // Choosing an existing repository has to be saved: push reads the repository from the project, not from the request.
+    if (action === 'link_repo') {
+      const repo = await getPushableRepo(conn.access_token, String(repoName ?? ''));
+      if (!repo) return NextResponse.json({ error: 'You cannot push to that repository' }, { status: 400 });
+      await supabase.from('projects').update({ github_repo: repo.full_name, github_branch: repo.default_branch, last_commit_sha: null }).eq('id', projectId);
+      return NextResponse.json({ repo });
+    }
 
-    const [owner, repo] = project.github_repo.split('/');
-    const result = await pushFilesToGitHub({
-      token: conn.access_token,
-      owner, repo,
-      branch: project.github_branch ?? 'main',
-      files,
-      message: commitMessage ?? `wyber: update via AI — ${new Date().toISOString().slice(0, 16)}`,
-    });
+    if (action === 'push') {
+      if (!project.github_repo) return NextResponse.json({ error: 'No GitHub repo connected' }, { status: 400 });
 
-    await supabase.from('projects').update({ last_commit_sha: result.sha }).eq('id', projectId);
-    return NextResponse.json({ sha: result.sha, url: result.url });
+      // A stored mobile app is source only; add what Expo needs to run it. Other project types are pushed as they are.
+      let toPush = files;
+      if (project.project_type === 'mobile') {
+        const expo = buildExpoProject(files, { name: project.name ?? '' });
+        const secrets = scanForExposedSecrets(expo.files);
+        if (!secrets.ok) {
+          const summary = secrets.findings.map(f => `${f.name} in ${f.file}`).join('; ');
+          return NextResponse.json({ error: `Push failed: exposed secret detected (${summary}). Move it to an env var first.` }, { status: 400 });
+        }
+        toPush = { ...expo.files, 'RUNNING.md': { content: expoRunGuide(project.name ?? '', expo.unpinned) } };
+      }
+
+      const [owner, repo] = project.github_repo.split('/');
+      const result = await pushFilesToGitHub({
+        token: conn.access_token,
+        owner, repo,
+        branch: project.github_branch ?? 'main',
+        files: toPush,
+        message: commitMessage ?? `wyber: update via AI — ${new Date().toISOString().slice(0, 16)}`,
+      });
+
+      await supabase.from('projects').update({ last_commit_sha: result.sha }).eq('id', projectId);
+      return NextResponse.json({ sha: result.sha, url: result.url });
+    }
+  } catch (err) {
+    console.error('GitHub request failed:', action, err);
+    const reason = err instanceof Error ? err.message.split(' - ')[0].slice(0, 200) : 'unknown error';
+    return NextResponse.json({ error: `GitHub request failed: ${reason}` }, { status: 502 });
   }
 
   return NextResponse.json({ error: 'Unknown action' }, { status: 400 });

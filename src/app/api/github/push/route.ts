@@ -2,6 +2,7 @@ import { internalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { sanitizeFiles } from '@/lib/sanitize-files'
+import { buildExpoProject } from '@/lib/expo-project'
 
 export async function POST(req: NextRequest) {
   try {
@@ -21,8 +22,9 @@ export async function POST(req: NextRequest) {
       userId = user.id
     }
 
-    const { files: rawFiles, projectName, repoName } = await req.json()
-    const files = sanitizeFiles(rawFiles as Record<string, { content: string }>)
+    const { files: rawFiles, projectName, repoName, projectType } = await req.json()
+    const input = rawFiles as Record<string, { content: string }>
+    const files = projectType === 'mobile' ? buildExpoProject(input, { name: projectName }).files : sanitizeFiles(input)
 
     // Get GitHub token — service client since internal calls have no session
     // to scope the cookie-based client's RLS-filtered select against.

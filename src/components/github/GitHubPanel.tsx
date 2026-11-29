@@ -23,9 +23,20 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
   }, [userId]);
 
   const fetchRepos = async () => {
-    const res = await fetch('/api/github'); // the server identifies the user from the session; no id in the URL
-    const data = await res.json();
+    const res = await fetch(`/api/github?projectId=${projectId ?? ''}`); // the server identifies the user from the session; no user id in the URL
+    const data = await res.json().catch(() => ({}));
     if (data.repos) { setRepos(data.repos); setConnected(true); }
+    else if (data.error) setStatus(`Failed: ${data.error}`);
+    if (data.linkedRepo) { setCurrentRepo(data.linkedRepo); setLastCommit(data.lastCommitSha ?? ''); }
+  };
+
+  const linkRepo = async (fullName: string) => {
+    if (!fullName) return;
+    setStatus('Linking repo...');
+    const res = await fetch('/api/github', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'link_repo', projectId, repoName: fullName }) });
+    const data = await res.json().catch(() => ({}));
+    if (data.repo) { setCurrentRepo(data.repo.full_name); setLastCommit(''); setStatus('Repo linked'); }
+    else setStatus(`Failed: ${data.error ?? 'could not link that repo'}`);
   };
 
   const connectGitHub = () => {
@@ -40,9 +51,9 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
     if (!newRepoName.trim()) return;
     setStatus('Creating repo...');
     const res = await fetch('/api/github', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'create_repo', userId, projectId, repoName: newRepoName.trim() }) });
-    const data = await res.json();
-    if (data.repo) { setCurrentRepo(data.repo.full_name); setShowNewRepo(false); setStatus('Repo created'); }
-    else setStatus(data.error ?? 'Failed');
+    const data = await res.json().catch(() => ({}));
+    if (data.repo) { setCurrentRepo(data.repo.full_name); setLastCommit(''); setShowNewRepo(false); setStatus('Repo created'); }
+    else setStatus(`Failed: ${data.error ?? 'could not create the repo'}`);
   };
 
   const commit = async () => {
@@ -50,15 +61,15 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
     setCommitting(true);
     setStatus('Pushing to GitHub...');
     const res = await fetch('/api/github', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'push', userId, projectId, files, commitMessage: commitMsg || undefined }) });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (data.sha) { setLastCommit(data.sha); setCommitMsg(''); setStatus(`Committed ${data.sha.slice(0, 7)}`); }
-    else setStatus(data.error ?? 'Failed');
+    else setStatus(`Failed: ${data.error ?? 'push did not complete'}`);
     setCommitting(false);
   };
 
   if (!connected) return (
     <div style={{ padding: 16 }}>
-      <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 14 }}>Connect GitHub to auto-commit every generation, track history, and restore any version.</p>
+      <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 14 }}>Connect GitHub to push this project’s code to your own repository. Each push is one commit.</p>
       <button onClick={connectGitHub} className="btn" style={{ width: '100%', justifyContent: 'center', fontSize: 13 }}>Connect GitHub ↗</button>
     </div>
   );
@@ -75,7 +86,7 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <select onChange={e => setCurrentRepo(e.target.value)} style={{ width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-base)', color: 'var(--text-primary)', fontSize: 12, outline: 'none' }}>
+            <select aria-label="Repository" onChange={e => linkRepo(e.target.value)} style={{ width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-base)', color: 'var(--text-primary)', fontSize: 12, outline: 'none' }}>
               <option value="">Select a repo...</option>
               {repos.map(r => <option key={r.id} value={r.full_name}>{r.full_name}{r.private ? ' 🔒' : ''}</option>)}
             </select>

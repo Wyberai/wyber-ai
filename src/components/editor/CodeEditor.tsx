@@ -32,7 +32,7 @@ const MONACO_OPTIONS = {
   guides: { bracketPairs: true, indentation: true },
 };
 
-export function CodeEditor() {
+export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
   const { files, activeFile, setFile, markFileDirty } = useEditorStore();
   const t = useT(EDITOR_CORE_UI_STRINGS);
   const file = activeFile ? files[activeFile] : null;
@@ -66,7 +66,7 @@ export function CodeEditor() {
       language={file.language}
       value={file.content}
       theme="vs-dark"
-      options={MONACO_OPTIONS}
+      options={readOnly ? { ...MONACO_OPTIONS, readOnly: true, domReadOnly: true } : MONACO_OPTIONS}
       onChange={handleChange}
       beforeMount={(monaco) => {
         // Override theme to match our dark IDE
