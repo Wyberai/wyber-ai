@@ -118,7 +118,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
         {supportBanner}
         {viewerBanner}
         <MobileLayout
-          initialProject={{ id, name: project.name || 'Untitled', files: project.files, project_type: project.project_type, user_id: user.id }}
+          initialProject={{ id, name: project.name || 'Untitled', files: project.files, project_type: project.project_type, user_id: user.id, github_repo: project.github_repo, last_commit_sha: project.last_commit_sha }}
           initialProfile={initialProfile}
         />
       </>

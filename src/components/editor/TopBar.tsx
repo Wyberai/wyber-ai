@@ -317,9 +317,10 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
   const handleGitHubPush = async () => {
     if (pushing || Object.keys(files).length < 2) return;
     setPushing(true);
+    setPushUrl('');
     try {
       const res = await fetch('/api/github', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'push', projectId, userId: initialProfile?.id, files, commitMessage: `wyber: update ${project?.name ?? ''}` }) });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (data.error === 'GitHub not connected') {
         // This runs in an async callback — the user-gesture window is gone, so
         // popup blockers kill window.open here. Fall back to same-tab OAuth
@@ -328,8 +329,17 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
         if (!popup) window.location.href = `/api/auth/github?projectId=${projectId}`;
       } else if (data.url) {
         setPushUrl(data.url);
+      } else if (data.error === 'No GitHub repo connected') {
+        // Nothing to push to yet: show the tab where a repository is chosen or created. The second event brings that
+        // panel into view on a narrow screen.
+        window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'github' }));
+        window.dispatchEvent(new CustomEvent('wyber-request-mobile-view', { detail: 'chat' }));
+      } else {
+        alert(t('githubPushFailedPrefix') + ' ' + (data.error || t('unknownErrorTryAgain')));
       }
-    } catch {}
+    } catch (e) {
+      alert(t('githubPushFailedPrefix') + ' ' + (e instanceof Error ? e.message : t('networkErrorFallback')));
+    }
     setPushing(false);
   };
 

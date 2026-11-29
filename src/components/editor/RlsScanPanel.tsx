@@ -39,7 +39,8 @@ const SEV_COLOR: Record<Severity, string> = {
 
 interface ScanHistory { id: string; score: number; critical_count: number; method: string; source: string; created_at: string }
 
-export function RlsScanPanel({ projectId }: { projectId: string }) {
+// publishBadge: the badge only appears on a published site, so editors with no Publish step (mobile) turn it off.
+export function RlsScanPanel({ projectId, publishBadge = true }: { projectId: string; publishBadge?: boolean }) {
   const t = useT(EDITOR_CONNECTORS_STRINGS);
   const [scanning, setScanning] = useState(false);
   const [report, setReport] = useState<Report | null>(null);
@@ -137,7 +138,7 @@ export function RlsScanPanel({ projectId }: { projectId: string }) {
       {/* Security badge — off by default; this is the real per-project choice,
           not a silent toggle-on for everyone. Only actually appears on the
           NEXT publish where the scan comes back clean (no criticals). */}
-      {badgeLoaded && (
+      {publishBadge && badgeLoaded && (
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, padding: '10px 12px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--bg-surface, #16181d)' }}>
           <div>
             <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ide-text)' }}>{t('showBadgeTitle')}</div>

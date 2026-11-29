@@ -35,7 +35,8 @@ function countChanged(a: Record<string, { content?: string }>, b: Record<string,
   return changed
 }
 
-export function VersionHistory({ projectId }: { projectId: string }) {
+// canPreview: the snapshot preview builds a web app, so it cannot render a mobile one.
+export function VersionHistory({ projectId, canPreview = true }: { projectId: string; canPreview?: boolean }) {
   const t = useT(EDITOR_SHELL_STRINGS)
   const tc = useT(COMMON_STRINGS)
   const [versions, setVersions] = useState<Version[]>([])
@@ -171,10 +172,12 @@ export function VersionHistory({ projectId }: { projectId: string }) {
               {changed > 0 && <> · {changed} different from current</>}
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
+              {canPreview && (
               <button onClick={() => openPreview(v)}
                 style={{ flex: 1, padding: '5px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--text-secondary)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
                 Preview
               </button>
+              )}
               <button onClick={() => restore(v)} disabled={restoring === v.id}
                 style={{ flex: 1, padding: '5px', borderRadius: 6, border: '1px solid var(--ide-border)', background: restoring === v.id ? 'rgba(14,165,233,0.1)' : 'transparent', color: restoring === v.id ? '#0EA5E9' : 'var(--text-secondary)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
                 {restoring === v.id ? t('vhRestoredLabel') : t('vhRestoreBtn')}

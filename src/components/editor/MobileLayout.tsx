@@ -4,6 +4,8 @@ import { useEditorStore } from '@/store/editor'
 import { ChatPanel } from './ChatPanel'
 import { MobilePreviewPanel } from './MobilePreviewPanel'
 import { MobileRightPanel } from './MobileRightPanel'
+import { SupabaseConnector } from './SupabaseConnector'
+import { TAB_ICONS } from './RightPanel'
 import { Wyberman } from './Wyberman'
 import { WyberLogo } from '@/components/shared/WyberLogo'
 import { useT } from '@/lib/i18n/useT'
@@ -11,7 +13,7 @@ import { EDITOR_MOBILE_STRINGS } from '@/lib/i18n/dict/editor-mobile'
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common'
 
 interface Props {
-  initialProject?: { id: string; name: string; files?: any; project_type?: string; user_id?: string }
+  initialProject?: { id: string; name: string; files?: any; project_type?: string; user_id?: string; github_repo?: string | null; last_commit_sha?: string | null }
   initialProfile?: { credits: number; plan: string; email: string; id?: string }
 }
 
@@ -25,6 +27,7 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
   const [nameInput, setNameInput] = useState('')
   const [displayName, setDisplayName] = useState(initialProject?.name || t('defaultMobileAppName'))
   const [exporting, setExporting] = useState(false)
+  const [showSupabase, setShowSupabase] = useState(false)
 
   // Download the full Expo/React Native source as a ZIP — the "own your code"
   // path. Reuses /api/export (format:'zip'), which sanitizes + secret-scans
@@ -84,6 +87,27 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
     }
     wasGenerating.current = isGenerating
   }, [isGenerating, isNarrow])
+
+  // The same editor events the web layout answers. Without these, "Open database" in the chat and the panels' "Connect
+  // Supabase" and "send to chat" buttons did nothing in the mobile editor.
+  useEffect(() => {
+    const openSupabase = () => setShowSupabase(true)
+    const openTab = (e: Event) => setMobileView((e as CustomEvent).detail === 'chat' ? 'chat' : 'store')
+    const toChat = () => setMobileView('chat')
+    const toView = (e: Event) => {
+      const view = (e as CustomEvent).detail
+      if (view === 'chat' || view === 'preview') setMobileView(view)
+    }
+    const listeners: [string, (e: Event) => void][] = [
+      ['wyber-open-supabase', openSupabase], ['wyber-open-panel-tab', openTab],
+      ['wyber-request-mobile-view', toView], ['wyber:chat-prompt', toChat],
+    ]
+    listeners.forEach(([name, fn]) => window.addEventListener(name, fn))
+    // Back from GitHub's consent screen: show the tools, where the GitHub tab is already open.
+    if (new URLSearchParams(window.location.search).get('github') === 'connected') setMobileView('store')
+    return () => listeners.forEach(([name, fn]) => window.removeEventListener(name, fn))
+  }, [])
+  const openGitHub = () => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'github' }))
 
   const saveRename = async () => {
     const newName = nameInput.trim()
@@ -205,6 +229,13 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
         )}
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
           <button
+            onClick={openGitHub} type="button" aria-label="GitHub" title="Connect GitHub and push your code"
+            style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', color: '#d4d4d8', cursor: 'pointer', fontFamily: 'inherit' }}
+          >
+            <span style={{ display: 'flex', width: 14, height: 14, alignItems: 'center', justifyContent: 'center', transform: 'scale(0.75)' }}>{TAB_ICONS.github}</span>
+            {!isNarrow && 'GitHub'}
+          </button>
+          <button
             onClick={exportCode} type="button" aria-label="Export code"
             disabled={exporting || !initialProject?.id}
             title="Download the full Expo / React Native source code"
@@ -232,10 +263,10 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
             <MobilePreviewPanel projectId={initialProject?.id} />
           </div>
           <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: mobileView === 'store' ? 'block' : 'none' }}>
-            <MobileRightPanel projectId={initialProject?.id} projectName={initialProject?.name} />
+            <MobileRightPanel projectId={initialProject?.id} projectName={initialProject?.name} userId={initialProfile?.id} githubRepo={initialProject?.github_repo} lastCommitSha={initialProject?.last_commit_sha} />
           </div>
           <div style={{ display: 'flex', flexShrink: 0, borderTop: '1px solid rgba(255,255,255,0.06)', background: '#10121a' }}>
-            {([['chat', 'Chat'], ['preview', 'Preview'], ['store', 'Store']] as const).map(([key, label]) => (
+            {([['chat', 'Chat'], ['preview', 'Preview'], ['store', 'Tools']] as const).map(([key, label]) => (
               <button
                 key={key}
                 onClick={() => setMobileView(key)}
@@ -272,6 +303,9 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
           <MobileRightPanel
             projectId={initialProject?.id}
             projectName={initialProject?.name}
+            userId={initialProfile?.id}
+            githubRepo={initialProject?.github_repo}
+            lastCommitSha={initialProject?.last_commit_sha}
           />
         </div>
       </div>
@@ -279,6 +313,7 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
       {/* Self-isolated (own ErrorBoundary, read-only against preview state) —
           safe to mount here per the preview-isolation rule. */}
       <Wyberman />
+      {showSupabase && <SupabaseConnector onClose={() => setShowSupabase(false)} />}
     </div>
   )
 }

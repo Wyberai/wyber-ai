@@ -1252,7 +1252,7 @@ const handler = createMcpHandler(
 
         const { data: project } = await db
           .from('projects')
-          .select('name, files')
+          .select('name, files, project_type')
           .eq('id', args.project_id)
           .eq('user_id', userId)
           .single()
@@ -1269,7 +1269,7 @@ const handler = createMcpHandler(
               'X-Scheduler-User-Id': userId,
               'X-Scheduler-Secret': internalSecret(),
             },
-            body: JSON.stringify({ files: project.files, projectName: project.name }),
+            body: JSON.stringify({ files: project.files, projectName: project.name, projectType: project.project_type }),
           })
           const data = await res.json()
           if (!res.ok) {
