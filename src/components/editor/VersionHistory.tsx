@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useEditorStore } from '@/store/editor'
 import { persistProjectFiles } from '@/lib/persist-project'
+import { PreviousPublish } from './PreviousPublish'
 import { SkeletonList, EmptyState } from './ui'
 import { VersionPreviewModal } from './VersionPreviewModal'
 import { useT } from '@/lib/i18n/useT'
@@ -134,6 +135,8 @@ export function VersionHistory({ projectId, canPreview = true }: { projectId: st
           </button>
         )}
       </div>
+
+      <PreviousPublish projectId={projectId} />
 
       {/* Name input row */}
       {naming && (

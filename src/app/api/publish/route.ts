@@ -17,6 +17,7 @@ import { injectComments } from '@/lib/feedback/comment-snippet'
 import { extractThemeColor, BRAND_THEME_COLOR } from '@/lib/pwa/manifest'
 import { warmPwaIcons } from '@/lib/pwa/icon'
 import { renderStaticSnapshot } from '@/lib/seo/static-snapshot'
+import { keepPreviousVersion } from '@/lib/publish-history'
 
 // The publish flow runs a full remote build (30–45s) then fetches + stores the
 // output. Without this, the serverless function is killed at the platform's
@@ -297,6 +298,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Smoke test failed: ' + smokeTest.error }, { status: 500 })
     }
 
+    // Keep what is live now, so this publish can be undone.
+    await keepPreviousVersion(admin.storage.from('published-apps'), projectId, fixedHtml)
+
     // Store in Supabase Storage
     const { error: uploadError } = await admin.storage
       .from('published-apps')
@@ -386,6 +390,8 @@ export async function DELETE(req: NextRequest) {
 
     await admin.storage.from('published-apps').remove([
       `${projectId}/index.html`,
+      `${projectId}/previous.html`,
+      `${projectId}/snapshot.html`,
       `${projectId}/icon-192.png`,
       `${projectId}/icon-512.png`,
     ])
