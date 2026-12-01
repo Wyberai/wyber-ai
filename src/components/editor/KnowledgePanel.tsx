@@ -5,6 +5,8 @@ import { useT } from '@/lib/i18n/useT';
 import { EDITOR_TOOLS_STRINGS } from '@/lib/i18n/dict/editor-tools';
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common';
 import { MyRules } from './MyRules';
+import { McpConnections } from './McpConnections';
+import { asKnowledgeNote } from '@/lib/mcp-client/note';
 import { withProjectRulesTemplate, hasProjectRulesTemplate } from '@/lib/project-rules-template';
 import { projectDocument } from '@/lib/project-docs';
 
@@ -180,6 +182,7 @@ export function KnowledgePanel({ projectId }: Props) {
           {nextNote && <p role="status" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ide-text2)' }}>{nextNote}</p>}
         </div>
       )}
+      <McpConnections onAdd={(source, tool, text) => handleChange(`${localValue.trimEnd()}${localValue.trim() ? '\n\n' : ''}${asKnowledgeNote(source, tool, text)}`)} />
       <MyRules />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
