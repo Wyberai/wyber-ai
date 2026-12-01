@@ -6,6 +6,7 @@ import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { PanelHeader } from './ui';
 import { useT } from '@/lib/i18n/useT';
 import { EDITOR_SHELL_STRINGS } from '@/lib/i18n/dict/editor-shell';
+import { wyberCloudCreationPaused } from '@/lib/wybercloud-pause'
 
 const ChatPanel       = dynamic(() => import('./ChatPanel').then(m => ({ default: m.ChatPanel })), { ssr: false });
 const KnowledgePanel  = dynamic(() => import('./KnowledgePanel').then(m => ({ default: m.KnowledgePanel })), { ssr: false });
@@ -137,7 +138,8 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
   // Resolve tab copy at render time (hooks can't run at module scope) —
   // see ProjectTypeChooser.tsx for the same pattern.
   const visibleDefs = TAB_DEFS.filter(def => indiaFeatures || !INDIA_ONLY_TABS.has(def.id));
-  const TABS = visibleDefs.map(def => ({ id: def.id, label: t(def.labelKey), desc: t(def.descKey) }));
+  // The translated database description promises a free database, which is not on offer while creation is paused.
+  const TABS = visibleDefs.map(def => ({ id: def.id, label: t(def.labelKey), desc: def.id === 'database' && wyberCloudCreationPaused() ? 'WyberCloud — your existing databases' : t(def.descKey) }));
 
   // Deep-link into a specific tab from elsewhere in the editor (e.g. the
   // SecurityReportCard's "Open full security scan" → 'security'). Same

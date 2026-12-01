@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { createCloudSQLInstance, generateInstanceName } from '@/lib/google-cloud-sql'
 import { encrypt } from '@/lib/secrets-crypto'
+import { wyberCloudCreationPaused, WYBERCLOUD_PAUSED_MESSAGE } from '@/lib/wybercloud-pause'
 
 const CLOUD_DB_CREATION_CREDITS = 5
 const GCP_REGION = process.env.GOOGLE_CLOUD_REGION || 'us-central1'
@@ -39,6 +40,9 @@ function errMessage(err: unknown): string {
 }
 
 export async function POST(req: NextRequest) {
+  // First, before anything is read or requested: no new server while creation is paused, whoever is asking.
+  if (wyberCloudCreationPaused()) return NextResponse.json({ error: WYBERCLOUD_PAUSED_MESSAGE, paused: true }, { status: 503 })
+
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()

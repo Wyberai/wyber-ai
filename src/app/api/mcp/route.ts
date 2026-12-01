@@ -1180,7 +1180,7 @@ const handler = createMcpHandler(
         // limiting today, not something to expose to an MCP tool call
         // without deliberately deciding to. Refuse honestly instead of
         // faking success.
-        return errorResult('Connecting WyberCloud isn\'t available via the connector yet. Open the project in the WyberAi editor and use "Connect WyberCloud" there.')
+        return errorResult('Connecting WyberCloud isn\'t available via the connector. New WyberCloud databases are paused for now; you can connect your own Supabase account in the WyberAi editor.')
       },
     )
 

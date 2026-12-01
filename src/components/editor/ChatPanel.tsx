@@ -70,6 +70,7 @@ import sqlLang from 'react-syntax-highlighter/dist/esm/languages/prism/sql';
 import pythonLang from 'react-syntax-highlighter/dist/esm/languages/prism/python';
 import yamlLang from 'react-syntax-highlighter/dist/esm/languages/prism/yaml';
 import markdownLang from 'react-syntax-highlighter/dist/esm/languages/prism/markdown';
+import { wyberCloudCreationPaused } from '@/lib/wybercloud-pause'
 
 // Register only the languages this app actually generates/discusses — keeps the
 // async-light bundle small instead of shipping every Prism grammar.
@@ -4490,7 +4491,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             <div style={{ display: 'flex', gap: 4, padding: '6px 10px 0', flexWrap: 'wrap' }}>
               {(Object.keys(files).length > 2 || hasGeneratedFiles
                 ? [
-                    ...(wyberCloudConnected ? [] : [{ label: t('quickActionAddWyberCloud'), action: 'openCloud' as const }]),
+                    ...(wyberCloudConnected || wyberCloudCreationPaused() ? [] : [{ label: t('quickActionAddWyberCloud'), action: 'openCloud' as const }]),
                     { label: t('quickActionDarkMode'), prompt: 'Add a dark/light mode toggle with persistent theme. Use CSS variables for all colors.' },
                     ...(supabaseConnected ? [] : [{ label: t('quickActionConnectSupabase'), prompt: 'Connect Supabase for real auth and database. Replace all mock data with live queries.' }]),
                     { label: t('quickActionAddSettings'), prompt: 'Add a Settings page with profile info, notification preferences, and theme toggle.' },

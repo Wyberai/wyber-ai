@@ -5,6 +5,7 @@ import { useT } from '@/lib/i18n/useT'
 import { EDITOR_MOBILE_STRINGS } from '@/lib/i18n/dict/editor-mobile'
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common'
 import { supabaseRestHeaders } from '@/lib/supabase/keys'
+import { wyberCloudCreationPaused, WYBERCLOUD_PAUSED_MESSAGE } from '@/lib/wybercloud-pause'
 
 interface StoreListing {
   title: string
@@ -311,10 +312,10 @@ function DatabaseTab({ projectId }: { projectId?: string }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" stroke="#0EA5E9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
           <span style={{ fontSize: 13, fontWeight: 700, color: '#e8eef7' }}>WyberCloud</span>
-          <span style={{ fontSize: 12, fontWeight: 700, background: 'rgba(14,165,233,0.12)', color: '#38bdf8', border: '1px solid rgba(14,165,233,0.25)', borderRadius: 4, padding: '1px 5px', letterSpacing: '0.05em' }}>FREE · 2 YRS</span>
+          {!wyberCloudCreationPaused() && <span style={{ fontSize: 12, fontWeight: 700, background: 'rgba(14,165,233,0.12)', color: '#38bdf8', border: '1px solid rgba(14,165,233,0.25)', borderRadius: 4, padding: '1px 5px', letterSpacing: '0.05em' }}>FREE · 2 YRS</span>}
         </div>
         <div style={{ fontSize: 12, color: '#8797ab', marginBottom: 12, lineHeight: 1.5 }}>
-          Managed Postgres, on us — no setup needed.
+          {wyberCloudCreationPaused() ? 'Managed Postgres.' : 'Managed Postgres, on us — no setup needed.'}
         </div>
 
         {cloudLoading ? (
@@ -329,6 +330,8 @@ function DatabaseTab({ projectId }: { projectId?: string }) {
             </div>
             <div style={{ fontSize: 12, color: '#8797ab' }}>{firstDb.name || firstDb.db_name}</div>
           </div>
+        ) : wyberCloudCreationPaused() ? (
+          <div style={{ fontSize: 12, color: '#9aa8bb', lineHeight: 1.6 }}>{WYBERCLOUD_PAUSED_MESSAGE} Use “Advanced: connect Supabase” below.</div>
         ) : (
           <>
             {cloudError && <div style={{ fontSize: 12, color: '#ef4444', marginBottom: 8 }}>{cloudError}</div>}
