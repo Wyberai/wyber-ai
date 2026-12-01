@@ -210,3 +210,23 @@ export async function listAnonWritableTables(token: string, ref: string): Promis
   ) as { tablename: string }[]
   return Array.isArray(rows) ? rows.map(r => r.tablename) : []
 }
+
+/** Saves private values the project's server functions can read. Needs the "Secrets: write" permission. */
+export async function setProjectSecrets(token: string, ref: string, secrets: { name: string; value: string }[]): Promise<void> {
+  if (secrets.some(x => x.name.startsWith('SUPABASE_'))) throw new Error('Secret names cannot start with SUPABASE_')
+  const res = await fetch(`${MGMT_BASE}/projects/${ref}/secrets`, {
+    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(secrets),
+  })
+  // The response body is not included: an error might repeat what was sent.
+  if (!res.ok) throw new Error(`Supabase did not accept the secrets (${res.status})`)
+}
+
+/** Creates or replaces one server function from a single source file. Needs the "Edge Functions: write" permission. */
+export async function deployEdgeFunction(token: string, ref: string, fn: { slug: string; source: string; verifyJwt: boolean }): Promise<void> {
+  const form = new FormData()
+  form.append('metadata', JSON.stringify({ name: fn.slug, entrypoint_path: 'index.ts', verify_jwt: fn.verifyJwt }))
+  form.append('file', new Blob([fn.source], { type: 'application/typescript' }), 'index.ts')
+  // No Content-Type header: fetch sets the multipart boundary itself.
+  const res = await fetch(`${MGMT_BASE}/projects/${ref}/functions/deploy?slug=${encodeURIComponent(fn.slug)}`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form })
+  if (!res.ok) throw new Error(`Supabase could not install the function ${fn.slug} (${res.status})`)
+}
