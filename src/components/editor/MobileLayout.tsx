@@ -1,6 +1,8 @@
 'use client'
 import { useEffect, useState, useRef, Suspense } from 'react'
 import { useEditorStore } from '@/store/editor'
+import { ProtectedFilesGuard } from './ProtectedFilesGuard'
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { ChatPanel } from './ChatPanel'
 import { MobilePreviewPanel } from './MobilePreviewPanel'
 import { MobileRightPanel } from './MobileRightPanel'
@@ -203,6 +205,8 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh', paddingBottom: 'env(safe-area-inset-bottom, 0px)', background: '#05080d', overflow: 'hidden' }}>
+      {/* Its own error boundary, in a box that takes no layout space, so it can never break the editor. */}
+      <div style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10000 }}><ErrorBoundary fallbackMessage="The protected files check stopped"><ProtectedFilesGuard /></ErrorBoundary></div>
       {/* Top bar */}
       <div role="banner" style={{ height: 48, display: 'flex', alignItems: 'center', padding: '0 16px', gap: 12, borderBottom: '1px solid rgba(255,255,255,0.06)', background: '#10121a', flexShrink: 0 }}>
         <a href="/dashboard" style={{ textDecoration: 'none' }}>
