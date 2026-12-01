@@ -17,14 +17,18 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
   const [newRepoName, setNewRepoName] = useState('');
   const [showNewRepo, setShowNewRepo] = useState(false);
   const [status, setStatus] = useState('');
+  // Until the server has answered we do not know whether this person may use GitHub here, so no controls are shown.
+  const [checking, setChecking] = useState(true);
+  const [ownerOnlyMessage, setOwnerOnlyMessage] = useState('');
 
   useEffect(() => {
-    if (userId) fetchRepos();
-  }, [userId]);
+    fetchRepos().catch(() => {}).finally(() => setChecking(false));
+  }, [userId, projectId]);
 
   const fetchRepos = async () => {
     const res = await fetch(`/api/github?projectId=${projectId ?? ''}`); // the server identifies the user from the session; no user id in the URL
     const data = await res.json().catch(() => ({}));
+    if (data.ownerOnly) { setOwnerOnlyMessage(data.message); return; }
     if (data.repos) { setRepos(data.repos); setConnected(true); }
     else if (data.error) setStatus(`Failed: ${data.error}`);
     if (data.linkedRepo) { setCurrentRepo(data.linkedRepo); setLastCommit(data.lastCommitSha ?? ''); }
@@ -66,6 +70,10 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
     else setStatus(`Failed: ${data.error ?? 'push did not complete'}`);
     setCommitting(false);
   };
+
+  if (checking) return <p style={{ padding: 16, margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>Checking GitHub…</p>;
+
+  if (ownerOnlyMessage) return <p style={{ padding: 16, margin: 0, fontSize: 13, lineHeight: 1.6, color: 'var(--text-secondary)' }}>{ownerOnlyMessage}</p>;
 
   if (!connected) return (
     <div style={{ padding: 16 }}>

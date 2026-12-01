@@ -3,6 +3,7 @@ import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { pushFilesToGitHub, listUserRepos, createRepo, getPushableRepo } from '@/lib/github/client';
 import { buildExpoProject, expoRunGuide } from '@/lib/expo-project';
 import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan';
+import { githubIsOwnerOnly, GITHUB_OWNER_ONLY_MESSAGE } from '@/lib/github-owner-only';
 
 // Both handlers used to trust a client-supplied `userId` with no session check
 // at all — anyone could pass any user's id and list/push to THEIR connected
@@ -23,12 +24,16 @@ export async function GET(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const supabase = await createAdminClient();
+  const projectId = req.nextUrl.searchParams.get('projectId');
+  // Asked before the connection: someone who does not own the project must not be invited to connect GitHub for it.
+  if (projectId && await githubIsOwnerOnly(supabase, user, projectId)) {
+    return NextResponse.json({ ownerOnly: true, message: GITHUB_OWNER_ONLY_MESSAGE, connected: false, repos: null });
+  }
   const { data: conn } = await supabase.from('github_connections').select('access_token').eq('user_id', user.id).maybeSingle();
   // Not connected yet is the normal first state of the panel, not an auth failure: answer 200 so it is not logged as an error.
   if (!conn?.access_token) return NextResponse.json({ connected: false, repos: null });
 
   // The repo already linked to this project, so the panel remembers it after being closed and reopened.
-  const projectId = req.nextUrl.searchParams.get('projectId');
   const { data: linked } = projectId
     ? await supabase.from('projects').select('github_repo,last_commit_sha').eq('id', projectId).eq('user_id', user.id).maybeSingle()
     : { data: null };
@@ -49,6 +54,9 @@ export async function POST(req: NextRequest) {
   const { action, projectId, repoName, files, commitMessage } = await req.json();
 
   const supabase = await createAdminClient();
+  if (projectId && await githubIsOwnerOnly(supabase, user, String(projectId))) {
+    return NextResponse.json({ error: GITHUB_OWNER_ONLY_MESSAGE, ownerOnly: true }, { status: 403 });
+  }
   const { data: conn } = await supabase.from('github_connections').select('access_token').eq('user_id', user.id).maybeSingle();
   if (!conn?.access_token) return NextResponse.json({ error: 'GitHub not connected' }, { status: 401 });
 
