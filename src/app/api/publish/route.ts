@@ -388,16 +388,26 @@ export async function DELETE(req: NextRequest) {
     const { canEditProject } = await import('@/lib/project-access')
     if (!(await canEditProject(admin, user.id, projectId))) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-    await admin.storage.from('published-apps').remove([
+    // The page is hidden first: if removing the stored copies then fails, visitors already see nothing.
+    const { error: hideError } = await admin.from('projects')
+      .update({ published_url: null, is_public: false })
+      .eq('id', projectId)
+    if (hideError) {
+      console.error('[unpublish] could not hide the page', projectId, hideError)
+      return NextResponse.json({ error: 'Could not unpublish. Please try again.' }, { status: 500 })
+    }
+    const { error: removeError } = await admin.storage.from('published-apps').remove([
       `${projectId}/index.html`,
       `${projectId}/previous.html`,
       `${projectId}/snapshot.html`,
+      `${projectId}/snapshot.error.txt`,
       `${projectId}/icon-192.png`,
       `${projectId}/icon-512.png`,
     ])
-    await admin.from('projects')
-      .update({ published_url: null, is_public: false })
-      .eq('id', projectId)
+    if (removeError) {
+      console.error('[unpublish] could not remove the stored copies', projectId, removeError)
+      return NextResponse.json({ error: 'The page is hidden, but its saved copy could not be removed. Please try again.' }, { status: 500 })
+    }
 
     return NextResponse.json({ success: true })
   } catch (err: any) {

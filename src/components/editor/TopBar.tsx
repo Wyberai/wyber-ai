@@ -9,12 +9,15 @@ import { EDITOR_TOPBAR_STRINGS } from '@/lib/i18n/dict/editor-topbar';
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common';
 import { estimateCost } from '@/lib/credits';
 import { LaunchKit } from './LaunchKit';
+import { UnpublishButton } from './UnpublishButton';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import DomainsManager from '@/components/domains/DomainsManager';
 
 interface Props {
   initialProfile?: { credits: number; plan: string; email: string; id?: string } | null;
   projectId?: string;
+  /** The public address, when the project is already published as the editor opens. */
+  initialPublishedUrl?: string | null;
   showCode?: boolean;
   onToggleCode?: () => void;
 }
@@ -29,7 +32,7 @@ function WyberIcon() {
   );
 }
 
-export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Props = {}) {
+export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCode, onToggleCode }: Props = {}) {
   const { project, setProject, isGenerating, credits, files } = useEditorStore();
   const t = useT(EDITOR_TOPBAR_STRINGS);
   const tc = useT(COMMON_STRINGS);
@@ -43,7 +46,8 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
   const [exporting, setExporting] = useState(false);
   const [deploying, setDeploying] = useState(false);
   const [deploySecs, setDeploySecs] = useState(0);
-  const [deployUrl, setDeployUrl] = useState('');
+  const [deployUrl, setDeployUrl] = useState(initialPublishedUrl ?? '');
+  const [justUnpublished, setJustUnpublished] = useState(false);
   const [pushing, setPushing] = useState(false);
   const [pushUrl, setPushUrl] = useState('');
   const [showSupabase, setShowSupabase] = useState(false);
@@ -126,7 +130,15 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
   }, [projectId]);
 
   // Close + reset so the next open starts without a stale "done" state.
-  const closeShareModal = () => { setShowShareModal(false); setRepublished(false); };
+  const closeShareModal = () => { setShowShareModal(false); setRepublished(false); setJustUnpublished(false); };
+
+  const handleUnpublished = () => {
+    setDeployUrl('');
+    setRepublished(false);
+    setPostPublishScan(null);
+    setJustUnpublished(true);
+    window.dispatchEvent(new CustomEvent('wyber-published', { detail: null }));
+  };
 
   // No auto-dismiss on republish. The old behavior (pop the modal pre-set to
   // "✓ Done", then close it by itself 2s later) read as "the save box appeared
@@ -277,6 +289,7 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
       const url = data.publishedUrl || data.url;
       if (url) {
         setDeployUrl(url);
+        setJustUnpublished(false);
         window.dispatchEvent(new CustomEvent('wyber-published', { detail: url }));
         // First publish: open the modal so the user can copy/share their new
         // live URL. Re-publish: no popup — the top-bar button itself flips to
@@ -582,6 +595,7 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
                 <div style={{ width: 44, height: 44, borderRadius: 12, background: 'rgba(14,165,233,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" strokeWidth="2" strokeLinecap="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
                 </div>
+                {justUnpublished && <p role="status" style={{ fontSize: 13, color: 'var(--ide-text)', margin: 0 }}>{t('unpublishedNotice')}</p>}
                 <p style={{ fontSize: 13, color: 'var(--ide-text2)', margin: 0 }}>{t('readyToGoLivePrefix')} <strong style={{ color: 'var(--ide-text)' }}>wyberai.com</strong></p>
                 <button onClick={() => handleDeploy()} disabled={deploying} style={{ background: deploying ? 'var(--bg-elevated)' : '#0EA5E9', color: deploying ? 'var(--ide-text3)' : 'white', border: 'none', borderRadius: 8, padding: '9px 24px', fontSize: 13, fontWeight: 700, cursor: deploying ? 'wait' : 'pointer' }}>
                   {deploying ? `${t('publishing')} ${deploySecs}s` : t('publishNow')}
@@ -613,6 +627,7 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
                       <><div style={{ width: 11, height: 11, border: '2px solid rgba(14,165,233,0.25)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />{t('republishing')} {deploySecs}s</>
                     ) : republished ? t('republishedDone') : t('republishButton')}
                   </button>
+                  {projectId && <UnpublishButton projectId={projectId} disabled={deploying} onDone={handleUnpublished} />}
                   {postPublishScan && (
                     <div style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 8, padding: '10px 14px', fontSize: 12, color: '#fca5a5', lineHeight: 1.55 }}>
                       ⚠ <strong style={{ color: '#ef4444' }}>{t('securityCheckLabel')}</strong> {t('securityCheckMessage').replace('{count}', String(postPublishScan.criticals)).replace('{plural}', postPublishScan.criticals === 1 ? '' : 's')} <strong>{t('securityTabWord')}</strong> {t('securityCheckSuffix')}

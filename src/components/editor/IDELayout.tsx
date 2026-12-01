@@ -196,6 +196,7 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
         <TopBar
           initialProfile={initialProfile}
           projectId={initialProject?.id}
+          initialPublishedUrl={initialProject?.is_public ? initialProject.published_url : null}
           showCode={showCode}
           onToggleCode={() => setShowCode(v => !v)}
         />
