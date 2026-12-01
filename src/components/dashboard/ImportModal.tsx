@@ -1,5 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
+import { ImportReportView } from './ImportReportView';
+import type { ImportReport } from '@/lib/import/collect';
 import { useRouter } from 'next/navigation';
 import { Dialog } from '@/components/ui/dialog';
 import { useT } from '@/lib/i18n/useT';
@@ -58,6 +60,9 @@ export function ImportModal({ open, onClose }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Shown before a project is created, when there is something the person should know. It belongs to the exact
+  // source and type it was made for.
+  const [review, setReview] = useState<{ report: ImportReport; key: string } | null>(null);
 
   // Website Copier state
   const [cloneUrl, setCloneUrl] = useState('');
@@ -112,8 +117,12 @@ export function ImportModal({ open, onClose }: Props) {
 
   const projectType = tab === 'mobile' ? 'mobile' : tab === 'website' ? 'website' : tab === 'saas' ? 'saas' : 'app';
 
+  const sourceKey = `${tab}|${mode}|${mode === 'zip' ? `${file?.name}|${file?.size}|${file?.lastModified}` : githubUrl.trim()}`;
+  const reviewed = review && review.key === sourceKey ? review.report : null;
+
   const submit = async () => {
     setError(null);
+    const confirmed = !!reviewed;
     if (!projectName.trim() && !isWorkflow) { setError(t('enterProjectName')); return; }
     setLoading(true);
     try {
@@ -140,9 +149,11 @@ export function ImportModal({ open, onClose }: Props) {
         fd.append('file', file);
         fd.append('name', projectName.trim() || file.name.replace('.zip', ''));
         fd.append('type', projectType);
+        if (confirmed) fd.append('confirm', 'true');
         const res = await fetch('/api/projects/import', { method: 'POST', body: fd });
         const data = await res.json();
         if (!res.ok) { setError(data.error || t('importFailed')); setLoading(false); return; }
+        if (data.needsConfirm) { setReview({ report: data.report, key: sourceKey }); setLoading(false); return; }
         onClose();
         router.push(`/project/${data.project.id}?type=${data.project_type}`);
       } else {
@@ -150,10 +161,11 @@ export function ImportModal({ open, onClose }: Props) {
         const res = await fetch('/api/projects/import-github', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: githubUrl.trim(), name: projectName.trim() || undefined, type: projectType }),
+          body: JSON.stringify({ url: githubUrl.trim(), name: projectName.trim() || undefined, type: projectType, confirm: confirmed }),
         });
         const data = await res.json();
         if (!res.ok) { setError(data.error || t('importFailed')); setLoading(false); return; }
+        if (data.needsConfirm) { setReview({ report: data.report, key: sourceKey }); setLoading(false); return; }
         onClose();
         router.push(`/project/${data.project.id}?type=${data.project_type}`);
       }
@@ -165,6 +177,7 @@ export function ImportModal({ open, onClose }: Props) {
 
   const getImportBtn = () => {
     if (loading) return t('importingEllipsis');
+    if (reviewed) return 'Import anyway';
     if (tab === 'mobile') return t('importMobileProjectBtn');
     if (tab === 'website') return t('importWebsiteProjectBtn');
     if (tab === 'saas') return t('importSaaSProjectBtn');
@@ -181,9 +194,9 @@ export function ImportModal({ open, onClose }: Props) {
 
   const getZipLabel = () => {
     if (tab === 'mobile') return `${t('importZipLabelPrefix')} (React Native / Expo)`;
-    if (tab === 'website') return `${t('importZipLabelPrefix')} (React / Astro / Next.js)`;
-    if (tab === 'saas') return `${t('importZipLabelPrefix')} (Next.js / React with auth)`;
-    return `${t('importZipLabelPrefix')} (React / Vite / Next.js)`;
+    if (tab === 'website') return `${t('importZipLabelPrefix')} (React web projects)`;
+    if (tab === 'saas') return `${t('importZipLabelPrefix')} (React web projects)`;
+    return `${t('importZipLabelPrefix')} (React web projects)`;
   };
 
   return (
@@ -442,6 +455,8 @@ export function ImportModal({ open, onClose }: Props) {
             {t('n8nExportNotePrefix')} <strong>File → Download</strong> {t('n8nExportNoteSuffix')}
           </div>
         )}
+
+        {reviewed && <ImportReportView report={reviewed} />}
 
         {/* Error */}
         {error && (

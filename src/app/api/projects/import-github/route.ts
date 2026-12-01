@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
-import { shouldSkip, inferLanguage, inferFramework } from '../import/route';
-import { sanitizeFiles } from '@/lib/sanitize-files';
+import { planImport, needsConfirmation, MAX_FILE_CHARS, type Entry } from '@/lib/import/collect';
 
 // Optional token for private repos / higher GitHub API rate limits — same
 // `github_connections` table the real "Connect GitHub" flow writes to
@@ -14,15 +13,7 @@ async function getGithubToken(admin: Awaited<ReturnType<typeof createAdminClient
   return data?.access_token ?? undefined;
 }
 
-// Same guards as the zip importer (src/app/api/projects/import/route.ts) —
-// a blob path from GitHub's tree API shouldn't contain a traversal segment,
-// but defense-in-depth costs nothing here, and the total-size cap bounds
-// memory even against a repo with a handful of enormous tracked files.
-const MAX_TOTAL_DECOMPRESSED_BYTES = 5 * 1024 * 1024;
-
-function hasPathTraversal(path: string): boolean {
-  return path.split('/').some(seg => seg === '..') || path.startsWith('/');
-}
+const MAX_FILES = 120;
 
 function parseGithubUrl(url: string): { owner: string; repo: string; branch: string } | null {
   try {
@@ -43,22 +34,12 @@ async function fetchWithFallback(url: string, token?: string): Promise<Response>
   return fetch(url, { headers });
 }
 
-function detectMobileFiles(files: Record<string, { content: string }>): boolean {
-  const pkg = files['package.json'];
-  if (!pkg) return false;
-  try {
-    const parsed = JSON.parse(pkg.content);
-    const deps = { ...parsed.dependencies, ...parsed.devDependencies };
-    return !!(deps['react-native'] || deps['expo']);
-  } catch { return false; }
-}
-
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const { url, name, type } = await req.json() as { url: string; name?: string; type?: string };
+  const { url, name, type, confirm } = await req.json() as { url: string; name?: string; type?: string; confirm?: boolean };
   const parsed = parseGithubUrl(url);
   if (!parsed) return NextResponse.json({ error: 'Invalid GitHub URL' }, { status: 400 });
 
@@ -69,7 +50,7 @@ export async function POST(req: NextRequest) {
 
   // Try main, then master if branch not found
   const branchesToTry = branch === 'main' ? ['main', 'master'] : [branch];
-  let treeData: { tree: { path: string; type: string; url: string; size: number }[] } | null = null;
+  let treeData: { tree: { path: string; type: string; url: string; size: number }[]; truncated?: boolean } | null = null;
   let usedBranch = branch;
 
   for (const b of branchesToTry) {
@@ -86,56 +67,34 @@ export async function POST(req: NextRequest) {
 
   if (!treeData) return NextResponse.json({ error: `Could not access repo "${owner}/${repo}". Check the URL or make the repo public.` }, { status: 404 });
 
-  const SUPPORTED_EXTS = new Set(['ts','tsx','js','jsx','css','html','json','md','vue','svg','txt','env','example']);
-  const blobs = (treeData.tree || []).filter(
-    f => f.type === 'blob' && !shouldSkip(f.path ?? '') && !hasPathTraversal(f.path ?? '') && SUPPORTED_EXTS.has(f.path?.split('.').pop()?.toLowerCase() ?? '')
-  ).slice(0, 120);
+  // GitHub cuts very large file lists short; importing part of a project without knowing which part would mislead.
+  if (treeData.truncated) return NextResponse.json({ error: 'This repository is too large to import completely, so it was not imported.' }, { status: 422 });
 
-  if (blobs.length === 0) return NextResponse.json({ error: 'No supported source files found in this repository.' }, { status: 400 });
+  const entries: Entry[] = (treeData.tree || []).filter(f => f.type === 'blob').map(blob => ({
+    path: blob.path,
+    read: async () => {
+      if (blob.size > MAX_FILE_CHARS * 4) return 'x'.repeat(MAX_FILE_CHARS + 1); // reported as too large without downloading
+      const headers: Record<string, string> = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const encoded = blob.path.split('/').map(encodeURIComponent).join('/');
+      const res = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${usedBranch}/${encoded}`, { headers });
+      return res.ok ? res.text() : null;
+    },
+  }));
 
-  // Fetch file contents in parallel (batches of 10)
-  const files: Record<string, { path: string; content: string; language: string }> = {};
-  let totalBytes = 0;
-  const BATCH = 10;
-  for (let i = 0; i < blobs.length; i += BATCH) {
-    if (totalBytes >= MAX_TOTAL_DECOMPRESSED_BYTES) break;
-    const batch = blobs.slice(i, i + BATCH);
-    await Promise.all(batch.map(async blob => {
-      try {
-        const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${usedBranch}/${blob.path}`;
-        const headers: Record<string, string> = {};
-        if (token) headers['Authorization'] = `Bearer ${token}`;
-        const res = await fetch(rawUrl, { headers });
-        if (!res.ok) return;
-        const content = await res.text();
-        if (content.length > 150_000) return;
-        if (totalBytes + content.length > MAX_TOTAL_DECOMPRESSED_BYTES) return;
-        const ext = blob.path.split('.').pop()?.toLowerCase() ?? '';
-        files[blob.path] = { path: blob.path, content, language: inferLanguage(ext) };
-        totalBytes += content.length;
-      } catch { /* skip broken blobs */ }
-    }));
-  }
+  // The type buttons on the import screen send 'app' for anything but mobile, so only 'mobile' forces a type.
+  const plan = await planImport(entries, { source: 'github', maxFiles: MAX_FILES, forceType: type });
+  if (!plan.ok) return NextResponse.json({ error: plan.error, report: plan.report }, { status: 422 });
+  if (!confirm && needsConfirmation(plan.report)) return NextResponse.json({ needsConfirm: true, report: plan.report });
 
-  const fileCount = Object.keys(files).length;
-  if (fileCount === 0) return NextResponse.json({ error: 'Failed to download any files from the repository.' }, { status: 500 });
-
-  const isMobile = type === 'mobile' || (type !== 'app' && detectMobileFiles(files));
-  const project_type = isMobile ? 'mobile' : 'app';
-  const framework = isMobile ? 'react-native' : inferFramework(files);
   const projectName = name || `${repo} (imported)`;
-  // Guarantees a buildable/previewable file set the same way an AI-generated
-  // project gets (Tailwind config, entry file, ErrorBoundary, etc.) — an
-  // imported repo has no such guarantee on its own.
-  const sanitized = isMobile ? files : sanitizeFiles(files);
-
   const { data: project, error } = await admin
     .from('projects')
-    .insert({ user_id: user.id, name: projectName, framework, files: sanitized, project_type, is_public: false })
+    .insert({ user_id: user.id, name: projectName, framework: plan.framework, files: plan.files, project_type: plan.projectType, is_public: false })
     .select('id, name')
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  return NextResponse.json({ project, fileCount, framework, project_type });
+  return NextResponse.json({ project, fileCount: plan.report.kept, framework: plan.framework, project_type: plan.projectType, report: plan.report });
 }
