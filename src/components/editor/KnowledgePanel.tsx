@@ -63,6 +63,18 @@ export function KnowledgePanel({ projectId }: Props) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const [nextNote, setNextNote] = useState('');
+  const downloadAsNext = async () => {
+    setNextNote('Preparing…');
+    const res = await fetch('/api/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, format: 'nextjs' }) }).catch(() => null);
+    if (!res?.ok) { setNextNote((await res?.json().catch(() => null))?.error ?? 'Could not prepare the download'); return; }
+    const url = URL.createObjectURL(await res.blob());
+    const link = document.createElement('a');
+    link.href = url; link.download = 'project-nextjs.zip'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setNextNote('Downloaded. Read NEXTJS.md inside first.');
+  };
+
   // Auto-generate knowledge from current app files (Lovable's "T=0" feature)
   const handleGenerate = async () => {
     if (generating || Object.keys(files).length === 0) return;
@@ -162,6 +174,10 @@ export function KnowledgePanel({ projectId }: Props) {
       {Object.keys(files).length > 0 && (
         <div style={{ flexShrink: 0, padding: '0 14px 10px' }}>
           <button type="button" className="btn btn-ghost" onClick={downloadDocument} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download project document</button>
+          {files['App.tsx'] === undefined && (
+            <button type="button" className="btn btn-ghost" onClick={downloadAsNext} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as Next.js (TypeScript)</button>
+          )}
+          {nextNote && <p role="status" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ide-text2)' }}>{nextNote}</p>}
         </div>
       )}
       <MyRules />

@@ -7,6 +7,7 @@ import { buildStorePack } from '@/lib/mobile-store-pack';
 import { buildExpoProject } from '@/lib/expo-project';
 import { projectDocument, envNames, envExample } from '@/lib/project-docs';
 import { hostingFiles, hostingGuide } from '@/lib/hosting-files';
+import { toNextProject, nextExportBlocker } from '@/lib/next-export';
 
 // GET — a plain clicked link (e.g. from the MCP export_code tool's response,
 // which can only ever offer a URL for the user to click, not fire a POST)
@@ -70,7 +71,8 @@ async function handleExport(projectId: string | null, format: string | null) {
     });
   }
 
-  if (format === 'zip') {
+  if (format === 'zip' || format === 'nextjs') {
+    const asNext = format === 'nextjs';
     // Return files as a ZIP-compatible structure
     const JSZip = (await import('jszip')).default;
     const zip = new JSZip();
@@ -82,7 +84,12 @@ async function handleExport(projectId: string | null, format: string | null) {
     // app has no package.json or entry file of its own, so without this the download cannot be started.
     const rawFiles = project.files as Record<string, { content: string }>;
     const expo = project.project_type === 'mobile' ? buildExpoProject(rawFiles, { name: String(project.name ?? '') }) : null;
-    const files = expo ? expo.files : sanitizeFiles(rawFiles);
+    let files = expo ? expo.files : sanitizeFiles(rawFiles);
+    if (asNext) {
+      const blocker = expo ? 'Mobile apps cannot be downloaded as Next.js.' : nextExportBlocker(files as Record<string, { content: string }>);
+      if (blocker) return NextResponse.json({ error: blocker }, { status: 400 });
+      files = toNextProject(files as Record<string, { content: string }>, String(project.name ?? ''));
+    }
 
     const secretScan = scanForExposedSecrets(files);
     if (!secretScan.ok) {
@@ -122,10 +129,11 @@ async function handleExport(projectId: string | null, format: string | null) {
     // project uses the Expo CLI + EAS, not Vite, and reads EXPO_PUBLIC_* env
     // vars; a web project uses Vite + VITE_* vars. Shipping the wrong steps
     // (the old web-only README) sent mobile users down a dead end.
+    const publicPrefix = asNext ? 'NEXT_PUBLIC_' : 'VITE_';
     const setupLine = hasSupabaseEnv
       ? (isMobile
           ? '- This project uses Supabase. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` (check `lib/supabase*` for values to move into a `.env` / app config) before running.'
-          : '- This project uses Supabase. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (or check `src/lib/supabase.ts` for hardcoded values to move into env vars) before running.')
+          : `- This project uses Supabase. Set \`${publicPrefix}SUPABASE_URL\` and \`${publicPrefix}SUPABASE_ANON_KEY\`` + ' (or check `src/lib/supabase.ts` for hardcoded values to move into env vars) before running.')
       : '- No external services required.';
 
     const running = isMobile
@@ -154,7 +162,7 @@ npm run dev
 Exported from WyberAi on ${new Date().toLocaleDateString()}
 
 ## Framework
-${isMobile ? 'Expo / React Native' : project.framework}
+${isMobile ? 'Expo / React Native' : asNext ? 'Next.js with TypeScript (see NEXTJS.md)' : project.framework}
 
 ## Files
 ${Object.keys(files).join('\n')}
