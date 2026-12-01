@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
+import { internalCallHeaders } from '@/lib/internal-auth'
 import { createAnthropic } from '@/lib/ai-usage'
 import { Composio } from '@composio/core'
 import { createServiceClient } from '@/lib/supabase/server'
@@ -619,7 +620,7 @@ async function handleWyberTool(
     try {
       const res = await fetch(`${baseUrl}/api/ai-employees/voice`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Internal-User-Id': userId },
+        headers: { 'Content-Type': 'application/json', ...internalCallHeaders(userId) },
         body: JSON.stringify({ text: input.text, label: input.label, employee_id: employeeId }),
       })
       const d = await res.json()
@@ -677,7 +678,7 @@ async function handleWyberTool(
     try {
       const res = await fetch(`${baseUrl}/api/ai-employees/browser`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Internal-User-Id': userId },
+        headers: { 'Content-Type': 'application/json', ...internalCallHeaders(userId) },
         body: JSON.stringify(input),
       })
       const d = await res.json()
