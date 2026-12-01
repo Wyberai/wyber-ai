@@ -34,12 +34,14 @@ revoke insert, update, delete on project_collaborators from anon, authenticated;
 grant select on project_collaborators to authenticated;
 grant all on project_collaborators to service_role;
 
--- A shared project is readable only through a row its real owner created. Owners keep their own policy.
+-- A shared project is readable only through a row its real owner created. The owner is named here too: one of the policies
+-- dropped below also let owners read, so this holds even if no other owner policy exists in this database.
 drop policy if exists "Collaborators can read shared projects" on projects;
 drop policy if exists "collaborators can read shared projects" on projects;
 create policy "collaborators can read shared projects" on projects
   for select using (
-    exists (
+    auth.uid() = user_id
+    or exists (
       select 1 from project_collaborators pc
       where pc.project_id = projects.id
         and pc.owner_id = projects.user_id

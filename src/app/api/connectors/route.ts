@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { mayActOnProject } from '@/lib/project-access';
 import { encrypt, decrypt } from '@/lib/secrets-crypto';
+import { clearUntrustedConnector } from '@/lib/trusted-connector'
 
 function safeDecrypt(val: string): string | null {
   if (!val) return val
@@ -59,6 +60,7 @@ export async function POST(req: NextRequest) {
   // Only on a project the caller may change. Otherwise a row could be planted on someone else's project, which then
   // blocks the owner from connecting that service.
   if (!(await mayActOnProject(await createAdminClient(), user.id, projectId))) return NextResponse.json({ error: 'Project not found' }, { status: 404 });
+  await clearUntrustedConnector(await createAdminClient(), projectId, service, user.id);
 
   const { data, error } = await supabase
     .from('project_connectors')

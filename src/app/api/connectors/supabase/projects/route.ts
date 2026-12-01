@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { encrypt, decrypt } from '@/lib/secrets-crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { clearUntrustedConnector } from '@/lib/trusted-connector'
 import {
   listOrganizations, listProjects, getApiKeys, createProject, projectUrl,
   refreshTokens, getProject, listTablesWithoutRls,
@@ -62,6 +63,7 @@ async function linkProject(supabase: SupabaseClient, projectId: string, userId: 
   }
   if (!anon) throw new Error('Project is still provisioning — try linking again in a moment.')
 
+  await clearUntrustedConnector(await createAdminClient(), projectId, 'supabase', userId)
   await supabase.from('project_connectors').upsert({
     project_id: projectId,
     user_id: userId,

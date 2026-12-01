@@ -15,6 +15,7 @@ import { isLaunchReadyWebsite, floorWebsiteTier, WEBSITE_LAUNCH_READY_CONTRACT }
 import { isLaunchReadySaas, floorSaasTier, SAAS_LAUNCH_READY_CONTRACT } from '@/lib/saas-ready'
 import { isReplacementBrief } from '@/lib/byos/acceptance'
 import { isLaunchReadyMobile, floorMobileTier, MOBILE_LAUNCH_READY_CONTRACT } from '@/lib/mobile-ready'
+import { trustedConnector } from '@/lib/trusted-connector'
 import { notify } from '@/lib/push'
 import { userCurrency } from '@/lib/user-currency'
 import { withCacheBreakpoint } from '@/lib/anthropic-cache'
@@ -3347,12 +3348,7 @@ async function getSupabaseContext(projectId: string, projectType?: string): Prom
     const { decrypt } = await import('@/lib/secrets-crypto')
 
     const db = createServiceClient()
-    const { data } = await db
-      .from('project_connectors')
-      .select('api_key, config')
-      .eq('project_id', projectId)
-      .eq('service', 'supabase')
-      .single()
+    const data = await trustedConnector(db, projectId, 'supabase', 'api_key, config')
     if (!data) return { context: '', status: 'none' }
     const url = data.config?.url || ''
     let anonKey = data.api_key || ''

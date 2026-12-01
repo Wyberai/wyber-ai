@@ -18,6 +18,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { decrypt, encrypt } from '@/lib/secrets-crypto'
 import { updateAuthConfig, refreshTokens } from '@/lib/supabase-management'
+import { trustedConnector } from '@/lib/trusted-connector'
 
 const SUPABASE_MGMT_TOKEN = process.env.SUPABASE_MANAGEMENT_TOKEN
 
@@ -26,22 +27,12 @@ export async function syncSupabaseAuthUrl(projectId: string, liveUrl: string): P
   try {
     const db = await createAdminClient()
 
-    const { data: connector } = await db
-      .from('project_connectors')
-      .select('config')
-      .eq('project_id', projectId)
-      .eq('service', 'supabase')
-      .maybeSingle()
+    const connector = await trustedConnector(db, projectId, 'supabase', 'config')
     const cfg = (connector?.config ?? {}) as { ref?: string; via?: string }
     if (!cfg.ref) return // not connected, or connected without a resolvable ref
 
     if (cfg.via === 'oauth') {
-      const { data: oauth } = await db
-        .from('project_connectors')
-        .select('id, api_key, config')
-        .eq('project_id', projectId)
-        .eq('service', 'supabase-oauth')
-        .maybeSingle()
+      const oauth = await trustedConnector(db, projectId, 'supabase-oauth', 'id, api_key, config')
       if (!oauth) return
       const oauthCfg = (oauth.config ?? {}) as { refresh_token?: string; expires_at?: number }
       let accessToken = decrypt(oauth.api_key)

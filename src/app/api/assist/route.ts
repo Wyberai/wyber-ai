@@ -3,6 +3,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
+import { canEditProject } from '@/lib/project-access'
 
 // 120s: a full-length streamed answer (4k tokens) over a large cached context
 // can brush past 60s — getting killed mid-stream reads as another truncation.
@@ -87,9 +88,10 @@ export async function POST(req: NextRequest) {
         const admin = await createAdminClient()
         const { data } = await admin
           .from('project_connectors')
-          .select('service')
+          .select('service, user_id')
           .eq('project_id', projectId)
-        connectedServices = (data ?? []).map(r => r.service)
+        // Only connections saved by someone who may change the project (see lib/trusted-connector.ts).
+        for (const r of data ?? []) if (await canEditProject(admin, r.user_id, projectId)) connectedServices.push(r.service)
       } catch { /* best-effort context only */ }
     }
 
