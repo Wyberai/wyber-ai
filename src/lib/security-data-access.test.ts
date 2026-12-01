@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { tablesWithoutRls, openWritePolicies, serviceKeyRoutesWithoutAuth } from './security-data-access'
+import { tablesWithoutRls, openWritePolicies, serviceKeyRoutesWithoutAuth, privateServiceCallsInApp } from './security-data-access'
 import { runSecurityBeastScan, SECURITY_BEAST_CHECKLIST, SECURITY_FIX_PROMPTS } from './security-beast-scan'
 
 const sql = (s: string) => ({ 'supabase/schema.sql': s })
@@ -47,6 +47,26 @@ describe('server routes using the all-access key', () => {
   it.each(['await db.auth.getUser(token)', 'stripe.webhooks.constructEvent(body, sig, secret)', 'if (req.headers.authorization !== x) return'])('accepts one that checks: %s', body => {
     expect(serviceKeyRoutesWithoutAuth(route(body))).toEqual([])
   })
+})
+
+describe('private services called from the app', () => {
+  it.each([
+    ['src/App.tsx', "await fetch('https://api.openai.com/v1/chat/completions', { headers })"],
+    ['src/lib/pay.ts', 'axios.post(`https://api.stripe.com/v1/charges`, body)'],
+    ['screens/Chat.tsx', "const API_URL = 'https://api.anthropic.com/v1/messages'"],
+    ['index.html', "<script>x.open('POST', 'https://api.resend.com/emails')</script>"],
+    ['src/mail.js', "request({ url: 'https://api.sendgrid.com/v3/mail/send' })"],
+  ])('flags %s', (file, code) => expect(privateServiceCallsInApp({ [file]: code })).toHaveLength(1))
+
+  it.each([
+    ['api/chat.ts', "fetch('https://api.openai.com/v1/x')"],
+    ['supabase/functions/pay/index.ts', "fetch('https://api.stripe.com/v1/x')"],
+    ['src/mail.server.ts', "fetch('https://api.resend.com/emails')"],
+    ['scripts/seed.ts', "fetch('https://api.openai.com/v1/x')"],
+    ['src/App.tsx', '<a href="https://api.stripe.com/docs">Docs</a>'],
+    ['src/App.tsx', "// fetch('https://api.openai.com/v1/x')"],
+    ['src/App.tsx', "fetch('/api/chat')"],
+  ])('leaves %s alone: %s', (file, code) => expect(privateServiceCallsInApp({ [file]: code })).toEqual([]))
 })
 
 describe('in the security scan', () => {

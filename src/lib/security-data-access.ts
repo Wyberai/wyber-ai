@@ -41,6 +41,30 @@ export function openWritePolicies(files: Record<string, FileVal>): string[] {
   return found
 }
 
+// Services whose keys must stay on a server: whoever has the key can spend the owner's money or send as them.
+const PRIVATE_SERVICES: [string, RegExp][] = [
+  ['OpenAI', /api\.openai\.com/i], ['Anthropic', /api\.anthropic\.com/i], ['Groq', /api\.groq\.com/i],
+  ['Stripe', /api\.stripe\.com/i], ['Razorpay', /api\.razorpay\.com/i], ['Resend', /api\.resend\.com/i],
+  ['SendGrid', /api\.sendgrid\.com/i], ['Twilio', /api\.twilio\.com/i],
+]
+const RUNS_ON_SERVER = /(^|\/)(api|server|functions)\/|\.server\.[tj]sx?$/
+// Settings files and scripts are not shipped to visitors.
+const NOT_SHIPPED = /(^|\/)(scripts|node_modules)\/|\.(config|test|spec)\.[cm]?[tj]sx?$/
+
+/** Browser or phone code that calls one of those services directly, so the key has to be inside the app. */
+export function privateServiceCallsInApp(files: Record<string, FileVal>): { file: string; service: string }[] {
+  const found: { file: string; service: string }[] = []
+  for (const [p, v] of Object.entries(files)) {
+    if (!/\.(ts|tsx|js|jsx|mjs|html)$/.test(p) || RUNS_ON_SERVER.test(p) || NOT_SHIPPED.test(p)) continue
+    const code = text(v).replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/^[ \t]*\/\/[^\n]*/gm, ' ')
+    // Only a request counts. A link to the service's website or documentation does not.
+    for (const [service, host] of PRIVATE_SERVICES) {
+      if (new RegExp(String.raw`(?:fetch|axios(?:\.\w+)?|\.open|baseURL\s*:|\burl\s*:|_(?:URL|ENDPOINT)\s*=|(?:url|endpoint|Url|Endpoint)\s*=)\s*\(?\s*(?:['"]\w+['"]\s*,\s*)?['"\`]https://` + host.source, 'i').test(code)) found.push({ file: p, service })
+    }
+  }
+  return found
+}
+
 /** Server routes that use the all-access database key and show no sign of checking who is calling. */
 export function serviceKeyRoutesWithoutAuth(files: Record<string, FileVal>): string[] {
   return Object.entries(files)
