@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/server'
+import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan'
 
 const GITHUB_BUILD_TOKEN  = process.env.GITHUB_BUILD_TOKEN   // PAT with repo+workflow scope
 const GITHUB_BUILD_REPO   = process.env.GITHUB_BUILD_REPO    // e.g. 'wyberai/mobile-builds'
@@ -36,6 +37,10 @@ export async function POST(req: NextRequest) {
   if (!APPETIZE_BUILD_SECRET) {
     return NextResponse.json({ error: 'APPETIZE_BUILD_SECRET not set' }, { status: 503 })
   }
+
+  // A key compiled into an app can be read out of it.
+  const secrets = scanForExposedSecrets((project.files ?? {}) as Record<string, { content?: string }>)
+  if (!secrets.ok) return NextResponse.json({ error: secretBlockedMessage('Build', secrets.findings) }, { status: 400 })
 
   // Snapshot current files so the build service can fetch them even if the
   // project is edited while the build is running.

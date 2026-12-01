@@ -4,6 +4,7 @@ import { sanitizeFiles } from '@/lib/sanitize-files';
 import { scanForExposedSecrets } from '@/lib/security-scan';
 import { rateLimit } from '@/lib/rate-limit';
 import { buildStorePack } from '@/lib/mobile-store-pack';
+import { buildExpoProject } from '@/lib/expo-project';
 
 // GET — a plain clicked link (e.g. from the MCP export_code tool's response,
 // which can only ever offer a URL for the user to click, not fire a POST)
@@ -75,8 +76,11 @@ async function handleExport(projectId: string | null, format: string | null) {
     // Sanitize before export: guarantees entry points, package.json toolchain,
     // and stubs missing imports so the exported project actually builds
     // (mirrors the same pass deploy/route.ts runs before pushing to Vercel).
+    // A mobile project gets the Expo scaffold instead: sanitizeFiles is the web (Vite) repair pass, and a stored mobile
+    // app has no package.json or entry file of its own, so without this the download cannot be started.
     const rawFiles = project.files as Record<string, { content: string }>;
-    const files = sanitizeFiles(rawFiles);
+    const expo = project.project_type === 'mobile' ? buildExpoProject(rawFiles, { name: String(project.name ?? '') }) : null;
+    const files = expo ? expo.files : sanitizeFiles(rawFiles);
 
     const secretScan = scanForExposedSecrets(files);
     if (!secretScan.ok) {
@@ -143,7 +147,7 @@ ${isMobile ? 'Expo / React Native' : project.framework}
 ${Object.keys(files).join('\n')}
 
 ## Required setup
-${setupLine}
+${setupLine}${expo?.unpinned.length ? `\n- Check these package versions in package.json before installing (listed as "*"): ${expo.unpinned.join(', ')}` : ''}
 
 ## Running locally
 ${running}

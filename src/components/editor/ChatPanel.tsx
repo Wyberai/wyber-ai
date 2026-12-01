@@ -22,6 +22,7 @@ import { extractAgentEvents, deriveAgentLanes, stripAgentEvents, type AgentEvent
 const AGENT_TEAM_ENABLED = false;
 import { LoopGuard } from '@/lib/agents/loop-guard';
 import { runQaChecks } from '@/lib/agents/qa-checks';
+import { isOpenShape, openShapeFile, openShapeMarker } from '@/lib/open-shape';
 import { parsePlanManifest, buildStagedPlan, capPlannedFiles, pickRouterFile, forgeLine, diffPlannedAgainstWritten, wireLooksApplied, type PlannedFile, EDIT_COMPLETENESS_MIN_FILES, FILL_BATCH_SIZE } from '@/lib/staged-plan';
 import { isImportedButMissing } from '@/lib/stub-missing-imports';
 import { withTimeout, isBuildStuck } from '@/lib/stuck-build';
@@ -1768,6 +1769,8 @@ const storeProjectId = useEditorStore.getState().project?.id;
           framework, fileContext, history, knowledge: knowledgeStr,
           userId: resolvedUserId, projectId: resolvedProjectId,
           projectType, selfHeal: freeSelfHeal,
+          // An app that is not about records keeps its own rules on later edits (lib/open-shape.ts).
+          appShape: isOpenShape(useEditorStore.getState().files) ? 'open' : undefined,
           // The server can't infer "first build" from fileContext — the
           // auto-seeded starter scaffold makes it non-empty on the very first
           // message, so its length heuristic classified EVERY build as an
@@ -2071,6 +2074,11 @@ const storeProjectId = useEditorStore.getState().project?.id;
       }
       // 4. Persist if anything changed
       if (newFiles.length > 0 || editBlocks.length > 0) {
+        // Remember an open-shape build in the project itself, so the checks below and later edits do not ask it for record-app features.
+        if (res.headers.get('X-App-Shape') === 'open' && !isOpenShape(updatedFiles)) {
+          const marker = openShapeFile(projectType)
+          updatedFiles[marker] = { path: marker, content: openShapeMarker(), language: 'json' }
+        }
         setFiles(updatedFiles);
         setHasGeneratedFiles(true);
         // Record paths changed this turn — the NEXT runGeneration call will

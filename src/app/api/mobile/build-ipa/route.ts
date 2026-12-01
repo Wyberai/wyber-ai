@@ -1,6 +1,7 @@
 import { internalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan'
 
 const BUILD_COST = 50
 const EAS_API_BASE = 'https://api.expo.io'
@@ -65,11 +66,15 @@ export async function POST(req: NextRequest) {
     // Verify project ownership
     const { data: project } = await admin
       .from('projects')
-      .select('id, user_id')
+      .select('id, user_id, files')
       .eq('id', projectId)
       .eq('user_id', user.id)
       .single()
     if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
+
+    // A key compiled into an app can be read out of it. Checked before any credits are taken.
+    const secrets = scanForExposedSecrets((project.files ?? {}) as Record<string, { content?: string }>)
+    if (!secrets.ok) return NextResponse.json({ error: secretBlockedMessage('Build', secrets.findings) }, { status: 400 })
 
     // Get user profile with credits and GitHub token
     const { data: profile } = await admin

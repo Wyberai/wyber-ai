@@ -58,9 +58,17 @@ describe('new WyberCloud databases are paused', () => {
   })
 
   it('every screen that offered a new database follows the same switch', () => {
-    for (const f of ['src/components/cloud/CloudTab.tsx', 'src/components/editor/MobileRightPanel.tsx', 'src/components/editor/ChatPanel.tsx', 'src/components/editor/RightPanel.tsx']) {
+    for (const f of ['src/components/cloud/CloudTab.tsx', 'src/components/editor/ChatPanel.tsx', 'src/components/editor/RightPanel.tsx']) {
       expect(read(f), f).toContain('wyberCloudCreationPaused()')
     }
+  })
+
+  it('the mobile editor offers databases only through the shared tab that follows the switch', () => {
+    const mobile = read('src/components/editor/MobileRightPanel.tsx')
+    expect(mobile).toContain('<CloudTab ')
+    // its tab description must not promise a free database either
+    expect(mobile).toContain('wyberCloudCreationPaused()')
+    expect(mobile).not.toContain('/api/cloud/create-database')
   })
 
   it('looking at and querying existing databases is left alone', () => {

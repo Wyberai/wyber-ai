@@ -94,3 +94,11 @@ export async function createRepo(token: string, name: string, isPrivate = false)
   const { data } = await octokit.repos.createForAuthenticatedUser({ name, private: isPrivate, auto_init: true });
   return { full_name: data.full_name, default_branch: data.default_branch ?? 'main' };
 }
+
+/** The repository's details when this token may push to it, otherwise null. */
+export async function getPushableRepo(token: string, fullName: string) {
+  const [owner, repo, extra] = fullName.split('/');
+  if (!owner || !repo || extra !== undefined) return null;
+  const { data } = await getOctokit(token).repos.get({ owner, repo });
+  return data.permissions?.push ? { full_name: data.full_name, default_branch: data.default_branch ?? 'main' } : null;
+}

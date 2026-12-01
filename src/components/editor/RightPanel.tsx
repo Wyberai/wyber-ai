@@ -47,7 +47,7 @@ const INDIA_ONLY_TABS: ReadonlySet<Tab> = new Set<Tab>(['grow']);
 
 type Tab = 'chat' | 'agent' | 'figma' | 'knowledge' | 'templates' | 'database' | 'security' | 'themes' | 'suggestions' | 'images' | 'connectors' | 'history' | 'github' | 'cloud' | 'payments' | 'grow' | 'seo' | 'analytics' | 'feedback';
 
-const TAB_ICONS: Record<string, ReactElement> = {
+export const TAB_ICONS: Record<string, ReactElement> = {
   chat: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>,
   agent: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
   figma: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="2" x2="12" y2="22"/><path d="M5 9h7M5 15h7M12 9h7M12 15h7"/></svg>,
@@ -73,7 +73,7 @@ const TAB_ICONS: Record<string, ReactElement> = {
 // gets a permanent colored treatment (gradient fill + badge dot) so it
 // doesn't blend into the row of monochrome utility icons. This is scoped
 // entirely to the 'cloud' id and never touches the other tabs' styling.
-const CLOUD_ICON_ACCENT = (
+export const CLOUD_ICON_ACCENT = (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path
       d="M7.5 18.5a4.5 4.5 0 0 1-.9-8.91 5.5 5.5 0 0 1 10.63-2.02A4.5 4.5 0 0 1 16.5 18.5h-9Z"

@@ -81,6 +81,8 @@ export const EDITOR_TOPBAR_STRINGS: Record<Locale, Record<string, string>> = {
     failedToInvite: 'Failed to invite',
     noCollaboratorsYet: 'No collaborators yet. Invite someone above.',
     publishFailedPrefix: 'Publish failed:',
+
+    githubPushFailedPrefix: 'GitHub push failed:',
     publishingSlowMsg: 'Publishing is taking longer than expected — your app may still be building. Give it a moment and try again.',
     networkErrorFallback: 'Network error',
     failedToConnectDomain: 'Failed to connect domain',
@@ -166,6 +168,8 @@ export const EDITOR_TOPBAR_STRINGS: Record<Locale, Record<string, string>> = {
     failedToInvite: 'इनवाइट करने में विफल',
     noCollaboratorsYet: 'अभी तक कोई कोलैबोरेटर नहीं है। ऊपर किसी को इनवाइट करें।',
     publishFailedPrefix: 'पब्लिश फेल हुआ:',
+
+    githubPushFailedPrefix: 'GitHub पुश फेल हुआ:',
     publishingSlowMsg: 'पब्लिश होने में उम्मीद से ज़्यादा समय लग रहा है — हो सकता है आपका ऐप अभी भी बिल्ड हो रहा हो। थोड़ा इंतज़ार करके फिर कोशिश करें।',
     networkErrorFallback: 'नेटवर्क एरर',
     failedToConnectDomain: 'डोमेन कनेक्ट करने में विफल',
@@ -251,6 +255,8 @@ export const EDITOR_TOPBAR_STRINGS: Record<Locale, Record<string, string>> = {
     failedToInvite: 'ಇನ್ವೈಟ್ ಮಾಡುವುದು ವಿಫಲವಾಗಿದೆ',
     noCollaboratorsYet: 'ಇನ್ನೂ ಯಾವುದೇ ಕೊಲಾಬೊರೇಟರ್ ಇಲ್ಲ. ಮೇಲೆ ಯಾರನ್ನಾದರೂ ಇನ್ವೈಟ್ ಮಾಡಿ.',
     publishFailedPrefix: 'ಪಬ್ಲಿಷ್ ವಿಫಲವಾಗಿದೆ:',
+
+    githubPushFailedPrefix: 'GitHub ಪುಶ್ ವಿಫಲವಾಗಿದೆ:',
     publishingSlowMsg: 'ಪಬ್ಲಿಷ್ ಆಗಲು ನಿರೀಕ್ಷೆಗಿಂತ ಹೆಚ್ಚು ಸಮಯ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದೆ — ನಿಮ್ಮ ಆ್ಯಪ್ ಇನ್ನೂ ಬಿಲ್ಡ್ ಆಗುತ್ತಿರಬಹುದು. ಸ್ವಲ್ಪ ಕಾದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     networkErrorFallback: 'ನೆಟ್‌ವರ್ಕ್ ಎರರ್',
     failedToConnectDomain: 'ಡೊಮೇನ್ ಕನೆಕ್ಟ್ ಮಾಡುವುದು ವಿಫಲವಾಗಿದೆ',
@@ -336,6 +342,8 @@ export const EDITOR_TOPBAR_STRINGS: Record<Locale, Record<string, string>> = {
     failedToInvite: 'ఆహ్వానించడం విఫలమైంది',
     noCollaboratorsYet: 'ఇంకా కొలాబరేటర్లు లేరు. పైన ఎవరినైనా ఆహ్వానించండి.',
     publishFailedPrefix: 'పబ్లిష్ విఫలమైంది:',
+
+    githubPushFailedPrefix: 'GitHub పుష్ విఫలమైంది:',
     publishingSlowMsg: 'పబ్లిష్ అవ్వడానికి అనుకున్నదానికంటే ఎక్కువ సమయం పడుతోంది — మీ యాప్ ఇంకా బిల్డ్ అవుతూ ఉండవచ్చు. కొంచెం ఆగి మళ్ళీ ప్రయత్నించండి.',
     networkErrorFallback: 'నెట్‌వర్క్ ఎర్రర్',
     failedToConnectDomain: 'డొమైన్ కనెక్ట్ చేయడం విఫలమైంది',
@@ -421,6 +429,8 @@ export const EDITOR_TOPBAR_STRINGS: Record<Locale, Record<string, string>> = {
     failedToInvite: 'இன்வைட் செய்வதில் தோல்வி',
     noCollaboratorsYet: 'இதுவரை கூட்டாளிகள் இல்லை. மேலே யாரையாவது இன்வைட் செய்யுங்கள்.',
     publishFailedPrefix: 'பப்ளிஷ் தோல்வியடைந்தது:',
+
+    githubPushFailedPrefix: 'GitHub புஷ் தோல்வியடைந்தது:',
     publishingSlowMsg: 'பப்ளிஷ் ஆக எதிர்பார்த்ததை விட அதிக நேரம் ஆகிறது — உங்கள் ஆப் இன்னும் பில்ட் ஆகிக்கொண்டிருக்கலாம். சிறிது நேரம் காத்திருந்து மீண்டும் முயற்சிக்கவும்.',
     networkErrorFallback: 'நெட்வொர்க் எர்ரர்',
     failedToConnectDomain: 'டொமைனை கனெக்ட் செய்வதில் தோல்வி',

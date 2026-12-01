@@ -1,5 +1,6 @@
 import { bundleRnApp } from '@/app/api/rn-web-bundle/route'
 import { buildPreviewHtml } from '@/lib/rnw-preview/shell'
+import { scanForExposedSecrets } from '@/lib/security-scan'
 
 // The phone-framed page for a generated mobile app, shared by every link that shows one: /m/<projectId> (the
 // long-standing share link) and /preview/<token> (a per-client preview an agency can switch off). One render, so the
@@ -72,6 +73,10 @@ export async function mobileSharePage(data: { name?: string | null; files?: unkn
   const name = data.name ?? undefined
   const files = (data.files ?? {}) as Record<string, unknown>
   if (Object.keys(files).length === 0) return { status: 200, html: framePage({ name, message: 'Nothing has been built here yet.' }) }
+  // This page is public, and the bundle carries the whole source. Visitors are not told what was found.
+  if (!scanForExposedSecrets(files as Record<string, { content?: string }>).ok) {
+    return { status: 200, html: framePage({ name, message: 'This preview is paused. If this is your app, open it in WyberAi to fix it.' }) }
+  }
   try {
     const r = await bundleRnApp(files)
     if (!r.ok) {
