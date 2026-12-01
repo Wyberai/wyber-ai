@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import { envNames, envExample, projectDocument } from './project-docs'
-import { hostingFiles, hostingGuide } from './hosting-files'
+import { hostingFiles, hostingGuide, viteConfigFiles } from './hosting-files'
+import { sanitizeFiles } from './sanitize-files'
 
 const files = {
   'package.json': { content: '{"dependencies":{"react":"^19"},"devDependencies":{"vite":"^6"}}' },
@@ -47,6 +48,14 @@ describe('hosting files for a download', () => {
     expect(hostingFiles({ ...plain, 'vercel.json': { content: '{}' } })['vercel.json']).toBeUndefined()
     expect(hostingFiles({ 'package.json': { content: '{"dependencies":{"next":"16"}}' } })).toEqual({})
     expect(hostingFiles({ 'App.tsx': { content: '' } })).toEqual({})
+  })
+  it('gives a downloaded app the JSX setting it needs to open', () => {
+    const project = sanitizeFiles({ 'src/App.tsx': { content: 'export default function App() { return <main>hi</main> }' } }) as Record<string, { content: string }>
+    expect(viteConfigFiles(project)['vite.config.js']).toContain("jsx: 'automatic'")
+    expect(viteConfigFiles({ ...project, 'vite.config.ts': { content: 'x' } })).toEqual({})
+    expect(viteConfigFiles({ ...project, 'src/A.vue': { content: 'x' } })).toEqual({})
+    expect(viteConfigFiles({ 'App.tsx': { content: '' } })).toEqual({})
+    expect(fs.readFileSync('src/app/api/export/route.ts', 'utf8')).toContain('viteConfigFiles(files)')
   })
   it('the download uses them', () => {
     const route = fs.readFileSync('src/app/api/export/route.ts', 'utf8')

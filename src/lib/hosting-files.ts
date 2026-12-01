@@ -12,6 +12,17 @@ export function isViteApp(files: Files): boolean {
   } catch { return false }
 }
 
+/**
+ * Generated screens use JSX without importing React. Without a setting that says so, the downloaded project builds and
+ * then stops on opening with "React is not defined". WyberAi's own preview and publish set this themselves.
+ */
+export function viteConfigFiles(files: Files): Record<string, string> {
+  if (!isViteApp(files) || Object.keys(files).some(p => /^vite\.config\.[cm]?[tj]s$/.test(p))) return {}
+  // Vue and Svelte projects set up their own compiler.
+  if (Object.keys(files).some(p => /\.(vue|svelte)$/.test(p))) return {}
+  return { 'vite.config.js': "import { defineConfig } from 'vite'\n\nexport default defineConfig({\n  esbuild: { jsx: 'automatic' },\n})\n" }
+}
+
 export function hostingFiles(files: Files): Record<string, string> {
   if (!isViteApp(files)) return {}
   const has = (p: string) => p in files

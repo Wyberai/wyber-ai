@@ -6,7 +6,7 @@ import { rateLimit } from '@/lib/rate-limit';
 import { buildStorePack } from '@/lib/mobile-store-pack';
 import { buildExpoProject } from '@/lib/expo-project';
 import { projectDocument, envNames, envExample } from '@/lib/project-docs';
-import { hostingFiles, hostingGuide } from '@/lib/hosting-files';
+import { hostingFiles, hostingGuide, viteConfigFiles } from '@/lib/hosting-files';
 import { toNextProject, nextExportBlocker } from '@/lib/next-export';
 
 // GET — a plain clicked link (e.g. from the MCP export_code tool's response,
@@ -102,7 +102,7 @@ async function handleExport(projectId: string | null, format: string | null) {
     }
 
     // Extras for whoever receives the download. The project's own files are never replaced.
-    const extras: Record<string, string> = { ...(expo ? {} : hostingFiles(files)) };
+    const extras: Record<string, string> = { ...(expo ? {} : { ...viteConfigFiles(files), ...hostingFiles(files) }) };
     const settings = envNames(files);
     if (settings.length) extras['.env.example'] = envExample(settings);
     extras['docs/PROJECT.md'] = projectDocument(files, { name: String(project.name ?? ''), knowledge: String(project.knowledge ?? '') });
