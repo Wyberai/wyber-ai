@@ -17,6 +17,7 @@ import { isReplacementBrief } from '@/lib/byos/acceptance'
 import { isLaunchReadyMobile, floorMobileTier, MOBILE_LAUNCH_READY_CONTRACT } from '@/lib/mobile-ready'
 import { trustedConnector } from '@/lib/trusted-connector'
 import { toOpenShapePrompt } from '@/lib/open-shape'
+import { loadUserRules, userRulesPrompt } from '@/lib/user-rules'
 import { NOT_A_RECORD_APP } from '@/lib/app-spec/choose'
 import { notify } from '@/lib/push'
 import { userCurrency } from '@/lib/user-currency'
@@ -3738,6 +3739,14 @@ async function loadProjectMemory(projectId: string): Promise<string> {
   } catch { return '' }
 }
 
+// The signed-in builder's own rules (never taken from the request body).
+async function loadPersonalRules(userId: string): Promise<string> {
+  try {
+    const { createServiceClient } = await import('@/lib/supabase/server')
+    return await loadUserRules(createServiceClient(), userId)
+  } catch { return '' }
+}
+
 // Persistent, user-authored project knowledge (brand, standards, API patterns).
 // Settable in-editor and via the MCP set_project_knowledge tool. Applied on
 // EVERY build (editor or MCP), so it's read here rather than trusted from the
@@ -5080,7 +5089,7 @@ ${code}
     // away below when Supabase turns out to be connected — trading one wasted
     // read in the Supabase-connected case for zero added latency in the much
     // more common WyberCloud-or-neither case.
-    const [supabaseResult, wyberCloudResultRaw, projectMemory, storedKnowledge, templateRefRaw] = await Promise.all([
+    const [supabaseResult, wyberCloudResultRaw, projectMemory, storedKnowledge, templateRefRaw, personalRules] = await Promise.all([
       projectId ? getSupabaseContext(projectId, projectType) : Promise.resolve({ context: '', status: 'none' as SupabaseStatus }),
       projectId ? getWyberCloudContext(projectId, projectType) : Promise.resolve({ context: '', status: 'none' as SupabaseStatus }),
       projectId ? loadProjectMemory(projectId) : Promise.resolve(''),
@@ -5090,6 +5099,7 @@ ${code}
       // Client pre-loads the full template files before scaffold runs, so hint is
       // skipped when template files are already in fileContext (hasExisting=true).
       (!hasExisting && stage !== 'plan') ? getTemplateReference(prompt) : Promise.resolve(''),
+      loadPersonalRules(user.id),
     ])
     const supabaseContext = supabaseResult.context
     const supabaseStatus = supabaseResult.status
@@ -5205,6 +5215,8 @@ ${code}
 Use useState with inline mock data for all persistent data. Do NOT import or reference Supabase.
 Do NOT add any storage-notice banner or warning about data persistence — the platform handles that externally.`)
     }
+    // Before project knowledge, which is more specific and so comes later.
+    if (personalRules) perRequestParts.push(userRulesPrompt(personalRules))
     if (knowledgeContext) perRequestParts.push(knowledgeContext)
     if (templateRef) perRequestParts.push(templateRef)
 

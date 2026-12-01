@@ -4,6 +4,8 @@ import { useEditorStore } from '@/store/editor';
 import { useT } from '@/lib/i18n/useT';
 import { EDITOR_TOOLS_STRINGS } from '@/lib/i18n/dict/editor-tools';
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common';
+import { MyRules } from './MyRules';
+import { withProjectRulesTemplate, hasProjectRulesTemplate } from '@/lib/project-rules-template';
 
 interface Props {
   projectId?: string;
@@ -142,6 +144,12 @@ export function KnowledgePanel({ projectId }: Props) {
           }}
         />
       </div>
+      {loaded && !hasProjectRulesTemplate(localValue) && (
+        <div style={{ flexShrink: 0, padding: '0 14px 10px' }}>
+          <button type="button" className="btn btn-ghost" onClick={() => handleChange(withProjectRulesTemplate(localValue))} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>+ Add project plan and rules headings</button>
+        </div>
+      )}
+      <MyRules />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
