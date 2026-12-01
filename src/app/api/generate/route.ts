@@ -18,6 +18,7 @@ import { isLaunchReadyMobile, floorMobileTier, MOBILE_LAUNCH_READY_CONTRACT } fr
 import { trustedConnector } from '@/lib/trusted-connector'
 import { toOpenShapePrompt } from '@/lib/open-shape'
 import { loadUserRules, userRulesPrompt } from '@/lib/user-rules'
+import { asksForVisualEffects, VISUAL_EFFECTS_CONTRACT } from '@/lib/visual-effects'
 import { NOT_A_RECORD_APP } from '@/lib/app-spec/choose'
 import { notify } from '@/lib/push'
 import { userCurrency } from '@/lib/user-currency'
@@ -5219,6 +5220,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     if (personalRules) perRequestParts.push(userRulesPrompt(personalRules))
     if (knowledgeContext) perRequestParts.push(knowledgeContext)
     if (templateRef) perRequestParts.push(templateRef)
+    if (projectType !== 'mobile' && asksForVisualEffects(prompt)) perRequestParts.push(VISUAL_EFFECTS_CONTRACT)
 
     // APP NAME — instruct the model to generate a real product name and use it
     // in the actual generated code (title tag, hero, nav logo). Fires on every
