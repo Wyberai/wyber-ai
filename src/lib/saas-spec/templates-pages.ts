@@ -59,7 +59,7 @@ import { hashPassword, passwordHints, productName, validEmail, composeMail, type
 import { EmailPreview } from './parts'
 
 export default function AuthPage({ state, onState }: { state: SaasState; onState: (s: SaasState, welcome?: boolean) => void }) {
-  const [mode, setMode] = useState<string>(state.account ? 'in' : 'up')
+  const [mode, setMode] = useState<string>(state.account || window.location.hash.startsWith('#/app/login') ? 'in' : 'up')
   const [name, setName] = useState('')
   const [email, setEmail] = useState(state.account ? state.account.email : '')
   const [pw, setPw] = useState('')

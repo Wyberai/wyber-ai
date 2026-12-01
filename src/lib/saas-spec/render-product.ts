@@ -74,6 +74,13 @@ export default function ProductApp() {
 
   useEffect(() => { setSaved(save(store)) }, [store])
   useEffect(() => { saveState(saas) }, [saas])
+  // "Log in" on the website points at #/app/login: once signed in, that address is the dashboard.
+  useEffect(() => {
+    const toDashboard = () => { if (saas.account && saas.signedIn && window.location.hash.startsWith('#/app/login')) window.location.hash = '#/app' }
+    toDashboard()
+    window.addEventListener('hashchange', toDashboard)
+    return () => window.removeEventListener('hashchange', toDashboard)
+  }, [saas.account, saas.signedIn])
   useEffect(() => {
     const onHash = () => { setView(routeOf()); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', onHash)

@@ -6,6 +6,7 @@ import { renderSchema } from '../app-spec/render'
 import { llmsTxt, renderIndexHtml, robotsTxt, sitemapXml } from '../website-spec/seo'
 import type { SiteCopy } from '../website-spec/types'
 import { renderPlansTs } from './plans'
+import { renderBackendSql, BACKEND_SQL_PATH, BACKEND_README } from './backend-sql'
 import { renderProductApp } from './render-product'
 import { renderSite } from './render-site'
 import { EMAIL_TS, CHECKOUT_TS, HTTP_TS, STATUS_TS, STORE_TS, SUBSCRIPTION_TS, WEBHOOK_TS } from './templates-api'
@@ -89,6 +90,8 @@ export function renderSaas(spec: SaasSpec, model: SaasModel, copy: SiteCopy): Re
       'src/saas/AdminPage.tsx': ADMIN_TSX,
       'src/saas/Checklist.tsx': CHECKLIST_TSX,
       'src/saas/Legal.tsx': LEGAL_TSX,
+      [BACKEND_SQL_PATH]: renderBackendSql(app),
+      'backend/README.md': BACKEND_README,
       'api/_store.ts': STORE_TS,
       'api/_http.ts': HTTP_TS,
       'api/checkout.ts': CHECKOUT_TS,

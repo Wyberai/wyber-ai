@@ -253,7 +253,7 @@ ${hlCode}export default function Site() {
       ${mo.progress ? '<ScrollProgress />' : ''}
       <AnchorMorph />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2">Skip to content</a>
-      <${headerName} brand={BRAND} links={links}${lay.heroPhoto ? ' over' : ''} cta={<Button size="sm" onClick={() => openApp()}>{COPY.hero.cta}</Button>} />
+      <${headerName} brand={BRAND} links={links}${lay.heroPhoto ? ' over' : ''} cta={<span className="flex items-center gap-3"><a href="#/app/login" className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">Log in</a><Button size="sm" onClick={() => openApp()}>{COPY.hero.cta}</Button></span>} />
       <main id="main">
         ${hero}
         ${body}
@@ -264,7 +264,7 @@ ${hlCode}export default function Site() {
         brand={BRAND}
         description={COPY.seo.description}
         columns={[
-          { title: 'Product', links: [...links, { label: 'Open the demo', href: '#/app' }] },
+          { title: 'Product', links: [...links, { label: 'Open the demo', href: '#/app' }, { label: 'Log in', href: '#/app/login' }] },
           { title: 'Legal', links: [{ label: 'Terms', href: '#/terms' }, { label: 'Privacy policy', href: '#/privacy' }] },
         ]}
         note={'\\u00a9 ' + new Date().getFullYear() + ' ' + (OWNER.name || BRAND)}
