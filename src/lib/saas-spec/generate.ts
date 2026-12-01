@@ -1,4 +1,6 @@
 import { scrubClaims } from '../build-spec/claims'
+import { checkAppText } from '../build-checks/app-text-check'
+import { checkCopy } from '../build-checks/copy-check'
 import { askForJson } from '../build-spec/ask'
 import { parseFactsFromPrompt, stripFactsSuffix } from '../build-spec/facts'
 import type { ModelCall, ModelReply } from '../build-spec/types'
@@ -33,7 +35,8 @@ export function toFileBlocks(files: Record<string, string>): { text: string; pat
  * written after the first so the features describe screens that exist. Everything else is code. Any failure returns ok:false and the caller
  * falls back to the free-form build.
  */
-export async function generateSaas(input: SaasGenerateInput, deps: { write: ModelCall; designs?: DesignRegistry | null }): Promise<SaasGenerateResult> {
+export async function generateSaas(input: SaasGenerateInput, deps: { write: ModelCall; designs?: DesignRegistry | null; checks?: { review: ModelCall } }): Promise<SaasGenerateResult> {
+  const startedAt = Date.now()
   const usage = { inputTokens: 0, outputTokens: 0 }
   const onUsage = (r: ModelReply) => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens }
   const notes: string[] = []
@@ -68,7 +71,12 @@ export async function generateSaas(input: SaasGenerateInput, deps: { write: Mode
     validate: v => validateSaasModel(normalizeSaasModel(v), brief),
   })
   if (!asked.ok) return { ok: false, reason: 'model: ' + asked.problems.slice(0, 12).map(p => '- ' + p).join('\n'), usage }
-  const model = normalizeSaasModel(asked.value)
+  let model = normalizeSaasModel(asked.value)
+  if (deps.checks && Date.now() - startedAt < 100000) {
+    const checked = await checkAppText(model.app, input.prompt, { write: deps.write, validate: app => validateSaasModel(normalizeSaasModel({ ...model, app }), brief), onUsage })
+    model = { ...model, app: checked.model }
+    notes.push(...checked.notes)
+  }
 
   const cp = buildSaasCopyPrompt(spec, brief, model)
   const written = await askForJson<SiteCopy>({ scrub: scrubClaims, prepare: v => repairLengths(v, validateCopy(spec.site, v as SiteCopy)),
@@ -76,7 +84,13 @@ export async function generateSaas(input: SaasGenerateInput, deps: { write: Mode
     validate: v => validateCopy(spec.site, v as SiteCopy).map(i => `${i.path}: ${i.message}`),
   })
   if (!written.ok) return { ok: false, reason: 'copy: ' + written.problems.slice(0, 12).map(p => '- ' + p).join('\n'), usage }
-  const copy = normalizeCopy(spec.site, written.value)
+  let copy = normalizeCopy(spec.site, written.value)
+  if (deps.checks && Date.now() - startedAt < 140000) {
+    const checked = await checkCopy(spec.site, copy, input.prompt, { write: deps.write, review: deps.checks.review, onWriteUsage: onUsage })
+    notes.push(...checked.notes)
+    if (!checked.ok) return { ok: false, reason: checked.reason, usage }
+    copy = checked.copy
+  }
 
   let files: Record<string, string>
   try { files = renderSaas(spec, model, copy).files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }

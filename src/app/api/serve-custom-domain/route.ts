@@ -9,6 +9,16 @@ import { snapshotToMarkdown } from '@/lib/seo/static-snapshot'
 // exact matches so no custom-domain route that worked before changes behavior.
 const PWA_PATHS = new Set(['/manifest.webmanifest', '/pwa-icon-192.png', '/pwa-icon-512.png'])
 
+// What a visitor sees when there is no page to show. Our own error text is never sent to visitors.
+function visitorPage(title: string, text: string, status: number) {
+  return new NextResponse(
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:16px/1.6 system-ui,sans-serif;background:#fafafa;color:#18181b;text-align:center;padding:24px"><main><h1 style="font-size:20px;margin:0 0 8px">${title}</h1><p style="margin:0;color:#52525b">${text}</p></main></body></html>`,
+    { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
+  )
+}
+const missing = () => visitorPage("This page isn't available", 'It may have been taken down, or the address may be wrong.', 404)
+const unreachable = () => visitorPage("This page can't be loaded right now", 'Please reload in a moment.', 503)
+
 export async function GET(req: NextRequest) {
   // Prefer the query param set by the proxy rewrite, but fall back to the Host
   // header — headers always survive a rewrite even if query params are dropped.
@@ -26,7 +36,7 @@ export async function GET(req: NextRequest) {
   try {
     const admin = await createAdminClient()
 
-    const { data: projects } = await admin
+    const { data: projects, error: lookupError } = await admin
       .from('projects')
       .select('id, name, files, thumbnail_url')
       .in('custom_domain', variants)
@@ -35,7 +45,8 @@ export async function GET(req: NextRequest) {
       .limit(1)
 
     const project = projects?.[0]
-    if (!project) return new NextResponse('App not found', { status: 404 })
+    if (lookupError) { console.error('[custom-domain] lookup failed:', lookupError); return unreachable() }
+    if (!project) return missing()
 
     // PWA endpoints on the app's own origin. The proxy rewrites EVERY path on
     // a custom domain here, so /manifest.webmanifest and the icons must be
@@ -86,11 +97,14 @@ ${snapshotToMarkdown(snapshot)}
     }
 
     // Get built HTML from Supabase Storage
-    const { data: fileData } = await admin.storage
+    const { data: fileData, error: fileError } = await admin.storage
       .from('published-apps')
       .download(`${project.id}/index.html`)
 
-    if (!fileData) return new NextResponse('App not built yet', { status: 404 })
+    if (!fileData) {
+      if (fileError && !/not.?found/i.test(fileError.message)) { console.error('[custom-domain] page read failed:', fileError); return unreachable() }
+      return missing()
+    }
 
     let html = await fileData.text()
     // Same AI-search snapshot /app/[slug] serves: rendered content for
@@ -108,6 +122,7 @@ ${snapshotToMarkdown(snapshot)}
       }
     })
   } catch (err: any) {
-    return new NextResponse('Error: ' + err.message, { status: 500 })
+    console.error('[custom-domain] failed:', err)
+    return unreachable()
   }
 }

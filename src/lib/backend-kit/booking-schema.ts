@@ -25,6 +25,13 @@ create table if not exists public.bookings (
   payment_order_id text,
   created_at timestamptz not null default now()
 );
+-- Who to expect, so the business can recognise and reach the customer. Added separately so that running this again
+-- also brings an earlier table up to date.
+alter table public.bookings add column if not exists customer_name text not null default '' check (char_length(customer_name) <= 80);
+alter table public.bookings add column if not exists customer_phone text not null default '' check (char_length(customer_phone) <= 20);
+-- When each booking ends, fixed when it is made: changing a service's length later does not move earlier bookings.
+alter table public.bookings add column if not exists ends_at timestamptz;
+update public.bookings b set ends_at = b.starts_at + make_interval(mins => s.duration_minutes) from public.services s where s.id = b.service_id and b.ends_at is null;
 -- One live booking per service and start time.
 create unique index if not exists bookings_slot on public.bookings (service_id, starts_at) where status <> 'cancelled';
 
@@ -52,11 +59,17 @@ as $$ select exists (select 1 from public.business_owners o where o.user_id = au
 create or replace function public.prepare_booking() returns trigger
 language plpgsql security definer set search_path = public
 as $$
-declare price integer;
+declare price integer; length integer;
 begin
-  select s.price_paise into price from public.services s where s.id = new.service_id and s.active;
+  select s.price_paise, s.duration_minutes into price, length from public.services s where s.id = new.service_id and s.active;
   if price is null then raise exception 'That service is not available'; end if;
   if new.starts_at <= now() then raise exception 'Choose a time in the future'; end if;
+  new.ends_at := new.starts_at + make_interval(mins => length);
+  -- Bookings for one service are taken one at a time, so two people cannot both find the same time free.
+  perform pg_advisory_xact_lock(hashtextextended(new.service_id::text, 0));
+  if exists (select 1 from public.bookings b where b.service_id = new.service_id and b.status <> 'cancelled' and b.starts_at < new.ends_at and b.ends_at > new.starts_at) then
+    raise exception 'That time overlaps another booking' using errcode = 'exclusion_violation';
+  end if;
   new.amount_paise := price;
   new.status := 'pending';
   new.payment_order_id := null;
@@ -109,7 +122,7 @@ revoke all on public.business_owners, public.services, public.bookings, public.i
 grant select on public.services to anon, authenticated;
 grant insert, update, delete on public.services to authenticated;
 grant select on public.bookings, public.invoices, public.payment_events, public.business_owners to authenticated;
-grant insert (service_id, starts_at) on public.bookings to authenticated;
+grant insert (service_id, starts_at, customer_name, customer_phone) on public.bookings to authenticated;
 grant all on public.business_owners, public.services, public.bookings, public.invoices, public.payment_events to service_role;
 
 revoke execute on function public.record_payment(text, uuid, text, integer, text) from public, anon, authenticated;

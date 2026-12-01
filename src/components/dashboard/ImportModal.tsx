@@ -1,7 +1,10 @@
 'use client';
 import { useRef, useState } from 'react';
+import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
+import { IMPORT_SOURCES, isShown } from '@/lib/view-features';
 import { ImportReportView } from './ImportReportView';
 import type { ImportReport } from '@/lib/import/collect';
+import { packFolder, MAX_UPLOAD_BYTES } from '@/lib/import/folder';
 import { useRouter } from 'next/navigation';
 import { Dialog } from '@/components/ui/dialog';
 import { useT } from '@/lib/i18n/useT';
@@ -14,7 +17,7 @@ interface Props {
 }
 
 type Tab = 'web' | 'mobile' | 'website' | 'saas' | 'workflow';
-type InputMode = 'zip' | 'github' | 'json';
+type InputMode = 'zip' | 'folder' | 'github' | 'json';
 
 const TAB_META: { id: Tab; labelKey: keyof typeof DASHBOARD_STRINGS['en']; color: string; icon: React.ReactNode }[] = [
   {
@@ -51,6 +54,8 @@ export function ImportModal({ open, onClose }: Props) {
   const router = useRouter();
 
   // Code-import state
+  const { view } = useViewMode();
+  useViewFromAccount();
   const [tab, setTab] = useState<Tab>('web');
   const [mode, setMode] = useState<InputMode>('zip');
   const [projectName, setProjectName] = useState('');
@@ -60,6 +65,10 @@ export function ImportModal({ open, onClose }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const folderRef = useRef<HTMLInputElement>(null);
+  // A chosen folder, packed in the browser into the same kind of file a ZIP upload sends.
+  const [folder, setFolder] = useState<{ name: string; zip: Blob; sent: number; skipped: Record<string, number>; stamp: number } | null>(null);
+  const [packing, setPacking] = useState(false);
   // Shown before a project is created, when there is something the person should know. It belongs to the exact
   // source and type it was made for.
   const [review, setReview] = useState<{ report: ImportReport; key: string } | null>(null);
@@ -74,7 +83,7 @@ export function ImportModal({ open, onClose }: Props) {
   const isWorkflow = tab === 'workflow';
   const accept = isWorkflow ? '.json,application/json' : '.zip,application/zip';
 
-  const reset = () => { setFile(null); setGithubUrl(''); setProjectName(''); setError(null); setLoading(false); };
+  const reset = () => { setFile(null); setFolder(null); setGithubUrl(''); setProjectName(''); setError(null); setLoading(false); };
   const switchTab = (newTab: Tab) => {
     setTab(newTab);
     reset();
@@ -87,6 +96,27 @@ export function ImportModal({ open, onClose }: Props) {
     if (!isWorkflow && !f.name.endsWith('.zip')) { setError(t('pleaseUploadZip')); return; }
     setFile(f);
     if (!projectName) setProjectName(f.name.replace(/\.(zip|json)$/i, ''));
+  };
+
+  const handleFolder = async (list: FileList) => {
+    setError(null); setFolder(null);
+    if (!list.length) return;
+    setPacking(true);
+    try {
+      const packed = await packFolder(Array.from(list, f => ({ path: f.webkitRelativePath || f.name, size: f.size, text: () => f.text(), bytes: async () => new Uint8Array(await f.arrayBuffer()) })));
+      const JSZip = (await import('jszip')).default;
+      const zip = new JSZip();
+      for (const entry of packed.entries) zip.file(entry.path, entry.content, { createFolders: false });
+      // Pictures are already compressed.
+      for (const picture of packed.pictures) zip.file(picture.path, picture.bytes, { createFolders: false, compression: 'STORE' });
+      const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+      if (blob.size > MAX_UPLOAD_BYTES) setError(t('folderTooLarge'));
+      else {
+        setFolder({ name: packed.name, zip: blob, sent: packed.entries.length, skipped: packed.skipped, stamp: Date.now() });
+        if (!projectName) setProjectName(packed.name);
+      }
+    } catch { setError(t('folderNotRead')); }
+    setPacking(false);
   };
 
   const onDrop = (e: React.DragEvent) => {
@@ -117,7 +147,7 @@ export function ImportModal({ open, onClose }: Props) {
 
   const projectType = tab === 'mobile' ? 'mobile' : tab === 'website' ? 'website' : tab === 'saas' ? 'saas' : 'app';
 
-  const sourceKey = `${tab}|${mode}|${mode === 'zip' ? `${file?.name}|${file?.size}|${file?.lastModified}` : githubUrl.trim()}`;
+  const sourceKey = `${tab}|${mode}|${mode === 'zip' ? `${file?.name}|${file?.size}|${file?.lastModified}` : mode === 'folder' ? `${folder?.name}|${folder?.stamp}` : githubUrl.trim()}`;
   const reviewed = review && review.key === sourceKey ? review.report : null;
 
   const submit = async () => {
@@ -143,11 +173,15 @@ export function ImportModal({ open, onClose }: Props) {
         return;
       }
 
-      if (mode === 'zip') {
-        if (!file) { setError(t('uploadZipFile')); setLoading(false); return; }
+      if (mode === 'zip' || mode === 'folder') {
+        const upload = mode === 'zip' ? file : folder && new File([folder.zip], `${folder.name}.zip`, { type: 'application/zip' });
+        if (!upload) { setError(t(mode === 'zip' ? 'uploadZipFile' : 'chooseFolderFirst')); setLoading(false); return; }
+        // The hosting service refuses a larger request before our code sees it, with no readable answer.
+        if (upload.size > MAX_UPLOAD_BYTES) { setError(t('zipTooLarge')); setLoading(false); return; }
         const fd = new FormData();
-        fd.append('file', file);
-        fd.append('name', projectName.trim() || file.name.replace('.zip', ''));
+        fd.append('file', upload);
+        fd.append('name', projectName.trim() || upload.name.replace('.zip', ''));
+        if (mode === 'folder' && folder) { fd.append('source', 'folder'); fd.append('skipped', JSON.stringify(folder.skipped)); }
         fd.append('type', projectType);
         if (confirmed) fd.append('confirm', 'true');
         const res = await fetch('/api/projects/import', { method: 'POST', body: fd });
@@ -326,7 +360,7 @@ export function ImportModal({ open, onClose }: Props) {
           background: CARD, borderRadius: 10, border: `1px solid ${BORDER}`,
           marginBottom: 14,
         }}>
-          {TAB_META.map(m => (
+          {TAB_META.filter(m => m.id !== 'workflow' || isShown(IMPORT_SOURCES.json, view)).map(m => (
             <button
               key={m.id}
               onClick={() => switchTab(m.id)}
@@ -351,10 +385,10 @@ export function ImportModal({ open, onClose }: Props) {
         {/* ── Mode toggle (zip / github) — not for workflow ── */}
         {!isWorkflow && (
           <div style={{ display: 'flex', gap: 4, marginBottom: 13 }}>
-            {(['zip', 'github'] as const).map(m => (
+            {(['zip', 'folder', 'github'] as const).filter(m => isShown(IMPORT_SOURCES[m], view)).map(m => (
               <button
                 key={m}
-                onClick={() => { setMode(m); setFile(null); setGithubUrl(''); setError(null); }}
+                onClick={() => { setMode(m); setFile(null); setFolder(null); setGithubUrl(''); setError(null); }}
                 style={{
                   flex: 1, padding: '7px 0', borderRadius: 8,
                   border: `1px solid ${mode === m ? activeColor + '60' : BORDER}`,
@@ -363,7 +397,7 @@ export function ImportModal({ open, onClose }: Props) {
                   fontSize: 12.5, fontWeight: 600, cursor: 'pointer',
                 }}
               >
-                {m === 'zip' ? `⬆ ${t('importUploadZip')}` : t('importGithubUrlBtn')}
+                {m === 'zip' ? `⬆ ${t('importUploadZip')}` : m === 'folder' ? t('importChooseFolder') : t('importGithubUrlBtn')}
               </button>
             ))}
           </div>
@@ -387,7 +421,25 @@ export function ImportModal({ open, onClose }: Props) {
         </div>
 
         {/* ── File drop / GitHub URL ── */}
-        {(mode === 'zip' || mode === 'json') ? (
+        {mode === 'folder' ? (
+          <div style={{ marginBottom: 13 }}>
+            <button
+              type="button"
+              onClick={() => folderRef.current?.click()}
+              disabled={packing}
+              style={{ width: '100%', border: `2px dashed ${folder ? activeColor + '80' : BORDER}`, borderRadius: 10, padding: '22px 20px', background: 'transparent', color: folder ? activeColor : MUTED, fontSize: 13.5, fontWeight: 600, cursor: packing ? 'wait' : 'pointer' }}
+            >
+              {packing ? t('readingFolder') : folder ? `✓ ${folder.name} — ${t('clickToReplace')}` : t('importChooseFolder')}
+            </button>
+            <p style={{ fontSize: 12, color: DIM, margin: '6px 0 0', lineHeight: 1.5 }}>{t('folderPrivacyNote')}</p>
+            <input
+              // Not in React's list of input attributes, so it is set on the element itself.
+              ref={el => { folderRef.current = el; el?.setAttribute('webkitdirectory', ''); }}
+              type="file" multiple style={{ display: 'none' }} aria-label={t('importChooseFolder')}
+              onChange={e => { if (e.target.files) void handleFolder(e.target.files); e.target.value = ''; }}
+            />
+          </div>
+        ) : (mode === 'zip' || mode === 'json') ? (
           <div style={{ marginBottom: 13 }}>
             <label style={{ fontSize: 12, fontWeight: 600, color: MUTED, display: 'block', marginBottom: 5 }}>
               {isWorkflow ? t('n8nWorkflowJsonLabel') : getZipLabel()}
@@ -483,7 +535,7 @@ export function ImportModal({ open, onClose }: Props) {
           </button>
           <button
             onClick={submit}
-            disabled={loading}
+            disabled={loading || packing}
             style={{
               flex: 1, padding: '10px 18px', borderRadius: 9, border: 'none',
               background: loading ? DIM : activeColor,

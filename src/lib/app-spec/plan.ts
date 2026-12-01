@@ -22,6 +22,11 @@ export function pickAppDirection(prompt: string, o: AppPlanOptions): Direction {
   return pool[Math.floor(rnd() * pool.length)]
 }
 
+/** Boards and schedules need the width, so they lean to a menu across the top; the rest lean to the side. */
+export function appNavFor(intent: AppSpec['brief']['intent'], seed: string): 'side' | 'top' {
+  return seededRandom(seed + ':appnav')() < (intent === 'pipeline' || intent === 'booking' ? 0.7 : 0.35) ? 'top' : 'side'
+}
+
 export function appLayoutFor(d: Direction, seed: string): AppLayoutPlan {
   const r = seededRandom(seed + ':applayout')
   const dense = d.group === 'tool' || d.group === 'light-tech'
@@ -42,7 +47,7 @@ export function planApp(prompt: string, o: AppPlanOptions): AppSpec {
     version: 1,
     brief,
     direction: { id: d.id, name: d.name, group: d.group, mode: d.palette.mode },
-    layout: appLayoutFor(d, o.seed),
+    layout: { ...appLayoutFor(d, o.seed), nav: appNavFor(brief.intent, o.seed) },
     blueprint: APP_BLUEPRINTS[brief.intent].id,
   }
 }

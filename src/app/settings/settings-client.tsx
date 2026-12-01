@@ -1,6 +1,9 @@
 'use client'
 export const dynamic = 'force-dynamic';
 import { useState, useEffect } from 'react';
+import { DeveloperModeSetting } from '@/components/editor/ViewChoice';
+import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
+import { SETTINGS_TABS, isShown } from '@/lib/view-features';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { MODEL_META, MODEL_MULTIPLIERS, estimateCost, tierAllowedForPlan, type ModelTier } from '@/lib/credits';
@@ -304,6 +307,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
   const { locale, setLocale } = useLocale();
   const t = useT(SETTINGS_STRINGS);
   const tc = useT(COMMON_STRINGS);
+  const { view } = useViewMode();
+  useViewFromAccount();
   const [tab, setTab] = useState<Tab>(() => {
     if (typeof window !== 'undefined') {
       const p = new URLSearchParams(window.location.search).get('tab') as Tab | null
@@ -417,7 +422,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           <WyberLogo markSize={24} wordmarkSize={14} />
         </a>
         <div style={{ fontSize: 11, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8, padding: '0 12px' }}>{tc('settings')}</div>
-        {TAB_META.map(tm => (
+        {/* General lists the everyday sections. One that was opened by a direct link stays listed while open. */}
+        {TAB_META.filter(tm => tm.id === tab || isShown(SETTINGS_TABS[tm.id], view)).map(tm => (
           <button key={tm.id} onClick={() => setTab(tm.id)} style={{ ...S.tabBtn(tab === tm.id), color: tm.id === 'danger' ? (tab === tm.id ? '#ef4444' : '#8797ab') : undefined }}>
             <span style={{ fontSize: 14 }}>{tm.icon}</span>{t(tm.labelKey)}
           </button>
@@ -476,6 +482,10 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                 <span style={{ padding: '5px 12px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.08)', color: '#fafafa', fontSize: 12, fontFamily: 'inherit' }}>{t('appearanceDarkPill')}</span>
               </div>
             </div>
+          </div>
+
+          <div style={S.card}>
+            <DeveloperModeSetting />
           </div>
 
           {/* Language — gated to India/INR users, same signal the homepage toggle uses.

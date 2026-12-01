@@ -8,6 +8,8 @@ import { buildExpoProject } from '@/lib/expo-project';
 import { projectDocument, envNames, envExample } from '@/lib/project-docs';
 import { hostingFiles, hostingGuide, viteConfigFiles } from '@/lib/hosting-files';
 import { toNextProject, nextExportBlocker } from '@/lib/next-export';
+import { buildProjectFiles, atProjectPaths } from '@/lib/project-files/build';
+import { loadProjectRecords } from '@/lib/project-files/records';
 
 // GET — a plain clicked link (e.g. from the MCP export_code tool's response,
 // which can only ever offer a URL for the user to click, not fire a POST)
@@ -110,6 +112,8 @@ async function handleExport(projectId: string | null, format: string | null) {
     if (!scanForExposedSecrets({ 'docs/PROJECT.md': { content: extras['docs/PROJECT.md'] } }).ok) {
       extras['docs/PROJECT.md'] = projectDocument(files, { name: String(project.name ?? '') });
     }
+    // The project files. The download still works if the history behind them cannot be read.
+    try { Object.assign(extras, atProjectPaths(buildProjectFiles(await loadProjectRecords(supabase, project)))) } catch (e) { console.error('[export] project files failed', projectId, e) }
     for (const [path, content] of Object.entries(extras)) if (!(path in files)) zip.file(path, content);
 
     const hasSupabaseEnv = Object.keys(files).some(p => /supabase/i.test(p));

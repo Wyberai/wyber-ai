@@ -1,3 +1,4 @@
+import { readJsonBody } from '@/lib/compressed-body-server';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { isAdminEmail } from '@/lib/admin';
@@ -10,7 +11,10 @@ export async function PATCH(req: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const { projectId, files, expectedUpdatedAt } = await req.json();
+  // A large project arrives compressed (lib/compressed-body).
+  const body = await readJsonBody<{ projectId?: string; files?: unknown; expectedUpdatedAt?: string }>(req);
+  if (!body) return NextResponse.json({ error: 'The project could not be read' }, { status: 400 });
+  const { projectId, files, expectedUpdatedAt } = body;
   if (!projectId) return NextResponse.json({ error: 'Missing projectId' }, { status: 400 });
 
   // Multi-tab conflict guard (optimistic concurrency): the client sends the

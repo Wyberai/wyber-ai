@@ -17,7 +17,9 @@ import { isReplacementBrief } from '@/lib/byos/acceptance'
 import { isLaunchReadyMobile, floorMobileTier, MOBILE_LAUNCH_READY_CONTRACT } from '@/lib/mobile-ready'
 import { trustedConnector } from '@/lib/trusted-connector'
 import { toOpenShapePrompt } from '@/lib/open-shape'
-import { loadUserRules, userRulesPrompt } from '@/lib/user-rules'
+import { loadUserRules, userRulesPrompt, withBuilderRules } from '@/lib/user-rules'
+import { isExactRequest, exactSystemPrompt } from '@/lib/exact-request'
+import { relevantEarlierRequests, earlierRequestsPrompt, originalRequest, originalRequestPrompt, skipsPersonalRules } from '@/lib/memory/recall'
 import { asksForVisualEffects, VISUAL_EFFECTS_CONTRACT } from '@/lib/visual-effects'
 import { NOT_A_RECORD_APP } from '@/lib/app-spec/choose'
 import { notify } from '@/lib/push'
@@ -3748,6 +3750,28 @@ async function loadPersonalRules(userId: string): Promise<string> {
   } catch { return '' }
 }
 
+// Older requests in this project that look related to the new one (src/lib/memory/recall). Best effort.
+async function loadEarlierRequests(projectId: string, prompt: string): Promise<string[]> {
+  if (!projectId) return []
+  try {
+    const { createServiceClient } = await import('@/lib/supabase/server')
+    const { data, error } = await createServiceClient().from('project_messages').select('content').eq('project_id', projectId).eq('role', 'user').order('created_at', { ascending: false }).limit(200)
+    if (error || !data) return []
+    return relevantEarlierRequests(data.map(m => String(m.content ?? '')).reverse(), prompt)
+  } catch { return [] }
+}
+
+// The request that created a long project (src/lib/memory/recall). Best effort.
+async function loadOriginalRequest(projectId: string): Promise<string> {
+  if (!projectId) return ''
+  try {
+    const { createServiceClient } = await import('@/lib/supabase/server')
+    const { data, count, error } = await createServiceClient().from('project_messages').select('content', { count: 'exact' }).eq('project_id', projectId).eq('role', 'user').order('created_at', { ascending: true }).limit(1)
+    if (error || !data) return ''
+    return originalRequest(String(data[0]?.content ?? ''), count ?? 0)
+  } catch { return '' }
+}
+
 // Persistent, user-authored project knowledge (brand, standards, API patterns).
 // Settable in-editor and via the MCP set_project_knowledge tool. Applied on
 // EVERY build (editor or MCP), so it's read here rather than trusted from the
@@ -3789,7 +3813,7 @@ async function updateProjectMemory(opts: {
       model: CHEAP_MODEL,
       thinking: CHEAP_THINKING,
       max_tokens: 700,
-      system: `You maintain a compact long-term memory of a web/mobile app a user is building with an AI builder. Merge the new turn into the existing memory. Keep ONLY durable facts that help future edits: what the app is, its main screens/features, the data model/schema, design conventions, integrations (e.g. Supabase), and standing user preferences. Drop one-off chatter. Terse note form, <=900 characters. Output ONLY the updated memory text — no preamble, no markdown headers.`,
+      system: `You maintain a compact long-term memory of a web/mobile app a user is building with an AI builder. Merge the new turn into the existing memory. Keep ONLY durable facts that help future edits: what the app is, its main screens/features, the data model/schema, design conventions, integrations (e.g. Supabase), standing user preferences, decisions with the reason when one was given, and problems still open. Never add something the existing memory and this turn do not say, and never record passwords, keys or customer details. Drop one-off chatter. Terse note form, <=900 characters. Output ONLY the updated memory text — no preamble, no markdown headers.`,
       messages: [{
         role: 'user',
         content: `EXISTING MEMORY:\n${prevMemory || '(none yet)'}\n\nNEW TURN — user ${isNewBuild ? 'built a new app' : 'requested a change'}:\nUSER: ${userPrompt.slice(0, 1500)}\nBUILDER DID: ${builtSummary || '(applied code changes)'}\n\nReturn the updated memory.`,
@@ -4150,6 +4174,8 @@ export async function POST(req: NextRequest) {
     const isNewBuild = typeof isFirstBuild === 'boolean'
       ? isFirstBuild
       : (!fileContext || fileContext.length < 200)
+    // A first build that asks for one narrow thing gets that thing, not a product (lib/exact-request). Price unchanged.
+    const exactRequest = isNewBuild && stage === 'full' && !selfHeal && projectType !== 'mobile' && isExactRequest(prompt)
     // Tool-use (Phase 5): real write_file/edit_file tool calls instead of
     // <file>/<edit> text tags. Started on new builds only (the 'fill' stage
     // this was originally scoped for turned out to be disabled dead code —
@@ -5090,7 +5116,7 @@ ${code}
     // away below when Supabase turns out to be connected — trading one wasted
     // read in the Supabase-connected case for zero added latency in the much
     // more common WyberCloud-or-neither case.
-    const [supabaseResult, wyberCloudResultRaw, projectMemory, storedKnowledge, templateRefRaw, personalRules] = await Promise.all([
+    const [supabaseResult, wyberCloudResultRaw, projectMemory, storedKnowledge, templateRefRaw, allPersonalRules, earlierRequests] = await Promise.all([
       projectId ? getSupabaseContext(projectId, projectType) : Promise.resolve({ context: '', status: 'none' as SupabaseStatus }),
       projectId ? getWyberCloudContext(projectId, projectType) : Promise.resolve({ context: '', status: 'none' as SupabaseStatus }),
       projectId ? loadProjectMemory(projectId) : Promise.resolve(''),
@@ -5101,6 +5127,7 @@ ${code}
       // skipped when template files are already in fileContext (hasExisting=true).
       (!hasExisting && stage !== 'plan') ? getTemplateReference(prompt) : Promise.resolve(''),
       loadPersonalRules(user.id),
+      stage === 'full' || stage === 'plan' ? loadEarlierRequests(projectId, prompt) : Promise.resolve([] as string[]),
     ])
     const supabaseContext = supabaseResult.context
     const supabaseStatus = supabaseResult.status
@@ -5113,6 +5140,8 @@ ${code}
     // (settable via MCP) so both apply on every build.
     const mergedKnowledge = [String(knowledge ?? '').trim(), storedKnowledge].filter(Boolean).join('\n\n')
     const knowledgeContext = mergedKnowledge ? `\n\n${mergedKnowledge}` : ''
+    // A project can keep the person's cross-project rules out, for client work.
+    const personalRules = skipsPersonalRules(mergedKnowledge) ? '' : allPersonalRules
     const templateRef = templateRefRaw
 
     // effectiveFileContext/effectiveHasExisting are initialized above at declaration
@@ -5217,6 +5246,12 @@ Use useState with inline mock data for all persistent data. Do NOT import or ref
 Do NOT add any storage-notice banner or warning about data persistence — the platform handles that externally.`)
     }
     // Before project knowledge, which is more specific and so comes later.
+    // On changes only: a first build has nothing earlier, and a repair pass is told exactly what to repair.
+    if (!isNewBuild && !selfHeal && (stage === 'full' || stage === 'plan')) {
+      const first = await loadOriginalRequest(projectId)
+      if (first) perRequestParts.push(originalRequestPrompt(first))
+    }
+    if (earlierRequests.length) perRequestParts.push(earlierRequestsPrompt(earlierRequests))
     if (personalRules) perRequestParts.push(userRulesPrompt(personalRules))
     if (knowledgeContext) perRequestParts.push(knowledgeContext)
     if (templateRef) perRequestParts.push(templateRef)
@@ -5479,6 +5514,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         + (useToolUse ? toolUseOutputRule : outputRule)
       // An app the templates turned down on its first build keeps the open contract on every later edit (open-shape.ts).
       if (appShape === 'open') staticSystemPrompt = toOpenShapePrompt(staticSystemPrompt, { web: WEBAPP_LAUNCH_READY_CONTRACT, mobile: MOBILE_LAUNCH_READY_CONTRACT })
+      if (exactRequest) staticSystemPrompt = exactSystemPrompt(useToolUse ? toolUseOutputRule : outputRule)
       // Both staged-pass prompts below override rule 9's "end with a question"
       // guidance on purpose: rule 9 is written for an interactive turn where a
       // real person reads the question and replies. Scaffold/fill passes are
@@ -5547,7 +5583,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     }
 
     // Prepend per-request context to the user message to keep the static system byte-stable for caching
-    const contextPrefix = perRequestParts.filter(Boolean).join('')
+    // An exact request keeps only the person's own rules and project knowledge: no design seeds or product extras.
+    const contextPrefix = (exactRequest ? [knowledgeContext, userRulesPrompt(personalRules)] : perRequestParts).filter(Boolean).join('')
     if (contextPrefix) {
       if (Array.isArray(userContent)) {
         userContent = userContent.map(block =>
@@ -5710,18 +5747,44 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       // from the Wyber UI kit (src/lib/website-spec). ANY failure (plan, copy validation, timeout) falls through to the existing
       // free-form build below, so this can only add a path, never remove one.
       let handledBySpec = false
-      if (isNewBuild && stage === 'full' && !selfHeal && projectType === 'website' && isLaunchReadyWebsite(projectType) && (await import('@/lib/website-spec/flag')).websiteSpecEnabled()) {
+      // The kind the planned build used, for the shadow log below (null = the free-form build ran).
+      let liveSpecKind: string | null = null
+      // Shadow mode (UNDERSTAND_SHADOW=on, default OFF): the Understand step runs after the response and only records its answer.
+      if (isNewBuild && (stage === 'full' || stage === 'scaffold') && !selfHeal && (await import('@/lib/understand/shadow')).understandShadowEnabled() && !exactRequest) {
+        after(async () => {
+          const [{ runUnderstandShadow }, { cheapModelCall }] = await Promise.all([import('@/lib/understand/shadow'), import('@/lib/understand/model-call')])
+          await runUnderstandShadow(
+            { prompt, routeProjectType: projectType, projectId: projectId ?? null, buildId: buildId ?? null, liveKind: liveSpecKind },
+            cheapModelCall(client),
+            async row => await (await createAdminClient()).from('understand_shadow').insert(row),
+          )
+        })
+      }
+      if (!exactRequest && isNewBuild && stage === 'full' && !selfHeal && projectType === 'website' && isLaunchReadyWebsite(projectType) && (await import('@/lib/website-spec/flag')).websiteSpecEnabled()) {
+        // UNDERSTAND_BRIEF=on (default OFF): the model says what kind of site this is; see lib/understand/website-kind.
+        let understoodKind: import('@/lib/website-spec/types').IntentId | undefined
+        if ((await import('@/lib/understand/website-kind')).understandBriefEnabled()) {
+          const [{ websiteKindFor }, { cheapModelCall }] = await Promise.all([import('@/lib/understand/website-kind'), import('@/lib/understand/model-call')])
+          const read = await websiteKindFor(prompt, cheapModelCall(client))
+          understoodKind = read.kind
+          console.log(`[understand] buildId=${buildId ?? ''} website kind=${read.kind} source=${read.source} input=${read.usage.inputTokens} output=${read.usage.outputTokens}`)
+        }
+        // BUILD_CHECKS=on (default OFF): the plan and the written copy are checked by a second model (lib/build-checks).
+        const buildChecks = process.env.BUILD_CHECKS === 'on'
+          ? { review: (await import('@/lib/understand/model-call')).cheapModelCall(client) }
+          : undefined
         try {
           const { generateWebsite } = await import('@/lib/website-spec')
           const SPEC_TIMEOUT_MS = Number(process.env.WEBSITE_SPEC_TIMEOUT_MS) || 220000
           let specTimer: ReturnType<typeof setTimeout> | undefined
           const specResult = await Promise.race([
             generateWebsite(
-              { prompt, seed: String(projectId ?? buildId ?? prompt) },
+              { prompt, seed: String(projectId ?? buildId ?? prompt), kind: understoodKind },
               {
                 designs: await designRegistry(),
+                checks: buildChecks,
                 writeCopy: async (system, user) => {
-                  const m = await client.messages.create({ model, max_tokens: 8000, system, messages: [{ role: 'user', content: user }] })
+                  const m = await client.messages.create({ model, max_tokens: 8000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
                   const text = m.content.map(b => (b.type === 'text' ? b.text : '')).join('')
                   return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
                 },
@@ -5732,6 +5795,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
           totalInputTokens += specResult.usage.inputTokens
           totalOutputTokens += specResult.usage.outputTokens
           if (specResult.ok) {
+            liveSpecKind = specResult.spec.brief.intent
             const specText = `[progress: Planning your site (${specResult.spec.brief.intent}, ${specResult.spec.direction.name})]\n` + specResult.text
             // Same security review every other build path gets: the rendered files go through the Sentinel rules. A blocking finding
             // (a secret in the source, a service-role client) means this path is not used and the free-form build takes over.
@@ -5774,7 +5838,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       // ── Spec-driven web app build (flag WEBAPP_SPEC_BUILD=on, default OFF) ───────────────────────────────────────
       // Same recipe for web apps (src/lib/app-spec): the model writes the DOMAIN MODEL (entities, fields, sample rows, metrics) as JSON,
       // a fixed, tested runtime renders every screen, so the launch-ready contract is met by construction. Any failure falls through.
-      if (!handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType !== 'mobile' && projectType !== 'website' && projectType !== 'saas' && isLaunchReadyApp(projectType) && (await import('@/lib/app-spec/flag')).webappSpecEnabled()) {
+      if (!exactRequest && !handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType !== 'mobile' && projectType !== 'website' && projectType !== 'saas' && isLaunchReadyApp(projectType) && (await import('@/lib/app-spec/flag')).webappSpecEnabled()) {
         try {
           const { generateApp } = await import('@/lib/app-spec')
           const APP_SPEC_TIMEOUT_MS = Number(process.env.WEBAPP_SPEC_TIMEOUT_MS) || 150000
@@ -5784,8 +5848,9 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
               { prompt, seed: String(projectId ?? buildId ?? prompt) },
               {
                 designs: await designRegistry(),
+                checkText: process.env.BUILD_CHECKS === 'on',
                 writeModel: async (system, user) => {
-                  const m = await client.messages.create({ model, max_tokens: 10000, system, messages: [{ role: 'user', content: user }] })
+                  const m = await client.messages.create({ model, max_tokens: 10000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
                   const text = m.content.map(b => (b.type === 'text' ? b.text : '')).join('')
                   return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
                 },
@@ -5796,6 +5861,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
           totalInputTokens += appResult.usage.inputTokens
           totalOutputTokens += appResult.usage.outputTokens
           if (appResult.ok) {
+            liveSpecKind = appResult.spec.brief.intent
             const appText = `[progress: Planning your app (${appResult.spec.brief.intent}, ${appResult.spec.direction.name})]\n` + appResult.text
             const appFiles = parseGenerationOutput(appText).files
             const appVetoes = appFiles.flatMap(f => reviewEmittedFile(f.path, f.content, '', { nextId: createFindingIdGenerator() })).filter(vetoEligible)
@@ -5837,14 +5903,14 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       // ── Spec-driven SaaS and Replace-your-SaaS build (flag SAAS_SPEC_BUILD=on, default OFF) ─────────────────────
       // Marketing site + product + SaaS contract from fixed, tested templates (src/lib/saas-spec); the model writes only data (product model, plans, copy).
       // A replacement brief becomes an internal tool covering its checklist. Any failure, or a blocking security finding, falls through.
-      if (!handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType === 'saas' && isLaunchReadySaas(projectType) && (await import('@/lib/saas-spec/flag')).saasSpecEnabled()) {
+      if (!exactRequest && !handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType === 'saas' && isLaunchReadySaas(projectType) && (await import('@/lib/saas-spec/flag')).saasSpecEnabled()) {
         try {
           const { runSaasSpec } = await import('@/lib/saas-spec/run')
           const SAAS_SPEC_TIMEOUT_MS = Number(process.env.SAAS_SPEC_TIMEOUT_MS) || 240000
           let saasTimer: ReturnType<typeof setTimeout> | undefined
           const saasResult = await Promise.race([
-            runSaasSpec({ prompt, seed: String(projectId ?? buildId ?? prompt), designs: await designRegistry() }, async (system, user) => {
-              const m = await client.messages.create({ model, max_tokens: 12000, system, messages: [{ role: 'user', content: user }] })
+            runSaasSpec({ prompt, seed: String(projectId ?? buildId ?? prompt), designs: await designRegistry(), checks: process.env.BUILD_CHECKS === 'on' ? { review: (await import('@/lib/understand/model-call')).cheapModelCall(client) } : undefined }, async (system, user) => {
+              const m = await client.messages.create({ model, max_tokens: 12000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
               return { text: m.content.map(b => (b.type === 'text' ? b.text : '')).join(''), inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
             }),
             new Promise<never>((_, reject) => { saasTimer = setTimeout(() => reject(new Error(`saas-spec exceeded ${SAAS_SPEC_TIMEOUT_MS}ms`)), SAAS_SPEC_TIMEOUT_MS) }),
@@ -5852,6 +5918,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
           totalInputTokens += saasResult.usage.inputTokens
           totalOutputTokens += saasResult.usage.outputTokens
           if (saasResult.ok) {
+            liveSpecKind = saasResult.kind
             const saasText = `[progress: ${saasResult.label}]
 ` + saasResult.text
             const saasFiles = parseGenerationOutput(saasText).files
@@ -5887,7 +5954,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       // ── Spec-driven mobile build (flag MOBILE_SPEC_BUILD=on, default OFF) ──────────────────────────────────────────
       // Same recipe for Expo apps (src/lib/mobile-spec): the model writes the DOMAIN MODEL as JSON, a fixed, tested React Native kit and
       // runtime render every screen, so the mobile launch-ready contract is met by construction. Any failure falls through.
-      if (!handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType === 'mobile' && isLaunchReadyMobile(projectType) && (await import('@/lib/mobile-spec/flag')).mobileSpecEnabled()) {
+      if (!exactRequest && !handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType === 'mobile' && isLaunchReadyMobile(projectType) && (await import('@/lib/mobile-spec/flag')).mobileSpecEnabled()) {
         try {
           const { generateMobileApp } = await import('@/lib/mobile-spec')
           const MOBILE_SPEC_TIMEOUT_MS = Number(process.env.MOBILE_SPEC_TIMEOUT_MS) || 150000
@@ -5896,8 +5963,9 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
             generateMobileApp(
               { prompt, seed: String(projectId ?? buildId ?? prompt) },
               {
+                checkText: process.env.BUILD_CHECKS === 'on',
                 writeModel: async (system, user) => {
-                  const m = await client.messages.create({ model, max_tokens: 10000, system, messages: [{ role: 'user', content: user }] })
+                  const m = await client.messages.create({ model, max_tokens: 10000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
                   const text = m.content.map(b => (b.type === 'text' ? b.text : '')).join('')
                   return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
                 },
@@ -5908,6 +5976,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
           totalInputTokens += mobResult.usage.inputTokens
           totalOutputTokens += mobResult.usage.outputTokens
           if (mobResult.ok) {
+            liveSpecKind = mobResult.spec.brief.intent
             const mobText = `[progress: Planning your app (${mobResult.spec.brief.intent}, ${mobResult.spec.direction.name})]
 ` + mobResult.text
             const mobFiles = parseGenerationOutput(mobText).files

@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { PHONE_REST, phoneLauncherBottom } from '@/lib/launcher-position'
 import { useEditorStore, type FileNode } from '@/store/editor'
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { creditCost } from '@/lib/credits'
@@ -131,6 +132,18 @@ function WybermanInner() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [isNarrow, setIsNarrow] = useState(false)
+  const [phoneBottom, setPhoneBottom] = useState(PHONE_REST)
+  // On a phone the message box grows and shrinks, and is only on screen in some views, so its place is checked often.
+  useEffect(() => {
+    if (!isNarrow) return
+    const place = () => {
+      const boxes = [...document.querySelectorAll('textarea.wy-chat-input')].map(t => (t.parentElement ?? t).getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0)
+      setPhoneBottom(phoneLauncherBottom(window.innerHeight, boxes[0] ?? null))
+    }
+    place()
+    const timer = window.setInterval(place, 400)
+    return () => window.clearInterval(timer)
+  }, [isNarrow])
   const [fixStatus, setFixStatus] = useState<'idle' | 'looking' | 'proposed' | 'applying' | 'applied' | 'none-found'>('idle')
   const [proposedFix, setProposedFix] = useState<ProposedFix | null>(null)
   const secScan = useBeastScanRunner()
@@ -445,7 +458,7 @@ function WybermanInner() {
           // narrow screens is clear; desktop's 3-column layout has no composer
           // there, so it keeps its original right-side spot.
           // Bottom-LEFT on every layout: on desktop the bottom-right is where the chat's send button is, and the bubble sat on top of it.
-          position: 'fixed', bottom: isNarrow ? 72 : 24, left: 20, zIndex: 400,
+          position: 'fixed', bottom: isNarrow ? phoneBottom : 24, left: 20, zIndex: 400,
           width: 50, height: 50, borderRadius: '50%',
           background: 'var(--bg-elevated, #18181F)', border: '1px solid var(--ide-border, #2A2A35)',
           cursor: 'pointer', boxShadow: previewError && previewHealFailed ? '0 0 0 4px rgba(239,68,68,0.15), 0 4px 20px rgba(0,0,0,0.4)' : '0 4px 20px rgba(0,0,0,0.4)',
@@ -489,7 +502,7 @@ function WybermanInner() {
 
       {open && !compactAsking && (
         <div style={{
-          position: 'fixed', bottom: (isNarrow ? 72 : 24) + 62, left: 20, zIndex: 399,
+          position: 'fixed', bottom: (isNarrow ? PHONE_REST : 24) + 62, left: 20, zIndex: 399,
           width: 360, maxWidth: 'calc(100vw - 40px)', height: 500, maxHeight: 'calc(100vh - 160px)',
           background: 'var(--bg-surface, #111116)', border: '1px solid var(--ide-border, #2A2A35)',
           borderRadius: 14, display: 'flex', flexDirection: 'column',

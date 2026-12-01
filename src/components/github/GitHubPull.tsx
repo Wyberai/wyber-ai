@@ -4,6 +4,7 @@ import { useEditorStore } from '@/store/editor';
 import { persistProjectFiles } from '@/lib/persist-project';
 import { applyPull, planPull, type PlannedChange } from '@/lib/github/apply-pull';
 import type { PulledChange } from '@/lib/github/pull';
+import { FileDiff } from './FileDiff';
 
 type FileNodes = ReturnType<typeof useEditorStore.getState>['files'];
 
@@ -89,13 +90,16 @@ export function GitHubPull({ projectId, onPulled }: { projectId: string; onPulle
       {found && (found.changes.length > 0 || found.skipped.length > 0) && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, border: '1px solid var(--border)', borderRadius: 8, padding: 10 }}>
           {found.changes.map(c => (
-            <label key={c.path} style={{ display: 'flex', gap: 6, fontSize: 12, color: 'var(--text-primary)', alignItems: 'flex-start' }}>
+            <div key={c.path}>
+            <label style={{ display: 'flex', gap: 6, fontSize: 12, color: 'var(--text-primary)', alignItems: 'flex-start' }}>
               <input type="checkbox" checked={chosen.has(c.path)} onChange={() => toggle(c.path)} />
               <span style={{ minWidth: 0, wordBreak: 'break-all' }}>
                 {LABEL[c.status]}: <code>{c.path}</code>
                 {c.conflict && <span style={{ display: 'block', color: 'var(--red)' }}>Your copy is different from the last push. Ticking this replaces it.</span>}
               </span>
             </label>
+            <FileDiff mine={useEditorStore.getState().files[c.path]?.content ?? ''} theirs={c.content ?? ''} />
+            </div>
           ))}
           {found.skipped.map(s => <p key={s.path} style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)', wordBreak: 'break-all' }}>Not brought in: {s.path} ({s.reason})</p>)}
           {leftOut > 0 && <p style={{ margin: 0, fontSize: 12, color: 'var(--text-secondary)' }}>For files you leave out, your next push can replace GitHub’s version with yours.</p>}

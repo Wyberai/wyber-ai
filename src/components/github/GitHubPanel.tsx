@@ -2,12 +2,17 @@
 import { useState, useEffect } from 'react';
 import { useEditorStore } from '@/store/editor';
 import { GitHubPull } from './GitHubPull';
+import { GitHubBranches } from './GitHubBranches';
+import { DeveloperModeLink } from '@/components/editor/ViewChoice';
+import { useViewMode } from '@/lib/view-mode';
 
 interface Repo { id: number; name: string; full_name: string; private: boolean; }
 
 interface Props { userId?: string; projectId?: string; githubRepo?: string | null; lastCommitSha?: string | null; }
 
 export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Props) {
+  // Simple view offers one action, backing up. Branches, pull requests and getting changes are in Developer view.
+  const { developer } = useViewMode();
   const { files } = useEditorStore();
   const [repos, setRepos] = useState<Repo[]>([]);
   const [connected, setConnected] = useState(!!githubRepo);
@@ -23,6 +28,8 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
   const [ownerOnlyMessage, setOwnerOnlyMessage] = useState('');
   const [behind, setBehind] = useState('');
   const [pullRequestUrl, setPullRequestUrl] = useState('');
+  // Changes when the branch does, so a list of changes read from the old branch is thrown away.
+  const [branch, setBranch] = useState('');
 
   useEffect(() => {
     fetchRepos().catch(() => {}).finally(() => setChecking(false));
@@ -126,24 +133,34 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
         </div>
       )}
 
+      {developer && currentRepo && projectId && (
+        <GitHubBranches projectId={projectId} repo={currentRepo} disabled={committing}
+          onChanged={(name, sha) => { setBranch(name); setLastCommit(sha ?? ''); setBehind(''); setPullRequestUrl(''); setStatus(''); }} />
+      )}
+
       {/* Commit */}
       {currentRepo && (
         <>
-          <input aria-label="Commit message (optional)" value={commitMsg} onChange={e => setCommitMsg(e.target.value)} placeholder="Commit message (optional)" style={{ width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-base)', color: 'var(--text-primary)', fontSize: 12, outline: 'none' }} />
+          <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--text-muted)' }}>Each push also sends your project documents in docs/wyber. They quote your requests and project knowledge, so check who can see the repository.</p>
+          {developer && <input aria-label="Commit message (optional)" value={commitMsg} onChange={e => setCommitMsg(e.target.value)} placeholder="Commit message (optional)" style={{ width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-base)', color: 'var(--text-primary)', fontSize: 12, outline: 'none' }} />}
           <button onClick={() => commit()} disabled={committing} className="btn btn-primary" style={{ justifyContent: 'center', fontSize: 13 }}>
-            {committing ? '⟳ Pushing...' : '↥ Push to GitHub'}
+            {committing ? '⟳ Pushing...' : developer ? '↥ Push to GitHub' : '↥ Back up my code'}
           </button>
-          <button onClick={sendForReview} disabled={committing} className="btn btn-ghost" style={{ justifyContent: 'center', fontSize: 13 }}>
+          {developer && <button onClick={sendForReview} disabled={committing} className="btn btn-ghost" style={{ justifyContent: 'center', fontSize: 13 }}>
             Send as a pull request instead
-          </button>
+          </button>}
           {pullRequestUrl && <a href={pullRequestUrl} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: 'var(--text-primary)' }}>Open the pull request on GitHub ↗</a>}
           {behind && (
             <div role="alert" style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--red)' }}>
               <span>{behind}</span>
-              <button onClick={() => commit(true)} disabled={committing} className="btn btn-ghost" style={{ justifyContent: 'center', fontSize: 12 }}>Push anyway</button>
+              {developer
+                ? <button onClick={() => commit(true)} disabled={committing} className="btn btn-ghost" style={{ justifyContent: 'center', fontSize: 12 }}>Push anyway</button>
+                // Replacing work on GitHub is not offered where the differences cannot be looked at.
+                : <DeveloperModeLink what="to look at what is on GitHub before deciding" />}
             </div>
           )}
-          {projectId && lastCommit && <GitHubPull projectId={projectId} onPulled={sha => { setLastCommit(sha); setBehind(''); }} />}
+          {!developer && <DeveloperModeLink what="branches, pull requests, getting changes" />}
+          {developer && projectId && lastCommit && <GitHubPull key={`${currentRepo}:${branch}`} projectId={projectId} onPulled={sha => { setLastCommit(sha); setBehind(''); }} />}
         </>
       )}
 

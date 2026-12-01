@@ -1,3 +1,5 @@
+import { checkCopy } from '../build-checks/copy-check'
+import { checkPlan } from '../build-checks/plan-check'
 import { scrubClaims } from '../build-spec/claims'
 import { askForJson } from '../build-spec/ask'
 import { parseFactsFromPrompt, stripFactsSuffix } from '../build-spec/facts'
@@ -22,6 +24,8 @@ export interface GenerateDeps {
   writeCopy: ModelCall
   /** Shared record of every design ever built: a build must claim a design nobody has, unless the user asked for the same one. */
   designs?: DesignRegistry | null
+  /** Plan and copy checks (lib/build-checks). Left out, nothing is checked beyond the copy rules. */
+  checks?: { review: ModelCall; onReviewUsage?: (reply: ModelReply) => void }
 }
 export interface GenerateInput {
   prompt: string
@@ -30,6 +34,8 @@ export interface GenerateInput {
   facts?: OwnerFacts
   directionId?: string | null
   avoid?: string[]
+  /** The kind chosen by the Understand step, when it is switched on. */
+  kind?: import('./types').IntentId
 }
 export type GenerateResult =
   | { ok: true; text: string; spec: BuildSpec; usage: { inputTokens: number; outputTokens: number }; notes: string[]; paths: string[] }
@@ -45,6 +51,8 @@ export function websiteLayoutKey(s: BuildSpec): string {
 const TRANSLATE_TIMEOUT_MS = 70000
 /** A little under the route's 220 s spec timeout (WEBSITE_SPEC_TIMEOUT_MS), leaving room to render. */
 const TOTAL_BUDGET_MS = 200000
+/** Past this point there is no time to check the copy and still finish. */
+const CHECK_COPY_BEFORE_MS = 110000
 
 export async function generateWebsite(input: GenerateInput, deps: GenerateDeps): Promise<GenerateResult> {
   const t0 = Date.now()
@@ -55,6 +63,14 @@ export async function generateWebsite(input: GenerateInput, deps: GenerateDeps):
   try {
     // The art director decides how this business should look; a direction the owner chose in Plan Mode is never overridden.
     const facts = input.facts ?? parseFactsFromPrompt(input.prompt)
+    // Checked before anything is written or a design is claimed, so a rejected plan is never built.
+    let kind = input.kind
+    if (deps.checks) {
+      const checked = await checkPlan(input.prompt, k => planWebsite(input.prompt, { seed: input.seed, facts, kind: k }), kind, deps.checks.review, deps.checks.onReviewUsage)
+      notes.push(...checked.notes)
+      if (!checked.ok) return { ok: false, reason: checked.reason, usage }
+      kind = checked.kind
+    }
     const brief = input.directionId ? null : await askLookBrief(stripFactsSuffix(input.prompt), 'website', deps.writeCopy, onUsage)
     if (!brief && !input.directionId) notes.push('look: kept the keyword choice')
     // THE RULE: a design that exists is never built again unless the user asked for exactly that. Draw with new seeds until one is free.
@@ -63,7 +79,7 @@ export async function generateWebsite(input: GenerateInput, deps: GenerateDeps):
       seed: input.seed, registry: sameOnPurpose ? null : deps.designs, owner: input.seed,
       build: seed => {
         const art = brief ? drawLook(brief, seed, 'website', { named: !!facts.name, avoid: input.avoid }) : null
-        return planWebsite(input.prompt, { seed, facts, directionId: art?.directionId ?? input.directionId, avoid: input.avoid, look: art?.look })
+        return planWebsite(input.prompt, { seed, facts, directionId: art?.directionId ?? input.directionId, avoid: input.avoid, look: art?.look, kind })
       },
       keyOf: s => designKey({ directionId: s.direction.id, look: s.look, layout: websiteLayoutKey(s) }),
       directionOf: s => s.direction.id,
@@ -90,7 +106,14 @@ export async function generateWebsite(input: GenerateInput, deps: GenerateDeps):
     validate: v => validateCopy(spec, v as SiteCopy).map(i => `${i.path}: ${i.message}`),
   })
   if (!written.ok) return { ok: false, reason: 'copy: ' + written.problems.slice(0, 12).map(p => '- ' + p).join('\n'), usage }
-  const copy = normalizeCopy(spec, written.value)
+  let copy = normalizeCopy(spec, written.value)
+  if (deps.checks && Date.now() - t0 > CHECK_COPY_BEFORE_MS) notes.push('copy check: skipped, not enough time left')
+  else if (deps.checks) {
+    const checked = await checkCopy(spec, copy, input.prompt, { write: deps.writeCopy, review: deps.checks.review, onWriteUsage: onUsage, onReviewUsage: deps.checks.onReviewUsage })
+    notes.push(...checked.notes)
+    if (!checked.ok) return { ok: false, reason: checked.reason, usage }
+    copy = checked.copy
+  }
   const chosen = langPromise ? await langPromise : null
   if (chosen?.ok) spec.languages = languagesFromReply(chosen.value)
   else if (chosen) notes.push('languages: kept the rule-based choice')

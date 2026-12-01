@@ -3,7 +3,7 @@
 
 export type IntentId =
   | 'local-service' | 'food' | 'catalogue' | 'store' | 'portfolio' | 'firm'
-  | 'education' | 'event' | 'community' | 'listings' | 'product' | 'publication' | 'stay'
+  | 'shop' | 'education' | 'event' | 'community' | 'listings' | 'product' | 'publication' | 'stay'
 
 /** Cross-cutting capabilities an intent switches on by default. The prompt can add or remove them. */
 export type ModuleId = 'enquiry' | 'whatsapp' | 'language' | 'map' | 'catalogue' | 'checkout' | 'booking' | 'newsletter'

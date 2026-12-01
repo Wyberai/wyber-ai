@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { MAX_USER_RULES } from '@/lib/user-rules';
+import { addToRules } from '@/lib/memory/learn';
+import { LearnFromProjects } from './LearnFromProjects';
 
 const EXAMPLE = 'For example:\n- Use British spelling\n- Show prices in rupees\n- Keep screens simple, with large buttons';
 
@@ -43,10 +45,11 @@ export function MyRules() {
       </button>
       {open && (
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--ide-text2)' }}>How you like things built. Used on every build you run, in all your projects. Your latest message and project knowledge come first. Don’t put passwords or keys here.</p>
+          <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--ide-text2)' }}>How you like things built. Used on every build you run, in all your projects. Your latest message and project knowledge come first. To leave a project out, such as a client’s, add the line “Don’t use my rules” to its knowledge. Don’t put passwords or keys here.</p>
           <textarea aria-label="My rules" value={content} maxLength={MAX_USER_RULES} rows={7} placeholder={EXAMPLE}
             onChange={e => { setContent(e.target.value); setStatus(''); }}
             style={{ width: '100%', resize: 'vertical', background: 'var(--bg-elevated)', border: '1px solid var(--ide-border)', borderRadius: 8, padding: 10, color: 'var(--ide-text)', fontSize: 12, lineHeight: 1.6, fontFamily: 'var(--font-mono, monospace)' }} />
+          <LearnFromProjects onAdd={rules => { setContent(current => addToRules(current, rules).slice(0, MAX_USER_RULES)); setStatus(''); }} />
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--ide-text2)' }}>
             <input type="checkbox" checked={enabled} onChange={e => { setEnabled(e.target.checked); setStatus(''); }} />
             Use these rules in my builds

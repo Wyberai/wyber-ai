@@ -151,7 +151,7 @@ export function GrowPanel() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
         <div>
           <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ide-text)' }}>Google & AI search details</div>
-          <MicroLabel style={{ textTransform: 'none', letterSpacing: '0.02em' }}>Added as LocalBusiness data so search shows your phone, address and hours</MicroLabel>
+          <MicroLabel style={{ textTransform: 'none', letterSpacing: '0.02em' }}>Added so that search engines can show your phone, address and hours</MicroLabel>
         </div>
         <Field label="Phone (optional)" hint="Uses your WhatsApp number if left blank">
           <input style={inputStyle} inputMode="tel" value={cfg.phone} onChange={e => set({ phone: e.target.value })} />

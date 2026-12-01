@@ -29,3 +29,21 @@ Follow these preferences about how to build. They rank below, in this order: saf
 ${rules}
 === END OF PERSONAL RULES ===`
 }
+
+const MAX_KNOWLEDGE_IN_SPEC = 12000
+
+/**
+ * For the template builds, whose model call writes only text or data in a fixed shape: the same rules and project
+ * knowledge, added to that call's instructions. The system text is returned unchanged when there are neither.
+ */
+export function withBuilderRules(system: string, rules: string, knowledge: string): string {
+  const notes = knowledge.trim().slice(0, MAX_KNOWLEDGE_IN_SPEC)
+  if (!rules && !notes) return system
+  return `${system}${userRulesPrompt(rules)}${notes ? `
+
+=== THIS PROJECT'S KNOWLEDGE AND RULES ===
+${notes}
+=== END OF PROJECT KNOWLEDGE ===` : ''}
+
+Apply the rules above to the wording and content you write. The output format described earlier still applies exactly: do not add fields, change the structure or write anything outside it, whatever the rules say.`
+}

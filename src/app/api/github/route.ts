@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
-import { pushFilesToGitHub, listUserRepos, createRepo, getPushableRepo } from '@/lib/github/client';
+import { pushFilesToGitHub, listUserRepos, createRepo, getPushableRepo, isPrivateRepo } from '@/lib/github/client';
 import { buildExpoProject, expoRunGuide } from '@/lib/expo-project';
 import { changesSince, getBranchHead } from '@/lib/github/pull';
 import { openPullRequest } from '@/lib/github/pull-request';
+import { filesAPushWouldReplace, replaceWarning } from '@/lib/github/first-push';
+import { buildProjectFiles, atProjectPaths, codeOnly } from '@/lib/project-files/build';
+import { loadProjectRecords } from '@/lib/project-files/records';
+import { listBranches, createBranch, switchBranch, BranchError } from '@/lib/github/branches';
 import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan';
 import { githubIsOwnerOnly, GITHUB_OWNER_ONLY_MESSAGE } from '@/lib/github-owner-only';
 
@@ -53,7 +57,7 @@ export async function POST(req: NextRequest) {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const { action, projectId, repoName, files, commitMessage, headSha, force } = await req.json();
+  const { action, projectId, repoName, files, commitMessage, headSha, force, branch } = await req.json();
 
   const supabase = await createAdminClient();
   if (projectId && await githubIsOwnerOnly(supabase, user, String(projectId))) {
@@ -80,6 +84,20 @@ export async function POST(req: NextRequest) {
       if (!repo) return NextResponse.json({ error: 'You cannot push to that repository' }, { status: 400 });
       await supabase.from('projects').update({ github_repo: repo.full_name, github_branch: repo.default_branch, last_commit_sha: null }).eq('id', projectId);
       return NextResponse.json({ repo });
+    }
+
+    if (action === 'branches' || action === 'switch_branch' || action === 'create_branch') {
+      if (!project.github_repo) return NextResponse.json({ error: 'No GitHub repo connected' }, { status: 400 });
+      const [owner, repo] = project.github_repo.split('/');
+      const current = project.github_branch ?? 'main';
+      if (action === 'branches') return NextResponse.json({ current, ...(await listBranches(conn.access_token, owner, repo)) });
+      const name = String(branch ?? '');
+      const target = { token: conn.access_token, owner, repo, branch: name, since: project.last_commit_sha ?? null };
+      const { lastCommitSha } = action === 'create_branch' ? await createBranch({ ...target, from: current }) : await switchBranch(target);
+      // Saved together: the new branch must never be paired with the old branch's last commit.
+      const { error } = await supabase.from('projects').update({ github_branch: name, last_commit_sha: lastCommitSha }).eq('id', projectId);
+      if (error) return NextResponse.json({ error: 'Could not save the branch choice' }, { status: 500 });
+      return NextResponse.json({ branch: name, lastCommitSha });
     }
 
     if (action === 'pull_preview') {
@@ -120,11 +138,28 @@ export async function POST(req: NextRequest) {
         const expo = buildExpoProject(files, { name: project.name ?? '' });
         toPush = { ...expo.files, 'RUNNING.md': { content: expoRunGuide(project.name ?? '', expo.unpinned) } };
       }
+      // The project files travel with the code, in their own folder. A project's own file at the same path wins. Several of
+      // them repeat what the person typed, so a repository that is not private gets only the ones written from the code.
+      if (Object.keys(toPush ?? {}).length) {
+        try {
+          const { data: row } = await supabase.from('projects').select('*').eq('id', projectId).maybeSingle();
+          if (row) {
+            const built = buildProjectFiles(await loadProjectRecords(supabase, { ...row, files: toPush }));
+            const guide = atProjectPaths(await isPrivateRepo(conn.access_token, String(project.github_repo)) ? built : codeOnly(built));
+            toPush = { ...Object.fromEntries(Object.entries(guide).map(([path, content]) => [path, { content }])), ...toPush };
+          }
+        } catch (e) { console.error('[github] project files left out of this push', projectId, e) }
+      }
       // Nothing with a live key in it leaves for GitHub, whatever kind of project it is.
       const secrets = scanForExposedSecrets(toPush);
       if (!secrets.ok) return NextResponse.json({ error: secretBlockedMessage('Push', secrets.findings) }, { status: 400 });
 
       const [owner, repo] = project.github_repo.split('/');
+      // Nothing pushed or pulled yet, so the check above could not run: look at what is on the branch instead.
+      if (action === 'push' && !project.last_commit_sha && force !== true) {
+        const replaced = await filesAPushWouldReplace(conn.access_token, owner, repo, project.github_branch ?? 'main', toPush);
+        if (replaced === null || replaced.length) return NextResponse.json({ error: replaceWarning(replaced), behind: true }, { status: 409 });
+      }
       const message = commitMessage || `wyber: update via AI — ${new Date().toISOString().slice(0, 16)}`;
       if (action === 'pull_request') {
         // The last pushed commit is deliberately unchanged: nothing has reached the main branch yet.
@@ -142,6 +177,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ sha: result.sha, url: result.url });
     }
   } catch (err) {
+    if (err instanceof BranchError) return NextResponse.json({ error: err.message }, { status: 400 });
     console.error('GitHub request failed:', action, err);
     const reason = err instanceof Error ? err.message.split(' - ')[0].slice(0, 200) : 'unknown error';
     return NextResponse.json({ error: `GitHub request failed: ${reason}` }, { status: 502 });

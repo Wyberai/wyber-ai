@@ -1,11 +1,15 @@
 'use client';
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { PLAIN_NOTES_EXAMPLE } from '@/lib/plain-words';
 import { useEditorStore } from '@/store/editor';
 import { useT } from '@/lib/i18n/useT';
 import { EDITOR_TOOLS_STRINGS } from '@/lib/i18n/dict/editor-tools';
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common';
 import { MyRules } from './MyRules';
 import { McpConnections } from './McpConnections';
+import { ProjectGuide } from './ProjectGuide';
+import { ProjectMemory } from './ProjectMemory';
+import { useViewMode } from '@/lib/view-mode';
 import { asKnowledgeNote } from '@/lib/mcp-client/note';
 import { withProjectRulesTemplate, hasProjectRulesTemplate } from '@/lib/project-rules-template';
 import { projectDocument } from '@/lib/project-docs';
@@ -15,6 +19,7 @@ interface Props {
 }
 
 export function KnowledgePanel({ projectId }: Props) {
+  const { developer } = useViewMode();
   const t = useT(EDITOR_TOOLS_STRINGS);
   const tc = useT(COMMON_STRINGS);
   const { knowledge, setKnowledge, files, framework } = useEditorStore();
@@ -116,11 +121,11 @@ export function KnowledgePanel({ projectId }: Props) {
   };
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--bg-surface)' }}>
+    <div style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', background: 'var(--bg-surface)' }}>
       {/* Explainer */}
       <div style={{ padding: '12px 14px', borderBottom: '1px solid var(--ide-border)', flexShrink: 0 }}>
         <p style={{ fontSize: 12, color: 'var(--ide-text2)', margin: 0, lineHeight: 1.5 }}>
-          {t('knowledgeExplainerPart1')} <strong style={{ color: 'var(--ide-text)' }}>{t('knowledgeExplainerEveryPrompt')}</strong> {t('knowledgeExplainerPart2')}
+          {developer ? <>{t('knowledgeExplainerPart1')} <strong style={{ color: 'var(--ide-text)' }}>{t('knowledgeExplainerEveryPrompt')}</strong> {t('knowledgeExplainerPart2')}</> : t('knowledgeSimpleIntro')}
         </p>
       </div>
 
@@ -148,17 +153,17 @@ export function KnowledgePanel({ projectId }: Props) {
       </div>
 
       {/* Editor */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, padding: '10px 14px' }}>
+      <div style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', minHeight: 240, padding: '10px 14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-          <span style={{ fontSize: 12, color: 'var(--ide-text3)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('knowledgeLabel')}</span>
+          <span style={{ fontSize: 12, color: 'var(--ide-text3)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{developer ? t('knowledgeLabel') : t('knowledgeSimpleLabel')}</span>
           <span style={{ fontSize: 12, color: saveState === 'saved' ? 'var(--ide-green)' : 'var(--ide-text3)' }}>
             {saveState === 'saving' ? tc('saving') : saveState === 'saved' ? t('knowledgeSavedDone') : ''}
           </span>
         </div>
-        <textarea aria-label={t('knowledgePlaceholder')}
+        <textarea aria-label={developer ? t('knowledgePlaceholder') : t('knowledgeSimpleLabel')}
           value={localValue}
           onChange={e => handleChange(e.target.value)}
-          placeholder={t('knowledgePlaceholder')}
+          placeholder={developer ? t('knowledgePlaceholder') : PLAIN_NOTES_EXAMPLE}
           style={{
             flex: 1, width: '100%', resize: 'none',
             background: 'var(--bg-elevated)', border: '1px solid var(--ide-border)',
@@ -168,12 +173,12 @@ export function KnowledgePanel({ projectId }: Props) {
           }}
         />
       </div>
-      {loaded && !hasProjectRulesTemplate(localValue) && (
+      {developer && loaded && !hasProjectRulesTemplate(localValue) && (
         <div style={{ flexShrink: 0, padding: '0 14px 10px' }}>
           <button type="button" className="btn btn-ghost" onClick={() => handleChange(withProjectRulesTemplate(localValue))} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>+ Add project plan and rules headings</button>
         </div>
       )}
-      {Object.keys(files).length > 0 && (
+      {developer && Object.keys(files).length > 0 && (
         <div style={{ flexShrink: 0, padding: '0 14px 10px' }}>
           <button type="button" className="btn btn-ghost" onClick={downloadDocument} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download project document</button>
           {files['App.tsx'] === undefined && (
@@ -182,7 +187,11 @@ export function KnowledgePanel({ projectId }: Props) {
           {nextNote && <p role="status" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ide-text2)' }}>{nextNote}</p>}
         </div>
       )}
-      <McpConnections onAdd={(source, tool, text) => handleChange(`${localValue.trimEnd()}${localValue.trim() ? '\n\n' : ''}${asKnowledgeNote(source, tool, text)}`)} />
+      {developer && projectId && <ProjectGuide projectId={projectId} />}
+      {projectId && <ProjectMemory projectId={projectId} />}
+      {developer
+        ? <McpConnections onAdd={(source, tool, text) => handleChange(`${localValue.trimEnd()}${localValue.trim() ? '\n\n' : ''}${asKnowledgeNote(source, tool, text)}`)} />
+        : null}
       <MyRules />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>

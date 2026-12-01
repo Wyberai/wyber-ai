@@ -112,7 +112,8 @@ describe('rendered app', () => {
       })
       it('the page title and description describe this app; responsive nav and undo are there', () => {
         expect(files['index.html']).toContain(d.model.appName)
-        expect(files['src/App.tsx']).toMatch(/hidden border-r[^"]*lg:block/)
+        // The large-screen menu, at the side or across the top, is hidden on a phone, where the bottom bar takes over.
+        expect(files['src/App.tsx']).toMatch(/hidden border-[rb][^"]*lg:block/)
         expect(files['src/App.tsx']).toContain('lg:hidden')
         expect(files['src/App.tsx']).toContain('Undo')
       })

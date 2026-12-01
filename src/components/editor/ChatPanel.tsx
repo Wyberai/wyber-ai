@@ -1,5 +1,7 @@
 'use client'
 import { notBuiltSentence } from '@/lib/not-built-note';
+import { useViewMode } from '@/lib/view-mode';
+import { PLAIN_CHAT_KEYS } from '@/lib/plain-words';
 import { explainableNoChange } from '@/lib/no-change-reply';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
@@ -31,6 +33,7 @@ import { scrubCopy } from '@/lib/customer-copy-rules';
 import { deterministicWire } from '@/lib/deterministic-wire';
 import { resolveBuildTier, largestAffordableSmallerBuild } from '@/lib/credits';
 import { isLaunchReadyApp, floorBuildTier, launchReadyCostText, checkLaunchReady, launchReadySummary } from '@/lib/launch-ready';
+import { isBooksRequest, BOOKS_WARNING } from '@/lib/books-warning';
 import { isLaunchReadyWebsite, floorWebsiteTier, websiteLaunchReadyCostText, checkWebsiteReady, websiteReadySummary, contactNudge } from '@/lib/website-ready';
 import { isLaunchReadySaas, floorSaasTier, saasLaunchReadyCostText, checkSaasReady, saasReadySummary } from '@/lib/saas-ready';
 import { checkReplacement, replacementSummary, hasReplacementChecklist } from '@/lib/byos/acceptance';
@@ -39,6 +42,8 @@ import { useAgentTurnStore } from '@/store/agent-turn';
 import type { ChatMessage } from '@/store/editor';
 import { AgentTeamFeed, AgentFeedBoundary } from './agent-team/AgentTeamFeed';
 import { LiveErrorsBanner } from './LiveErrorsBanner';
+import { jsonRequestBody } from '@/lib/compressed-body';
+import { isExactRequest } from '@/lib/exact-request';
 import { WebsiteLaunchChecklist } from './WebsiteLaunchChecklist';
 import { TurnReceipt } from './agent-team/TurnReceipt';
 import { SecurityReportCard } from './agent-team/SecurityReportCard';
@@ -444,6 +449,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   const resolvedProjectId = projectId || project?.id;
   const resolvedUserId = userId || project?.userId;
   const t = useT(EDITOR_CHATPANEL_STRINGS);
+  const { developer: developerView } = useViewMode();
   const tc = useT(COMMON_STRINGS);
   const { locale } = useLocale();
 
@@ -903,10 +909,9 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
           // new build (live: a dark-mode toggle charged web-build, Oct 28).
           setHasGeneratedFiles(true);
           if (Object.keys(merged).length > Object.keys(saved).length) {
-            fetch('/api/projects', {
-              method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ projectId: resolvedProjectId, files: merged, userId: resolvedUserId || 'auto' }),
-            }).catch(() => {});
+            void (async () => fetch('/api/projects', {
+              method: 'PATCH', ...(await jsonRequestBody({ projectId: resolvedProjectId, files: merged, userId: resolvedUserId || 'auto' })),
+            }))().catch(() => {});
           }
           return Object.keys(saved).filter(p => snapshot({ [p]: saved[p] }) !== snapshot({ [p]: storeFiles[p] }));
         }
@@ -1345,8 +1350,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
       if (!toSave) return 'ok';
       try {
         const res = await fetch('/api/projects', {
-          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ projectId: resolvedProjectId, files: toSave, userId: resolvedUserId || 'auto' }),
+          method: 'PATCH', ...(await jsonRequestBody({ projectId: resolvedProjectId, files: toSave, userId: resolvedUserId || 'auto' })),
         });
         if (res.status === 409) return 'conflict';
         if (!res.ok) return 'fail';
@@ -2146,7 +2150,9 @@ const storeProjectId = useEditorStore.getState().project?.id;
       // changes only what was asked: running the check there started an unrequested pass (found 16 Nov). `hasGeneratedFiles` is the value
       // from before this pass; the final staged fill pass is part of the first build.
       const qaFirstBuild = !hasGeneratedFiles || (opts?.stage === 'fill' && !!opts?.finalPass)
-      if ((AGENT_TEAM_ENABLED || (launchQaOn && qaFirstBuild)) && qaEligible && !fileCut && !editCut
+      // The launch-ready check would "fix" an exact request into a website by adding the sections it lacks.
+      const exactBuild = !hasGeneratedFiles && projectType !== 'mobile' && isExactRequest(userMsg)
+      if ((AGENT_TEAM_ENABLED || (launchQaOn && qaFirstBuild)) && qaEligible && !exactBuild && !fileCut && !editCut
           && (!opts?.stage || opts?.finalPass)
           && (newFiles.length > 0 || editBlocks.length > 0)) {
         const say = (text: string) => {
@@ -2197,6 +2203,18 @@ const storeProjectId = useEditorStore.getState().project?.id;
           }, 700)
         } else if (!replacement && !isLaunchReadyApp(projectType) && !isLaunchReadyWebsite(projectType) && !isLaunchReadySaas(projectType) && !isLaunchReadyMobile(projectType)) {
           pushAgentEvents({ agent: 'qa', status: 'done', detail: t('qaPassedMsg') })
+        }
+      }
+
+      // 4b-2. After the first build of an app that keeps books, say once that its figures are unchecked.
+      // Said even when a fix pass follows: that pass never reaches here again.
+      if (qaFirstBuild && qaEligible && !fileCut && !editCut && (!opts?.stage || opts?.finalPass)
+          && (newFiles.length > 0 || editBlocks.length > 0)) {
+        const messages = useEditorStore.getState().messages
+        const firstRequest = messages.find(m => m.role === 'user')?.content ?? userMsg
+        if (isBooksRequest(firstRequest, projectType) && !messages.some(m => m.content === BOOKS_WARNING)) {
+          useEditorStore.getState().addMessage({ id: uid(), role: 'assistant', content: BOOKS_WARNING, timestamp: Date.now(), status: 'done' })
+          persistMessage('assistant', BOOKS_WARNING)
         }
       }
 
@@ -2814,9 +2832,11 @@ const storeProjectId = useEditorStore.getState().project?.id;
     // mode) → fewer staged passes → ~50% faster build. The client pre-loads the seed
     // files here so subsequent scaffold/fill/wire calls see a non-empty fileContext
     // and generate <edit> blocks (small diff output) rather than full files.
+    // One narrow thing is built in one go: planning it into screens, or seeding a template, is how it grew into a website.
+    const exactBuild = !hasGeneratedFiles && projectType !== 'mobile' && !opts?.maxFiles && isExactRequest(userMsg);
     const [firstManifest, seedData] = await Promise.all([
-      fetchPlanManifest(),
-      (projectType !== 'mobile'
+      exactBuild ? Promise.resolve([] as PlannedFile[]) : fetchPlanManifest(),
+      (projectType !== 'mobile' && !exactBuild
         ? fetch('/api/template-seed', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -2848,7 +2868,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
     }
 
     let manifest = firstManifest;
-    if (!manifest.length) {
+    if (!manifest.length && !exactBuild) {
       await new Promise(r => setTimeout(r, 800));
       manifest = await fetchPlanManifest();
     }
@@ -3930,7 +3950,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             <div>
               <div style={{ fontSize:12, fontWeight:700, color:'var(--ide-text)', letterSpacing:'-0.01em' }}>{t('depGateTitle')}</div>
               <div style={{ fontSize: 12, color:'var(--ide-text3)', marginTop:1 }}>
-                {t('depGateDesc')}
+                {developerView ? t('depGateDesc') : PLAIN_CHAT_KEYS.why}
               </div>
             </div>
           </div>
@@ -4018,7 +4038,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               disabled={secretSaving}
               style={{ flex:1, padding:'7px 0', borderRadius:7, border:'none', background:'var(--accent)', color:'#03111c', fontSize:12, fontWeight:700, cursor:'pointer', opacity: secretSaving ? 0.7 : 1 }}
             >
-              {secretSaving ? tc('saving') : t('saveKeysAndBuildButton')}
+              {secretSaving ? tc('saving') : developerView ? t('saveKeysAndBuildButton') : PLAIN_CHAT_KEYS.save}
             </button>
             <button
               onClick={() => {
@@ -4029,7 +4049,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               }}
               style={{ padding:'7px 14px', borderRadius:7, border:'1px solid var(--ide-border)', background:'transparent', color:'var(--ide-text2)', fontSize:12, fontWeight:600, cursor:'pointer' }}
             >
-              {t('buildWithoutBackendButton')}
+              {developerView ? t('buildWithoutBackendButton') : PLAIN_CHAT_KEYS.skip}
             </button>
           </div>
         </div>
@@ -4558,7 +4578,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             }}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
-            placeholder={credits <= 0 ? t('noCreditsPlaceholder') : planMode ? t('planModePlaceholder') : pendingGenArgs ? t('pendingKeysPlaceholder') : isGenerating ? 'Type your next change — it runs as soon as this one finishes' : t('defaultPlaceholder')}
+            placeholder={credits <= 0 ? t('noCreditsPlaceholder') : planMode ? t('planModePlaceholder') : pendingGenArgs ? (developerView ? t('pendingKeysPlaceholder') : PLAIN_CHAT_KEYS.placeholder) : isGenerating ? 'Type your next change — it runs as soon as this one finishes' : t('defaultPlaceholder')}
             disabled={!!pendingPlan || !!pendingGenArgs || !!pendingPlanOffer}
             rows={1}
             style={{ width:'100%', border:'none', outline:'none', background:'transparent', resize:'none', padding:'10px 12px 6px', fontFamily:'var(--font-sans)', fontSize:13, color:'var(--ide-text)', lineHeight:1.55, minHeight:44, maxHeight:160, overflowY:'auto', letterSpacing:'-0.01em' }}

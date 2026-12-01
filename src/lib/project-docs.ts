@@ -22,13 +22,13 @@ export function envNames(files: Files): string[] {
 export const envExample = (names: string[]): string =>
   `# Settings this project reads. Copy to .env and fill in your own values. Never commit .env.\n${names.map(n => `${n}=`).join('\n')}\n`
 
-function routesOf(files: Files): string[] {
+export function routesOf(files: Files): string[] {
   const found = new Set<string>()
   for (const [path, v] of Object.entries(files)) if (CODE.test(path)) for (const m of text(v).matchAll(/<Route\s[^>]*\bpath\s*=\s*["']([^"']+)["']/g)) found.add(m[1])
   return [...found].sort()
 }
 
-function tablesOf(files: Files): { table: string; columns: string[] }[] {
+export function tablesOf(files: Files): { table: string; columns: string[] }[] {
   const tables = new Map<string, string[]>()
   for (const [path, v] of Object.entries(files)) {
     if (!path.endsWith('.sql')) continue
@@ -50,7 +50,7 @@ function tablesOf(files: Files): { table: string; columns: string[] }[] {
   return [...tables].map(([table, columns]) => ({ table, columns })).sort((a, b) => a.table.localeCompare(b.table))
 }
 
-function packagesOf(files: Files): { name: string; version: string }[] {
+export function packagesOf(files: Files): { name: string; version: string }[] {
   try {
     const pkg = JSON.parse(text(files['package.json'] ?? '{}') || '{}')
     return Object.entries({ ...(pkg.dependencies ?? {}) }).map(([name, version]) => ({ name, version: String(version) })).sort((a, b) => a.name.localeCompare(b.name))

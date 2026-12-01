@@ -1,4 +1,5 @@
 import { scrubClaims } from '../build-spec/claims'
+import { checkAppText } from '../build-checks/app-text-check'
 import { askForJson } from '../build-spec/ask'
 import { parseFactsFromPrompt, stripFactsSuffix } from '../build-spec/facts'
 import type { ModelCall } from '../build-spec/types'
@@ -18,7 +19,8 @@ export type AppGenerateResult =
 
 import { isIndianPrompt } from '../build-spec/locale'
 
-export async function generateApp(input: AppGenerateInput, deps: { writeModel: ModelCall; designs?: DesignRegistry | null }): Promise<AppGenerateResult> {
+export async function generateApp(input: AppGenerateInput, deps: { writeModel: ModelCall; designs?: DesignRegistry | null; checkText?: boolean }): Promise<AppGenerateResult> {
+  const startedAt = Date.now()
   const usage = { inputTokens: 0, outputTokens: 0 }
   const notes: string[] = []
   let spec: AppSpec
@@ -59,7 +61,12 @@ export async function generateApp(input: AppGenerateInput, deps: { writeModel: M
     validate: v => validateModel(normalizeModel(v)),
   })
   if (!asked.ok) return { ok: false, reason: 'model: ' + asked.problems.slice(0, 12).map(p => '- ' + p).join('\n'), usage }
-  const model = normalizeModel(asked.value)
+  let model = normalizeModel(asked.value)
+  if (deps.checkText && Date.now() - startedAt < 90000) {
+    const checked = await checkAppText(model, input.prompt, { write: deps.writeModel, validate: m => validateModel(normalizeModel(m)), onUsage: r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens } })
+    model = checked.model
+    notes.push(...checked.notes)
+  }
 
   let files: Record<string, string>
   try { files = renderApp(spec, model, isIndianPrompt(input.prompt) ? '₹' : '$').files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }

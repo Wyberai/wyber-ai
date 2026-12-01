@@ -20,6 +20,16 @@ export interface McpTarget {
   token?: string
 }
 
+/** Why talking to the user's server failed, without any of what the server sent back. */
+export function plainReason(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err)
+  const code = (err as { code?: unknown } | null)?.code
+  if (code === 401 || code === 403 || /\b(401|403|unauthorized|forbidden)\b/i.test(message)) return 'The server refused the connection. Check the access token.'
+  if (/<!doctype|<html|<head|<body/i.test(message) || /error (posting|getting) to endpoint|unexpected content type/i.test(message)) return 'That address did not answer as an MCP server.'
+  if (/abort|timed? ?out/i.test(message)) return 'The server took too long to answer.'
+  return message.replace(/<[^>]*>/g, ' ').slice(0, 200)
+}
+
 async function withClient<T>(target: McpTarget, fetchImpl: typeof guardedFetch, work: (client: Client) => Promise<T>): Promise<T> {
   const transport = new StreamableHTTPClientTransport(new URL(target.url), {
     fetch: fetchImpl,
@@ -29,6 +39,8 @@ async function withClient<T>(target: McpTarget, fetchImpl: typeof guardedFetch, 
   try {
     await client.connect(transport)
     return await work(client)
+  } catch (err) {
+    throw new Error(plainReason(err))
   } finally {
     await client.close().catch(() => {})
   }

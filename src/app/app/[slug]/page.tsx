@@ -56,34 +56,40 @@ function extractSeo(html: string): AppSeo {
   }
 }
 
+// Why there is nothing to show. "missing": no published page at this address (never published, or unpublished).
+// "unreachable": we could not read it this time. Visitors are told which, and never that something is on its way.
+type NoPage = 'missing' | 'unreachable'
+
 // cache(): the title/description pass and the page itself share one load per visit, so each visit costs the database and
 // storage half as much. Nothing is kept between visits, so publishing and unpublishing still take effect at once.
-const loadHtml = cache(async (slug: string): Promise<{ id: string; name: string; html: string; ownerPlan: string; isDemo: boolean; snapshot: string | null } | null> => {
+const loadHtml = cache(async (slug: string): Promise<{ id: string; name: string; html: string; ownerPlan: string; isDemo: boolean; snapshot: string | null } | NoPage> => {
   try {
     return await loadHtmlInner(slug)
   } catch {
     // A Supabase/storage failure must never crash the public page into the
     // platform error boundary (which bounces visitors to /login). Fall through
-    // to the calm "Building your app…" state instead.
-    return null
+    // to a calm "try again" message instead.
+    return 'unreachable'
   }
 })
 
-async function loadHtmlInner(slug: string): Promise<{ id: string; name: string; html: string; ownerPlan: string; isDemo: boolean; snapshot: string | null } | null> {
+async function loadHtmlInner(slug: string): Promise<{ id: string; name: string; html: string; ownerPlan: string; isDemo: boolean; snapshot: string | null } | NoPage> {
   // Service client, not the session client: this is a PUBLIC page (anonymous
   // visitors, shared links, the mobile app's in-app browser). The `projects`
   // RLS policy doesn't grant anon SELECT on is_public rows, so the session
   // client returned null for everyone but the logged-in owner — the app then
-  // showed the "Building your app…" fallback forever. Still filtered to
+  // showed its fallback message forever. Still filtered to
   // is_public=true, so no private project is ever readable here.
   const supabase = await createServiceClient()
-  const { data: project } = await supabase
+  // maybeSingle: no matching row is an answer, so an error here means the lookup itself failed.
+  const { data: project, error } = await supabase
     .from('projects')
     .select('id, name, user_id, is_demo')
     .eq('subdomain', slug)
     .eq('is_public', true)
-    .single()
-  if (!project) return null
+    .maybeSingle()
+  if (error) return 'unreachable'
+  if (!project) return 'missing'
   // The three reads do not depend on each other, so they run together.
   const [{ data: fileData }, ownerPlan, snapshot] = await Promise.all([
     supabase.storage.from('published-apps').download(`${project.id}/index.html`),
@@ -107,15 +113,20 @@ async function loadHtmlInner(slug: string): Promise<{ id: string; name: string; 
       } catch { return null }
     })(),
   ])
-  if (!fileData) return null
+  if (!fileData) return 'unreachable'
   return { id: project.id, name: project.name, html: fixPlaceholderDomains(await fileData.text(), slug), ownerPlan, isDemo: !!project.is_demo, snapshot }
+}
+
+const NO_PAGE: Record<NoPage, { title: string; detail: string }> = {
+  missing: { title: 'This page isn’t available', detail: 'There is no published page at this address. It may have been unpublished, or the address may be wrong.' },
+  unreachable: { title: 'This page can’t be loaded right now', detail: 'Please wait a moment, then reload.' },
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const loaded = await loadHtml(slug)
-  // A slug that is not a published app: keep it out of the index (it answers 200, so it would otherwise look like a real page).
-  if (!loaded) return { title: 'App not found', description: 'This app is not available.', robots: { index: false, follow: false } }
+  // Nothing to show: keep it out of the index (it answers 200, so it would otherwise look like a real page).
+  if (typeof loaded === 'string') return { title: NO_PAGE[loaded].title, description: NO_PAGE[loaded].detail, robots: { index: false, follow: false } }
 
   const seo = extractSeo(loaded.html)
   const title = seo.title || `${loaded.name} — Built with WyberAi`
@@ -165,14 +176,12 @@ export default async function PublishedAppPage({ params }: Props) {
   const { slug } = await params
   const loaded = await loadHtml(slug)
 
-  if (!loaded) {
-    // App not built yet — show a building page
+  if (typeof loaded === 'string') {
     return (
-      <div style={{ minHeight: '100vh', background: '#05080d', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sans)', gap: 16 }}>
-        <div style={{ width: 32, height: 32, border: '3px solid rgba(14,165,233,0.2)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-        <div style={{ color: '#8797ab', fontSize: 14 }}>Building your app...</div>
-        <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-      </div>
+      <main style={{ minHeight: '100vh', background: '#05080d', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 24, fontFamily: 'var(--font-sans)', gap: 10 }}>
+        <h1 style={{ color: '#e8eef7', fontSize: 20, fontWeight: 700, margin: 0 }}>{NO_PAGE[loaded].title}</h1>
+        <p style={{ color: '#9aa8bb', fontSize: 14, lineHeight: 1.6, margin: 0, maxWidth: 360 }}>{NO_PAGE[loaded].detail}</p>
+      </main>
     )
   }
 

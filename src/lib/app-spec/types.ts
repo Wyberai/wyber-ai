@@ -87,6 +87,8 @@ export interface AppLayoutPlan {
   /** Home screen: metrics first or the entity shortcuts first. */
   home: 'metrics-first' | 'shortcuts-first'
   sidebar: 'full' | 'icons'
+  /** Where the menu sits on a large screen. Absent in older specs, which means the side. */
+  nav?: 'side' | 'top'
 }
 
 export interface AppSpec {

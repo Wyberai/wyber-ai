@@ -26,9 +26,11 @@ describe('intent classifier', () => {
     expect(b.note).toMatch(/unclear/i)
   })
 
-  it('an online store is planned as a catalogue until checkout exists, and the plan says so', () => {
+  it('an online store takes orders by enquiry until checkout exists, and the plan says so', () => {
     const b = classifyIntent('Online store selling handmade candles with checkout')
-    expect(b.intent).toBe('catalogue')
+    expect(b.intent).toBe('store')
+    expect(b.modules).not.toContain('checkout')
+    expect(b.unsupported).toContain('checkout')
     expect(b.note).toMatch(/checkout is not built/i)
   })
 

@@ -2,10 +2,13 @@
 // run here. Used by both importers. Nothing here writes anything.
 
 import { sanitizeFiles } from '@/lib/sanitize-files'
+import { pictureNotice } from './pictures'
 import { scanForExposedSecrets } from '@/lib/security-scan'
+import { routesOf, tablesOf, packagesOf } from '@/lib/project-docs'
+import { MAX_FILE_CHARS, MAX_TOTAL_CHARS, isImportable, NEVER, extOf, nameOf, isSecretFile, skippedFolder, priority } from './rules'
 
-export const MAX_FILE_CHARS = 150_000
-export const MAX_TOTAL_CHARS = 5 * 1024 * 1024
+export { MAX_FILE_CHARS, MAX_TOTAL_CHARS, isSecretFile }
+
 
 export interface Entry {
   /** Path as it came in, using "/". */
@@ -26,6 +29,8 @@ export interface ImportReport {
   notes: string[]
   /** Their files that WyberAi alters so the preview can run. */
   changed: string[]
+  /** What was found in the files being imported, in plain words. */
+  overview: string[]
 }
 
 export interface StoredFile { path: string; content: string; language: string }
@@ -34,29 +39,12 @@ export type ImportPlan =
   | { ok: false; error: string; report?: ImportReport }
   | { ok: true; kind: ProjectKind; projectType: 'app' | 'mobile'; framework: string; files: Record<string, unknown>; report: ImportReport }
 
-const TEXT_EXTS = new Set(['ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'css', 'scss', 'sass', 'less', 'html', 'json', 'md', 'mdx', 'vue', 'svelte', 'astro', 'svg', 'txt', 'sql', 'yml', 'yaml', 'toml', 'prisma', 'graphql', 'gql', 'sh', 'example', 'sample', 'template'])
-const TEXT_NAMES = new Set(['.gitignore', '.npmrc', '.nvmrc', '.editorconfig', '.prettierrc', '.eslintrc', '.babelrc', 'Dockerfile', 'Procfile', 'LICENSE', '_redirects', '_headers'])
-
-/** Folders that are never part of the source, wherever they are. */
-const NEVER = new Set(['node_modules', '.git', '.next', '.expo', '.vercel', '.turbo', '.dart_tool', '__pycache__', '__MACOSX', 'coverage'])
-/** Build output, but only at the project's top: "app/build/page.tsx" is a page called build. */
-const TOP_OUTPUT = new Set(['dist', 'build', 'out'])
 /** A ZIP whose only folder is one of these has no wrapper folder to remove. */
 const SOURCE_FOLDERS = new Set(['src', 'app', 'lib', 'pages', 'components', 'public', 'api', 'supabase', 'assets'])
 
 export function inferLanguage(ext: string): string {
   const map: Record<string, string> = { ts: 'typescript', tsx: 'typescript', js: 'javascript', jsx: 'javascript', mjs: 'javascript', cjs: 'javascript', css: 'css', html: 'html', json: 'json', md: 'markdown', vue: 'vue', svg: 'xml', sql: 'sql' }
   return map[ext] ?? 'plaintext'
-}
-
-const extOf = (path: string): string => { const name = path.slice(path.lastIndexOf('/') + 1); return name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : '' }
-const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1)
-
-/** Environment files hold passwords and keys. Examples of them are fine. */
-export const isSecretFile = (path: string): boolean => {
-  const name = nameOf(path).toLowerCase()
-  if (/\.(example|sample|template)$/.test(name)) return false
-  return name === '.env' || name.startsWith('.env.') || name.endsWith('.env') || name === 'env.json' || /\.(pem|key|p12|pfx|keystore|jks)$/.test(name) || /^(serviceaccount|service-account|google-services|credentials)[\w.-]*\.json$/.test(name)
 }
 
 /** The wrapper folder most ZIP files add ("my-app/..."), or '' when there is none. */
@@ -67,19 +55,6 @@ export function wrapperFolder(paths: string[]): string {
   if (SOURCE_FOLDERS.has(first) || !real.every(p => p.startsWith(`${first}/`))) return ''
   return `${first}/`
 }
-
-function skippedFolder(path: string): 'never' | 'output' | '' {
-  const parts = path.split('/')
-  const folders = parts.slice(0, -1)
-  if (folders.some(f => NEVER.has(f))) return 'never'
-  return folders.length && TOP_OUTPUT.has(folders[0]) ? 'output' : ''
-}
-
-/** When there are more files than fit, the ones a project cannot do without come first. */
-const priority = (path: string): number =>
-  /^(package\.json|index\.html|app\.json|pubspec\.yaml)$/.test(path) ? 0
-    : /^(src|app|pages|components|lib|screens)\//.test(path) || !path.includes('/') ? 1
-      : 2
 
 function packageDeps(text: string | undefined): Record<string, string> {
   try { const p = JSON.parse(text ?? ''); return { ...p.dependencies, ...p.devDependencies } } catch { return {} }
@@ -107,14 +82,44 @@ const NOT_RUNNING: Partial<Record<ProjectKind, string>> = {
   static: 'This is a plain HTML project. Your files are kept exactly as they are, and the preview may not show it correctly.',
 }
 
-export async function planImport(entries: Entry[], opts: { source: 'zip' | 'github'; maxFiles: number; forceType?: string | null }): Promise<ImportPlan> {
+/** Read from the files themselves, so it only says what is there. It is not a test that any of it works. */
+export function overviewOf(files: Record<string, StoredFile>): string[] {
+  const listed = (names: string[], max = 8) => names.slice(0, max).join(', ') + (names.length > max ? ` and ${names.length - max} more` : '')
+  const code = Object.keys(files).filter(p => /\.(tsx?|jsx?)$/.test(p) && !/\.(test|spec|d)\.[a-z]+$/.test(p))
+  const routes = routesOf(files).filter(r => r !== '*')
+  const screens = code.filter(p => /(^|\/)(pages|screens|views)\//i.test(p) && !/(^|\/)api\//.test(p))
+  const server = code.filter(p => /(^|\/)(api|functions|server)\//.test(p))
+  const tables = tablesOf(files).map(t => t.table)
+  const packages = packagesOf(files).map(p => p.name)
+  const out: string[] = []
+  if (routes.length) out.push(`Page addresses: ${listed(routes)}`)
+  if (screens.length) out.push(`Screen files: ${listed(screens.map(p => p.slice(p.lastIndexOf('/') + 1).replace(/\.[a-z]+$/, '')))}`)
+  out.push(server.length ? `Server code: ${server.length} file${server.length === 1 ? '' : 's'}` : 'Server code: none found')
+  out.push(tables.length ? `Database tables defined: ${listed(tables)}` : 'Database tables defined: none found')
+  if (packages.length) out.push(`Packages (${packages.length}): ${listed(packages)}`)
+  return out
+}
+
+const missingMedia = (count: number) => `${count} picture, font or media file${count === 1 ? ' is' : 's are'} not imported yet, so some images or styles will be missing.`
+
+/** The same report once the pictures the code uses are going to be added. */
+export function withPictures(report: ImportReport, added: string[]): ImportReport {
+  const isAdded = new Set(added)
+  const before = report.leftOut.filter(item => /\.(png|jpe?g|gif|webp|avif|ico|ttf|otf|woff2?|mp4|webm|mp3|pdf)$/i.test(item.path)).length
+  const leftOut = report.leftOut.filter(item => !isAdded.has(item.path))
+  const after = before - (report.leftOut.length - leftOut.length)
+  const notes = report.notes.flatMap(note => (note === missingMedia(before) ? (after > 0 ? [missingMedia(after)] : []) : [note]))
+  return { ...report, leftOut, notes: [...notes, pictureNotice(added.length)] }
+}
+
+export async function planImport(entries: Entry[], opts: { source: 'zip' | 'github' | 'folder'; maxFiles: number; forceType?: string | null; alreadySkipped?: Record<string, number> }): Promise<ImportPlan> {
   const clean = entries.map(e => ({ ...e, path: e.path.replace(/\\/g, '/') }))
     .filter(e => !e.path.startsWith('/') && !e.path.split('/').includes('..') && nameOf(e.path) !== '.DS_Store' && !e.path.startsWith('__MACOSX/'))
   const wrapper = opts.source === 'zip' ? wrapperFolder(clean.map(e => e.path)) : ''
   const listed = clean.map(e => ({ ...e, path: e.path.slice(wrapper.length) })).filter(e => e.path)
 
   const leftOut: LeftOut[] = []
-  const skippedCounts = new Map<string, number>()
+  const skippedCounts = new Map<string, number>(Object.entries(opts.alreadySkipped ?? {}))
   const candidates: Entry[] = []
   const allSource: string[] = []
   const secretFiles: string[] = []
@@ -128,7 +133,7 @@ export async function planImport(entries: Entry[], opts: { source: 'zip' | 'gith
     }
     allSource.push(e.path)
     if (isSecretFile(e.path)) { secretFiles.push(e.path); leftOut.push({ path: e.path, reason: 'may hold passwords or keys, so it is never imported' }); continue }
-    if (!TEXT_EXTS.has(extOf(e.path)) && !TEXT_NAMES.has(nameOf(e.path))) {
+    if (!isImportable(e.path, extOf(e.path))) {
       if (/^(png|jpe?g|gif|webp|avif|ico|ttf|otf|woff2?|mp4|webm|mp3|pdf)$/.test(extOf(e.path))) pictures++
       leftOut.push({ path: e.path, reason: 'this kind of file is not imported yet' })
       continue
@@ -162,7 +167,7 @@ export async function planImport(entries: Entry[], opts: { source: 'zip' | 'gith
     })
   }
 
-  const report: ImportReport = { technology: '', kept, leftOut, notes: [], changed: [] }
+  const report: ImportReport = { technology: '', kept, leftOut, notes: [], changed: [], overview: overviewOf(files) }
   const found = detect(allSource, files)
   if ('refuse' in found) return { ok: false, error: found.refuse, report }
   report.technology = found.technology
@@ -174,7 +179,7 @@ export async function planImport(entries: Entry[], opts: { source: 'zip' | 'gith
   const warning = NOT_RUNNING[kind]
   if (warning) report.notes.push(warning)
   if (overLimit) report.notes.push(`${overLimit} file${overLimit === 1 ? ' is' : 's are'} missing because of size or reading limits. The project may not work without ${overLimit === 1 ? 'it' : 'them'}.`)
-  if (pictures) report.notes.push(`${pictures} picture, font or media file${pictures === 1 ? ' is' : 's are'} not imported yet, so some images or styles will be missing.`)
+  if (pictures) report.notes.push(missingMedia(pictures))
   if (secretFiles.length) report.notes.push('Files holding passwords or keys were left out. Enter the values again where they are needed.')
   const exposed = scanForExposedSecrets(files)
   if (!exposed.ok) report.notes.push(`Some imported files appear to contain secret keys (${[...new Set(exposed.findings.map(f => f.file))].slice(0, 5).join(', ')}). Remove them and change those keys.`)

@@ -5,6 +5,7 @@
 // index.html". This normalizes paths and resolves file-vs-directory collisions.
 
 import { collectMissingStubs } from './stub-missing-imports'
+import { restoreBookingGate } from './backend-kit/gate'
 import { TAILWIND_CONFIG_FILE, DEFAULT_TOKENS_CSS, GOOGLE_FONTS_LINKS } from './design-system'
 import { extraFontLinks } from './direction-fonts'
 import { WYBER_UI_KIT_FILES } from './wyber-ui-kit'
@@ -478,5 +479,6 @@ ReactDOM.createRoot(document.getElementById('root')${tsBang}).render(
     }
   }
 
-  return out as T
+  // Last, once the start file is settled: an app with booking screens keeps its link to them.
+  return restoreBookingGate(out) as T
 }

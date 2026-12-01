@@ -1,10 +1,13 @@
 'use client'
 import { useState, useEffect } from 'react'
+import { useViewMode } from '@/lib/view-mode'
+import { PLAIN_DATA_INTRO, PLAIN_DATA_WORDS } from '@/lib/plain-words'
 import { useEditorStore } from '@/store/editor'
 import { useT } from '@/lib/i18n/useT'
 import { EDITOR_CONNECTORS_STRINGS } from '@/lib/i18n/dict/editor-connectors'
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common'
 import { supabaseRestHeaders } from '@/lib/supabase/keys'
+import { BookingBackendSetup } from './BookingBackendSetup'
 
 interface Connector {
   service: string
@@ -14,7 +17,10 @@ interface Connector {
 
 export function SupabaseConnector({ onClose }: { onClose: () => void }) {
   const { project } = useEditorStore()
-  const t = useT(EDITOR_CONNECTORS_STRINGS)
+  const { developer } = useViewMode()
+  const words = useT(EDITOR_CONNECTORS_STRINGS)
+  // General view has its own plain words for this window.
+  const t = (key: Parameters<typeof words>[0]) => (!developer && PLAIN_DATA_WORDS[key as string]) || words(key)
   const tc = useT(COMMON_STRINGS)
   const [url, setUrl] = useState('')
   const [anonKey, setAnonKey] = useState('')
@@ -162,7 +168,7 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(4px)' }}>
-      <div style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: 28, width: 480, boxShadow: '0 24px 48px rgba(0,0,0,0.5)' }}>
+      <div style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: 28, width: 'min(480px, calc(100vw - 24px))', maxHeight: 'calc(100dvh - 24px)', overflowY: 'auto', boxSizing: 'border-box', boxShadow: '0 24px 48px rgba(0,0,0,0.5)' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
           <div style={{ width: 36, height: 36, borderRadius: 8, background: 'rgba(62,207,142,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>⚡</div>
@@ -180,7 +186,7 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
                 <span style={{ color: '#22c55e', fontSize: 14 }}>✓</span>
                 <span style={{ fontSize: 13, fontWeight: 600, color: '#22c55e' }}>{t('supabaseConnectedLabel')}</span>
               </div>
-              <div style={{ fontSize: 12, color: '#52526a', fontFamily: 'monospace' }}>{connected.config?.url}</div>
+              {developer && <div style={{ fontSize: 12, color: '#52526a', fontFamily: 'monospace' }}>{connected.config?.url}</div>}
             </div>
             <div style={{ fontSize: 12, color: '#8b8b9a', marginBottom: 16 }}>
               {t('connectedExplainer')}
@@ -195,6 +201,7 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
               style={{ width: '100%', padding: '11px 0', borderRadius: 8, border: 'none', background: '#3ecf8e', color: '#06281c', fontSize: 14, fontWeight: 700, cursor: 'pointer', marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <span style={{ fontSize: 16 }}>⚡</span> {t('wireAppNowBtn')}
             </button>
+            {developer && project?.id && <BookingBackendSetup projectId={project.id} />}
             <div style={{ display: 'flex', gap: 8 }}>
               <button onClick={disconnect} style={{ flex: 1, padding: '9px 0', borderRadius: 8, border: '1px solid rgba(239,68,68,0.3)', background: 'rgba(239,68,68,0.08)', color: '#ef4444', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
                 {t('disconnect')}
@@ -219,7 +226,7 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
                 <button key={p.id} onClick={() => linkExisting(p.id)} disabled={pickerBusy}
                   style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.08)', background: '#1a1a24', color: '#f0f0f5', fontSize: 13, cursor: pickerBusy ? 'not-allowed' : 'pointer' }}>
                   <div style={{ fontWeight: 600 }}>{p.name}</div>
-                  <div style={{ fontSize: 12, color: '#52526a', fontFamily: 'monospace' }}>{p.id} · {p.region}</div>
+                  {developer && <div style={{ fontSize: 12, color: '#52526a', fontFamily: 'monospace' }}>{p.id} · {p.region}</div>}
                 </button>
               ))}
               {!pickerBusy && projects.length === 0 && <div style={{ fontSize: 12, color: '#52526a' }}>{t('noExistingProjectsMsg')}</div>}
@@ -231,11 +238,18 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
           </div>
         ) : (
           <div>
+            {!developer && <p style={{ fontSize: 13, color: '#a1a1b5', lineHeight: 1.6, margin: '0 0 14px' }}>{PLAIN_DATA_INTRO}</p>}
             {/* One-click OAuth connect */}
             <button onClick={oauthConnect}
               style={{ width: '100%', padding: '11px 0', borderRadius: 8, border: 'none', background: '#3ecf8e', color: '#06281c', fontSize: 14, fontWeight: 700, cursor: 'pointer', marginBottom: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <span style={{ fontSize: 16 }}>⚡</span> {t('connectWithSupabaseBtn')}
             </button>
+            {/* Typing keys by hand is for developers. General keeps the one-click way, and a way to close. */}
+            {!developer && (<>
+              {error && <div role="alert" style={{ fontSize: 12, color: '#ef4444', marginBottom: 10 }}>{error}</div>}
+              <button onClick={onClose} style={{ width: '100%', padding: '9px 0', borderRadius: 8, border: '1px solid rgba(255,255,255,0.08)', background: 'transparent', color: '#8b8b9a', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{tc('close')}</button>
+            </>)}
+            {developer && (<>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
               <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.08)' }} />
               <span style={{ fontSize: 12, color: '#52526a', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('orPasteKeysManually')}</span>
@@ -264,6 +278,7 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
                 {saving ? t('connectingEllipsis') : t('connectSupabaseCta')}
               </button>
             </div>
+            </>)}
           </div>
         )}
       </div>

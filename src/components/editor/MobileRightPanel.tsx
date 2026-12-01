@@ -1,5 +1,9 @@
 'use client'
 import { useState, useCallback, useEffect, type ReactElement } from 'react'
+import { PlainSecurity } from './PlainSecurity'
+import { PLAIN_SECURITY_HEADING } from '@/lib/plain-words'
+import { useViewMode } from '@/lib/view-mode'
+import { MOBILE_TOOLS, isShown } from '@/lib/view-features'
 import dynamic from 'next/dynamic'
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { PanelHeader } from './ui'
@@ -303,15 +307,24 @@ interface Props {
 export function MobileRightPanel({ projectId, projectName, userId, githubRepo, lastCommitSha }: Props) {
   const t = useT(EDITOR_MOBILE_STRINGS)
   const ts = useT(EDITOR_SHELL_STRINGS)
-  const [active, setActive] = useState<Tab>('database')
+  const { view } = useViewMode()
+  // null: the first tool of the current view. A developer tool that something on screen opened stays listed while open.
+  const [chosen, setActive] = useState<Tab | null>(null)
+  const active: Tab = chosen ?? (view === 'developer' ? 'database' : 'knowledge')
+  useEffect(() => { setActive(current => (current && view === 'simple' && MOBILE_TOOLS[current] === 'developer' ? null : current)) }, [view])
   const wyberCloudConnected = useEditorStore(s => s.connectors?.some(c => c.service === 'cloud-database'))
 
-  const tabs: { id: Tab; label: string; desc: string }[] = [
+  const everyTool: { id: Tab; label: string; desc: string }[] = [
     // As in the web editor: the translated database description promises a free database, which is paused.
     ...SHARED_TABS.map(d => ({ id: d.id, label: ts(d.labelKey), desc: d.id === 'database' && wyberCloudCreationPaused() ? 'WyberCloud — your existing databases' : ts(d.descKey) })),
     { id: 'code', label: 'Code', desc: 'Read the source files of your app' },
     { id: 'store', label: t('tabStoreListing'), desc: 'App Store and Play Store text, written from your app' },
     { id: 'publish', label: t('tabPublishGuide'), desc: 'How to build and submit your app' },
+  ]
+  const business = { label: ts('rpTabBusinessLabel'), desc: ts('rpTabBusinessDesc') }
+  const tabs = view === 'developer' ? everyTool : [
+    ...(['history', 'knowledge', 'store', 'publish'] as Tab[]).map(id => ({ ...everyTool.find(tab => tab.id === id)!, ...(id === 'knowledge' ? business : {}) })),
+    ...everyTool.filter(tab => tab.id === active && !isShown(MOBILE_TOOLS[tab.id], view)).map(tab => (tab.id === 'security' && !wyberCloudConnected ? { ...tab, desc: PLAIN_SECURITY_HEADING } : tab)),
   ]
   const current = tabs.find(tab => tab.id === active) ?? tabs[0]
 
@@ -351,7 +364,9 @@ export function MobileRightPanel({ projectId, projectName, userId, githubRepo, l
             {active === 'database' && <div style={scroll}><CloudTab projectId={projectId || ''} /></div>}
             {active === 'cloud' && <div style={scroll}><SupabasePanel projectId={projectId || ''} /></div>}
             {active === 'github' && <div style={scroll}><GitHubPanel projectId={projectId || ''} userId={userId} githubRepo={githubRepo} lastCommitSha={lastCommitSha} /></div>}
-            {active === 'security' && <div style={scroll}>{wyberCloudConnected ? <WyberCloudScanPanel projectId={projectId || ''} /> : <RlsScanPanel projectId={projectId || ''} publishBadge={false} />}</div>}
+            {active === 'security' && <div style={scroll}>{wyberCloudConnected ? <WyberCloudScanPanel projectId={projectId || ''} />
+              : view === 'simple' ? <PlainSecurity projectId={projectId || ''} details={<RlsScanPanel projectId={projectId || ''} publishBadge={false} />} />
+              : <RlsScanPanel projectId={projectId || ''} publishBadge={false} />}</div>}
             {active === 'knowledge' && <KnowledgePanel projectId={projectId} />}
             {active === 'history' && <div style={scroll}><VersionHistory projectId={projectId || ''} canPreview={false} /></div>}
             {active === 'code' && <CodeView />}

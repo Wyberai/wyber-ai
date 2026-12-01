@@ -1,5 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { useViewMode } from '@/lib/view-mode';
+import { PLAIN_PAYMENTS } from '@/lib/plain-words';
 
 // Payment providers pulled from the same catalog ConnectorsPanel uses — this
 // panel doesn't duplicate the integration logic, it's a guided, opinionated
@@ -7,12 +9,13 @@ import { useState, useEffect } from 'react';
 // framed around "accept payments" instead of a generic connector list.
 const PAYMENT_PROVIDERS = [
   { id: 'stripe', name: 'Stripe', desc: 'The default choice — cards, subscriptions, invoices, global', icon: '💳', color: '#635BFF', recommended: true, prompt: 'Add Stripe payment integration with checkout, subscriptions, and webhook handling.', secretKeys: [{ name: 'STRIPE_SECRET_KEY', placeholder: 'sk_live_... or sk_test_...' }] },
-  { id: 'razorpay', name: 'Razorpay', desc: 'Best for India — UPI, cards, netbanking', icon: '💰', color: '#0C2451', recommended: false, prompt: 'Add Razorpay payment gateway with checkout and subscription billing.', secretKeys: [{ name: 'RAZORPAY_KEY_ID', placeholder: 'key id' }, { name: 'RAZORPAY_KEY_SECRET', placeholder: 'key secret' }] },
-  { id: 'lemonsqueezy', name: 'Lemon Squeezy', desc: 'Handles sales tax/VAT for you — good for digital products', icon: '🍋', color: '#FFC233', recommended: false, prompt: 'Add Lemon Squeezy for product sales with checkout overlay and license key validation.', secretKeys: [{ name: 'LEMONSQUEEZY_API_KEY', placeholder: 'api key' }] },
-  { id: 'paypal', name: 'PayPal', desc: 'Widely recognized checkout button', icon: '🅿', color: '#003087', recommended: false, prompt: 'Add PayPal payment buttons with checkout and order management.', secretKeys: [{ name: 'PAYPAL_CLIENT_ID', placeholder: 'client id' }, { name: 'PAYPAL_CLIENT_SECRET', placeholder: 'client secret' }] },
+  { id: 'razorpay', name: 'Razorpay', desc: 'Best for India — UPI, cards, netbanking', icon: '💰', color: '#0C2451', recommended: false, prompt: 'Add Razorpay payment gateway with checkout and subscription billing.', secretKeys: [{ name: 'RAZORPAY_KEY_ID', placeholder: 'Razorpay Key ID' }, { name: 'RAZORPAY_KEY_SECRET', placeholder: 'Razorpay Key Secret' }] },
+  { id: 'lemonsqueezy', name: 'Lemon Squeezy', desc: 'Handles sales tax/VAT for you — good for digital products', icon: '🍋', color: '#FFC233', recommended: false, prompt: 'Add Lemon Squeezy for product sales with checkout overlay and license key validation.', secretKeys: [{ name: 'LEMONSQUEEZY_API_KEY', placeholder: 'Lemon Squeezy API key' }] },
+  { id: 'paypal', name: 'PayPal', desc: 'Widely recognized checkout button', icon: '🅿', color: '#003087', recommended: false, prompt: 'Add PayPal payment buttons with checkout and order management.', secretKeys: [{ name: 'PAYPAL_CLIENT_ID', placeholder: 'PayPal Client ID' }, { name: 'PAYPAL_CLIENT_SECRET', placeholder: 'PayPal Client Secret' }] },
 ];
 
 export function PaymentsPanel({ projectId, onSwitchToChat }: { projectId: string; onSwitchToChat?: () => void }) {
+  const { developer } = useViewMode();
   const [vaultNames, setVaultNames] = useState<Set<string>>(new Set());
 
   const loadVault = () => {
@@ -47,13 +50,13 @@ export function PaymentsPanel({ projectId, onSwitchToChat }: { projectId: string
       <div>
         <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--ide-text)', marginBottom: 4 }}>💳 Accept payments</div>
         <p style={{ fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.6, margin: 0 }}>
-          Add real payments to your app — checkout, subscriptions, invoices. Pick a provider, add your API key, and WyberAi wires up the checkout flow and webhooks for you.
+          {developer ? 'Add real payments to your app — checkout, subscriptions, invoices. Pick a provider, add your API key, and WyberAi wires up the checkout flow and webhooks for you.' : PLAIN_PAYMENTS.intro}
         </p>
       </div>
 
       {anyConnected && (
         <div style={{ fontSize: 12, color: '#22c55e', background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: 8, padding: '8px 10px' }}>
-          ✓ A payment provider is already connected on this project.
+          {developer ? '✓ A payment provider is already connected on this project.' : PLAIN_PAYMENTS.connected}
         </div>
       )}
 
@@ -68,7 +71,7 @@ export function PaymentsPanel({ projectId, onSwitchToChat }: { projectId: string
                   <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ide-text)' }}>{p.name}</span>
                   {p.recommended && <span style={{ fontSize: 12, fontWeight: 700, color: '#635BFF', background: 'rgba(99,91,255,0.12)', borderRadius: 4, padding: '1px 6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Recommended</span>}
                 </div>
-                <div style={{ fontSize: 12, color: 'var(--ide-text3)', marginTop: 1 }}>{p.desc}</div>
+                <div style={{ fontSize: 12, color: 'var(--ide-text3)', marginTop: 1 }}>{developer ? p.desc : PLAIN_PAYMENTS.providers[p.id] ?? p.desc}</div>
               </div>
               <button
                 onClick={() => connect(p)}
@@ -87,7 +90,7 @@ export function PaymentsPanel({ projectId, onSwitchToChat }: { projectId: string
       </div>
 
       <div style={{ fontSize: 12.5, color: 'var(--ide-text3)', opacity: 0.75, lineHeight: 1.5 }}>
-        Your API key is stored encrypted in your secrets vault and injected into every deploy — never exposed to the browser or committed to your repo.
+        {developer ? 'Your API key is stored encrypted in your secrets vault and injected into every deploy — never exposed to the browser or committed to your repo.' : PLAIN_PAYMENTS.footer}
       </div>
     </div>
   );

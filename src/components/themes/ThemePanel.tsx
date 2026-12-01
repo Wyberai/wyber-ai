@@ -7,6 +7,8 @@
 // wyber-apply-theme <style> upsert, then a normal setFiles rebuild + project
 // save. Publish parity is automatic — index.css is the publish source.
 import { useMemo, useState } from 'react';
+import { useViewMode } from '@/lib/view-mode'
+import { PLAIN_APPEARANCE } from '@/lib/plain-words'
 import { useTheme } from '@/lib/theme';
 import { useEditorStore } from '@/store/editor';
 import { PALETTES, type Palette } from '@/lib/design-palettes';
@@ -21,6 +23,7 @@ import { previewTheme, applyThemeToProject } from '@/lib/theme-apply';
 const sw = (channels: string | undefined): string => channels ? `hsl(${channels})` : 'transparent';
 
 export function ThemePanel() {
+  const { developer } = useViewMode()
   const { theme: ideTheme, toggle: toggleIde } = useTheme();
   const { files } = useEditorStore();
 
@@ -92,8 +95,8 @@ export function ThemePanel() {
       {/* IDE appearance (unchanged behavior) */}
       <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--ide-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
         <div>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ide-text)' }}>IDE Appearance</div>
-          <MicroLabel>Editor chrome only</MicroLabel>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ide-text)' }}>{developer ? 'IDE Appearance' : PLAIN_APPEARANCE.title}</div>
+          <MicroLabel>{developer ? 'Editor chrome only' : PLAIN_APPEARANCE.note}</MicroLabel>
         </div>
         <button
           onClick={toggleIde}

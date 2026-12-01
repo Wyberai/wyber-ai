@@ -1,5 +1,6 @@
 ﻿'use client';
 import { useEffect } from 'react';
+import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { useState, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -147,6 +148,8 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
   const { locale, setLocale } = useLocale();
   const t = useT(DASHBOARD_STRINGS);
   const tc = useT(COMMON_STRINGS);
+  const { developer } = useViewMode();
+  useViewFromAccount();
   const [projects, setProjects] = useState(initialProjects);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -560,7 +563,8 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
 
         {/* Nav */}
         <nav style={{ padding: '8px', flex: 1, overflow: 'auto' }}>
-          {NAV.map((n: any) => {
+          {/* Unfinished products are listed only in Developer mode. */}
+          {NAV.filter((n: any) => developer || !n.soon).map((n: any) => {
             const isActive = n.view !== undefined && n.view === view;
             const rowStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 9, padding: '8px 10px', borderRadius: 8, color: isActive ? TEXT : MUTED, fontSize: 13, fontWeight: isActive ? 600 : 400, textDecoration: 'none', marginBottom: 1, opacity: n.soon ? 0.6 : 1, width: '100%', border: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' };
             // View-switcher items (Home / Web Apps / Mobile Apps) filter the grid in-place.
@@ -581,7 +585,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
             );
           })}
 
-          {COMING_SOON.length > 0 && (
+          {developer && COMING_SOON.length > 0 && (
             <div style={{ marginTop: 8, paddingTop: 8, borderTop: `1px solid ${BORDER}` }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.08em', padding: '4px 10px 5px' }}>{tc('comingSoon')}</div>
               {COMING_SOON.map((n: any) => (

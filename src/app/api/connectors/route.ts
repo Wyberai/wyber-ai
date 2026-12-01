@@ -85,6 +85,12 @@ export async function DELETE(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const { projectId, service } = await req.json();
-  await supabase.from('project_connectors').delete().eq('project_id', projectId).eq('service', service).eq('user_id', user.id);
+  // Disconnecting Supabase also forgets the setup access given with it. Leaving that behind would let WyberAi go on
+  // changing a project the owner believes is disconnected.
+  const services = service === 'supabase' ? ['supabase', 'supabase-oauth'] : [service];
+  for (const name of services) {
+    const { error } = await supabase.from('project_connectors').delete().eq('project_id', projectId).eq('service', name).eq('user_id', user.id);
+    if (error) return NextResponse.json({ error: 'Could not disconnect. Please try again.' }, { status: 500 });
+  }
   return NextResponse.json({ success: true });
 }

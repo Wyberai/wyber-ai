@@ -2,6 +2,10 @@
 import { useEffect, useState, useRef, Suspense } from 'react'
 import { useEditorStore } from '@/store/editor'
 import { ProtectedFilesGuard } from './ProtectedFilesGuard'
+import { MoreMenu } from './MoreMenu'
+import { SecurityAlert } from './SecurityAlert'
+import { useViewFromAccount, useViewMode } from '@/lib/view-mode'
+import { EDITOR_TOPBAR_STRINGS } from '@/lib/i18n/dict/editor-topbar'
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { ChatPanel } from './ChatPanel'
 import { MobilePreviewPanel } from './MobilePreviewPanel'
@@ -22,6 +26,10 @@ interface Props {
 export function MobileLayout({ initialProject, initialProfile }: Props) {
   const t = useT(EDITOR_MOBILE_STRINGS)
   const tc = useT(COMMON_STRINGS)
+  const tb = useT(EDITOR_TOPBAR_STRINGS)
+  const { view, developer } = useViewMode()
+  useViewFromAccount()
+  const projectFiles = useEditorStore(s => s.files)
   const { hydrateProject, resetForProject, setCredits, setConnectors, setProject } = useEditorStore()
   const liveCredits = useEditorStore(s => s.credits)
   const generating = useEditorStore(s => s.isGenerating)
@@ -232,14 +240,15 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
           >{displayName}</span>
         )}
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-          <button
+          <SecurityAlert projectId={initialProject?.id} files={projectFiles} building={generating} published={null} />
+          {developer && <button
             onClick={openGitHub} type="button" aria-label="GitHub" title="Connect GitHub and push your code"
             style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', color: '#d4d4d8', cursor: 'pointer', fontFamily: 'inherit' }}
           >
             <span style={{ display: 'flex', width: 14, height: 14, alignItems: 'center', justifyContent: 'center', transform: 'scale(0.75)' }}>{TAB_ICONS.github}</span>
             {!isNarrow && 'GitHub'}
-          </button>
-          <button
+          </button>}
+          {developer && <button
             onClick={exportCode} type="button" aria-label="Export code"
             disabled={exporting || !initialProject?.id}
             title="Download the full Expo / React Native source code"
@@ -247,7 +256,9 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
             {!isNarrow && (exporting ? 'Exporting…' : 'Export code')}
-          </button>
+          </button>}
+          {view === 'simple' && <MoreMenu label={tb('moreMenu')} buttonStyle={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', color: '#d4d4d8', cursor: 'pointer', fontFamily: 'inherit' }}
+            items={[{ label: tb('menuHelp'), href: '/docs' }, { label: tb('menuDevMode'), href: '/settings?tab=profile', quiet: true }]} />}
           {!isNarrow && <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: 'rgba(14,165,233,0.12)', color: '#0EA5E9', letterSpacing: '0.04em' }}>MOBILE</span>}
           {initialProfile && (
             <span style={{ fontSize: 12, color: '#8391a7', whiteSpace: 'nowrap' }}>{liveCredits} cr</span>
@@ -266,8 +277,10 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
           <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', flexDirection: 'column', display: mobileView === 'preview' ? 'flex' : 'none' }}>
             <MobilePreviewPanel projectId={initialProject?.id} />
           </div>
-          <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: mobileView === 'store' ? 'block' : 'none' }}>
-            <MobileRightPanel projectId={initialProject?.id} projectName={initialProject?.name} userId={initialProfile?.id} githubRepo={initialProject?.github_repo} lastCommitSha={initialProject?.last_commit_sha} />
+          <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', flexDirection: 'column', display: mobileView === 'store' ? 'flex' : 'none' }}>
+            <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+              <MobileRightPanel projectId={initialProject?.id} projectName={initialProject?.name} userId={initialProfile?.id} githubRepo={initialProject?.github_repo} lastCommitSha={initialProject?.last_commit_sha} />
+            </div>
           </div>
           <div style={{ display: 'flex', flexShrink: 0, borderTop: '1px solid rgba(255,255,255,0.06)', background: '#10121a' }}>
             {([['chat', 'Chat'], ['preview', 'Preview'], ['store', 'Tools']] as const).map(([key, label]) => (

@@ -1,4 +1,5 @@
 import { scrubClaims } from '../build-spec/claims'
+import { checkAppText } from '../build-checks/app-text-check'
 import { askForJson } from '../build-spec/ask'
 import { parseFactsFromPrompt, stripFactsSuffix } from '../build-spec/facts'
 import type { ModelCall } from '../build-spec/types'
@@ -26,7 +27,8 @@ export function buildMobileModelPrompt(brief: AppIntentBrief, businessPrompt: st
   }
 }
 
-export async function generateMobileApp(input: MobileGenerateInput, deps: { writeModel: ModelCall }): Promise<MobileGenerateResult> {
+export async function generateMobileApp(input: MobileGenerateInput, deps: { writeModel: ModelCall; checkText?: boolean }): Promise<MobileGenerateResult> {
+  const startedAt = Date.now()
   const usage = { inputTokens: 0, outputTokens: 0 }
   const notes: string[] = []
   const facts = input.facts ?? parseFactsFromPrompt(input.prompt)
@@ -50,7 +52,12 @@ export async function generateMobileApp(input: MobileGenerateInput, deps: { writ
     validate: v => validateModel(normalizeModel(v)),
   })
   if (!asked.ok) return { ok: false, reason: 'model: ' + asked.problems.slice(0, 12).map(p => '- ' + p).join('\n'), usage }
-  const model = normalizeModel(asked.value)
+  let model = normalizeModel(asked.value)
+  if (deps.checkText && Date.now() - startedAt < 90000) {
+    const checked = await checkAppText(model, input.prompt, { write: deps.writeModel, validate: m => validateModel(normalizeModel(m)), onUsage: r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens } })
+    model = checked.model
+    notes.push(...checked.notes)
+  }
 
   let files: Record<string, string>
   try { files = renderMobileApp(spec, model, isIndianPrompt(input.prompt) ? '₹' : '$', { name: facts.name, email: facts.email }).files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }

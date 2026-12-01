@@ -95,6 +95,15 @@ export async function createRepo(token: string, name: string, isPrivate = false)
   return { full_name: data.full_name, default_branch: data.default_branch ?? 'main' };
 }
 
+/** True only when GitHub says so. Anything else, a failed request included, counts as readable by anyone. */
+export async function isPrivateRepo(token: string, fullName: string): Promise<boolean> {
+  try {
+    const [owner, repo] = fullName.split('/');
+    const { data } = await getOctokit(token).repos.get({ owner, repo });
+    return data.private === true;
+  } catch { return false; }
+}
+
 /** The repository's details when this token may push to it, otherwise null. */
 export async function getPushableRepo(token: string, fullName: string) {
   const [owner, repo, extra] = fullName.split('/');

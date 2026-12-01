@@ -9,6 +9,7 @@ import { useSearchParams } from 'next/navigation';
 import { detectDepsInFiles } from '@/lib/detect-deps';
 import { TopBar } from './TopBar';
 import { FileTree } from './FileTree';
+import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { TabBar } from './TabBar';
 import { CodeEditor } from './CodeEditor';
 import { PreviewPanel } from './PreviewPanel';
@@ -35,7 +36,11 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
     hydrateProject, setHydrated, setCredits, setConnectors, setRecommendedConnectorIds, resetForProject, setProject,
   } = useEditorStore();
   const searchParams = useSearchParams();
-  const [showCode, setShowCode] = useState(false);
+  const [codeOpen, setShowCode] = useState(false);
+  // Code is a developer tool. Leaving Developer view hides it; nothing in it is lost.
+  const { developer } = useViewMode();
+  useViewFromAccount();
+  const showCode = codeOpen && developer;
   const [rightCollapsed, setRightCollapsed] = useState(false);
 
   // Narrow-screen (phone/tablet) handling: the desktop layout puts preview and
@@ -198,7 +203,7 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
           projectId={initialProject?.id}
           initialPublishedUrl={initialProject?.is_public ? initialProject.published_url : null}
           showCode={showCode}
-          onToggleCode={() => setShowCode(v => !v)}
+          onToggleCode={developer ? () => setShowCode(v => !v) : undefined}
         />
       </Suspense>
       {isNarrow ? (
