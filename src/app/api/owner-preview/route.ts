@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { OWNER_COOKIE, REGION_COOKIE, ownerToken, keyMatches, isOwnerToken } from '@/lib/owner-preview'
+import { safeReturnPath } from '@/lib/safe-path'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl
   const key = searchParams.get('key')
   const region = searchParams.get('region')
-  const to = searchParams.get('to') || '/'
+  const to = safeReturnPath(searchParams.get('to'), '/')
 
   const hasValidKey = keyMatches(key)
   const isOwner = hasValidKey || await isOwnerToken(req.cookies.get(OWNER_COOKIE)?.value)

@@ -14,6 +14,7 @@ import { COMMON_STRINGS } from '@/lib/i18n/dict/common';
 import { SETTINGS_STRINGS } from '@/lib/i18n/dict/settings';
 import { LOCALES, LOCALE_LABEL, I18N_ENABLED, isLocale, type Locale } from '@/lib/i18n/locales';
 import { AutoTranslateNotice } from '@/components/shared/AutoTranslateNotice';
+import { DeleteAllProjects, DeleteAccount, DisconnectGitHub, hasPaidPlan } from './account-actions';
 
 type Tab = 'profile' | 'billing' | 'models' | 'api-keys' | 'secrets' | 'integrations' | 'github' | 'notifications' | 'security' | 'danger';
 
@@ -317,7 +318,6 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
   const [name, setName] = useState('');
   const [githubConnected, setGithubConnected] = useState(false);
   const [notifications, setNotifications] = useState({ email: true, credits: true, deploy: false });
-  const [deleteConfirm, setDeleteConfirm] = useState('');
   // Secrets vault state
   const [secrets, setSecrets] = useState<{ id: string; name: string; preview: string; created_at: string }[]>([]);
   const [secretsLoaded, setSecretsLoaded] = useState(false);
@@ -550,13 +550,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           </div>
 
           <div style={S.card}>
-            <div style={{ ...S.row }}>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 2 }}>{t('paymentMethodTitle')}</div>
-                <div style={{ fontSize: 12, color: '#8797ab' }}>{t('paymentMethodDesc')}</div>
-              </div>
-              <button style={S.ghost}>{t('manageBillingBtn')}</button>
-            </div>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 2 }}>{t('paymentMethodTitle')}</div>
+            <div style={{ fontSize: 12, color: '#8797ab' }}>{t('billingHelpDesc')} <a href="mailto:hello@wyberai.com" style={{ color: '#0EA5E9' }}>hello@wyberai.com</a></div>
           </div>
 
           <a href="/credits" style={{ fontSize: 13, color: '#0EA5E9', display: 'inline-block', marginTop: 4, marginBottom: 20 }}>{t('viewFullCreditsLink')}</a>
@@ -699,7 +694,7 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                 </div>
               </div>
               {githubConnected
-                ? <button style={{ ...S.ghost, color: '#ef4444', borderColor: 'rgba(239,68,68,0.3)', fontSize: 12 }}>{t('disconnectBtn')}</button>
+                ? <DisconnectGitHub label={t('disconnectBtn')} onDone={() => setGithubConnected(false)} />
                 : <a href="/api/auth/github" style={{ padding: '9px 20px', borderRadius: 8, border: 'none', background: '#fafafa', color: '#000', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>{t('connectGithubBtn')}</a>
               }
             </div>
@@ -848,22 +843,13 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           <div style={{ ...S.card, border: '1px solid rgba(239,68,68,0.2)', background: 'rgba(239,68,68,0.03)' }}>
             <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>{t('deleteAllProjectsTitle')}</div>
             <div style={{ fontSize: 13, color: '#8797ab', marginBottom: 14 }}>{t('deleteAllProjectsDesc')}</div>
-            <button style={{ ...S.btn('#ef4444'), fontSize: 12 }}>{t('deleteAllProjectsBtn')}</button>
+            <DeleteAllProjects label={t('deleteAllProjectsBtn')} />
           </div>
 
           <div style={{ ...S.card, border: '1px solid rgba(239,68,68,0.2)', background: 'rgba(239,68,68,0.03)' }}>
             <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>{t('deleteAccountTitle')}</div>
             <div style={{ fontSize: 13, color: '#8797ab', marginBottom: 14 }}>{t('deleteAccountDesc')}</div>
-            <label style={S.label}>{t('typeEmailToConfirm')}</label>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <input value={deleteConfirm} onChange={e => setDeleteConfirm(e.target.value)} placeholder={profile?.email || 'your@email.com'} style={{ ...S.input, flex: 1 }} />
-              <button
-                disabled={deleteConfirm !== profile?.email}
-                style={{ ...S.btn('#ef4444'), opacity: deleteConfirm !== profile?.email ? 0.4 : 1, cursor: deleteConfirm !== profile?.email ? 'not-allowed' : 'pointer' }}
-              >
-                {t('deleteAccountBtn')}
-              </button>
-            </div>
+            <DeleteAccount email={profile?.email ?? ''} paidPlan={hasPaidPlan(profile)} label={t('deleteAccountBtn')} confirmLabel={t('typeEmailToConfirm')} />
           </div>
         </>}
       </div>
