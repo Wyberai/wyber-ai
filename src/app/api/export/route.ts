@@ -5,6 +5,8 @@ import { scanForExposedSecrets } from '@/lib/security-scan';
 import { rateLimit } from '@/lib/rate-limit';
 import { buildStorePack } from '@/lib/mobile-store-pack';
 import { buildExpoProject } from '@/lib/expo-project';
+import { projectDocument, envNames, envExample } from '@/lib/project-docs';
+import { hostingFiles, hostingGuide } from '@/lib/hosting-files';
 
 // GET — a plain clicked link (e.g. from the MCP export_code tool's response,
 // which can only ever offer a URL for the user to click, not fire a POST)
@@ -92,6 +94,17 @@ async function handleExport(projectId: string | null, format: string | null) {
       zip.file(path, content);
     }
 
+    // Extras for whoever receives the download. The project's own files are never replaced.
+    const extras: Record<string, string> = { ...(expo ? {} : hostingFiles(files)) };
+    const settings = envNames(files);
+    if (settings.length) extras['.env.example'] = envExample(settings);
+    extras['docs/PROJECT.md'] = projectDocument(files, { name: String(project.name ?? ''), knowledge: String(project.knowledge ?? '') });
+    // Project knowledge is free text, so the document is checked for keys like the code is.
+    if (!scanForExposedSecrets({ 'docs/PROJECT.md': { content: extras['docs/PROJECT.md'] } }).ok) {
+      extras['docs/PROJECT.md'] = projectDocument(files, { name: String(project.name ?? '') });
+    }
+    for (const [path, content] of Object.entries(extras)) if (!(path in files)) zip.file(path, content);
+
     const hasSupabaseEnv = Object.keys(files).some(p => /supabase/i.test(p));
     const looksMobile = project.project_type === 'mobile' || Object.keys(files).some(p => /^(src\/)?screens\//i.test(p));
     if (looksMobile) {
@@ -151,7 +164,7 @@ ${setupLine}${expo?.unpinned.length ? `\n- Check these package versions in packa
 
 ## Running locally
 ${running}
-
+${expo ? '' : hostingGuide(files)}
 Your code belongs to you. No WyberAi dependency required to run this app.
 `);
 

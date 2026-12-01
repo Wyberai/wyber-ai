@@ -6,6 +6,7 @@ import { EDITOR_TOOLS_STRINGS } from '@/lib/i18n/dict/editor-tools';
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common';
 import { MyRules } from './MyRules';
 import { withProjectRulesTemplate, hasProjectRulesTemplate } from '@/lib/project-rules-template';
+import { projectDocument } from '@/lib/project-docs';
 
 interface Props {
   projectId?: string;
@@ -51,6 +52,15 @@ export function KnowledgePanel({ projectId }: Props) {
   const handleChange = (value: string) => {
     setLocalValue(value);
     save(value);
+  };
+
+  // Built in the browser from the files themselves: no AI call, no credits.
+  const downloadDocument = () => {
+    const name = useEditorStore.getState().project?.name ?? 'Project';
+    const url = URL.createObjectURL(new Blob([projectDocument(files, { name, knowledge: localValue })], { type: 'text/markdown' }));
+    const link = document.createElement('a');
+    link.href = url; link.download = 'PROJECT.md'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   // Auto-generate knowledge from current app files (Lovable's "T=0" feature)
@@ -147,6 +157,11 @@ export function KnowledgePanel({ projectId }: Props) {
       {loaded && !hasProjectRulesTemplate(localValue) && (
         <div style={{ flexShrink: 0, padding: '0 14px 10px' }}>
           <button type="button" className="btn btn-ghost" onClick={() => handleChange(withProjectRulesTemplate(localValue))} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>+ Add project plan and rules headings</button>
+        </div>
+      )}
+      {Object.keys(files).length > 0 && (
+        <div style={{ flexShrink: 0, padding: '0 14px 10px' }}>
+          <button type="button" className="btn btn-ghost" onClick={downloadDocument} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download project document</button>
         </div>
       )}
       <MyRules />
