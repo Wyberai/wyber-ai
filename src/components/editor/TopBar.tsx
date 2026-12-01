@@ -16,9 +16,7 @@ interface Props {
   initialProfile?: { credits: number; plan: string; email: string; id?: string } | null;
   projectId?: string;
   showCode?: boolean;
-  showFileTree?: boolean;
   onToggleCode?: () => void;
-  onToggleFileTree?: () => void;
 }
 
 function WyberIcon() {

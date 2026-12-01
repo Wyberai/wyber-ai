@@ -36,7 +36,6 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
   } = useEditorStore();
   const searchParams = useSearchParams();
   const [showCode, setShowCode] = useState(false);
-  const [showFileTree, setShowFileTree] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(false);
 
   // Narrow-screen (phone/tablet) handling: the desktop layout puts preview and
@@ -198,9 +197,7 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
           initialProfile={initialProfile}
           projectId={initialProject?.id}
           showCode={showCode}
-          showFileTree={showFileTree}
           onToggleCode={() => setShowCode(v => !v)}
-          onToggleFileTree={() => setShowFileTree(v => !v)}
         />
       </Suspense>
       {isNarrow ? (
@@ -238,9 +235,14 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0 }}>
         <div style={{ flex: 1, minWidth: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           {showCode && (
-            <div style={{ height: '40%', borderBottom: '1px solid var(--ide-border)', display: 'flex', flexDirection: 'column' }}>
-              <TabBar />
-              <div style={{ flex: 1, overflow: 'hidden' }}><CodeEditor /></div>
+            <div style={{ height: '40%', borderBottom: '1px solid var(--ide-border)', display: 'flex' }}>
+              <nav aria-label="Project files" style={{ width: 'min(210px, 35%)', flexShrink: 0, overflow: 'hidden', borderRight: '1px solid var(--ide-border)', background: 'var(--bg-base)' }}>
+                <FileTree />
+              </nav>
+              <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                <TabBar />
+                <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}><CodeEditor /></div>
+              </div>
             </div>
           )}
           <div role="main" aria-label="Preview" style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
