@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { pushFilesToGitHub, listUserRepos, createRepo, getPushableRepo } from '@/lib/github/client';
 import { buildExpoProject, expoRunGuide } from '@/lib/expo-project';
+import { changesSince, getBranchHead } from '@/lib/github/pull';
 import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan';
 import { githubIsOwnerOnly, GITHUB_OWNER_ONLY_MESSAGE } from '@/lib/github-owner-only';
 
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest) {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const { action, projectId, repoName, files, commitMessage } = await req.json();
+  const { action, projectId, repoName, files, commitMessage, headSha, force } = await req.json();
 
   const supabase = await createAdminClient();
   if (projectId && await githubIsOwnerOnly(supabase, user, String(projectId))) {
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
   if (!conn?.access_token) return NextResponse.json({ error: 'GitHub not connected' }, { status: 401 });
 
   // Ownership check on every action — projectId is client-supplied.
-  const { data: project } = await supabase.from('projects').select('user_id,github_repo,github_branch,name,project_type').eq('id', projectId).maybeSingle();
+  const { data: project } = await supabase.from('projects').select('user_id,github_repo,github_branch,last_commit_sha,name,project_type').eq('id', projectId).maybeSingle();
   if (!project || project.user_id !== user.id) return NextResponse.json({ error: 'Project not found' }, { status: 404 });
 
   // A GitHub failure throws; without this the panel got a non-JSON 500 and stayed on "Pushing..." for good.
@@ -80,8 +81,36 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ repo });
     }
 
+    if (action === 'pull_preview') {
+      if (!project.github_repo) return NextResponse.json({ error: 'No GitHub repo connected' }, { status: 400 });
+      if (!project.last_commit_sha) return NextResponse.json({ error: 'Push once first. Changes made on GitHub after that can be brought back.' }, { status: 400 });
+      const [owner, repo] = project.github_repo.split('/');
+      return NextResponse.json(await changesSince(conn.access_token, owner, repo, project.github_branch ?? 'main', project.last_commit_sha));
+    }
+
+    // The editor has saved what the person chose; GitHub's commit is now the point the next comparison starts from.
+    if (action === 'pull_done') {
+      if (!/^[0-9a-f]{40}$/i.test(String(headSha ?? ''))) return NextResponse.json({ error: 'Missing commit' }, { status: 400 });
+      const { error } = await supabase.from('projects').update({ last_commit_sha: headSha }).eq('id', projectId);
+      if (error) return NextResponse.json({ error: 'Could not record the pull' }, { status: 500 });
+      return NextResponse.json({ ok: true });
+    }
+
     if (action === 'push') {
       if (!project.github_repo) return NextResponse.json({ error: 'No GitHub repo connected' }, { status: 400 });
+
+      // A push writes this project's files over whatever is on the branch, so edits made on GitHub would be replaced
+      // without a word. Stop and say so unless the person chose to push anyway.
+      if (project.last_commit_sha && force !== true) {
+        const [owner, repo] = project.github_repo.split('/');
+        const head = await getBranchHead(conn.access_token, owner, repo, project.github_branch ?? 'main').catch((e: { status?: number }) => {
+          if (e?.status === 404 || e?.status === 409) return null; // no such branch yet, or an empty repository
+          throw e;
+        });
+        if (head && head !== project.last_commit_sha) {
+          return NextResponse.json({ error: 'GitHub has changes made since your last push. Get them from the GitHub tab first, or push anyway to replace them.', behind: true }, { status: 409 });
+        }
+      }
 
       // A stored mobile app is source only; add what Expo needs to run it. Other project types are pushed as they are.
       let toPush = files;

@@ -329,7 +329,8 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
         if (!popup) window.location.href = `/api/auth/github?projectId=${projectId}`;
       } else if (data.url) {
         setPushUrl(data.url);
-      } else if (data.ownerOnly || data.error === 'No GitHub repo connected') {
+      } else if (data.ownerOnly || data.behind || data.error === 'No GitHub repo connected') {
+        if (data.behind) alert(data.error);
         // The GitHub tab explains who can push, or is where a repository is chosen or created. The second event brings that
         // panel into view on a narrow screen.
         window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'github' }));

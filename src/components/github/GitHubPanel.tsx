@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useEditorStore } from '@/store/editor';
+import { GitHubPull } from './GitHubPull';
 
 interface Repo { id: number; name: string; full_name: string; private: boolean; }
 
@@ -20,6 +21,7 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
   // Until the server has answered we do not know whether this person may use GitHub here, so no controls are shown.
   const [checking, setChecking] = useState(true);
   const [ownerOnlyMessage, setOwnerOnlyMessage] = useState('');
+  const [behind, setBehind] = useState('');
 
   useEffect(() => {
     fetchRepos().catch(() => {}).finally(() => setChecking(false));
@@ -60,13 +62,15 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
     else setStatus(`Failed: ${data.error ?? 'could not create the repo'}`);
   };
 
-  const commit = async () => {
+  const commit = async (force = false) => {
     if (!currentRepo || !projectId) return;
     setCommitting(true);
+    setBehind('');
     setStatus('Pushing to GitHub...');
-    const res = await fetch('/api/github', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'push', userId, projectId, files, commitMessage: commitMsg || undefined }) });
+    const res = await fetch('/api/github', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'push', userId, projectId, files, commitMessage: commitMsg || undefined, force }) });
     const data = await res.json().catch(() => ({}));
     if (data.sha) { setLastCommit(data.sha); setCommitMsg(''); setStatus(`Committed ${data.sha.slice(0, 7)}`); }
+    else if (data.behind) { setBehind(data.error); setStatus(''); }
     else setStatus(`Failed: ${data.error ?? 'push did not complete'}`);
     setCommitting(false);
   };
@@ -114,9 +118,16 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
       {currentRepo && (
         <>
           <input aria-label="Commit message (optional)" value={commitMsg} onChange={e => setCommitMsg(e.target.value)} placeholder="Commit message (optional)" style={{ width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-base)', color: 'var(--text-primary)', fontSize: 12, outline: 'none' }} />
-          <button onClick={commit} disabled={committing} className="btn btn-primary" style={{ justifyContent: 'center', fontSize: 13 }}>
+          <button onClick={() => commit()} disabled={committing} className="btn btn-primary" style={{ justifyContent: 'center', fontSize: 13 }}>
             {committing ? '⟳ Pushing...' : '↥ Push to GitHub'}
           </button>
+          {behind && (
+            <div role="alert" style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--red)' }}>
+              <span>{behind}</span>
+              <button onClick={() => commit(true)} disabled={committing} className="btn btn-ghost" style={{ justifyContent: 'center', fontSize: 12 }}>Push anyway</button>
+            </div>
+          )}
+          {projectId && lastCommit && <GitHubPull projectId={projectId} onPulled={sha => { setLastCommit(sha); setBehind(''); }} />}
         </>
       )}
 
