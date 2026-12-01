@@ -1,27 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { generateWithElevenLabs, generateWithOpenAiTts } from '@/lib/audio-gen'
+import { isInternalRequest } from '@/lib/internal-auth'
 
-// Internal: called by run engine with X-Internal-User-Id
-// External: called by frontend to list/play voice clips for an employee
+// POST: only the run engine, proved by the internal secret (voices cost money, and this path charges no credits; people
+// make audio through /api/generate-audio, which does). GET: the signed-in user's own clips.
 
-function getInternalUserId(req: NextRequest): string | null {
-  return req.headers.get('X-Internal-User-Id')
-}
-
-// POST — generate and store a voice clip (called by run engine or directly)
+// POST — generate and store a voice clip (called by the run engine)
 export async function POST(req: NextRequest) {
-  const internalUserId = getInternalUserId(req)
-
-  let userId: string
-  if (internalUserId) {
-    userId = internalUserId
-  } else {
-    const auth = await createClient()
-    const { data: { user } } = await auth.auth.getUser()
-    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    userId = user.id
-  }
+  if (!isInternalRequest(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const userId = req.headers.get('x-scheduler-user-id')!
 
   const body = await req.json() as {
     text: string
