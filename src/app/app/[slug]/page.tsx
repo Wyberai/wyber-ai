@@ -3,6 +3,7 @@ import { fixPlaceholderDomains } from '@/lib/seo/placeholder-domains'
 import { headers } from 'next/headers'
 import { logDemoEvent } from '@/lib/gtm/events'
 import { Metadata } from 'next'
+import { cache } from 'react'
 import ReportButton from './ReportButton'
 import InstallPrompt from './InstallPrompt'
 import { SandboxedApp } from './SandboxedApp'
@@ -55,7 +56,9 @@ function extractSeo(html: string): AppSeo {
   }
 }
 
-async function loadHtml(slug: string): Promise<{ id: string; name: string; html: string; ownerPlan: string; isDemo: boolean; snapshot: string | null } | null> {
+// cache(): the title/description pass and the page itself share one load per visit, so each visit costs the database and
+// storage half as much. Nothing is kept between visits, so publishing and unpublishing still take effect at once.
+const loadHtml = cache(async (slug: string): Promise<{ id: string; name: string; html: string; ownerPlan: string; isDemo: boolean; snapshot: string | null } | null> => {
   try {
     return await loadHtmlInner(slug)
   } catch {
@@ -64,7 +67,7 @@ async function loadHtml(slug: string): Promise<{ id: string; name: string; html:
     // to the calm "Building your app…" state instead.
     return null
   }
-}
+})
 
 async function loadHtmlInner(slug: string): Promise<{ id: string; name: string; html: string; ownerPlan: string; isDemo: boolean; snapshot: string | null } | null> {
   // Service client, not the session client: this is a PUBLIC page (anonymous
@@ -81,26 +84,30 @@ async function loadHtmlInner(slug: string): Promise<{ id: string; name: string; 
     .eq('is_public', true)
     .single()
   if (!project) return null
-  const { data: fileData } = await supabase.storage.from('published-apps').download(`${project.id}/index.html`)
+  // The three reads do not depend on each other, so they run together.
+  const [{ data: fileData }, ownerPlan, snapshot] = await Promise.all([
+    supabase.storage.from('published-apps').download(`${project.id}/index.html`),
+    // Owner's plan decides the "Built with WyberAi" badge (free = badge, paid =
+    // clean app). RLS hides other users' profile rows from the session client,
+    // so this lookup needs the service client; a failed lookup falls back to
+    // 'free' — matching the profiles schema default — so the badge fails toward
+    // showing, never toward silently removing a free-tier attribution.
+    (async () => {
+      try {
+        const { data: owner } = await supabase.from('profiles').select('plan').eq('id', project.user_id).single()
+        return owner?.plan ? String(owner.plan) : 'free'
+      } catch { return 'free' }
+    })(),
+    // AI-search snapshot (Website projects, written by /api/publish) — the
+    // rendered content as clean HTML for crawlers that don't run JS.
+    (async (): Promise<string | null> => {
+      try {
+        const { data: snap } = await supabase.storage.from('published-apps').download(`${project.id}/snapshot.html`)
+        return snap ? await snap.text() : null
+      } catch { return null }
+    })(),
+  ])
   if (!fileData) return null
-  // Owner's plan decides the "Built with WyberAi" badge (free = badge, paid =
-  // clean app). RLS hides other users' profile rows from the session client,
-  // so this lookup needs the service client; a failed lookup falls back to
-  // 'free' — matching the profiles schema default — so the badge fails toward
-  // showing, never toward silently removing a free-tier attribution.
-  let ownerPlan = 'free'
-  try {
-    const { data: owner } = await supabase
-      .from('profiles').select('plan').eq('id', project.user_id).single()
-    if (owner?.plan) ownerPlan = String(owner.plan)
-  } catch { /* fall back to free */ }
-  // AI-search snapshot (Website projects, written by /api/publish) — the
-  // rendered content as clean HTML for crawlers that don't run JS.
-  let snapshot: string | null = null
-  try {
-    const { data: snap } = await supabase.storage.from('published-apps').download(`${project.id}/snapshot.html`)
-    if (snap) snapshot = await snap.text()
-  } catch { /* none yet */ }
   return { id: project.id, name: project.name, html: fixPlaceholderDomains(await fileData.text(), slug), ownerPlan, isDemo: !!project.is_demo, snapshot }
 }
 
