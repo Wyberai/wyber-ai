@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { sanitizeFiles } from '@/lib/sanitize-files'
 import { buildExpoProject } from '@/lib/expo-project'
+import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan'
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,6 +26,10 @@ export async function POST(req: NextRequest) {
     const { files: rawFiles, projectName, repoName, projectType } = await req.json()
     const input = rawFiles as Record<string, { content: string }>
     const files = projectType === 'mobile' ? buildExpoProject(input, { name: projectName }).files : sanitizeFiles(input)
+
+    // Nothing with a live key in it leaves for GitHub (the repository created here is public).
+    const secrets = scanForExposedSecrets(files)
+    if (!secrets.ok) return NextResponse.json({ error: secretBlockedMessage('Push', secrets.findings) }, { status: 400 })
 
     // Get GitHub token — service client since internal calls have no session
     // to scope the cookie-based client's RLS-filtered select against.

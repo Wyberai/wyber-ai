@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { pushFilesToGitHub, listUserRepos, createRepo, getPushableRepo } from '@/lib/github/client';
 import { buildExpoProject, expoRunGuide } from '@/lib/expo-project';
-import { scanForExposedSecrets } from '@/lib/security-scan';
+import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan';
 
 // Both handlers used to trust a client-supplied `userId` with no session check
 // at all — anyone could pass any user's id and list/push to THEIR connected
@@ -79,13 +79,11 @@ export async function POST(req: NextRequest) {
       let toPush = files;
       if (project.project_type === 'mobile') {
         const expo = buildExpoProject(files, { name: project.name ?? '' });
-        const secrets = scanForExposedSecrets(expo.files);
-        if (!secrets.ok) {
-          const summary = secrets.findings.map(f => `${f.name} in ${f.file}`).join('; ');
-          return NextResponse.json({ error: `Push failed: exposed secret detected (${summary}). Move it to an env var first.` }, { status: 400 });
-        }
         toPush = { ...expo.files, 'RUNNING.md': { content: expoRunGuide(project.name ?? '', expo.unpinned) } };
       }
+      // Nothing with a live key in it leaves for GitHub, whatever kind of project it is.
+      const secrets = scanForExposedSecrets(toPush);
+      if (!secrets.ok) return NextResponse.json({ error: secretBlockedMessage('Push', secrets.findings) }, { status: 400 });
 
       const [owner, repo] = project.github_repo.split('/');
       const result = await pushFilesToGitHub({
