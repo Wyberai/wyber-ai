@@ -3,6 +3,7 @@ import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { pushFilesToGitHub, listUserRepos, createRepo, getPushableRepo } from '@/lib/github/client';
 import { buildExpoProject, expoRunGuide } from '@/lib/expo-project';
 import { changesSince, getBranchHead } from '@/lib/github/pull';
+import { openPullRequest } from '@/lib/github/pull-request';
 import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan';
 import { githubIsOwnerOnly, GITHUB_OWNER_ONLY_MESSAGE } from '@/lib/github-owner-only';
 
@@ -96,12 +97,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    if (action === 'push') {
+    if (action === 'push' || action === 'pull_request') {
       if (!project.github_repo) return NextResponse.json({ error: 'No GitHub repo connected' }, { status: 400 });
 
       // A push writes this project's files over whatever is on the branch, so edits made on GitHub would be replaced
       // without a word. Stop and say so unless the person chose to push anyway.
-      if (project.last_commit_sha && force !== true) {
+      // A pull request leaves the main branch alone, so it needs no such stop.
+      if (action === 'push' && project.last_commit_sha && force !== true) {
         const [owner, repo] = project.github_repo.split('/');
         const head = await getBranchHead(conn.access_token, owner, repo, project.github_branch ?? 'main').catch((e: { status?: number }) => {
           if (e?.status === 404 || e?.status === 409) return null; // no such branch yet, or an empty repository
@@ -123,12 +125,17 @@ export async function POST(req: NextRequest) {
       if (!secrets.ok) return NextResponse.json({ error: secretBlockedMessage('Push', secrets.findings) }, { status: 400 });
 
       const [owner, repo] = project.github_repo.split('/');
+      const message = commitMessage || `wyber: update via AI — ${new Date().toISOString().slice(0, 16)}`;
+      if (action === 'pull_request') {
+        // The last pushed commit is deliberately unchanged: nothing has reached the main branch yet.
+        return NextResponse.json({ pullRequest: await openPullRequest({ token: conn.access_token, owner, repo, base: project.github_branch ?? 'main', since: project.last_commit_sha ?? null, files: toPush, message }) });
+      }
       const result = await pushFilesToGitHub({
         token: conn.access_token,
         owner, repo,
         branch: project.github_branch ?? 'main',
         files: toPush,
-        message: commitMessage ?? `wyber: update via AI — ${new Date().toISOString().slice(0, 16)}`,
+        message,
       });
 
       await supabase.from('projects').update({ last_commit_sha: result.sha }).eq('id', projectId);

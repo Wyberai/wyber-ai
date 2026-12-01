@@ -12,8 +12,14 @@ const calls: string[] = []
 let compared: { filename: string; status: string; previous_filename?: string }[] = []
 let blobs: Record<string, string> = {}
 
+let refuseRequest = false
 const octokit = {
-  git: { getRef: async () => ({ data: { object: { sha: head } } }) },
+  git: {
+    getRef: async () => ({ data: { object: { sha: head } } }),
+    createRef: async ({ ref, sha }: { ref: string; sha: string }) => { calls.push(`createRef ${ref.replace(/\d{8}-\d{6}/, 'TIME')} ${sha}`) },
+    deleteRef: async () => { calls.push('deleteRef') },
+  },
+  pulls: { create: async ({ base }: { base: string }) => { if (refuseRequest) throw new Error('Validation Failed'); calls.push(`pr into ${base}`); return { data: { html_url: 'https://github.test/pr/1' } } } },
   repos: {
     compareCommitsWithBasehead: async () => ({ data: { files: compared } }),
     getContent: async ({ path, ref }: { path: string; ref: string }) => {
@@ -39,7 +45,7 @@ const post = async (body: Record<string, unknown>) => {
 }
 
 beforeEach(() => {
-  head = HEAD; calls.length = 0; compared = []; blobs = {}
+  head = HEAD; calls.length = 0; compared = []; blobs = {}; refuseRequest = false
   tables = {
     projects: [{ id: 'p', user_id: 'OWNER', github_repo: 'o/r', github_branch: 'main', last_commit_sha: BASE, name: 'n', project_type: 'app', is_public: false }],
     github_connections: [{ user_id: 'OWNER', access_token: 't' }],
@@ -63,6 +69,30 @@ describe('pushing when GitHub has newer commits', () => {
     expect((await post({ action: 'push', files: {} })).status).toBe(200)
     head = HEAD; tables.projects[0].last_commit_sha = null
     expect((await post({ action: 'push', files: {} })).status).toBe(200)
+  })
+})
+
+describe('sending as a pull request', () => {
+  it('branches from the last pushed commit, so newer GitHub edits are merged and not undone', async () => {
+    const res = await post({ action: 'pull_request', files: {} })
+    expect(res.data.pullRequest.url).toBe('https://github.test/pr/1')
+    expect(calls).toEqual([`createRef refs/heads/wyber/TIME ${BASE}`, 'push', 'pr into main'])
+    expect(tables.projects[0].last_commit_sha).toBe(BASE) // the main branch has not changed
+  })
+  it('starts from the branch head before any push', async () => {
+    tables.projects[0].last_commit_sha = null
+    await post({ action: 'pull_request', files: {} })
+    expect(calls[0]).toContain(HEAD)
+  })
+  it('removes the branch when the request cannot be created', async () => {
+    refuseRequest = true
+    expect((await post({ action: 'pull_request', files: {} })).status).toBe(502)
+    expect(calls.at(-1)).toBe('deleteRef')
+  })
+  it('is stopped by the exposed-key check like a push', async () => {
+    const res = await post({ action: 'pull_request', files: { 'a.ts': { content: 'const k = "sk_live_' + 'a1B2c3D4e5F6g7H8i9J0k1L2"' } } })
+    expect(res.status).toBe(400)
+    expect(calls).toEqual([])
   })
 })
 

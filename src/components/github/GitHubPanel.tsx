@@ -22,6 +22,7 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
   const [checking, setChecking] = useState(true);
   const [ownerOnlyMessage, setOwnerOnlyMessage] = useState('');
   const [behind, setBehind] = useState('');
+  const [pullRequestUrl, setPullRequestUrl] = useState('');
 
   useEffect(() => {
     fetchRepos().catch(() => {}).finally(() => setChecking(false));
@@ -75,6 +76,17 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
     setCommitting(false);
   };
 
+  const sendForReview = async () => {
+    if (!currentRepo || !projectId) return;
+    setCommitting(true); setBehind(''); setPullRequestUrl('');
+    setStatus('Creating a pull request...');
+    const res = await fetch('/api/github', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'pull_request', projectId, files, commitMessage: commitMsg || undefined }) }).catch(() => null);
+    const data = (await res?.json().catch(() => null)) ?? {};
+    if (data.pullRequest) { setPullRequestUrl(data.pullRequest.url); setCommitMsg(''); setStatus(`Pull request created on branch ${data.pullRequest.branch}`); }
+    else setStatus(`Failed: ${data.error ?? 'could not create the pull request'}`);
+    setCommitting(false);
+  };
+
   if (checking) return <p style={{ padding: 16, margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>Checking GitHub…</p>;
 
   if (ownerOnlyMessage) return <p style={{ padding: 16, margin: 0, fontSize: 13, lineHeight: 1.6, color: 'var(--text-secondary)' }}>{ownerOnlyMessage}</p>;
@@ -121,6 +133,10 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
           <button onClick={() => commit()} disabled={committing} className="btn btn-primary" style={{ justifyContent: 'center', fontSize: 13 }}>
             {committing ? '⟳ Pushing...' : '↥ Push to GitHub'}
           </button>
+          <button onClick={sendForReview} disabled={committing} className="btn btn-ghost" style={{ justifyContent: 'center', fontSize: 13 }}>
+            Send as a pull request instead
+          </button>
+          {pullRequestUrl && <a href={pullRequestUrl} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: 'var(--text-primary)' }}>Open the pull request on GitHub ↗</a>}
           {behind && (
             <div role="alert" style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--red)' }}>
               <span>{behind}</span>
