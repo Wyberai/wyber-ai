@@ -9,6 +9,7 @@ import { sanitizeFiles } from '@/lib/sanitize-files'
 import { repairStringSeams } from '@/lib/string-seam'
 import { isPlaceholderApp } from '@/lib/starter-templates'
 import { extractImageDirectives, replaceTokenInFiles } from '@/lib/image-directives'
+import { missingPictures, pictureNote, MAKING_PICTURES_LABEL, type PictureReason } from '@/lib/picture-status'
 import { applyTextEdit, applyClassEdit, stepClass, setColorClass, type StepFamily } from '@/lib/visual-edit-apply'
 import { creditCost } from '@/lib/credits'
 import { persistProjectFiles } from '@/lib/persist-project'
@@ -73,6 +74,9 @@ export function PreviewPanel() {
   usePreviewStorageBridge(() => iframeRef.current, project?.id)
   const [html, setHtml] = useState<string | null>(null)
   const [building, setBuilding] = useState(false)
+  // While the image service makes the app's pictures, and what to say if some could not be made (placeholders then show).
+  const [makingPictures, setMakingPictures] = useState(false)
+  const [pictureNoteText, setPictureNoteText] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   // While auto self-heal is still attempting, we hide the raw error behind a
   // calm "finishing touches" state. Only flip true once all heal attempts fail.
@@ -166,19 +170,28 @@ export function PreviewPanel() {
       let buildFiles = files as Record<string, { content?: string; language?: string }>
       const directives = extractImageDirectives(buildFiles)
       if (directives.length > 0 && project?.id) {
+        setMakingPictures(true)
+        let urls: Record<string, unknown> | null = null
+        let reason: PictureReason | null = null
         try {
           const imgRes = await fetch('/api/images/resolve-directives', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ projectId: project.id, directives }),
           })
-          const { urls } = await imgRes.json()
-          if (urls && typeof urls === 'object') {
+          const data = await imgRes.json()
+          urls = data?.urls && typeof data.urls === 'object' ? data.urls : null
+          reason = data?.reason === 'not-configured' || data?.reason === 'busy' ? data.reason : (imgRes.ok ? null : 'failed')
+          if (urls) {
             for (const [token, url] of Object.entries(urls)) {
               if (typeof url === 'string' && url) buildFiles = replaceTokenInFiles(buildFiles, token, url)
             }
           }
-        } catch { /* gradients remain — never block the build on imagery */ }
+        } catch { reason = 'failed' /* gradients remain — never block the build on imagery */ }
+        setPictureNoteText(pictureNote(directives.length, missingPictures(directives.map(d => d.token), urls), reason))
+        setMakingPictures(false)
+      } else {
+        setPictureNoteText(null)
       }
 
       let builtHtml: string | null = null
@@ -233,6 +246,7 @@ export function PreviewPanel() {
       setError('Build error: ' + (e.message || String(e)))
     } finally {
       setBuilding(false)
+      setMakingPictures(false)
     }
   }, [files, hasApp, building, project, html, t, betaBundler])
 
@@ -772,7 +786,7 @@ Change requested: ${editInstruction.trim()}`
         <span style={{ flex: 1, fontSize: 12, color: 'var(--ide-text3, #8797ab)', fontFamily: 'var(--brand-mono, monospace)' }}>
           {/* Auto-fix is presented as a normal build step — never surfaced as "self-healing"
               or a build error unless it genuinely can't recover (healFailed). */}
-          {isGenerating ? t('writingLabel') : building ? `${messages[msgIdx]} (${seconds}s)` : (fixing || (error && !healFailed)) ? messages[msgIdx] : healFailed ? t('buildFailedFallback') : elapsed ? (isShown(PREVIEW_BAR.buildTime, view) ? `${t('builtInPrefix')}${elapsed}s` : t('previewReady')) : hasApp ? t('readyLabel') : t('describeToBuildLabel')}
+          {isGenerating ? t('writingLabel') : building && makingPictures ? `${MAKING_PICTURES_LABEL} (${seconds}s)` : building ? `${messages[msgIdx]} (${seconds}s)` : (fixing || (error && !healFailed)) ? messages[msgIdx] : healFailed ? t('buildFailedFallback') : elapsed ? (isShown(PREVIEW_BAR.buildTime, view) ? `${t('builtInPrefix')}${elapsed}s` : t('previewReady')) : hasApp ? t('readyLabel') : t('describeToBuildLabel')}
         </span>
         {html && !building && !error && (
           <button onClick={toggleEditMode} title={t('selectElementTitle')}
@@ -826,6 +840,14 @@ Change requested: ${editInstruction.trim()}`
           </button>
         )}
       </div>
+
+      {/* Pictures that could not be made: placeholders are showing, and this says so instead of leaving it a mystery. */}
+      {pictureNoteText && !building && (
+        <div role="status" style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '6px 12px', background: 'rgba(120,53,15,0.55)', borderBottom: '1px solid rgba(251,191,36,0.2)', fontSize: 12, color: '#fde68a' }}>
+          <span>{pictureNoteText}</span>
+          <button onClick={() => setPictureNoteText(null)} aria-label="Dismiss" style={{ background: 'none', border: 'none', color: '#fde68a', cursor: 'pointer', fontSize: 14, lineHeight: 1, padding: 0 }}>&times;</button>
+        </div>
+      )}
 
       {/* Paused-database banner — Supabase free projects pause after ~1 week
           of inactivity; without this the app just silently stops persisting. */}

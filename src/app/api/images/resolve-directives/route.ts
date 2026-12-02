@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const limited = rateLimit(`img-resolve:${user.id}`, 30, 10 * 60 * 1000)
-    if (!limited.allowed) return NextResponse.json({ error: 'Too many image requests — try again in a few minutes.' }, { status: 429 })
+    if (!limited.allowed) return NextResponse.json({ error: 'Too many image requests — try again in a few minutes.', reason: 'busy' }, { status: 429 })
 
     const { projectId, directives } = await req.json()
     if (!projectId || !Array.isArray(directives) || directives.length === 0) {
@@ -41,7 +41,8 @@ export async function POST(req: NextRequest) {
     const { data: project } = await supabase.from('projects').select('id').eq('id', projectId).single()
     if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
 
-    if (!process.env.OPENAI_API_KEY) return NextResponse.json({ urls: {} })
+    // Said out loud, so the preview can tell the person why placeholders are showing instead of failing silently.
+    if (!process.env.OPENAI_API_KEY) return NextResponse.json({ urls: {}, reason: 'not-configured' })
 
     const admin = createServiceClient()
     // Paying customers get top-of-the-line ('high') image quality; free-tier

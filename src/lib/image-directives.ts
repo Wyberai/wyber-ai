@@ -5,10 +5,11 @@
 //   <img src="{{wyber-image: serene mountain lake at dawn | 16:9}}" alt="…" />
 //
 // • Stored source keeps the token.
-// • PREVIEW resolves every token to a tasteful, deterministic gradient SVG data
-//   URI (resolveDirectivesForPreview) — always a valid <img src>, never broken,
-//   no network/cost.
-// • PUBLISH resolves tokens to real, PERSISTED images when image generation is
+// • PREVIEW: before each preview build the editor asks /api/images/resolve-directives for REAL persisted images. Each unique image
+//   is made once and cached, so rebuilds and publish reuse it. Any token that comes back without a real address (the image service
+//   is not configured, is busy, or failed) is resolved by resolveDirectivesForPreview to a tasteful, deterministic gradient SVG
+//   data URI — always a valid <img src>, never broken — and the preview says so (src/lib/picture-status.ts).
+// • PUBLISH resolves tokens to real, PERSISTED images the same way when image generation is
 //   configured, else the same gradient fallback (so the live app is never broken).
 //
 // All functions here are pure and dependency-free so they unit-test cleanly.
