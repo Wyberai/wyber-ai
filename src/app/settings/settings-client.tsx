@@ -6,7 +6,7 @@ import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { SETTINGS_TABS, isShown } from '@/lib/view-features';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
-import { MODEL_META, MODEL_MULTIPLIERS, estimateCost, tierAllowedForPlan, type ModelTier } from '@/lib/credits';
+import { MODEL_META, MODEL_MULTIPLIERS, estimateCost, buildPriceRange, tierAllowedForPlan, type ModelTier } from '@/lib/credits';
 import { WyberLogo } from '@/components/shared/WyberLogo';
 import { PLAN_FACTS, creditsLine } from '@/lib/plans';
 import { TwoFactorPanel } from '@/components/settings/TwoFactorPanel';
@@ -665,7 +665,9 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                   <div style={{ color: '#9aa8bb' }}>{t(row.labelKey)}</div>
                   {tiers.map(tier => (
                     <div key={tier} style={{ textAlign: 'center', color: tierAllowedForPlan(tier, plan) ? '#fafafa' : '#8797ab', fontWeight: 500 }}>
-                      {estimateCost(tier, row.hint)} cr
+                      {row.hint === 'build' || row.hint === 'mobile'
+                        ? (() => { const r = buildPriceRange(row.hint === 'build' ? 'web-build' : 'mobile-build', tier); return `${r.low}–${r.high}` })()
+                        : estimateCost(tier, row.hint)} cr
                     </div>
                   ))}
                 </div>

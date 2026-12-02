@@ -7,6 +7,7 @@ import { buildCosts, editCost, planCost } from '@/lib/pricing-facts'
 import { MODEL_IDS, creditCost, tierAllowedForPlan, resolveBuildTier, computeOverageCharge, computeEditSettlement, resolveEditTierFromTokens, type ModelTier } from '@/lib/credits'
 import { sendCreditLowEmail, sendFirstBuildEmail } from '@/lib/email'
 import { quietenPrompt } from '@/lib/quiet-prompt'
+import { namingNote } from '@/lib/naming-seed'
 import { isLaunchReadyApp, floorBuildTier, WEBAPP_LAUNCH_READY_CONTRACT } from '@/lib/launch-ready'
 import { UNSLOP_WEBAPP_RULES } from '@/lib/unslop'
 import { activeMobileSdk, sdkPromptNotes } from '@/lib/mobile-sdk'
@@ -1550,7 +1551,7 @@ export default function Login() {
               <div className="space-y-1.5">
                 <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Password</label>
                 <div className="p-px bg-[image:var(--gradient-active)] rounded-lg">
-                  <input type="password" placeholder="••••••••" className="w-full bg-input rounded-[calc(var(--radius)-2px)] px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring" />
+                  <input type="password" placeholder="Your password" className="w-full bg-input rounded-[calc(var(--radius)-2px)] px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring" />
                 </div>
               </div>
               <button className="w-full bg-primary text-primary-foreground rounded-lg py-2.5 text-sm font-medium hover:opacity-90 transition-opacity">Sign in</button>
@@ -5320,6 +5321,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       const mobileLayoutSeed = MOBILE_LAYOUT_SEEDS[Math.floor(Math.random() * MOBILE_LAYOUT_SEEDS.length)]
       perRequestParts.push(`\n\n━━━ LAYOUT SEED (fresh build — structural freshness) ━━━\nUnless the user asked for a specific navigation or home-screen layout, take THIS as your structural starting point: ${mobileLayoutSeed}`)
     }
+    // Each fresh build gets its own starting letter for an invented brand name, so two owners do not both end up with "IronLedger".
+    if (isNewBuild && (stage === 'full' || stage === 'scaffold')) perRequestParts.push(namingNote())
     // isNewBuild, not !hasExisting: every new project is auto-seeded with a starter scaffold, so fileContext is never small and the length
     // heuristic (hasExisting) is true on the very first message. Guarding the design layer with it meant the palette brief, the design
     // directions and the layout seeds never ran on a first web build (found 18 Nov 2026 from production logs: no [design-direction] line).

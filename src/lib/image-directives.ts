@@ -76,7 +76,10 @@ export function replaceTokenInFiles<T extends Record<string, { content?: string 
 function hashHue(s: string): number {
   let h = 0
   for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0
-  return Math.abs(h) % 360
+  const hue = Math.abs(h) % 360
+  // The violet band (about 250 to 310) is the generic "AI app" colour, and it looked wrong behind a coffee roaster's hero. Any hue
+  // that lands there is moved a fixed step to a warm or green one, so the same prompt still gives the same colour every time.
+  return hue >= 250 && hue <= 310 ? (hue + 110) % 360 : hue
 }
 
 /** A tasteful gradient SVG as a data URI — always a valid <img src>. */
@@ -91,12 +94,15 @@ export function gradientDataUri(prompt: string, ratio: string): string {
   // broken/cheap while its real image is still resolving (or if the user hasn't
   // swapped their own in). Scaled to the image; hidden on very small tiles where
   // text would be illegible.
-  const fs = Math.max(11, Math.round(Math.min(w, h) * 0.05))
+  // The label sits in the bottom-right corner, small. Centred, it landed behind the headline whenever the picture was used as a
+  // full-width hero, and the two overlapped.
+  const fs = Math.max(11, Math.round(Math.min(w, h) * 0.035))
   const showLabel = Math.min(w, h) >= 90
+  const pad = Math.round(fs * 1.2)
   const label = showLabel
-    ? `<g font-family="system-ui,-apple-system,Segoe UI,sans-serif" text-anchor="middle" fill="#ffffff">` +
-      `<text x="${w / 2}" y="${h / 2 - fs * 0.2}" font-size="${fs}" font-weight="700" opacity="0.92">Placeholder image</text>` +
-      `<text x="${w / 2}" y="${h / 2 + fs * 1.15}" font-size="${Math.round(fs * 0.8)}" opacity="0.72">Tap to upload your own</text>` +
+    ? `<g font-family="system-ui,-apple-system,Segoe UI,sans-serif" text-anchor="end" fill="#ffffff">` +
+      `<text x="${w - pad}" y="${h - pad - fs * 1.3}" font-size="${fs}" font-weight="700" opacity="0.85">Placeholder image</text>` +
+      `<text x="${w - pad}" y="${h - pad}" font-size="${Math.round(fs * 0.85)}" opacity="0.7">Tap to upload your own</text>` +
       `</g>`
     : ''
   const svg =
