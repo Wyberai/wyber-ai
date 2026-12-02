@@ -71,6 +71,7 @@ export default function AuthPage({ state, onState }: { state: SaasState; onState
   const touch = (k: string) => setTouched(t => ({ ...t, [k]: true }))
   const hints = touched.pw ? passwordHints(pw) : []
   const emailBad = touched.email && email.trim() !== '' && !validEmail(email)
+  // DEMO_SKIP_HANDLER
 
   const submitUp = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -155,6 +156,7 @@ export default function AuthPage({ state, onState }: { state: SaasState; onState
           </form>
         )}
       </Card>
+      {/* DEMO_SKIP_BUTTON */}
     </div>
   )
 }
@@ -622,3 +624,31 @@ export default function Checklist({ state, store, go, onDismiss, onRemoveSample 
   )
 }
 `
+
+/**
+ * The sign-in page. With SAAS_DEMO_SKIP=on (server setting, default off) it also offers "Explore the demo with sample data": one click makes a
+ * demo workspace in the visitor's own browser, so a visitor sees the product before filling in a form. Off, the page is exactly as before.
+ */
+const DEMO_SKIP_HANDLER = `const exploreDemo = async () => {
+    const demoEmail = 'demo@example.com'
+    const hash = await hashPassword(demoEmail, 'demo-only-' + Math.random().toString(36).slice(2))
+    const id = 'ws-' + Math.random().toString(36).slice(2, 12)
+    const now = new Date().toISOString()
+    onState({
+      ...state,
+      account: { name: 'Demo owner', email: demoEmail, hash, at: now }, signedIn: true, consentAt: now,
+      workspace: { id, name: productName() + ' demo' }, role: 'owner',
+      members: [{ id: 'me', email: demoEmail, role: 'owner', status: 'active', at: now }], checklistDismissed: false,
+    }, true)
+  }`
+const DEMO_SKIP_BUTTON = `<div className="mt-4 text-center">
+        <Button type="button" variant="outline" size="lg" className="w-full" onClick={exploreDemo}>Explore the demo with sample data</Button>
+        <p className="mt-2 text-xs text-muted-foreground">No sign-up. A demo workspace is made in this browser only, and nothing is sent anywhere.</p>
+      </div>`
+
+export const demoSkipOn = (raw: string | undefined = typeof process !== 'undefined' ? process.env.SAAS_DEMO_SKIP : undefined): boolean => raw === 'on'
+
+export function authTsx(on: boolean = demoSkipOn()): string {
+  if (!on) return AUTH_TSX
+  return AUTH_TSX.replace('// DEMO_SKIP_HANDLER', DEMO_SKIP_HANDLER).replace('{/* DEMO_SKIP_BUTTON */}', DEMO_SKIP_BUTTON)
+}

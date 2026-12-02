@@ -5,8 +5,9 @@
 // asked for in plain words that name the design, so no new billing is involved. The exact price is read from the credit tables, never typed here.
 
 import { WYBER_SECTION_NAMES } from './wyber-sections'
+import { WYBER_UI_KIT_SOURCE } from './wyber-ui-kit'
 
-export type GalleryCategory = 'Header' | 'Hero' | 'Features' | 'Steps' | 'About' | 'FAQ' | 'Call to action' | 'Contact' | 'Footer' | 'Extras'
+export type GalleryCategory = 'Header' | 'Hero' | 'Features' | 'Steps' | 'About' | 'FAQ' | 'Call to action' | 'Contact' | 'Footer' | 'Extras' | 'Building blocks'
 
 export interface GalleryOption {
   /** The exported name in the sections library, for example HeroEditorial. */
@@ -17,6 +18,8 @@ export interface GalleryOption {
   blurb: string
   /** The JSX that renders it with sample content. */
   usage: string
+  /** Where it is imported from in the preview page. Page sections by default; small pieces come from the UI kit. */
+  from?: 'wyber-sections' | 'wyber-ui'
 }
 
 const LINKS = `[{ label: 'Services', href: '#services' }, { label: 'About', href: '#about' }, { label: 'Contact', href: '#contact' }]`
@@ -77,14 +80,41 @@ const RAW: Raw[] = [
   { id: 'FactTicker', label: 'Fact ticker', category: 'Extras', blurb: 'A moving line of short facts, like opening hours and ratings.', usage: `<FactTicker label="Today" items={['Open until 7pm', 'Same-day repairs', 'Free pickup nearby', 'Fixed prices']} />` },
 ]
 
+const BLOCK = 'Building blocks' as const
+const kit = (id: string, label: string, blurb: string, usage: string): Raw => ({ id, label, category: BLOCK, blurb, usage, from: 'wyber-ui' })
+const PAD = (inner: string) => `<div className="mx-auto max-w-4xl p-8">${inner}</div>`
+
+RAW.push(
+  kit('Button', 'Button', 'Five looks and three sizes, all on your site colours.', PAD(`<div className="flex flex-wrap items-center gap-3"><Button>Book a service</Button><Button variant="secondary">See prices</Button><Button variant="outline">Call us</Button><Button variant="ghost">Learn more</Button><Button variant="destructive">Cancel booking</Button><Button size="sm">Small</Button><Button size="lg">Large</Button></div>`)),
+  kit('Badge', 'Badge', 'Small labels for status, new items or categories.', PAD(`<div className="flex flex-wrap gap-3"><Badge>Open now</Badge><Badge variant="outline">Same day</Badge><Badge variant="solid">New</Badge><Badge variant="destructive">Sold out</Badge></div>`)),
+  kit('Card', 'Card', 'A calm container with a border, with an optional lift on hover.', PAD(`<div className="grid gap-4 sm:grid-cols-2"><Card><h3 className="font-semibold">Full service</h3><p className="mt-2 text-sm text-muted-foreground">Brakes, gears and a safety check.</p></Card><Card hover><h3 className="font-semibold">Custom build</h3><p className="mt-2 text-sm text-muted-foreground">Move your pointer here to see it lift.</p></Card></div>`)),
+  kit('FeatureCard', 'Feature card', 'An icon, a title and a line, for a list of reasons.', PAD(`<div className="grid gap-4 sm:grid-cols-3"><FeatureCard icon={<span>1</span>} title="Fixed prices" description="You know the cost before we start." /><FeatureCard icon={<span>2</span>} title="Written notes" description="Everything we changed, in plain words." /><FeatureCard icon={<span>3</span>} title="Free pickup" description="We collect from your door nearby." /></div>`)),
+  kit('PricingCard', 'Pricing cards', 'Three plans side by side with one highlighted.', PAD(`<div className="grid gap-4 sm:grid-cols-3"><PricingCard name="Basic" price="150" period=" per visit" description="Quick fixes" features={['Puncture repair', 'Air and oil']} /><PricingCard featured name="Full" price="600" period=" per visit" description="Most popular" features={['Brakes and gears', 'Chain care', 'Written safety check']} /><PricingCard name="Custom" price="Quote" period="" description="Your own build" features={['Pick the parts', 'We assemble and tune']} cta="Ask us" /></div>`)),
+  kit('TestimonialCard', 'Testimonial card', 'A customer quote with a name and a star rating.', PAD(`<div className="grid gap-4 sm:grid-cols-2"><TestimonialCard quote="They fixed it the same evening and told me exactly what they did." name="Asha Kulkarni" role="Regular customer" rating={5} /><TestimonialCard quote="Fair price and no surprises." name="Rohan Patil" role="Commuter" rating={5} /></div>`)),
+  kit('StatBlock', 'Stat block', 'Big numbers for the facts that build trust.', PAD(`<div className="grid gap-6 sm:grid-cols-3"><StatBlock value={12} suffix=" years" label="In the same lane" /><StatBlock value={4800} suffix="+" label="Bicycles repaired" /><StatBlock value={98} suffix="%" label="Come back again" /></div>`)),
+  kit('Accordion', 'Accordion', 'Questions that open one at a time.', PAD(`<Accordion items={[{ title: 'How long does a service take?', content: 'Most bicycles are ready the same evening.' }, { title: 'Do you fix electric bicycles?', content: 'Yes, everything except the battery pack.' }, { title: 'Can I get a price first?', content: 'Send a photo for a fixed price.' }]} />`)),
+  kit('BentoGrid', 'Bento grid', 'Tiles of different sizes, so one idea can lead.', PAD(`<BentoGrid><BentoCard colSpan={2} title="Full service" description="Brakes, gears, chain and a written check." /><BentoCard title="Pickup" description="Free nearby." /><BentoCard title="Parts" description="Genuine and fitted." /><BentoCard colSpan={2} title="Custom builds" description="Choose every part." /></BentoGrid>`)),
+  kit('EmptyState', 'Empty state', 'A friendly message for a list with nothing in it yet.', PAD(`<EmptyState title="No bookings yet" description="When someone books a service it will show up here." action={<Button>Add a booking</Button>} />`)),
+  kit('SpotlightCard', 'Spotlight card', 'A card with a soft glow that follows the pointer.', PAD(`<SpotlightCard className="p-8"><h3 className="text-lg font-semibold">Move your pointer across me</h3><p className="mt-2 text-sm text-muted-foreground">A small touch that makes a page feel alive.</p></SpotlightCard>`)),
+  kit('GradientBorder', 'Gradient border', 'A thin edge around the one thing to look at.', PAD(`<GradientBorder contentClassName="p-8"><h3 className="text-lg font-semibold">Book before Friday</h3><p className="mt-2 text-sm text-muted-foreground">Two slots left this week.</p></GradientBorder>`)),
+  kit('Marquee', 'Marquee', 'A slow scrolling line, for logos or short facts.', PAD(`<Marquee>{['Open until 7pm', 'Same-day repairs', 'Free pickup nearby', 'Fixed prices'].map(t => <span key={t} className="mx-6 text-sm">{t}</span>)}</Marquee>`)),
+)
+
 export const GALLERY: GalleryOption[] = RAW
 
-export const GALLERY_CATEGORIES: GalleryCategory[] = ['Header', 'Hero', 'Features', 'Steps', 'About', 'FAQ', 'Call to action', 'Contact', 'Footer', 'Extras']
+export const GALLERY_CATEGORIES: GalleryCategory[] = ['Header', 'Hero', 'Features', 'Steps', 'About', 'FAQ', 'Call to action', 'Contact', 'Footer', 'Extras', 'Building blocks']
+
+/** Every piece the sample uses: the option itself, and for small pieces any others used inside its sample (a pricing card shows buttons, for example). */
+function importsFor(option: GalleryOption): string[] {
+  const names = new Set([option.id])
+  if (option.from === 'wyber-ui') for (const m of option.usage.matchAll(/<([A-Z][A-Za-z]+)/g)) if (WYBER_UI_KIT_SOURCE.includes(`export function ${m[1]}(`)) names.add(m[1])
+  return [...names]
+}
 
 /** The files the preview needs to show one option: a tiny page that renders it on the site's semantic colours. */
 export function previewFilesFor(option: GalleryOption): Record<string, { content: string; path: string }> {
   const app = `import React from 'react'
-import { ${option.id} } from './wyber-sections'
+import { ${importsFor(option).join(', ')} } from './${option.from ?? 'wyber-sections'}'
 
 export default function App() {
   return (
@@ -99,10 +129,11 @@ export default function App() {
 
 /** What to say to the editor's chat to switch a page section to this design. Plain words that name the design. */
 export function requestFor(option: GalleryOption): string {
+  if (option.from === 'wyber-ui') return `Use the "${option.label}" building block (${option.id} from the Wyber kit) where it fits on my page. Keep all my text, pictures and details exactly as they are.`
   return `Change the ${option.category.toLowerCase()} section to the "${option.label}" design (${option.id} from the Wyber sections). Keep all my text, pictures and details exactly as they are.`
 }
 
 export const BROWSE_NOTE = 'Browsing is free. Switching a section on your own page is one small edit, the same price as any small edit, and nothing when you build on your own key.'
 
 /** Every option must be a name the sections library really exports. */
-export const GALLERY_NAMES_KNOWN = GALLERY.every(o => (WYBER_SECTION_NAMES as readonly string[]).includes(o.id))
+export const GALLERY_NAMES_KNOWN = GALLERY.every(o => o.from === 'wyber-ui' ? WYBER_UI_KIT_SOURCE.includes(`export function ${o.id}(`) : (WYBER_SECTION_NAMES as readonly string[]).includes(o.id))

@@ -35,7 +35,7 @@ export default function ComponentsClient() {
         <Link href="/" style={{ color: '#8797ab', fontSize: 13, textDecoration: 'none' }}>← WyberAi</Link>
         <h1 style={{ fontSize: 30, fontWeight: 800, margin: '12px 0 6px', letterSpacing: '-0.02em' }}>Design options</h1>
         <p style={{ color: '#aab6c6', maxWidth: 720, lineHeight: 1.6, margin: 0 }}>
-          {GALLERY.length} page designs you can build with, each running live below. Pick one, and ask for it in the editor. {BROWSE_NOTE} A small edit is about {editPrice} credits.
+          {GALLERY.length} page designs and building blocks you can build with, each running live below. Pick one, and ask for it in the editor. {BROWSE_NOTE} A small edit is about {editPrice} credits.
         </p>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '22px 0 14px', alignItems: 'center' }}>

@@ -12,7 +12,7 @@ import { renderProductApp } from './render-product'
 import { renderSite } from './render-site'
 import { EMAIL_TS, CHECKOUT_TS, HTTP_TS, STATUS_TS, STORE_TS, SUBSCRIPTION_TS, WEBHOOK_TS } from './templates-api'
 import { SAAS_TS } from './templates-core'
-import { ADMIN_TSX, AUTH_TSX, BILLING_TSX, CHECKLIST_TSX, LEGAL_TSX, PARTS_TSX, SETTINGS_TSX, SETUP_TSX, TEAM_TSX } from './templates-pages'
+import { ADMIN_TSX, authTsx, BILLING_TSX, CHECKLIST_TSX, LEGAL_TSX, PARTS_TSX, SETTINGS_TSX, SETUP_TSX, TEAM_TSX } from './templates-pages'
 import type { SaasModel, SaasSpec } from './types'
 
 const PRINT_CSS = `section[id] { scroll-margin-top: 5rem; }
@@ -83,7 +83,7 @@ export function renderSaas(spec: SaasSpec, model: SaasModel, copy: SiteCopy): Re
       'src/components/HomePage.tsx': HOME_TSX.replace('grid grid-cols-2 gap-4 lg:grid-cols-3', 'grid grid-cols-2 gap-4 lg:grid-cols-4'),
       'src/components/HistoryPage.tsx': HISTORY_TSX,
       'src/saas/parts.tsx': PARTS_TSX,
-      'src/saas/AuthPage.tsx': AUTH_TSX,
+      'src/saas/AuthPage.tsx': authTsx(),
       'src/saas/TeamPage.tsx': TEAM_TSX,
       'src/saas/BillingPage.tsx': BILLING_TSX,
       'src/saas/SetupPage.tsx': SETUP_TSX,

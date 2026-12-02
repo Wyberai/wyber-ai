@@ -4,11 +4,12 @@ import { GALLERY, GALLERY_CATEGORIES, GALLERY_NAMES_KNOWN, previewFilesFor, requ
 import { WYBER_SECTIONS_SOURCE } from './wyber-sections'
 
 describe('the design options gallery', () => {
-  it('every option is a section the library really exports, once', () => {
+  it('every option is a section or kit piece the library really exports, once', async () => {
     expect(GALLERY_NAMES_KNOWN).toBe(true)
     const ids = GALLERY.map(o => o.id)
     expect(new Set(ids).size).toBe(ids.length)
-    for (const id of ids) expect(WYBER_SECTIONS_SOURCE).toContain(`export function ${id}(`)
+    const { WYBER_UI_KIT_SOURCE } = await import('./wyber-ui-kit')
+    for (const o of GALLERY) expect(o.from === 'wyber-ui' ? WYBER_UI_KIT_SOURCE : WYBER_SECTIONS_SOURCE).toContain(`export function ${o.id}(`)
   })
   it('every category has options and every option names a known category', () => {
     for (const c of GALLERY_CATEGORIES) expect(GALLERY.some(o => o.category === c)).toBe(true)
