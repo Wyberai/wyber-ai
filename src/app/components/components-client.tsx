@@ -6,7 +6,7 @@ import { BROWSE_NOTE, GALLERY, GALLERY_CATEGORIES, previewFilesFor, requestFor, 
 import { creditCost } from '@/lib/credits'
 
 // The same in-browser preview the editor uses, so what is shown here is what a built site renders.
-const WyberPreview = dynamic(() => import('@/components/editor/WyberPreview'), { ssr: false, loading: () => <div style={{ padding: 24, color: '#8797ab' }}>Loading the preview…</div> })
+const DesignPreview = dynamic(() => import('@/components/gallery/DesignPreview'), { ssr: false, loading: () => <div style={{ padding: 24, color: '#8797ab' }}>Loading the preview…</div> })
 
 const ACCENT = '#0EA5E9'
 const card: React.CSSProperties = { background: '#0d141e', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12 }
@@ -59,7 +59,7 @@ export default function ComponentsClient() {
 
           <div>
             <div style={{ ...card, overflow: 'hidden', height: 560, position: 'relative' }}>
-              <WyberPreview key={selected.id} files={files} projectId={`gallery-${selected.id}`} />
+              <DesignPreview id={selected.id} files={files} />
             </div>
             <div style={{ ...card, padding: 16, marginTop: 14 }}>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>

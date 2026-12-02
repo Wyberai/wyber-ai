@@ -27,7 +27,8 @@ export async function POST(req: NextRequest) {
     const input = rawFiles as Record<string, { content: string }>
     const files = projectType === 'mobile' ? buildExpoProject(input, { name: projectName }).files : sanitizeFiles(input)
 
-    // Nothing with a live key in it leaves for GitHub (the repository created here is public).
+    // Nothing with a live key in it leaves for GitHub. A repository created here is private: the push also sends the project documents,
+    // which quote the person's requests, so it must never start out public. They can make it public on GitHub if they choose.
     const secrets = scanForExposedSecrets(files)
     if (!secrets.ok) return NextResponse.json({ error: secretBlockedMessage('Push', secrets.findings) }, { status: 400 })
 
@@ -49,7 +50,7 @@ export async function POST(req: NextRequest) {
     const createRes = await fetch('https://api.github.com/user/repos', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: repo, private: false, auto_init: true, description: `Built with WyberAi - wyberai.com` }),
+      body: JSON.stringify({ name: repo, private: true, auto_init: true, description: `Built with WyberAi - wyberai.com` }),
     })
     if (!createRes.ok && createRes.status !== 422) {
       const body = await createRes.text().catch(() => '')

@@ -5,6 +5,7 @@ import { GitHubPull } from './GitHubPull';
 import { GitHubBranches } from './GitHubBranches';
 import { DeveloperModeLink } from '@/components/editor/ViewChoice';
 import { useViewMode } from '@/lib/view-mode';
+import { vercelImportUrl } from '@/lib/vercel-link';
 
 interface Repo { id: number; name: string; full_name: string; private: boolean; }
 
@@ -173,6 +174,13 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
           <span>Last commit:</span>
           <code style={{ background: 'var(--bg-overlay)', padding: '1px 5px', borderRadius: 3 }}>{lastCommit.slice(0, 7)}</code>
         </div>
+      )}
+
+      {/* Host it on the person's own Vercel account: Vercel's own import page opens with this repository chosen. Nothing is sent from here. */}
+      {currentRepo && lastCommit && (
+        <a href={vercelImportUrl(currentRepo)} target="_blank" rel="noreferrer" className="btn btn-ghost" style={{ justifyContent: 'center', fontSize: 12, textDecoration: 'none' }}>
+          ▲ Deploy to Vercel ↗
+        </a>
       )}
     </div>
   );

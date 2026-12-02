@@ -92,6 +92,10 @@ export function ThemePanel() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--bg-base)' }}>
+      {/* The live gallery of page designs (headers, heroes, features and more). Browsing is free. */}
+      <a href="/components" target="_blank" rel="noreferrer" style={{ padding: '8px 12px', borderBottom: '1px solid var(--ide-border)', fontSize: 12, color: '#0EA5E9', textDecoration: 'none', flexShrink: 0 }}>
+        Browse page design options ↗
+      </a>
       {/* IDE appearance (unchanged behavior) */}
       <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--ide-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
         <div>
