@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { namingNote, OVERUSED_NAMES } from './naming-seed'
+import { namingNote, todayNote, OVERUSED_NAMES } from './naming-seed'
 
 describe('brand name seed for a fresh build', () => {
   it('names a starting letter, lists the stock names to avoid, and lets an owner-given name win', () => {
@@ -18,7 +18,24 @@ describe('brand name seed for a fresh build', () => {
   it('is the same for the same roll, so a retry of one build is stable', () => {
     expect(namingNote(() => 0.37)).toBe(namingNote(() => 0.37))
   })
-  it('is added to the prompt of a first build', () => {
-    expect(readFileSync('src/app/api/generate/route.ts', 'utf8')).toContain('namingNote()')
+  it('asks for one name everywhere: header, title and the closing message', () => {
+    expect(namingNote(() => 0)).toMatch(/ONE name, spelled the same, in the app header, the page title and your closing message/)
+  })
+  it('is added to the prompt of a first build, with today’s date', () => {
+    const route = readFileSync('src/app/api/generate/route.ts', 'utf8')
+    expect(route).toContain('namingNote()')
+    expect(route).toContain('todayNote()')
+  })
+})
+
+describe('today’s date for sample data', () => {
+  it('states the date and tells the model to compute sample dates in code', () => {
+    const note = todayNote(new Date('2026-12-02T08:00:00Z'))
+    expect(note).toContain('Today is 2 December 2026')
+    expect(note).toMatch(/new Date\(\)/)
+    expect(note).toMatch(/Never type a month or year into sample data/)
+  })
+  it('follows the clock rather than a fixed date', () => {
+    expect(todayNote(new Date('2027-03-09T00:00:00Z'))).toContain('Today is 9 March 2027')
   })
 })

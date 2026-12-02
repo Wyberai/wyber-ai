@@ -5,6 +5,7 @@ import { PLAIN_CHAT_KEYS } from '@/lib/plain-words';
 import { explainableNoChange } from '@/lib/no-change-reply';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
+import { useLeaveWarning } from '@/lib/use-leave-warning';
 import { findHeroImage, heroPrompt } from '@/lib/hero-upsell';
 import { replaceTokenInFiles } from '@/lib/image-directives';
 import { persistProjectFiles } from '@/lib/persist-project';
@@ -444,6 +445,8 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     setFiles, files, framework, consumeCredit, credits, hasGeneratedFiles, setHasGeneratedFiles,
     project, setProject, hydrated, knowledge, pushCheckpoint, restoreCheckpoint, checkpoints, initialPrompt,
   } = useEditorStore();
+  // A build is driven from this page; leaving it part-way loses the build after it was charged, so the browser asks first.
+  useLeaveWarning(isGenerating);
 
   const projectType = projectTypeProp ?? project?.project_type;
   const resolvedProjectId = projectId || project?.id;

@@ -7,7 +7,7 @@ import { buildCosts, editCost, planCost } from '@/lib/pricing-facts'
 import { MODEL_IDS, creditCost, tierAllowedForPlan, resolveBuildTier, computeOverageCharge, computeEditSettlement, resolveEditTierFromTokens, type ModelTier } from '@/lib/credits'
 import { sendCreditLowEmail, sendFirstBuildEmail } from '@/lib/email'
 import { quietenPrompt } from '@/lib/quiet-prompt'
-import { namingNote } from '@/lib/naming-seed'
+import { namingNote, todayNote } from '@/lib/naming-seed'
 import { isLaunchReadyApp, floorBuildTier, WEBAPP_LAUNCH_READY_CONTRACT } from '@/lib/launch-ready'
 import { UNSLOP_WEBAPP_RULES } from '@/lib/unslop'
 import { activeMobileSdk, sdkPromptNotes } from '@/lib/mobile-sdk'
@@ -5322,7 +5322,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       perRequestParts.push(`\n\n━━━ LAYOUT SEED (fresh build — structural freshness) ━━━\nUnless the user asked for a specific navigation or home-screen layout, take THIS as your structural starting point: ${mobileLayoutSeed}`)
     }
     // Each fresh build gets its own starting letter for an invented brand name, so two owners do not both end up with "IronLedger".
-    if (isNewBuild && (stage === 'full' || stage === 'scaffold')) perRequestParts.push(namingNote())
+    if (isNewBuild && (stage === 'full' || stage === 'scaffold')) perRequestParts.push(namingNote(), todayNote())
     // isNewBuild, not !hasExisting: every new project is auto-seeded with a starter scaffold, so fileContext is never small and the length
     // heuristic (hasExisting) is true on the very first message. Guarding the design layer with it meant the palette brief, the design
     // directions and the layout seeds never ran on a first web build (found 18 Nov 2026 from production logs: no [design-direction] line).
