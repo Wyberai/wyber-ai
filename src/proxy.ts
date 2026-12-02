@@ -77,6 +77,7 @@ export async function proxy(request: NextRequest) {
     path.startsWith('/pricing') ||
     path.startsWith('/websites') ||
     path.startsWith('/gallery') ||
+    path.startsWith('/components') ||
     path.startsWith('/agents') ||
     path.startsWith('/flows') ||
     path.startsWith('/templates') ||
