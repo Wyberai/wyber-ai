@@ -45,6 +45,14 @@ export const DOC_NAV: DocSection[] = [
     ],
   },
   {
+    title: 'Developers',
+    slug: 'developers',
+    icon: 'monitor',
+    links: [
+      { label: 'For developers', href: '/docs/developers' },
+    ],
+  },
+  {
     title: 'Integrations',
     slug: 'integrations',
     icon: 'flows',

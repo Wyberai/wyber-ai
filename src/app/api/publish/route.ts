@@ -18,6 +18,7 @@ import { extractThemeColor, BRAND_THEME_COLOR } from '@/lib/pwa/manifest'
 import { warmPwaIcons } from '@/lib/pwa/icon'
 import { renderStaticSnapshot } from '@/lib/seo/static-snapshot'
 import { keepPreviousVersion } from '@/lib/publish-history'
+import { liveSiteDecision, liveSiteMessage } from '@/lib/plan-limits'
 
 // The publish flow runs a full remote build (30–45s) then fetches + stores the
 // output. Without this, the serverless function is killed at the platform's
@@ -97,7 +98,7 @@ export async function POST(req: NextRequest) {
     const { allowed } = rateLimit(`publish:${user.id}`, 10, 600_000)
     if (!allowed) return NextResponse.json({ error: 'Too many publishes in a short time. Please wait a few minutes.' }, { status: 429 })
 
-    const { projectId, override = false } = await req.json()
+    const { projectId, override = false, confirmExtraSite = false } = await req.json()
     const admin = createServiceClient()
 
     // Support mode: allowlisted admins can publish on a customer's behalf
@@ -110,6 +111,34 @@ export async function POST(req: NextRequest) {
     const { data: project } = await admin.from('projects').select('*').eq('id', projectId).single()
 
     if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
+
+    // Plan limit on live sites (src/lib/plan-limits.ts). It applies only when a NEW site goes live: updating a site that is already live
+    // is never limited, and support-mode admins and demo projects are exempt. Past the limit the person is asked first and is only
+    // charged after the site has really gone live.
+    let extraSiteCredits = 0
+    {
+      const ownerId: string = project.user_id
+      const [{ data: ownerProfile }, { count: liveCount }] = await Promise.all([
+        admin.from('profiles').select('plan, credits').eq('id', ownerId).single(),
+        admin.from('projects').select('id', { count: 'exact', head: true }).eq('user_id', ownerId).not('published_url', 'is', null),
+      ])
+      const decision = liveSiteDecision({
+        plan: ownerProfile?.plan,
+        live: liveCount ?? 0,
+        alreadyLive: !!project.published_url,
+        // Not exempt: internal calls. The MCP tool publishes on a real person's behalf, so their plan applies.
+        exempt: isAdminEmail(user.email) || !!project.is_demo,
+        confirmed: !!confirmExtraSite,
+        balance: Number(ownerProfile?.credits ?? 0),
+      })
+      if (decision.action === 'ask') {
+        return NextResponse.json({ error: 'live_site_limit', needsConfirmation: true, limit: decision.limit, live: decision.live, credits: decision.credits, message: liveSiteMessage(decision.limit, decision.credits) }, { status: 402 })
+      }
+      if (decision.action === 'insufficient') {
+        return NextResponse.json({ error: 'live_site_limit', limit: decision.limit, live: decision.live, credits: decision.credits, message: `${liveSiteMessage(decision.limit, decision.credits)} You have ${decision.balance} credits.` }, { status: 402 })
+      }
+      if (decision.action === 'charge') extraSiteCredits = decision.credits
+    }
 
     // Generate clean slug
     let subdomain = project.subdomain
@@ -327,6 +356,19 @@ export async function POST(req: NextRequest) {
         ...(rlsScore !== undefined ? { last_security_score: rlsScore, last_security_scanned_at: new Date().toISOString() } : {}),
       })
       .eq('id', projectId)
+
+    // The extra live site is paid for now that it is live. A failed charge never takes the site down again.
+    if (extraSiteCredits > 0) {
+      try {
+        const { data: charged } = await admin.rpc('deduct_credits', { p_user_id: project.user_id, p_amount: extraSiteCredits })
+        const after = charged?.new_credits ?? null
+        admin.from('credit_usage').insert({
+          user_id: project.user_id, amount: extraSiteCredits, reason: 'extra-live-site',
+          credits_before: after !== null ? after + extraSiteCredits : null, credits_after: after,
+        }).then(() => {}, () => {})
+        if (after === null) console.error('[publish] extra live site went live but the charge did not go through', projectId)
+      } catch (e) { console.error('[publish] extra live site charge failed', e) }
+    }
 
     // Keep the connected Supabase project's Auth Site URL pointed at this
     // published URL — see deploy/route.ts for why. Best-effort.

@@ -288,8 +288,18 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
     const ctrl = new AbortController();
     const killer = setTimeout(() => ctrl.abort(), 180000);
     try {
-      const res = await fetch('/api/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId }), signal: ctrl.signal });
-      const data = await res.json();
+      let res = await fetch('/api/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId }), signal: ctrl.signal });
+      let data = await res.json();
+      // Past the plan's live-site limit the server asks first and names the price. Only a yes publishes (and charges).
+      if (res.status === 402 && data.error === 'live_site_limit') {
+        if (data.needsConfirmation && window.confirm(`${data.message}\n\nPut this site live for ${data.credits} credits?`)) {
+          res = await fetch('/api/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, confirmExtraSite: true }), signal: ctrl.signal });
+          data = await res.json();
+          if (res.status === 402 && data.message) data = { error: data.message };
+        } else {
+          data = { error: data.message };
+        }
+      }
       const url = data.publishedUrl || data.url;
       if (url) {
         setDeployUrl(url);

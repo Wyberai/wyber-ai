@@ -17,6 +17,7 @@ export const MAIN_LINKS: [label: string, href: string][] = [
   ['Replace your SaaS', '/byos'],
   ['Agencies', '/agencies'],
   ['Free apps', '/gallery'],
+  ['Designs', '/components'],
   ['Pricing', '/pricing'],
 ]
 export const NAV_LINKS: [label: string, href: string][] = [...BUILD_LINKS, ...MAIN_LINKS]

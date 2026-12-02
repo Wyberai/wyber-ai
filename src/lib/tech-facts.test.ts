@@ -20,9 +20,20 @@ describe('Technology card (Developer view)', () => {
     expect(list).toMatch(/WordPress/)
     expect(techFacts('mobile').notAvailableYet.join(' ')).toMatch(/Flutter/)
   })
-  it('renders the three parts as plain words', () => {
+  it('renders the parts as plain words', () => {
     const html = renderToStaticMarkup(createElement(TechnologyCard, { projectType: 'app' }))
-    for (const part of ['Built with', 'Take it elsewhere', 'Not available yet', 'Feedback panel']) expect(html).toContain(part)
+    for (const part of ['Built with', 'Take it elsewhere', 'Not available yet', 'Feedback panel', 'Good to know']) expect(html).toContain(part)
+  })
+  it('answers what developers ask first: servers, packages and tests', () => {
+    const web = techFacts('app').goodToKnow.join(' ')
+    expect(web).toMatch(/no server code/)
+    expect(web).toMatch(/package\.json/)
+    expect(web).toMatch(/esm\.sh/)
+    expect(web).toMatch(/No automated tests/)
+    expect(techFacts('mobile').goodToKnow.join(' ')).toMatch(/WyberAi Go|APK/)
+  })
+  it('the packages claim matches the preview: unknown imports are loaded from esm.sh', () => {
+    expect(readFileSync('src/lib/wyber-preview/engine.ts', 'utf8')).toContain('return { path: `https://esm.sh/${args.path}`, external: true }')
   })
   it('sits in the Developer-only part of the Knowledge panel, and is true to what the builder does', () => {
     expect(readFileSync('src/components/editor/KnowledgePanel.tsx', 'utf8')).toContain("{developer && Object.keys(files).length > 0 && <TechnologyCard")

@@ -3,8 +3,8 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { createCloudSQLInstance, generateInstanceName } from '@/lib/google-cloud-sql'
 import { encrypt } from '@/lib/secrets-crypto'
 import { wyberCloudCreationPaused, WYBERCLOUD_PAUSED_MESSAGE } from '@/lib/wybercloud-pause'
+import { DATABASE_CREATE_CREDITS, databaseDecision, databaseMessage } from '@/lib/plan-limits'
 
-const CLOUD_DB_CREATION_CREDITS = 5
 const GCP_REGION = process.env.GOOGLE_CLOUD_REGION || 'us-central1'
 
 // A Postgres identifier must start with a letter/underscore, contain only
@@ -56,21 +56,27 @@ export async function POST(req: NextRequest) {
 
     const admin = await createAdminClient()
 
-    // Check user has sufficient credits
+    // The plan's number of WyberCloud databases and the credits creating one takes (src/lib/plan-limits.ts). Each database is its own
+    // billed Google Cloud SQL server, so creation is never free and never unlimited. Support-mode admins are exempt.
     const { data: profile } = await admin
       .from('profiles')
-      .select('credits')
+      .select('credits, plan')
       .eq('id', user.id)
       .single()
-
-    // ✅ TEMPORARY: Free databases during testing phase
-    // if (!profile || profile.credits < CLOUD_DB_CREATION_CREDITS) {
-    //   return NextResponse.json({
-    //     error: 'Insufficient credits',
-    //     required: CLOUD_DB_CREATION_CREDITS,
-    //     available: profile?.credits ?? 0,
-    //   }, { status: 402 })
-    // }
+    const { isAdminEmail } = await import('@/lib/admin')
+    const { count: databasesInUse } = await admin
+      .from('cloud_databases')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .in('status', ['provisioning', 'ready'])
+    const decision = databaseDecision({ plan: profile?.plan, used: databasesInUse ?? 0, balance: Number(profile?.credits ?? 0), exempt: isAdminEmail(user.email) })
+    if (decision.action === 'deny') {
+      return NextResponse.json({ error: databaseMessage(decision.limit), limit: decision.limit, used: decision.used }, { status: 402 })
+    }
+    if (decision.action === 'insufficient') {
+      return NextResponse.json({ error: 'Insufficient credits', required: DATABASE_CREATE_CREDITS, available: decision.balance }, { status: 402 })
+    }
+    const creditsToCharge = decision.credits
 
     // Verify project ownership
     const { data: project } = await admin
@@ -181,8 +187,18 @@ export async function POST(req: NextRequest) {
         throw connectorErr
       }
 
-      // ✅ TEMPORARY: Skip credit deduction — WyberCloud is free during the
-      // 2-year launch offer, so there is nothing to deduct.
+      // Charged now that the server has really been requested and recorded; a failed request above costs nothing.
+      if (creditsToCharge > 0) {
+        try {
+          const { data: charged } = await admin.rpc('deduct_credits', { p_user_id: user.id, p_amount: creditsToCharge })
+          const after = charged?.new_credits ?? null
+          admin.from('credit_usage').insert({
+            user_id: user.id, amount: creditsToCharge, reason: 'cloud-database-create',
+            credits_before: after !== null ? after + creditsToCharge : null, credits_after: after,
+          }).then(() => {}, () => {})
+          if (after === null) console.error('[cloud-create-database] database requested but the charge did not go through', cloudDatabaseId)
+        } catch (e) { console.error('[cloud-create-database] charge failed', e) }
+      }
 
       return NextResponse.json({
         success: true,
@@ -190,7 +206,8 @@ export async function POST(req: NextRequest) {
         gcpInstanceName,
         dbName: sanitizedDbName,
         status: 'provisioning',
-        message: 'Provisioning your free WyberCloud database — this takes 5-10 minutes.',
+        creditsCharged: creditsToCharge,
+        message: `Provisioning your WyberCloud database (${creditsToCharge} credits). This takes 5-10 minutes.`,
       })
     } catch (err) {
       console.error('[cloud-create-database] Database insertion failed:', err)

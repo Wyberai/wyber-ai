@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { detectProvider, type DnsProvider } from '@/lib/dns-provider'
 import { dnsRecordFor, VERCEL_A_IP } from '@/lib/dns-records'
+import { domainDecision, domainMessage } from '@/lib/plan-limits'
 
 // dashboardUrl is a function — resolve it to a plain string before returning
 // from an API route, since NextResponse.json() silently drops function props.
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
     // Verify project belongs to user
     const { data: project } = await admin
       .from('projects')
-      .select('id, name, subdomain, is_public')
+      .select('id, name, subdomain, is_public, user_id, custom_domain')
       .eq('id', projectId)
       .single()
 
@@ -92,19 +93,24 @@ export async function POST(req: NextRequest) {
       const { isAdminEmail } = await import('@/lib/admin')
       if (!isAdminEmail(user.email)) {
         const { data: prof } = await admin.from('profiles').select('plan').eq('id', user.id).single()
-        if ((prof?.plan ?? 'free') === 'free') {
-          const { data: bought } = await admin
-            .from('domain_purchases')
-            .select('id')
-            .eq('user_id', user.id)
-            .eq('domain', cleanDomain)
-            .eq('status', 'purchased')
-            .maybeSingle()
-          if (!bought) {
-            return NextResponse.json({
-              error: 'Connecting your own domain is available on any paid plan. Upgrade to connect it — or buy a new domain right here and it works on any plan.',
-            }, { status: 402 })
-          }
+        const { data: bought } = await admin
+          .from('domain_purchases')
+          .select('id')
+          .eq('user_id', user.id)
+          .eq('domain', cleanDomain)
+          .eq('status', 'purchased')
+          .maybeSingle()
+        if (!bought && (prof?.plan ?? 'free') === 'free') {
+          return NextResponse.json({
+            error: 'Connecting your own domain is available on any paid plan. Upgrade to connect it — or buy a new domain right here and it works on any plan.',
+          }, { status: 402 })
+        }
+        // A plan's number of custom domains (src/lib/plan-limits.ts). A domain bought through WyberAi, or one already on this project, is never refused.
+        if (!bought) {
+          const { count: used } = await admin.from('projects').select('id', { count: 'exact', head: true })
+            .eq('user_id', project.user_id).not('custom_domain', 'is', null).neq('id', projectId)
+          const decision = domainDecision({ plan: prof?.plan, used: used ?? 0, exempt: false, alreadyOnThisProject: project.custom_domain === cleanDomain })
+          if (decision.action === 'deny') return NextResponse.json({ error: domainMessage(decision.limit), limit: decision.limit, used: decision.used }, { status: 402 })
         }
       }
     }

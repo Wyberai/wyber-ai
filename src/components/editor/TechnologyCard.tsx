@@ -16,6 +16,8 @@ export function TechnologyCard({ projectType }: { projectType?: string | null })
       {f.takeItElsewhere.map(x => <p key={x} style={small}>• {x}</p>)}
       <p style={label}>Not available yet</p>
       <p style={small}>{f.notAvailableYet.join(', ')}. Tell us which one you need in the Feedback panel.</p>
+      <p style={label}>Good to know</p>
+      {f.goodToKnow.map(x => <p key={x} style={small}>• {x}</p>)}
     </div>
   );
 }
