@@ -120,7 +120,7 @@ export async function POST(req: NextRequest) {
       const ownerId: string = project.user_id
       const [{ data: ownerProfile }, { count: liveCount }] = await Promise.all([
         admin.from('profiles').select('plan, credits').eq('id', ownerId).single(),
-        admin.from('projects').select('id', { count: 'exact', head: true }).eq('user_id', ownerId).not('published_url', 'is', null),
+        admin.from('projects').select('id', { count: 'exact', head: true }).eq('user_id', ownerId).not('published_url', 'is', null).or('is_demo.is.null,is_demo.eq.false'),
       ])
       const decision = liveSiteDecision({
         plan: ownerProfile?.plan,
@@ -362,10 +362,11 @@ export async function POST(req: NextRequest) {
       try {
         const { data: charged } = await admin.rpc('deduct_credits', { p_user_id: project.user_id, p_amount: extraSiteCredits })
         const after = charged?.new_credits ?? null
-        admin.from('credit_usage').insert({
+        // Waited for: the function can end right after the response, and a record that is never written is a charge nobody can see.
+        await admin.from('credit_usage').insert({
           user_id: project.user_id, amount: extraSiteCredits, reason: 'extra-live-site',
-          credits_before: after !== null ? after + extraSiteCredits : null, credits_after: after,
-        }).then(() => {}, () => {})
+          credits_before: after !== null ? after + extraSiteCredits : 0, credits_after: after ?? 0,
+        })
         if (after === null) console.error('[publish] extra live site went live but the charge did not go through', projectId)
       } catch (e) { console.error('[publish] extra live site charge failed', e) }
     }

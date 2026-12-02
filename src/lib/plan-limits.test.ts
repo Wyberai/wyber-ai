@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { CUSTOM_DOMAIN_LIMIT, DATABASE_CREATE_CREDITS, DATABASE_LIMIT, EXTRA_LIVE_SITE_CREDITS, LIVE_SITE_LIMIT, databaseDecision, domainDecision, liveSiteDecision, liveSiteMessage, planOf } from './plan-limits'
+import { CUSTOM_DOMAIN_LIMIT, DATABASE_CREATE_CREDITS, DATABASE_LIMIT, DEFAULT_DATABASE_CAP, EXTRA_LIVE_SITE_CREDITS, LIVE_SITE_LIMIT, databaseCap, databaseDecision, domainDecision, liveSiteDecision, liveSiteMessage, planOf } from './plan-limits'
 import { PLAN_FACTS } from './plans'
 
 const base = { plan: 'free', live: 0, alreadyLive: false, exempt: false, confirmed: false, balance: 1000 }
@@ -9,9 +9,9 @@ describe('the approved limits', () => {
   it('match the approved table, and every plan has all three', () => {
     expect(LIVE_SITE_LIMIT).toMatchObject({ free: 1, spark: 3, starter: 5, builder: 15, pro: 50 })
     expect(CUSTOM_DOMAIN_LIMIT).toMatchObject({ free: 0, spark: 1, starter: 2, builder: 5, pro: 20 })
-    expect(DATABASE_LIMIT).toMatchObject({ free: 0, spark: 0, starter: 1, builder: 3, pro: 10 })
+    expect(DATABASE_LIMIT).toMatchObject({ free: 1, spark: 1, starter: 1, builder: 2, pro: 3 })
     expect(EXTRA_LIVE_SITE_CREDITS).toBe(40)
-    expect(DATABASE_CREATE_CREDITS).toBe(5)
+    expect(DATABASE_CREATE_CREDITS).toBe(0) // free for 2 years
     for (const id of Object.keys(PLAN_FACTS)) {
       expect(LIVE_SITE_LIMIT).toHaveProperty(id); expect(CUSTOM_DOMAIN_LIMIT).toHaveProperty(id); expect(DATABASE_LIMIT).toHaveProperty(id)
     }
@@ -66,15 +66,30 @@ describe('custom domains', () => {
   })
 })
 
-describe('WyberCloud databases', () => {
-  it('start at Starter, and creating one takes 5 credits', () => {
-    expect(databaseDecision({ plan: 'spark', used: 0, balance: 100, exempt: false }).action).toBe('deny')
-    expect(databaseDecision({ plan: 'starter', used: 0, balance: 100, exempt: false })).toEqual({ action: 'allow', credits: 5 })
-    expect(databaseDecision({ plan: 'starter', used: 1, balance: 100, exempt: false }).action).toBe('deny')
-    expect(databaseDecision({ plan: 'builder', used: 2, balance: 4, exempt: false }).action).toBe('insufficient')
+describe('WyberCloud databases (free for 2 years, but each one is a billed server)', () => {
+  const ok = { totalActive: 0, cap: 8, exempt: false }
+  it('every plan has at least one, and creating one costs nothing', () => {
+    for (const plan of ['free', 'spark', 'starter', 'builder', 'pro']) expect(databaseDecision({ plan, used: 0, ...ok })).toEqual({ action: 'allow', credits: 0 })
   })
-  it('an admin acting for a customer is never limited and is not charged', () => {
-    expect(databaseDecision({ plan: 'free', used: 5, balance: 0, exempt: true })).toEqual({ action: 'allow', credits: 0 })
+  it('a plan’s own number is a hard limit', () => {
+    expect(databaseDecision({ plan: 'free', used: 1, ...ok }).action).toBe('deny')
+    expect(databaseDecision({ plan: 'builder', used: 1, ...ok }).action).toBe('allow')
+    expect(databaseDecision({ plan: 'builder', used: 2, ...ok }).action).toBe('deny')
+  })
+  it('once the shared cap is reached nobody gets another, whatever their plan', () => {
+    expect(databaseDecision({ plan: 'pro', used: 0, totalActive: 8, cap: 8, exempt: false })).toEqual({ action: 'full', cap: 8 })
+    expect(databaseDecision({ plan: 'pro', used: 0, totalActive: 7, cap: 8, exempt: false }).action).toBe('allow')
+  })
+  it('the cap can be raised or set to zero with WYBERCLOUD_MAX_DATABASES, and nonsense means the default', () => {
+    expect(databaseCap(undefined)).toBe(DEFAULT_DATABASE_CAP)
+    expect(databaseCap('')).toBe(DEFAULT_DATABASE_CAP)
+    expect(databaseCap('20')).toBe(20)
+    expect(databaseCap('0')).toBe(0)
+    for (const bad of ['abc', '-3', '2.5', 'NaN']) expect(databaseCap(bad)).toBe(DEFAULT_DATABASE_CAP)
+    expect(DEFAULT_DATABASE_CAP).toBe(8)
+  })
+  it('an admin acting for a customer is never limited', () => {
+    expect(databaseDecision({ plan: 'free', used: 5, totalActive: 99, cap: 8, exempt: true })).toEqual({ action: 'allow', credits: 0 })
   })
 })
 
@@ -87,15 +102,22 @@ describe('the routes use these rules', () => {
     expect(r).toContain('exempt: isAdminEmail(user.email) || !!project.is_demo')
     expect(r).not.toMatch(/exempt: [^\n]*isInternalCall/)
   })
-  it('the extra site is charged only after it has gone live', () => {
+  it('the extra site is charged only after it has gone live, and the record of the charge is waited for', () => {
     const r = read('src/app/api/publish/route.ts')
     expect(r.indexOf("rpc('deduct_credits'")).toBeGreaterThan(r.indexOf("published_url: publishedUrl"))
+    expect(r).toContain("await admin.from('credit_usage').insert({")
+    expect(r).not.toMatch(/credit_usage'\)\.insert\([\s\S]*?\)\.then\(\(\) => \{\}/)
+    expect(read('src/app/api/cloud/create-database/route.ts')).toContain("await admin.from('credit_usage').insert({")
+  })
+  it('demo sites are not counted against a person’s live-site limit', () => {
+    expect(read('src/app/api/publish/route.ts')).toContain(".or('is_demo.is.null,is_demo.eq.false')")
   })
   it('custom domains and database creation use their rules, and the old "free during testing" gate is gone', () => {
     expect(read('src/app/api/custom-domain/route.ts')).toContain('domainDecision(')
     const d = read('src/app/api/cloud/create-database/route.ts')
     expect(d).toContain('databaseDecision(')
     expect(d).not.toContain('TEMPORARY: Free databases during testing phase')
-    expect(d).not.toContain('Provisioning your free WyberCloud database')
+    expect(d).toContain('DATABASES_FULL_MESSAGE')
+    expect(d).toContain('staleBefore')
   })
 })

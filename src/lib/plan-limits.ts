@@ -3,19 +3,20 @@
 //
 //   Live published sites:  an extra one beyond the plan's limit costs EXTRA_LIVE_SITE_CREDITS, once, when it goes live.
 //   Custom domains:        a plan's limit is a hard limit (a domain bought through WyberAi is always allowed).
-//   WyberCloud databases:  a plan's limit is a hard limit, and creating one costs DATABASE_CREATE_CREDITS.
+//   WyberCloud databases:  free for 2 years (the launch offer in the Terms). Each is a real billed server, so a plan's limit is a hard limit and
+//                          the number of databases that can exist at once is capped to what the Google Cloud credits can carry.
 //
 // Pure functions only, so every rule can be tested without a database.
 
 import type { PlanId } from './credits'
 
 export const EXTRA_LIVE_SITE_CREDITS = 40
-export const DATABASE_CREATE_CREDITS = 5
+export const DATABASE_CREATE_CREDITS = 0
 
 // Growth and Scale are sold through checkout but not shown on the pricing page; they continue the ladder at twice the plan below.
 export const LIVE_SITE_LIMIT: Record<PlanId, number> = { free: 1, spark: 3, starter: 5, builder: 15, pro: 50, growth: 100, scale: 200 }
 export const CUSTOM_DOMAIN_LIMIT: Record<PlanId, number> = { free: 0, spark: 1, starter: 2, builder: 5, pro: 20, growth: 40, scale: 100 }
-export const DATABASE_LIMIT: Record<PlanId, number> = { free: 0, spark: 0, starter: 1, builder: 3, pro: 10, growth: 20, scale: 50 }
+export const DATABASE_LIMIT: Record<PlanId, number> = { free: 1, spark: 1, starter: 1, builder: 2, pro: 3, growth: 5, scale: 10 }
 
 /** The plan from whatever is stored on the profile. Anything unknown counts as free, the safe side for a limit. */
 export function planOf(raw: unknown): PlanId {
@@ -30,7 +31,7 @@ export type LiveSiteDecision =
 
 /**
  * Whether a publish may go ahead.
- *  - exempt: support-mode admins, internal tools and demo projects are never limited.
+ *  - exempt: support-mode admins and demo projects are never limited.
  *  - alreadyLive: publishing a site that is already live again (an update) is free of this check.
  *  - live: how many sites the owner has live right now.
  *  - confirmed: the person was told the price and agreed.
@@ -61,20 +62,35 @@ export const domainMessage = (limit: number): string =>
     ? 'Connecting your own domain is available on any paid plan.'
     : `Your plan includes ${limit} custom ${limit === 1 ? 'domain' : 'domains'} and you are using ${limit === 1 ? 'it' : 'them all'}. Remove one, or move to a larger plan.`
 
+/**
+ * WyberCloud databases are free for 2 years, but every one is a real Google Cloud SQL server. Google for Startups gave $2,000 of credits
+ * for two years; a smallest instance costs very roughly $10 a month, so about 8 can run for the whole period. The default cap is that
+ * number. Raise it with WYBERCLOUD_MAX_DATABASES once the real monthly cost in the Google Cloud console is known.
+ */
+export const DEFAULT_DATABASE_CAP = 8
+export function databaseCap(raw: string | undefined = process.env.WYBERCLOUD_MAX_DATABASES): number {
+  if (raw === undefined || raw.trim() === '') return DEFAULT_DATABASE_CAP
+  const n = Number(raw)
+  return Number.isInteger(n) && n >= 0 ? n : DEFAULT_DATABASE_CAP
+}
+
 export type DatabaseDecision =
   | { action: 'deny'; limit: number; used: number }
-  | { action: 'insufficient'; balance: number }
+  | { action: 'full'; cap: number }
   | { action: 'allow'; credits: number }
 
-export function databaseDecision(i: { plan: unknown; used: number; balance: number; exempt: boolean }): DatabaseDecision {
+/** used: this person's databases. totalActive: every database that exists right now, for everyone. */
+export function databaseDecision(i: { plan: unknown; used: number; totalActive: number; cap?: number; exempt: boolean }): DatabaseDecision {
   if (i.exempt) return { action: 'allow', credits: 0 }
   const limit = DATABASE_LIMIT[planOf(i.plan)]
   if (i.used >= limit) return { action: 'deny', limit, used: i.used }
-  if (i.balance < DATABASE_CREATE_CREDITS) return { action: 'insufficient', balance: i.balance }
+  const cap = i.cap ?? databaseCap()
+  if (i.totalActive >= cap) return { action: 'full', cap }
   return { action: 'allow', credits: DATABASE_CREATE_CREDITS }
 }
 
 export const databaseMessage = (limit: number): string =>
-  limit === 0
-    ? 'WyberCloud databases are available from the Starter plan. You can connect your own Supabase account on any plan.'
-    : `Your plan includes ${limit} WyberCloud ${limit === 1 ? 'database' : 'databases'} and you are using ${limit === 1 ? 'it' : 'them all'}. Remove one, or move to a larger plan.`
+  `Your plan includes ${limit} free WyberCloud ${limit === 1 ? 'database' : 'databases'} and you are using ${limit === 1 ? 'it' : 'them all'}. Remove one, or connect your own Supabase account, which works on any plan.`
+
+export const DATABASES_FULL_MESSAGE =
+  'All the free WyberCloud databases are taken for now. You can connect your own Supabase account instead, which works on any plan. Tell us in the Feedback panel if you need one here.'

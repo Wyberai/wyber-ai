@@ -3,7 +3,7 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { createCloudSQLInstance, generateInstanceName } from '@/lib/google-cloud-sql'
 import { encrypt } from '@/lib/secrets-crypto'
 import { wyberCloudCreationPaused, WYBERCLOUD_PAUSED_MESSAGE } from '@/lib/wybercloud-pause'
-import { DATABASE_CREATE_CREDITS, databaseDecision, databaseMessage } from '@/lib/plan-limits'
+import { DATABASES_FULL_MESSAGE, databaseDecision, databaseMessage } from '@/lib/plan-limits'
 
 const GCP_REGION = process.env.GOOGLE_CLOUD_REGION || 'us-central1'
 
@@ -56,25 +56,31 @@ export async function POST(req: NextRequest) {
 
     const admin = await createAdminClient()
 
-    // The plan's number of WyberCloud databases and the credits creating one takes (src/lib/plan-limits.ts). Each database is its own
-    // billed Google Cloud SQL server, so creation is never free and never unlimited. Support-mode admins are exempt.
+    // WyberCloud databases are free for 2 years (the launch offer in the Terms), but each one is a real billed Google Cloud SQL server. So a
+    // plan has a number of them, and the number that can exist at once is capped to what the Google Cloud credits can carry
+    // (src/lib/plan-limits.ts). Rows still marked "provisioning" after an hour are old failed attempts and are not counted.
+    // Support-mode admins are exempt.
     const { data: profile } = await admin
       .from('profiles')
-      .select('credits, plan')
+      .select('plan')
       .eq('id', user.id)
       .single()
     const { isAdminEmail } = await import('@/lib/admin')
-    const { count: databasesInUse } = await admin
+    const staleBefore = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+    const activeRows = () => admin
       .from('cloud_databases')
       .select('id', { count: 'exact', head: true })
-      .eq('user_id', user.id)
-      .in('status', ['provisioning', 'ready'])
-    const decision = databaseDecision({ plan: profile?.plan, used: databasesInUse ?? 0, balance: Number(profile?.credits ?? 0), exempt: isAdminEmail(user.email) })
+      .or(`status.eq.ready,and(status.eq.provisioning,created_at.gt.${staleBefore})`)
+    const [{ count: databasesInUse }, { count: databasesTotal }] = await Promise.all([
+      activeRows().eq('user_id', user.id),
+      activeRows(),
+    ])
+    const decision = databaseDecision({ plan: profile?.plan, used: databasesInUse ?? 0, totalActive: databasesTotal ?? 0, exempt: isAdminEmail(user.email) })
     if (decision.action === 'deny') {
       return NextResponse.json({ error: databaseMessage(decision.limit), limit: decision.limit, used: decision.used }, { status: 402 })
     }
-    if (decision.action === 'insufficient') {
-      return NextResponse.json({ error: 'Insufficient credits', required: DATABASE_CREATE_CREDITS, available: decision.balance }, { status: 402 })
+    if (decision.action === 'full') {
+      return NextResponse.json({ error: DATABASES_FULL_MESSAGE, full: true }, { status: 503 })
     }
     const creditsToCharge = decision.credits
 
@@ -192,10 +198,11 @@ export async function POST(req: NextRequest) {
         try {
           const { data: charged } = await admin.rpc('deduct_credits', { p_user_id: user.id, p_amount: creditsToCharge })
           const after = charged?.new_credits ?? null
-          admin.from('credit_usage').insert({
+          // Waited for: the function can end right after the response, and a record that is never written is a charge nobody can see.
+          await admin.from('credit_usage').insert({
             user_id: user.id, amount: creditsToCharge, reason: 'cloud-database-create',
-            credits_before: after !== null ? after + creditsToCharge : null, credits_after: after,
-          }).then(() => {}, () => {})
+            credits_before: after !== null ? after + creditsToCharge : 0, credits_after: after ?? 0,
+          })
           if (after === null) console.error('[cloud-create-database] database requested but the charge did not go through', cloudDatabaseId)
         } catch (e) { console.error('[cloud-create-database] charge failed', e) }
       }
@@ -207,7 +214,7 @@ export async function POST(req: NextRequest) {
         dbName: sanitizedDbName,
         status: 'provisioning',
         creditsCharged: creditsToCharge,
-        message: `Provisioning your WyberCloud database (${creditsToCharge} credits). This takes 5-10 minutes.`,
+        message: 'Provisioning your free WyberCloud database. This takes 5-10 minutes.',
       })
     } catch (err) {
       console.error('[cloud-create-database] Database insertion failed:', err)

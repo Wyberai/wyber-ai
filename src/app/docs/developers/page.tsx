@@ -1,6 +1,6 @@
 import { DocsPage, DocSection, Note } from '@/components/docs/DocsPage'
 import Link from 'next/link'
-import { CUSTOM_DOMAIN_LIMIT, DATABASE_CREATE_CREDITS, DATABASE_LIMIT, EXTRA_LIVE_SITE_CREDITS, LIVE_SITE_LIMIT } from '@/lib/plan-limits'
+import { CUSTOM_DOMAIN_LIMIT, DATABASE_LIMIT, EXTRA_LIVE_SITE_CREDITS, LIVE_SITE_LIMIT } from '@/lib/plan-limits'
 import { PLAN_FACTS } from '@/lib/plans'
 
 export const metadata = {
@@ -85,7 +85,7 @@ export default function Page() {
       <DocSection title="Limits by plan">
         <p style={p}>
           Updating a site that is already live is always free. Putting one more site live than your plan includes costs {EXTRA_LIVE_SITE_CREDITS} credits, once, and you are asked
-          before anything is charged. Custom domains and WyberCloud databases have a fixed number per plan, and creating a database takes {DATABASE_CREATE_CREDITS} credits.
+          before anything is charged. Custom domains have a fixed number per plan. WyberCloud databases are free for 2 years, a fixed number per plan, and only a limited number can exist in total, so if they are all taken you can connect your own Supabase account instead.
         </p>
         <table style={{ borderCollapse: 'collapse', fontSize: 13, color: 'rgba(255,255,255,0.75)', width: '100%', maxWidth: 560 }}>
           <thead>

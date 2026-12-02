@@ -74,7 +74,7 @@ function body(t: CompatTarget, p: Json, stream: boolean): Json {
   }
 }
 
-async function post(t: CompatTarget, payload: Json, signal?: AbortSignal): Promise<Response> {
+async function post(t: CompatTarget, payload: Json, signal?: AbortSignal, retried = false): Promise<Response> {
   const res = await (t.fetchImpl ?? fetch)(`${t.baseUrl}/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t.key}` },
@@ -85,6 +85,16 @@ async function post(t: CompatTarget, payload: Json, signal?: AbortSignal): Promi
   if (!res.ok) {
     let detail = ''
     try { const j = await res.json(); detail = String(j?.error?.message ?? j?.message ?? '') } catch { /* no detail */ }
+    // Services differ in which optional fields they accept. Retry once without the one the service names, rather than failing a build.
+    if (res.status === 400 && !retried) {
+      if (payload.stream_options && /stream_options|include_usage/i.test(detail)) {
+        const { stream_options: _drop, ...rest } = payload
+        return post(t, rest, signal, true)
+      }
+      if (payload.tool_choice && payload.tool_choice !== 'auto' && /tool_choice|required|function_call/i.test(detail)) {
+        return post(t, { ...payload, tool_choice: 'auto' }, signal, true)
+      }
+    }
     const err: any = new Error(`Your AI provider answered ${res.status}${detail ? `: ${detail.slice(0, 200)}` : ''}`)
     err.status = res.status
     throw err

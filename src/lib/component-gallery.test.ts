@@ -50,6 +50,23 @@ describe('the design options gallery', () => {
     }
     expect(failures).toEqual([])
   }, 120_000)
+  it('each option builds through the same server route the editor preview uses, into a page whose script parses', async () => {
+    const { transform } = await import('esbuild')
+    const { POST } = await import('@/app/api/web-bundle/route')
+    const failures: string[] = []
+    for (const o of GALLERY) {
+      const files: Record<string, string> = {}
+      for (const [p, f] of Object.entries(previewFilesFor(o))) files[p] = f.content
+      const res = await POST(new Request('http://x.test/api/web-bundle', { method: 'POST', body: JSON.stringify({ files, projectId: `gallery-${o.id}` }) }) as never)
+      const j = await res.json() as { html?: string; error?: string }
+      if (!j.html || j.error) { failures.push(`${o.id}: ${j.error ?? 'no page'}`); continue }
+      const script = j.html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1]
+      if (!script) { failures.push(`${o.id}: no module script`); continue }
+      try { await transform(script, { format: 'esm', loader: 'js' }) } catch (e) { failures.push(`${o.id}: script does not parse: ${String(e).slice(0, 120)}`) }
+      if (!/createRoot\(/.test(script)) failures.push(`${o.id}: the page never mounts the design`)
+    }
+    expect(failures).toEqual([])
+  }, 120_000)
   it('the sample content is made up, with no real person, number or address', () => {
     for (const o of GALLERY) expect(o.usage).not.toMatch(/@[a-z0-9-]+\.[a-z]{2,}|https?:\/\//i)
   })
