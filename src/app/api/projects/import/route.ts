@@ -31,10 +31,15 @@ export async function POST(req: NextRequest) {
   try {
     const JSZip = (await import('jszip')).default;
     const zip = await JSZip.loadAsync(await file.arrayBuffer());
+    // Some Windows tools (PowerShell 5.1's Compress-Archive) write folder separators as backslashes. Read them as slashes.
+    const zipEntries = Object.entries(zip.files).map(([p, e]) => {
+      const path = p.replace(/\\/g, '/');
+      return [path, e, e.dir || path.endsWith('/')] as const;
+    });
 
     // A small ZIP can unpack to something enormous, so a file is refused by its declared size before it is unpacked.
-    const entries: Entry[] = Object.entries(zip.files)
-      .filter(([, entry]) => !entry.dir)
+    const entries: Entry[] = zipEntries
+      .filter(([, , isDir]) => !isDir)
       .map(([path, entry]) => ({
         path,
         read: async () => {
@@ -47,9 +52,9 @@ export async function POST(req: NextRequest) {
     if (!plan.ok) return NextResponse.json({ error: plan.error, report: plan.report }, { status: 422 });
     // Pictures the code uses, for React web apps. Planned from names and sizes now; read and stored only after confirming.
     // The importer drops a ZIP's single wrapping folder, so a picture is also known by its path without that folder.
-    const wrapper = fromFolder ? '' : wrapperFolder(Object.entries(zip.files).filter(([p, e]) => !e.dir && !p.startsWith('__MACOSX/')).map(([p]) => p));
-    const pictures = plan.kind === 'react' ? planPictures(plan.files as Record<string, { content?: string }>, Object.entries(zip.files)
-      .filter(([path, entry]) => !entry.dir && !path.split('/').includes('..') && !path.startsWith('__MACOSX/'))
+    const wrapper = fromFolder ? '' : wrapperFolder(zipEntries.filter(([p, , isDir]) => !isDir && !p.startsWith('__MACOSX/')).map(([p]) => p));
+    const pictures = plan.kind === 'react' ? planPictures(plan.files as Record<string, { content?: string }>, zipEntries
+      .filter(([path, , isDir]) => !isDir && !path.split('/').includes('..') && !path.startsWith('__MACOSX/'))
       .map(([path, entry]) => ({
         path: path.slice(wrapper.length),
         declaredSize: (entry as unknown as { _data?: { uncompressedSize?: number } })._data?.uncompressedSize ?? 0,

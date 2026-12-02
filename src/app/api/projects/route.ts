@@ -5,6 +5,7 @@ import { isAdminEmail } from '@/lib/admin';
 import { getOrgRole, canEditOrgProject } from '@/lib/org-access';
 import { projectRole } from '@/lib/project-access';
 import { tearDownCloudDatabases } from '@/lib/cloud-teardown';
+import { GENERATED_IMAGES_BUCKET } from '@/lib/import/pictures-store';
 
 export async function PATCH(req: NextRequest) {
   const supabase = await createClient();
@@ -108,10 +109,28 @@ export async function DELETE(req: NextRequest) {
       }, { status: 502 });
     }
 
+    // Only the owner's own project may have its pictures removed; the folder is named after the project's id.
+    // A failed lookup must never stop the delete, so it only means the pictures are left alone.
+    let owned = false;
+    try {
+      const { data } = await supabase.from('projects').select('id').eq('id', projectId).eq('user_id', user.id).maybeSingle();
+      owned = !!data;
+    } catch { /* leave the pictures alone */ }
+
     const { error } = await supabase.from('projects').delete()
       .eq('id', projectId)
       .eq('user_id', user.id);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+    // Pictures brought in by an import live in picture storage. Removing them is best effort: the project is already gone.
+    if (owned) {
+      try {
+        const bucket = admin.storage.from(GENERATED_IMAGES_BUCKET);
+        const { data: listed } = await bucket.list(String(projectId), { limit: 200 });
+        const imported = (listed ?? []).filter(f => f.name.startsWith('imported-')).map(f => `${projectId}/${f.name}`);
+        if (imported.length) await bucket.remove(imported);
+      } catch { /* leftover pictures are harmless; nothing to tell the person */ }
+    }
     return NextResponse.json({ success: true });
   } catch (err) { return NextResponse.json({ error: String(err) }, { status: 500 }); }
 }

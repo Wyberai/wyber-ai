@@ -472,7 +472,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
           <button
             onClick={() => setShowCreditPopover(v => !v)}
             title={t('creditPopoverBalance')}
-            style={{ fontSize: 12, padding: '3px 9px', borderRadius: 6, background: displayCredits <= 5 ? 'rgba(239,68,68,0.1)' : 'var(--bg-elevated)', color: displayCredits <= 5 ? '#ef4444' : 'var(--ide-text2)', border: '1px solid', borderColor: displayCredits <= 5 ? 'rgba(239,68,68,0.3)' : 'var(--ide-border)', fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-sans)' }}
+            style={{ fontSize: 12, padding: '3px 9px', borderRadius: 6, background: displayCredits <= 5 ? 'rgba(239,68,68,0.1)' : 'var(--bg-elevated)', color: displayCredits <= 5 ? '#ef4444' : 'var(--ide-text2)', border: '1px solid', borderColor: displayCredits <= 5 ? 'rgba(239,68,68,0.3)' : 'var(--ide-border)', fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-sans)', whiteSpace: 'nowrap', flexShrink: 0 }}
           >{displayCredits} cr</button>
           {showCreditPopover && (
             <>

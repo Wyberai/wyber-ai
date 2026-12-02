@@ -241,7 +241,7 @@ export function ImportModal({ open, onClose }: Props) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 }}>
           <div>
             <h2 style={{ fontSize: 17, fontWeight: 700, color: TEXT, margin: 0 }}>{t('importModalTitle')}</h2>
-            <p style={{ fontSize: 12.5, color: MUTED, margin: '4px 0 0', lineHeight: 1.5 }}>{t('importModalDesc')}</p>
+            <p style={{ fontSize: 12.5, color: MUTED, margin: '4px 0 0', lineHeight: 1.5 }}>{isShown(IMPORT_SOURCES.github, view) ? t('importModalDesc') : 'Bring in a project you built elsewhere, from a ZIP file or a folder on your computer, and keep building it here.'}</p>
           </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: DIM, fontSize: 22, cursor: 'pointer', lineHeight: 1, padding: 4, flexShrink: 0 }}>&times;</button>
         </div>

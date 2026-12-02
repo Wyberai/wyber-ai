@@ -59,6 +59,20 @@ describe('importing pictures', () => {
     expect(leftOut).not.toContain('src/logo.png')
     expect(answer.report.notes.join(' ')).toContain('1 picture, font or media file is not imported yet')
   })
+  it('finds pictures in a ZIP written with backslashes, as PowerShell 5.1 writes them', async () => {
+    const zip = new JSZip()
+    for (const [path, body] of Object.entries({
+      'package.json': JSON.stringify({ dependencies: { react: '18' } }), 'index.html': '<div id="root"></div>',
+      'src\\main.jsx': 'import "./App"', 'src\\App.jsx': "import logo from './logo.png'\nexport default () => <img src={logo} />",
+      'src\\logo.png': PNG,
+    })) zip.file(path, body as string | Uint8Array)
+    const form = new FormData()
+    form.append('file', new File([await zip.generateAsync({ type: 'arraybuffer' })], 'cafe.zip'))
+    form.append('name', 'Cafe')
+    const { POST } = await import('@/app/api/projects/import/route')
+    const answer = await (await POST(new NextRequest('https://x.test/api/projects/import', { method: 'POST', body: form }))).json()
+    expect(answer.report.notes.join(' ')).toMatch(/1 picture your app uses will be added/)
+  })
   it('after confirming, stores only the picture the code uses and points the code at it', async () => {
     await send({ confirm: 'true' })
     expect(uploaded).toHaveLength(1)
