@@ -1,13 +1,15 @@
 ﻿import { internalSecret } from '@/lib/internal-auth'
 import { NextRequest, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
-import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient, createServiceClient } from '@/lib/supabase/server'
 import { getTemplateReference } from '@/lib/template-reference'
 import { buildCosts, editCost, planCost } from '@/lib/pricing-facts'
 import { MODEL_IDS, creditCost, tierAllowedForPlan, resolveBuildTier, computeOverageCharge, computeEditSettlement, resolveEditTierFromTokens, type ModelTier } from '@/lib/credits'
 import { sendCreditLowEmail, sendFirstBuildEmail } from '@/lib/email'
 import { quietenPrompt } from '@/lib/quiet-prompt'
 import { namingNote, todayNote } from '@/lib/naming-seed'
+import { ownKeyAware, ownKeyInUse, runWithOwnKey } from '@/lib/own-key-context'
+import { ownKeyEnabled, loadOwnKey } from '@/lib/own-key'
 import { isLaunchReadyApp, floorBuildTier, WEBAPP_LAUNCH_READY_CONTRACT } from '@/lib/launch-ready'
 import { UNSLOP_WEBAPP_RULES } from '@/lib/unslop'
 import { activeMobileSdk, sdkPromptNotes } from '@/lib/mobile-sdk'
@@ -123,7 +125,8 @@ const SOFT_DEADLINE_MS = 650_000
 const HEARTBEAT_INTERVAL_MS = 15_000
 const HEARTBEAT_BYTES = new TextEncoder().encode('\n[agent:{"agent":"heartbeat","status":"progress"}]\n')
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
+// ownKeyAware: the same shared client, except during a request that runs on the person's own Claude key (see POST below).
+const client = ownKeyAware(new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! }))
 
 // The shared record of every design ever built (see src/lib/build-spec/design-registry.ts). Null when it cannot be reached: a build is never blocked by it.
 async function designRegistry() {
@@ -3351,7 +3354,7 @@ async function getSupabaseContext(projectId: string, projectType?: string): Prom
   if (!projectId) return { context: '', status: 'none' }
   try {
     // Use service-role client so RLS doesn't block this server-side lookup
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const { decrypt } = await import('@/lib/secrets-crypto')
 
     const db = createServiceClient()
@@ -3560,7 +3563,7 @@ Before finishing, confirm your generated app has:
 async function getWyberCloudContext(projectId: string, projectType?: string): Promise<{ context: string; status: SupabaseStatus }> {
   if (!projectId) return { context: '', status: 'none' }
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     const { data: cloudDb } = await db
       .from('cloud_databases')
@@ -3735,7 +3738,7 @@ Reply with EXACTLY one word: LOW or HIGH.`,
 async function loadProjectMemory(projectId: string): Promise<string> {
   if (!projectId) return ''
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     const { data, error } = await db.from('projects').select('memory_summary').eq('id', projectId).single()
     if (error) return ''
@@ -3746,7 +3749,7 @@ async function loadProjectMemory(projectId: string): Promise<string> {
 // The signed-in builder's own rules (never taken from the request body).
 async function loadPersonalRules(userId: string): Promise<string> {
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     return await loadUserRules(createServiceClient(), userId)
   } catch { return '' }
 }
@@ -3755,7 +3758,7 @@ async function loadPersonalRules(userId: string): Promise<string> {
 async function loadEarlierRequests(projectId: string, prompt: string): Promise<string[]> {
   if (!projectId) return []
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const { data, error } = await createServiceClient().from('project_messages').select('content').eq('project_id', projectId).eq('role', 'user').order('created_at', { ascending: false }).limit(200)
     if (error || !data) return []
     return relevantEarlierRequests(data.map(m => String(m.content ?? '')).reverse(), prompt)
@@ -3766,7 +3769,7 @@ async function loadEarlierRequests(projectId: string, prompt: string): Promise<s
 async function loadOriginalRequest(projectId: string): Promise<string> {
   if (!projectId) return ''
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const { data, count, error } = await createServiceClient().from('project_messages').select('content', { count: 'exact' }).eq('project_id', projectId).eq('role', 'user').order('created_at', { ascending: true }).limit(1)
     if (error || !data) return ''
     return originalRequest(String(data[0]?.content ?? ''), count ?? 0)
@@ -3780,7 +3783,7 @@ async function loadOriginalRequest(projectId: string): Promise<string> {
 async function loadProjectKnowledge(projectId: string): Promise<string> {
   if (!projectId) return ''
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     const { data, error } = await db.from('projects').select('knowledge').eq('id', projectId).single()
     if (error) return ''
@@ -3822,7 +3825,7 @@ async function updateProjectMemory(opts: {
     })
     const text = res.content.filter(b => b.type === 'text').map(b => (b.type === 'text' ? b.text : '')).join('').trim()
     if (!text) return
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     await db.from('projects').update({ memory_summary: text.slice(0, 2000) }).eq('id', projectId)
   } catch (e) { console.error('[project-memory] update failed', e) }
@@ -3839,7 +3842,7 @@ async function nameNewProject(projectId: string, userPrompt: string): Promise<vo
   if (!projectId || !userPrompt.trim()) return
   if (userPrompt.trim().length < 8 || INVALID_PROMPT_RE.test(userPrompt.trim())) return
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     // Fallback only — the primary rename happens at creation time via
     // /api/projects/auto-name. Never overwrite a name the user (or the
@@ -3877,7 +3880,7 @@ async function nameNewProject(projectId: string, userPrompt: string): Promise<vo
  */
 async function persistGeneratedFiles(projectId: string, generatedText: string): Promise<void> {
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     const before = await db.from('projects').select('files').eq('id', projectId).single()
     if (!before.data) return
@@ -3918,7 +3921,23 @@ async function persistGeneratedFiles(projectId: string, generatedText: string): 
   } catch (e) { console.error('[rescue-persist] failed', e) }
 }
 
+/**
+ * The route itself. When BYO_KEY is on and the signed-in person has saved their own Claude key, the whole request runs on that key
+ * (every Claude call, no fallback to ours) and charges no generation credits. With the switch off, or no saved key, this is exactly
+ * the old handler and costs nothing extra.
+ */
 export async function POST(req: NextRequest) {
+  if (ownKeyEnabled()) {
+    try {
+      const { data: { user } } = await (await createClient()).auth.getUser()
+      const key = user ? await loadOwnKey(createServiceClient(), user.id) : null
+      if (key) return await runWithOwnKey(key, () => handlePost(req))
+    } catch (e) { console.error('[own-key] could not check for a saved key; using the normal path', String(e)) }
+  }
+  return handlePost(req)
+}
+
+async function handlePost(req: NextRequest) {
   // Wall-clock start — the existing [generate cache] telemetry logs tokens and
   // cache hit/miss but no latency number, and "we're slower than competitors"
   // is fundamentally a latency claim. Used to validate the Sonnet-first build
@@ -4111,7 +4130,7 @@ export async function POST(req: NextRequest) {
     // (see fetchPlanManifest/editPlanPromise/newBuildPlanPromise in
     // ChatPanel.tsx) — this only removes the free preview, never blocks or
     // charges for the real, credited build that follows.
-    if (stage === 'plan') {
+    if (stage === 'plan' && !ownKeyInUse()) {
       const FREE_PLAN_CALLS_PER_DAY = 5
       const guardAdmin = await createAdminClient()
       const dayAgo = new Date(Date.now() - 24 * 3600_000).toISOString()
@@ -4324,7 +4343,7 @@ export async function POST(req: NextRequest) {
         cost = creditCost(actionType, pricingTier, buildTier)
       } else if (
         !explicitClaudeTier && modelTier !== 'gpt' && modelTier !== 'wybercode' &&
-        shouldAutoRouteToWyberCode({ userId: user.id, plan, stage, selfHeal, isInternalPass })
+        !ownKeyInUse() && shouldAutoRouteToWyberCode({ userId: user.id, plan, stage, selfHeal, isInternalPass })
       ) {
         tier = 'wybercode'
         cost = creditCost(actionType, pricingTier, buildTier)
@@ -4538,6 +4557,10 @@ export async function POST(req: NextRequest) {
           }
         } catch (dupErr) { console.error('[dup-first-build] guard failed (charging as usual)', String(dupErr)) }
       }
+
+      // Their own Claude key does the work, so they pay Anthropic directly and nothing is taken here for generation. (Pictures
+      // are made with our image service and are still charged where they are made.)
+      if (ownKeyInUse()) cost = 0
 
       if (balance < cost) {
         // Highest-intent email moment: they just tried to build and were
@@ -4923,7 +4946,7 @@ ${code}
         + (totalCacheCreationTokens / 1_000_000) * rate.cacheWrite
         + (totalCacheReadTokens / 1_000_000) * rate.cacheRead
       try {
-        const { createServiceClient } = await import('@/lib/supabase/server')
+        // (createServiceClient is imported at the top)
         const admin = createServiceClient()
         // user.id (session-authenticated) — NEVER the request body's userId
         // field — for anything that writes data or moves credits here.
@@ -4954,7 +4977,7 @@ ${code}
         // this buildId so far. The idempotency check below still ensures it
         // only ever charges once per build regardless of how many requests it
         // runs on, so checking early/often is free, not repeated cost.
-        if (buildTier && buildId && authedUserId) {
+        if (buildTier && buildId && authedUserId && !ownKeyInUse()) {
           // Idempotency: a prior sentinel row means this buildId was already
           // charged — covers both finalPass firing twice for the same build
           // AND this check now running on every request. Bounded to the last
@@ -6948,7 +6971,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       const turnUserId = user.id
       after(async () => {
         try {
-          const { createServiceClient } = await import('@/lib/supabase/server')
+          // (createServiceClient is imported at the top)
           await createServiceClient().from('generations').upsert({
             id: turnId, project_id: projectId || null, user_id: turnUserId,
             prompt: String(prompt ?? '').slice(0, 4000), response_text: generatedText,
@@ -6991,7 +7014,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       // The old `notify(admin, user.id, …)` threw ReferenceError: admin is not
       // defined on every new build, silently killing the build-complete push.
       if (isNewBuild && userId && !isInternalPass) {
-        const { createServiceClient } = await import('@/lib/supabase/server')
+        // (createServiceClient is imported at the top)
         await notify(createServiceClient(), userId, 'build_complete', { projectId }).catch(() => {})
       }
     })

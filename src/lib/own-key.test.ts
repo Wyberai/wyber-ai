@@ -36,8 +36,18 @@ describe('own Claude key while switched off (the default)', () => {
   it('never hands out a saved key', async () => {
     expect(await loadOwnKey(makeFakeDb({ user_ai_keys: [{ user_id: 'u', anthropic_key_encrypted: 'x' }] }), 'u')).toBeNull()
   })
-  it('builds do not use it yet', () => {
-    expect(fs.readFileSync('src/app/api/generate/route.ts', 'utf8')).not.toContain('own-key')
+  it('builds use a saved key only through the switch, with no credits taken and no fallback to ours', () => {
+    const route = fs.readFileSync('src/app/api/generate/route.ts', 'utf8')
+    // Only when BYO_KEY is on, and only for the signed-in person's own saved key.
+    expect(route).toContain('if (ownKeyEnabled()) {')
+    expect(route).toContain('runWithOwnKey(key, () => handlePost(req))')
+    // No generation credits, no top-up, no free-plan preview limit, and no routing to our own WyberCode infrastructure.
+    expect(route).toContain('if (ownKeyInUse()) cost = 0')
+    expect(route).toContain('buildId && authedUserId && !ownKeyInUse()')
+    expect(route).toContain("stage === 'plan' && !ownKeyInUse()")
+    expect(route).toContain('!ownKeyInUse() && shouldAutoRouteToWyberCode(')
+    // The parallel website builder uses the same key too.
+    expect(fs.readFileSync('src/lib/model-providers/claude-parallel.ts', 'utf8')).toContain('ownKeyAware(')
   })
 })
 

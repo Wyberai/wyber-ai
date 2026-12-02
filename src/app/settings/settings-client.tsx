@@ -13,6 +13,7 @@ import { WyberLogo } from '@/components/shared/WyberLogo';
 import { PLAN_FACTS, creditsLine } from '@/lib/plans';
 import { TwoFactorPanel } from '@/components/settings/TwoFactorPanel';
 import { APIKeysPanel } from '@/components/settings/APIKeysPanel';
+import { OwnAiKeyPanel } from '@/components/settings/OwnAiKeyPanel';
 import { useT } from '@/lib/i18n/useT';
 import { useLocale } from '@/lib/i18n/LocaleProvider';
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common';
@@ -689,6 +690,7 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           <p style={S.sub}>{t('apiKeysSub')}</p>
           {/* data-theme="dark": the panel is built on the site's theme colours, and this page paints its own dark surfaces. */}
           <div data-theme="dark" style={S.card}><APIKeysPanel /></div>
+          <div data-theme="dark"><OwnAiKeyPanel /></div>
         </>}
 
         {/* GITHUB */}

@@ -70,7 +70,7 @@ describe('no server path trusts a connection just because it names the project',
 
   it('the new import sits with the imports, not inside the sample code the AI copies into apps', () => {
     const route = src('src/app/api/generate/route.ts')
-    expect(route.indexOf("from '@/lib/trusted-connector'")).toBeLessThan(route.indexOf('const client = new Anthropic'))
+    expect(route.indexOf("from '@/lib/trusted-connector'")).toBeLessThan(route.indexOf('const client = ownKeyAware(new Anthropic'))
     expect(route.split("from '@/lib/trusted-connector'")).toHaveLength(2)
   })
 

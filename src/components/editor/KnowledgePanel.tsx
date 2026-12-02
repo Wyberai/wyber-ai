@@ -13,6 +13,7 @@ import { useViewMode } from '@/lib/view-mode';
 import { asKnowledgeNote } from '@/lib/mcp-client/note';
 import { withProjectRulesTemplate, hasProjectRulesTemplate } from '@/lib/project-rules-template';
 import { projectDocument } from '@/lib/project-docs';
+import { TechnologyCard } from '@/components/editor/TechnologyCard';
 
 interface Props {
   projectId?: string;
@@ -22,7 +23,7 @@ export function KnowledgePanel({ projectId }: Props) {
   const { developer } = useViewMode();
   const t = useT(EDITOR_TOOLS_STRINGS);
   const tc = useT(COMMON_STRINGS);
-  const { knowledge, setKnowledge, files, framework } = useEditorStore();
+  const { knowledge, setKnowledge, files, framework, project } = useEditorStore();
   const [localValue, setLocalValue] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
@@ -178,6 +179,7 @@ export function KnowledgePanel({ projectId }: Props) {
           <button type="button" className="btn btn-ghost" onClick={() => handleChange(withProjectRulesTemplate(localValue))} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>+ Add project plan and rules headings</button>
         </div>
       )}
+      {developer && Object.keys(files).length > 0 && <TechnologyCard projectType={project?.project_type} />}
       {developer && Object.keys(files).length > 0 && (
         <div style={{ flexShrink: 0, padding: '0 14px 10px' }}>
           <button type="button" className="btn btn-ghost" onClick={downloadDocument} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download project document</button>
