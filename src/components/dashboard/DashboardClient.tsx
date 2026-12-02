@@ -29,6 +29,7 @@ import { DASHBOARD_STRINGS } from '@/lib/i18n/dict/dashboard';
 import { isLocale, LOCALE_SPEECH_CODE } from '@/lib/i18n/locales';
 import { WebsiteCreditGate } from '@/components/websites/WebsiteCreditGate';
 import { websiteLaunchEstimate } from '@/lib/credits';
+import { firstBuildPriceText, FIRST_BUILD_PRICE_NOTE } from '@/lib/first-build-price';
 import { PLAN_FACTS, LARGE_PLAN_CREDITS } from '@/lib/plans';
 
 // Deterministic, timezone/locale-independent date label. toLocaleDateString()
@@ -704,7 +705,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                   ))}
                 </div>
                 <span style={{ fontSize: 12, color: credits <= 10 ? '#ef4444' : '#8797ab', fontWeight: credits <= 10 ? 600 : 400 }}>{credits} {t('creditsWord')}</span>
-                <span style={{ fontSize: 12, color: '#8797ab' }}>{t('enterToBuild')}</span>
+                <span title={FIRST_BUILD_PRICE_NOTE} style={{ fontSize: 12, color: '#8797ab', whiteSpace: 'nowrap' }}>{firstBuildPriceText(buildMode)} {'·'} {t('enterToBuild')}</span>
                 <VoiceBuildButton size={26} surface="dashboard" disabled={creating}
                   onConfirm={({ prompt, type }) => { setPromptInput(prev => (prev.trim() ? prev.trim() + ' ' + prompt : prompt)); setBuildMode(type); setVoiceLockedType(true); textareaRef.current?.focus(); track('dashboard_voice_used', { length: prompt.length, type }); }} />
                 <button type="button" aria-label="Start building" onClick={submitPrompt} disabled={creating}
