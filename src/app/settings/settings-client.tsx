@@ -6,7 +6,9 @@ import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { SETTINGS_TABS, isShown } from '@/lib/view-features';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
-import { MODEL_META, MODEL_MULTIPLIERS, estimateCost, buildPriceRange, tierAllowedForPlan, type ModelTier } from '@/lib/credits';
+import { buildRowPriceRange } from '@/lib/first-build-price';
+import { friendlyCreditReason } from '@/lib/credit-reason';
+import { MODEL_META, MODEL_MULTIPLIERS, estimateCost, tierAllowedForPlan, type ModelTier } from '@/lib/credits';
 import { WyberLogo } from '@/components/shared/WyberLogo';
 import { PLAN_FACTS, creditsLine } from '@/lib/plans';
 import { TwoFactorPanel } from '@/components/settings/TwoFactorPanel';
@@ -106,7 +108,7 @@ function CreditHistory() {
           {history.slice(0, 20).map((h, i) => (
             <div key={h.id || i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: '#0d141e', borderRadius: 8, fontSize: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span>{reasonLabels[h.reason] || h.reason}</span>
+                <span>{reasonLabels[h.reason] || friendlyCreditReason(h.reason)}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <span style={{ color: '#ef4444', fontWeight: 600 }}>-{h.amount}</span>
@@ -605,7 +607,7 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                   ? <div style={{ fontSize: 12, color: '#8797ab' }}>{t('noRecentActivity')}</div>
                   : recentSpend.map((row, i) => (
                     <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#9aa8bb', marginBottom: 3 }}>
-                      <span style={{ textTransform: 'capitalize' }}>{row.reason.replace(/-/g, ' ')}</span>
+                      <span>{friendlyCreditReason(row.reason)}</span>
                       {row.amount < 0
                         ? <span style={{ color: '#22c55e', fontWeight: 600 }}>+{Math.abs(row.amount)} cr</span>
                         : <span style={{ color: '#ef4444', fontWeight: 600 }}>−{row.amount} cr</span>}
@@ -666,7 +668,7 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                   {tiers.map(tier => (
                     <div key={tier} style={{ textAlign: 'center', color: tierAllowedForPlan(tier, plan) ? '#fafafa' : '#8797ab', fontWeight: 500 }}>
                       {row.hint === 'build' || row.hint === 'mobile'
-                        ? (() => { const r = buildPriceRange(row.hint === 'build' ? 'web-build' : 'mobile-build', tier); return `${r.low}–${r.high}` })()
+                        ? (() => { const r = buildRowPriceRange(row.hint === 'build' ? 'app' : 'mobile', tier); return `${r.low}–${r.high}` })()
                         : estimateCost(tier, row.hint)} cr
                     </div>
                   ))}

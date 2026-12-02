@@ -1,6 +1,7 @@
 import { createServiceClient } from '@/lib/supabase/server'
 import { fixPlaceholderDomains } from '@/lib/seo/placeholder-domains'
 import { headers } from 'next/headers'
+import { notFound } from 'next/navigation'
 import { logDemoEvent } from '@/lib/gtm/events'
 import { Metadata } from 'next'
 import { cache } from 'react'
@@ -175,6 +176,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PublishedAppPage({ params }: Props) {
   const { slug } = await params
   const loaded = await loadHtml(slug)
+
+  // Nothing is published here (never was, or it was unpublished): a real 404, so crawlers and caches drop it. The words come from
+  // not-found.tsx beside this file. "Could not load it right now" stays a normal page below, because that is temporary.
+  if (loaded === 'missing') notFound()
 
   if (typeof loaded === 'string') {
     return (

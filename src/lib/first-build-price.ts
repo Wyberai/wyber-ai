@@ -5,7 +5,7 @@
 // until the plan exists, so this shows the usual size for the type with both columns as the range. A very large build can cost more,
 // and the owner gets a receipt when it does.
 
-import { creditCost, type ActionType, type BuildSizeTier } from './credits'
+import { creditCost, type ActionType, type BuildSizeTier, type ModelTier } from './credits'
 import { isLaunchReadyApp, LAUNCH_READY_MIN_TIER } from './launch-ready'
 import { isLaunchReadyWebsite, WEBSITE_MIN_TIER } from './website-ready'
 import { isLaunchReadySaas, SAAS_MIN_TIER } from './saas-ready'
@@ -33,6 +33,15 @@ export function firstBuildPriceRange(mode: BuildMode): { low: number; high: numb
   const low = creditCost(ACTION[mode], 'fast', floor ?? 'small')
   const high = creditCost(ACTION[mode], 'default', floor ?? 'large')
   return { low, high: Math.max(low, high) }
+}
+
+/**
+ * One column of the price table in Settings: from the smallest size this type of build can be charged at (the launch-ready floor when
+ * it is on) up to the largest. Before this, the table started at the small size even where every build is charged at least large.
+ */
+export function buildRowPriceRange(mode: BuildMode, column: ModelTier): { low: number; high: number } {
+  const low = creditCost(ACTION[mode], column, floorTier(mode) ?? 'small')
+  return { low, high: Math.max(low, creditCost(ACTION[mode], column, 'xl')) }
 }
 
 export function firstBuildPriceText(mode: BuildMode): string {

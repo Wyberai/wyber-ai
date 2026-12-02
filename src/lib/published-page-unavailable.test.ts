@@ -26,13 +26,21 @@ async function visit() {
 const published = { data: { id: 'p1', name: 'Shop', user_id: 'u', is_demo: false }, error: null }
 
 describe('an unpublished or unknown address', () => {
-  it('says the page is not available, and promises nothing', async () => {
-    const { html, meta } = await visit()
+  it('answers 404 (the page asks Next for it), still keeps the words and stays out of search', async () => {
+    const page = await import('@/app/app/[slug]/page')
+    const params = Promise.resolve({ slug: 'some-page' })
+    // notFound() throws a special error that Next turns into a 404 response.
+    await expect(page.default({ params })).rejects.toMatchObject({ digest: expect.stringContaining('404') })
+    const meta = await page.generateMetadata({ params })
+    expect(meta.title).toBe('This page isn’t available')
+    expect(meta.robots).toEqual({ index: false, follow: false })
+  })
+  it('the 404 page says the page is not available, and promises nothing', async () => {
+    const NotFound = (await import('@/app/app/[slug]/not-found')).default
+    const html = renderToStaticMarkup(NotFound())
     expect(html).toContain('This page isn’t available')
     expect(html).toContain('may have been unpublished')
     expect(html).not.toMatch(/building|spin/i)
-    expect(meta.title).toBe('This page isn’t available')
-    expect(meta.robots).toEqual({ index: false, follow: false })
   })
 })
 

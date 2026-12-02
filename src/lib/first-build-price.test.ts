@@ -24,3 +24,18 @@ describe('first build price shown beside the build button', () => {
     expect(firstBuildPriceRange('app')).toEqual({ low: creditCost('web-build', 'fast', 'small'), high: creditCost('web-build', 'default', 'large') })
   })
 })
+
+import { buildRowPriceRange } from './first-build-price'
+describe('Settings price table rows follow the same floors as the dashboard label', () => {
+  it('starts at the floor size when launch-ready is on, so a fast app build is not shown at 60', () => {
+    process.env.NEXT_PUBLIC_WEBAPP_LAUNCH_READY = 'true'
+    process.env.NEXT_PUBLIC_MOBILE_LAUNCH_READY = 'true'
+    expect(buildRowPriceRange('app', 'fast')).toEqual({ low: creditCost('web-build', 'fast', 'large'), high: creditCost('web-build', 'fast', 'xl') })
+    expect(buildRowPriceRange('mobile', 'default').low).toBe(creditCost('mobile-build', 'default', 'large'))
+    expect(buildRowPriceRange('app', 'fast').low).toBeGreaterThanOrEqual(160)
+  })
+  it('starts at the small size when nothing floors the build', () => {
+    delete process.env.NEXT_PUBLIC_WEBAPP_LAUNCH_READY
+    expect(buildRowPriceRange('app', 'fast').low).toBe(creditCost('web-build', 'fast', 'small'))
+  })
+})

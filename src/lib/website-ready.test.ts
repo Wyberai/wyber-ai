@@ -400,3 +400,30 @@ describe('edit pass handing off to a follow-up pass (16 Nov)', () => {
     expect(src).toMatch(/Finishing the rest./)
   })
 })
+
+import { contactWordsWithoutContact } from './website-ready'
+describe('no WhatsApp or call wording while no contact detail is set (2 Dec, live dental site)', () => {
+  const emptyOwner = `// FILE src/owner-details.ts\nexport const OWNER = { name: "", whatsapp: "", phone: "", email: "" }\n`
+  const filledOwner = `// FILE src/owner-details.ts\nexport const OWNER = { name: "", whatsapp: "919999999999", phone: "", email: "" }\n`
+  const dental = `// FILE src/App.tsx\n<p>A small clinic where you can ask questions. Call, message on WhatsApp or book a time that suits you.</p>\n<a className="btn">Message on WhatsApp</a>\n`
+
+  it('flags the hero line and the button from the dental build, and the check fails', () => {
+    const flagged = contactWordsWithoutContact(emptyOwner + dental)
+    expect(flagged).toHaveLength(2)
+    expect(flagged[0]).toMatch(/^A small clinic where you can ask questions. Call, message on/)
+    expect(flagged[1]).toBe('Message on WhatsApp')
+    const r = checkWebsiteReady({ 'src/owner-details.ts': emptyOwner, 'src/App.tsx': dental })
+    expect(r.items.find(i => i.id === 'no-contact-words-without-contact')?.ok).toBe(false)
+  })
+  it('allows the wording once a contact detail exists', () => {
+    expect(contactWordsWithoutContact(filledOwner + dental)).toEqual([])
+  })
+  it('allows a line that sits inside a condition on the contact detail', () => {
+    const guarded = `// FILE src/App.tsx\n{OWNER.whatsapp && <a className="btn">Message on WhatsApp</a>}\n`
+    expect(contactWordsWithoutContact(emptyOwner + guarded)).toEqual([])
+  })
+  it('ignores links and class names', () => {
+    const links = `// FILE src/App.tsx\n<a href="https://wa.me/">Home</a>\n<div className="whatsapp-icon"></div>\n`
+    expect(contactWordsWithoutContact(emptyOwner + links)).toEqual([])
+  })
+})

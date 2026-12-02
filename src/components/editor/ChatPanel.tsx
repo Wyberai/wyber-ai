@@ -6,6 +6,8 @@ import { explainableNoChange } from '@/lib/no-change-reply';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
 import { useLeaveWarning } from '@/lib/use-leave-warning';
+import { isRepeatSend, type LastSend } from '@/lib/repeat-send';
+import { isPlanLimitResponse, PLAN_LIMIT_NOTE } from '@/lib/plan-limit-note';
 import { findHeroImage, heroPrompt } from '@/lib/hero-upsell';
 import { replaceTokenInFiles } from '@/lib/image-directives';
 import { persistProjectFiles } from '@/lib/persist-project';
@@ -460,6 +462,8 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   // A message typed while a build/edit is running; sent once it finishes.
   const [queuedMsg, setQueuedMsg] = useState<string | null>(null);
   const autoSendQueuedRef = useRef<string | null>(null);
+  // The last message the box sent, so an identical one cannot go out twice within a few seconds.
+  const lastSendRef = useRef<LastSend | null>(null);
   // Agency mode "Fix with AI": the Clients page leaves a drafted prompt for this project. It fills the box so you can
   // read and edit it, and is never sent for you (every build and edit costs credits).
   useEffect(() => {
@@ -2809,6 +2813,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
     // scaffold/fill/wire reuse this one classification instead of each
     // paying for a fresh Haiku call against the identical prompt.
     let buildComplexity: 'HIGH' | 'LOW' | undefined;
+    let planLimitHit = false;
     const fetchPlanManifest = async (): Promise<PlannedFile[]> => {
       try {
         const res = await fetch('/api/generate', {
@@ -2822,7 +2827,11 @@ const storeProjectId = useEditorStore.getState().project?.id;
           }),
           signal: AbortSignal.timeout(90_000),
         });
-        if (!res.ok) return [];
+        if (!res.ok) {
+          // The free plan's daily plan previews are used up. Said once in the chat below, instead of a silent fallback.
+          if (isPlanLimitResponse(res.status, await res.clone().json().catch(() => null))) planLimitHit = true;
+          return [];
+        }
         const header = res.headers.get('X-Build-Complexity');
         if (header === 'HIGH' || header === 'LOW') buildComplexity = header;
         return parsePlanManifest(await res.text());
@@ -2874,6 +2883,9 @@ const storeProjectId = useEditorStore.getState().project?.id;
     if (!manifest.length && !exactBuild) {
       await new Promise(r => setTimeout(r, 800));
       manifest = await fetchPlanManifest();
+    }
+    if (planLimitHit && !manifest.length) {
+      useEditorStore.getState().addMessage({ id: uid(), role: 'assistant', content: PLAN_LIMIT_NOTE, timestamp: Date.now(), status: 'done' });
     }
     // Simple-version backstop: the server already asked the planner for at
     // most maxFiles; if it overshoots, cap it (entry files always kept).
@@ -3594,6 +3606,8 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
     // stays usable at 0 credits. The build/edit path is blocked separately in
     // executeGeneration with a clear "out of credits" message.
     if ((!input.trim() && !attachedImage && attachedFiles.length === 0) || isGenerating || imageReading || sendingRef.current) return;
+    if (isRepeatSend(lastSendRef.current, input, Date.now())) return;
+    lastSendRef.current = { text: input.trim(), at: Date.now() };
     sendingRef.current = true;
     try {
       const userMsg = input.trim();

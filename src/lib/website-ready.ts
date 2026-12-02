@@ -171,6 +171,36 @@ export function deadActionButtons(code: string): string[] {
   return [...found]
 }
 
+const CONTACT_WORDS = /\b(?:on|via|through)\s+whatsapp\b|\bwhatsapp\s+(?:us|button|me)\b|\b(?:call|text|message|ring)\s+us\b|\bcall\s+now\b|\bwhatsapp\b/i
+
+/**
+ * Visible text that points a visitor at WhatsApp or a phone call (a button, a line in the hero, an "Ask us" answer) while the owner gave
+ * no WhatsApp, phone or email. Live example: a dental site showed "Message on WhatsApp" with no number set, while the chat said the
+ * contact button had been left out. A line that sits inside a condition on OWNER.whatsapp, OWNER.phone or OWNER.email is fine.
+ */
+export function contactWordsWithoutContact(code: string): string[] {
+  if (ownerHasContact(code)) return []
+  const found = new Set<string>()
+  for (const src of stripped(code)) {
+    for (const m of src.matchAll(/>\s*([^<>{}\n]{3,160}?)\s*</g)) {
+      if (!CONTACT_WORDS.test(m[1])) continue
+      const before = src.slice(Math.max(0, (m.index ?? 0) - 240), m.index ?? 0)
+      if (/OWNER\.(whatsapp|phone|email)\b[^;{}]*(&&|\?)/.test(before) || /\b(has|show)(WhatsApp|Phone|Contact)\b/.test(before)) continue
+      found.add(m[1].trim().slice(0, 60))
+    }
+    for (const m of src.matchAll(/(["'`])([^"'`\n]{3,200}?)\1/g)) {
+      if (!CONTACT_WORDS.test(m[2]) || /^(?:https?:|tel:|mailto:)/.test(m[2])) continue
+      const before = src.slice(Math.max(0, (m.index ?? 0) - 240), m.index ?? 0)
+      // An attribute value (a class name, an id, a link) is not text a visitor reads.
+      if (/\b(?:className|class|id|key|src|href|type|rel|target|name|htmlFor|data-[\w-]+|aria-[\w-]+)=\{?$/.test(before)) continue
+      if (/OWNER\.(whatsapp|phone|email)\b[^;{}]*(&&|\?)/.test(before) || /\b(has|show)(WhatsApp|Phone|Contact)\b/.test(before)) continue
+      if (/wa\.me|href=|className=|import |from /.test(m[2])) continue
+      found.add(m[2].trim().slice(0, 60))
+    }
+  }
+  return [...found]
+}
+
 /** Privacy or form text that talks about a form the site does not have. */
 export function formTextWithoutForm(code: string): boolean {
   if (ownerHasContact(code)) return false
@@ -296,6 +326,9 @@ const CHECKS: Check[] = [
   { id: 'actions-have-action', label: 'No Book / Demo / Enquire button without a way to act',
     fix: 'Remove every Book, Demo class, Free trial, Enquire or Get a quote button and link while the site has no form, no WhatsApp number, no phone and no email: a button that only scrolls to a section with nothing to do is a dead end. Render it only inside the same condition as the contact fact or form it leads to.',
     test: c => deadActionButtons(c).length === 0 },
+  { id: 'no-contact-words-without-contact', label: 'No "WhatsApp" or "call us" wording while no contact detail is set',
+    fix: 'The owner gave no WhatsApp number, phone or email, so remove every visible mention of WhatsApp or calling (buttons, hero lines, the Ask us answers). Show such a line only inside the same condition as OWNER.whatsapp, OWNER.phone or OWNER.email.',
+    test: c => contactWordsWithoutContact(c).length === 0 },
   { id: 'privacy-matches-form', label: 'Privacy text does not mention a form the site lacks',
     fix: 'Remove every mention of an enquiry, contact, booking or demo-class form from privacy and page text while the site has no form. Say the privacy line beside the form only when the form is rendered.',
     test: c => !formTextWithoutForm(c) },
