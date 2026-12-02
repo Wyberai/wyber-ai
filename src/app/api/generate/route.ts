@@ -1,5 +1,5 @@
 ﻿import { internalSecret } from '@/lib/internal-auth'
-import { NextRequest, after } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createClient, createAdminClient, createServiceClient } from '@/lib/supabase/server'
 import { getTemplateReference } from '@/lib/template-reference'
@@ -9,7 +9,8 @@ import { sendCreditLowEmail, sendFirstBuildEmail } from '@/lib/email'
 import { quietenPrompt } from '@/lib/quiet-prompt'
 import { namingNote, todayNote } from '@/lib/naming-seed'
 import { ownKeyAware, ownKeyInUse, runWithOwnKey } from '@/lib/own-key-context'
-import { ownKeyEnabled, loadOwnKey } from '@/lib/own-key'
+import { ownKeyEnabled } from '@/lib/own-key'
+import { loadOwnModel, endpointFor } from '@/lib/own-model'
 import { isLaunchReadyApp, floorBuildTier, WEBAPP_LAUNCH_READY_CONTRACT } from '@/lib/launch-ready'
 import { UNSLOP_WEBAPP_RULES } from '@/lib/unslop'
 import { activeMobileSdk, sdkPromptNotes } from '@/lib/mobile-sdk'
@@ -3930,8 +3931,13 @@ export async function POST(req: NextRequest) {
   if (ownKeyEnabled()) {
     try {
       const { data: { user } } = await (await createClient()).auth.getUser()
-      const key = user ? await loadOwnKey(createServiceClient(), user.id) : null
-      if (key) return await runWithOwnKey(key, () => handlePost(req))
+      const own = user ? await loadOwnModel(createServiceClient(), user.id, true) : null
+      if (own) {
+        if (own.provider !== 'anthropic' && (!own.model || !endpointFor(own))) {
+          return NextResponse.json({ error: 'Your saved AI choice is incomplete. Open Settings → API Keys and save it again.' }, { status: 400 })
+        }
+        return await runWithOwnKey(own, () => handlePost(req))
+      }
     } catch (e) { console.error('[own-key] could not check for a saved key; using the normal path', String(e)) }
   }
   return handlePost(req)

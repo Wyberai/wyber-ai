@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { rateLimit } from '@/lib/rate-limit'
-import { anthropicAccepts, looksLikeAnthropicKey, ownKeyEnabled, saveOwnKey } from '@/lib/own-key'
+import { ownKeyEnabled } from '@/lib/own-key'
+import { PROVIDERS, endpointFor, listModels, loadOwnModel, looksLikeKeyFor, looksLikeModelId, providerById, saveOwnModel, type ProviderId } from '@/lib/own-model'
 
-// Saving the signed-in user's own Claude key. Answers "not found" while the feature is off. The key is never sent back:
-// only its last four characters.
+// Saving the signed-in user's own AI: the provider, their key and the model. Answers "not found" while the feature is off.
+// The key is never sent back: only its last four characters, the provider and the model.
 
 async function guard() {
   if (!ownKeyEnabled()) return { error: NextResponse.json({ error: 'Not found' }, { status: 404 }) }
@@ -18,24 +19,43 @@ export async function GET() {
   const access = await guard()
   if (access.error) return access.error
   const { data } = await access.db.from('user_ai_keys').select('hint').eq('user_id', access.user.id).maybeSingle()
-  return NextResponse.json({ saved: !!data, hint: data?.hint ?? null })
+  const own = data ? await loadOwnModel(access.db, access.user.id, true) : null
+  return NextResponse.json({
+    saved: !!data, hint: data?.hint ?? null,
+    provider: own?.provider ?? null, model: own?.model ?? null,
+    providers: PROVIDERS.map(p => ({ id: p.id, label: p.label, needsAddress: p.id === 'custom', keyHint: p.keyHint })),
+  })
 }
 
+// PUT { provider, key, model?, baseUrl?, check?: true }
+// With check: only asks the provider for its list of models (proves the key works) and returns it. Without: saves.
 export async function PUT(req: NextRequest) {
   const access = await guard()
   if (access.error) return access.error
-  if (!rateLimit(`own-key:${access.user.id}`, 10, 600_000).allowed) return NextResponse.json({ error: 'Too many attempts. Wait a few minutes.' }, { status: 429 })
-  const key = String((await req.json().catch(() => null))?.key ?? '').trim()
-  if (!looksLikeAnthropicKey(key)) return NextResponse.json({ error: 'That does not look like a Claude API key.' }, { status: 400 })
-  const accepted = await anthropicAccepts(key)
-  if (accepted === 'no') return NextResponse.json({ error: 'Anthropic did not accept that key.' }, { status: 400 })
-  if (accepted === 'unknown') return NextResponse.json({ error: 'Could not check the key with Anthropic. Try again.' }, { status: 502 })
+  if (!rateLimit(`own-key:${access.user.id}`, 20, 600_000).allowed) return NextResponse.json({ error: 'Too many attempts. Wait a few minutes.' }, { status: 429 })
+  const b = (await req.json().catch(() => null)) ?? {}
+  const provider = String(b.provider ?? 'anthropic') as ProviderId
+  const key = String(b.key ?? '').trim()
+  const model = String(b.model ?? '').trim()
+  const baseUrl = String(b.baseUrl ?? '').trim()
+  const info = providerById(provider)
+  if (!info) return NextResponse.json({ error: 'Unknown provider.' }, { status: 400 })
+  if (!looksLikeKeyFor(provider, key)) return NextResponse.json({ error: `That does not look like a ${info.label.split(' (')[0]} API key.` }, { status: 400 })
+  if (provider === 'custom' && !endpointFor({ provider, baseUrl })) return NextResponse.json({ error: 'The address must be a public https:// address.' }, { status: 400 })
+
+  const listed = await listModels({ provider, key, baseUrl })
+  if (listed.status === 'no') return NextResponse.json({ error: `${info.label.split(' (')[0]} did not accept that key.` }, { status: 400 })
+  if (listed.status === 'unknown') return NextResponse.json({ error: `Could not check the key with ${info.label.split(' (')[0]}. Try again.` }, { status: 502 })
+  if (b.check) return NextResponse.json({ ok: true, models: listed.models })
+
+  if (provider !== 'anthropic' && !model) return NextResponse.json({ error: 'Choose a model first.' }, { status: 400 })
+  if (model && !looksLikeModelId(model)) return NextResponse.json({ error: 'That model name is not valid.' }, { status: 400 })
   try {
-    if (!(await saveOwnKey(access.db, access.user.id, key))) throw new Error('save failed')
+    if (!(await saveOwnModel(access.db, access.user.id, { provider, key, model, baseUrl: provider === 'custom' ? baseUrl : undefined }))) throw new Error('save failed')
   } catch {
     return NextResponse.json({ error: 'Could not save the key safely.' }, { status: 500 })
   }
-  return NextResponse.json({ saved: true, hint: `…${key.slice(-4)}` })
+  return NextResponse.json({ saved: true, hint: `…${key.slice(-4)}`, provider, model })
 }
 
 export async function DELETE() {

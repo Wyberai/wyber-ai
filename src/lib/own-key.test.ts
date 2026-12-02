@@ -40,7 +40,7 @@ describe('own Claude key while switched off (the default)', () => {
     const route = fs.readFileSync('src/app/api/generate/route.ts', 'utf8')
     // Only when BYO_KEY is on, and only for the signed-in person's own saved key.
     expect(route).toContain('if (ownKeyEnabled()) {')
-    expect(route).toContain('runWithOwnKey(key, () => handlePost(req))')
+    expect(route).toContain('runWithOwnKey(own, () => handlePost(req))')
     // No generation credits, no top-up, no free-plan preview limit, and no routing to our own WyberCode infrastructure.
     expect(route).toContain('if (ownKeyInUse()) cost = 0')
     expect(route).toContain('buildId && authedUserId && !ownKeyInUse()')
