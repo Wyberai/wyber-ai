@@ -5,7 +5,7 @@
 import { decrypt, encrypt } from './secrets-crypto'
 import { looksLikeAnthropicKey } from './own-key'
 
-export type ProviderId = 'anthropic' | 'openai' | 'google' | 'deepseek' | 'mistral' | 'xai' | 'groq' | 'openrouter' | 'custom'
+export type ProviderId = 'anthropic' | 'openai' | 'google' | 'deepseek' | 'mistral' | 'xai' | 'groq' | 'openrouter' | 'bedrock' | 'custom'
 
 export interface Provider {
   id: ProviderId
@@ -26,6 +26,7 @@ export const PROVIDERS: Provider[] = [
   { id: 'xai', label: 'xAI (Grok)', baseUrl: 'https://api.x.ai/v1', tokensParam: 'max_tokens', keyHint: 'xai-…' },
   { id: 'groq', label: 'Groq', baseUrl: 'https://api.groq.com/openai/v1', tokensParam: 'max_tokens', keyHint: 'gsk_…' },
   { id: 'openrouter', label: 'OpenRouter (hundreds of models)', baseUrl: 'https://openrouter.ai/api/v1', tokensParam: 'max_tokens', keyHint: 'sk-or-…' },
+  { id: 'bedrock', label: 'Amazon Bedrock (Ergo, Nova and more)', baseUrl: '', tokensParam: 'max_tokens', keyHint: 'Bedrock API key' },
   { id: 'custom', label: 'Other (OpenAI-compatible address)', baseUrl: '', tokensParam: 'max_tokens', keyHint: '' },
 ]
 
@@ -44,9 +45,19 @@ export interface OwnModel {
 export function endpointFor(m: Pick<OwnModel, 'provider' | 'baseUrl'>): string | null {
   const p = providerById(m.provider)
   if (!p || p.id === 'anthropic') return null
-  const raw = (p.id === 'custom' ? m.baseUrl ?? '' : p.baseUrl).trim().replace(/\/+$/, '')
+  const raw = (p.id === 'custom' || p.id === 'bedrock' ? m.baseUrl ?? '' : p.baseUrl).trim().replace(/\/+$/, '')
+  if (p.id === 'bedrock') return isBedrockUrl(raw) ? raw : null
   return p.id === 'custom' ? (isSafeBaseUrl(raw) ? raw : null) : raw
 }
+
+/** Amazon Bedrock's OpenAI-compatible address for a region, for example https://bedrock-mantle.us-east-1.api.aws/v1. */
+export function isBedrockUrl(raw: string): boolean {
+  if (!isSafeBaseUrl(raw)) return false
+  const host = new URL(raw).hostname.toLowerCase()
+  return /^bedrock-(mantle|runtime)\.[a-z0-9-]+\.(api\.aws|amazonaws\.com)$/.test(host)
+}
+
+export const BEDROCK_DEFAULT_URL = 'https://bedrock-mantle.us-east-1.api.aws/v1'
 
 /**
  * A custom address is called from our servers, so it must be a public https address: never this machine, a private

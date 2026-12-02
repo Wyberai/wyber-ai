@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 // checked with the provider and stored encrypted; only its last four characters ever come back (see /api/own-key). The whole
 // panel stays hidden while the feature is switched off (that route answers 404).
 
-type ProviderRow = { id: string; label: string; needsAddress: boolean; keyHint: string };
+type ProviderRow = { id: string; label: string; needsAddress: boolean; defaultAddress?: string; keyHint: string };
 type State = { kind: 'loading' } | { kind: 'off' } | { kind: 'ready'; saved: boolean; hint: string | null; provider: string | null; model: string | null; providers: ProviderRow[] };
 
 const box: React.CSSProperties = { background: '#0d141e', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 20, marginTop: 20 };
@@ -117,7 +117,7 @@ export function OwnAiKeyPanel() {
       ) : null}
       <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
         <select aria-label="AI company" value={provider} style={{ ...field, flex: '0 1 240px' }} disabled={busy}
-          onChange={e => { setProvider(e.target.value); setModels(null); setModel(''); setMessage(null); }}>
+          onChange={e => { setProvider(e.target.value); setAddress(providers.find(p => p.id === e.target.value)?.defaultAddress ?? ''); setModels(null); setModel(''); setMessage(null); }}>
           {providers.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
         {current?.needsAddress ? (

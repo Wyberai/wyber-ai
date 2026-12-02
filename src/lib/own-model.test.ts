@@ -10,6 +10,13 @@ describe('addresses a custom provider may use', () => {
   it.each(['https://api.together.xyz/v1', 'https://my-model.example.com'])('allows %s', u => expect(isSafeBaseUrl(u)).toBe(true))
   it.each(['http://api.example.com', 'https://localhost/v1', 'https://127.0.0.1', 'https://10.0.0.5', 'https://169.254.169.254/latest', 'https://192.168.1.1', 'https://172.20.0.1', 'https://2130706433',
     'https://user:pw@api.example.com', 'https://api.example.com:8443', 'https://service.internal', 'https://[::1]', 'https://intranet', 'nonsense'])('refuses %s', u => expect(isSafeBaseUrl(u)).toBe(false))
+  it('Amazon Bedrock takes only a Bedrock address', () => {
+    expect(endpointFor({ provider: 'bedrock', baseUrl: 'https://bedrock-mantle.us-east-1.api.aws/v1/' })).toBe('https://bedrock-mantle.us-east-1.api.aws/v1')
+    expect(endpointFor({ provider: 'bedrock', baseUrl: 'https://bedrock-runtime.eu-west-1.amazonaws.com/openai/v1' })).toBe('https://bedrock-runtime.eu-west-1.amazonaws.com/openai/v1')
+    for (const u of ['https://example.com/v1', 'https://bedrock-mantle.us-east-1.evil.com/v1', 'http://bedrock-mantle.us-east-1.api.aws/v1', '']) {
+      expect(endpointFor({ provider: 'bedrock', baseUrl: u })).toBeNull()
+    }
+  })
   it('built-in providers have fixed addresses; custom uses a checked one', () => {
     expect(endpointFor({ provider: 'openai' })).toBe('https://api.openai.com/v1')
     expect(endpointFor({ provider: 'anthropic' })).toBeNull()

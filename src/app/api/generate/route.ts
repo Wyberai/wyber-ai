@@ -11,6 +11,7 @@ import { namingNote, todayNote } from '@/lib/naming-seed'
 import { ownKeyAware, ownKeyInUse, runWithOwnKey } from '@/lib/own-key-context'
 import { ownKeyEnabled } from '@/lib/own-key'
 import { loadOwnModel, endpointFor } from '@/lib/own-model'
+import { ownAiFailureNote } from '@/lib/own-ai-failure'
 import { isLaunchReadyApp, floorBuildTier, WEBAPP_LAUNCH_READY_CONTRACT } from '@/lib/launch-ready'
 import { UNSLOP_WEBAPP_RULES } from '@/lib/unslop'
 import { activeMobileSdk, sdkPromptNotes } from '@/lib/mobile-sdk'
@@ -6639,7 +6640,14 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                   ...thinkingParam,
                 })
               }
-            } catch (err) { console.error('Tool-use stream error:', err) }
+            } catch (err) {
+              console.error('Tool-use stream error:', err)
+              // On the person's own AI the failure is theirs to fix (wrong model, no balance, rejected key), so say what the provider said
+              // instead of leaving a silent "nothing changed".
+              if (ownKeyInUse()) {
+                try { controller.enqueue(encoder.encode(`\n${ownAiFailureNote(err)}\n`)) } catch { /* stream closing */ }
+              }
+            }
             finally {
               clearInterval(heartbeatTimer)
               // Close any file tag that was open when the stream threw — without

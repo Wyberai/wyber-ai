@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { rateLimit } from '@/lib/rate-limit'
 import { ownKeyEnabled } from '@/lib/own-key'
-import { PROVIDERS, endpointFor, listModels, loadOwnModel, looksLikeKeyFor, looksLikeModelId, providerById, saveOwnModel, type ProviderId } from '@/lib/own-model'
+import { BEDROCK_DEFAULT_URL, PROVIDERS, endpointFor, listModels, loadOwnModel, looksLikeKeyFor, looksLikeModelId, providerById, saveOwnModel, type ProviderId } from '@/lib/own-model'
 
 // Saving the signed-in user's own AI: the provider, their key and the model. Answers "not found" while the feature is off.
 // The key is never sent back: only its last four characters, the provider and the model.
@@ -23,7 +23,7 @@ export async function GET() {
   return NextResponse.json({
     saved: !!data, hint: data?.hint ?? null,
     provider: own?.provider ?? null, model: own?.model ?? null,
-    providers: PROVIDERS.map(p => ({ id: p.id, label: p.label, needsAddress: p.id === 'custom', keyHint: p.keyHint })),
+    providers: PROVIDERS.map(p => ({ id: p.id, label: p.label, needsAddress: p.id === 'custom' || p.id === 'bedrock', defaultAddress: p.id === 'bedrock' ? BEDROCK_DEFAULT_URL : '', keyHint: p.keyHint })),
   })
 }
 
@@ -44,7 +44,9 @@ export async function PUT(req: NextRequest) {
   const info = providerById(provider)
   if (!info) return NextResponse.json({ error: 'Unknown provider.' }, { status: 400 })
   if (!looksLikeKeyFor(provider, key)) return NextResponse.json({ error: `That does not look like a ${info.label.split(' (')[0]} API key.` }, { status: 400 })
-  if (provider === 'custom' && !endpointFor({ provider, baseUrl })) return NextResponse.json({ error: 'The address must be a public https:// address.' }, { status: 400 })
+  if ((provider === 'custom' || provider === 'bedrock') && !endpointFor({ provider, baseUrl })) {
+    return NextResponse.json({ error: provider === 'bedrock' ? 'Use your Bedrock address, for example https://bedrock-mantle.us-east-1.api.aws/v1' : 'The address must be a public https:// address.' }, { status: 400 })
+  }
 
   const listed = await listModels({ provider, key, baseUrl })
   if (listed.status === 'no') return NextResponse.json({ error: `${info.label.split(' (')[0]} did not accept that key.` }, { status: 400 })
@@ -53,8 +55,12 @@ export async function PUT(req: NextRequest) {
 
   if (provider !== 'anthropic' && !model) return NextResponse.json({ error: 'Choose a model first.' }, { status: 400 })
   if (model && !looksLikeModelId(model)) return NextResponse.json({ error: 'That model name is not valid.' }, { status: 400 })
+  // Claude's own list is complete, so a name that is not on it would only fail every build later.
+  if (provider === 'anthropic' && model && listed.models.length > 0 && !listed.models.includes(model)) {
+    return NextResponse.json({ error: 'That model is not available on your Claude account. Pick one from the list.' }, { status: 400 })
+  }
   try {
-    if (!(await saveOwnModel(access.db, access.user.id, { provider, key, model, baseUrl: provider === 'custom' ? baseUrl : undefined }))) throw new Error('save failed')
+    if (!(await saveOwnModel(access.db, access.user.id, { provider, key, model, baseUrl: provider === 'custom' || provider === 'bedrock' ? baseUrl : undefined }))) throw new Error('save failed')
   } catch {
     return NextResponse.json({ error: 'Could not save the key safely.' }, { status: 500 })
   }
