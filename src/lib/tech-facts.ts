@@ -29,11 +29,12 @@ export function techFacts(projectType: string | null | undefined): TechFacts {
     takeItElsewhere: [
       'Download the project as a ZIP and open it in your own editor',
       'Download it as a Next.js (TypeScript) project, below',
+      'Download it as one HTML file that opens in any browser (React and Tailwind load from a CDN)',
       'Push it to your GitHub repository',
     ],
-    notAvailableYet: ['Plain HTML, CSS and JavaScript', 'Vue', 'WordPress (there is no WordPress theme export yet)'],
+    notAvailableYet: ['A project written in plain HTML, CSS and JavaScript', 'Vue', 'WordPress (there is no WordPress theme export yet)'],
     goodToKnow: [
-      'The app runs in the browser and has no server code of its own (no API routes or scheduled jobs). Data stays in the browser until you connect Supabase or WyberCloud, and payments or email need a connector.',
+      'A standard build runs in the browser and has no server code of its own. Data stays in the browser until you connect Supabase or WyberCloud. A build that needs an outside service (email, SMS, payments, an AI model) also gets serverless functions in the api/ folder. They use your own keys, which you enter in the Go-live checklist, and they only run once the project is deployed to your own Vercel account, not in the editor preview.',
       'You can add npm packages: list them in package.json and import them. The live preview loads packages from a public CDN (esm.sh), so one that needs Node-only features may not run there but can still work after you download the project.',
       'No automated tests or CI are set up, and there is no terminal in the editor. Download the project or push it to GitHub to run your own.',
     ],

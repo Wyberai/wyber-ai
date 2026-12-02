@@ -15,7 +15,7 @@ describe('Technology card (Developer view)', () => {
   })
   it('lists what is not available yet, including WordPress, instead of offering it', () => {
     const list = techFacts('app').notAvailableYet.join(' | ')
-    expect(list).toMatch(/Plain HTML/)
+    expect(list).toMatch(/plain HTML/i)
     expect(list).toMatch(/Vue/)
     expect(list).toMatch(/WordPress/)
     expect(techFacts('mobile').notAvailableYet.join(' ')).toMatch(/Flutter/)
@@ -26,7 +26,9 @@ describe('Technology card (Developer view)', () => {
   })
   it('answers what developers ask first: servers, packages and tests', () => {
     const web = techFacts('app').goodToKnow.join(' ')
-    expect(web).toMatch(/no server code/)
+    expect(web).toMatch(/no server code of its own/)
+    expect(web).toMatch(/api\/ folder/)
+    expect(web).toMatch(/your own Vercel account/)
     expect(web).toMatch(/package\.json/)
     expect(web).toMatch(/esm\.sh/)
     expect(web).toMatch(/No automated tests/)

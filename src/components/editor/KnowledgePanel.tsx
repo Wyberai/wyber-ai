@@ -83,6 +83,18 @@ export function KnowledgePanel({ projectId }: Props) {
     setNextNote('Downloaded. Read NEXTJS.md inside first.');
   };
 
+  const [htmlNote, setHtmlNote] = useState('');
+  const downloadAsHtml = async () => {
+    setHtmlNote('Preparing…');
+    const res = await fetch('/api/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, format: 'html' }) }).catch(() => null);
+    if (!res?.ok) { setHtmlNote((await res?.json().catch(() => null))?.error ?? 'Could not prepare the download'); return; }
+    const url = URL.createObjectURL(await res.blob());
+    const link = document.createElement('a');
+    link.href = url; link.download = `${(useEditorStore.getState().project?.name ?? 'app').toString().replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'app'}.html`; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setHtmlNote('Downloaded. It opens in any browser and loads React and Tailwind from a CDN, so it needs an internet connection.');
+  };
+
   // Auto-generate knowledge from current app files (Lovable's "T=0" feature)
   const handleGenerate = async () => {
     if (generating || Object.keys(files).length === 0) return;
@@ -187,6 +199,10 @@ export function KnowledgePanel({ projectId }: Props) {
             <button type="button" className="btn btn-ghost" onClick={downloadAsNext} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as Next.js (TypeScript)</button>
           )}
           {nextNote && <p role="status" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ide-text2)' }}>{nextNote}</p>}
+          {project?.project_type !== 'mobile' && (
+            <button type="button" className="btn btn-ghost" onClick={downloadAsHtml} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as one HTML file</button>
+          )}
+          {htmlNote && <p role="status" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ide-text2)' }}>{htmlNote}</p>}
         </div>
       )}
       {developer && projectId && <ProjectGuide projectId={projectId} />}

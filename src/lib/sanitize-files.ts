@@ -14,6 +14,7 @@ import { WYBER_STORE_FILES } from './wyber-store'
 import { CONNECTOR_INFRA_FILES } from './connector-infra'
 import { DATA_TABLE_FILES } from './data-table-infra'
 import { resolveDirectivesForPreview } from './image-directives'
+import { upgradeViteDeps } from './vite-upgrade'
 import { synthesizeAppTsx } from './synthesize-app'
 import { repairStringSeams } from './string-seam'
 import { repairBlankBrandPanel } from './auth-brand-panel'
@@ -211,7 +212,8 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
     pkg.type = 'module'
     pkg.scripts = { dev: 'vite', build: 'vite build', preview: 'vite preview', ...(pkg.scripts as object || {}) }
     pkg.dependencies = { ...REQUIRED_DEPS, ...(pkg.dependencies as object || {}) }
-    pkg.devDependencies = { ...REQUIRED_DEV, ...(pkg.devDependencies as object || {}) }
+    // Off unless VITE_UPGRADE=on is set on the server (see src/lib/vite-upgrade.ts); then Vite 5 pins move to Vite 6.
+    pkg.devDependencies = upgradeViteDeps({ ...REQUIRED_DEV, ...(pkg.devDependencies as Record<string, string> || {}) })
 
     // 2c. Imports outside the guaranteed set fail the remote build with
     // "Cannot find module 'X'" and burn a self-heal loop (or worse: the model

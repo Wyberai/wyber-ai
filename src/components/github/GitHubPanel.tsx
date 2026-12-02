@@ -6,6 +6,7 @@ import { GitHubBranches } from './GitHubBranches';
 import { DeveloperModeLink } from '@/components/editor/ViewChoice';
 import { useViewMode } from '@/lib/view-mode';
 import { vercelImportUrl } from '@/lib/vercel-link';
+import { OwnVercelDeploy } from './OwnVercelDeploy';
 
 interface Repo { id: number; name: string; full_name: string; private: boolean; }
 
@@ -103,6 +104,7 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
     <div style={{ padding: 16 }}>
       <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 14 }}>Connect GitHub to push this project’s code to your own repository. Each push is one commit.</p>
       <button onClick={connectGitHub} className="btn" style={{ width: '100%', justifyContent: 'center', fontSize: 13 }}>Connect GitHub ↗</button>
+      <div style={{ marginTop: 12 }}><OwnVercelDeploy projectId={projectId} /></div>
     </div>
   );
 
@@ -175,6 +177,9 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
           <code style={{ background: 'var(--bg-overlay)', padding: '1px 5px', borderRadius: 3 }}>{lastCommit.slice(0, 7)}</code>
         </div>
       )}
+
+      {/* Straight into the person's own Vercel account with the token saved in Settings (shown only while the own-keys feature is on). */}
+      <OwnVercelDeploy projectId={projectId} />
 
       {/* Host it on the person's own Vercel account: Vercel's own import page opens with this repository chosen. Nothing is sent from here. */}
       {currentRepo && lastCommit && (

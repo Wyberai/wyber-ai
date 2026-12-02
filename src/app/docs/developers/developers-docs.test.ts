@@ -17,6 +17,9 @@ describe('the developers page in the docs', () => {
   it('says what Developer mode does not do yet, in the same words as the Technology card', () => {
     for (const part of ['no server code', 'No automated tests', 'esm.sh', 'WordPress', 'Flutter']) expect(page.toLowerCase()).toContain(part.toLowerCase())
   })
+  it('explains deploying into your own Vercel account, and says what is not built', () => {
+    for (const s of ['Your own hosting', 'Deploy to my Vercel account', 'Nothing is hosted by WyberAi', 'Only Vercel works today', 'AWS or Google Cloud']) expect(page).toContain(s)
+  })
   it('its claims about GitHub and secrets match the code', () => {
     expect(page).toContain('Repositories WyberAi creates are private')
     expect(readFileSync('src/app/api/github/push/route.ts', 'utf8')).toContain('private: true')

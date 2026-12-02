@@ -31,8 +31,8 @@ export default function Page() {
         <ul style={{ paddingLeft: 20, margin: 0 }}>
           <li style={li}>Web apps, websites and SaaS: React 18 with Vite, TypeScript and Tailwind CSS.</li>
           <li style={li}>Mobile apps: React Native with Expo and TypeScript.</li>
-          <li style={li}>Not available yet: plain HTML, CSS and JavaScript, Vue, WordPress (there is no WordPress theme export), Flutter and native Swift or Kotlin.</li>
-          <li style={li}>You can download a web project as a ZIP or as a Next.js (TypeScript) project, or push it to GitHub.</li>
+          <li style={li}>Not available yet: a project written in plain HTML, CSS and JavaScript, Vue, WordPress (there is no WordPress theme export), Flutter and native Swift or Kotlin.</li>
+          <li style={li}>You can download a web project as a ZIP, as a Next.js (TypeScript) project, or as one HTML file that opens in any browser (it loads React and Tailwind from a CDN, so it needs an internet connection), or push it to GitHub.</li>
         </ul>
         <p style={{ ...p, marginTop: 10 }}>
           The Technology card in the Knowledge panel shows the same facts for each project.
@@ -41,7 +41,7 @@ export default function Page() {
 
       <DocSection title="What it does not do yet">
         <ul style={{ paddingLeft: 20, margin: 0 }}>
-          <li style={li}>No server code of its own: no API routes and no scheduled jobs. Data stays in the browser until you connect Supabase or WyberCloud. Payments and email need a connector.</li>
+          <li style={li}>A standard build has no server code of its own and keeps its data in the browser until you connect Supabase or WyberCloud. A build that needs an outside service (email, SMS, payments, an AI model) also gets serverless functions in the <code style={code}>api/</code> folder. They use your own keys, entered in the Go-live checklist, and run once the project is deployed to your own Vercel account, not in the editor preview.</li>
           <li style={li}>No automated tests or CI are set up, and the editor has no terminal. Download the project or push it to GitHub to run your own.</li>
           <li style={li}>
             Packages: list them in <code style={code}>package.json</code> and import them. The live preview loads packages from a public CDN (esm.sh), so one that needs Node-only features may not run in the preview but can still work after you download the project.
@@ -70,6 +70,20 @@ export default function Page() {
           <li style={li}>Get changes from GitHub shows what changed and brings it in after you tick it. A restore point is saved in History just before.</li>
           <li style={li}>Each push also sends 23 project documents under <code style={code}>docs/wyber</code>. They quote your requests and project knowledge, so check who can see the repository.</li>
           <li style={li}>After a push, Deploy to Vercel opens Vercel&apos;s own import page for your repository. It uses your own Vercel account and nothing is sent from WyberAi.</li>
+        </ul>
+      </DocSection>
+
+      <DocSection title="Deploy into your own Vercel account">
+        <p style={p}>
+          In Settings, API Keys, <strong>Your own hosting</strong>, paste a Vercel access token (create one at vercel.com/account/tokens with a short expiry), press Check token,
+          choose your personal account or a team, and save. Then <strong>Deploy to my Vercel account</strong> in a project&apos;s GitHub panel puts that project straight into your account.
+        </p>
+        <ul style={{ paddingLeft: 20, margin: 0 }}>
+          <li style={li}>Nothing is hosted by WyberAi and nothing is charged. It does not count against your live-site limit.</li>
+          <li style={li}>It builds the same files as our own deploy, and your saved settings (such as email or payment keys) go with it, so serverless functions in <code style={code}>api/</code> have their keys.</li>
+          <li style={li}>A project with a secret key in its shipped code is refused, whoever&apos;s account it goes to.</li>
+          <li style={li}>The token is stored encrypted and only its last four characters are shown. Remove it any time. Mobile apps are not deployed this way.</li>
+          <li style={li}>Only Vercel works today. Netlify and Cloudflare Pages cannot build from uploaded source files, and deploying into your own AWS or Google Cloud account is not built.</li>
         </ul>
       </DocSection>
 

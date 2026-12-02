@@ -19,6 +19,7 @@ import { warmPwaIcons } from '@/lib/pwa/icon'
 import { renderStaticSnapshot } from '@/lib/seo/static-snapshot'
 import { keepPreviousVersion } from '@/lib/publish-history'
 import { liveSiteDecision, liveSiteMessage } from '@/lib/plan-limits'
+import { logSlopShadow } from '@/lib/slop-shadow'
 
 // The publish flow runs a full remote build (30–45s) then fetches + stores the
 // output. Without this, the serverless function is killed at the platform's
@@ -392,6 +393,7 @@ export async function POST(req: NextRequest) {
       after(async () => {
         try {
           const snapshot = await renderStaticSnapshot(htmlForSnapshot)
+          if (snapshot) logSlopShadow(projectId, project.project_type, snapshot, publishedUrl) // log only, off unless SLOP_SHADOW=on
           if (snapshot) {
             await admin.storage.from('published-apps').upload(`${projectId}/snapshot.html`, snapshot, { contentType: 'text/html', upsert: true })
           } else {

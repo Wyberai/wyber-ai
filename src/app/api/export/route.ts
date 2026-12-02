@@ -10,6 +10,7 @@ import { hostingFiles, hostingGuide, viteConfigFiles } from '@/lib/hosting-files
 import { toNextProject, nextExportBlocker } from '@/lib/next-export';
 import { buildProjectFiles, atProjectPaths } from '@/lib/project-files/build';
 import { loadProjectRecords } from '@/lib/project-files/records';
+import { standaloneFileName, toStandaloneHtml } from '@/lib/standalone-html';
 
 // GET — a plain clicked link (e.g. from the MCP export_code tool's response,
 // which can only ever offer a URL for the user to click, not fire a POST)
@@ -71,6 +72,26 @@ async function handleExport(projectId: string | null, format: string | null) {
       exportedAt: new Date().toISOString(),
       note: 'This export contains all your project files and generation history. Your data belongs to you.',
     });
+  }
+
+  // One self-contained HTML file: the same page the editor's preview builds, without the editor's helper script. For people who want
+  // a plain file to open, host anywhere, or send, rather than a project to run.
+  if (format === 'html') {
+    if (project.project_type === 'mobile') return NextResponse.json({ error: 'A mobile app cannot be downloaded as one HTML file. Use the project download, WyberAi Go or an APK build.' }, { status: 400 })
+    const clean = sanitizeFiles((project.files ?? {}) as Record<string, { content: string }>)
+    const leak = scanForExposedSecrets(clean as Record<string, { content: string } | string>)
+    if (!leak.ok) {
+      const summary = leak.findings.map(f => `${f.name} in ${f.file}`).join('; ')
+      return NextResponse.json({ error: `Export blocked: exposed secret detected (${summary}). Move it to an env var before exporting.` }, { status: 400 })
+    }
+    // The handler is called directly (no network hop): it is the route the editor's own preview uses.
+    const { POST: bundle } = await import('@/app/api/web-bundle/route')
+    const built = await bundle(new NextRequest('http://internal.invalid/api/web-bundle', { method: 'POST', body: JSON.stringify({ files: clean, projectId }) }))
+    const out = await built.json().catch(() => ({})) as { html?: string; error?: string }
+    if (!out.html || out.error) return NextResponse.json({ error: `The page could not be built: ${out.error ?? 'no output'}` }, { status: 502 })
+    return new Response(toStandaloneHtml(out.html, String(project.name ?? '')), {
+      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': `attachment; filename="${standaloneFileName(project.name)}"` },
+    })
   }
 
   if (format === 'zip' || format === 'nextjs') {
