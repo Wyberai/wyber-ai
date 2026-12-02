@@ -51,6 +51,8 @@ describe('asking a provider for its models', () => {
   it('401 means the key is wrong; other trouble is "unknown"', async () => {
     expect((await listModels({ provider: 'openai', key: 'k'.repeat(20) }, ok({}, 401))).status).toBe('no')
     expect((await listModels({ provider: 'openai', key: 'k'.repeat(20) }, ok({}, 500))).status).toBe('unknown')
+    // Google answers a wrong key with 400, which is still "the key is wrong".
+    expect((await listModels({ provider: 'google', key: 'k'.repeat(20) }, ok({}, 400))).status).toBe('no')
     expect((await listModels({ provider: 'custom', key: 'k'.repeat(20), baseUrl: 'http://bad' }, ok({}))).status).toBe('unknown')
   })
 })

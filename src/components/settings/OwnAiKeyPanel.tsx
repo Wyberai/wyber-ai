@@ -21,6 +21,7 @@ export function OwnAiKeyPanel() {
   const [address, setAddress] = useState('');
   const [models, setModels] = useState<string[] | null>(null);
   const [model, setModel] = useState('');
+  const [useSaved, setUseSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -42,8 +43,21 @@ export function OwnAiKeyPanel() {
   const label = (id: string | null) => providers.find(p => p.id === id)?.label.split(' (')[0] ?? 'Claude';
 
   const send = async (check: boolean) => {
-    const r = await fetch('/api/own-key', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider, key, model, baseUrl: address, check }) });
+    const r = await fetch('/api/own-key', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider, key, model, baseUrl: address, check, useSaved }) });
     return { r, j: await r.json().catch(() => ({})) };
+  };
+
+  // "Change model": list the models for the key already saved, without pasting it again.
+  const changeModel = async () => {
+    setBusy(true); setMessage(null);
+    try {
+      const r = await fetch('/api/own-key', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ useSaved: true, check: true }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setUseSaved(false); return setMessage({ ok: false, text: j.error || 'Could not check the key.' }); }
+      setModels(j.models ?? []); setModel(state.model ?? '');
+      setMessage({ ok: true, text: 'Choose the model you want, then save.' });
+    } catch { setUseSaved(false); setMessage({ ok: false, text: 'Network error. Nothing was changed.' }); }
+    finally { setBusy(false); }
   };
 
   const checkKey = async () => {
@@ -52,7 +66,7 @@ export function OwnAiKeyPanel() {
       const { r, j } = await send(true);
       if (!r.ok) return setMessage({ ok: false, text: j.error || 'Could not check the key.' });
       setModels(j.models ?? []);
-      setModel(isClaude ? '' : (j.models?.[0] ?? ''));
+      setModel(useSaved ? (state.model ?? '') : isClaude ? '' : (j.models?.[0] ?? ''));
       setMessage({ ok: true, text: 'The key works. Choose the model you want, then save.' });
     } catch { setMessage({ ok: false, text: 'Network error. Nothing was saved.' }); }
     finally { setBusy(false); }
@@ -64,7 +78,7 @@ export function OwnAiKeyPanel() {
       const { r, j } = await send(false);
       if (!r.ok) return setMessage({ ok: false, text: j.error || 'Could not save the key.' });
       setState({ ...state, saved: true, hint: j.hint ?? null, provider: j.provider ?? provider, model: j.model ?? model });
-      setKey(''); setModels(null); setModel('');
+      setKey(''); setModels(null); setModel(''); setUseSaved(false);
       setMessage({ ok: true, text: 'Saved. New builds and edits now run on your key and model.' });
     } catch { setMessage({ ok: false, text: 'Network error. Nothing was saved.' }); }
     finally { setBusy(false); }
@@ -97,6 +111,7 @@ export function OwnAiKeyPanel() {
           <span style={{ fontSize: 13, color: '#22c55e', fontWeight: 600 }}>
             Using {label(state.provider)}{state.model ? `, model ${state.model}` : ', our default Claude model'}, key ending {state.hint}
           </span>
+          <button type="button" style={btn} disabled={busy} onClick={() => { setUseSaved(true); setProvider(state.provider ?? 'anthropic'); setKey(''); setModels(null); void changeModel(); }}>Change model</button>
           <button type="button" style={{ ...btn, border: '1px solid rgba(239,68,68,0.4)', background: 'rgba(239,68,68,0.08)', color: '#f87171' }} disabled={busy} onClick={remove}>Remove key</button>
         </div>
       ) : null}
@@ -109,7 +124,7 @@ export function OwnAiKeyPanel() {
           <input type="url" spellCheck={false} value={address} onChange={e => { setAddress(e.target.value); setModels(null); }} placeholder="https://api.example.com/v1" aria-label="Service address" style={field} />
         ) : null}
         <input
-          type="password" autoComplete="off" spellCheck={false} value={key} onChange={e => { setKey(e.target.value); setModels(null); }}
+          type="password" autoComplete="off" spellCheck={false} value={key} onChange={e => { setKey(e.target.value); setModels(null); setUseSaved(false); }}
           placeholder={state.saved ? 'Paste a new key to replace it' : `Paste your ${label(provider)} API key`}
           aria-label="API key" style={field}
         />

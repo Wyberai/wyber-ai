@@ -120,7 +120,8 @@ export async function listModels(m: Pick<OwnModel, 'provider' | 'key' | 'baseUrl
   const headers: Record<string, string> = isClaude ? { 'x-api-key': m.key, 'anthropic-version': '2023-06-01' } : { Authorization: `Bearer ${m.key}` }
   try {
     const res = await fetchImpl(url, { headers, signal: AbortSignal.timeout(10_000), redirect: 'error' })
-    if (res.status === 401 || res.status === 403) return { status: 'no', models: [] }
+    // Google answers a wrong key with 400 ("API key not valid"), not 401.
+    if (res.status === 401 || res.status === 403 || (res.status === 400 && !isClaude)) return { status: 'no', models: [] }
     if (!res.ok) return { status: 'unknown', models: [] }
     const j = await res.json().catch(() => ({}))
     const rows: Array<{ id?: unknown; name?: unknown }> = Array.isArray(j?.data) ? j.data : Array.isArray(j?.models) ? j.models : []

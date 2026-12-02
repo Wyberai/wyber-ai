@@ -34,10 +34,13 @@ export async function PUT(req: NextRequest) {
   if (access.error) return access.error
   if (!rateLimit(`own-key:${access.user.id}`, 20, 600_000).allowed) return NextResponse.json({ error: 'Too many attempts. Wait a few minutes.' }, { status: 429 })
   const b = (await req.json().catch(() => null)) ?? {}
-  const provider = String(b.provider ?? 'anthropic') as ProviderId
-  const key = String(b.key ?? '').trim()
+  // "Change the model" on an already saved key: the provider, key and address come from what is saved, so the key is not pasted again.
+  const saved = b.useSaved ? await loadOwnModel(access.db, access.user.id, true) : null
+  if (b.useSaved && !saved) return NextResponse.json({ error: 'No saved key to use.' }, { status: 400 })
+  const provider = (saved?.provider ?? String(b.provider ?? 'anthropic')) as ProviderId
+  const key = saved?.key ?? String(b.key ?? '').trim()
   const model = String(b.model ?? '').trim()
-  const baseUrl = String(b.baseUrl ?? '').trim()
+  const baseUrl = saved?.baseUrl ?? String(b.baseUrl ?? '').trim()
   const info = providerById(provider)
   if (!info) return NextResponse.json({ error: 'Unknown provider.' }, { status: 400 })
   if (!looksLikeKeyFor(provider, key)) return NextResponse.json({ error: `That does not look like a ${info.label.split(' (')[0]} API key.` }, { status: 400 })
