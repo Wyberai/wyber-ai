@@ -5997,6 +5997,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
               { prompt, seed: String(projectId ?? buildId ?? prompt) },
               {
                 checkText: process.env.BUILD_CHECKS === 'on',
+                designs: await designRegistry(),
                 writeModel: async (system, user) => {
                   const m = await client.messages.create({ model, max_tokens: 10000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
                   const text = m.content.map(b => (b.type === 'text' ? b.text : '')).join('')

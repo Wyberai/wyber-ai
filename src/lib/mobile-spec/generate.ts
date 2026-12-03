@@ -9,6 +9,7 @@ import { chooseShape, specFitCheckEnabled, NOT_A_RECORD_APP } from '../app-spec/
 import { APP_LIMITS } from '../app-spec/intents'
 import type { AppModel, OwnerFacts } from '../app-spec/types'
 import { planMobile, type MobileSpec } from './plan'
+import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
 import { renderMobileApp } from './render'
 
 export interface MobileGenerateInput { prompt: string; seed: string; facts?: OwnerFacts; directionId?: string | null }
@@ -27,7 +28,10 @@ export function buildMobileModelPrompt(brief: AppIntentBrief, businessPrompt: st
   }
 }
 
-export async function generateMobileApp(input: MobileGenerateInput, deps: { writeModel: ModelCall; checkText?: boolean }): Promise<MobileGenerateResult> {
+/** The parts of a phone layout that make two apps look alike. */
+export const mobileLayoutKey = (s: MobileSpec): string => [s.layout.structure, s.layout.rows, s.layout.density, s.layout.add, s.layout.titles].join('.')
+
+export async function generateMobileApp(input: MobileGenerateInput, deps: { writeModel: ModelCall; checkText?: boolean; designs?: DesignRegistry | null }): Promise<MobileGenerateResult> {
   const startedAt = Date.now()
   const usage = { inputTokens: 0, outputTokens: 0 }
   const notes: string[] = []
@@ -38,7 +42,17 @@ export async function generateMobileApp(input: MobileGenerateInput, deps: { writ
   if (!shape.fits) return { ok: false, reason: NOT_A_RECORD_APP, usage }
   let spec: MobileSpec
   try {
-    spec = planMobile(stripFactsSuffix(input.prompt), { seed: input.seed, facts, directionId: input.directionId })
+    // THE RULE (24 Nov 2026): a design that exists is never built again unless the user asked for exactly that. Draw with new seeds until one is free.
+    const sameOnPurpose = Boolean(input.directionId) || wantsSameDesign(input.prompt)
+    const picked = await claimUnique({
+      seed: input.seed, registry: sameOnPurpose ? null : deps.designs, owner: input.seed,
+      build: seed => planMobile(stripFactsSuffix(input.prompt), { seed, facts, directionId: input.directionId }),
+      keyOf: s => designKey({ directionId: s.direction.id, layout: mobileLayoutKey(s) }),
+      directionOf: s => s.direction.id,
+    })
+    if (!picked.unique) notes.push('design: every draw was already taken, the last one was used')
+    if (picked.attempts > 1) notes.push('design: drew ' + picked.attempts + ' times to get one nobody has')
+    spec = picked.value
   } catch (e) { return { ok: false, reason: 'plan: ' + String(e), usage } }
   if (spec.brief.note) notes.push(spec.brief.note)
 
