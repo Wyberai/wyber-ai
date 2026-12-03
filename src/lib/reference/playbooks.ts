@@ -237,3 +237,10 @@ export async function resolvePlaybook(brief: string, call: ModelCall, onUsage: (
   if (!referencePlaybookEnabled()) return null
   try { return playbookFor(brief) ?? await draftPlaybook(brief, call, onUsage) } catch { return null }
 }
+
+/** The look guidance for a brief, from a written playbook only (no model call), or an empty string. Used by web apps and SaaS, whose look is chosen the same way as a website's. */
+export function lookGuidanceFor(brief: string): string {
+  if (!referencePlaybookEnabled()) return ''
+  const p = playbookFor(brief)
+  return p ? `${'\n'}${'\n'}${lookGuidance(p)}` : ''
+}

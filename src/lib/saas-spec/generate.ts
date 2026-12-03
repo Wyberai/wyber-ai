@@ -7,6 +7,7 @@ import type { ModelCall, ModelReply } from '../build-spec/types'
 import { isIndianPrompt } from '../build-spec/locale'
 import { chooseShape, SAAS_LIMITS } from '../app-spec/choose'
 import { askLookBrief, drawLook } from '../build-spec/look'
+import { lookGuidanceFor } from '../reference/playbooks'
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
 import { repairLengths } from '../build-spec/trim'
 import { normalizeCopy, validateCopy } from '../website-spec/copy'
@@ -44,7 +45,7 @@ export async function generateSaas(input: SaasGenerateInput, deps: { write: Mode
   let spec: SaasSpec
   try {
     const facts = input.facts ?? parseFactsFromPrompt(input.prompt)
-    const lookBrief = input.directionId ? null : await askLookBrief(brief, 'saas', deps.write, onUsage)
+    const lookBrief = input.directionId ? null : await askLookBrief(brief + lookGuidanceFor(input.prompt), 'saas', deps.write, onUsage)
     if (!lookBrief && !input.directionId) notes.push('look: kept the keyword choice')
     // THE RULE: a design that exists is never built again unless the user asked for exactly that.
     const sameOnPurpose = Boolean(input.directionId) || wantsSameDesign(input.prompt)

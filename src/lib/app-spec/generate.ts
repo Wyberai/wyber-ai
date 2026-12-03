@@ -6,6 +6,7 @@ import type { ModelCall } from '../build-spec/types'
 import { chooseShape, specFitCheckEnabled, NOT_A_RECORD_APP } from './choose'
 import { APP_LIMITS } from './intents'
 import { askLookBrief, drawLook } from '../build-spec/look'
+import { lookGuidanceFor } from '../reference/playbooks'
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
 import { buildModelPrompt, normalizeModel, validateModel } from './model'
 import { planApp } from './plan'
@@ -31,7 +32,7 @@ export async function generateApp(input: AppGenerateInput, deps: { writeModel: M
   const shape = await chooseShape(stripFactsSuffix(input.prompt), deps.writeModel, r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens }, APP_LIMITS, facts, specFitCheckEnabled())
   if (!shape.fits) return { ok: false, reason: NOT_A_RECORD_APP, usage }
   try {
-    const lookBrief = input.directionId ? null : await askLookBrief(stripFactsSuffix(input.prompt), 'app', deps.writeModel, r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens })
+    const lookBrief = input.directionId ? null : await askLookBrief(stripFactsSuffix(input.prompt) + lookGuidanceFor(input.prompt), 'app', deps.writeModel, r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens })
     if (!lookBrief && !input.directionId) notes.push('look: kept the keyword choice')
     // THE RULE: a design that exists is never built again unless the user asked for exactly that.
     const sameOnPurpose = Boolean(input.directionId) || wantsSameDesign(input.prompt)

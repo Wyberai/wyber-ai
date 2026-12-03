@@ -154,3 +154,19 @@ describe('the dental pieces reach a real build', () => {
     if (r && 'spec' in r) expect(planned).toBe(true)
   })
 })
+
+describe('web apps and SaaS read the look guidance too', () => {
+  it('only when the switch is on and a written playbook exists', async () => {
+    const { lookGuidanceFor } = await import('./playbooks')
+    delete process.env.REFERENCE_PLAYBOOK
+    expect(lookGuidanceFor('a dental clinic app')).toBe('')
+    process.env.REFERENCE_PLAYBOOK = 'on'
+    expect(lookGuidanceFor('a dental clinic app')).toContain('Reference for a dental clinic')
+    expect(lookGuidanceFor('a tractor parts ledger')).toBe('')
+  })
+  it('the app and SaaS art director calls include it', async () => {
+    const { readFileSync } = await import('node:fs')
+    expect(readFileSync('src/lib/app-spec/generate.ts', 'utf8')).toContain('lookGuidanceFor(input.prompt)')
+    expect(readFileSync('src/lib/saas-spec/generate.ts', 'utf8')).toContain('lookGuidanceFor(input.prompt)')
+  })
+})
