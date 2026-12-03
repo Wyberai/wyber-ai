@@ -15,6 +15,7 @@ import { buildProjectFiles, atProjectPaths } from '../project-files/build'
 import { checkApp, CHECKS_NOTE } from '../app-checks'
 import { scanForExposedSecrets } from '../security-scan'
 import { plannedText, type PlanSummary } from './plan-notes'
+import { scoreDoc, scoreProject } from './score'
 export { summaryFromWebsite, summaryFromApp, plannedText, type PlanSummary } from './plan-notes'
 
 export const launchPackEnabled = (): boolean => process.env.LAUNCH_PACK === 'on'
@@ -249,6 +250,8 @@ export function buildLaunchPack(i: PackInput): Record<string, string> {
   out['docs/legal/TERMS_OF_SERVICE.md'] = termsDoc(i, f2)
   out['SECURITY.md'] = securityDoc({ ...i, files: withPack }, f2)
   out['LAUNCH_CHECKLIST.md'] = launchDoc({ ...i, files: withPack }, f2)
+  // The score reads everything the person will have, including the pack's own files.
+  out['BUILD_SCORE.md'] = scoreDoc(scoreProject({ ...i, files: { ...withPack, ...out } }), i.name)
   for (const p of Object.keys(out)) if (p in i.files) delete out[p]
   return out
 }

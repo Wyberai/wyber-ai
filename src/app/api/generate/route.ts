@@ -5,6 +5,7 @@ import { createClient, createAdminClient, createServiceClient } from '@/lib/supa
 import { getTemplateReference } from '@/lib/template-reference'
 import { buildCosts, editCost, planCost } from '@/lib/pricing-facts'
 import { MODEL_IDS, creditCost, tierAllowedForPlan, resolveBuildTier, computeOverageCharge, computeEditSettlement, resolveEditTierFromTokens, type ModelTier } from '@/lib/credits'
+import { runStage } from '@/lib/pipeline/stage'
 import { sendCreditLowEmail, sendFirstBuildEmail } from '@/lib/email'
 import { quietenPrompt } from '@/lib/quiet-prompt'
 import { namingNote, todayNote } from '@/lib/naming-seed'
@@ -131,6 +132,8 @@ const HEARTBEAT_BYTES = new TextEncoder().encode('\n[agent:{"agent":"heartbeat",
 const client = ownKeyAware(new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! }))
 
 // The shared record of every design ever built (see src/lib/build-spec/design-registry.ts). Null when it cannot be reached: a build is never blocked by it.
+const traceStage = (t: { label: string; attempt: number; ms: number; ok: boolean; why?: string }) => console.log(`[pipeline] ${t.label} try=${t.attempt} ms=${t.ms} ok=${t.ok}${t.why ? ' why=' + t.why.slice(0, 200) : ''}`)
+
 async function designRegistry() {
   try { const { supabaseDesignRegistry } = await import('@/lib/build-spec/design-registry'); return supabaseDesignRegistry(await createAdminClient()) } catch { return null }
 }
@@ -5809,9 +5812,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         try {
           const { generateWebsite } = await import('@/lib/website-spec')
           const SPEC_TIMEOUT_MS = Number(process.env.WEBSITE_SPEC_TIMEOUT_MS) || 220000
-          let specTimer: ReturnType<typeof setTimeout> | undefined
-          const specResult = await Promise.race([
-            generateWebsite(
+          const specResult = await runStage('website-spec', async () => generateWebsite(
               { prompt, seed: String(projectId ?? buildId ?? prompt), kind: understoodKind },
               {
                 designs: await designRegistry(),
@@ -5822,9 +5823,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                   return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
                 },
               },
-            ),
-            new Promise<never>((_, reject) => { specTimer = setTimeout(() => reject(new Error(`website-spec exceeded ${SPEC_TIMEOUT_MS}ms`)), SPEC_TIMEOUT_MS) }),
-          ]).finally(() => { if (specTimer) clearTimeout(specTimer) })
+            ), { legacyTimeoutMs: SPEC_TIMEOUT_MS, isOk: r => r.ok, whyNot: r => (r.ok ? '' : r.reason.slice(0, 160)), onTrace: traceStage })
           totalInputTokens += specResult.usage.inputTokens
           totalOutputTokens += specResult.usage.outputTokens
           if (specResult.ok) {
@@ -5875,9 +5874,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         try {
           const { generateApp } = await import('@/lib/app-spec')
           const APP_SPEC_TIMEOUT_MS = Number(process.env.WEBAPP_SPEC_TIMEOUT_MS) || 150000
-          let appTimer: ReturnType<typeof setTimeout> | undefined
-          const appResult = await Promise.race([
-            generateApp(
+          const appResult = await runStage('app-spec', async () => generateApp(
               { prompt, seed: String(projectId ?? buildId ?? prompt) },
               {
                 designs: await designRegistry(),
@@ -5888,9 +5885,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                   return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
                 },
               },
-            ),
-            new Promise<never>((_, reject) => { appTimer = setTimeout(() => reject(new Error(`app-spec exceeded ${APP_SPEC_TIMEOUT_MS}ms`)), APP_SPEC_TIMEOUT_MS) }),
-          ]).finally(() => { if (appTimer) clearTimeout(appTimer) })
+            ), { legacyTimeoutMs: APP_SPEC_TIMEOUT_MS, isOk: r => r.ok, whyNot: r => (r.ok ? '' : r.reason.slice(0, 160)), onTrace: traceStage })
           totalInputTokens += appResult.usage.inputTokens
           totalOutputTokens += appResult.usage.outputTokens
           if (appResult.ok) {
@@ -5940,14 +5935,10 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         try {
           const { runSaasSpec } = await import('@/lib/saas-spec/run')
           const SAAS_SPEC_TIMEOUT_MS = Number(process.env.SAAS_SPEC_TIMEOUT_MS) || 240000
-          let saasTimer: ReturnType<typeof setTimeout> | undefined
-          const saasResult = await Promise.race([
-            runSaasSpec({ prompt, seed: String(projectId ?? buildId ?? prompt), designs: await designRegistry(), checks: process.env.BUILD_CHECKS === 'on' ? { review: (await import('@/lib/understand/model-call')).cheapModelCall(client) } : undefined }, async (system, user) => {
+          const saasResult = await runStage('saas-spec', async () => runSaasSpec({ prompt, seed: String(projectId ?? buildId ?? prompt), designs: await designRegistry(), checks: process.env.BUILD_CHECKS === 'on' ? { review: (await import('@/lib/understand/model-call')).cheapModelCall(client) } : undefined }, async (system, user) => {
               const m = await client.messages.create({ model, max_tokens: 12000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
               return { text: m.content.map(b => (b.type === 'text' ? b.text : '')).join(''), inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
-            }),
-            new Promise<never>((_, reject) => { saasTimer = setTimeout(() => reject(new Error(`saas-spec exceeded ${SAAS_SPEC_TIMEOUT_MS}ms`)), SAAS_SPEC_TIMEOUT_MS) }),
-          ]).finally(() => { if (saasTimer) clearTimeout(saasTimer) })
+            }), { legacyTimeoutMs: SAAS_SPEC_TIMEOUT_MS, isOk: r => r.ok, whyNot: r => (r.ok ? '' : r.reason.slice(0, 160)), onTrace: traceStage })
           totalInputTokens += saasResult.usage.inputTokens
           totalOutputTokens += saasResult.usage.outputTokens
           if (saasResult.ok) {
@@ -5991,9 +5982,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         try {
           const { generateMobileApp } = await import('@/lib/mobile-spec')
           const MOBILE_SPEC_TIMEOUT_MS = Number(process.env.MOBILE_SPEC_TIMEOUT_MS) || 150000
-          let mobTimer: ReturnType<typeof setTimeout> | undefined
-          const mobResult = await Promise.race([
-            generateMobileApp(
+          const mobResult = await runStage('mobile-spec', async () => generateMobileApp(
               { prompt, seed: String(projectId ?? buildId ?? prompt) },
               {
                 checkText: process.env.BUILD_CHECKS === 'on',
@@ -6004,9 +5993,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                   return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
                 },
               },
-            ),
-            new Promise<never>((_, reject) => { mobTimer = setTimeout(() => reject(new Error(`mobile-spec exceeded ${MOBILE_SPEC_TIMEOUT_MS}ms`)), MOBILE_SPEC_TIMEOUT_MS) }),
-          ]).finally(() => { if (mobTimer) clearTimeout(mobTimer) })
+            ), { legacyTimeoutMs: MOBILE_SPEC_TIMEOUT_MS, isOk: r => r.ok, whyNot: r => (r.ok ? '' : r.reason.slice(0, 160)), onTrace: traceStage })
           totalInputTokens += mobResult.usage.inputTokens
           totalOutputTokens += mobResult.usage.outputTokens
           if (mobResult.ok) {
