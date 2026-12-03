@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { platformRef } from '@/lib/platform-ref'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { encrypt, decrypt } from '@/lib/secrets-crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -18,10 +19,7 @@ import {
 // WyberAi's OWN platform Supabase project ref — derived from the app's URL.
 // It must NEVER be linkable to a generated app (that would point a customer app
 // at our production database). We hide it from the picker and reject linking it.
-const PLATFORM_REF = (() => {
-  const m = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').match(/https:\/\/([a-z0-9]+)\.supabase/i)
-  return m ? m[1] : ''
-})()
+const PLATFORM_REF = platformRef()
 
 // Read the stored OAuth tokens for this project, refreshing if near expiry.
 async function getValidToken(supabase: SupabaseClient, projectId: string, userId: string): Promise<string> {

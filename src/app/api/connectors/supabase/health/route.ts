@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { platformRef } from '@/lib/platform-ref'
 import { createClient } from '@/lib/supabase/server'
 import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
 import { getProject, restoreProject } from '@/lib/supabase-management'
@@ -15,10 +16,7 @@ import { supabaseRestHeaders } from '@/lib/supabase/keys'
 
 export const maxDuration = 30
 
-const PLATFORM_REF = (() => {
-  const m = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').match(/https:\/\/([a-z0-9]+)\.supabase/i)
-  return m ? m[1] : ''
-})()
+const PLATFORM_REF = platformRef()
 
 // Map the Management API's project status to what the UI cares about.
 function mapStatus(s: string): 'ok' | 'paused' | 'restoring' | 'unknown' {

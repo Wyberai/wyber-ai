@@ -3,6 +3,7 @@
 // never stores them, never logs them and never sends them back.
 
 import { NextRequest, NextResponse } from 'next/server'
+import { platformRef } from '@/lib/platform-ref'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { projectRole } from '@/lib/project-access'
 import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
@@ -13,7 +14,6 @@ export const maxDuration = 120
 
 const enabled = () => process.env.BOOKING_BACKEND_SETUP === 'on'
 /** WyberAi's own database. It is never a customer's project. */
-const platformRef = () => (process.env.NEXT_PUBLIC_SUPABASE_URL || '').match(/https:\/\/([a-z0-9]+)\.supabase/i)?.[1] ?? ''
 const SECRET_FIELDS = ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET', 'RESEND_API_KEY', 'MAIL_FROM'] as const
 const STEP_NAMES: Record<string, string> = { tables: 'the database tables', secrets: 'the private keys', 'create-payment': 'the payment function', 'payment-webhook': 'the payment notice function' }
 

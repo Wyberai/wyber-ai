@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { platformRef } from '@/lib/platform-ref'
 import { createClient } from '@/lib/supabase/server'
 import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
 import { runSql } from '@/lib/supabase-management'
@@ -18,10 +19,7 @@ import { runSql } from '@/lib/supabase-management'
 export const maxDuration = 60
 
 // Never run customer SQL against WyberAi's own platform database.
-const PLATFORM_REF = (() => {
-  const m = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').match(/https:\/\/([a-z0-9]+)\.supabase/i)
-  return m ? m[1] : ''
-})()
+const PLATFORM_REF = platformRef()
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
