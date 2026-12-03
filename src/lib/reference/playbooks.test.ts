@@ -1,0 +1,120 @@
+import { describe, it, expect, afterEach } from 'vitest'
+import { PLAYBOOKS, buildPlaybookPrompt, copyGuidance, draftPlaybook, gapsFor, lookGuidance, playbookFor, referencePlaybookEnabled, resolvePlaybook, validatePlaybook } from './playbooks'
+import { buildCopyPrompt } from '../website-spec/copy'
+import { generateWebsite } from '../website-spec'
+import { WYBER_UI_KIT_SOURCE } from '../wyber-ui-kit'
+import { GALLERY } from '../component-gallery'
+
+const before = process.env.REFERENCE_PLAYBOOK
+afterEach(() => { if (before === undefined) delete process.env.REFERENCE_PLAYBOOK; else process.env.REFERENCE_PLAYBOOK = before })
+
+describe('the written playbooks', () => {
+  it('every one is complete and passes the same check a drafted one must pass', () => {
+    for (const p of Object.values(PLAYBOOKS)) {
+      const { id: _i, basis: _b, ...rest } = p
+      expect(validatePlaybook(rest), p.id).toEqual([])
+      expect(p.basis.length).toBeGreaterThan(30)
+    }
+  })
+  it('are honest about where they came from', () => {
+    expect(PLAYBOOKS.dental.basis).toMatch(/^Researched /)
+    for (const id of ['restaurant', 'fitness', 'salon']) expect(PLAYBOOKS[id].basis).toContain('Not yet researched')
+  })
+  it('hold patterns, never a site to copy, an address or an invented fact', () => {
+    for (const p of Object.values(PLAYBOOKS)) {
+      const text = JSON.stringify(p)
+      expect(text, p.id).not.toMatch(/https?:\/\/|www\./i)
+      expect(text, p.id).not.toMatch(/\b(copy|clone|imitate)\b[^.]{0,30}\b(site|website)\b/i)
+    }
+  })
+})
+
+describe('finding the playbook', () => {
+  it('matches the business, not stray words', () => {
+    expect(playbookFor('4 lines about my dental clinic in Pune')?.id).toBe('dental')
+    expect(playbookFor('Website for an orthodontist')?.id).toBe('dental')
+    expect(playbookFor('A cafe in Goa')?.id).toBe('restaurant')
+    expect(playbookFor('Rice exporter in Bidar')).toBeNull()
+  })
+  it('is off unless exactly "on"', async () => {
+    delete process.env.REFERENCE_PLAYBOOK
+    expect(referencePlaybookEnabled()).toBe(false)
+    let asked = 0
+    const call = async () => { asked++; return { text: '{}', inputTokens: 0, outputTokens: 0 } }
+    expect(await resolvePlaybook('dental clinic', call, () => {})).toBeNull()
+    expect(asked).toBe(0)
+    process.env.REFERENCE_PLAYBOOK = 'true'
+    expect(referencePlaybookEnabled()).toBe(false)
+  })
+  it('uses a written one without any model call, and never throws', async () => {
+    process.env.REFERENCE_PLAYBOOK = 'on'
+    let asked = 0
+    const call = async () => { asked++; throw new Error('down') }
+    expect((await resolvePlaybook('a dental clinic', call, () => {}))?.id).toBe('dental')
+    expect(asked).toBe(0)
+    expect(await resolvePlaybook('a tractor spare parts shop', call, () => {})).toBeNull()
+  })
+})
+
+describe('a drafted playbook', () => {
+  const good = (() => { const { id: _i, basis: _b, ...rest } = PLAYBOOKS.salon; return { ...rest, label: 'Veterinary clinic' } })()
+  it('is accepted when complete and marked as drafted, not researched', async () => {
+    const p = await draftPlaybook('a vet clinic', async () => ({ text: JSON.stringify(good), inputTokens: 5, outputTokens: 5 }), () => {})
+    expect(p?.id).toBe('drafted')
+    expect(p?.basis).toContain('Not researched')
+  })
+  it('is refused when incomplete, tells the builder to copy a site, or carries an address', async () => {
+    expect(validatePlaybook({ ...good, bestDo: [] }).length).toBeGreaterThan(0)
+    expect(validatePlaybook({ ...good, voice: 'Copy the design of the leading site exactly' }).join()).toContain('copy a site')
+    expect(validatePlaybook({ ...good, avoid: ['see https://example.com', 'second thing to avoid'] }).join()).toContain('web addresses')
+    expect(await draftPlaybook('x', async () => ({ text: '{"label":"x"}', inputTokens: 0, outputTokens: 0 }), () => {})).toBeNull()
+  })
+  it('the request asks for patterns and forbids naming sites', () => {
+    const p = buildPlaybookPrompt('a vet clinic')
+    expect(p.system).toContain('Patterns only')
+    expect(p.system).toContain('never name a site'.replace('never', 'Never'))
+  })
+})
+
+describe('what the builder is told', () => {
+  it('the look guidance carries the feel and what to avoid', () => {
+    const g = lookGuidance(PLAYBOOKS.dental)
+    expect(g).toContain('clean, calm and light')
+    expect(g).toContain('stock photos of models')
+  })
+  it('the copy prompt gets the story and the proof, and still forbids invention', () => {
+    const spec = { brief: { facts: {}, intent: 'local-service', goalAction: 'book', industry: 'dental' }, sections: [], direction: { name: 'D', group: 'g' }, seo: { titleMax: 60, descMin: 100, descMax: 160 }, motion: { highlight: false }, images: [] } as never
+    const withGuide = buildCopyPrompt(spec, 'dental clinic', copyGuidance(PLAYBOOKS.dental))
+    expect(withGuide.system).toContain('Meet the dentist')
+    expect(withGuide.system).toContain('never invent names')
+    expect(withGuide.system).toContain('facts only from the owner')
+    expect(buildCopyPrompt(spec, 'dental clinic').system).not.toContain('Meet the dentist')
+  })
+  it('a real website build reads the playbook when it is on, and not when it is off', async () => {
+    const seen: string[] = []
+    const write = async (system: string, user: string) => {
+      seen.push(system + '\n' + user)
+      return { text: '{}', inputTokens: 0, outputTokens: 0 }
+    }
+    delete process.env.REFERENCE_PLAYBOOK
+    await generateWebsite({ prompt: 'A website for my dental clinic in Pune. Open 9 to 6.', seed: 's1' }, { writeCopy: write }).catch(() => null)
+    expect(seen.join('\n')).not.toContain('Category reference')
+    expect(seen.join('\n')).not.toContain('Reference for a dental clinic')
+    seen.length = 0
+    process.env.REFERENCE_PLAYBOOK = 'on'
+    const r = await generateWebsite({ prompt: 'A website for my dental clinic in Pune. Open 9 to 6.', seed: 's1' }, { writeCopy: write }).catch(() => null)
+    const all = seen.join('\n')
+    expect(all).toContain('Reference for a dental clinic')
+    expect(all).toContain('Category reference: Dental clinic')
+    if (r && 'notes' in r) expect(JSON.stringify(r.notes ?? '')).toContain('researched')
+  })
+})
+
+describe('the honest list of what we cannot show yet', () => {
+  it('names the dental pieces the kit does not have', () => {
+    const have = (name: string) => WYBER_UI_KIT_SOURCE.toLowerCase().includes(name.replace(/ /g, '').toLowerCase()) || GALLERY.some(g => g.label.toLowerCase().includes(name.toLowerCase()))
+    const gaps = gapsFor(PLAYBOOKS.dental, have)
+    expect(gaps).toContain('before and after slider')
+    expect(gaps).toContain('sticky mobile booking bar')
+  })
+})

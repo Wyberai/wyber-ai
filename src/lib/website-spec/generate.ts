@@ -7,6 +7,7 @@ import { buildLanguagePrompt, languagesFromReply, validateLanguageReply } from '
 import type { ModelCall, ModelReply } from '../build-spec/types'
 import { buildCopyPrompt, normalizeCopy, validateCopy } from './copy'
 import { askLookBrief, drawLook } from '../build-spec/look'
+import { copyGuidance, lookGuidance, resolvePlaybook, type CategoryPlaybook } from '../reference/playbooks'
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
 import { repairLengths } from '../build-spec/trim'
 import { planWebsite } from './plan'
@@ -60,6 +61,8 @@ export async function generateWebsite(input: GenerateInput, deps: GenerateDeps):
   const onUsage = (r: ModelReply) => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens }
   const notes: string[] = []
   let spec: BuildSpec
+  // REFERENCE_PLAYBOOK=on (default off): what the strongest sites in this category do guides the look and the words.
+  let playbook: CategoryPlaybook | null = null
   try {
     // The art director decides how this business should look; a direction the owner chose in Plan Mode is never overridden.
     const facts = input.facts ?? parseFactsFromPrompt(input.prompt)
@@ -71,7 +74,9 @@ export async function generateWebsite(input: GenerateInput, deps: GenerateDeps):
       if (!checked.ok) return { ok: false, reason: checked.reason, usage }
       kind = checked.kind
     }
-    const brief = input.directionId ? null : await askLookBrief(stripFactsSuffix(input.prompt), 'website', deps.writeCopy, onUsage)
+    playbook = await resolvePlaybook(stripFactsSuffix(input.prompt), deps.writeCopy, onUsage)
+    if (playbook) notes.push(`reference: ${playbook.id} playbook (${playbook.id === 'drafted' ? 'drafted, not researched' : playbook.basis.startsWith('Researched') ? 'researched' : 'written from general knowledge'})`)
+    const brief = input.directionId ? null : await askLookBrief(stripFactsSuffix(input.prompt) + (playbook ? `${'\n'}${'\n'}` + lookGuidance(playbook) : ''), 'website', deps.writeCopy, onUsage)
     if (!brief && !input.directionId) notes.push('look: kept the keyword choice')
     // THE RULE: a design that exists is never built again unless the user asked for exactly that. Draw with new seeds until one is free.
     const sameOnPurpose = Boolean(input.directionId) || wantsSameDesign(input.prompt)
@@ -100,7 +105,7 @@ export async function generateWebsite(input: GenerateInput, deps: GenerateDeps):
     langPromise = askForJson<{ languages: string[] }>({ call: deps.writeCopy, system: lp.system, user: lp.user, onUsage, timeoutMs: 20000, attempts: 1, validate: validateLanguageReply })
   }
 
-  const { system, user } = buildCopyPrompt(spec, stripFactsSuffix(input.prompt))
+  const { system, user } = buildCopyPrompt(spec, stripFactsSuffix(input.prompt), playbook ? copyGuidance(playbook) : undefined)
   const written = await askForJson<SiteCopy>({ scrub: scrubClaims, prepare: v => repairLengths(v, validateCopy(spec, v as SiteCopy)),
     call: deps.writeCopy, system, user, onUsage,
     validate: v => validateCopy(spec, v as SiteCopy).map(i => `${i.path}: ${i.message}`),

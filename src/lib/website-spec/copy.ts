@@ -70,7 +70,7 @@ export function validateCopy(spec: BuildSpec, copy: SiteCopy): CopyIssue[] {
 }
 
 /** The instruction the copy writer (Sonnet) receives. It writes slots, never code, and returns one JSON object. */
-export function buildCopyPrompt(spec: BuildSpec, businessPrompt: string): { system: string; user: string } {
+export function buildCopyPrompt(spec: BuildSpec, businessPrompt: string, guidance?: string): { system: string; user: string } {
   const f = spec.brief.facts
   const lines = spec.sections.map(s => {
     const n = s.count.max ? ` (${s.count.min === s.count.max ? s.count.min : s.count.min + ' to ' + s.count.max} items${s.variant === 'cards' ? ', a multiple of 3' : ''})` : ''
@@ -83,6 +83,7 @@ export function buildCopyPrompt(spec: BuildSpec, businessPrompt: string): { syst
     'The seo.title must read "<what it is> in <city> | <detail>", with no invented name. Write about 700 words of visible copy across the whole site.',
     'Plain, specific sentences a real customer would understand. Every FAQ answer starts with the direct answer in its first sentence.',
     `Voice: the design direction is "${spec.direction.name}" (${spec.direction.group}); let it shape tone, not facts.`,
+    ...(guidance ? [guidance, 'The category reference shapes what to emphasise and how to say it. It never overrides the rules above: facts only from the owner.'] : []),
   ].join('\n')
   const user = [
     `Business brief: ${businessPrompt}`,
