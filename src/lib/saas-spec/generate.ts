@@ -7,6 +7,7 @@ import type { ModelCall, ModelReply } from '../build-spec/types'
 import { isIndianPrompt } from '../build-spec/locale'
 import { chooseShape, SAAS_LIMITS } from '../app-spec/choose'
 import { askLookBrief, drawLook } from '../build-spec/look'
+import { withLaunchPack } from '../launch-pack'
 import { lookGuidanceFor } from '../reference/playbooks'
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
 import { repairLengths } from '../build-spec/trim'
@@ -95,6 +96,7 @@ export async function generateSaas(input: SaasGenerateInput, deps: { write: Mode
 
   let files: Record<string, string>
   try { files = renderSaas(spec, model, copy).files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
+  { const f = parseFactsFromPrompt(input.prompt); files = withLaunchPack('saas', files, { name: model.app.appName, prompt: input.prompt, email: f.email, phone: f.phone, city: f.city }) }
   const { text, paths } = toFileBlocks(files)
   return { ok: true, text, spec, model, usage, notes, paths }
 }

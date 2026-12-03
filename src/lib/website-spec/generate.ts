@@ -7,6 +7,7 @@ import { buildLanguagePrompt, languagesFromReply, validateLanguageReply } from '
 import type { ModelCall, ModelReply } from '../build-spec/types'
 import { buildCopyPrompt, normalizeCopy, validateCopy } from './copy'
 import { askLookBrief, drawLook } from '../build-spec/look'
+import { withLaunchPack } from '../launch-pack'
 import { copyGuidance, lookGuidance, resolvePlaybook, type CategoryPlaybook } from '../reference/playbooks'
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
 import { repairLengths } from '../build-spec/trim'
@@ -146,6 +147,8 @@ export async function generateWebsite(input: GenerateInput, deps: GenerateDeps):
 
   let files: Record<string, string>
   try { files = renderWebsite(spec, copy, translations).files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
+  // LAUNCH_PACK=on: the 23 project files, the security and launch checklists and a draft privacy policy and terms ship with the first build.
+  files = withLaunchPack('website', files, { name: copy.brand || spec.brief.facts.name || '', prompt: input.prompt, email: spec.brief.facts.email, phone: spec.brief.facts.phone, city: spec.brief.facts.city })
 
   // Entry file last, like the sequential path, so a cut-off never loses it.
   const order = Object.keys(files).sort((a, b) => (a === 'src/App.tsx' ? 1 : 0) - (b === 'src/App.tsx' ? 1 : 0))

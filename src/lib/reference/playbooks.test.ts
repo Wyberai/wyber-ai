@@ -170,3 +170,35 @@ describe('web apps and SaaS read the look guidance too', () => {
     expect(readFileSync('src/lib/saas-spec/generate.ts', 'utf8')).toContain('lookGuidanceFor(input.prompt)')
   })
 })
+
+describe('the phone booking bar in each situation', () => {
+  it('shows Book and Call, Call alone for a phone-only clinic, and nothing with neither', async () => {
+    const { build } = await import('esbuild')
+    const { mkdtempSync, writeFileSync, mkdirSync } = await import('node:fs')
+    const path = await import('node:path')
+    const { createRequire } = await import('node:module')
+    const { renderToStaticMarkup } = await import('react-dom/server')
+    const React = await import('react')
+    const { WYBER_SECTIONS_SOURCE } = await import('../wyber-sections')
+    const cache = path.resolve('node_modules', '.cache'); mkdirSync(cache, { recursive: true })
+    const dir = mkdtempSync(path.join(cache, 'bar-')); mkdirSync(path.join(dir, 'src'), { recursive: true })
+    writeFileSync(path.join(dir, 'src', 'wyber-ui.tsx'), WYBER_UI_KIT_SOURCE)
+    writeFileSync(path.join(dir, 'src', 'wyber-sections.tsx'), WYBER_SECTIONS_SOURCE)
+    const entry = path.join(dir, 'src', 'App.tsx')
+    writeFileSync(entry, `import React from 'react'
+import { BookingBar } from './wyber-sections'
+export const both = () => <BookingBar cta="Book a visit" onCta={() => {}} phone="+91 90000 00000" />
+export const phoneOnly = () => <BookingBar phone="+91 90000 00000" />
+export const neither = () => <BookingBar />
+`)
+    const out = path.join(dir, 'out.cjs')
+    await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'cjs', platform: 'node', jsx: 'automatic', logLevel: 'silent', nodePaths: [path.resolve('node_modules')], external: ['react', 'react-dom', 'react/jsx-runtime'] })
+    const m = createRequire(import.meta.url)(out)
+    const html = (c: () => unknown) => renderToStaticMarkup(React.createElement(c as never))
+    expect(html(m.both)).toContain('Book a visit')
+    expect(html(m.both)).toContain('href="tel:+919000000000"')
+    expect(html(m.phoneOnly)).toContain('href="tel:+919000000000"')
+    expect(html(m.phoneOnly)).not.toContain('<button')
+    expect(html(m.neither)).toBe('')
+  }, 60000)
+})

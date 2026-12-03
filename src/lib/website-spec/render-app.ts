@@ -503,7 +503,7 @@ ${langToggleCode}${factsCode}${tickerCode}  const headerCta = (langToggle || has
         ${sx && mo.reveal ? '{tickerItems.length >= 3 && <div className="pb-4 md:pb-8"><FactTicker items={tickerItems} label={T.area} /></div>}' : ''}
         ${bodies.join('\n        ')}
       </main>
-      ${sx && spec.clinicParts ? '{hasContact && <BookingBar label={BRAND} cta={COPY.hero.cta} onCta={() => go(primaryHref)} phone={OWNER.phone || undefined} />}' : ''}
+      ${sx && spec.clinicParts ? '{(hasContact || OWNER.phone) && <BookingBar label={BRAND} cta={hasContact ? COPY.hero.cta : undefined} onCta={hasContact ? () => go(primaryHref) : undefined} phone={OWNER.phone || undefined} />}' : ''}
       ${mo.stickyCta ? '{hasContact && <StickyCTABar message={BRAND} ctaLabel={COPY.hero.cta} onCta={() => go(primaryHref)} />}' : ''}
       ${mo.backToTop && !mo.stickyCta ? '<BackToTop />' : ''}
       <${Foot}

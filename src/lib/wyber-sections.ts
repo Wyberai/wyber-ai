@@ -1028,13 +1028,16 @@ export function TreatmentFinder({ eyebrow, title, description, needs, cta, onCta
 }
 
 /** A booking bar fixed to the bottom of a phone screen, with a call link beside it. It never covers the page on a computer. */
-export function BookingBar({ label, cta, onCta, phone, phoneLabel }: { label?: string; cta: string; onCta: () => void; phone?: string; phoneLabel?: string }) {
+export function BookingBar({ label, cta, onCta, phone, phoneLabel }: { label?: string; cta?: string; onCta?: () => void; phone?: string; phoneLabel?: string }) {
+  const canBook = Boolean(cta && onCta)
+  if (!canBook && !phone) return null
+  const call = phone ? 'tel:' + phone.replace(/[^0-9+]/g, '') : undefined
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background p-3 md:hidden" role="region" aria-label="Book a visit">
       <div className="mx-auto flex max-w-xl items-center gap-3">
         {label && <p className="hidden min-w-0 flex-1 truncate text-sm text-muted-foreground min-[380px]:block">{label}</p>}
-        {phone && <a href={'tel:' + phone.replace(/[^0-9+]/g, '')} className={cn('inline-flex h-12 shrink-0 items-center rounded-xl border border-border px-4 text-base font-medium text-foreground', FOCUS)}>{phoneLabel ?? 'Call'}</a>}
-        <button type="button" onClick={onCta} className={cn('inline-flex h-12 flex-1 items-center justify-center rounded-xl border border-primary bg-primary px-5 text-base font-medium text-primary-foreground', FOCUS)}>{cta}</button>
+        {call && <a href={call} className={cn('inline-flex h-12 items-center justify-center rounded-xl border px-4 text-base font-medium', FOCUS, canBook ? 'shrink-0 border-border text-foreground' : 'flex-1 border-primary bg-primary text-primary-foreground')}>{phoneLabel ?? 'Call'}</a>}
+        {canBook && <button type="button" onClick={onCta} className={cn('inline-flex h-12 flex-1 items-center justify-center rounded-xl border border-primary bg-primary px-5 text-base font-medium text-primary-foreground', FOCUS)}>{cta}</button>}
       </div>
     </div>
   )

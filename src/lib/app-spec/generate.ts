@@ -6,6 +6,7 @@ import type { ModelCall } from '../build-spec/types'
 import { chooseShape, specFitCheckEnabled, NOT_A_RECORD_APP } from './choose'
 import { APP_LIMITS } from './intents'
 import { askLookBrief, drawLook } from '../build-spec/look'
+import { withLaunchPack } from '../launch-pack'
 import { lookGuidanceFor } from '../reference/playbooks'
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
 import { buildModelPrompt, normalizeModel, validateModel } from './model'
@@ -71,6 +72,7 @@ export async function generateApp(input: AppGenerateInput, deps: { writeModel: M
 
   let files: Record<string, string>
   try { files = renderApp(spec, model, isIndianPrompt(input.prompt) ? '₹' : '$').files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
+  files = withLaunchPack('webapp', files, { name: model.appName, prompt: input.prompt, email: facts.email, phone: facts.phone, city: facts.city })
   const order = Object.keys(files).sort((a, b) => (a === 'src/App.tsx' ? 1 : 0) - (b === 'src/App.tsx' ? 1 : 0))
   const text = order.map(p => '[progress: Wrote ' + p + ']\n<file path="' + p + '">\n' + files[p] + '\n</file>\n').join('')
   return { ok: true, text, spec, model, usage, notes, paths: order }
