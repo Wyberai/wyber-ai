@@ -26,6 +26,8 @@ export interface ProjectRecords {
   builds: { at: string; stage: string; model: string }[]
   /** Errors the published app reported. Null when they could not be read, which is different from none. */
   errors: { at: string; message: string; count: number }[] | null
+  /** What the first build already knew (brief, plan, data model), written from its own structured data. Shown only where the person has written nothing, and labelled as planned by WyberAi. */
+  planned?: { purpose: string; design: string; flows: string; acceptance: string; roadmap: string; decisions: string; rules: string }
 }
 
 const text = (v: { content?: string } | string): string => (typeof v === 'string' ? v : (v?.content ?? ''))
@@ -152,6 +154,9 @@ export function buildProjectFiles(records: ProjectRecords): Record<ProjectFileNa
   const acceptance = [sectionLike(sections, /acceptance|definition of done/), ...doneWhen.map(d => `- ${d}`)].filter(Boolean).join('\n\n')
   const plans = [sectionLike(sections, /roadmap|tasks|to ?do|next/), [...knowledge.matchAll(/^[ \t]*[-*][ \t]+\[[ xX]\].*$/gm)].map(m => m[0].trim()).join('\n')].filter(Boolean).join('\n\n')
   const protectedList = protectedPatterns(knowledge)
+  const pl = records.planned
+  // The person's own words win. With none, the plan the build was made from is shown, and says so.
+  const withPlan = (own: string, planned: string | undefined, hint: string): string => own || (planned ? `_Planned by WyberAi from your request and the build plan. Write your own under “${hint}” in the Knowledge tab and it replaces this._\n\n${planned}` : writeUnder(hint))
   const found = checkApp(records.files)
   const kind = f.mobile ? 'mobile app (Expo / React Native)' : 'web app'
   const runSteps = f.scripts.length
@@ -168,7 +173,7 @@ export function buildProjectFiles(records: ProjectRecords): Record<ProjectFileNa
 
   const out: Record<ProjectFileName, string> = {
     'README.md': doc(name, FROM_YOU,
-      part('What it is', purpose || (requests[0] ? `The first request was: “${requests[0].text}”` : writeUnder('What this app must do'))),
+      part('What it is', purpose || (pl ? pl.purpose : requests[0] ? `The first request was: “${requests[0].text}”` : writeUnder('What this app must do'))),
       part('How to run it', runSteps),
       part('Settings it needs', bullets(f.env.map(n => `\`${n}\``), 'The code reads no settings from the environment.')),
       part('Where to look next', 'Start with MENTAL-MODEL.md for a plain explanation, HANDOVER.md for where things stand, and CONSTRAINTS.md before changing anything.')),
@@ -198,21 +203,21 @@ export function buildProjectFiles(records: ProjectRecords): Record<ProjectFileNa
       'This list is not a security check of these packages.'),
     '.env.example': f.env.length ? envExample(f.env) : '# The code reads no settings from the environment, so no .env file is needed.\n',
     'PRD.md': doc('What the app must do', FROM_YOU,
-      part('Written by you', purpose || writeUnder('What this app must do')),
+      part(purpose || !pl ? 'Written by you' : 'Planned by WyberAi', withPlan(purpose, pl?.purpose, 'What this app must do')),
       part('What you asked for, in order', bullets(requests.map(r => `${day(r.at)}: ${r.text}`), 'No requests are recorded.'))),
     'DESIGN.md': doc('Design', FROM_YOU,
-      part('Written by you', design || writeUnder('Design and technology')),
+      part(design || !pl ? 'Written by you' : 'Planned by WyberAi', withPlan(design, pl?.design, 'Design and technology')),
       part('Style files in the project', bullets(f.paths.filter(p => /\.(css|scss)$|(^|\/)theme\.(tsx?|jsx?)$|tailwind\.config\./.test(p)).map(p => `\`${p}\``), 'No separate style files were found.'))),
     'USER_FLOWS.md': doc('Ways through the app', FROM_CODE,
       part('Screens', bullets([...f.routes.map(r => `Route \`${r}\``), ...f.screens.map(p => `\`${p}\``)], 'No separate screens were found.')),
       part('Links between them', bullets([...f.links].map(([from, to]) => `\`${from}\` leads to ${to.map(t => `\`${t}\``).join(', ')}`), 'No fixed links between screens were found.')),
-      part('Described by you', sectionLike(sections, /flow|journey/) || writeUnder('User journeys'))),
+      part(sectionLike(sections, /flow|journey/) || !pl ? 'Described by you' : 'Planned by WyberAi', withPlan(sectionLike(sections, /flow|journey/), pl?.flows, 'User journeys'))),
     'FLOW.md': doc('How data moves', FROM_CODE,
       part('Saved in the browser or phone', bullets(f.browserStorage.map(p => `\`${p}\``), 'No such code was found.')),
       part('Sent to or read from a database', bullets([...f.databaseCalls].map(([t, where]) => `${t}: ${where.map(p => `\`${p}\``).join(', ')}`), 'No database calls were found.')),
       part('Sent to outside services', bullets([...f.hosts].map(([h, where]) => `${h}: ${where.map(p => `\`${p}\``).join(', ')}`), 'No fixed outside addresses were found.'))),
     'ACCEPTANCE_CRITERIA.md': doc('How to tell it is done', FROM_YOU,
-      acceptance || writeUnder('Acceptance criteria'),
+      withPlan(acceptance, pl?.acceptance, 'Acceptance criteria'),
       'WyberAi has not tested the app against these.'),
     'CHECKLIST.md': doc('Checks before real use', 'Only the boxes WyberAi can answer from the files and records are ticked. The rest are for you.',
       [
@@ -230,15 +235,15 @@ export function buildProjectFiles(records: ProjectRecords): Record<ProjectFileNa
       part('Filler text to replace', findingsList(found, 'filler')),
       CHECKS_NOTE),
     'ROADMAP.md': doc('What comes next', FROM_YOU,
-      part('Plans and tasks you wrote', plans || writeUnder('Tasks')),
+      part(plans || !pl ? 'Plans and tasks you wrote' : 'Planned by WyberAi', withPlan(plans, pl?.roadmap, 'Tasks')),
       part('Notes left in the code', bullets(f.todos, 'No TODO or FIXME notes were found.'))),
     'MENTAL-MODEL.md': doc(`${name} in plain words`, FROM_YOU,
-      part('What it is for', purpose || (requests[0] ? `You first asked for: “${requests[0].text}”` : writeUnder('What this app must do'))),
+      part('What it is for', purpose || (pl ? pl.purpose : requests[0] ? `You first asked for: “${requests[0].text}”` : writeUnder('What this app must do'))),
       part('What it is made of', `It is a ${kind}. It has ${f.routes.length + f.screens.length || 'no separately listed'} screen${f.routes.length + f.screens.length === 1 ? '' : 's'}${f.server.length ? ` and ${f.server.length} server file${f.server.length === 1 ? '' : 's'}` : ' and no server code of its own'}.`),
       part('Where information is kept', dataSentence),
       part('Is it online?', records.publishedUrl ? `Yes, at ${records.publishedUrl}.` : 'No, it is not published.')),
     'CONSTRAINTS.md': doc('Rules that must be kept', FROM_YOU,
-      part('Your rules', rules || writeUnder('Project rules')),
+      part(rules || !pl ? 'Your rules' : 'Starting rules from WyberAi', withPlan(rules, pl?.rules, 'Project rules')),
       part('Files that must never change', bullets(protectedList.map(p => `\`${p}\``), 'None listed. Add a line “Never change these files:” with the file names.'))),
     'AGENTS.md': doc('Instructions for AI coding tools', 'For any AI tool that works on this code. It repeats the owner’s own rules; follow them.',
       part('Before changing anything', 'Read CONSTRAINTS.md, DECISIONS.md and HANDOVER.md in this folder.'),
@@ -246,7 +251,7 @@ export function buildProjectFiles(records: ProjectRecords): Record<ProjectFileNa
       part('Owner’s rules', rules || 'The owner has not written rules yet.'),
       part('Never change these files', bullets(protectedList.map(p => `\`${p}\``), 'None listed.')),
       part('Always', '- Never commit a .env file or put a secret key in the code.\n- Do not claim something works unless it was run.')),
-    'DECISIONS.md': doc('Decisions', FROM_YOU, decisions || writeUnder('Decisions and known problems')),
+    'DECISIONS.md': doc('Decisions', FROM_YOU, withPlan(decisions, pl?.decisions, 'Decisions and known problems')),
     'HANDOVER.md': doc('Where things stand', FROM_RECORD,
       part('Latest changes', list(lastChanges.map(changeRow), 'No changes are recorded.')),
       part('What WyberAi remembers about this project', memory || 'Nothing is saved yet.'),

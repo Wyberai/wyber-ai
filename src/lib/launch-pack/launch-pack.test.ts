@@ -133,3 +133,51 @@ describe('the four builders use it', () => {
     for (const f of ['website-spec', 'app-spec', 'saas-spec', 'mobile-spec']) expect(readFileSync(`src/lib/${f}/generate.ts`, 'utf8'), f).toContain('withLaunchPack(')
   })
 })
+
+describe('the 23 files say something real on day one', () => {
+  it('a website’s PRD, design, flows, acceptance, roadmap and decisions come from the plan, and are labelled as planned', async () => {
+    const { summaryFromWebsite } = await import('./index')
+    const { d, files } = websiteFiles()
+    const spec = planWebsite(d.prompt, { seed: d.seed, facts: d.facts, clinicParts: true })
+    const pack = buildLaunchPack({ kind: 'website', name: d.copy.brand, prompt: d.prompt, files, plan: summaryFromWebsite(spec, d.copy, d.prompt) })
+    const prd = pack['docs/wyber/PRD.md']
+    expect(prd).toContain('Planned by WyberAi')
+    expect(prd).not.toContain('Not written yet')
+    expect(prd).toContain(d.copy.brand)
+    expect(pack['docs/wyber/DESIGN.md']).toContain(spec.direction.name)
+    expect(pack['docs/wyber/USER_FLOWS.md']).toContain(spec.sections[0].nav ?? spec.sections[0].id)
+    expect(pack['docs/wyber/USER_FLOWS.md']).not.toContain('one concrete line each')
+    expect(pack['docs/wyber/ACCEPTANCE_CRITERIA.md']).not.toMatch(/no invented facts.|answered first-sentence-direct/)
+    expect(pack['docs/wyber/ACCEPTANCE_CRITERIA.md']).toContain('phone width')
+    expect(pack['docs/wyber/ACCEPTANCE_CRITERIA.md']).not.toContain('Not written yet')
+    expect(pack['docs/wyber/ROADMAP.md']).toContain('- [ ] Replace sample text')
+    expect(pack['docs/wyber/DECISIONS.md']).toContain('treatment finder')
+    expect(pack['docs/wyber/CONSTRAINTS.md']).toContain('Starting rules from WyberAi')
+  })
+  it('a web app’s docs list its records and numbers; a mobile app’s say the records stay on the phone', async () => {
+    const { summaryFromApp } = await import('./index')
+    const a = appFiles()
+    const app = buildLaunchPack({ kind: 'webapp', name: a.d.model.appName, prompt: a.d.prompt, files: a.files, plan: summaryFromApp('webapp', planApp(a.d.prompt, { seed: a.d.seed }), a.d.model, a.d.prompt) })
+    for (const e of a.d.model.entities) expect(app['docs/wyber/PRD.md']).toContain(e.label)
+    expect(app['docs/wyber/ACCEPTANCE_CRITERIA.md']).toContain('still there after reloading')
+    const m = mobileFiles()
+    const mob = buildLaunchPack({ kind: 'mobile', name: m.d.model.appName, prompt: m.d.prompt, files: m.files, plan: summaryFromApp('mobile', planMobile(m.d.prompt, { seed: m.d.seed }), m.d.model, m.d.prompt) })
+    expect(mob['docs/wyber/DECISIONS.md']).toContain('on the phone')
+  })
+  it('without a plan the files are exactly as before, so nothing changes for an edit or an import', () => {
+    const { d, files } = websiteFiles()
+    const pack = buildLaunchPack({ kind: 'website', name: d.copy.brand, prompt: d.prompt, files })
+    expect(pack['docs/wyber/PRD.md']).toContain('Not written yet')
+  })
+  it('the person’s own words still win over the plan', async () => {
+    const { buildProjectFiles } = await import('../project-files/build')
+    const out = buildProjectFiles({ name: 'x', files: {}, knowledge: '## What this app must do\nMy own purpose.', memory: '', publishedUrl: null, requests: [], changes: [], restorePoints: [], builds: [], errors: null,
+      planned: { purpose: 'PLANNED PURPOSE', design: 'd', flows: 'f', acceptance: 'a', roadmap: 'r', decisions: 'x', rules: 'y' } })
+    expect(out['PRD.md']).toContain('My own purpose.')
+    expect(out['PRD.md']).not.toContain('PLANNED PURPOSE')
+  })
+  it('all four builders pass their plan in', async () => {
+    const { readFileSync } = await import('node:fs')
+    for (const f of ['website-spec', 'app-spec', 'saas-spec', 'mobile-spec']) expect(readFileSync(`src/lib/${f}/generate.ts`, 'utf8'), f).toMatch(/plan: summaryFrom(Website|App)\(/)
+  })
+})

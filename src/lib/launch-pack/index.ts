@@ -14,13 +14,15 @@
 import { buildProjectFiles, atProjectPaths } from '../project-files/build'
 import { checkApp, CHECKS_NOTE } from '../app-checks'
 import { scanForExposedSecrets } from '../security-scan'
+import { plannedText, type PlanSummary } from './plan-notes'
+export { summaryFromWebsite, summaryFromApp, plannedText, type PlanSummary } from './plan-notes'
 
 export const launchPackEnabled = (): boolean => process.env.LAUNCH_PACK === 'on'
 
 export type PackKind = 'website' | 'webapp' | 'saas' | 'mobile'
 type FileMap = Record<string, string | { content?: string }>
 
-export interface PackInput { kind: PackKind; name: string; prompt: string; files: FileMap; email?: string; phone?: string; city?: string }
+export interface PackInput { kind: PackKind; name: string; prompt: string; files: FileMap; email?: string; phone?: string; city?: string; /** What the build knew, so the project files can say it. */ plan?: PlanSummary }
 
 const text = (v: string | { content?: string } | undefined): string => (typeof v === 'string' ? v : (v?.content ?? ''))
 
@@ -233,6 +235,7 @@ export function buildLaunchPack(i: PackInput): Record<string, string> {
   const docs = atProjectPaths(buildProjectFiles({
     name: i.name, files: code, knowledge: '', memory: '', publishedUrl: null,
     requests: [{ at: now, text: i.prompt }], changes: [{ at: now, asked: i.prompt, files: Object.keys(code) }], restorePoints: [], builds: [], errors: null,
+    planned: i.plan ? plannedText(i.plan) : undefined,
   }))
   const out: Record<string, string> = { ...docs }
   const web = i.kind !== 'mobile'
@@ -251,7 +254,7 @@ export function buildLaunchPack(i: PackInput): Record<string, string> {
 }
 
 /** Adds the pack to a build's file map when the switch is on. The index page gets a favicon link when it has none. */
-export function withLaunchPack<T extends Record<string, string>>(kind: PackKind, files: T, ctx: { name: string; prompt: string; email?: string; phone?: string; city?: string }): T {
+export function withLaunchPack<T extends Record<string, string>>(kind: PackKind, files: T, ctx: { name: string; prompt: string; email?: string; phone?: string; city?: string; plan?: PlanSummary }): T {
   if (!launchPackEnabled()) return files
   try {
     const extra = buildLaunchPack({ kind, files, ...ctx })

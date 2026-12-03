@@ -9,7 +9,7 @@ import { chooseShape, specFitCheckEnabled, NOT_A_RECORD_APP } from '../app-spec/
 import { APP_LIMITS } from '../app-spec/intents'
 import type { AppModel, OwnerFacts } from '../app-spec/types'
 import { planMobile, type MobileSpec } from './plan'
-import { withLaunchPack } from '../launch-pack'
+import { withLaunchPack, summaryFromApp } from '../launch-pack'
 
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
 import { renderMobileApp } from './render'
@@ -77,7 +77,7 @@ export async function generateMobileApp(input: MobileGenerateInput, deps: { writ
 
   let files: Record<string, string>
   try { files = renderMobileApp(spec, model, isIndianPrompt(input.prompt) ? '₹' : '$', { name: facts.name, email: facts.email }).files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
-  files = withLaunchPack('mobile', files, { name: model.appName, prompt: input.prompt, email: facts.email, phone: facts.phone, city: facts.city })
+  files = withLaunchPack('mobile', files, { name: model.appName, prompt: input.prompt, email: facts.email, phone: facts.phone, city: facts.city, plan: summaryFromApp('mobile', spec, model, input.prompt, { notBuilt: spec.brief.notBuilt }) })
   const order = Object.keys(files).sort((a, b) => (a === 'App.tsx' ? 1 : 0) - (b === 'App.tsx' ? 1 : 0))
   const text = order.map(p => '[progress: Wrote ' + p + ']\n<file path="' + p + '">\n' + files[p] + '\n</file>\n').join('')
   return { ok: true, text, spec, model, usage, notes, paths: order }
