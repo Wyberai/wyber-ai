@@ -9,6 +9,10 @@ import { chooseShape, specFitCheckEnabled, NOT_A_RECORD_APP } from '../app-spec/
 import { APP_LIMITS } from '../app-spec/intents'
 import type { AppModel, OwnerFacts } from '../app-spec/types'
 import { planMobile, type MobileSpec } from './plan'
+import { buildMobileClassifierSystem, getMobileDirectionById } from '../mobile-directions'
+import { lookGuidanceFor } from '../reference/playbooks'
+import { referencePlaybookEnabled } from '../reference/playbooks'
+import { slopGate, slopGateEnabled } from '../pipeline/slop-gate'
 import { withLaunchPack, summaryFromApp } from '../launch-pack'
 
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
@@ -33,6 +37,17 @@ export function buildMobileModelPrompt(brief: AppIntentBrief, businessPrompt: st
 /** The parts of a phone layout that make two apps look alike. */
 export const mobileLayoutKey = (s: MobileSpec): string => [s.layout.structure, s.layout.rows, s.layout.density, s.layout.add, s.layout.titles].join('.')
 
+/** The mobile art director: which of the phone design directions fits this business, chosen by the model with the category playbook in view. */
+export async function askMobileDirection(prompt: string, call: ModelCall, onUsage: (r: { inputTokens: number; outputTokens: number }) => void): Promise<string | null> {
+  const asked = await askForJson<{ id: string }>({
+    call, attempts: 1, timeoutMs: 20_000, onUsage: r => onUsage(r),
+    system: buildMobileClassifierSystem(),
+    user: prompt.slice(0, 1500) + lookGuidanceFor(prompt),
+    validate: v => (getMobileDirectionById((v as { id?: string } | null)?.id) ? [] : ['id must be one of the listed direction ids']),
+  })
+  return asked.ok ? asked.value.id : null
+}
+
 export async function generateMobileApp(input: MobileGenerateInput, deps: { writeModel: ModelCall; checkText?: boolean; designs?: DesignRegistry | null }): Promise<MobileGenerateResult> {
   const startedAt = Date.now()
   const usage = { inputTokens: 0, outputTokens: 0 }
@@ -46,9 +61,12 @@ export async function generateMobileApp(input: MobileGenerateInput, deps: { writ
   try {
     // THE RULE (24 Nov 2026): a design that exists is never built again unless the user asked for exactly that. Draw with new seeds until one is free.
     const sameOnPurpose = Boolean(input.directionId) || wantsSameDesign(input.prompt)
+    // The art director chooses the direction (with the category playbook in view); a direction the person chose always wins.
+    const suggestedDirectionId = !input.directionId && referencePlaybookEnabled() ? await askMobileDirection(stripFactsSuffix(input.prompt), deps.writeModel, r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens }) : null
+    if (suggestedDirectionId) notes.push('look: art director chose ' + suggestedDirectionId)
     const picked = await claimUnique({
       seed: input.seed, registry: sameOnPurpose ? null : deps.designs, owner: input.seed,
-      build: seed => planMobile(stripFactsSuffix(input.prompt), { seed, facts, directionId: input.directionId }),
+      build: seed => planMobile(stripFactsSuffix(input.prompt), { seed, facts, directionId: input.directionId, suggestedDirectionId }),
       keyOf: s => designKey({ directionId: s.direction.id, layout: mobileLayoutKey(s) }),
       directionOf: s => s.direction.id,
     })
@@ -75,6 +93,10 @@ export async function generateMobileApp(input: MobileGenerateInput, deps: { writ
     notes.push(...checked.notes)
   }
 
+  if (slopGateEnabled()) {
+    const gated = await slopGate(model, { call: deps.writeModel, brief: stripFactsSuffix(input.prompt), onUsage: r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens }, allow: p => p[0] === 'tagline' || p[0] === 'homeIntro' || (p[0] === 'entities' && p[2] === 'blurb') })
+    if (validateModel(normalizeModel(gated.value)).length === 0) { model = normalizeModel(gated.value); notes.push(...gated.report.notes) } else notes.push('anti-slop: the cleaned text broke a model rule, so the original was kept')
+  }
   let files: Record<string, string>
   try { files = renderMobileApp(spec, model, isIndianPrompt(input.prompt) ? '₹' : '$', { name: facts.name, email: facts.email }).files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
   files = withLaunchPack('mobile', files, { name: model.appName, prompt: input.prompt, email: facts.email, phone: facts.phone, city: facts.city, plan: summaryFromApp('mobile', spec, model, input.prompt, { notBuilt: spec.brief.notBuilt }) })

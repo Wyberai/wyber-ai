@@ -11,7 +11,7 @@
 // Nothing here says a project is secure or compliant. It says what was checked in the code, what was found, what does not apply, and what only
 // the owner can do. Pure and deterministic: no model call, so it adds no time and no cost. Switched on by LAUNCH_PACK=on (default off).
 
-import { buildProjectFiles, atProjectPaths } from '../project-files/build'
+import { buildProjectFiles, atProjectPaths, type ProjectRecords } from '../project-files/build'
 import { checkApp, CHECKS_NOTE } from '../app-checks'
 import { scanForExposedSecrets } from '../security-scan'
 import { plannedText, type PlanSummary } from './plan-notes'
@@ -23,7 +23,7 @@ export const launchPackEnabled = (): boolean => process.env.LAUNCH_PACK === 'on'
 export type PackKind = 'website' | 'webapp' | 'saas' | 'mobile'
 type FileMap = Record<string, string | { content?: string }>
 
-export interface PackInput { kind: PackKind; name: string; prompt: string; files: FileMap; email?: string; phone?: string; city?: string; /** What the build knew, so the project files can say it. */ plan?: PlanSummary }
+export interface PackInput { kind: PackKind; name: string; prompt: string; files: FileMap; email?: string; phone?: string; city?: string; /** What the build knew, so the project files can say it. */ plan?: PlanSummary; /** The project's real history, when it is built after the fact (the ensure route). */ records?: ProjectRecords }
 
 const text = (v: string | { content?: string } | undefined): string => (typeof v === 'string' ? v : (v?.content ?? ''))
 
@@ -235,7 +235,7 @@ export function buildLaunchPack(i: PackInput): Record<string, string> {
   const f = factsOf(i.files)
   const now = new Date().toISOString()
   const code = Object.fromEntries(Object.entries(i.files).filter(([p]) => !p.startsWith('docs/')))
-  const docs = atProjectPaths(buildProjectFiles({
+  const docs = atProjectPaths(buildProjectFiles(i.records ? { ...i.records, files: code, planned: i.plan ? plannedText(i.plan) : i.records.planned } : {
     name: i.name, files: code, knowledge: '', memory: '', publishedUrl: null,
     requests: [{ at: now, text: i.prompt }], changes: [{ at: now, asked: i.prompt, files: Object.keys(code) }], restorePoints: [], builds: [], errors: null,
     planned: i.plan ? plannedText(i.plan) : undefined,

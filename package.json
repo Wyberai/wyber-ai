@@ -10,7 +10,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "score:briefs": "node scripts/score-briefs.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.78",

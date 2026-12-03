@@ -7,6 +7,7 @@ import type { ModelCall, ModelReply } from '../build-spec/types'
 import { isIndianPrompt } from '../build-spec/locale'
 import { chooseShape, SAAS_LIMITS } from '../app-spec/choose'
 import { askLookBrief, drawLook } from '../build-spec/look'
+import { slopGate, slopGateEnabled } from '../pipeline/slop-gate'
 import { withLaunchPack, summaryFromApp } from '../launch-pack'
 import { lookGuidanceFor } from '../reference/playbooks'
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
@@ -94,6 +95,10 @@ export async function generateSaas(input: SaasGenerateInput, deps: { write: Mode
     copy = checked.copy
   }
 
+  if (slopGateEnabled()) {
+    const gatedCopy = await slopGate(copy, { call: deps.write, brief: input.prompt, onUsage })
+    if (validateCopy(spec.site, gatedCopy.value).length === 0) { copy = gatedCopy.value; notes.push(...gatedCopy.report.notes) } else notes.push('anti-slop: the cleaned copy broke a length rule, so the original was kept')
+  }
   let files: Record<string, string>
   try { files = renderSaas(spec, model, copy).files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
   { const f = parseFactsFromPrompt(input.prompt); files = withLaunchPack('saas', files, { name: model.app.appName, prompt: input.prompt, email: f.email, phone: f.phone, city: f.city, plan: summaryFromApp('saas', spec, model.app, input.prompt) }) }

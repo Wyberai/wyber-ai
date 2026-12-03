@@ -1,6 +1,7 @@
 'use client';
 import { useEditorStore } from '@/store/editor';
 import { ProtectedFilesGuard } from './ProtectedFilesGuard'
+import { LaunchPackEnsurer } from './LaunchPackEnsurer'
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { AutoFix } from './AutoFix';
 import { Wyberman } from './Wyberman';
@@ -196,7 +197,7 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
   return (
     <div className="ide-root" style={{ flexDirection: "column" }}>
       {/* Its own error boundary, in a box that takes no layout space, so it can never break the editor. */}
-      <div style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10000 }}><ErrorBoundary fallbackMessage="The protected files check stopped"><ProtectedFilesGuard /></ErrorBoundary></div>
+      <div style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10000 }}><ErrorBoundary fallbackMessage="The protected files check stopped"><ProtectedFilesGuard /></ErrorBoundary><ErrorBoundary fallbackMessage="The launch pack check stopped"><LaunchPackEnsurer /></ErrorBoundary></div>
       <Suspense fallback={<div style={{ height: 48, background: 'var(--bg-base)', borderBottom: '1px solid var(--ide-border)' }} />}>
         <TopBar
           initialProfile={initialProfile}

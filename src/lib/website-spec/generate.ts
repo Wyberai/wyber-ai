@@ -7,6 +7,7 @@ import { buildLanguagePrompt, languagesFromReply, validateLanguageReply } from '
 import type { ModelCall, ModelReply } from '../build-spec/types'
 import { buildCopyPrompt, normalizeCopy, validateCopy } from './copy'
 import { askLookBrief, drawLook } from '../build-spec/look'
+import { slopGate, slopGateEnabled } from '../pipeline/slop-gate'
 import { withLaunchPack, summaryFromWebsite } from '../launch-pack'
 import { copyGuidance, lookGuidance, resolvePlaybook, type CategoryPlaybook } from '../reference/playbooks'
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
@@ -119,6 +120,12 @@ export async function generateWebsite(input: GenerateInput, deps: GenerateDeps):
     notes.push(...checked.notes)
     if (!checked.ok) return { ok: false, reason: checked.reason, usage }
     copy = checked.copy
+  }
+  // SLOP_GATE=on: every visible string is read for stock phrases, invented proof, dashes and the like; cheap tells are fixed in code and the
+  // rest is sent back once. The result is kept only if it still passes the same length and shape checks as the original copy.
+  if (slopGateEnabled()) {
+    const gated = await slopGate(copy, { call: deps.writeCopy, brief: stripFactsSuffix(input.prompt), onUsage })
+    if (validateCopy(spec, gated.value).length === 0) { copy = gated.value; notes.push(...gated.report.notes) } else notes.push('anti-slop: the cleaned copy broke a length rule, so the original was kept')
   }
   const chosen = langPromise ? await langPromise : null
   if (chosen?.ok) spec.languages = languagesFromReply(chosen.value)

@@ -6,6 +6,7 @@ import type { ModelCall } from '../build-spec/types'
 import { chooseShape, specFitCheckEnabled, NOT_A_RECORD_APP } from './choose'
 import { APP_LIMITS } from './intents'
 import { askLookBrief, drawLook } from '../build-spec/look'
+import { slopGate, slopGateEnabled } from '../pipeline/slop-gate'
 import { withLaunchPack, summaryFromApp } from '../launch-pack'
 import { lookGuidanceFor } from '../reference/playbooks'
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
@@ -70,6 +71,11 @@ export async function generateApp(input: AppGenerateInput, deps: { writeModel: M
     notes.push(...checked.notes)
   }
 
+  if (slopGateEnabled()) {
+    // Only prose is touched: the tagline, the home sentence and what each list is for. Names, fields and sample rows keep their meaning.
+    const gated = await slopGate(model, { call: deps.writeModel, brief: stripFactsSuffix(input.prompt), onUsage: r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens }, allow: p => p[0] === 'tagline' || p[0] === 'homeIntro' || (p[0] === 'entities' && p[2] === 'blurb') })
+    if (validateModel(normalizeModel(gated.value)).length === 0) { model = normalizeModel(gated.value); notes.push(...gated.report.notes) } else notes.push('anti-slop: the cleaned text broke a model rule, so the original was kept')
+  }
   let files: Record<string, string>
   try { files = renderApp(spec, model, isIndianPrompt(input.prompt) ? '₹' : '$').files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
   files = withLaunchPack('webapp', files, { name: model.appName, prompt: input.prompt, email: facts.email, phone: facts.phone, city: facts.city, plan: summaryFromApp('webapp', spec, model, input.prompt, { notBuilt: spec.brief.notBuilt }) })
