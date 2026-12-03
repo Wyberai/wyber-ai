@@ -145,7 +145,7 @@ function Eyebrow({ children, className }: { children?: React.ReactNode; classNam
 function Accented({ text, accent, onPhoto }: { text: string; accent?: string; onPhoto?: boolean }) {
   const i = accent ? text.indexOf(accent) : -1
   if (!accent || i < 0) return <>{text}</>
-  return <>{text.slice(0, i)}<em className={onPhoto ? 'not-italic underline decoration-primary decoration-[0.07em] underline-offset-[0.14em]' : 'not-italic text-primary'}>{accent}</em>{text.slice(i + accent.length)}</>
+  return <>{text.slice(0, i)}{onPhoto ? <em className="not-italic underline decoration-primary decoration-[0.07em] underline-offset-[0.14em]">{accent}</em> : <em className="not-italic text-primary">{accent}</em>}{text.slice(i + accent.length)}</>
 }
 
 function Shell({ tone = 'plain', className, children }: { tone?: Tone; className?: string; children?: React.ReactNode }) {
