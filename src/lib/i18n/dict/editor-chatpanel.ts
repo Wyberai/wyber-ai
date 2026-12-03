@@ -119,7 +119,7 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     projectChangedConflictMsg: "⚠ **This project changed in another tab or session since you loaded it.** To avoid overwriting that work, this change wasn't saved — reload the page to see the latest version before continuing.",
     cantReachServerMsg: "⚠ **I can't reach the server to save your latest changes.** Your work is safe in this tab and I'll keep retrying — just don't close it until you see the saved confirmation.",
     outOfCreditsMsg: "You're out of credits, so I can't build or edit right now — but questions are still free. Top up to keep building.",
-    bigBuildNoticeMsg: '📦 Big build — {count} files so far, generating in batches. The preview loads automatically when the last one lands.',
+    bigBuildNoticeMsg: 'Building… {count} files so far. The preview loads when the last one lands.',
     revertedToMsg: '↩ Reverted to "{label}"',
     dbSetupAutoMsg: '🗄 **Database tables set up automatically** in your connected Supabase project — your data now persists for real.',
     dbOauthExpiredMsg: '🗄 **Your Supabase connection expired**, so I couldn\'t create the database tables automatically. Click the Supabase button in the top bar and reconnect, then ask me to "set up my database tables" and I\'ll finish the job. (Or run the SQL below in Supabase → SQL Editor yourself.)',

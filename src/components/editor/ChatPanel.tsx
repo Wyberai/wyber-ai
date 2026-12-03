@@ -1,5 +1,6 @@
 'use client'
 import { notBuiltSentence } from '@/lib/not-built-note';
+import { compactProgress } from '@/lib/progress-lines';
 import { useViewMode } from '@/lib/view-mode';
 import { PLAIN_CHAT_KEYS } from '@/lib/plain-words';
 import { explainableNoChange } from '@/lib/no-change-reply';
@@ -1939,10 +1940,9 @@ const storeProjectId = useEditorStore.getState().project?.id;
           // model to announce >5-file builds, but this guarantees the user is told
           // regardless — pinned as the first progress line for the whole stream.
           const fileTagCount = (full.match(/<file path="/g) || []).length;
-          const batchNotice = fileTagCount > 5
-            ? [t('bigBuildNoticeMsg').replace('{count}', String(fileTagCount))]
-            : [];
-          if (steps.length > 0 || batchNotice.length > 0) setProgressSteps([...batchNotice, ...steps]);
+          // Big builds show one counter line (see lib/progress-lines), not a line for every file written.
+          const shown = compactProgress(steps, fileTagCount, n => t('bigBuildNoticeMsg').replace('{count}', String(n)));
+          if (shown.length > 0) setProgressSteps(shown);
 
           // Live extended-thinking text (opt-in, new-build full generation only)
           const reasoningSoFar = extractReasoning(full);

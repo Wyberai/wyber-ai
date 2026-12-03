@@ -150,6 +150,12 @@ async function handleExport(projectId: string | null, format: string | null) {
     }
     // The project files. The download still works if the history behind them cannot be read.
     try { Object.assign(extras, atProjectPaths(buildProjectFiles(await loadProjectRecords(supabase, project)))) } catch (e) { console.error('[export] project files failed', projectId, e) }
+    // A README at the top, where a developer or GitHub looks first: the project's own README from the project files, unless one is already there.
+    if (!('README.md' in files) && !('README.md' in extras)) {
+      const own = (files as Record<string, { content?: string } | string>)['docs/wyber/README.md'] ?? extras['docs/wyber/README.md'];
+      const body = typeof own === 'string' ? own : own?.content;
+      if (body) extras['README.md'] = body;
+    }
     for (const [path, content] of Object.entries(extras)) if (!(path in files)) zip.file(path, content);
 
     const hasSupabaseEnv = Object.keys(files).some(p => /supabase/i.test(p));

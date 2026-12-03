@@ -199,3 +199,12 @@ describe('what applies to which kind (found in the live test of 3 Dec)', () => {
     expect(WYBER_SECTIONS_SOURCE).toContain('decoration-primary')
   })
 })
+
+describe('the export has a README at the top', () => {
+  it('the export route copies the project README to the top when there is none', async () => {
+    const { readFileSync } = await import('node:fs')
+    const src = readFileSync('src/app/api/export/route.ts', 'utf8')
+    expect(src).toContain("extras['README.md'] = body")
+    expect(src).toContain("docs/wyber/README.md")
+  })
+})
