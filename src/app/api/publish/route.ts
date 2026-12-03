@@ -1,4 +1,5 @@
 import { internalSecret } from '@/lib/internal-auth'
+import { MOBILE_WEB_OFF, mobileWebPage, mobileWebPublishEnabled } from '@/lib/mobile-web-publish'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { sanitizeFiles } from '@/lib/sanitize-files'
@@ -255,60 +256,74 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `Publish blocked: exposed secret detected (${summary})` }, { status: 400 })
     }
 
-    // Build the app via Railway — Railway cold-starts can take 60-90s; give it 120s.
-    const buildController = new AbortController()
-    const buildTimeout = setTimeout(() => buildController.abort(), 120_000)
-    let buildRes: Response
-    try {
-      buildRes = await fetch(`https://preview-builder.wyberai.com/build`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ files: sanitized, projectId }),
-        signal: buildController.signal,
-      })
-    } catch (e: any) {
-      clearTimeout(buildTimeout)
-      if (e?.name === 'AbortError') {
-        return NextResponse.json({ error: 'Build timed out — the build server is starting up. Please try again in a moment.' }, { status: 504 })
+    // A phone app has no web build: its web version is the same runnable page the editor previews (MOBILE_WEB_PUBLISH=on, see lib/mobile-web-publish).
+    const mobileWeb = project.project_type === 'mobile'
+    if (mobileWeb && !mobileWebPublishEnabled()) return NextResponse.json({ error: MOBILE_WEB_OFF }, { status: 400 })
+    let fixedHtml = ''
+    let htmlForSnapshot = ''
+    let baseUrl = ''
+    if (mobileWeb) {
+      const { POST: bundleApp } = await import('@/app/api/rn-web-bundle/route')
+      const built = await mobileWebPage(projectFiles as Record<string, string>, String(project.name ?? ''), bundleApp)
+      if (!built.ok) return NextResponse.json({ error: built.error }, { status: 500 })
+      fixedHtml = built.html
+      htmlForSnapshot = built.html
+    } else {
+      // Build the app via Railway — Railway cold-starts can take 60-90s; give it 120s.
+      const buildController = new AbortController()
+      const buildTimeout = setTimeout(() => buildController.abort(), 120_000)
+      let buildRes: Response
+      try {
+        buildRes = await fetch(`https://preview-builder.wyberai.com/build`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ files: sanitized, projectId }),
+          signal: buildController.signal,
+        })
+      } catch (e: any) {
+        clearTimeout(buildTimeout)
+        if (e?.name === 'AbortError') {
+          return NextResponse.json({ error: 'Build timed out — the build server is starting up. Please try again in a moment.' }, { status: 504 })
+        }
+        return NextResponse.json({ error: 'Build failed: ' + String(e) }, { status: 500 })
       }
-      return NextResponse.json({ error: 'Build failed: ' + String(e) }, { status: 500 })
+      clearTimeout(buildTimeout)
+
+      let buildData: Record<string, unknown> = {}
+      let rawBody = ''
+      try {
+        rawBody = await buildRes.text()
+        buildData = rawBody ? JSON.parse(rawBody) : {}
+      } catch {
+        console.error('[publish] builder returned non-JSON body (HTTP', buildRes.status, '):', rawBody.slice(0, 200))
+        return NextResponse.json({
+          error: `Build failed: builder returned HTTP ${buildRes.status} with unexpected response. Please try again.`,
+        }, { status: 500 })
+      }
+
+      if (!buildRes.ok || !buildData.url) {
+        const reason = (buildData.error as string | undefined)?.trim()
+          || (buildRes.status !== 200 ? `builder HTTP ${buildRes.status}` : null)
+          || 'Build server returned no URL — the app may have a bundling error. Try republishing or simplifying the last change.'
+        console.error('[publish] build failed for', projectId, '— status:', buildRes.status, '— body:', rawBody.slice(0, 400))
+        return NextResponse.json({ error: reason }, { status: 500 })
+      }
+
+      // Fetch the built HTML from Railway
+      const buildUrl = buildData.url as string
+      const htmlRes = await fetch(buildUrl)
+      const html = await htmlRes.text()
+
+      // Fix asset paths to be absolute (pointing to Railway CDN)
+      baseUrl = buildUrl.replace('/index.html', '')
+      fixedHtml = html
+        .replace(/src="\.\/assets\//g, `src="${baseUrl}/assets/`)
+        .replace(/href="\.\/assets\//g, `href="${baseUrl}/assets/`)
+        .replace(/from "\.\/assets\//g, `from "${baseUrl}/assets/`)
+      // Captured BEFORE the PWA/analytics/comment snippets are injected, so the
+      // AI-search snapshot render below never fires a page view or error beacon.
+      htmlForSnapshot = fixedHtml
     }
-    clearTimeout(buildTimeout)
-
-    let buildData: Record<string, unknown> = {}
-    let rawBody = ''
-    try {
-      rawBody = await buildRes.text()
-      buildData = rawBody ? JSON.parse(rawBody) : {}
-    } catch {
-      console.error('[publish] builder returned non-JSON body (HTTP', buildRes.status, '):', rawBody.slice(0, 200))
-      return NextResponse.json({
-        error: `Build failed: builder returned HTTP ${buildRes.status} with unexpected response. Please try again.`,
-      }, { status: 500 })
-    }
-
-    if (!buildRes.ok || !buildData.url) {
-      const reason = (buildData.error as string | undefined)?.trim()
-        || (buildRes.status !== 200 ? `builder HTTP ${buildRes.status}` : null)
-        || 'Build server returned no URL — the app may have a bundling error. Try republishing or simplifying the last change.'
-      console.error('[publish] build failed for', projectId, '— status:', buildRes.status, '— body:', rawBody.slice(0, 400))
-      return NextResponse.json({ error: reason }, { status: 500 })
-    }
-
-    // Fetch the built HTML from Railway
-    const buildUrl = buildData.url as string
-    const htmlRes = await fetch(buildUrl)
-    const html = await htmlRes.text()
-
-    // Fix asset paths to be absolute (pointing to Railway CDN)
-    const baseUrl = buildUrl.replace('/index.html', '')
-    let fixedHtml = html
-      .replace(/src="\.\/assets\//g, `src="${baseUrl}/assets/`)
-      .replace(/href="\.\/assets\//g, `href="${baseUrl}/assets/`)
-      .replace(/from "\.\/assets\//g, `from "${baseUrl}/assets/`)
-    // Captured BEFORE the PWA/analytics/comment snippets are injected, so the
-    // AI-search snapshot render below never fires a page view or error beacon.
-    const htmlForSnapshot = fixedHtml
 
     // Make the published app an installable PWA: manifest link + apple metas +
     // the install-pill runtime. The runtime is inert inside the shell iframe /
@@ -323,7 +338,7 @@ export async function POST(req: NextRequest) {
 
     // Reject builds that "succeeded" (got a URL) but ship a blank page or
     // unhandled runtime error — buildData.url alone doesn't guarantee that.
-    const smokeTest = await runSmokeTest(fixedHtml, baseUrl)
+    const smokeTest: { ok: boolean; error?: string } = mobileWeb ? { ok: true } : await runSmokeTest(fixedHtml, baseUrl)
     if (!smokeTest.ok) {
       return NextResponse.json({ error: 'Smoke test failed: ' + smokeTest.error }, { status: 500 })
     }

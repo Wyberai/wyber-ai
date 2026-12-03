@@ -4,6 +4,7 @@ import { useEditorStore } from '@/store/editor';
 import { useT } from '@/lib/i18n/useT';
 import { EDITOR_CONNECTORS_STRINGS } from '@/lib/i18n/dict/editor-connectors';
 import { GoLiveChecklist } from './GoLiveChecklist';
+import { OneTouchConnect } from './OneTouchConnect';
 
 // Real brand logos, pulled from Composio's public logo CDN purely for art —
 // no OAuth or connection tie — falls back to the emoji glyph if it 404s.
@@ -227,6 +228,7 @@ export function ConnectorsPanel({ projectId, onSwitchToChat }: { projectId: stri
       </div>
       <div style={{ flex: 1, overflow: 'auto', padding: '8px 12px' }}>
         <GoLiveChecklist projectId={projectId} />
+        <div style={{ marginBottom: 12 }}><OneTouchConnect projectId={projectId} /></div>
         {recommended.length > 0 && !search && (
           <div style={{ marginBottom: 16 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: '#0EA5E9', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>
