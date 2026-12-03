@@ -142,10 +142,10 @@ function Eyebrow({ children, className }: { children?: React.ReactNode; classNam
   )
 }
 
-function Accented({ text, accent }: { text: string; accent?: string }) {
+function Accented({ text, accent, onPhoto }: { text: string; accent?: string; onPhoto?: boolean }) {
   const i = accent ? text.indexOf(accent) : -1
   if (!accent || i < 0) return <>{text}</>
-  return <>{text.slice(0, i)}<em className="not-italic text-primary">{accent}</em>{text.slice(i + accent.length)}</>
+  return <>{text.slice(0, i)}<em className={onPhoto ? 'not-italic underline decoration-primary decoration-[0.07em] underline-offset-[0.14em]' : 'not-italic text-primary'}>{accent}</em>{text.slice(i + accent.length)}</>
 }
 
 function Shell({ tone = 'plain', className, children }: { tone?: Tone; className?: string; children?: React.ReactNode }) {
@@ -409,7 +409,7 @@ export function HeroFullBleed(p: HeroProps) {
               <span aria-hidden="true" className={cn('h-px w-8', photo ? 'bg-white/60' : 'bg-background/50')} />{p.eyebrow}
             </p>
           )}
-          <h1 className="mt-6 max-w-5xl font-display text-[clamp(2.9rem,8vw,8rem)] leading-[0.94] tracking-[-0.035em]"><Accented text={p.headline} accent={p.accent} /></h1>
+          <h1 className="mt-6 max-w-5xl font-display text-[clamp(2.9rem,8vw,8rem)] leading-[0.94] tracking-[-0.035em]"><Accented text={p.headline} accent={p.accent} onPhoto={photo} /></h1>
           <div className="mt-10 grid gap-8 md:grid-cols-12 md:items-end">
             <p className={cn('max-w-xl text-lg leading-relaxed md:col-span-6 md:text-xl', photo ? 'text-white/85' : 'text-background/75')}>{p.sub}</p>
             <Actions {...p} dark={photo} invert={!photo} className="md:col-span-6 md:justify-end" />

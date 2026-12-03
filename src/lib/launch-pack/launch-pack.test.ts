@@ -181,3 +181,21 @@ describe('the 23 files say something real on day one', () => {
     for (const f of ['website-spec', 'app-spec', 'saas-spec', 'mobile-spec']) expect(readFileSync(`src/lib/${f}/generate.ts`, 'utf8'), f).toMatch(/plan: summaryFrom(Website|App)\(/)
   })
 })
+
+describe('what applies to which kind (found in the live test of 3 Dec)', () => {
+  it('a private web app or mobile app is not marked down for search and share files, a website and a SaaS still are', () => {
+    const files = { 'src/App.tsx': 'export default function A(){return <div/>}', 'index.html': '<title>A long enough title</title>' }
+    const status = (kind: PackInput['kind'], id: string) => launchItems({ kind, name: 'x', prompt: 'x', files }, factsOf(files)).find(x => x.id === id)?.status
+    for (const id of ['robots', 'sitemap', 'share', 'canonical']) {
+      expect(status('webapp', id), id).toBe('na')
+      expect(status('mobile', id), id).toBe('na')
+    }
+    expect(status('website', 'robots')).toBe('found')
+    expect(status('saas', 'sitemap')).toBe('found')
+  })
+  it('the accent word over a photograph stays readable: white with the brand colour as an underline', async () => {
+    const { WYBER_SECTIONS_SOURCE } = await import('../wyber-sections')
+    expect(WYBER_SECTIONS_SOURCE).toContain('onPhoto={photo}')
+    expect(WYBER_SECTIONS_SOURCE).toContain('decoration-primary')
+  })
+})
