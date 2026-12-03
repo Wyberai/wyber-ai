@@ -19,9 +19,9 @@ export async function GET() {
   const access = await guard()
   if (access.error) return access.error
   const { data } = await access.db.from('user_ai_keys').select('hint').eq('user_id', access.user.id).maybeSingle()
-  const own = data ? await loadOwnModel(access.db, access.user.id, true) : null
+  const own = data ? await loadOwnModel(access.db, access.user.id, true, true) : null
   return NextResponse.json({
-    saved: !!data, hint: data?.hint ?? null,
+    saved: !!data, hint: data?.hint ?? null, paused: own?.paused === true,
     provider: own?.provider ?? null, model: own?.model ?? null,
     providers: PROVIDERS.map(p => ({ id: p.id, label: p.label, needsAddress: p.id === 'custom' || p.id === 'bedrock', defaultAddress: p.id === 'bedrock' ? BEDROCK_DEFAULT_URL : '', keyHint: p.keyHint })),
   })
@@ -35,7 +35,7 @@ export async function PUT(req: NextRequest) {
   if (!rateLimit(`own-key:${access.user.id}`, 20, 600_000).allowed) return NextResponse.json({ error: 'Too many attempts. Wait a few minutes.' }, { status: 429 })
   const b = (await req.json().catch(() => null)) ?? {}
   // "Change the model" on an already saved key: the provider, key and address come from what is saved, so the key is not pasted again.
-  const saved = b.useSaved ? await loadOwnModel(access.db, access.user.id, true) : null
+  const saved = b.useSaved ? await loadOwnModel(access.db, access.user.id, true, true) : null
   if (b.useSaved && !saved) return NextResponse.json({ error: 'No saved key to use.' }, { status: 400 })
   const provider = (saved?.provider ?? String(b.provider ?? 'anthropic')) as ProviderId
   const key = saved?.key ?? String(b.key ?? '').trim()
@@ -60,11 +60,24 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ error: 'That model is not available on your Claude account. Pick one from the list.' }, { status: 400 })
   }
   try {
-    if (!(await saveOwnModel(access.db, access.user.id, { provider, key, model, baseUrl: provider === 'custom' || provider === 'bedrock' ? baseUrl : undefined }))) throw new Error('save failed')
+    if (!(await saveOwnModel(access.db, access.user.id, { provider, key, model, baseUrl: provider === 'custom' || provider === 'bedrock' ? baseUrl : undefined, paused: saved?.paused === true }))) throw new Error('save failed')
   } catch {
     return NextResponse.json({ error: 'Could not save the key safely.' }, { status: 500 })
   }
   return NextResponse.json({ saved: true, hint: `…${key.slice(-4)}`, provider, model })
+}
+
+// PATCH { paused: boolean }: pause or resume the saved key without removing it. While paused, builds use WyberAi credits.
+export async function PATCH(req: NextRequest) {
+  const access = await guard()
+  if (access.error) return access.error
+  if (!rateLimit(`own-key-pause:${access.user.id}`, 30, 600_000).allowed) return NextResponse.json({ error: 'Too many attempts. Wait a few minutes.' }, { status: 429 })
+  const b = (await req.json().catch(() => null)) ?? {}
+  if (typeof b.paused !== 'boolean') return NextResponse.json({ error: 'Say whether to pause or resume.' }, { status: 400 })
+  const saved = await loadOwnModel(access.db, access.user.id, true, true)
+  if (!saved) return NextResponse.json({ error: 'No saved key.' }, { status: 404 })
+  if (!(await saveOwnModel(access.db, access.user.id, { ...saved, paused: b.paused }))) return NextResponse.json({ error: 'Could not change that.' }, { status: 500 })
+  return NextResponse.json({ saved: true, paused: b.paused })
 }
 
 export async function DELETE() {

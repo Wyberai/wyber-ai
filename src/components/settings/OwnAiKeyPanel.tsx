@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 // panel stays hidden while the feature is switched off (that route answers 404).
 
 type ProviderRow = { id: string; label: string; needsAddress: boolean; defaultAddress?: string; keyHint: string };
-type State = { kind: 'loading' } | { kind: 'off' } | { kind: 'ready'; saved: boolean; hint: string | null; provider: string | null; model: string | null; providers: ProviderRow[] };
+type State = { kind: 'loading' } | { kind: 'off' } | { kind: 'ready'; saved: boolean; paused: boolean; hint: string | null; provider: string | null; model: string | null; providers: ProviderRow[] };
 
 const box: React.CSSProperties = { background: '#0d141e', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 20, marginTop: 20 };
 const note: React.CSSProperties = { fontSize: 12, color: '#8797ab', lineHeight: 1.6, margin: '6px 0 0' };
@@ -31,7 +31,7 @@ export function OwnAiKeyPanel() {
       if (!live) return;
       if (!r.ok) return setState({ kind: 'off' });
       const j = await r.json();
-      setState({ kind: 'ready', saved: !!j.saved, hint: j.hint ?? null, provider: j.provider ?? null, model: j.model ?? null, providers: j.providers ?? [] });
+      setState({ kind: 'ready', saved: !!j.saved, paused: j.paused === true, hint: j.hint ?? null, provider: j.provider ?? null, model: j.model ?? null, providers: j.providers ?? [] });
     }).catch(() => live && setState({ kind: 'off' }));
     return () => { live = false; };
   }, []);
@@ -77,10 +77,21 @@ export function OwnAiKeyPanel() {
     try {
       const { r, j } = await send(false);
       if (!r.ok) return setMessage({ ok: false, text: j.error || 'Could not save the key.' });
-      setState({ ...state, saved: true, hint: j.hint ?? null, provider: j.provider ?? provider, model: j.model ?? model });
+      setState({ ...state, saved: true, paused: false, hint: j.hint ?? null, provider: j.provider ?? provider, model: j.model ?? model });
       setKey(''); setModels(null); setModel(''); setUseSaved(false);
       setMessage({ ok: true, text: 'Saved. New builds and edits now run on your key and model.' });
     } catch { setMessage({ ok: false, text: 'Network error. Nothing was saved.' }); }
+    finally { setBusy(false); }
+  };
+
+  const setPaused = async (paused: boolean) => {
+    setBusy(true); setMessage(null);
+    try {
+      const r = await fetch('/api/own-key', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paused }) });
+      if (!r.ok) return setMessage({ ok: false, text: 'Could not change that. Nothing changed.' });
+      setState({ ...state, paused });
+      setMessage({ ok: true, text: paused ? 'Paused. Builds use your WyberAi credits. Your key stays saved.' : 'Resumed. Builds use your own key again and cost no credits.' });
+    } catch { setMessage({ ok: false, text: 'Network error. Nothing changed.' }); }
     finally { setBusy(false); }
   };
 
@@ -89,7 +100,7 @@ export function OwnAiKeyPanel() {
     try {
       const r = await fetch('/api/own-key', { method: 'DELETE' });
       if (!r.ok) return setMessage({ ok: false, text: 'Could not remove the key.' });
-      setState({ ...state, saved: false, hint: null, provider: null, model: null });
+      setState({ ...state, saved: false, paused: false, hint: null, provider: null, model: null });
       setMessage({ ok: true, text: 'Removed. Builds use credits again.' });
     } catch { setMessage({ ok: false, text: 'Network error. The key was not removed.' }); }
     finally { setBusy(false); }
@@ -109,9 +120,10 @@ export function OwnAiKeyPanel() {
       {state.saved ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 14, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 13, color: '#22c55e', fontWeight: 600 }}>
-            Using {label(state.provider)}{state.model ? `, model ${state.model}` : ', our default Claude model'}, key ending {state.hint}
+            {state.paused ? 'Paused, builds use your WyberAi credits. ' : 'Using '}{label(state.provider)}{state.model ? `, model ${state.model}` : ', our default Claude model'}, key ending {state.hint}
           </span>
           <button type="button" style={btn} disabled={busy} onClick={() => { setUseSaved(true); setProvider(state.provider ?? 'anthropic'); setKey(''); setModels(null); void changeModel(); }}>Change model</button>
+          <button type="button" style={btn} disabled={busy} onClick={() => void setPaused(!state.paused)}>{state.paused ? 'Use my key again' : 'Use WyberAi credits instead'}</button>
           <button type="button" style={{ ...btn, border: '1px solid rgba(239,68,68,0.4)', background: 'rgba(239,68,68,0.08)', color: '#f87171' }} disabled={busy} onClick={remove}>Remove key</button>
         </div>
       ) : null}

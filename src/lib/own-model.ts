@@ -39,6 +39,8 @@ export interface OwnModel {
   model: string
   /** Only for provider "custom". */
   baseUrl?: string
+  /** Paused by the person: kept saved, but builds use WyberAi credits until they resume it. */
+  paused?: boolean
 }
 
 /** The address requests go to, or null when the provider needs none (Claude) or the custom one is not usable. */
@@ -88,7 +90,7 @@ export function looksLikeKeyFor(provider: ProviderId, key: string): boolean {
 
 export const looksLikeModelId = (m: string): boolean => /^[A-Za-z0-9][A-Za-z0-9_\-.:/@]{0,119}$/.test(m)
 
-export const encodeOwnModel = (m: OwnModel): string => encrypt(JSON.stringify({ v: 1, provider: m.provider, key: m.key, model: m.model, baseUrl: m.baseUrl ?? '' }))
+export const encodeOwnModel = (m: OwnModel): string => encrypt(JSON.stringify({ v: 1, provider: m.provider, key: m.key, model: m.model, baseUrl: m.baseUrl ?? '', paused: m.paused === true }))
 
 /** Reads a stored value: the JSON form, or a plain Claude key saved before models could be chosen. Null if unreadable. */
 export function decodeOwnModel(stored: string): OwnModel | null {
@@ -98,7 +100,7 @@ export function decodeOwnModel(stored: string): OwnModel | null {
   try {
     const j = JSON.parse(plain)
     if (!providerById(j.provider) || typeof j.key !== 'string' || !j.key) return null
-    return { provider: j.provider, key: j.key, model: String(j.model ?? ''), baseUrl: j.baseUrl ? String(j.baseUrl) : undefined }
+    return { provider: j.provider, key: j.key, model: String(j.model ?? ''), baseUrl: j.baseUrl ? String(j.baseUrl) : undefined, ...(j.paused === true ? { paused: true } : {}) }
   } catch { return null }
 }
 
@@ -113,11 +115,12 @@ export async function saveOwnModel(db: Db, userId: string, m: OwnModel): Promise
   return !error
 }
 
-/** The saved choice, or null. Always null while the feature is switched off. */
-export async function loadOwnModel(db: Db, userId: string, enabled: boolean): Promise<OwnModel | null> {
+/** The saved choice, or null. Always null while the feature is switched off, and null while the person has paused it (builds then use credits). */
+export async function loadOwnModel(db: Db, userId: string, enabled: boolean, includePaused = false): Promise<OwnModel | null> {
   if (!enabled || !userId) return null
   const { data } = await db.from('user_ai_keys').select('anthropic_key_encrypted').eq('user_id', userId).maybeSingle()
-  return data?.anthropic_key_encrypted ? decodeOwnModel(data.anthropic_key_encrypted) : null
+  const m = data?.anthropic_key_encrypted ? decodeOwnModel(data.anthropic_key_encrypted) : null
+  return m && m.paused && !includePaused ? null : m
 }
 
 export interface ModelList { status: 'yes' | 'no' | 'unknown'; models: string[] }

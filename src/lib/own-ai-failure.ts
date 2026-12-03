@@ -14,5 +14,5 @@ export function ownAiFailureNote(err: unknown): string {
     : status === 429 ? 'Your AI provider is limiting requests or your balance there has run out.'
     : status && status >= 500 ? 'Your AI provider had a problem. Try again in a moment.'
     : 'Your AI provider stopped the build.'
-  return `${hint}${detail ? ` It said: "${detail}".` : ''} Nothing was charged here. Check your key and model in Settings → API Keys, or remove your key to build with credits.`
+  return `${hint}${detail ? ` It said: "${detail}".` : ''} Nothing was charged here. Check your key and model in Settings → API Keys, or switch to WyberAi credits with the key button next to your credits (or in Settings → API Keys). Your key stays saved.`
 }

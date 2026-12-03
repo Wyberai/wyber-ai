@@ -1,5 +1,6 @@
 ﻿'use client';
 import { useEffect } from 'react';
+import { OwnKeySwitch, OWN_KEY_EVENT } from '@/components/OwnKeySwitch';
 import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { useState, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -171,10 +172,12 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
   const [onOwnKey, setOnOwnKey] = useState<boolean | null>(null);
   useEffect(() => {
     let live = true;
-    fetch('/api/own-key')
-      .then(async r => { if (live) setOnOwnKey(r.ok ? !!(await r.json()).saved : false); })
+    const check = () => fetch('/api/own-key')
+      .then(async r => { if (live) setOnOwnKey(r.ok ? await r.json().then((j: { saved?: boolean; paused?: boolean }) => !!j.saved && !j.paused) : false); })
       .catch(() => { if (live) setOnOwnKey(false); });
-    return () => { live = false; };
+    void check();
+    window.addEventListener(OWN_KEY_EVENT, check);
+    return () => { live = false; window.removeEventListener(OWN_KEY_EVENT, check); };
   }, []);
   // True when the type chip came from a confirmed voice brief: the chip then wins over keyword guessing, so the type shown is the type built.
   const [voiceLockedType, setVoiceLockedType] = useState(false);
@@ -716,6 +719,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                 </div>
                 <span style={{ fontSize: 12, color: credits <= 10 ? '#ef4444' : '#8797ab', fontWeight: credits <= 10 ? 600 : 400 }}>{credits} {t('creditsWord')}</span>
                 <span title={FIRST_BUILD_PRICE_NOTE} style={{ fontSize: 12, color: '#8797ab', whiteSpace: 'nowrap' }}>{onOwnKey === null ? '' : onOwnKey ? 'On your own key: 0 cr' : firstBuildPriceText(buildMode)} {onOwnKey === null ? '' : '·'} {t('enterToBuild')}</span>
+                <OwnKeySwitch />
                 <VoiceBuildButton size={26} surface="dashboard" disabled={creating}
                   onConfirm={({ prompt, type }) => { setPromptInput(prev => (prev.trim() ? prev.trim() + ' ' + prompt : prompt)); setBuildMode(type); setVoiceLockedType(true); textareaRef.current?.focus(); track('dashboard_voice_used', { length: prompt.length, type }); }} />
                 <button type="button" aria-label="Start building" onClick={submitPrompt} disabled={creating}

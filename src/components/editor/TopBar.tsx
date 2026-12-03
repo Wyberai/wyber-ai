@@ -1,5 +1,6 @@
 'use client';
 import { useEditorStore } from '@/store/editor';
+import { OwnKeySwitch } from '@/components/OwnKeySwitch';
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import { SupabaseConnector } from './SupabaseConnector';
@@ -478,6 +479,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
               bubble (progress + timer) and the preview status strip; a third
               indicator was pure noise (user counted four at once). */}
         </div>
+        <OwnKeySwitch />
         <div style={{ position: 'relative' }}>
           <button
             onClick={() => setShowCreditPopover(v => !v)}
