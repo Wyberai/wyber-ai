@@ -9,6 +9,10 @@ import { WYBER_SECTIONS_SOURCE, WYBER_SECTION_NAMES } from './wyber-sections'
 const NOT_DESIGNS = new Set(['AnchorMorph', 'withViewTransition']) // helpers that every site uses, not designs a person picks
 const designs = WYBER_SECTION_NAMES.filter(n => !NOT_DESIGNS.has(n))
 const renderer = readFileSync('src/lib/website-spec/render-app.ts', 'utf8')
+// Designs that need material only the owner has (real results shown with the patient's consent, the dentist's own name and photo, the clinic's
+// real insurance list). A build has no honest way to invent these, so they are for the gallery and for people adding them by hand, not for the
+// automatic builder. Keep this list short and exact: a new design must reach builds, or be named here with its reason.
+const NEEDS_OWNER_MATERIAL = new Set(['BeforeAfter', 'ProfileCard', 'CoverageBlock'])
 
 describe('every section design the library exports', () => {
   it('is on the allowed list, so a new export cannot slip in unnoticed', () => {
@@ -17,8 +21,11 @@ describe('every section design the library exports', () => {
     for (const name of exported) expect(WYBER_SECTION_NAMES as readonly string[], `${name} is exported but not on WYBER_SECTION_NAMES`).toContain(name)
   })
   it('can be chosen by the website builder (the renderer names it)', () => {
-    const unreachable = designs.filter(n => !renderer.includes(n))
+    const unreachable = designs.filter(n => !NEEDS_OWNER_MATERIAL.has(n) && !renderer.includes(n))
     expect(unreachable, `listed designs the renderer never uses: ${unreachable.join(', ')}`).toEqual([])
+  })
+  it('keeps the owner-material list exact: each is a real design and none is quietly used by the builder', () => {
+    for (const n of NEEDS_OWNER_MATERIAL) { expect(designs as readonly string[]).toContain(n); expect(renderer.includes(n), n + ' is used by the builder, so take it off the list').toBe(false) }
   })
   it('is shown in the design gallery', () => {
     const shown = new Set(GALLERY.map(o => o.id))

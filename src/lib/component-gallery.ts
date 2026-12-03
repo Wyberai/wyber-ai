@@ -7,7 +7,7 @@
 import { WYBER_SECTION_NAMES } from './wyber-sections'
 import { WYBER_UI_KIT_SOURCE } from './wyber-ui-kit'
 
-export type GalleryCategory = 'Header' | 'Hero' | 'Features' | 'Steps' | 'About' | 'FAQ' | 'Call to action' | 'Contact' | 'Footer' | 'Extras' | 'Building blocks'
+export type GalleryCategory = 'Header' | 'Hero' | 'Features' | 'Steps' | 'About' | 'FAQ' | 'Call to action' | 'Contact' | 'Footer' | 'Extras' | 'Building blocks' | 'Clinic and booking'
 
 export interface GalleryOption {
   /** The exported name in the sections library, for example HeroEditorial. */
@@ -76,6 +76,11 @@ const RAW: Raw[] = [
   { id: 'FooterGiant', label: 'Footer: giant name', category: 'Footer', blurb: 'The brand name set huge across the bottom.', usage: `<FooterGiant brand="Spoke and Chain" description="Bicycle repairs in Pune." columns={[{ title: 'Pages', links: ${LINKS} }]} note="Made with care in Pune" />` },
   { id: 'FooterSlim', label: 'Footer: slim', category: 'Footer', blurb: 'One quiet line of links and a note.', usage: `<FooterSlim brand="Spoke and Chain" description="Bicycle repairs in Pune." columns={[{ title: 'Pages', links: ${LINKS} }]} note="Made with care in Pune" />` },
 
+  { id: 'BeforeAfter', label: 'Before and after', category: 'Clinic and booking', blurb: 'Drag to compare results, one tab per treatment. Shown as sample until real results with consent are added.', usage: `<BeforeAfter eyebrow="Results" title="See the difference" description="Real results from our patients, shared with their consent." pairs={[{ label: 'Whitening', before: <div className="h-full w-full bg-muted" />, after: <div className="h-full w-full bg-secondary" /> }, { label: 'Alignment', before: <div className="h-full w-full bg-muted" />, after: <div className="h-full w-full bg-accent" /> }]} note="Sample pictures. Replace them with your own results." />` },
+  { id: 'ProfileCard', label: 'Meet the dentist', category: 'Clinic and booking', blurb: 'A face, a role, how they work and their qualifications. What turns a nervous visitor into a booking.', usage: `<ProfileCard eyebrow="Your dentist" title="Someone who explains first" name="Dr Asha Kulkarni" role="Dentist and clinic owner" bio={['I explain every step before I start and stop whenever you ask.', 'Many of my patients come to me nervous. That is fine.']} credentials={['Fifteen years in practice', 'Member of the dental association']} media={${MEDIA}} />` },
+  { id: 'CoverageBlock', label: 'Insurance and payment', category: 'Clinic and booking', blurb: 'What is accepted, how to pay and how a price is given, so nobody has to phone to find out.', usage: `<CoverageBlock eyebrow="Cost" title="Know the cost before we begin" description="A written price comes first, every time." groups={[{ title: 'Insurance', items: ['Most major plans accepted', 'We help with the claim form'] }, { title: 'Ways to pay', items: ['Card, cash or bank transfer', 'Monthly plans for larger treatment'] }, { title: 'Your price', items: ['Written estimate at your first visit', 'Nothing starts until you agree'] }]} note="Plans and prices are examples. Replace them with your own." cta="Book a visit" onCta={() => {}} />` },
+  { id: 'TreatmentFinder', label: 'Treatment finder', category: 'Clinic and booking', blurb: 'Find a treatment by what you want fixed, not by its medical name.', usage: `<TreatmentFinder eyebrow="Treatments" title="What would you like help with?" needs={[{ need: 'A tooth that hurts', title: 'Pain relief and repair', text: 'We find the cause, explain it and fix it, often the same day.', meta: 'Same-day appointments' }, { need: 'A brighter smile', title: 'Whitening', text: 'A gentle treatment in the clinic, with a take-home option.', meta: 'About one hour' }, { need: 'Straighter teeth', title: 'Alignment', text: 'Clear aligners or braces, chosen with you after a scan.', meta: 'Free first consultation' }]} cta="Book a visit" onCta={() => {}} />` },
+  { id: 'BookingBar', label: 'Booking bar for phones', category: 'Clinic and booking', blurb: 'A book button and a call link fixed to the bottom of a phone screen. Hidden on a computer.', usage: `<BookingBar label="Open until 7pm" cta="Book a visit" onCta={() => {}} phone="+91 90000 00000" />` },
   { id: 'PhotoBand', label: 'Photo band', category: 'Extras', blurb: 'A wide picture strip to break up the page.', usage: `<PhotoBand media={${MEDIA}} caption="Our workshop on a busy morning" />` },
   { id: 'FactTicker', label: 'Fact ticker', category: 'Extras', blurb: 'A moving line of short facts, like opening hours and ratings.', usage: `<FactTicker label="Today" items={['Open until 7pm', 'Same-day repairs', 'Free pickup nearby', 'Fixed prices']} />` },
 ]
@@ -102,7 +107,7 @@ RAW.push(
 
 export const GALLERY: GalleryOption[] = RAW
 
-export const GALLERY_CATEGORIES: GalleryCategory[] = ['Header', 'Hero', 'Features', 'Steps', 'About', 'FAQ', 'Call to action', 'Contact', 'Footer', 'Extras', 'Building blocks']
+export const GALLERY_CATEGORIES: GalleryCategory[] = ['Header', 'Hero', 'Features', 'Steps', 'About', 'FAQ', 'Call to action', 'Contact', 'Footer', 'Extras', 'Clinic and booking', 'Building blocks']
 
 /** Every piece the sample uses: the option itself, and for small pieces any others used inside its sample (a pricing card shows buttons, for example). */
 function importsFor(option: GalleryOption): string[] {

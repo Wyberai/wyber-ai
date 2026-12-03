@@ -84,7 +84,7 @@ export async function generateWebsite(input: GenerateInput, deps: GenerateDeps):
       seed: input.seed, registry: sameOnPurpose ? null : deps.designs, owner: input.seed,
       build: seed => {
         const art = brief ? drawLook(brief, seed, 'website', { named: !!facts.name, avoid: input.avoid }) : null
-        return planWebsite(input.prompt, { seed, facts, directionId: art?.directionId ?? input.directionId, avoid: input.avoid, look: art?.look, kind })
+        return planWebsite(input.prompt, { seed, facts, directionId: art?.directionId ?? input.directionId, avoid: input.avoid, look: art?.look, kind, clinicParts: playbook?.id === 'dental' })
       },
       keyOf: s => designKey({ directionId: s.direction.id, look: s.look, layout: websiteLayoutKey(s) }),
       directionOf: s => s.direction.id,

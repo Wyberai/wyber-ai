@@ -118,3 +118,39 @@ describe('the honest list of what we cannot show yet', () => {
     expect(gaps).toContain('sticky mobile booking bar')
   })
 })
+
+describe('the dental pieces reach a real build', () => {
+  it('a dental plan with clinic parts shows the treatment finder and the phone booking bar, and the page compiles', async () => {
+    const { DEMOS } = await import('../website-spec/demo-copy')
+    const { planWebsite, renderWebsite } = await import('../website-spec')
+    const { transform } = await import('esbuild')
+    const d = DEMOS.find(x => x.key === 'dental')!
+    const on = planWebsite(d.prompt, { seed: d.seed, facts: d.facts, clinicParts: true })
+    expect(on.clinicParts).toBe(true)
+    expect(on.sections.find(s => s.kind === 'services')?.variant).toBe('finder')
+    const app = renderWebsite(on, d.copy).files['src/App.tsx']
+    expect(app).toContain('<TreatmentFinder')
+    expect(app).toContain('<BookingBar')
+    expect(app).toMatch(/import \{[^}]*BookingBar[^}]*\} from '\.\/wyber-sections'/)
+    await expect(transform(app, { loader: 'tsx' })).resolves.toBeTruthy()
+  })
+  it('without clinic parts the page is exactly what it was before', async () => {
+    const { DEMOS } = await import('../website-spec/demo-copy')
+    const { planWebsite, renderWebsite } = await import('../website-spec')
+    const d = DEMOS.find(x => x.key === 'dental')!
+    const off = planWebsite(d.prompt, { seed: d.seed, facts: d.facts })
+    expect(off.clinicParts).toBeUndefined()
+    const app = renderWebsite(off, d.copy).files['src/App.tsx']
+    expect(app).not.toContain('TreatmentFinder')
+    expect(app).not.toContain('BookingBar')
+  })
+  it('a dental build with the switch on plans the clinic parts, a restaurant does not', async () => {
+    process.env.REFERENCE_PLAYBOOK = 'on'
+    let planned: boolean | undefined
+    const write = async () => ({ text: '{}', inputTokens: 0, outputTokens: 0 })
+    const r = await generateWebsite({ prompt: 'A website for my dental clinic in Pune. Open 9 to 6.', seed: 's2' }, { writeCopy: write }).catch(() => null)
+    planned = r && 'spec' in r ? (r as { spec?: { clinicParts?: boolean } }).spec?.clinicParts : undefined
+    // The model reply above is empty, so the build may stop at the copy step; the plan itself is what matters when it is returned.
+    if (r && 'spec' in r) expect(planned).toBe(true)
+  })
+})

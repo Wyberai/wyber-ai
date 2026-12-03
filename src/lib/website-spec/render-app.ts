@@ -273,7 +273,11 @@ function sectionSections(c: Ctx, s: PlannedSection, tone: Tone): string {
   switch (s.kind) {
     case 'services':
     case 'rows': {
-      const name = s.kind === 'rows' ? 'FeaturesIndex' : FEATURE_NAME[s.variant ?? 'list']
+      if (s.kind === 'services' && s.variant === 'finder') {
+        S(c, 'TreatmentFinder')
+        return wrap(`<TreatmentFinder ${head} description={${k}.description} needs={${k}.items!.map(i => ({ need: i.title, title: i.title, text: i.text, meta: i.meta }))} cta={hasContact ? COPY.hero.cta : undefined} onCta={() => go(primaryHref)} ${common} />`)
+      }
+      const name = s.kind === 'rows' ? 'FeaturesIndex' : FEATURE_NAME[s.variant === 'finder' ? 'cards' : (s.variant ?? 'list')]
       S(c, name)
       const firstList = c.spec.sections.find(x => x.kind === 'services' || x.kind === 'rows')?.id === s.id
       const band = firstList && !c.spec.sections.some(x => x.kind === 'about') ? detailBand(c) : ''
@@ -363,6 +367,7 @@ export function renderApp(spec: BuildSpec, copy: SiteCopy, translations: Transla
   const Header = sx ? ({ bar: 'HeaderBar', centered: 'HeaderCentered', index: 'HeaderIndex' } as const)[sx.header] : spec.header === 'condensing' ? 'CondensingNavbar' : 'Navbar'
   const Foot = sx ? (sx.footer === 'giant' ? 'FooterGiant' : 'FooterSlim') : 'Footer'
   if (sx) S(c, Header, Foot)
+  if (sx && spec.clinicParts) S(c, 'BookingBar')
   const hlCode = mo.highlight
     ? `function hl(text: string, accent?: string): React.ReactNode {
   if (!accent) return text
@@ -498,6 +503,7 @@ ${langToggleCode}${factsCode}${tickerCode}  const headerCta = (langToggle || has
         ${sx && mo.reveal ? '{tickerItems.length >= 3 && <div className="pb-4 md:pb-8"><FactTicker items={tickerItems} label={T.area} /></div>}' : ''}
         ${bodies.join('\n        ')}
       </main>
+      ${sx && spec.clinicParts ? '{hasContact && <BookingBar label={BRAND} cta={COPY.hero.cta} onCta={() => go(primaryHref)} phone={OWNER.phone || undefined} />}' : ''}
       ${mo.stickyCta ? '{hasContact && <StickyCTABar message={BRAND} ctaLabel={COPY.hero.cta} onCta={() => go(primaryHref)} />}' : ''}
       ${mo.backToTop && !mo.stickyCta ? '<BackToTop />' : ''}
       <${Foot}

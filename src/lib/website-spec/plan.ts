@@ -50,6 +50,8 @@ export interface PlanOptions {
   look?: import('../build-spec/look').Look
   /** The kind chosen by the Understand step, when it is switched on. */
   kind?: import('./types').IntentId
+  /** The category playbook is a clinic: use the treatment finder and the phone booking bar. */
+  clinicParts?: boolean
 }
 
 export { feelScore }
@@ -152,7 +154,8 @@ export function planWebsite(prompt: string, o: PlanOptions): BuildSpec {
         : s.kind === 'steps' ? { min: 3, max: 4 }
         : s.kind === 'faq' ? { min: 4, max: 6 }
         : { min: 0, max: 0 }
-      return { ...s, variant: s.kind === 'services' ? sv : undefined, count }
+      const finder = Boolean(o.clinicParts) && s.kind === 'services'
+      return { ...s, variant: finder ? 'finder' as const : s.kind === 'services' ? sv : undefined, count: finder ? { min: 3, max: 6 } : count }
     })
 
   const images: ImageSlot[] = []
@@ -173,6 +176,7 @@ export function planWebsite(prompt: string, o: PlanOptions): BuildSpec {
 
   return {
     version: 1,
+    ...(o.clinicParts ? { clinicParts: true } : {}),
     look: o.look,
     layout,
     languages: languagesFor(prompt, facts),

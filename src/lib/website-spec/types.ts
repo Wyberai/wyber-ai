@@ -53,7 +53,7 @@ export interface Blueprint {
 
 export type HeroVariant = 'split' | 'editorial' | 'stacked'
 export type HeaderVariant = 'navbar' | 'condensing'
-export type ServicesVariant = 'cards' | 'list' | 'bento' | 'grid'
+export type ServicesVariant = 'cards' | 'list' | 'bento' | 'grid' | 'finder'
 
 export interface ImageSlot {
   id: string
@@ -127,6 +127,8 @@ export const DEFAULT_MOTION: MotionPlan = { reveal: true, stagger: true, progres
 /** Languages the site offers. English is always first; the rest are written by a translation step. */
 
 export interface BuildSpec {
+  /** Clinic pieces from the category playbook: a treatment finder in place of the services list, and a booking bar on phones. */
+  clinicParts?: boolean
   /** The art director's skin for this business (hue and font pairing), applied on top of the direction. */
   look?: import('../build-spec/look').Look
   version: 1
