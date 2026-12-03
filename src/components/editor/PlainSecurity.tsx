@@ -4,6 +4,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useEditorStore } from '@/store/editor';
 import { scanForExposedSecrets } from '@/lib/security-scan';
+import { LaunchKitCard } from './LaunchKitCard';
 import { dataVerdict, plainFixError, plainName, plainScanError, removeKeyRequest, type ScanReport } from '@/lib/plain-security';
 
 const card = { padding: 12, borderRadius: 10, border: '1px solid var(--ide-border)', fontSize: 13, lineHeight: 1.6, color: 'var(--ide-text)' } as const;
@@ -53,6 +54,7 @@ export function PlainSecurity({ projectId, onSwitchToChat, details }: { projectI
 
   return (
     <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <LaunchKitCard />
       {exposed.length > 0 && (
         <section role="alert" aria-label="Private key in your app" style={bad}>
           <strong>A private key is written into your app</strong>

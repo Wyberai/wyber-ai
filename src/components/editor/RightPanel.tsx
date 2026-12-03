@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState, useEffect, type ReactElement } from 'react';
 import { PlainSecurity } from './PlainSecurity';
+import { LaunchKitCard } from './LaunchKitCard';
 import { PLAIN_SECURITY_HEADING } from '@/lib/plain-words';
 import { useViewMode } from '@/lib/view-mode';
 import { GENERAL_PANEL, PANEL_GROUPS, PANEL_IN_GENERAL, isPanelGroup, placeFor, type PanelGroup, type PanelTool } from '@/lib/view-features';
@@ -275,6 +276,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {active === 'security'   && (() => {
               const technical = (
                 <>
+                  <div style={{ padding: '12px 16px 0' }}><LaunchKitCard /></div>
                   <SecurityBeastPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} />
                   <div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} />
                   {wyberCloudConnected

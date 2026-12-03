@@ -44,6 +44,9 @@ const MATCHERS: Array<{ id: string; re: RegExp }> = [
   { id: 'restaurant', re: /\b(restaurant|cafe|café|bistro|diner|eatery|bakery|bar and grill|food truck|tiffin)\b/i },
   { id: 'fitness', re: /\b(gym|fitness|crossfit|yoga studio|pilates|personal trainer|boxing club)\b/i },
   { id: 'salon', re: /\b(salon|barber|spa\b|beauty parlou?r|nail studio|hair studio|makeup artist)\b/i },
+  { id: 'law', re: /\b(law firm|lawyer|lawyers|advocate|advocates|attorney|solicitor|legal services)\b/i },
+  { id: 'realestate', re: /\b(real estate|realtor|property dealer|property consultant|builder and developer|flats for (sale|rent)|properties for)\b/i },
+  { id: 'coaching', re: /\b(coaching (institute|class|centre|center)|tuition (class|centre|center)|coaching|tuitions?|jee|neet|exam preparation)\b/i },
 ]
 
 const DENTAL: CategoryPlaybook = {
@@ -108,49 +111,159 @@ const DENTAL: CategoryPlaybook = {
   ],
 }
 
+const BASIS = 'Researched 3 Dec 2026 from published roundups and guides by agencies and software vendors. Patterns only; their statistics were not independently verified, so none is used here.'
+
 const RESTAURANT: CategoryPlaybook = {
-  id: 'restaurant', label: 'Restaurant or cafe',
-  basis: 'Written from general knowledge of strong restaurant sites. Not yet researched against current examples; treat as a starting point.',
-  bestDo: ['Show the food and the room first, in natural light.', 'Put the menu in text a phone can read, never only a PDF.', 'Put hours, address and the way to book or order in the first screen.', 'Let one signature dish carry the story.'],
-  storyline: [{ part: 'First screen', for: 'a strong food or room photo, the place and cuisine in one line, book or order button.' }, { part: 'The menu', for: 'real dishes with prices, grouped, easy to scan on a phone.' }, { part: 'The place', for: 'a short story and the people behind it.' }, { part: 'Visit', for: 'hours, address, map, phone, bookings.' }],
-  trust: ['Real photos of the food', 'Hours that are correct', 'A named dish people come for'],
-  action: 'Book a table or order, depending on what the owner offers; never promise delivery that is not set up.',
-  look: { feel: 'warm and appetising, matched to the cuisine and price level', imagery: 'real dishes close up, hands, steam, the room at the time of day it is busiest', type: 'an expressive display face with a quiet text face', motion: 'slow, soft reveals' },
-  interactions: ['a menu with category tabs', 'a hours-and-open-now line'],
-  voice: 'specific, sensory and brief; names the ingredients.',
-  avoid: ['a PDF-only menu', 'generic stock food photography', 'a long unbroken menu with no grouping'],
-  wishlist: ['menu with category tabs', 'open-now indicator'],
+  id: 'restaurant', label: 'Restaurant or cafe', basis: BASIS,
+  bestDo: [
+    'Make the food look appealing before asking for anything: real, well lit photographs of the dishes lead the page.',
+    'Put the menu on the page as text a phone can read and search, never only as a PDF, with clear addresses such as /menu and /reservations.',
+    'Give booking or ordering a prominent button that is easy to tap, in the header and on the first screen.',
+    'Show hours, address and how to book or order without scrolling.',
+  ],
+  storyline: [
+    { part: 'First screen', for: 'a strong photograph of the food or room, the place and cuisine in one line, and the book or order button.' },
+    { part: 'The menu', for: 'real dishes grouped by course with prices, easy to scan on a phone, with drinks separate when there are any.' },
+    { part: 'The place and the people', for: 'a short, specific story: the kitchen, the cook, what the room feels like.' },
+    { part: 'Private events or catering', for: 'only when the owner offers it, with how to ask.' },
+    { part: 'Visit', for: 'hours, address, map, phone, parking, and how to book.' },
+  ],
+  trust: ['Real photographs of real dishes', 'Hours and address that are correct', 'A named signature dish people come for', 'Real reviews only, with the platform named'],
+  action: 'Book a table or order, whichever the owner actually offers. Never promise delivery or online ordering that is not set up.',
+  look: { feel: 'warm and appetising, matched to the cuisine and the price level; the food is the colour', imagery: 'real dishes close up, hands, steam, the room at the time of day it is busiest', type: 'an expressive display face with a quiet, readable text face', motion: 'slow soft reveals; nothing that delays seeing the menu' },
+  interactions: ['a menu with category tabs', 'an open-now line from the opening hours', 'a one-tap book or call button on phones'],
+  voice: 'specific, sensory and brief. Names the ingredients and the place.',
+  avoid: ['a PDF-only menu', 'generic stock food photography', 'a long unbroken menu with no grouping', 'a booking button hidden below the fold', 'invented awards or review counts'],
+  wishlist: ['menu with category tabs', 'open-now indicator', 'sticky mobile booking bar'],
 }
 
 const FITNESS: CategoryPlaybook = {
-  id: 'fitness', label: 'Gym or fitness studio',
-  basis: 'Written from general knowledge of strong fitness sites. Not yet researched against current examples; treat as a starting point.',
-  bestDo: ['Show real members training, not models.', 'Make the trial or first class the one clear action.', 'Show the timetable and prices openly.', 'Let the coaches be people.'],
-  storyline: [{ part: 'First screen', for: 'energy photo, one promise, free trial button.' }, { part: 'Classes and programmes', for: 'who each is for and the level.' }, { part: 'Timetable', for: 'this week at a glance.' }, { part: 'Coaches', for: 'faces and a line each.' }, { part: 'Plans and prices', for: 'plain tiers, no hidden joining fee.' }, { part: 'Visit', for: 'address, hours, map, phone.' }],
-  trust: ['Real member photos with permission', 'Coach credentials the owner has', 'Clear cancellation terms'],
-  action: 'Start with a free trial or first class.',
-  look: { feel: 'confident and energetic, high contrast, strong type', imagery: 'real people mid-movement in the actual space', type: 'a bold grotesque display face with a clean text face', motion: 'quick, purposeful; not distracting from the timetable' },
-  interactions: ['a weekly timetable with filters', 'a plan comparison'],
-  voice: 'direct and encouraging; short imperative sentences; no shaming.',
-  avoid: ['stock models', 'hidden prices', 'transformation claims the owner cannot back up'],
-  wishlist: ['weekly timetable with filters', 'plan comparison'],
+  id: 'fitness', label: 'Gym or fitness studio', basis: BASIS,
+  bestDo: [
+    'Treat the free trial or first class as the main job of the site: almost nobody buys a membership straight from a web page, they book a trial, visit and decide there.',
+    'Show the timetable and the prices openly. Visitors who cannot find pricing leave.',
+    'Put location and opening hours at the top of the screen, and keep the schedule page fast on a phone.',
+    'Stack the reasons to try it: free trial, clear cancellation terms, honest prices. Put a few real testimonials beside the trial button, where doubt is highest.',
+  ],
+  storyline: [
+    { part: 'First screen', for: 'an energetic real photograph, one promise, the free trial button, and where and when.' },
+    { part: 'Classes and programmes', for: 'who each is for and the level, in plain words.' },
+    { part: 'Timetable', for: 'this week at a glance, filterable by day and class, readable on a phone.' },
+    { part: 'Coaches', for: 'faces, names and a line each about how they train people.' },
+    { part: 'Plans and prices', for: 'plain tiers with what is included and how to pause or cancel.' },
+    { part: 'Visit', for: 'address, hours, map, phone and WhatsApp.' },
+  ],
+  trust: ['Real member photographs with permission', 'Coach qualifications the owner actually has', 'Clear cancellation terms', 'Real testimonials near the trial button'],
+  action: 'Book a free trial or first class, always visible, on a phone as a fixed button.',
+  look: { feel: 'confident and energetic, high contrast, strong type; clean enough that the timetable stays readable', imagery: 'real people mid-movement in the actual space, not models', type: 'a bold grotesque display face with a clean text face', motion: 'quick and purposeful, never in the way of the timetable' },
+  interactions: ['a weekly timetable with filters', 'a plan comparison', 'a one-tap trial booking'],
+  voice: 'direct and encouraging; short sentences; no shaming and no transformation promises.',
+  avoid: ['stock models', 'hidden prices', 'a schedule locked in an image or PDF', 'before and after claims the owner cannot back up', 'slow pages on mobile'],
+  wishlist: ['weekly timetable with filters', 'plan comparison', 'sticky mobile booking bar'],
 }
 
 const SALON: CategoryPlaybook = {
-  id: 'salon', label: 'Salon, barber or spa',
-  basis: 'Written from general knowledge of strong salon sites. Not yet researched against current examples; treat as a starting point.',
-  bestDo: ['Show the work: real results, cropped well.', 'Put the price list on the page with times.', 'Make booking one tap, with the stylist chosen if the owner offers it.', 'Show the space; people choose a place to relax.'],
-  storyline: [{ part: 'First screen', for: 'a result or the space, the promise, book button.' }, { part: 'Services and prices', for: 'named plainly, with time and price.' }, { part: 'The work', for: 'a gallery of real results.' }, { part: 'The team', for: 'faces and specialities.' }, { part: 'Visit', for: 'address, hours, map, phone, booking.' }],
-  trust: ['Real photographs of real work', 'Reviews from real clients', 'Hygiene practices stated plainly'],
-  action: 'Book an appointment.',
-  look: { feel: 'refined, calm, a little luxurious; matched to the price level', imagery: 'soft light, textures, close crops of real work', type: 'an elegant display face with a light text face', motion: 'slow and smooth' },
-  interactions: ['a service list with price and time', 'a results gallery'],
-  voice: 'calm, confident, personal.',
-  avoid: ['stock photography', 'hidden prices', 'a cluttered gallery'],
-  wishlist: ['service menu with price and time', 'results gallery'],
+  id: 'salon', label: 'Salon, barber or spa', basis: BASIS,
+  bestDo: [
+    'Include online booking and a clear service menu with time and price for each service.',
+    'Introduce the stylists: a portrait, a name and what each is best at.',
+    'Let calm, high quality imagery and a restrained palette carry the design; the work and the space sell the visit.',
+    'Keep it minimal when the service list is long, so the services are what the eye finds.',
+  ],
+  storyline: [
+    { part: 'First screen', for: 'a real photograph of the work or the space, a calm promise, and the book button.' },
+    { part: 'Services and prices', for: 'named plainly, grouped, with time and price.' },
+    { part: 'The work', for: 'a gallery of real results, cropped well.' },
+    { part: 'The team', for: 'portraits and specialities, so people can choose who to book.' },
+    { part: 'Visit', for: 'address, hours, map, phone and booking.' },
+  ],
+  trust: ['Real photographs of real work', 'Real client reviews', 'Hygiene practices stated plainly', 'Stylist names and specialities'],
+  action: 'Book an appointment, with the stylist and service chosen where the owner offers it.',
+  look: { feel: 'refined and calm, a little luxurious, matched to the price level; neutral palette with one considered accent', imagery: 'soft light, textures, close crops of real work and the space', type: 'an elegant display face with a light text face', motion: 'slow and smooth' },
+  interactions: ['a service menu with price and time', 'a results gallery', 'a stylist chooser at booking'],
+  voice: 'calm, confident and personal; never pushy.',
+  avoid: ['stock photography', 'hidden prices', 'a cluttered gallery', 'invented reviews', 'busy gradients and sparkle'],
+  wishlist: ['service menu with price and time', 'results gallery', 'stylist profile card', 'sticky mobile booking bar'],
 }
 
-export const PLAYBOOKS: Record<string, CategoryPlaybook> = { dental: DENTAL, restaurant: RESTAURANT, fitness: FITNESS, salon: SALON }
+const COACHING: CategoryPlaybook = {
+  id: 'coaching', label: 'Coaching institute or tuition centre', basis: BASIS,
+  bestDo: [
+    'Show the teachers as real people: photograph, qualifications, years of teaching, and which batches each handles.',
+    'Make batches easy to find: weekday, weekend and online separated, with timings and seats.',
+    'List fees openly per subject or package, even approximately. It cuts price-only phone calls and builds trust.',
+    'Show results honestly: past years, the exam, and what share of the batch they cover, only if the owner gives them.',
+    'Keep the enquiry short, with WhatsApp as a first-class option; parents prefer it to long forms.',
+  ],
+  storyline: [
+    { part: 'First screen', for: 'what is taught, to whom, and the enquiry or demo class button, with WhatsApp beside it.' },
+    { part: 'Courses and batches', for: 'class, subject, timings, mode and seats, easy to scan.' },
+    { part: 'Faculty', for: 'photograph, qualifications and experience of each teacher.' },
+    { part: 'Results', for: 'only real, dated results, with the exam named.' },
+    { part: 'Fees', for: 'a plain fee table per course and how to pay in instalments if offered.' },
+    { part: 'Questions parents ask', for: 'demo class, test series, doubt sessions, attendance, how progress is shared.' },
+    { part: 'Visit', for: 'address, how to reach it, timings, phone and WhatsApp.' },
+  ],
+  trust: ['Real faculty profiles', 'Dated, specific results the owner provides', 'Transparent fees', 'A free demo class'],
+  action: 'Book a free demo class or send an enquiry on WhatsApp, always visible on a phone.',
+  look: { feel: 'clear, trustworthy and organised; bright and friendly rather than corporate; strong hierarchy so parents can scan', imagery: 'real classrooms and teachers, students with permission', type: 'a friendly sans for text with a confident display face', motion: 'minimal; nothing that slows the fee or batch tables' },
+  interactions: ['a batch finder by class and subject', 'a fee table', 'a one-tap WhatsApp enquiry'],
+  voice: 'plain, specific and reassuring. Speaks to a parent who wants to know the teacher, the timing and the cost.',
+  avoid: ['invented topper lists or pass rates', 'stock photos of students', 'a twelve-field enquiry form', 'fees hidden behind a call', 'guarantees of marks or ranks'],
+  wishlist: ['batch finder', 'faculty profile card', 'fee table', 'sticky mobile enquiry bar'],
+}
+
+const LAW: CategoryPlaybook = {
+  id: 'law', label: 'Law firm or advocate', basis: BASIS,
+  bestDo: [
+    'Build trust before anything else: restrained design, real photographs of the lawyers and the office, and no dated sliders or generic stock images.',
+    'Say who the firm serves and for what: the practice areas as plain problems people have, with a clear niche when there is one.',
+    'Keep the contact form short and make it obvious how to reach the firm, with a phone number and a first consultation step.',
+    'Be fast and secure: https, quick load, mobile first.',
+  ],
+  storyline: [
+    { part: 'First screen', for: 'who the firm helps and with what, in one plain sentence, and the consultation button.' },
+    { part: 'Practice areas', for: 'each as a problem and how the firm helps, in plain words.' },
+    { part: 'The lawyers', for: 'photograph, name, qualifications, bar enrolment and what each handles.' },
+    { part: 'How a first consultation works', for: 'what to bring, how long it takes, what it costs or that it is free, and what happens next.' },
+    { part: 'Questions', for: 'cost, timing, confidentiality, how cases are handled.' },
+    { part: 'Contact', for: 'address, phone, a short form, hours.' },
+  ],
+  trust: ['Real lawyer profiles with qualifications', 'Bar enrolment and memberships the lawyers actually hold', 'Plain statements about confidentiality', 'No guarantees of outcomes'],
+  action: 'Book a first consultation, with a phone number beside it.',
+  look: { feel: 'restrained, serious and calm; navy, slate or deep green with generous white space; no flourish', imagery: 'real people and the real office, traditional photography', type: 'a classic serif or refined grotesque for headlines with a clean text face', motion: 'almost none' },
+  interactions: ['a short consultation request form', 'a practice area list', 'click to call'],
+  voice: 'measured, plain and respectful. No legalese for its own sake and no promises about results.',
+  avoid: ['sliders', 'generic stock photos of gavels and scales', 'guaranteed outcomes', 'invented case results', 'long intake forms'],
+  wishlist: ['lawyer profile card', 'consultation steps', 'practice area list', 'sticky mobile call bar'],
+}
+
+const REALESTATE: CategoryPlaybook = {
+  id: 'realestate', label: 'Real estate agent or builder', basis: BASIS,
+  bestDo: [
+    'Design for the phone first: over half of the visits are on a small screen.',
+    'State plainly who the agent serves and where, and build trust before decoration.',
+    'Publish neighbourhood information buyers can trust, and never show a property in a misleading light.',
+    'Keep search on your own site where listings exist, and capture the visitor with a simple enquiry.',
+  ],
+  storyline: [
+    { part: 'First screen', for: 'the area served, what the agent does, and the enquiry button with phone.' },
+    { part: 'Featured properties', for: 'real listings with price, area, location and a clear photograph; only what exists.' },
+    { part: 'Search or browse', for: 'by area, type and budget, when the owner has listings to show.' },
+    { part: 'The agent or team', for: 'photograph, name, experience and the areas known best.' },
+    { part: 'Neighbourhood guides', for: 'what it is like to live in each area the agent serves, from facts the owner gives.' },
+    { part: 'Contact', for: 'phone, WhatsApp, office address and a short enquiry form.' },
+  ],
+  trust: ['Real listings and photographs', 'Registration and licence details the agent holds', 'Plain statements of who is served and where', 'Real reviews only'],
+  action: 'Enquire about a property or book a viewing, with phone and WhatsApp always at hand.',
+  look: { feel: 'clean and confident, photograph-led, calm colours that let the properties stand out', imagery: 'real, honest property photographs in natural light', type: 'a modern grotesque for headings with a clear text face', motion: 'subtle; fast image loading matters more' },
+  interactions: ['a property search with filters', 'a viewing request', 'a one-tap WhatsApp enquiry'],
+  voice: 'clear, local and honest. States what a property is, not what it could be.',
+  avoid: ['misleading photographs', 'invented listings, prices or sold counts', 'stock houses', 'slow image galleries', 'forms that ask for too much'],
+  wishlist: ['property card', 'property search with filters', 'agent profile card', 'sticky mobile enquiry bar'],
+}
+
+export const PLAYBOOKS: Record<string, CategoryPlaybook> = { dental: DENTAL, restaurant: RESTAURANT, fitness: FITNESS, salon: SALON, coaching: COACHING, law: LAW, realestate: REALESTATE }
 
 /** The curated playbook for a brief, or null. The first matching category wins. */
 export function playbookFor(text: string): CategoryPlaybook | null {

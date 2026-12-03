@@ -1,6 +1,7 @@
 'use client'
 import { useState, useCallback, useEffect, type ReactElement } from 'react'
 import { PlainSecurity } from './PlainSecurity'
+import { LaunchKitCard } from './LaunchKitCard'
 import { PLAIN_SECURITY_HEADING } from '@/lib/plain-words'
 import { useViewMode } from '@/lib/view-mode'
 import { MOBILE_TOOLS, isShown } from '@/lib/view-features'
@@ -366,7 +367,7 @@ export function MobileRightPanel({ projectId, projectName, userId, githubRepo, l
             {active === 'github' && <div style={scroll}><GitHubPanel projectId={projectId || ''} userId={userId} githubRepo={githubRepo} lastCommitSha={lastCommitSha} /></div>}
             {active === 'security' && <div style={scroll}>{wyberCloudConnected ? <WyberCloudScanPanel projectId={projectId || ''} />
               : view === 'simple' ? <PlainSecurity projectId={projectId || ''} details={<RlsScanPanel projectId={projectId || ''} publishBadge={false} />} />
-              : <RlsScanPanel projectId={projectId || ''} publishBadge={false} />}</div>}
+              : <><div style={{ padding: '12px 16px 0' }}><LaunchKitCard /></div><RlsScanPanel projectId={projectId || ''} publishBadge={false} /></>}</div>}
             {active === 'knowledge' && <KnowledgePanel projectId={projectId} />}
             {active === 'history' && <div style={scroll}><VersionHistory projectId={projectId || ''} canPreview={false} /></div>}
             {active === 'code' && <CodeView />}

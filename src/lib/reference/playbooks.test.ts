@@ -17,8 +17,8 @@ describe('the written playbooks', () => {
     }
   })
   it('are honest about where they came from', () => {
-    expect(PLAYBOOKS.dental.basis).toMatch(/^Researched /)
-    for (const id of ['restaurant', 'fitness', 'salon']) expect(PLAYBOOKS[id].basis).toContain('Not yet researched')
+    for (const id of ['dental', 'restaurant', 'fitness', 'salon', 'coaching', 'law', 'realestate']) expect(PLAYBOOKS[id].basis, id).toMatch(/^Researched 3 Dec 2026/)
+    expect(Object.keys(PLAYBOOKS).sort()).toEqual(['coaching', 'dental', 'fitness', 'law', 'realestate', 'restaurant', 'salon'])
   })
   it('hold patterns, never a site to copy, an address or an invented fact', () => {
     for (const p of Object.values(PLAYBOOKS)) {
@@ -35,6 +35,11 @@ describe('finding the playbook', () => {
     expect(playbookFor('Website for an orthodontist')?.id).toBe('dental')
     expect(playbookFor('A cafe in Goa')?.id).toBe('restaurant')
     expect(playbookFor('Rice exporter in Bidar')).toBeNull()
+    expect(playbookFor('JEE and NEET coaching institute in Kota')?.id).toBe('coaching')
+    expect(playbookFor('Website for our family law firm')?.id).toBe('law')
+    expect(playbookFor('Real estate agent in Pune selling flats for sale')?.id).toBe('realestate')
+    expect(playbookFor('A hair salon and spa')?.id).toBe('salon')
+    expect(playbookFor('Dental clinic')?.id).toBe('dental')
   })
   it('is off unless exactly "on"', async () => {
     delete process.env.REFERENCE_PLAYBOOK
