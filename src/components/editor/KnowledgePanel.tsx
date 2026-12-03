@@ -95,6 +95,18 @@ export function KnowledgePanel({ projectId }: Props) {
     setHtmlNote('Downloaded. It opens in any browser and loads React and Tailwind from a CDN, so it needs an internet connection.');
   };
 
+  const [flutterNote, setFlutterNote] = useState('');
+  const downloadAsFlutter = async () => {
+    setFlutterNote('Preparing…');
+    const res = await fetch('/api/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, format: 'flutter' }) }).catch(() => null);
+    if (!res?.ok) { setFlutterNote((await res?.json().catch(() => null))?.error ?? 'Could not prepare the download'); return; }
+    const url = URL.createObjectURL(await res.blob());
+    const link = document.createElement('a');
+    link.href = url; link.download = 'flutter-app.zip'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setFlutterNote('Downloaded. Open README.md inside for the three steps to run it with Flutter.');
+  };
+
   // Auto-generate knowledge from current app files (Lovable's "T=0" feature)
   const handleGenerate = async () => {
     if (generating || Object.keys(files).length === 0) return;
@@ -202,6 +214,10 @@ export function KnowledgePanel({ projectId }: Props) {
           {project?.project_type !== 'mobile' && (
             <button type="button" className="btn btn-ghost" onClick={downloadAsHtml} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as one HTML file</button>
           )}
+          {project?.project_type === 'mobile' && process.env.NEXT_PUBLIC_FLUTTER_EXPORT === 'on' && (
+            <button type="button" className="btn btn-ghost" onClick={downloadAsFlutter} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as a Flutter project</button>
+          )}
+          {flutterNote && <p role="status" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ide-text2)' }}>{flutterNote}</p>}
           {htmlNote && <p role="status" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ide-text2)' }}>{htmlNote}</p>}
         </div>
       )}

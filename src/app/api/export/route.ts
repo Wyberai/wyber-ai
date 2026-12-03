@@ -11,6 +11,7 @@ import { toNextProject, nextExportBlocker } from '@/lib/next-export';
 import { buildProjectFiles, atProjectPaths } from '@/lib/project-files/build';
 import { loadProjectRecords } from '@/lib/project-files/records';
 import { standaloneFileName, toStandaloneHtml } from '@/lib/standalone-html';
+import { flutterExportEnabled, flutterFromProjectFiles } from '@/lib/flutter-app';
 
 // GET — a plain clicked link (e.g. from the MCP export_code tool's response,
 // which can only ever offer a URL for the user to click, not fire a POST)
@@ -91,6 +92,20 @@ async function handleExport(projectId: string | null, format: string | null) {
     if (!out.html || out.error) return NextResponse.json({ error: `The page could not be built: ${out.error ?? 'no output'}` }, { status: 502 })
     return new Response(toStandaloneHtml(out.html, String(project.name ?? '')), {
       headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': `attachment; filename="${standaloneFileName(project.name)}"` },
+    })
+  }
+
+  // The same mobile app as a Flutter project. Off unless FLUTTER_EXPORT=on, and only for apps the structured mobile builder made.
+  if (format === 'flutter') {
+    if (!flutterExportEnabled()) return NextResponse.json({ error: 'Flutter download is not available yet.' }, { status: 404 })
+    if (project.project_type !== 'mobile') return NextResponse.json({ error: 'Flutter download is for mobile apps.' }, { status: 400 })
+    const made = flutterFromProjectFiles((project.files ?? {}) as Record<string, { content: string }>)
+    if (!made.ok) return NextResponse.json({ error: made.reason }, { status: 400 })
+    const FlutterZip = (await import('jszip')).default
+    const flutterZip = new FlutterZip()
+    for (const [path, content] of Object.entries(made.files)) flutterZip.file(path, content)
+    return new Response(new Uint8Array(await flutterZip.generateAsync({ type: 'uint8array' })), {
+      headers: { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="${made.package}-flutter.zip"` },
     })
   }
 
