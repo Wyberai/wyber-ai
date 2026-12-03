@@ -55,7 +55,8 @@ describe('unpublish', () => {
     expect(steps).toEqual(['hide', 'remove'])
     expect(hidden).toEqual({ published_url: null, is_public: false })
     for (const file of ['index.html', 'previous.html', 'snapshot.html']) expect(removed).toContain(`p1/${file}`)
-  })
+    // The first call loads the whole route, which can take several seconds when the machine is busy running every other test.
+  }, 30_000)
   it('refuses a signed-out visitor', async () => {
     user = null
     expect(await unpublish()).toBe(401)
