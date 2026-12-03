@@ -4,10 +4,15 @@
 
 import { decrypt, encrypt } from './secrets-crypto'
 
-export type HostId = 'vercel'
+export type HostId = 'vercel' | 'netlify'
 export const HOSTS: Record<HostId, { label: string; tokenUrl: string; where: string }> = {
+  netlify: { label: 'Netlify', tokenUrl: 'https://app.netlify.com/user/applications#personal-access-tokens', where: 'Netlify, User settings, Applications, Personal access tokens, New access token. Give it a short expiry you can renew.' },
   vercel: { label: 'Vercel', tokenUrl: 'https://vercel.com/account/tokens', where: 'Vercel, your account, Settings, Tokens, Create. Give it the scope you deploy to and a short expiry you can renew.' },
 }
+
+/** Netlify is switched on separately (NETLIFY_HOSTING=on) and is off by default, so nothing about it shows until then. */
+export const netlifyEnabled = (): boolean => process.env.NETLIFY_HOSTING === 'on'
+export const hostEnabled = (h: HostId): boolean => h !== 'netlify' || netlifyEnabled()
 
 export const isHost = (v: unknown): v is HostId => typeof v === 'string' && Object.prototype.hasOwnProperty.call(HOSTS, v)
 
@@ -102,4 +107,47 @@ export async function deployToVercel(i: VercelDeployInput, fetchImpl: typeof fet
   // New Vercel projects put a Vercel login in front of the app; an app for customers must be public. Best effort, like the platform deploy.
   try { await fetchImpl(`https://api.vercel.com/v9/projects/${encodeURIComponent(i.name)}${team}`, { method: 'PATCH', headers, body: JSON.stringify({ ssoProtection: null }), redirect: 'error' }) } catch { /* the deploy still works, behind a login */ }
   return { id: String(d.id ?? ''), url }
+}
+
+// ---- Netlify ---------------------------------------------------------------------------------------------------------------------------
+// A Netlify deploy uploads a finished static site, so it is the same single page the editor preview builds (no server functions, no build step
+// on their side). Their site is created once, by a name made from the project, and later deploys go to the same site.
+
+export interface NetlifyAccount { status: 'yes' | 'no' | 'unknown'; name?: string }
+
+export async function checkNetlify(token: string, fetchImpl: typeof fetch = fetch): Promise<NetlifyAccount> {
+  try {
+    const me = await fetchImpl('https://api.netlify.com/api/v1/user', { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10_000), redirect: 'error' })
+    if (me.status === 401 || me.status === 403) return { status: 'no' }
+    if (!me.ok) return { status: 'unknown' }
+    const j = await me.json().catch(() => ({}))
+    return { status: 'yes', name: j?.full_name || j?.email ? String(j.full_name || j.email) : undefined }
+  } catch { return { status: 'unknown' } }
+}
+
+/** Netlify site names are global: lowercase letters, digits and hyphens. */
+export const netlifySiteName = (projectName: string | null | undefined, seed: string): string => vercelProjectName(projectName, seed)
+
+export async function deployToNetlify(i: { token: string; siteName: string; zip: Uint8Array }, fetchImpl: typeof fetch = fetch): Promise<{ id: string; url: string }> {
+  const auth = { Authorization: `Bearer ${i.token}` }
+  const fail = async (res: Response, what: string): Promise<never> => {
+    let detail = ''
+    try { const j = await res.json(); detail = String(j?.message ?? j?.error ?? '') } catch { /* no detail */ }
+    if (res.status === 401 || res.status === 403) throw new HostingError('Netlify did not accept your token. It may have expired or lost access. Save a new one in Settings.', 401)
+    throw new HostingError(`Netlify could not ${what} (${res.status})${detail ? `: ${detail.slice(0, 200)}` : ''}`, 502)
+  }
+  let siteRes = await fetchImpl('https://api.netlify.com/api/v1/sites', { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ name: i.siteName }), redirect: 'error' })
+  if (siteRes.status === 422) {
+    // Already exists: ours from an earlier deploy, if this account can see it.
+    siteRes = await fetchImpl(`https://api.netlify.com/api/v1/sites/${encodeURIComponent(i.siteName)}.netlify.app`, { headers: auth, redirect: 'error' })
+    if (siteRes.status === 404 || siteRes.status === 403) throw new HostingError('That site name is already used by another Netlify account. Rename the project and try again.', 409)
+  }
+  if (!siteRes.ok) return fail(siteRes, 'create the site')
+  const site = await siteRes.json()
+  const siteId = String(site.id ?? site.site_id ?? '')
+  if (!siteId) throw new HostingError('Netlify did not return a site.', 502)
+  const dep = await fetchImpl(`https://api.netlify.com/api/v1/sites/${encodeURIComponent(siteId)}/deploys`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/zip' }, body: i.zip as unknown as BodyInit, redirect: 'error' })
+  if (!dep.ok) return fail(dep, 'start the deployment')
+  const d = await dep.json()
+  return { id: String(d.id ?? ''), url: String(site.ssl_url || site.url || `https://${i.siteName}.netlify.app`) }
 }
