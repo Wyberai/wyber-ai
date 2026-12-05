@@ -1,5 +1,5 @@
 import crypto from 'crypto'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import {
   sendConsultationConfirmEmail,
@@ -8,6 +8,8 @@ import {
   sendAdminPaymentAlert,
 } from '@/lib/email'
 import { generateConsultationBrief } from '@/lib/consultation-brief'
+import { scheduleEventFor } from '@/lib/consult-meta-event'
+import { sendMetaEvent } from '@/lib/meta-capi'
 
 // Receiver for Cal.com's webhooks on the "wyber-ai-build-consultation" event
 // type — populates consultation_meetings (migration 20260806000000) so the
@@ -44,7 +46,8 @@ type CalBookingPayload = {
   attendees?: { name?: string; email?: string }[]
   startTime?: string
   endTime?: string
-  metadata?: { videoCallUrl?: string }
+  // Cal.com adds anything forwarded as metadata[...] in the booking link (see src/lib/consult-attribution.ts): landing, fbclid.
+  metadata?: { videoCallUrl?: string; [key: string]: unknown }
   location?: string
   // Cal.com v2: custom question responses keyed by field slug
   responses?: Record<string, { label?: string; value?: unknown }>
@@ -141,6 +144,12 @@ export async function POST(req: NextRequest) {
       sendConsultationConfirmEmail(attendee.email, attendee.name || null, p.startTime, p.metadata?.videoCallUrl).catch(() => {})
       sendFounderBriefingEmail(attendee.name || null, attendee.email, p.startTime, intakeAnswers).catch(() => {})
       sendAdminPaymentAlert(attendee.email, 'Free scoping call booked').catch(() => {})
+
+      // Tell Meta a call was booked, so campaigns can optimise for bookings. Runs after the response so Cal.com gets its 200
+      // at once; sendMetaEvent never throws and does nothing unless META_PIXEL_ID and META_CAPI_TOKEN are set. The booking id
+      // is the event id, so a webhook retry is counted once.
+      const metaEvent = scheduleEventFor({ uid, attendees: p.attendees, metadata: p.metadata })
+      if (metaEvent) after(() => sendMetaEvent(metaEvent))
 
       // Brief generation is fire-and-forget — Cal.com gets its 200 immediately.
       // The brief generates in the background; if it doesn't complete before the
