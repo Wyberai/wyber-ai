@@ -23,8 +23,11 @@ const resend = new Resend(process.env.RESEND_API_KEY)
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com'
 const FROM = 'WyberAi <hello@wyberai.com>'
 
-const BUILT_EMAILS = ['sujithpurmesh2244@gmail.com', 'dailyhustlelab.in@gmail.com', 'notion0832@gmail.com']
-const NOT_BUILT_EMAILS = ['pankajarajaputa485@gmail.com']
+// Recipients come from the environment, because this repository is public: comma-separated lists in .env.local.
+const fromEnv = name => (process.env[name] || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean)
+const BUILT_EMAILS = fromEnv('NUDGE_BUILT_EMAILS')
+const NOT_BUILT_EMAILS = fromEnv('NUDGE_NOT_BUILT_EMAILS')
+if (!BUILT_EMAILS.length && !NOT_BUILT_EMAILS.length) { console.error('Set NUDGE_BUILT_EMAILS and/or NUDGE_NOT_BUILT_EMAILS (comma-separated) in .env.local first.'); process.exit(1) }
 const BONUS_CREDITS = 50
 
 // ── unsubscribe token (mirrors src/lib/email/unsubscribe.ts) ─────────────────

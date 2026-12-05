@@ -46,8 +46,8 @@ describe('personal addresses come from the environment, not the public repositor
   })
 })
 
-describe('no personal address sits in the application source', () => {
-  // Application source (not tests, not scripts) must hold no address at a personal provider, apart from obvious placeholders.
+describe('no personal address sits in the application source or the scripts', () => {
+  // Application source and scripts (not tests) must hold no address at a personal provider, apart from obvious placeholders.
   const PLACEHOLDER = /^(you|guest|name|your\.?name|user|me|someone|example|test)$/i
   const PERSONAL = /([A-Za-z0-9._+-]+)@(gmail|yahoo|hotmail|outlook|icloud|proton(?:mail)?|rediffmail|live)\.(?:com|me|in)\b/gi
   const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
@@ -57,7 +57,7 @@ describe('no personal address sits in the application source', () => {
   })
   it('has no real-looking personal address (use OWNED_EMAILS or a placeholder)', () => {
     const found: string[] = []
-    for (const f of walk('src')) {
+    for (const f of [...walk('src'), ...walk('scripts')]) {
       const text = fs.readFileSync(f, 'utf8')
       for (const m of text.matchAll(PERSONAL)) if (!PLACEHOLDER.test(m[1])) found.push(`${f}: ${m[1].slice(0, 2)}***@${m[2]}`)
     }
