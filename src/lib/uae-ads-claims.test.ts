@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 // The UAE ad creatives (scripts/uae-ads.mjs) may only say what the live /consult page says.
 // This keeps the two from drifting apart, and keeps the claims we decided never to make out of the ads.
 const ads = fs.readFileSync('scripts/uae-ads.mjs', 'utf8')
-const page = fs.readFileSync('src/app/consult/page.tsx', 'utf8')
+const page = fs.readFileSync('src/app/consult/ConsultView.tsx', 'utf8')
 
 describe('UAE ad creatives stay inside what /consult promises', () => {
   it('uses the real Medium build size and its price and delivery time', () => {

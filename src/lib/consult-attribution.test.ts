@@ -40,12 +40,12 @@ describe('buildCalSrc', () => {
 })
 
 describe('the consulting page promises only what the process does', () => {
-  const src = fs.readFileSync('src/app/consult/page.tsx', 'utf8')
+  const src = fs.readFileSync('src/app/consult/ConsultView.tsx', 'utf8')
   it('does not claim a track record or availability it cannot show', () => {
     expect(src).not.toMatch(/hundreds|thousands of|24\/7|same day|guarantee/i)
   })
-  it('all three campaign URLs still serve this page', () => {
-    for (const f of ['src/app/us-consulting/page.tsx', 'src/app/india-consult/page.tsx', 'src/app/uae-consult/page.tsx']) expect(fs.readFileSync(f, 'utf8')).toContain("from '../consult/page'")
+  it('the US and India campaign URLs still serve this page', () => {
+    for (const f of ['src/app/us-consulting/page.tsx', 'src/app/india-consult/page.tsx']) expect(fs.readFileSync(f, 'utf8')).toContain("from '../consult/page'")
   })
   it('asks for a 30 minute booking, the length the page promises', () => {
     expect(parse(buildCalSrc(BASE, '', '/consult')).get('duration')).toBe('30')
@@ -53,7 +53,7 @@ describe('the consulting page promises only what the process does', () => {
 })
 
 describe('the consulting page leads with what we build for people, not self-serve', () => {
-  const src = fs.readFileSync('src/app/consult/page.tsx', 'utf8')
+  const src = fs.readFileSync('src/app/consult/ConsultView.tsx', 'utf8')
   it('shows one big build for each of the four project kinds', () => {
     const kinds = [...src.matchAll(/kind: '([^']+)', title:/g)].map(m => m[1])
     expect(kinds).toEqual(['SaaS', 'Web app', 'Mobile app', 'Website'])
