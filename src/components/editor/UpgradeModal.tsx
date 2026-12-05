@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { track } from '@/lib/track'
 import { TOPUP_PACKS } from '@/lib/plans'
 
@@ -174,6 +174,17 @@ export function UpgradeModal({ open, onClose, currency, trigger = 'out-of-credit
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
   const [showMonthly, setShowMonthly] = useState(false)
   const { timeLeft, expired } = useOfferCountdown()
+  // Funnel: was the window seen, and how did it end. Closed carries how long it was open and whether a plan was picked.
+  const seen = useRef<{ at: number; picked: boolean } | null>(null)
+  useEffect(() => {
+    if (open && !seen.current) {
+      seen.current = { at: Date.now(), picked: false }
+      track('editor_upgrade_modal_shown', { trigger, currency, plan: currentPlan || 'free' })
+    } else if (!open && seen.current) {
+      track('editor_upgrade_modal_closed', { trigger, seconds: Math.round((Date.now() - seen.current.at) / 1000), picked: seen.current.picked })
+      seen.current = null
+    }
+  }, [open, trigger, currency, currentPlan])
   // Never re-offer the plan someone is already paying for — most relevant for
   // Spark, the recurring re-subscribe case (a customer who tops out on Spark
   // and re-buys it instead of moving to a top-up or a higher tier).
@@ -187,6 +198,7 @@ export function UpgradeModal({ open, onClose, currency, trigger = 'out-of-credit
   const runCheckout = async (planKey: string, billing: 'annual' | 'monthly' | 'topup') => {
     setLoading(planKey)
     setCheckoutError(null)
+    if (seen.current) seen.current.picked = true
     track('editor_upgrade_modal_plan_clicked', { planKey, currency, billing })
     const tab = window.open('about:blank', '_blank')
     try {

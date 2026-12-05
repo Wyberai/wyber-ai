@@ -19,6 +19,13 @@ export const FUNNEL_EVENTS = new Set<string>([
   'editor_out_of_credits_upgrade_clicked',
   'editor_low_credit_nudge_upgrade_clicked',
   'editor_post_build_nudge_upgrade_clicked',
+  // The step after the wall: the upgrade window. 13 people clicked upgrade and 1 started checkout (Nov-Dec 2026) and nothing recorded
+  // what happened in between. These five say whether the window was seen, left, a plan was picked, or the checkout failed.
+  'editor_upgrade_modal_shown',
+  'editor_upgrade_modal_closed',
+  'editor_upgrade_modal_plan_clicked',
+  'editor_upgrade_modal_checkout_failed',
+  'editor_upgrade_modal_monthly_toggle',
 ])
 
 export const MAX_PROP_KEYS = 12
