@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { QUOTE_SIZES, formatShortDate, todayIso, validateQuote } from '@/lib/consult-quote'
 
 const SKY = '#0EA5E9'
 const GREEN = '#22c55e'
@@ -36,6 +37,9 @@ export type BreakdownPayload = {
   credits_low: number
   credits_high: number
   note: string
+  /** The fixed quote /consult promises. Absent on breakdowns sent before it existed. */
+  price_usd?: number
+  delivery_date?: string
 }
 
 export type AiBrief = {
@@ -353,6 +357,10 @@ function BreakdownPanel({ meeting, onSent }: { meeting: Meeting; onSent: (sentAt
   const [creditsLow, setCreditsLow] = useState(String(meeting.breakdown_payload?.credits_low ?? COMPLEXITY_CREDITS['Standard'][0]))
   const [creditsHigh, setCreditsHigh] = useState(String(meeting.breakdown_payload?.credits_high ?? COMPLEXITY_CREDITS['Standard'][1]))
   const [note, setNote] = useState(meeting.breakdown_payload?.note ?? '')
+  // The call promises a fixed price and a delivery date in writing, so they are required unless this send is deliberately credits-only.
+  const [price, setPrice] = useState(meeting.breakdown_payload?.price_usd != null ? String(meeting.breakdown_payload.price_usd) : '')
+  const [deliveryDate, setDeliveryDate] = useState(meeting.breakdown_payload?.delivery_date ?? '')
+  const [noQuote, setNoQuote] = useState(false)
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(alreadySent)
   const [sendError, setSendError] = useState<string | null>(null)
@@ -369,19 +377,25 @@ function BreakdownPanel({ meeting, onSent }: { meeting: Meeting; onSent: (sentAt
   const sendBreakdown = async () => {
     const lo = Number(creditsLow), hi = Number(creditsHigh)
     if (lo >= hi) { setSendError('Credits low must be less than credits high.'); return }
+    const quote: { price_usd?: number; delivery_date?: string } = noQuote ? {} : { price_usd: price.trim() === '' ? undefined : Number(price), delivery_date: deliveryDate || undefined }
+    if (!noQuote) {
+      if (quote.price_usd === undefined && quote.delivery_date === undefined) { setSendError('Add the fixed price and the delivery date the call promises, or tick "Send credits estimate only".'); return }
+      const bad = validateQuote(quote)
+      if (bad) { setSendError(bad); return }
+    }
     setSending(true)
     setSendError(null)
     try {
       const res = await fetch(`/api/admin/consultations/${meeting.id}/send-breakdown`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ complexity, tools, credits_low: lo, credits_high: hi, note }),
+        body: JSON.stringify({ complexity, tools, credits_low: lo, credits_high: hi, note, ...quote }),
       })
       const data = await res.json() as { ok?: boolean; sent_at?: string; error?: string }
       if (data.ok && data.sent_at) {
         setSent(true)
         setOpen(false)
-        onSent(data.sent_at, { complexity, tools, credits_low: lo, credits_high: hi, note })
+        onSent(data.sent_at, { complexity, tools, credits_low: lo, credits_high: hi, note, ...(quote.price_usd !== undefined && quote.delivery_date ? { price_usd: quote.price_usd, delivery_date: quote.delivery_date } : {}) })
       } else {
         setSendError(data.error ?? 'Send failed — try again.')
       }
@@ -418,6 +432,11 @@ function BreakdownPanel({ meeting, onSent }: { meeting: Meeting; onSent: (sentAt
           <span style={{ fontSize: 11, background: 'rgba(14,165,233,0.1)', border: '1px solid rgba(14,165,233,0.2)', color: SKY, borderRadius: 6, padding: '3px 10px' }}>
             {meeting.breakdown_payload.complexity}
           </span>
+          {meeting.breakdown_payload.price_usd != null && meeting.breakdown_payload.delivery_date && (
+            <span style={{ fontSize: 11, fontWeight: 700, background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', color: GREEN, borderRadius: 6, padding: '3px 10px' }}>
+              ${meeting.breakdown_payload.price_usd.toLocaleString('en-US')} fixed · by {formatShortDate(meeting.breakdown_payload.delivery_date)}
+            </span>
+          )}
           <span style={{ fontSize: 11, background: 'rgba(14,165,233,0.08)', border: '1px solid #1b2a3b', color: '#a0a0b0', borderRadius: 6, padding: '3px 10px' }}>
             {meeting.breakdown_payload.credits_low}–{meeting.breakdown_payload.credits_high} credits
           </span>
@@ -458,6 +477,31 @@ function BreakdownPanel({ meeting, onSent }: { meeting: Meeting; onSent: (sentAt
             </div>
           </div>
 
+          {/* Fixed price and delivery date: what /consult and the UAE ads promise within 24 hours */}
+          <div>
+            <SectionLabel>Fixed price and delivery date (promised on /consult)</SectionLabel>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', opacity: noQuote ? 0.4 : 1 }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: MUTED }}>$</span>
+              <input type="number" min={1} step={1} value={price} disabled={noQuote} onChange={e => setPrice(e.target.value)} placeholder="399"
+                style={{ background: '#0d141e', border: '1px solid #2a2a35', borderRadius: 8, color: '#e8eef7', padding: '8px 12px', fontSize: 14, fontWeight: 700, width: 110, textAlign: 'center' }} />
+              <span style={{ fontSize: 13, color: MUTED }}>US dollars, delivered by</span>
+              <input type="date" min={todayIso()} value={deliveryDate} disabled={noQuote} onChange={e => setDeliveryDate(e.target.value)}
+                style={{ background: '#0d141e', border: '1px solid #2a2a35', borderRadius: 8, color: '#e8eef7', padding: '8px 12px', fontSize: 14, fontWeight: 700, colorScheme: 'dark' }} />
+            </div>
+            <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
+              {QUOTE_SIZES.map(s => (
+                <button key={s.name} type="button" disabled={noQuote} onClick={() => setPrice(String(s.price))}
+                  style={{ fontSize: 11, padding: '4px 10px', borderRadius: 6, border: '1px solid #1b2a3b', background: price === String(s.price) ? 'rgba(14,165,233,0.12)' : 'transparent', color: price === String(s.price) ? SKY : MUTED, cursor: noQuote ? 'not-allowed' : 'pointer' }}>
+                  {s.name} ${s.price} · usually {s.when}
+                </button>
+              ))}
+            </div>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, cursor: 'pointer' }}>
+              <input type="checkbox" checked={noQuote} onChange={e => setNoQuote(e.target.checked)} style={{ accentColor: SKY, width: 14, height: 14 }} />
+              <span style={{ fontSize: 12, color: MUTED }}>Send credits estimate only (no fixed price or date; the call promised both)</span>
+            </label>
+          </div>
+
           {/* Credits range */}
           <div>
             <SectionLabel>Credits estimate</SectionLabel>
@@ -475,7 +519,7 @@ function BreakdownPanel({ meeting, onSent }: { meeting: Meeting; onSent: (sentAt
           <div>
             <SectionLabel>Scope notes (shown in email)</SectionLabel>
             <textarea rows={4} value={note} onChange={e => setNote(e.target.value)}
-              placeholder="Describe the MVP scope, any key constraints, what's in vs out of this credit range…"
+              placeholder="Describe the MVP scope, any key constraints, and what is in vs out of the fixed price…"
               style={{ background: '#0d141e', border: '1px solid #2a2a35', borderRadius: 8, color: '#e8eef7', padding: '10px 12px', fontSize: 13, width: '100%', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.6, boxSizing: 'border-box' }} />
           </div>
 

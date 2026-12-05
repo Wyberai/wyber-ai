@@ -4,6 +4,7 @@ import { readableOn } from '@/lib/color-contrast'
 import { formatPrice, type Currency } from '@/lib/currency'
 import { PLAN_VALUE, PLAN_VALUE_INR } from '@/lib/pricing-values'
 import { unsubscribeUrl } from './unsubscribe'
+import { formatDeliveryDate, formatShortDate, hasQuote } from '@/lib/consult-quote'
 
 // All sends go through Continuum (SES, with SMTP2GO fallback) via the shared
 // transport in ./transport — it retries once, logs failures under
@@ -1799,17 +1800,30 @@ export async function sendFounderBriefingEmail(
   return sendMail({ from: FROM_NOTIF, to: ADMIN_NOTIFY, subject: `📋 Pre-call brief: ${attendeeName || attendeeEmail} · ${when}`, html })
 }
 
-export async function sendBreakdownEmail(
-  to: string,
-  name: string | null,
-  payload: {
-    complexity: string
-    tools: string[]
-    credits_low: number
-    credits_high: number
-    note: string
-  },
-) {
+export interface BreakdownEmailPayload {
+  complexity: string
+  tools: string[]
+  credits_low: number
+  credits_high: number
+  note: string
+  /** A fixed quote: both together, or neither (see src/lib/consult-quote.ts). /consult and the UAE ads promise both. */
+  price_usd?: number
+  delivery_date?: string
+}
+
+/** Pure: the subject and the HTML of the breakdown email. Without a quote it is the credits-only email it always was. */
+export function buildBreakdownEmail(name: string | null, payload: BreakdownEmailPayload): { subject: string; html: string } {
+  const quote = hasQuote(payload)
+    ? { price: payload.price_usd, by: formatDeliveryDate(payload.delivery_date), short: formatShortDate(payload.delivery_date) }
+    : null
+  const quoteCard = quote
+    ? `<div style="background:#1a1a1e;border:1px solid #0EA5E9;border-radius:10px;padding:22px;margin:0 0 16px">
+      <div style="font-size:11px;color:#8888a0;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:10px">Fixed price and delivery</div>
+      <div style="font-size:38px;font-weight:800;color:#0EA5E9;letter-spacing:-0.05em;line-height:1">$${quote.price.toLocaleString('en-US')} <span style="font-size:18px;color:#8888a0;font-weight:500">US dollars, fixed</span></div>
+      <div style="font-size:15px;color:#f0f0f4;margin-top:10px">Delivered by <strong>${quote.by}</strong></div>
+      <div style="font-size:12px;color:#8888a0;margin-top:6px">One price for the scope described in this email.</div>
+    </div>`
+    : ''
   const toolsList = payload.tools.length
     ? `<ul style="margin:8px 0 0;padding:0 0 0 20px;color:#f0f0f4;font-size:14px;line-height:1.9">${payload.tools.map(t => `<li>${t}</li>`).join('')}</ul>`
     : `<div style="font-size:14px;color:#8888a0;margin-top:8px">None beyond standard setup.</div>`
@@ -1817,8 +1831,9 @@ export async function sendBreakdownEmail(
   const html = wrap(`
     ${h1(`Here's your app breakdown${name ? `, ${name}` : ''}`)}
     ${p("As promised — based on our call, here's a clear picture of what it takes to build your app on WyberAi.")}
+    ${quoteCard}
     <div style="background:#1a1a1e;border:1px solid #2e2e38;border-radius:10px;padding:22px;margin:0 0 16px">
-      <div style="font-size:11px;color:#8888a0;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:10px">WyberAi credits needed</div>
+      <div style="font-size:11px;color:#8888a0;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:10px">${quote ? 'If you build it yourself: WyberAi credits' : 'WyberAi credits needed'}</div>
       <div style="font-size:38px;font-weight:800;color:#0EA5E9;letter-spacing:-0.05em;line-height:1">${payload.credits_low}–${payload.credits_high} <span style="font-size:18px;color:#8888a0;font-weight:500">credits</span></div>
       <div style="font-size:12px;color:#555566;margin-top:6px">Complexity: ${payload.complexity}</div>
     </div>
@@ -1827,13 +1842,23 @@ export async function sendBreakdownEmail(
       ${toolsList}
     </div>
     ${payload.note ? `<div style="background:#1a1a1e;border:1px solid #2e2e38;border-radius:10px;padding:22px;margin:0 0 16px">
-      <div style="font-size:11px;color:#8888a0;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:10px">Scope notes</div>
+      <div style="font-size:11px;color:#8888a0;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:10px">${quote ? 'What is in and out of scope' : 'Scope notes'}</div>
       <div style="font-size:14px;color:#f0f0f4;line-height:1.75">${payload.note.replace(/\n/g, '<br/>')}</div>
     </div>` : ''}
     ${divider()}
-    ${p("You can build this yourself on WyberAi with the credits above, or we can handle the whole build for you. Either way, you now have a clear path forward.")}
-    <div style="text-align:center;margin:0 0 16px">${btn('Start building on WyberAi →', `${APP_URL}/signup`, '#22c55e')}</div>
+    ${quote
+      ? p("To go ahead at the fixed price above, just reply to this email and I will confirm the start. Or build it yourself on WyberAi with the credits shown. Either way, you now have a clear path forward.")
+      : p("You can build this yourself on WyberAi with the credits above, or we can handle the whole build for you. Either way, you now have a clear path forward.")}
+    <div style="text-align:center;margin:0 0 16px">${btn(quote ? 'Or build it yourself on WyberAi →' : 'Start building on WyberAi →', `${APP_URL}/signup`, '#22c55e')}</div>
     ${p('<span style="font-size:13px">Questions? Just reply to this email — I read every one.</span>')}
-  `, `Your app needs ${payload.credits_low}–${payload.credits_high} WyberAi credits`)
-  return sendMail({ from: FROM, to, subject: `Your app breakdown — ${payload.credits_low}–${payload.credits_high} WyberAi credits`, html })
+  `, quote ? `Fixed price $${quote.price.toLocaleString('en-US')}, delivered by ${quote.by}` : `Your app needs ${payload.credits_low}–${payload.credits_high} WyberAi credits`)
+  const subject = quote
+    ? `Your app breakdown — $${quote.price.toLocaleString('en-US')} fixed, delivered by ${quote.short}`
+    : `Your app breakdown — ${payload.credits_low}–${payload.credits_high} WyberAi credits`
+  return { subject, html }
+}
+
+export async function sendBreakdownEmail(to: string, name: string | null, payload: BreakdownEmailPayload) {
+  const { subject, html } = buildBreakdownEmail(name, payload)
+  return sendMail({ from: FROM, to, subject, html })
 }
