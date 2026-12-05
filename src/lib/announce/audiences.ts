@@ -8,6 +8,7 @@
  * Held back on purpose: people who started a project but never spent credits (a template starter, for example). The
  * "you have not built anything" email would be untrue for them, and "you have built with us" would be too.
  */
+import { ownedEmailsFromEnv } from '../owned-emails'
 
 export type Audience = 'spark-subscriber' | 'builder' | 'newcomer'
 export const AUDIENCES: Audience[] = ['spark-subscriber', 'builder', 'newcomer']
@@ -24,7 +25,8 @@ export interface ProfileRow {
 export interface Recipient { id: string; email: string; firstName: string | null; audience: Audience }
 
 // Addresses the founder owns (standing rule: never email these as customers) and domains that are never real people.
-const OWNED = [/@wyberai\.com$/i, /@continuumapi\.com$/i, /@signalpulsehq\.com$/i, /reconsignal/i, /continuum/i, /sumit\.sutar259@gmail\.com/i, /vthaku89/i]
+// Personal addresses come from OWNED_EMAILS (src/lib/owned-emails.ts), not from this public repository.
+const OWNED = [/@wyberai\.com$/i, /@continuumapi\.com$/i, /@signalpulsehq\.com$/i, /reconsignal/i, /continuum/i, /vthaku89/i]
 const FAKE_DOMAINS = /@(example\.(com|org|net)|[^@]*\.test|[^@]*\.invalid|[^@]*\.local|mailinator\.|yopmail\.|guerrillamail\.|tempmail\.|10minutemail\.|sharklasers\.|trashmail\.)/i
 // Common mistyped Gmail-style domains that bounce.
 const TYPO_DOMAINS = /@(gaml\.com|gmial\.com|gmai\.com|gmail\.co|gmail\.con|gamil\.com|indogmail\.com|gmal\.com|hotmial\.com|yaho\.com)$/i
@@ -38,7 +40,7 @@ export function exclusionFor(p: ProfileRow): Exclusion | null {
   if (!EMAIL.test(e)) return 'invalid'
   if (FAKE_DOMAINS.test(e)) return 'fake-or-disposable'
   if (TYPO_DOMAINS.test(e)) return 'typo-domain'
-  if (OWNED.some(r => r.test(e))) return 'owned'
+  if (OWNED.some(r => r.test(e)) || ownedEmailsFromEnv().includes(e.toLowerCase())) return 'owned'
   if (p.email_opt_out) return 'opted-out'
   return null
 }

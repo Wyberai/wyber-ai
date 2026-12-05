@@ -2,13 +2,12 @@ import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { AdminClient } from './AdminClient';
 import CompanyNav from '@/components/admin/CompanyNav';
-
-const ADMIN_EMAILS = ['hello@wyberai.com', 'sumit@reconsignal.com', 'sumit.sutar259@gmail.com', 'admin@reconsignal.com'];
+import { adminPageEmails } from '@/lib/owned-emails';
 
 export default async function AdminPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user || !ADMIN_EMAILS.includes(user.email ?? '')) redirect('/dashboard');
+  if (!user || !adminPageEmails().includes((user.email ?? '').toLowerCase())) redirect('/dashboard');
 
   const db = createServiceClient();
 

@@ -15,7 +15,7 @@ describe('exclusions', () => {
     expect(exclusionFor(p('1', 'a@gaml.com'))).toBe('typo-domain')
     expect(exclusionFor(p('1', 'hello@wyberai.com'))).toBe('owned')
     expect(exclusionFor(p('1', 'me@tryreconsignal.com'))).toBe('owned')
-    expect(exclusionFor(p('1', 'sumit.sutar259@gmail.com'))).toBe('owned')
+    expect(exclusionFor(p('1', 'team@wyberai.com'))).toBe('owned')
     expect(exclusionFor(p('1', 'asha@gmail.com', { email_opt_out: true }))).toBe('opted-out')
   })
   it('keeps a normal address', () => {

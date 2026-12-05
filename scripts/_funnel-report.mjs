@@ -35,7 +35,8 @@ if (pErr) { console.error('profiles error:', pErr.message); process.exit(1) }
 const ids = profiles.map(p => p.id)
 // Standing rule: never count the founder's own / test accounts. Substring
 // match, case-insensitive.
-const OWNED = ['hello@wyberai.com', 'sumeet.sutar@tryreconsignal.com', 'sumit.sutar259@gmail.com', 'reconsignal', 'continuum', 'vthaku89', 'signalpulsehq.com']
+// Personal addresses come from OWNED_EMAILS in .env.local (comma-separated), never from this public repository.
+const OWNED = ['hello@wyberai.com', 'sumeet.sutar@tryreconsignal.com', 'reconsignal', 'continuum', 'vthaku89', 'signalpulsehq.com', ...(process.env.OWNED_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean)]
 const isInternal = e => {
   const v = (e || '').toLowerCase()
   return /@wyberai\.com$/.test(v) || OWNED.some(o => v.includes(o))

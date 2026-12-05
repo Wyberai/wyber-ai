@@ -1,4 +1,5 @@
 import type { Segment, Stage } from './stages'
+import { ownedEmailsFromEnv } from '../owned-emails'
 
 // Shape of a crm_contacts row, plus normalisation helpers. Pure.
 
@@ -39,11 +40,12 @@ export function normalizeEmail(raw: string | null | undefined): string | null {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : null
 }
 
-// The founder's own and test addresses are never leads (standing rule).
-const OWNED = ['hello@wyberai.com', 'sumeet.sutar@tryreconsignal.com', 'sumit.sutar259@gmail.com', 'reconsignal', 'continuum', 'vthaku89', 'signalpulsehq.com']
+// The founder's own and test addresses are never leads (standing rule). Personal addresses are not written here, because this
+// repository is public: they come from the OWNED_EMAILS environment variable (see src/lib/owned-emails.ts).
+const OWNED = ['hello@wyberai.com', 'sumeet.sutar@tryreconsignal.com', 'reconsignal', 'continuum', 'vthaku89', 'signalpulsehq.com']
 export function isOwnedEmail(email: string | null | undefined): boolean {
   const v = (email ?? '').toLowerCase()
-  return !!v && (/@wyberai\.com$/.test(v) || OWNED.some(o => v.includes(o)))
+  return !!v && (/@wyberai\.com$/.test(v) || OWNED.some(o => v.includes(o)) || ownedEmailsFromEnv().includes(v))
 }
 
 /** Key used to find "the same person" across sources: email first, then phone. */

@@ -19,7 +19,8 @@ const flag = n => args.includes(n)
 const val = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null }
 
 // The founder's own test submissions must not count as leads.
-const OWNED = ['hello@wyberai.com', 'sumeet.sutar@tryreconsignal.com', 'sumit.sutar259@gmail.com', 'reconsignal', 'continuum', 'vthaku89']
+// Personal addresses come from OWNED_EMAILS in .env.local (comma-separated), never from this public repository.
+const OWNED = ['hello@wyberai.com', 'sumeet.sutar@tryreconsignal.com', 'reconsignal', 'continuum', 'vthaku89', ...(process.env.OWNED_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean)]
 const isOwned = l => OWNED.some(o => (l.email || '').toLowerCase().includes(o))
 
 if (flag('--set')) {

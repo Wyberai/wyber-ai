@@ -2,15 +2,14 @@ import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { currentWplMonth } from '@/lib/challenge'
 import { AdminChallengeClient, type AdminEntry } from './AdminChallengeClient'
+import { adminPageEmails } from '@/lib/owned-emails'
 
 export const dynamic = 'force-dynamic'
-
-const ADMIN_EMAILS = ['hello@wyberai.com', 'sumit@reconsignal.com', 'sumit.sutar259@gmail.com', 'admin@reconsignal.com']
 
 export default async function AdminChallengePage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user || !ADMIN_EMAILS.includes((user.email ?? '').toLowerCase())) redirect('/dashboard')
+  if (!user || !adminPageEmails().includes((user.email ?? '').toLowerCase())) redirect('/dashboard')
 
   const { period: periodParam } = await searchParams
   const period = periodParam || currentWplMonth()

@@ -42,7 +42,7 @@ describe('contact helpers', () => {
     expect(normalizeEmail('nope')).toBeNull()
   })
   it('recognises the founder own addresses', () => {
-    for (const e of ['hello@wyberai.com', 'x@tryreconsignal.com', 'me@continuumapi.com', 'sumit.sutar259@gmail.com']) expect(isOwnedEmail(e)).toBe(true)
+    for (const e of ['hello@wyberai.com', 'x@tryreconsignal.com', 'me@continuumapi.com', 'team@wyberai.com']) expect(isOwnedEmail(e)).toBe(true)
     expect(isOwnedEmail('asha@example.com')).toBe(false)
     expect(isOwnedEmail(null)).toBe(false)
   })

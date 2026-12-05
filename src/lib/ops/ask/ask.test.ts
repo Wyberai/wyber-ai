@@ -31,7 +31,7 @@ describe('summarizeSignups', () => {
   it('counts per day, drops founder and test accounts, and compares with 100 a day', () => {
     const rows = [
       { email: 'a@x.com', created_at: day(0), country: 'IN', signup_source: 'google' }, { email: 'b@x.com', created_at: day(0), country: 'IN' },
-      { email: 'hello@wyberai.com', created_at: day(0) }, { email: 'sumit.sutar259@gmail.com', created_at: day(1) },
+      { email: 'hello@wyberai.com', created_at: day(0) }, { email: 'team@wyberai.com', created_at: day(1) },
       { email: 'c@x.com', created_at: day(1), country: 'US' }, { email: 'old@x.com', created_at: day(40) },
     ]
     const s = summarizeSignups(rows, 7, NOW)

@@ -79,12 +79,10 @@ console.log(`PDF loaded: ${(pdfBuffer.length / 1024).toFixed(0)} KB`)
 
 const INTERNAL_DOMAINS = /@(wyberai\.com|signalpulsehq\.com)$/i
 
-// Founder's own/personal addresses ("sutar" surname), other-product admin
-// accounts, and QA/test fixtures that aren't real users — not "everyone".
+// Personal addresses come from OWNED_EMAILS in .env.local (comma-separated), never from this public repository.
+// Also excluded: other-product admin accounts and QA/test fixtures that aren't real users — not "everyone".
 const EXTRA_EXCLUDE = new Set([
-  'sumit.sutar@yahoo.com',
-  'sumit.sutar259@gmail.com',
-  'radhisutar@gmail.com',
+  ...(process.env.OWNED_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
   'sumeet.sutar@tryreconsignal.com',
   'sumeet@continuumapi.com',
   'admin@reconsignal.com',
@@ -103,6 +101,9 @@ const { data: profiles, error } = await sb
   .eq('email_opt_out', false)
 
 if (error) { console.error('profiles query failed:', error.message); process.exit(1) }
+
+// Without OWNED_EMAILS the founder's own addresses would be emailed as customers, so a real send refuses to run.
+if (!process.env.OWNED_EMAILS && !DRY_RUN) { console.error('Set OWNED_EMAILS (comma-separated personal addresses to exclude) in .env.local first.'); process.exit(1) }
 
 const recipients = profiles.filter(p => p.email && !INTERNAL_DOMAINS.test(p.email) && !EXTRA_EXCLUDE.has(p.email.toLowerCase()))
 console.log(`${profiles.length} opted-in profiles, ${recipients.length} after excluding internal/test domains${DRY_RUN ? ' (DRY RUN — nothing will be sent)' : ''}\n`)
