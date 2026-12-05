@@ -5,7 +5,7 @@
 
 export const MOBILE_KIT_SOURCE = String.raw`// UI kit. Tokens come from ../theme. Nothing here is specific to one app.
 import { useState, type ReactNode } from 'react'
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, type KeyboardTypeOptions, type StyleProp, type ViewStyle } from 'react-native'
+import { KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, type KeyboardTypeOptions, type StyleProp, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { theme, type as T, space as S, serifFamily } from '../theme'
 
@@ -75,10 +75,12 @@ export function Button({ label, onPress, variant = 'primary', icon, disabled, fu
 }
 
 // ---------------------------------------------------------------- layout
-export function Screen({ children, scroll = true, bottomSpace = 0 }: { children: ReactNode; scroll?: boolean; bottomSpace?: number }) {
+export function Screen({ children, scroll = true, bottomSpace = 0, onRefresh }: { children: ReactNode; scroll?: boolean; bottomSpace?: number; onRefresh?: () => Promise<unknown> }) {
   const insets = useSafeAreaInsets()
+  const [refreshing, setRefreshing] = useState(false)
+  const pull = onRefresh ? <RefreshControl refreshing={refreshing} tintColor={theme.accent} colors={[theme.accent]} onRefresh={() => { setRefreshing(true); onRefresh().catch(() => undefined).then(() => setRefreshing(false)) }} /> : undefined
   const body = scroll
-    ? <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: S.lg, paddingBottom: bottomSpace + S.xxl }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView>
+    ? <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: S.lg, paddingBottom: bottomSpace + S.xxl }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} refreshControl={pull}>{children}</ScrollView>
     : <View style={{ flex: 1, paddingHorizontal: S.lg }}>{children}</View>
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: theme.bg, paddingTop: insets.top }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -205,12 +207,12 @@ export function SearchBar({ value, onChangeText, placeholder = 'Search' }: { val
   )
 }
 
-export function TextField({ label, value, onChangeText, placeholder, multiline, keyboardType, error, helper, required, autoFocus }: { label: string; value: string; onChangeText: (t: string) => void; placeholder?: string; multiline?: boolean; keyboardType?: KeyboardTypeOptions; error?: string; helper?: string; required?: boolean; autoFocus?: boolean }) {
+export function TextField({ label, value, onChangeText, placeholder, multiline, keyboardType, error, helper, required, autoFocus, secureTextEntry }: { label: string; value: string; onChangeText: (t: string) => void; placeholder?: string; multiline?: boolean; keyboardType?: KeyboardTypeOptions; error?: string; helper?: string; required?: boolean; autoFocus?: boolean; secureTextEntry?: boolean }) {
   const [focus, setFocus] = useState(false)
   return (
     <View style={{ marginBottom: S.lg }}>
       <Text style={[T.label, { color: theme.textSecondary, marginBottom: S.xs }]}>{label + (required ? ' (required)' : '')}</Text>
-      <TextInput accessibilityLabel={label} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={theme.textMuted} multiline={multiline} keyboardType={keyboardType} autoFocus={autoFocus}
+      <TextInput accessibilityLabel={label} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={theme.textMuted} multiline={multiline} keyboardType={keyboardType} autoFocus={autoFocus} secureTextEntry={secureTextEntry} autoCapitalize={secureTextEntry || keyboardType === 'email-address' ? 'none' : undefined} autoCorrect={secureTextEntry ? false : undefined}
         onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
         style={[T.body, { minHeight: multiline ? 96 : 48, color: theme.text, backgroundColor: theme.surface, borderRadius: theme.radius, borderWidth: focus ? 2 : 1, borderColor: error ? theme.danger : focus ? theme.accent : theme.border, paddingHorizontal: S.md, paddingVertical: S.md, textAlignVertical: multiline ? 'top' : 'center' }]} />
       {error ? <Text accessibilityLiveRegion="polite" style={[T.caption, { color: theme.danger, marginTop: S.xs }]}>{error}</Text> : helper ? <Text style={[T.caption, { color: theme.textMuted, marginTop: S.xs }]}>{helper}</Text> : null}

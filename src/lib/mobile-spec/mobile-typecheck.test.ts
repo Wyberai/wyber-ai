@@ -16,6 +16,7 @@ const STRUCTURES: MobileStructure[] = ['tabs-feed', 'tool-first', 'tabs-dashboar
 describe.skipIf(!dir)('generated mobile source type-checks under strict TypeScript', () => {
   const sets = [
     ...MOBILE_DEMOS.map(d => ({ name: d.key, files: renderMobileApp(planMobile(d.prompt, { seed: d.seed, directionId: d.directionId }), d.model).files })),
+    ...MOBILE_DEMOS.slice(0, 2).map(d => ({ name: d.key + '-cloud', files: renderMobileApp(planMobile(d.prompt, { seed: d.seed, directionId: d.directionId }), d.model, '$', {}, { projectId: '11111111-1111-4111-8111-111111111111', api: 'https://wyberai.test/api/mobile-backend' }).files })),
     ...STRUCTURES.map(s => {
       const d = MOBILE_DEMOS[0]
       const spec = planMobile(d.prompt, { seed: 'tc-' + s, directionId: (MOBILE_DIRECTIONS.find(x => x.structure === s) ?? MOBILE_DIRECTIONS[0]).id })

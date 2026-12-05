@@ -212,7 +212,7 @@ export default function Home({ api }: { api: Api }) {
   const sections = APP.entities
   return (
     <View style={{ flex: 1 }}>
-      <Screen bottomSpace={showFab ? 80 : 0}>
+      <Screen bottomSpace={showFab ? 80 : 0} onRefresh={api.cloud?.syncNow}>
         <Header title={name} subtitle={L.structure === 'split-list' ? undefined : APP.tagline} large={L.titles === 'large'}
           right={<View style={{ flexDirection: 'row' }}>
             {L.add === 'header' && !empty && L.structure !== 'tool-first' ? <IconButton icon="plus" label={'Add ' + primary.singular.toLowerCase()} onPress={addPrimary} /> : null}
@@ -276,7 +276,7 @@ export default function EntityList({ api, entity, overdue, pushed }: { api: Api;
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen bottomSpace={useFab ? 80 : 0}>
+      <Screen bottomSpace={useFab ? 80 : 0} onRefresh={api.cloud?.syncNow}>
         <Header title={entity.label} large={APP.layout.titles === 'large'} onBack={pushed ? api.pop : undefined}
           right={useFab ? undefined : <Button label={'Add ' + entity.singular.toLowerCase()} icon="plus" onPress={add} />}
           subtitle={all.length ? all.length + (all.length === 1 ? ' ' + entity.singular.toLowerCase() : ' ' + entity.label.toLowerCase()) : entity.blurb} />

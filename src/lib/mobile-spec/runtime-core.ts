@@ -285,5 +285,7 @@ export type Api = {
   wipe: () => Promise<void>
   notify: (message: string) => void
   saved: boolean
+  /** Present only when the app has an account and a cloud copy (the app backend switch). */
+  cloud?: { email: string; status: string; syncNow: () => Promise<void>; signOut: () => Promise<void>; deleteAccount: () => Promise<boolean> }
 }
 `

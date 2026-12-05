@@ -16,9 +16,11 @@ import { slopGate, slopGateEnabled } from '../pipeline/slop-gate'
 import { withLaunchPack, summaryFromApp } from '../launch-pack'
 
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
-import { renderMobileApp } from './render'
+import { renderMobileApp, type MobileCloud } from './render'
 
-export interface MobileGenerateInput { prompt: string; seed: string; facts?: OwnerFacts; directionId?: string | null }
+export interface MobileGenerateInput { prompt: string; seed: string; facts?: OwnerFacts; directionId?: string | null
+  /** Set when the app backend is switched on (MOBILE_BACKEND) and the project is known: the app gets sign-in, cloud-saved data, push, links and integrations. */
+  cloud?: MobileCloud }
 export type MobileGenerateResult =
   | { ok: true; text: string; spec: MobileSpec; model: AppModel; usage: { inputTokens: number; outputTokens: number }; notes: string[]; paths: string[] }
   | { ok: false; reason: string; usage: { inputTokens: number; outputTokens: number } }
@@ -26,11 +28,11 @@ export type MobileGenerateResult =
 import { isIndianPrompt } from '../build-spec/locale'
 
 /** The web app's model prompt, reworded for a phone: short labels, records stay on the phone. The model still writes data only, never code. */
-export function buildMobileModelPrompt(brief: AppIntentBrief, businessPrompt: string): { system: string; user: string } {
+export function buildMobileModelPrompt(brief: AppIntentBrief, businessPrompt: string, cloud = false): { system: string; user: string } {
   const p = buildModelPrompt(brief, businessPrompt)
   return {
     system: p.system.replace('small business web app', 'small business mobile app (Android and iOS)'),
-    user: p.user + '\nThis is a phone app. Keep labels short (they sit on a small screen), keep a row to a title, one or two details and a status, and write homeIntro so it says the records stay on this phone. Do not mention a computer, a browser or a website.',
+    user: p.user + '\nThis is a phone app. Keep labels short (they sit on a small screen), keep a row to a title, one or two details and a status, and write homeIntro so it says ' + (cloud ? 'the records are saved to the account and also kept on this phone, so they work with no signal' : 'the records stay on this phone') + '. Do not mention a computer, a browser or a website.',
   }
 }
 
@@ -79,7 +81,7 @@ export async function generateMobileApp(input: MobileGenerateInput, deps: { writ
   if (shape.chosen) spec.brief = shape.brief
   else notes.push('shape: kept the keyword choice')
 
-  const { system, user } = buildMobileModelPrompt(spec.brief, stripFactsSuffix(input.prompt))
+  const { system, user } = buildMobileModelPrompt(spec.brief, stripFactsSuffix(input.prompt), Boolean(input.cloud))
   const asked = await askForJson<AppModel>({ scrub: scrubClaims,
     call: deps.writeModel, system, user, attempts: 2,
     onUsage: r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens },
@@ -98,7 +100,7 @@ export async function generateMobileApp(input: MobileGenerateInput, deps: { writ
     if (validateModel(normalizeModel(gated.value)).length === 0) { model = normalizeModel(gated.value); notes.push(...gated.report.notes) } else notes.push('anti-slop: the cleaned text broke a model rule, so the original was kept')
   }
   let files: Record<string, string>
-  try { files = renderMobileApp(spec, model, isIndianPrompt(input.prompt) ? '₹' : '$', { name: facts.name, email: facts.email }).files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
+  try { files = renderMobileApp(spec, model, isIndianPrompt(input.prompt) ? '₹' : '$', { name: facts.name, email: facts.email }, input.cloud).files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
   files = withLaunchPack('mobile', files, { name: model.appName, prompt: input.prompt, email: facts.email, phone: facts.phone, city: facts.city, plan: summaryFromApp('mobile', spec, model, input.prompt, { notBuilt: spec.brief.notBuilt }) })
   const order = Object.keys(files).sort((a, b) => (a === 'App.tsx' ? 1 : 0) - (b === 'App.tsx' ? 1 : 0))
   const text = order.map(p => '[progress: Wrote ' + p + ']\n<file path="' + p + '">\n' + files[p] + '\n</file>\n').join('')

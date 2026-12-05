@@ -2,8 +2,16 @@ import { getMobileDirectionById, type MobileDirection } from '../mobile-directio
 import type { AppEntity, AppModel } from '../app-spec/types'
 import { MOBILE_KIT_SOURCE } from './kit'
 import { API_TS, DB_TS, LOGIC_TS, PRESENT_TS } from './runtime-core'
+import { CLOUD_TS, PUSH_TS, SIGNIN_TSX, renderCloudConfig } from './runtime-cloud'
 import { DETAIL_TSX, FORM_TSX, HOME_TSX, LIST_TSX, ROW_ITEM_TSX, SETTINGS_TSX, SETUP_TSX } from './runtime-screens'
 import type { MobileSpec } from './plan'
+import { settingsCloud } from './settings-cloud'
+
+/** Where a phone app's backend lives, when the app backend is switched on for this build. */
+export interface MobileCloud { projectId: string; api: string }
+
+/** The link scheme of the app: myapp:// opens it. Letters and digits only, never starting with a digit. */
+export const schemeOf = (model: AppModel): string => (model.appName.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^[0-9]+/, '').slice(0, 24) || 'app') + 'app'
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app'
 
@@ -119,11 +127,92 @@ export function tabsFor(spec: MobileSpec, model: AppModel): { id: string; label:
   ]
 }
 
-export function renderAppTsx(spec: MobileSpec, model: AppModel): string {
+const CLOUD_IMPORTS = `import { deleteAccount, loadSession, runSync, signIn, signOut, type SyncStatus } from './lib/cloud'
+import { onNotificationTap, parseLink, registerForPush, watchLinks } from './lib/push'
+import SignIn from './screens/SignIn'
+`
+
+const CLOUD_STATE = `  const [auth, setAuth] = useState<'checking' | 'out' | 'in'>('checking')
+  const [account, setAccount] = useState('')
+  const [sync, setSync] = useState<SyncStatus>('idle')
+  const syncing = useRef(false)
+`
+
+const CLOUD_LOGIC = `  // Sign-in, cloud copy and offline sync. Records are always saved on the phone first; the cloud copy catches up whenever there is a connection.
+  const syncNow = async () => {
+    if (syncing.current) return
+    syncing.current = true
+    setSync('syncing')
+    try {
+      const result = await runSync(() => latest.current.data, data => {
+        const any = Object.keys(data).some(k => data[k].length > 0)
+        const settings = any && !latest.current.settings.setupDone ? { ...latest.current.settings, setupDone: true } : latest.current.settings
+        commit({ ...latest.current, data, settings })
+      })
+      setSync(result)
+      if (result === 'signed-out') setAuth('out')
+    } finally { syncing.current = false }
+  }
+  const leave = async () => {
+    await signOut()
+    commit(await wipeStore())
+    setStack([])
+    setTab('home')
+    setUndo(null)
+    setAccount('')
+    setSync('idle')
+    setAuth('out')
+  }
+  const authenticate = async (mode: 'signin' | 'signup', email: string, password: string): Promise<string | null> => {
+    const r = await signIn(mode, email, password)
+    if (!r.ok) return r.error
+    setAccount(r.session.email)
+    setAuth('in')
+    return null
+  }
+  const openLink = (url: string) => {
+    const target = parseLink(url, APP.entities.map(e => e.id))
+    if (!target) return
+    if (target.kind === 'home') { setStack([]); setTab('home') } else if (target.kind === 'list' && TABS.some(t => t.id === target.entity)) { setStack([]); setTab(target.entity) } else setStack([target])
+  }
+  const linkRef = useRef(openLink)
+  linkRef.current = openLink
+  useEffect(() => { loadSession().then(s => { setAccount(s ? s.email : ''); setAuth(s ? 'in' : 'out') }).catch(() => setAuth('out')) }, [])
+  useEffect(() => {
+    if (status !== 'ready' || auth !== 'in') return
+    const t = setTimeout(() => { syncNow() }, 1200)
+    return () => clearTimeout(t)
+  }, [store, status, auth])
+  useEffect(() => {
+    if (auth !== 'in') return
+    const sub = AppState.addEventListener('change', s => { if (s === 'active') syncNow() })
+    registerForPush()
+    return () => sub.remove()
+  }, [auth])
+  useEffect(() => {
+    if (status !== 'ready' || auth !== 'in') return
+    const stop = watchLinks(u => linkRef.current(u))
+    let stopTap = () => {}
+    onNotificationTap(u => linkRef.current(u)).then(f => { stopTap = f })
+    return () => { stop(); stopTap() }
+  }, [status, auth])
+
+`
+
+const CLOUD_API = `    cloud: auth === 'in' ? { email: account, status: sync, syncNow, signOut: leave, deleteAccount: async () => { const ok = await deleteAccount(); if (ok) await leave(); return ok } } : undefined,
+`
+
+const CLOUD_SCREEN = `  } else if (auth === 'checking') {
+    screen = <Screen><Header title={APP.name} /><Skeleton rows={6} /></Screen>
+  } else if (auth === 'out') {
+    screen = <SignIn onSubmit={authenticate} />
+`
+
+export function renderAppTsx(spec: MobileSpec, model: AppModel, cloud = false): string {
   const tabs = tabsFor(spec, model)
   const tabsJs = tabs.map(t => `  { id: ${JSON.stringify(t.id)}, label: ${JSON.stringify(t.label)}, icon: ${JSON.stringify(t.icon)} as TabItem['icon'] }`).join(',\n')
   return `import React, { useEffect, useRef, useState } from 'react'
-import { BackHandler, StatusBar, View } from 'react-native'
+import { ${cloud ? 'AppState, ' : ''}BackHandler, StatusBar, View } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { APP, type Row } from './schema'
 import { theme } from './theme'
@@ -137,7 +226,7 @@ import EntityList from './screens/EntityList'
 import Detail from './screens/Detail'
 import Form from './screens/Form'
 import Settings from './screens/Settings'
-
+${cloud ? CLOUD_IMPORTS : ''}
 const TABS: TabItem[] = [
 ${tabsJs}
 ]
@@ -153,7 +242,7 @@ function Root() {
   const [undo, setUndo] = useState<{ message: string; removed: Removed } | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const latest = useRef(store)
-  const timers = useRef<{ undo?: ReturnType<typeof setTimeout>; toast?: ReturnType<typeof setTimeout> }>({})
+${cloud ? CLOUD_STATE : ''}  const timers = useRef<{ undo?: ReturnType<typeof setTimeout>; toast?: ReturnType<typeof setTimeout> }>({})
 
   const commit = (next: Store) => { latest.current = next; setStore(next) }
   const open = () => {
@@ -181,7 +270,7 @@ function Root() {
     timers.current.toast = setTimeout(() => setToast(null), 3500)
   }
 
-  const api: Api = {
+${cloud ? CLOUD_LOGIC : ''}  const api: Api = {
     store, tab, tabs: TABS.map(t => t.id), saved,
     go: t => { setTab(t); setStack([]) },
     push: r => setStack(s => [...s, r]),
@@ -217,7 +306,7 @@ function Root() {
       setUndo(null)
     },
     notify,
-  }
+${cloud ? CLOUD_API : ''}  }
 
   const undoDelete = () => {
     if (!undo) return
@@ -231,7 +320,7 @@ function Root() {
     screen = <Screen><Header title={APP.name} /><Skeleton rows={6} /></Screen>
   } else if (status === 'error') {
     screen = <Screen><EmptyState title="Could not open your saved data" body="Your records are still on this phone. Check that the phone has free storage, then try again." actionLabel="Try again" onAction={open} /></Screen>
-  } else if (!store.settings.setupDone) {
+${cloud ? CLOUD_SCREEN : ''}  } else if (!store.settings.setupDone) {
     screen = <Setup api={api} />
   } else if (top && top.kind === 'detail') {
     const e = entityOf(top.entity)
@@ -252,7 +341,7 @@ function Root() {
     screen = <Home api={api} />
   }
 
-  const showBar = status === 'ready' && store.settings.setupDone && TABS.length > 0 && !top
+  const showBar = status === 'ready' ${cloud ? "&& auth === 'in' " : ''}&& store.settings.setupDone && TABS.length > 0 && !top
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <StatusBar barStyle={theme.mode === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={theme.bg} />
@@ -276,11 +365,11 @@ export default function App() {
 `
 }
 
-export function renderOwnerDetails(model: AppModel, facts: { name?: string; email?: string }): string {
+export function renderOwnerDetails(model: AppModel, facts: { name?: string; email?: string }, cloud?: MobileCloud): string {
   const labels = model.entities.map(e => e.label.toLowerCase()).join(', ')
   const lines = [
     'This app keeps what you type in: ' + labels + '.',
-    'It is saved on this phone only. There is no account, no server and no analytics.',
+    ...(cloud ? ['You sign in with an email and a password. Your records are saved to your account on our servers and on this phone, so they follow you to a new phone and still work with no signal. Only you can see them. There is no analytics.', 'If you allow notifications, a code for this phone is stored so the app can notify you. You can delete your account and every record in Settings.'] : ['It is saved on this phone only. There is no account, no server and no analytics.']),
     ...(model.entities.some(e => e.contact) ? ['Phone numbers are used only to open a WhatsApp message when you tap Remind. The message is written on your phone and you send it yourself.'] : []),
   ]
   return `// Facts for the store forms and the Settings screen. Empty strings mean "not given": the app hides what is empty.
@@ -294,7 +383,7 @@ export const OWNER = {
 `
 }
 
-export function renderAppJson(spec: MobileSpec, model: AppModel): string {
+export function renderAppJson(spec: MobileSpec, model: AppModel, cloud?: MobileCloud): string {
   const d = getMobileDirectionById(spec.direction.id)
   if (!d) throw new Error('unknown mobile direction ' + spec.direction.id)
   return JSON.stringify({
@@ -309,25 +398,25 @@ export function renderAppJson(spec: MobileSpec, model: AppModel): string {
       splash: { image: './assets/splash.png', resizeMode: 'contain', backgroundColor: d.theme.bg },
       android: { adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: d.theme.bg } },
       ios: { supportsTablet: false },
+      ...(cloud ? { scheme: schemeOf(model), plugins: ['expo-notifications'], android: { adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: d.theme.bg }, intentFilters: [{ action: 'VIEW', data: [{ scheme: schemeOf(model) }], category: ['BROWSABLE', 'DEFAULT'] }] } } : {}),
     },
   }, null, 2) + '\n'
 }
 
 export interface RenderedMobileApp { files: Record<string, string> }
 
-export function renderMobileApp(spec: MobileSpec, model: AppModel, currency = '₹', facts: { name?: string; email?: string } = {}): RenderedMobileApp {
+export function renderMobileApp(spec: MobileSpec, model: AppModel, currency = '₹', facts: { name?: string; email?: string } = {}, cloud?: MobileCloud): RenderedMobileApp {
   const d = getMobileDirectionById(spec.direction.id)
   if (!d) throw new Error('unknown mobile direction ' + spec.direction.id)
-  return {
-    files: {
-      'app.json': renderAppJson(spec, model),
+  const files: Record<string, string> = {
+      'app.json': renderAppJson(spec, model, cloud),
       'theme.ts': renderTheme(d),
       'schema.ts': renderSchema(spec, model, currency),
       'lib/db.ts': DB_TS,
       'lib/logic.ts': LOGIC_TS,
       'lib/present.ts': PRESENT_TS,
       'lib/api.ts': API_TS,
-      'lib/owner-details.ts': renderOwnerDetails(model, facts),
+      'lib/owner-details.ts': renderOwnerDetails(model, facts, cloud),
       'components/ui.tsx': MOBILE_KIT_SOURCE,
       'components/RowItem.tsx': ROW_ITEM_TSX,
       'screens/Setup.tsx': SETUP_TSX,
@@ -335,9 +424,15 @@ export function renderMobileApp(spec: MobileSpec, model: AppModel, currency = '�
       'screens/EntityList.tsx': LIST_TSX,
       'screens/Detail.tsx': DETAIL_TSX,
       'screens/Form.tsx': FORM_TSX,
-      'screens/Settings.tsx': SETTINGS_TSX,
-      'App.tsx': renderAppTsx(spec, model),
-      'build-spec.json': JSON.stringify({ spec, model }, null, 2),
-    },
+      'screens/Settings.tsx': cloud ? settingsCloud(SETTINGS_TSX) : SETTINGS_TSX,
+      'App.tsx': renderAppTsx(spec, model, Boolean(cloud)),
+      'build-spec.json': JSON.stringify({ spec, model, ...(cloud ? { cloud: { projectId: cloud.projectId } } : {}) }, null, 2),
   }
+  if (cloud) {
+    files['lib/cloud-config.ts'] = renderCloudConfig({ api: cloud.api, projectId: cloud.projectId, scheme: schemeOf(model) })
+    files['lib/cloud.ts'] = CLOUD_TS
+    files['lib/push.ts'] = PUSH_TS
+    files['screens/SignIn.tsx'] = SIGNIN_TSX
+  }
+  return { files }
 }

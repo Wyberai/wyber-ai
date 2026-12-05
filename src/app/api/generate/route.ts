@@ -5983,7 +5983,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
           const { generateMobileApp } = await import('@/lib/mobile-spec')
           const MOBILE_SPEC_TIMEOUT_MS = Number(process.env.MOBILE_SPEC_TIMEOUT_MS) || 150000
           const mobResult = await runStage('mobile-spec', async () => generateMobileApp(
-              { prompt, seed: String(projectId ?? buildId ?? prompt) },
+              { prompt, seed: String(projectId ?? buildId ?? prompt), cloud: projectId && (await import('@/lib/mobile-backend/flag')).mobileBackendEnabled() ? { projectId: String(projectId), api: (process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com').replace(/[/]$/, '') + '/api/mobile-backend' } : undefined },
               {
                 checkText: process.env.BUILD_CHECKS === 'on',
                 designs: await designRegistry(),

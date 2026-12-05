@@ -6,6 +6,9 @@ import { looksLikeModelId } from '@/lib/own-model'
 import { SERVICES, customService, serviceById, validateCustom, type CustomApi, type Service } from '@/lib/integrations/catalog'
 import { integrationFiles, modelEnvName } from '@/lib/integrations/generate'
 import { testService } from '@/lib/integrations/test-connection'
+import { mobileBackendEnabled } from '@/lib/mobile-backend/flag'
+import { addConnected } from '@/lib/mobile-backend/gateway'
+import { mobileClientFile } from '@/lib/mobile-backend/client-file'
 
 // One-touch integrations. GET lists what can be connected. POST connects one: the key is checked with the service first (a key it refuses is
 // never saved), saved encrypted in the person's vault, and the server function, the small client and a note are written into the project.
@@ -69,7 +72,9 @@ export async function POST(req: NextRequest) {
   const { canEditProject } = await import('@/lib/project-access')
   const { data: project } = await admin.from('projects').select('id, files, project_type').eq('id', projectId).maybeSingle()
   if (!project || !(await canEditProject(admin, user.id, projectId))) return refuse(404, 'Project not found')
-  if (project.project_type === 'mobile') return refuse(400, 'Mobile apps cannot call a server function of their own yet. Connect it to a web app, website or SaaS.')
+  const isMobile = project.project_type === 'mobile'
+  // A phone app cannot run a server function, so with the app backend on it calls the gateway on our server instead (the key stays in the vault).
+  if (isMobile && !mobileBackendEnabled()) return refuse(400, 'Mobile apps cannot call a server function of their own yet. Connect it to a web app, website or SaaS.')
 
   // Save the keys to the vault, then write the files. Existing files are never replaced unless asked.
   const now = new Date().toISOString()
@@ -81,9 +86,12 @@ export async function POST(req: NextRequest) {
   const files = (project.files ?? {}) as Record<string, unknown>
   const written: Array<{ path: string; content: string; language: string }> = []
   const skipped: string[] = []
-  for (const f of integrationFiles(service, model || undefined)) {
-    if (f.path in files && !b.refresh) { skipped.push(f.path); continue }
-    written.push({ path: f.path, content: f.content, language: f.path.endsWith('.md') ? 'markdown' : 'typescript' })
+  const generated = isMobile
+    ? [mobileClientFile(service), { path: 'mobile-integrations.json', content: addConnected(files, { id: service.id, ...(model ? { model } : {}), ...(b.service === 'custom' ? { custom: { ...(b.custom as CustomApi), allowPrefix: b.custom?.allowPrefix || '/' } } : {}) }) }]
+    : integrationFiles(service, model || undefined)
+  for (const f of generated) {
+    if (f.path in files && !b.refresh && f.path !== 'mobile-integrations.json') { skipped.push(f.path); continue }
+    written.push({ path: f.path, content: f.content, language: f.path.endsWith('.md') ? 'markdown' : f.path.endsWith('.json') ? 'json' : 'typescript' })
   }
   if (written.length) {
     const merged = { ...files, ...Object.fromEntries(written.map(w => [w.path, w])) }
@@ -94,6 +102,6 @@ export async function POST(req: NextRequest) {
     connected: true, checked: check.status === 'yes', service: service.id, name: service.name,
     secretsSaved: Object.keys(toSave), written: written.map(w => w.path), skipped,
     files: Object.fromEntries(written.map(w => [w.path, w])),
-    note: 'The server function runs once the project is deployed to Vercel (your own account, from the GitHub panel). It does not run in the editor preview or on a page published by WyberAi, so the first real call happens after you deploy.',
+    note: isMobile ? 'Your phone app calls this through the app backend, which holds the key. The person using the app must be signed in. The key is never inside the app.' : 'The server function runs once the project is deployed to Vercel (your own account, from the GitHub panel). It does not run in the editor preview or on a page published by WyberAi, so the first real call happens after you deploy.',
   })
 }
