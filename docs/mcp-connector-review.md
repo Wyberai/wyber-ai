@@ -24,7 +24,7 @@ Two supported paths:
 
 ## Tools & how to exercise them
 
-The server registers 34 tools. Read-only tools return immediately: `list_projects`, `get_project`,
+The server registers 35 tools. Read-only tools return immediately: `list_projects`, `get_project`,
 `select_project_type`, `get_palette_options`, `get_build_cost`, `list_files`, `read_file`,
 `get_account`, `get_project_knowledge`, `get_database_status`, `list_versions`, `list_snapshots`,
 `search_domains`, `export_code`, `list_connectors`, `run_security_scan`.

@@ -18,6 +18,24 @@ export type SignalPost = {
 
 export const SIGNAL_POSTS: SignalPost[] = [
   {
+    slug: 'developer-mode-explained',
+    title: 'Developer mode, explained: what it shows and what it still does not do',
+    excerpt: 'One switch in Settings. What it adds, what WyberAi builds with, how to use your own AI key, and a plain list of what is not there yet.',
+    tag: 'Guide',
+    date: '6 December 2026',
+    iso: '2026-12-06',
+    readTime: '6 min read',
+  },
+  {
+    slug: 'the-23-files-with-your-first-build',
+    title: 'The 23 files that come with your first build, and what the reports say',
+    excerpt: 'The plan, the handover, a score out of 100, a launch checklist and security notes. A real build, its real numbers, and what the checks cannot do.',
+    tag: 'Guide',
+    date: '6 December 2026',
+    iso: '2026-12-06',
+    readTime: '7 min read',
+  },
+  {
     slug: 'tech-expo-gujarat-booth-s23',
     title: 'Bring your slowest task to booth S23 and watch it get built',
     excerpt: 'Tech Expo Gujarat, 27 to 29 November, Ahmedabad. What to bring, what happens in the 15 minutes, and what we will not promise.',
@@ -34,6 +52,8 @@ export const SIGNAL_POSTS: SignalPost[] = [
     date: '18 November 2026',
     iso: '2026-11-18',
     readTime: '6 min read',
+    updated: '6 December 2026',
+    modified: '2026-12-06',
   },
   {
     slug: 'how-we-probe-ai-built-apps-for-leaks',
@@ -124,8 +144,8 @@ export const SIGNAL_POSTS: SignalPost[] = [
     date: '29 May 2026',
     iso: '2026-05-29',
     readTime: '8 min read',
-    updated: '18 November 2026',
-    modified: '2026-11-18',
+    updated: '6 December 2026',
+    modified: '2026-12-06',
   },
   {
     slug: 'how-to-deploy-ai-generated-app',
@@ -135,8 +155,8 @@ export const SIGNAL_POSTS: SignalPost[] = [
     date: '27 June 2026',
     iso: '2026-06-27',
     readTime: '8 min read',
-    updated: '18 November 2026',
-    modified: '2026-11-18',
+    updated: '6 December 2026',
+    modified: '2026-12-06',
   },
   {
     slug: 'build-mobile-app-with-ai-2026',
@@ -146,8 +166,8 @@ export const SIGNAL_POSTS: SignalPost[] = [
     date: '14 June 2026',
     iso: '2026-06-14',
     readTime: '7 min read',
-    updated: '18 November 2026',
-    modified: '2026-11-18',
+    updated: '6 December 2026',
+    modified: '2026-12-06',
   },
   {
     slug: 'build-internal-tools-with-ai',
@@ -168,8 +188,8 @@ export const SIGNAL_POSTS: SignalPost[] = [
     date: '28 June 2026',
     iso: '2026-06-28',
     readTime: '7 min read',
-    updated: '18 November 2026',
-    modified: '2026-11-18',
+    updated: '6 December 2026',
+    modified: '2026-12-06',
   },
   {
     slug: 'ai-app-builder-for-startups',
@@ -179,8 +199,8 @@ export const SIGNAL_POSTS: SignalPost[] = [
     date: '29 June 2026',
     iso: '2026-06-29',
     readTime: '7 min read',
-    updated: '18 November 2026',
-    modified: '2026-11-18',
+    updated: '6 December 2026',
+    modified: '2026-12-06',
   },
 
 ]

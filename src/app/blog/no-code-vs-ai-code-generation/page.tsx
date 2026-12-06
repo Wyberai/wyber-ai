@@ -17,6 +17,7 @@ export default function Page() {
         second: { href: '/gallery', label: 'Open a free template' },
       }}
     >
+      <p><strong>Update, 6 December 2026.</strong> The code you get is yours to take: download a ZIP, push to a private GitHub repository, or save one HTML file. Every first build includes an AGENTS.md that tells any AI coding tool to read the constraints, decisions and handover before it changes anything. Developer mode, one switch in Settings, shows the code and the connections.</p>
       <p>People use “no-code” and “AI app builder” as if they were the same thing with different buttons. In daily use they feel alike: you describe or arrange something, and an app appears. Underneath, they are not alike, and the difference decides what you can do in a year.</p>
 
       <h2>No-code: the platform runs your app</h2>

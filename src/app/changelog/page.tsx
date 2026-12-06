@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = { title: 'WyberAi changelog: every feature and fix', description: 'Every feature, fix and improvement to WyberAi, logged as we ship. See what is new in the AI app builder, from builds to deploys and security.', alternates: { canonical: 'https://wyberai.com/changelog' } };
 const RELEASES = [
   { date:'December 6, 2026', version:'v1.4', tag:'For developers and everyone', color:'#0EA5E9', items:[
-    { type:'new', text:'Simple and Developer views — one switch in the editor. Simple keeps the screen plain; Developer shows the code, technology and project files. Your choice is saved to your account' },
+    { type:'new', text:'Developer mode — one switch in Settings. Off, you get the General view: plain screens, plain words. On, it adds the code editor, GitHub, databases, connected services, keys and the technology card. It only changes what is shown, not your projects, and your choice is saved to your account' },
     { type:'new', text:'23 project files in every first build — plan, flows, design, architecture, decisions, handover and more — plus a build score, security notes, a launch checklist, and privacy and terms drafts. They are written from what is in your project and say plainly what was checked and what is left for you' },
     { type:'new', text:'Two-way GitHub — push a project to a private repository and pull changes back, with the project files included' },
     { type:'new', text:'Use your own AI — save your own key and choose the model; app and website builds then cost 0 credits. Claude is fully tested. OpenAI, Gemini, DeepSeek, Mistral, xAI, Groq, OpenRouter, Amazon Bedrock and any OpenAI-compatible address are supported but still early' },
