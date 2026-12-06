@@ -3,6 +3,18 @@ import { Footer } from '@/components/shared/FooterClient';
 import type { Metadata } from 'next';
 export const metadata: Metadata = { title: 'WyberAi changelog: every feature and fix', description: 'Every feature, fix and improvement to WyberAi, logged as we ship. See what is new in the AI app builder, from builds to deploys and security.', alternates: { canonical: 'https://wyberai.com/changelog' } };
 const RELEASES = [
+  { date:'December 6, 2026', version:'v1.4', tag:'For developers and everyone', color:'#0EA5E9', items:[
+    { type:'new', text:'Simple and Developer views — one switch in the editor. Simple keeps the screen plain; Developer shows the code, technology and project files. Your choice is saved to your account' },
+    { type:'new', text:'23 project files in every first build — plan, flows, design, architecture, decisions, handover and more — plus a build score, security notes, a launch checklist, and privacy and terms drafts. They are written from what is in your project and say plainly what was checked and what is left for you' },
+    { type:'new', text:'Two-way GitHub — push a project to a private repository and pull changes back, with the project files included' },
+    { type:'new', text:'Use your own AI — save your own key and choose the model; app and website builds then cost 0 credits. Claude is fully tested. OpenAI, Gemini, DeepSeek, Mistral, xAI, Groq, OpenRouter, Amazon Bedrock and any OpenAI-compatible address are supported but still early' },
+    { type:'new', text:'Phone apps on the web — publish a mobile app to its own address as an installable web app. Features that only exist on a phone, like the camera and push notifications, do nothing in a browser' },
+    { type:'new', text:'Connect MCP servers to your projects; tools that are not marked read-only are hidden until you allow them' },
+    { type:'new', text:'Memory — each project remembers decisions across chats, and personal rules apply to all your projects' },
+    { type:'new', text:'Download a project as one HTML file, or as a ZIP with the project files' },
+    { type:'improved', text:'The price range of a first build now shows next to the send button, before you spend anything' },
+    { type:'improved', text:'Fixing a broken build is free, and so is updating a site that is already live' },
+  ] },
   { date:'November 10, 2026', version:'v1.3', tag:'WyberCode 1.0', color:'#0EA5E9', items:[
     { type:'new', text:'WyberCode 1.0 — our new coding engine now builds every app, with faster, more consistent output' },
     { type:'improved', text:'3x the credits on every paid plan at the same price: Spark 150, Starter 450, Builder 1,500, Pro 4,500 a month' },
