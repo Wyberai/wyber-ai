@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head><script>(function(){
+var FLAG="__wyberStorage";
+function post(m){try{m[FLAG]=1;parent.postMessage(m,'*')}catch(e){}}
+function makeStorage(data,persist){
+  var api={
+    getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(data,k)?data[k]:null},
+    setItem:function(k,v){k=String(k);v=String(v);data[k]=v;if(persist)post({op:'set',k:k,v:v})},
+    removeItem:function(k){k=String(k);delete data[k];if(persist)post({op:'remove',k:k})},
+    clear:function(){for(var k in data)delete data[k];if(persist)post({op:'clear'})},
+    key:function(i){var ks=Object.keys(data);return i>=0&&i<ks.length?ks[i]:null}
+  };
+  Object.defineProperty(api,'length',{get:function(){return Object.keys(data).length}});
+  return api;
+}
+function install(name,store){
+  try{var s=window[name];s.length;return}catch(e){}
+  try{Object.defineProperty(window,name,{value:store,configurable:true,writable:false})}catch(e){}
+}
+install('localStorage',makeStorage({},true));
+install('sessionStorage',makeStorage({},false));
+try{document.cookie}catch(e){
+  var jar={};
+  try{Object.defineProperty(document,'cookie',{configurable:true,
+    get:function(){return Object.keys(jar).map(function(k){return k+'='+jar[k]}).join('; ')},
+    set:function(v){var p=String(v).split(';')[0];var i=p.indexOf('=');if(i>0)jar[p.slice(0,i).trim()]=p.slice(i+1).trim()}})}catch(e2){}
+}
+try{
+  var sb=navigator.sendBeacon&&navigator.sendBeacon.bind(navigator);
+  if(sb)navigator.sendBeacon=function(url,data){
+    if(data&&typeof Blob!=='undefined'&&data instanceof Blob&&data.type&&!/^(text\/plain|application\/x-www-form-urlencoded|multipart\/form-data)/i.test(data.type)){
+      data=new Blob([data],{type:'text/plain;charset=UTF-8'})}
+    return sb(url,data)};
+}catch(e){}
+try{
+document.addEventListener('click',function(e){
+  if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
+  if(!a)return;
+  var h=a.getAttribute('href');
+  if(!h||h.charAt(0)!=='#')return;
+  if(a.target&&a.target!=='_self')return;
+  e.preventDefault();
+  var id=h.slice(1);
+  try{id=decodeURIComponent(id)}catch(x){}
+  if(id.charAt(0)==='/'){try{location.hash=h}catch(x){}return}
+  var el=id?(document.getElementById(id)||document.getElementsByName(id)[0]):null;
+  if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'});
+  else if(!id||id==='top')window.scrollTo({top:0,behavior:'smooth'});
+},false);
+}catch(e){}
+})();</script>
+    <script>/* wyber-app-id */window.__WYBER_PROJECT_ID__='a938a9d4-5a6b-47f1-92f3-751ada6032de'</script>
+    <script>/* wyber-crash-guard */(function(){var shown=false;function show(msg){if(shown)return;var r=document.getElementById('root');if(!r||r.childElementCount>0)return;shown=true;var wrap=document.createElement('div');wrap.setAttribute('style','min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;padding:24px');var box=document.createElement('div');box.setAttribute('style','max-width:420px;text-align:center');var h=document.createElement('h1');h.setAttribute('style','font-size:20px;font-weight:600;margin-bottom:8px');h.textContent='Something went wrong';var p=document.createElement('p');p.setAttribute('style','font-size:14px;opacity:.7;margin-bottom:16px;word-break:break-word');p.textContent=String(msg||'The app failed to load.');var b=document.createElement('button');b.setAttribute('style','padding:8px 20px;border-radius:8px;border:none;background:#18181b;color:#fff;font-size:14px;cursor:pointer');b.textContent='Reload app';b.onclick=function(){location.reload()};box.appendChild(h);box.appendChild(p);box.appendChild(b);wrap.appendChild(box);r.appendChild(wrap)}window.addEventListener('error',function(e){setTimeout(function(){show(e.message)},100)});window.addEventListener('unhandledrejection',function(e){setTimeout(function(){show(e.reason&&e.reason.message?e.reason.message:e.reason)},100)})})()</script>
+    <script>/* wyber-error-relay */(function(){if(window.parent===window)return;var send=function(m,s,l){try{window.parent.postMessage({type:'wyber-runtime-error',message:String(m||'Script error'),source:s?String(s).split('/').pop():undefined,lineno:l},'*')}catch(e){}};window.addEventListener('error',function(e){send(e.message||e.error,e.filename,e.lineno)});window.addEventListener('unhandledrejection',function(e){send(e.reason&&e.reason.message?e.reason.message:e.reason)});var origErr=console.error;console.error=function(){try{var text=Array.prototype.slice.call(arguments).map(function(a){return typeof a==='string'?a:(a&&a.message)||''}).join(' ');if(/cors policy|access-control-allow-origin/i.test(text)){var m=text.match(/https?:\/\/[^\s'"]+/);window.parent.postMessage({type:'wyber-cors-error',message:text.slice(0,300),url:m?m[0]:undefined},'*')}}catch(e){}return origErr.apply(console,arguments)}})()</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Marrow — Made-to-order solid wood furniture</title>
+    <meta name="description" content="Marrow is a workshop making dining tables, storage and desks to order in solid walnut, white oak and ash. Honest joinery, oiled finishes, clear lead times." />
+    <link rel="canonical" href="https://marrow-furniture.com/" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23123d1f'/%3E%3Cpath d='M8 24V8h3l5 9 5-9h3v16h-3V14l-4.5 8h-1L11 14v10z' fill='%23f6f8f6'/%3E%3C/svg%3E" />
+    <meta property="og:title" content="Marrow — Made-to-order solid wood furniture" />
+    <meta property="og:description" content="Dining tables, storage and desks made to order in solid walnut, white oak and ash." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://marrow-furniture.com/og.jpg" />
+    <meta property="og:url" content="https://marrow-furniture.com/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Marrow — Made-to-order solid wood furniture" />
+    <meta name="twitter:description" content="Dining tables, storage and desks made to order in solid walnut, white oak and ash." />
+    <meta name="twitter:image" content="https://marrow-furniture.com/og.jpg" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"LocalBusiness","name":"Marrow","url":"https://marrow-furniture.com/"}
+    </script>
+      <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=gambetta@500,600&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+    <script type="module" crossorigin src="https://preview-builder.wyberai.com/preview/5f440fb842a7/assets/index-B6CKkstC.js"></script>
+    <link rel="stylesheet" crossorigin href="https://preview-builder.wyberai.com/preview/5f440fb842a7/assets/index-DbnV-hW5.css">
+  <!--wyber-pwa-->
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/pwa-icon-192.png">
+<meta name="theme-color" content="#0EA5E9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+  <body>
+    <div id="root"></div>
+  
+<script>
+(function () {
+  try {
+    if (window.top !== window.self) return; // inert inside shell iframe / previews
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+    if (navigator.standalone === true) return; // iOS installed
+    var KEY = 'wyber:pwa-dismissed';
+    try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+
+    var deferred = null;
+    var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+
+    function el(tag, css, text) {
+      var n = document.createElement(tag);
+      if (css) n.style.cssText = css;
+      if (text) n.textContent = text;
+      return n;
+    }
+
+    var pill = el('button',
+      'position:fixed;bottom:14px;left:14px;z-index:2147483000;display:none;align-items:center;gap:7px;' +
+      'padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.15);cursor:pointer;' +
+      'background:rgba(9,9,11,0.85);backdrop-filter:blur(8px);color:#fff;font:600 13px system-ui,sans-serif;' +
+      'box-shadow:0 4px 16px rgba(0,0,0,0.3);');
+    pill.setAttribute('aria-label', 'Install this app');
+    pill.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Install app</span>';
+
+    var close = el('span', 'margin-left:4px;opacity:0.55;font-size:15px;line-height:1;', '×');
+    close.setAttribute('role', 'button');
+    close.setAttribute('aria-label', 'Dismiss');
+    close.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      pill.style.display = 'none';
+    });
+    pill.appendChild(close);
+
+    function showIosSheet() {
+      var overlay = el('div',
+        'position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,0.55);display:flex;align-items:flex-end;justify-content:center;');
+      var sheet = el('div',
+        'background:#18181b;color:#fff;border-radius:16px 16px 0 0;padding:22px 20px 30px;max-width:420px;width:100%;' +
+        'font:400 14px system-ui,sans-serif;line-height:1.55;');
+      sheet.innerHTML =
+        '<div style="font-weight:700;font-size:16px;margin-bottom:10px;">Install this app</div>' +
+        '<div style="margin-bottom:6px;">1. Tap the <b>Share</b> button <span style="opacity:.7">(the square with an arrow)</span></div>' +
+        '<div>2. Choose <b>Add to Home Screen</b></div>';
+      overlay.addEventListener('click', function () { overlay.remove(); });
+      overlay.appendChild(sheet);
+      document.body.appendChild(overlay);
+    }
+
+    pill.addEventListener('click', function () {
+      if (deferred) {
+        deferred.prompt();
+        deferred.userChoice.then(function () { pill.style.display = 'none'; deferred = null; });
+      } else if (isIos) {
+        showIosSheet();
+      }
+    });
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferred = e;
+      pill.style.display = 'flex';
+    });
+    window.addEventListener('appinstalled', function () { pill.style.display = 'none'; });
+
+    function mount() {
+      if (document.body) {
+        document.body.appendChild(pill);
+        if (isIos) pill.style.display = 'flex';
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+    else mount();
+  } catch (e) { /* never break the app */ }
+})();
+</script>
+
+<!--wyber-analytics-->
+<script>
+(function () {
+  try {
+    if (location.hostname === "preview-builder.wyberai.com") return; // inert on the editor's live-preview host
+    var KEY = 'wyber:analytics-session';
+    var sessionId = sessionStorage.getItem(KEY);
+    if (!sessionId) {
+      sessionId = 'sid_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      sessionStorage.setItem(KEY, sessionId);
+    }
+    var payload = JSON.stringify({
+      projectId: "a938a9d4-5a6b-47f1-92f3-751ada6032de",
+      // Every published app is served inside a sandboxed srcDoc iframe
+      // (src/app/app/[slug]/page.tsx, for XSS isolation), where
+      // location.pathname is always the literal string "srcdoc" — using it
+      // meant the Analytics panel's "Top Pages" showed "srcdoc" for 100% of
+      // real visitors on every published app, not just this one. The real
+      // path is known once, at publish time, so it's baked in here instead.
+      path: "/app/marrow-furniture-studio",
+      referrer: document.referrer || null,
+      sessionId: sessionId,
+    });
+    var send = function (url, body) {
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }));
+      } else {
+        fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
+      }
+    };
+    send('https://wyberai.com/api/analytics/track', payload);
+
+    // Live-error alerts: report uncaught errors real visitors hit, so the
+    // owner gets "visitors hit an error → Fix it" (/api/app-errors). Each
+    // distinct message is sent once per page load, max 5 per load.
+    var seen = {}, sent = 0;
+    var report = function (message, stack, source) {
+      try {
+        message = String(message || '').slice(0, 500);
+        if (!message || seen[message] || sent >= 5) return;
+        seen[message] = 1; sent++;
+        send('https://wyberai.com/api/app-errors', JSON.stringify({
+          projectId: "a938a9d4-5a6b-47f1-92f3-751ada6032de",
+          path: "/app/marrow-furniture-studio",
+          message: message,
+          stack: String(stack || '').slice(0, 2000),
+          source: String(source || '').slice(0, 300),
+        }));
+      } catch (e) {}
+    };
+    window.addEventListener('error', function (e) {
+      if (!e || !e.message) return; // resource-load errors (img/script 404s) carry no message
+      report(e.message, e.error && e.error.stack, e.filename);
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      var r = e && e.reason;
+      report(r && r.message ? r.message : r, r && r.stack, '');
+    });
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

@@ -18,7 +18,7 @@ export default async function PricingPage() {
   const owner = await isOwnerPreview()
   return (
     <>
-      <SignalFrame><div className="sg-island-dark"><PricingClient initialCurrency={currency} /></div></SignalFrame>
+      <SignalFrame><PricingClient initialCurrency={currency} /></SignalFrame>
       {owner && <OwnerRegionSwitcher current={currency} />}
     </>
   )

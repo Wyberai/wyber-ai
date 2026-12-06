@@ -8,6 +8,11 @@
 @font-face { font-family: 'General Sans'; src: url('/fonts/GeneralSans-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: 'General Sans'; src: url('/fonts/GeneralSans-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: 'General Sans'; src: url('/fonts/GeneralSans-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+/* Refresh (Dec 2026): variable faces. Bricolage Grotesque carries weight, width and optical size, so large headlines
+   get tight, characterful forms and small text stays open. All three are SIL Open Font License, self-hosted. */
+@font-face { font-family: 'Bricolage Grotesque'; src: url('/fonts/BricolageGrotesque-var.woff2') format('woff2'); font-weight: 200 800; font-stretch: 75% 100%; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; src: url('/fonts/InstrumentSans-var.woff2') format('woff2'); font-weight: 400 700; font-stretch: 75% 100%; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/fonts/GeistMono-var.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Switzer'; src: url('/fonts/Switzer-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Switzer'; src: url('/fonts/Switzer-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Switzer'; src: url('/fonts/Switzer-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
@@ -88,10 +93,10 @@
      loaded from a generic Google Fonts CDN. --font-serif is retired; kept
      as an alias to display for backwards compatibility with any remaining
      references. */
-  --font-display: 'General Sans', system-ui, -apple-system, sans-serif;
-  --font-sans:    'Switzer', system-ui, -apple-system, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'General Sans', system-ui, -apple-system, sans-serif;
+  --font-sans:    'Instrument Sans', 'Switzer', system-ui, -apple-system, sans-serif;
   --font-serif:   var(--font-display);
-  --font-mono:    'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  --font-mono:    'Geist Mono', 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
 
   /* Font weights */
   --fw-regular:  400;

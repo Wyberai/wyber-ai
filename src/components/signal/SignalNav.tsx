@@ -21,11 +21,11 @@ export const MAIN_LINKS: [label: string, href: string][] = [
 ]
 export const NAV_LINKS: [label: string, href: string][] = [...BUILD_LINKS, ...MAIN_LINKS]
 
-export function SignalNav({ bare = false }: { bare?: boolean }) {
+export function SignalNav({ bare = false, defaultTheme = 'light' }: { bare?: boolean; defaultTheme?: 'dark' | 'light' }) {
   const path = usePathname()
   const [open, setOpen] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
-  const { theme, toggle } = useSgTheme()
+  const { theme, toggle } = useSgTheme(defaultTheme)
   const [buildOpen, setBuildOpen] = useState(false)
   const buildRef = useRef<HTMLDivElement>(null)
 
