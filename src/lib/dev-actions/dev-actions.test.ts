@@ -1,0 +1,279 @@
+import { describe, it, expect } from 'vitest'
+import { ACTIONS, RUNNABLE_IDS, actionCost, GROUPS } from './registry'
+import { runAction } from './run'
+import { secretsSweep, authReview, envDoctor, accessibilityCheck, linksAndForms, responsiveCheck, costEstimate, trafficCodeFindings } from './static-checks'
+import { assertPublicHttps, attackMyApp, dependencyAudit, isPrivateAddress, trafficReadiness, MAX_REQUESTS } from './network'
+import { launchKit, seedData, writeTests } from './ai-actions'
+import { tellsIn } from '../pipeline/slop-gate'
+import type { ActionContext } from './types'
+
+const ctx = (files: Record<string, string>, publishedUrl: string | null = null): ActionContext => ({ name: 'Test app', files, publishedUrl })
+const ids = (r: { findings: { id: string }[] }) => r.findings.map(f => f.id)
+const publicDns = async () => ['93.184.216.34']
+
+describe('registry', () => {
+  it('has unique ids, a positive price for each, and every group is used', () => {
+    expect(new Set(ACTIONS.map(a => a.id)).size).toBe(ACTIONS.length)
+    for (const a of ACTIONS) expect(a.credits, a.id).toBeGreaterThan(0)
+    for (const g of GROUPS) expect(ACTIONS.some(a => a.group === g.id), g.id).toBe(true)
+  })
+  it('an unknown id has no price and does not run', async () => {
+    expect(() => actionCost('nope')).toThrow()
+    await expect(runAction('nope', ctx({}))).rejects.toThrow('Unknown action')
+  })
+  it('every runnable action has a runner', async () => {
+    const gen = async () => ({})
+    for (const id of RUNNABLE_IDS) {
+      if (id === 'attack') continue
+      await expect(runAction(id, ctx({ 'package.json': '{}' }, 'https://x.example'), { generate: gen, fetcher: async () => new Response('{}', { status: 500 }), probe: { resolve: publicDns, fetcher: async () => new Response('x') } }), id).resolves.toBeTruthy()
+    }
+  })
+  it('the existing scans keep their own price and open their own panel', () => {
+    expect(ACTIONS.filter(a => a.opens).map(a => a.id).sort()).toEqual(['security-beast', 'seo-beast'])
+  })
+  it('attack needs a published address', async () => {
+    await expect(runAction('attack', ctx({}))).rejects.toThrow('Publish')
+  })
+})
+
+describe('secrets sweep', () => {
+  it('finds a live Stripe key, a committed env file and a public-prefixed secret', () => {
+    const r = secretsSweep(ctx({
+      'src/pay.ts': `const k = "sk_live_${'a1B2c3D4e5F6g7H8i9J0'}kl"`,
+      '.env.local': 'DATABASE_URL=postgres://u:p@host/db\nNEXT_PUBLIC_SECRET_KEY=abc',
+      'src/a.ts': 'const x = process.env.NEXT_PUBLIC_API_SECRET',
+    }))
+    expect(ids(r)).toEqual(expect.arrayContaining(['secret-in-code', 'env-committed', 'exposed-name']))
+    expect(r.findings[0].severity).toBe('critical')
+  })
+  it('passes a clean project and an example env file', () => {
+    const r = secretsSweep(ctx({ 'src/a.ts': 'export const a = 1', '.env.example': 'STRIPE_KEY=sk_live_yourkeyhere' }))
+    expect(r.findings).toEqual([])
+    expect(r.passed.length).toBe(1)
+    expect(r.notChecked.join(' ')).toMatch(/not a security audit/i)
+  })
+})
+
+describe('auth review', () => {
+  it('flags a write endpoint with no sign-in check and an all-access client without one', () => {
+    const r = authReview(ctx({
+      'src/app/api/items/route.ts': 'export async function POST(req){ const b = await req.json(); return Response.json(b) }',
+      'src/app/api/admin/route.ts': 'import {createAdminClient} from "x"; export async function GET(){ const a = createAdminClient(); return Response.json(await a.from("t").select()) }',
+    }))
+    expect(ids(r)).toEqual(expect.arrayContaining(['write-no-auth', 'admin-client-no-auth']))
+  })
+  it('accepts a route that checks the user, and flags a browser-decided admin', () => {
+    const ok = authReview(ctx({ 'src/app/api/items/route.ts': 'export async function POST(req){ const { data:{ user } } = await supabase.auth.getUser(); if(!user) return new Response("no",{status:401}); return Response.json({user_id:user.id}) }' }))
+    expect(ids(ok)).not.toContain('write-no-auth')
+    const bad = authReview(ctx({ 'src/pages/Panel.tsx': 'const a = localStorage.getItem("isAdmin")' }))
+    expect(ids(bad)).toContain('client-only-admin')
+  })
+  it('says what to do when there are no server routes', () => {
+    expect(authReview(ctx({ 'src/App.tsx': 'x' })).passed[0]).toMatch(/row-level security/)
+  })
+})
+
+describe('environment doctor', () => {
+  const files = { 'src/lib/a.ts': 'const k = process.env.STRIPE_SECRET_KEY; const u = process.env.DATABASE_URL; const m = process.env.NODE_ENV', '.env.example': 'DATABASE_URL=\nOLD_ONE=' }
+  it('lists undocumented names, unused ones, and proposes a corrected .env.example', () => {
+    const r = envDoctor(ctx(files))
+    expect(ids(r)).toEqual(expect.arrayContaining(['undocumented', 'unused']))
+    expect(r.files!['.env.example']).toContain('STRIPE_SECRET_KEY=')
+    expect(r.files!['.env.example']).toContain('DATABASE_URL=')
+    expect(r.files!['.env.example']).not.toContain('NODE_ENV')
+  })
+  it('flags a secret that a public prefix would publish, and a private variable read in the browser', () => {
+    const r = envDoctor(ctx({ 'src/components/X.tsx': "'use client'\nconst a = process.env.NEXT_PUBLIC_SERVICE_ROLE_KEY; const b = process.env.PRIVATE_THING" }))
+    expect(ids(r)).toEqual(expect.arrayContaining(['public-secret', 'client-private']))
+  })
+})
+
+describe('accessibility', () => {
+  it('finds missing alt, unlabelled fields, icon buttons and removed focus rings', () => {
+    const r = accessibilityCheck(ctx({
+      'src/A.tsx': '<img src="a.png" /><input type="text" /><button><svg/></button><div onClick={go}>x</div>',
+      'src/a.css': 'button:focus { outline: none }',
+      'index.html': '<html><body></body></html>',
+    }))
+    expect(ids(r)).toEqual(expect.arrayContaining(['a11y-img', 'a11y-label', 'a11y-iconbtn', 'a11y-clickdiv', 'a11y-outline', 'a11y-lang']))
+  })
+  it('passes labelled, described markup', () => {
+    const r = accessibilityCheck(ctx({ 'src/A.tsx': '<label>Name<input type="text" /></label><img src="a.png" alt="A cat" /><button aria-label="Close"><svg/></button>' }))
+    expect(r.findings).toEqual([])
+  })
+})
+
+describe('links and forms', () => {
+  it('finds a link to a page that does not exist, dead hashes and forms with nothing behind them', () => {
+    const r = linksAndForms(ctx({
+      'src/app/page.tsx': '<Link href="/pricing">Pricing</Link><a href="#">x</a><form><input/></form><button>Go</button>',
+      'src/app/about/page.tsx': 'export default function A(){return null}',
+    }))
+    expect(ids(r)).toEqual(expect.arrayContaining(['dead-route', 'lf-hash', 'lf-form', 'lf-btn']))
+    expect(r.findings.find(f => f.id === 'dead-route')!.title).toContain('/pricing')
+  })
+  it('does not flag links to pages that exist, including dynamic ones', () => {
+    const r = linksAndForms(ctx({ 'src/app/page.tsx': '<Link href="/about">A</Link><Link href="/posts/hello">P</Link>', 'src/app/about/page.tsx': 'x', 'src/app/posts/[slug]/page.tsx': 'x' }))
+    expect(ids(r)).not.toContain('dead-route')
+  })
+  it('says internal links were not checked when no routes can be read', () => {
+    expect(linksAndForms(ctx({ 'src/a.tsx': '<a href="/x">x</a>' })).notChecked.join(' ')).toMatch(/Internal links/)
+  })
+})
+
+describe('phone and tablet fit', () => {
+  it('flags a missing viewport tag, no breakpoints and a wide fixed width', () => {
+    const r = responsiveCheck(ctx({ 'index.html': '<html><head></head></html>', 'src/a.css': '.card { width: 900px; font-size: 10px }' }))
+    expect(ids(r)).toEqual(expect.arrayContaining(['no-viewport', 'no-breakpoints', 'fixed-wide', 'tiny-text']))
+  })
+  it('accepts a responsive project', () => {
+    const r = responsiveCheck(ctx({ 'index.html': '<meta name="viewport" content="width=device-width">', 'src/a.css': '@media (max-width: 600px) { .a { display:block } }' }))
+    expect(r.findings).toEqual([])
+  })
+})
+
+describe('traffic: code half', () => {
+  it('flags an unprotected AI endpoint, a whole-table read, and fast polling', () => {
+    const t = trafficCodeFindings({
+      'src/app/api/chat/route.ts': 'import Anthropic from "@anthropic-ai/sdk"; export async function POST(){ return Response.json({}) }',
+      'src/lib/db.ts': 'const r = await supabase.from("orders").select("*")',
+      'src/A.tsx': 'setInterval(() => fetch("/api/x"), 1000)',
+    })
+    expect(t.findings.map(f => f.id)).toEqual(expect.arrayContaining(['ai-no-limit', 'unbounded-query', 'fast-polling']))
+  })
+  it('does not flag a limited, bounded query', () => {
+    const t = trafficCodeFindings({ 'src/lib/db.ts': 'const r = await supabase.from("orders").select("id,total").limit(20)' })
+    expect(t.findings.map(f => f.id)).not.toContain('unbounded-query')
+  })
+  it('says plainly when all data lives in the browser', () => {
+    expect(trafficCodeFindings({ 'src/A.tsx': 'localStorage.setItem("a","b")' }).usesBrowserStorageOnly).toBe(true)
+  })
+})
+
+describe('cost estimate', () => {
+  it('lists the services it can see, and warns about AI with no ceiling', () => {
+    const r = costEstimate(ctx({ 'package.json': '{"dependencies":{"stripe":"1"}}', 'src/a.ts': 'import Anthropic from "@anthropic-ai/sdk"; supabase.from("a")' }))
+    expect(r.markdown).toContain('AI model calls')
+    expect(r.markdown).toContain('Payments')
+    expect(ids(r)).toContain('ai-cost-open')
+    expect(r.score).toBeNull()
+  })
+})
+
+describe('address safety', () => {
+  it('rejects private, local, numeric, non-https and credentialed addresses', async () => {
+    for (const u of ['http://a.example', 'https://localhost', 'https://127.0.0.1', 'https://[::1]/', 'https://user:p@a.example', 'not a url']) await expect(assertPublicHttps(u, publicDns), u).rejects.toThrow()
+    await expect(assertPublicHttps('https://a.example', async () => ['10.0.0.5'])).rejects.toThrow('public internet')
+    await expect(assertPublicHttps('https://a.example', async () => ['93.184.216.34', '169.254.169.254'])).rejects.toThrow('public internet')
+    await expect(assertPublicHttps('https://a.example', publicDns)).resolves.toBeTruthy()
+  })
+  it('knows the private ranges', () => {
+    for (const ip of ['10.1.2.3', '192.168.0.1', '172.16.5.5', '127.0.0.1', '169.254.169.254', '::1', 'fd00::1', '::ffff:10.0.0.1']) expect(isPrivateAddress(ip), ip).toBe(true)
+    for (const ip of ['93.184.216.34', '8.8.8.8', '172.32.0.1']) expect(isPrivateAddress(ip), ip).toBe(false)
+  })
+})
+
+const siteWith = (over: Record<string, () => Response>) => async (url: string) => {
+  const u = new URL(url)
+  const key = u.protocol === 'http:' ? 'http' : u.pathname
+  return (over[key] ?? over['*'] ?? (() => new Response('<html><body>home</body></html>', { status: 200, headers: { 'content-type': 'text/html' } })))()
+}
+
+describe('attack my app', () => {
+  const probeFor = (over: Record<string, () => Response>) => ({ resolve: publicDns, fetcher: siteWith(over) })
+  it('finds a downloadable .env, a key inside the bundle, and a public source map, and ignores single-page-app 200s', async () => {
+    const home = '<html><script src="/assets/app.js"></script></html>'
+    const r = await attackMyApp(ctx({}, 'https://wyberai.com/app/demo'), probeFor({
+      '/app/demo': () => new Response(home, { headers: { 'content-type': 'text/html', server: 'nginx/1.18.0' } }),
+      '/.env': () => new Response('STRIPE_KEY=abc123def\nDB=postgres://x', { headers: { 'content-type': 'text/plain' } }),
+      '/assets/app.js': () => new Response('const k="sk_live_a1B2c3D4e5F6g7H8i9J0kl"', { headers: { 'content-type': 'text/javascript' } }),
+      '/assets/app.js.map': () => new Response('{"version":3,"sourcesContent":["x"]}'),
+    }))
+    expect(ids(r)).toEqual(expect.arrayContaining(['exposed-/.env', 'bundle-secret', 'source-map', 'hdr-strict-transport-security', 'version-header']))
+    expect(ids(r)).not.toContain('exposed-/.git/config')
+    expect(r.notChecked.join(' ')).toMatch(/never signs in/)
+  })
+  it('does not call a home page returned for /.env a leak', async () => {
+    const r = await attackMyApp(ctx({}, 'https://wyberai.com/app/demo'), probeFor({ '*': () => new Response('<html><body>spa</body></html>', { headers: { 'content-type': 'text/html' } }) }))
+    expect(r.findings.filter(f => f.id.startsWith('exposed-'))).toEqual([])
+    expect(r.passed.join(' ')).toMatch(/No .env/)
+  })
+  it('flags origin reflection with credentials', async () => {
+    const fetcher = async (url: string, init?: RequestInit) => {
+      const origin = (init?.headers as Record<string, string> | undefined)?.origin
+      return new Response('<html></html>', { headers: origin ? { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'content-type': 'text/html' } : { 'content-type': 'text/html' } })
+    }
+    const r = await attackMyApp(ctx({}, 'https://wyberai.com/app/demo'), { resolve: publicDns, fetcher })
+    expect(ids(r)).toContain('cors-reflect-creds')
+  })
+  it('stays within its request budget and refuses a private address', async () => {
+    let n = 0
+    await attackMyApp(ctx({}, 'https://wyberai.com/app/demo'), { resolve: publicDns, fetcher: async () => { n++; return new Response('<html><script src="/a.js"></script><script src="/b.js"></script><script src="/c.js"></script><script src="/d.js"></script></html>') } })
+    expect(n).toBeLessThanOrEqual(MAX_REQUESTS)
+    await expect(attackMyApp(ctx({}, 'https://wyberai.com/app/demo'), { resolve: async () => ['10.0.0.1'], fetcher: async () => { n = 999; return new Response('') } })).rejects.toThrow('public internet')
+    expect(n).toBeLessThanOrEqual(MAX_REQUESTS)
+  })
+  it('explains when the address does not answer', async () => {
+    await expect(attackMyApp(ctx({}, 'https://wyberai.com/app/demo'), { resolve: publicDns, fetcher: async () => { throw new Error('down') } })).rejects.toThrow('did not answer')
+  })
+})
+
+describe('traffic readiness', () => {
+  it('measures a published address and flags an uncacheable page', async () => {
+    const r = await trafficReadiness(ctx({ 'src/A.tsx': 'localStorage.getItem("a")' }, 'https://wyberai.com/app/demo'), { resolve: publicDns, fetcher: async () => new Response('<html></html>', { headers: { 'cache-control': 'private, no-store' } }) })
+    expect(ids(r)).toContain('not-cacheable')
+    expect(r.markdown).toMatch(/not a load test/i)
+    expect(r.markdown).toMatch(/own browser/)
+  })
+  it('works without a published address and says it did not measure', async () => {
+    const r = await trafficReadiness(ctx({ 'src/A.tsx': 'x' }))
+    expect(r.notChecked.join(' ')).toMatch(/Not published/)
+  })
+})
+
+describe('dependency audit', () => {
+  const pkg = '{"dependencies":{"lodash":"^4.17.15","left-pad":"1.3.0","foo":"latest"}}'
+  it('reports advisories the database returns and risky patterns', async () => {
+    const fetcher = async () => new Response(JSON.stringify({ results: [{ vulns: [{ id: 'GHSA-1' }, { id: 'GHSA-2' }, { id: 'GHSA-3' }] }, {}, {}] }), { status: 200 })
+    const r = await dependencyAudit(ctx({ 'package.json': pkg }), fetcher)
+    expect(ids(r)).toEqual(expect.arrayContaining(['vuln-lodash', 'old-left-pad']))
+    expect(r.findings.find(f => f.id === 'vuln-lodash')!.severity).toBe('high')
+  })
+  it('says so when the database cannot be reached', async () => {
+    const r = await dependencyAudit(ctx({ 'package.json': pkg }), async () => { throw new Error('offline') })
+    expect(r.notChecked[0]).toMatch(/could not be reached/)
+  })
+  it('handles a project with no package.json', async () => {
+    expect((await dependencyAudit(ctx({}))).summary).toMatch(/no package.json/)
+  })
+})
+
+describe('AI actions (model replaced by a stub)', () => {
+  const files = { 'src/lib/price.ts': 'export const total = (a:number,b:number)=>a+b', 'src/App.tsx': 'x', 'README.md': 'A tiny invoice app' }
+  it('launch kit writes five drafts, adds the live link and flags stock phrases', async () => {
+    const r = await launchKit(ctx(files, 'https://wyberai.com/app/x'), async () => ({ productHuntTagline: 'Invoices in a minute', productHuntDescription: 'Make an invoice.', productHuntFirstComment: 'I built this. Tell me what is missing.', linkedin: 'A seamless way to bill.', xThread: ['One', 'Two'], pressRelease: 'Headline', faq: [{ q: 'Free?', a: 'Yes.' }] }))
+    expect(Object.keys(r.files!)).toHaveLength(5)
+    expect(r.files!['docs/launch/LINKEDIN.md']).toContain('https://wyberai.com/app/x')
+    expect(ids(r)).toContain('copy-tell')
+    expect(tellsIn('Invoices in a minute')).toEqual([])
+  })
+  it('tests: keeps safe test paths, drops traversal and overwrites, always adds CI', async () => {
+    const r = await writeTests(ctx(files), async () => ({ files: [{ path: 'src/lib/price.test.ts', content: 'import {total} from "./price"' }, { path: '../evil.test.ts', content: 'x' }, { path: 'src/lib/price.ts', content: 'overwrite' }, { path: '/abs.test.ts', content: 'x' }], notes: ['n'] }))
+    expect(Object.keys(r.files!).sort()).toEqual(['.github/workflows/tests.yml', 'src/lib/price.test.ts'])
+    expect(r.notChecked[0]).toMatch(/not run/)
+  })
+  it('seed data writes JSON and valid-looking SQL, escapes quotes and ignores bad column names', async () => {
+    const r = await seedData(ctx(files), async () => ({ tables: [{ name: 'clients', rows: [{ id: 1, name: "O'Neil", 'bad col;drop': 1 }, { id: 2, name: 'Ann' }] }, { name: 'x;drop', rows: [{ a: 1 }] }], notes: [] }))
+    expect(r.files!['seed/seed.sql']).toContain("'O''Neil'")
+    expect(r.files!['seed/seed.sql']).not.toContain(';drop')
+    expect(r.files!['seed/seed.sql'].match(/insert into/g)).toHaveLength(2)
+    expect(JSON.parse(r.files!['seed/seed.json']).clients).toHaveLength(2)
+  })
+  it('reports when the model gives back nothing usable', async () => {
+    expect(ids(await seedData(ctx(files), async () => ({})))).toContain('no-shape')
+    expect(ids(await writeTests(ctx(files), async () => ({})))).toContain('no-tests')
+  })
+  it('refuses to run an AI action with no model available', async () => {
+    await expect(runAction('launch-kit', ctx(files))).rejects.toThrow('not available')
+  })
+})
