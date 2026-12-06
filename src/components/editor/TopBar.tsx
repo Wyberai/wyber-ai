@@ -13,7 +13,7 @@ import { LaunchKit } from './LaunchKit';
 import { UnpublishButton } from './UnpublishButton';
 import { MoreMenu, type MoreItem } from './MoreMenu';
 import { SecurityAlert } from './SecurityAlert';
-import { useViewMode } from '@/lib/view-mode';
+import { chooseViewForAccount, useViewMode } from '@/lib/view-mode';
 import { TOP_BAR, isShown } from '@/lib/view-features';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import DomainsManager from '@/components/domains/DomainsManager';
@@ -528,6 +528,15 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
               style={{ ...btn, padding: '5px 8px', flexShrink: 0, background: showCode ? 'var(--accent-glow)' : (btn as any).background, color: showCode ? 'var(--accent)' : (btn as any).color }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
             </button>
+          )}
+          {view === 'developer' && Object.keys(files).length > 2 && (
+            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'actions' }))} title="Actions: attack your app, secrets, crowd check, launch kit and more"
+              style={{ ...btn, padding: '5px 10px', flexShrink: 0, fontWeight: 700, color: 'var(--accent)' }}>Actions</button>
+          )}
+          {view === 'simple' && Object.keys(files).length > 2 && (
+            <button type="button" onClick={async () => { if (await chooseViewForAccount('developer')) setTimeout(() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'actions' })), 80); }}
+              title="Turn on Developer mode: code view, GitHub, downloads and one-click security and launch checks"
+              style={{ ...btn, padding: '5px 10px', flexShrink: 0, fontWeight: 600 }}>Developer mode</button>
           )}
           {view === 'developer' && projectId && (
             <button onClick={openTeam} title={t('teamTooltip')} style={{ ...btn, padding: '5px 8px', flexShrink: 0 }}>

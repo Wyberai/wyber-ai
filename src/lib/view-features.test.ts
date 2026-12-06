@@ -33,7 +33,7 @@ describe('General view', () => {
     }
   })
   it('leaves the technical tools to Developer mode', () => {
-    expect(Object.entries(PANEL_IN_GENERAL).filter(([, v]) => v === 'developer').map(([k]) => k).sort()).toEqual(['agent', 'cloud', 'connectors', 'database', 'figma', 'github', 'security'])
+    expect(Object.entries(PANEL_IN_GENERAL).filter(([, v]) => v === 'developer').map(([k]) => k).sort()).toEqual(['actions', 'agent', 'cloud', 'connectors', 'database', 'figma', 'github', 'security'])
     expect(Object.values(TOP_BAR)).toEqual(['developer', 'developer', 'developer', 'developer'])
     expect(Object.entries(PREVIEW_BAR).filter(([, v]) => v === 'developer').map(([k]) => k)).toEqual(['buildTime', 'bundler'])
     expect(Object.entries(IMPORT_SOURCES).filter(([, v]) => v === 'developer').map(([k]) => k)).toEqual(['github', 'json'])

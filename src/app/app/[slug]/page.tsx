@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { logDemoEvent } from '@/lib/gtm/events'
 import { Metadata } from 'next'
 import { cache } from 'react'
+import { createTtlMemo } from '@/lib/ttl-memo'
 import ReportButton from './ReportButton'
 import InstallPrompt from './InstallPrompt'
 import { SandboxedApp } from './SandboxedApp'
@@ -62,10 +63,18 @@ function extractSeo(html: string): AppSeo {
 type NoPage = 'missing' | 'unreachable'
 
 // cache(): the title/description pass and the page itself share one load per visit, so each visit costs the database and
-// storage half as much. Nothing is kept between visits, so publishing and unpublishing still take effect at once.
-const loadHtml = cache(async (slug: string): Promise<{ id: string; name: string; html: string; ownerPlan: string; isDemo: boolean; snapshot: string | null } | NoPage> => {
+// storage half as much.
+//
+// Under a crowd that is still three reads per visitor, from the same database the editor runs on. So a successful load is also
+// remembered in this server instance for a few seconds, and a burst of visits to one address shares a single load. Only a found page
+// is kept (never "missing" or "unreachable"), so publishing shows at once and a recovered page returns on the next visit. The
+// cost is that a republish or an unpublish can take up to PAGE_MEMO_SECONDS to reach a visitor served by an instance that already holds the page.
+const PAGE_MEMO_SECONDS = 10
+type Loaded = { id: string; name: string; html: string; ownerPlan: string; isDemo: boolean; snapshot: string | null } | NoPage
+const pageMemo = createTtlMemo<Loaded>({ ttlMs: PAGE_MEMO_SECONDS * 1000, max: 40, keep: v => typeof v !== 'string', enabled: process.env.NODE_ENV !== 'test' })
+const loadHtml = cache(async (slug: string): Promise<Loaded> => {
   try {
-    return await loadHtmlInner(slug)
+    return await pageMemo.get(slug, () => loadHtmlInner(slug))
   } catch {
     // A Supabase/storage failure must never crash the public page into the
     // platform error boundary (which bounces visitors to /login). Fall through

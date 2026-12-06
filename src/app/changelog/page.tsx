@@ -3,6 +3,15 @@ import { Footer } from '@/components/shared/FooterClient';
 import type { Metadata } from 'next';
 export const metadata: Metadata = { title: 'WyberAi changelog: every feature and fix', description: 'Every feature, fix and improvement to WyberAi, logged as we ship. See what is new in the AI app builder, from builds to deploys and security.', alternates: { canonical: 'https://wyberai.com/changelog' } };
 const RELEASES = [
+  { date:'December 7, 2026', version:'v1.5', tag:'Actions in Developer mode', color:'#0EA5E9', items:[
+    { type:'new', text:'Actions — a new panel in Developer mode with one-click checks and drafts, grouped as Security, Ship, Quality, Marketing and Data. Each shows what it does and its price before it runs, and a failed run costs nothing' },
+    { type:'new', text:'Attack my app — looks at your published address from the outside: security headers, files that should not be public, keys inside the code every visitor downloads, cross-site rules, cookies and error pages. It never signs in and sends no heavy traffic. It is not a penetration test' },
+    { type:'new', text:'Secrets sweep, dependency audit, and a sign-in and access review of your routes and pages' },
+    { type:'new', text:'Can it take a crowd? — reads your code for what fails first under load and measures your live address with a few ordinary requests. It is not a load test' },
+    { type:'new', text:'Environment doctor, running cost estimate, named restore points, accessibility, links and forms, and phone and tablet fit checks' },
+    { type:'new', text:'AI drafts: tests with a CI workflow, a launch kit (Product Hunt, LinkedIn, X, press release draft) and realistic sample data. They are saved to your project only when you choose' },
+    { type:'improved', text:'Published apps that many people open at once are now loaded once and shared for a few seconds, so a popular app puts less load on the platform. A republish or an unpublish can take up to 10 seconds to reach every visitor' },
+  ] },
   { date:'December 6, 2026', version:'v1.4', tag:'For developers and everyone', color:'#0EA5E9', items:[
     { type:'new', text:'Developer mode — one switch in Settings. Off, you get the General view: plain screens, plain words. On, it adds the code editor, GitHub, databases, connected services, keys and the technology card. It only changes what is shown, not your projects, and your choice is saved to your account' },
     { type:'new', text:'23 project files in every first build — plan, flows, design, architecture, decisions, handover and more — plus a build score, security notes, a launch checklist, and privacy and terms drafts. They are written from what is in your project and say plainly what was checked and what is left for you' },

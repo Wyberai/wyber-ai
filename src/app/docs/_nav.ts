@@ -52,6 +52,7 @@ export const DOC_NAV: DocSection[] = [
     links: [
       { label: 'For developers', href: '/docs/developers' },
       { label: 'The 23 project files', href: '/docs/developers/project-files' },
+      { label: 'Actions in Developer mode', href: '/docs/developers/actions' },
     ],
   },
   {

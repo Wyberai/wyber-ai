@@ -23,6 +23,7 @@ const VersionHistory  = dynamic(() => import('./VersionHistory').then(m => ({ de
 const AgentMode       = dynamic(() => import('../agent/AgentMode').then(m => ({ default: m.AgentMode })), { ssr: false });
 const FigmaImportPanel = dynamic(() => import('./FigmaImportPanel').then(m => ({ default: m.FigmaImportPanel })), { ssr: false });
 const RlsScanPanel    = dynamic(() => import('./RlsScanPanel').then(m => ({ default: m.RlsScanPanel })), { ssr: false });
+const ActionsPanel   = dynamic(() => import('./ActionsPanel').then(m => ({ default: m.ActionsPanel })), { ssr: false });
 const SecurityBeastPanel = dynamic(() => import('./SecurityBeastPanel').then(m => ({ default: m.SecurityBeastPanel })), { ssr: false });
 const WyberCloudScanPanel = dynamic(() => import('./WyberCloudScanPanel').then(m => ({ default: m.WyberCloudScanPanel })), { ssr: false });
 const SupabasePanel   = dynamic(() => import('./SupabasePanel').then(m => ({ default: m.SupabasePanel })), { ssr: false });
@@ -50,7 +51,7 @@ interface Props {
 
 const INDIA_ONLY_TABS: ReadonlySet<Tab> = new Set<Tab>(['grow']);
 
-type Tab = 'chat' | 'agent' | 'figma' | 'knowledge' | 'templates' | 'database' | 'security' | 'themes' | 'suggestions' | 'images' | 'connectors' | 'history' | 'github' | 'cloud' | 'payments' | 'grow' | 'seo' | 'analytics' | 'feedback';
+type Tab = 'chat' | 'agent' | 'figma' | 'knowledge' | 'templates' | 'database' | 'security' | 'actions' | 'themes' | 'suggestions' | 'images' | 'connectors' | 'history' | 'github' | 'cloud' | 'payments' | 'grow' | 'seo' | 'analytics' | 'feedback';
 
 export const TAB_ICONS: Record<string, ReactElement> = {
   chat: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>,
@@ -60,6 +61,7 @@ export const TAB_ICONS: Record<string, ReactElement> = {
   templates: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>,
   database: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>,
   security: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>,
+  actions: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>,
   themes: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10M12 2a15.3 15.3 0 00-4 10 15.3 15.3 0 004 10M2 12h20"/></svg>,
   suggestions: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l1.8 5.5L19 10l-5.2 1.5L12 17l-1.8-5.5L5 10l5.2-1.5z"/><path d="M19 3v4M17 5h4"/></svg>,
   images: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>,
@@ -100,6 +102,7 @@ const TAB_DEFS: { id: Tab; labelKey: keyof typeof EDITOR_SHELL_STRINGS['en']; de
   { id: 'knowledge',  labelKey: 'rpTabKnowledgeLabel',  descKey: 'rpTabKnowledgeDesc' },
   { id: 'database',   labelKey: 'rpTabDatabaseLabel',   descKey: 'rpTabDatabaseDesc' },
   { id: 'security',   labelKey: 'rpTabSecurityLabel',   descKey: 'rpTabSecurityDesc' },
+  { id: 'actions',    labelKey: 'rpTabActionsLabel',    descKey: 'rpTabActionsDesc' },
   { id: 'themes',     labelKey: 'rpTabThemesLabel',     descKey: 'rpTabThemesDesc' },
   { id: 'suggestions', labelKey: 'rpTabSuggestionsLabel', descKey: 'rpTabSuggestionsDesc' },
   { id: 'images',     labelKey: 'rpTabImagesLabel',     descKey: 'rpTabImagesDesc' },
@@ -147,6 +150,9 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
   // like Cloud's, just a "there's something new here" nudge.
   const hasGeneratedFiles = useEditorStore(s => s.hasGeneratedFiles);
   const [showSuggestionsBadge, setShowSuggestionsBadge] = useState(false);
+  // A dot on Actions until it has been opened once on this browser.
+  const [showActionsBadge, setShowActionsBadge] = useState(false);
+  useEffect(() => { try { if (!localStorage.getItem('wyber_actions_seen')) setShowActionsBadge(true); } catch { /* private mode */ } }, []);
   useEffect(() => {
     if (!hasGeneratedFiles || !projectId) return;
     try {
@@ -208,6 +214,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
           return (
           <button key={tab.id} type="button" aria-label={tab.label} aria-current={active === tab.id ? 'true' : undefined} onClick={() => {
             setActive(tab.id);
+            if (tab.id === 'actions') { setShowActionsBadge(false); try { localStorage.setItem('wyber_actions_seen', '1'); } catch { /* private mode */ } }
             if (tab.id === 'suggestions' || tab.id === 'style') {
               setShowSuggestionsBadge(false);
               if (projectId) { try { localStorage.setItem(`wyber_suggestions_seen_${projectId}`, '1'); } catch { /* private mode */ } }
@@ -233,6 +240,9 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
                 position: 'absolute', top: -3, right: -3, width: 8, height: 8, borderRadius: '50%',
                 background: '#22c55e', border: '1.5px solid var(--bg-surface)',
               }} />
+            )}
+            {tab.id === 'actions' && showActionsBadge && (
+              <span style={{ position: 'absolute', top: -3, right: -3, width: 8, height: 8, borderRadius: '50%', background: '#F5A623', border: '1.5px solid var(--bg-surface)' }} />
             )}
             {(tab.id === 'suggestions' || tab.id === 'style') && showSuggestionsBadge && (
               <span style={{
@@ -293,6 +303,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
                 ? <PlainSecurity projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} details={technical} />
                 : technical}</div>;
             })()}
+            {active === 'actions'    && <div style={scrollStyle}><ActionsPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
             {active === 'style'      && <div style={scrollStyle}><ThemePanel /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><SuggestionsPanel /></div>}
             {active === 'customers'  && (
               <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
