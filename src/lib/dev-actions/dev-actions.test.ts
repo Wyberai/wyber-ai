@@ -185,7 +185,7 @@ describe('attack my app', () => {
     const home = '<html><script src="/assets/app.js"></script></html>'
     const r = await attackMyApp(ctx({}, 'https://wyberai.com/app/demo'), probeFor({
       '/app/demo': () => new Response(home, { headers: { 'content-type': 'text/html', server: 'nginx/1.18.0' } }),
-      '/.env': () => new Response('STRIPE_KEY=abc123def\nDB=postgres://x', { headers: { 'content-type': 'text/plain' } }),
+      '/app/demo/.env': () => new Response('STRIPE_KEY=abc123def\nDB=postgres://x', { headers: { 'content-type': 'text/plain' } }),
       '/assets/app.js': () => new Response('const k="sk_live_a1B2c3D4e5F6g7H8i9J0kl"', { headers: { 'content-type': 'text/javascript' } }),
       '/assets/app.js.map': () => new Response('{"version":3,"sourcesContent":["x"]}'),
     }))
@@ -205,6 +205,29 @@ describe('attack my app', () => {
     }
     const r = await attackMyApp(ctx({}, 'https://wyberai.com/app/demo'), { resolve: publicDns, fetcher })
     expect(ids(r)).toContain('cors-reflect-creds')
+  })
+  it('lists headers and cookies as platform settings, not as problems of the app, when the app is published by WyberAi', async () => {
+    const r = await attackMyApp(ctx({}, 'https://wyberai.com/app/demo'), probeFor({ '*': () => new Response('<html></html>', { headers: { 'content-type': 'text/html' } }) }))
+    const hdr = r.findings.filter(f => f.id.startsWith('hdr-'))
+    expect(hdr.length).toBeGreaterThan(0)
+    for (const f of hdr) { expect(f.severity).toBe('info'); expect(f.title).toMatch(/^Platform setting/) }
+    expect(r.score).toBe(100)
+  })
+  it('counts the same headers against an app on its own domain', async () => {
+    const r = await attackMyApp(ctx({}, 'https://shop.example.com/'), probeFor({ '*': () => new Response('<html></html>', { headers: { 'content-type': 'text/html' } }) }))
+    expect(r.findings.find(f => f.id === 'hdr-strict-transport-security')!.severity).toBe('medium')
+    expect(r.score).toBeLessThan(100)
+  })
+  it('finds a key written into the page itself, which is where a published app keeps its code', async () => {
+    const r = await attackMyApp(ctx({}, 'https://wyberai.com/app/demo'), probeFor({ '/app/demo': () => new Response('<html><script>const k="sk_live_a1B2c3D4e5F6g7H8i9J0kl"</script></html>', { headers: { 'content-type': 'text/html' } }) }))
+    expect(ids(r)).toContain('bundle-secret')
+    expect(r.score).toBeLessThanOrEqual(70)
+  })
+  it('never probes the platform root files for an app published on the platform', async () => {
+    const seen: string[] = []
+    await attackMyApp(ctx({}, 'https://wyberai.com/app/demo'), { resolve: publicDns, fetcher: async (u: string) => { seen.push(new URL(u).pathname); return new Response('<html></html>') } })
+    expect(seen).not.toContain('/.env')
+    expect(seen).toContain('/app/demo/.env')
   })
   it('stays within its request budget and refuses a private address', async () => {
     let n = 0

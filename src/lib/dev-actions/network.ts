@@ -9,6 +9,10 @@ import { trafficCodeFindings } from './static-checks'
 export type Fetcher = (url: string, init?: RequestInit) => Promise<Response>
 
 export const MAX_REQUESTS = 30
+
+/** Apps published by WyberAi live under these hosts. Headers, cookies and error pages there belong to the platform, not to the app. */
+export const PLATFORM_HOSTS = new Set(['wyberai.com', 'www.wyberai.com'])
+const PLATFORM_OWNED = /^(hdr-|version-header|no-https-redirect|cors-|cookie-flags|error-leak)/
 const TIMEOUT_MS = 8000
 const UA = 'WyberAi-Check/1.0 (+https://wyberai.com/docs/developers)'
 
@@ -85,6 +89,7 @@ export async function attackMyApp(ctx: ActionContext, probe: AttackProbe = {}): 
   const passed: string[] = []
   const origin = base.origin
   const rootPath = base.pathname.replace(/\/+$/, '')
+  const onPlatform = PLATFORM_HOSTS.has(base.hostname)
 
   const home = await net.get(base.href, { redirect: 'follow' })
   if (!home) throw new Error('The published address did not answer. Open it in a browser to make sure it is up, then run this again.')
@@ -114,7 +119,7 @@ export async function attackMyApp(ctx: ActionContext, probe: AttackProbe = {}): 
   // Exposed files, checked at the site root and at the app path. Single-page apps answer "200 and the home page" for anything, so a hit only counts when the body looks like the real file.
   const exposed = new Set<string>()
   for (const e of EXPOSED) {
-    for (const prefix of rootPath ? [rootPath, ''] : ['']) {
+    for (const prefix of onPlatform ? [rootPath] : rootPath ? [rootPath, ''] : ['']) {
       const res = await net.get(origin + prefix + e.path)
       if (!res || res.status !== 200) continue
       const body = await bodyOf(res, 20_000)
@@ -126,9 +131,13 @@ export async function attackMyApp(ctx: ActionContext, probe: AttackProbe = {}): 
   }
   if (!exposed.size) passed.push('No .env, .git, backup or config files are downloadable')
 
+  let bundleSecrets = 0
+  // Keys written into the page itself (a published app is usually one file with its code inline).
+  for (const name of scanFileForSecrets(homeBody)) { bundleSecrets++; findings.push({ id: 'bundle-secret', severity: 'critical', title: `${name} is inside the page every visitor downloads`, where: base.pathname || '/', detail: 'Anyone can view the page source and copy it.', fix: 'Replace the key, move the call to a server route, and republish.' }) }
+
+  // (declared above the inline scan)
   // Scripts the page loads: keys inside, and source maps.
   const scripts = [...homeBody.matchAll(/<script[^>]+src\s*=\s*["']([^"']+\.m?js[^"']*)["']/gi)].map(m => m[1]).slice(0, 4)
-  let bundleSecrets = 0
   let mapsOpen = 0
   for (const s of scripts) {
     let u: URL
@@ -143,7 +152,7 @@ export async function attackMyApp(ctx: ActionContext, probe: AttackProbe = {}): 
       if (/"sources(Content)?"\s*:/.test(mt)) { mapsOpen++; findings.push({ id: 'source-map', severity: 'low', title: 'Source maps are public', where: u.pathname + '.map', detail: 'They let anyone read your original, unminified code.', fix: 'Turn off source maps for production builds unless you want them public.' }) }
     }
   }
-  if (scripts.length && !bundleSecrets) passed.push(`${scripts.length} script file${scripts.length === 1 ? '' : 's'} read, and no keys with a known format are inside`)
+  if (!bundleSecrets) passed.push(`The page${scripts.length ? ` and ${scripts.length} script file${scripts.length === 1 ? '' : 's'}` : ''} contain no keys with a known format`)
   if (scripts.length && !mapsOpen) passed.push('Source maps are not public')
 
   // Cross-origin rules
@@ -173,6 +182,10 @@ export async function attackMyApp(ctx: ActionContext, probe: AttackProbe = {}): 
   // Backend probe pointers
   if (/supabase\.co/.test(homeBody) || scripts.length) findings.push({ id: 'rls-pointer', severity: 'info', title: 'This tool does not test your database rules', detail: 'It does not log in or query your data. Use the row-level security scan, which tests them with the public key.', fix: 'Run the row-level security scan from the Security panel.' })
 
+  if (onPlatform) {
+    for (const f of findings) if (PLATFORM_OWNED.test(f.id)) { f.severity = 'info'; f.title = `Platform setting: ${f.title}`; f.fix = 'WyberAi sets this for every published app, so there is nothing to change in your project.' }
+    passed.push('Headers, cookies and error pages are set by WyberAi for every published app, so they are listed for information only and do not change the score')
+  }
   return finish('attack', 'Attack my app', findings.filter(f => f.severity !== 'info').length ? `${findings.filter(f => f.severity !== 'info').length} weakness${findings.filter(f => f.severity !== 'info').length === 1 ? '' : 'es'} an outsider could see from your live address.` : 'Nothing an outsider could use was found from your live address.', findings, passed, [
     'Anything behind a login: this never signs in or guesses passwords',
     'Your database rules (use the row-level security scan)',
