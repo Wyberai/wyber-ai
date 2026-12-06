@@ -18,6 +18,15 @@ export type SignalPost = {
 
 export const SIGNAL_POSTS: SignalPost[] = [
   {
+    slug: 'vibe-coding-handover-checklist',
+    title: 'Vibe Coding Handover Checklist: 10 Things to Ask Your AI For',
+    excerpt: 'A vibe coding handover checklist: the plan, decisions, constraints, security checks and AI-tool instructions a developer needs to take over your app.',
+    tag: 'Guide',
+    date: '7 December 2026',
+    iso: '2026-12-07',
+    readTime: '8 min read',
+  },
+  {
     slug: 'developer-mode-explained',
     title: 'Developer mode, explained: what it shows and what it still does not do',
     excerpt: 'One switch in Settings. What it adds, what WyberAi builds with, how to use your own AI key, and a plain list of what is not there yet.',
