@@ -13,7 +13,7 @@ import type { HomeStrings } from '@/lib/i18n/home-translations';
 // Kill switch: NEXT_PUBLIC_ADAPTIVE_HERO=0 (checked at the call site in
 // app/page.tsx — this module stays pure/testable).
 
-export type HeroSegment = 'security' | 'devshop' | 'badge' | 'uae';
+export type HeroSegment = 'security' | 'devshop' | 'badge';
 
 export interface HeroSegmentSignals {
   utmSource?: string | null;
@@ -55,17 +55,6 @@ export const HERO_SEGMENT_STRINGS: Record<HeroSegment, Partial<HomeStrings>> = {
       'Turn client briefs into live, working demos before the next status call. Web or mobile from one prompt, self-healing builds, and security scans your clients can actually read. More projects per month — same headcount.',
     heroPlaceholder: 'Describe the client build… e.g. a booking portal for a dental clinic',
   },
-  // UAE product ads (utm_campaign contains "uae-product"). The pitch is the price shown before a build, and a paid plan.
-  // It must NOT promise a free build: the 30 free credits do not cover one (a small build costs more, see pricing-facts.ts).
-  // English only, no income or speed promises, no competitor named, no claim about where the company is.
-  uae: {
-    eyebrowMain: 'FOR UAE BUSINESSES AND FOUNDERS',
-    heroLine1: 'Describe your app.',
-    heroLine2: 'See the price before it builds.',
-    heroLead:
-      'A web app, mobile app, website or full SaaS from one plain-English description. WyberAi shows the credit cost before every build, so you decide first. Plans start at $29 a month. 30 free credits to try it, no card.',
-    heroPlaceholder: 'Describe what you want to build… e.g. a booking app for a salon',
-  },
 };
 
 const SECURITY_SOURCES = new Set(['scanner_email', 'tools', 'reddit', 'hn', 'hackernews']);
@@ -77,9 +66,6 @@ export function resolveHeroSegment(signals: HeroSegmentSignals): HeroSegment | n
   const source = (signals.utmSource ?? '').toLowerCase();
   const campaign = (signals.utmCampaign ?? '').toLowerCase();
   const referer = (signals.referer ?? '').toLowerCase();
-
-  // UAE product ads are tagged on purpose, and no other segment's tags contain "uae-product".
-  if (campaign.includes('uae-product')) return 'uae';
 
   // Devshop first: it's the narrower, deliberately-tagged outreach audience.
   if (DEVSHOP_HINTS.some(h => source.includes(h) || campaign.includes(h))) return 'devshop';

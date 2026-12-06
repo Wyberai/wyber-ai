@@ -122,6 +122,7 @@ export async function proxy(request: NextRequest) {
     path.startsWith('/india-consult') ||
     // UAE campaign's own tracking URL for the same /consult page, must be public.
     path.startsWith('/uae-consult') ||
+    path.startsWith('/uae-build') ||
     // Tech Expo Gujarat booth-meeting landing page — Meta/LinkedIn/email ad
     // traffic, must be public. Its form posts to /api/expo-lead.
     path.startsWith('/gujaratexpo') ||

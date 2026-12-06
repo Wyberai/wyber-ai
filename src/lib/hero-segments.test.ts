@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { resolveHeroSegment, HERO_SEGMENT_STRINGS } from './hero-segments';
-import { PLAN_FACTS } from './plans';
 
 describe('resolveHeroSegment', () => {
   it('returns null for untagged organic/direct traffic (default hero untouched)', () => {
@@ -40,21 +39,6 @@ describe('resolveHeroSegment', () => {
     expect(
       resolveHeroSegment({ utmCampaign: 'devshop', referer: 'https://www.reddit.com/' }),
     ).toBe('devshop');
-  });
-
-  it('maps the UAE product ad campaign to the uae segment, and nothing else does', () => {
-    expect(resolveHeroSegment({ utmSource: 'meta', utmCampaign: 'uae-product-test' })).toBe('uae');
-    expect(resolveHeroSegment({ utmCampaign: 'UAE-Product-Test' })).toBe('uae');
-    expect(resolveHeroSegment({ utmCampaign: 'uae-consult-test' })).toBeNull(); // the call ads go to /uae-consult, not the hero
-    expect(resolveHeroSegment({ utmSource: 'meta' })).toBeNull();
-  });
-
-  it('the uae hero never promises a free build, and makes no claim the product cannot keep', () => {
-    const t = JSON.stringify(HERO_SEGMENT_STRINGS.uae);
-    expect(t).toContain('30 free credits to try it');
-    expect(t).toContain('$' + PLAN_FACTS.starter.monthlyPrice + ' a month'); // the price in the hero is the real Starter price
-    expect(PLAN_FACTS.free.credits).toBe(30);
-    expect(t).not.toMatch(/free (build|app)|build (it )?for free|build it free|minutes|seconds|guarantee|24\/7|earn|income|revenue|registered in|based in|headquarter|emergent|lovable|replit|bolt\b|AED|Arabic|dirham/i);
   });
 
   it('is case-insensitive on utm values', () => {
