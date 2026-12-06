@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { createServiceClient } from '@/lib/supabase/server'
 import { verifyToken, userIdFromAuth } from '@/lib/mcp/auth'
 import { guardTools } from '@/lib/mcp/guard'
+import { buildProjectReport } from '@/lib/mcp/project-report'
 import { getProjectSupabase } from '@/lib/mcp/project-db'
 import { runSql } from '@/lib/supabase-management'
 import { runProjectRlsScan } from '@/lib/rls-scan-project'
@@ -768,7 +769,7 @@ const handler = createMcpHandler(
 
     server.tool(
       'list_files',
-      'List the file paths in a project (the app source tree).',
+      'List the file paths in a project: the app source tree, plus the project files every first build comes with (docs/wyber/, BUILD_SCORE.md, LAUNCH_CHECKLIST.md, SECURITY.md and the privacy and terms drafts in docs/legal/).',
       { project_id: z.string().describe('Project ID') },
       { title: 'List project files', readOnlyHint: true, openWorldHint: false },
       async (args, extra) => {
@@ -789,7 +790,7 @@ const handler = createMcpHandler(
 
     server.tool(
       'read_file',
-      'Read the source of one file from the project\'s own generated codebase (stored in WyberAi, not an external API). Use list_files first to see available paths.',
+      'Read one file from the project (stored in WyberAi, not an external API): app source or a project file such as docs/wyber/HANDOVER.md or LAUNCH_CHECKLIST.md. Use list_files first to see available paths.',
       {
         project_id: z.string().describe('Project ID'),
         path: z.string().describe('File path, e.g. src/App.tsx'),
@@ -810,6 +811,26 @@ const handler = createMcpHandler(
         const file = files[args.path]
         if (!file) return errorResult(`File not found: ${args.path}. Call list_files to see available paths.`)
         return jsonResult({ path: args.path, content: file.content ?? '' })
+      },
+    )
+
+    server.tool(
+      'get_project_report',
+      'One call that answers: did this project get its 23 project files, what is its build score, and what do its launch checklist and security notes say. Returns which files exist, the score out of 100, and the counts (checked, problems, for you to do, not applicable). Read from the files in the project. The checks read the code only and are not a security certificate.',
+      { project_id: z.string().describe('Project ID') },
+      { title: 'Project files, score and launch report', readOnlyHint: true, openWorldHint: false },
+      async (args, extra) => {
+        const userId = userIdFromAuth(extra.authInfo as AuthInfo | undefined)
+        if (!userId) return errorResult('Unauthorized')
+        const db = createServiceClient()
+        const { data, error } = await db
+          .from('projects')
+          .select('files')
+          .eq('id', args.project_id)
+          .eq('user_id', userId)
+          .single()
+        if (error || !data) return errorResult(error && error.code !== 'PGRST116' ? `Could not read the project: ${error.message}` : 'Project not found')
+        return jsonResult(buildProjectReport((data.files as Record<string, { content?: string }>) ?? {}))
       },
     )
 
@@ -1224,7 +1245,7 @@ const handler = createMcpHandler(
 
     server.tool(
       'export_code',
-      'Download your entire project as a ZIP file. Free.',
+      'Download your entire project as a ZIP file, project files included. Free.',
       { project_id: z.string().describe('Project ID') },
       { title: 'Export code', readOnlyHint: true, openWorldHint: false },
       async (args, extra) => {
@@ -1242,7 +1263,7 @@ const handler = createMcpHandler(
 
     server.tool(
       'push_to_github',
-      'Push your code to GitHub. Requires GitHub connection.',
+      'Push your code to GitHub, with the project files (docs/wyber/) included. A repository created this way is private. Requires a GitHub connection.',
       { project_id: z.string().describe('Project ID') },
       { title: 'Push to GitHub', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
       async (args, extra) => {

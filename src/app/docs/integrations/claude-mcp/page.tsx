@@ -17,6 +17,7 @@ const inlineCode: React.CSSProperties = { background: 'rgba(255,255,255,0.08)', 
 const TOOLS = [
   { name: 'get_account', kind: 'Read-only', desc: 'Your remaining credits and plan.' },
   { name: 'list_projects', kind: 'Read-only', desc: 'List the projects in your workspace.' },
+  { name: 'get_project_report', kind: 'Read-only', desc: 'Did the project get its 23 project files, what is its build score, and what do its launch checklist and security notes say. One call.' },
   { name: 'get_project', kind: 'Read-only', desc: 'Details of one project, including file count and published URL.' },
   { name: 'select_project_type', kind: 'Read-only', desc: 'Available project types (web app, mobile, website, SaaS).' },
   { name: 'get_palette_options', kind: 'Read-only', desc: 'Preview design directions for a build before running it.' },
