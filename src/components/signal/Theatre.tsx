@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { buildCosts } from '@/lib/pricing-facts'
 
 /**
  * The "watch it build" demo. It is an illustration (the page says so) of a typical small build: what you see is
@@ -20,7 +21,7 @@ const TOPICS_US: Record<TopicKey, Topic> = {
   del: { label: 'Deliveries', title: 'Delivery tracker', rows: [['ORD-882', 'Hardware order', 'Driver: Sam', 'On the way'], ['ORD-881', 'Paint and tools', 'Driver: Dana', 'Delivered'], ['ORD-880', 'Pipes and fittings', 'Driver: Sam', 'Proof missing']], err: 'Missing import in DeliveryList' },
 }
 
-const COST = 30
+const COST = buildCosts().small // the real small-build price, so the demo can never drift from the price sheet
 type Line = { text: string; cls?: 'sg-err' | 'sg-ok' }
 
 export function Theatre({ usd = false }: { usd?: boolean }) {
