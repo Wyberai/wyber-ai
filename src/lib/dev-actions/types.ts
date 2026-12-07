@@ -21,6 +21,8 @@ export interface ActionContext {
   files: ProjectFiles
   /** The address this project is published at, from our own records. Never taken from the request. */
   publishedUrl: string | null
+  /** The last saved version of the project, when there is one. Only the release notes action reads it. */
+  previousFiles?: ProjectFiles | null
 }
 
 export interface ActionResult {

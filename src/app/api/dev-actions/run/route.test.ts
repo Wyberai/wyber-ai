@@ -84,3 +84,21 @@ describe('POST /api/dev-actions/run', () => {
     expect(res.status).toBe(402)
   })
 })
+
+describe('shared executor', () => {
+  it('release notes with no saved version fails without charging', async () => {
+    const { executeAction } = await import('@/lib/dev-actions/execute')
+    const db = {
+      from: (t: string) => {
+        const q: Record<string, unknown> = {}
+        q.select = () => q; q.eq = () => q; q.order = () => q; q.limit = async () => ({ data: [] })
+        q.single = async () => (t === 'projects' ? { data: project } : { data: { credits } })
+        return q
+      },
+      rpc: async () => { throw new Error('must not charge') },
+    }
+    const out = await executeAction(db as never, 'u1', 'p', 'release-notes')
+    expect(out.ok).toBe(false)
+    expect(out.status).toBe(422)
+  })
+})

@@ -10,6 +10,8 @@ const RELEASES = [
     { type:'new', text:'Can it take a crowd? — reads your code for what fails first under load and measures your live address with a few ordinary requests. It is not a load test' },
     { type:'new', text:'Environment doctor, running cost estimate, named restore points, accessibility, links and forms, and phone and tablet fit checks' },
     { type:'new', text:'AI drafts: tests with a CI workflow, a launch kit (Product Hunt, LinkedIn, X, press release draft) and realistic sample data. They are saved to your project only when you choose' },
+    { type:'new', text:'Release notes — compares your project with its last saved version and drafts a dated CHANGELOG.md entry in plain words. Named restore points now also save to History, so they survive a refresh' },
+    { type:'new', text:'MCP: two new tools, list_actions and run_action, so Claude, Cursor and Claude Code can run the same checks on your project. Same prices, charged only after a result, and a read-only key cannot run them. The server now has 37 tools' },
     { type:'improved', text:'Published apps that many people open at once are now loaded once and shared for a few seconds, so a popular app puts less load on the platform. A republish or an unpublish can take up to 10 seconds to reach every visitor' },
   ] },
   { date:'December 6, 2026', version:'v1.4', tag:'For developers and everyone', color:'#0EA5E9', items:[

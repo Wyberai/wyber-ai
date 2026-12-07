@@ -37,6 +37,17 @@ export function ActionsPanel({ projectId, onSwitchToChat }: { projectId: string;
 
   const openExisting = (tab: 'security' | 'seo') => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: tab }));
 
+  // A restore point is kept in memory for Undo and also saved to the project's snapshots, which is what History lists.
+  // The in-memory copy alone is gone on refresh, so the saved copy is what makes the name true.
+  const saveRestorePoint = async (label: string) => {
+    pushCheckpoint(label);
+    const payload = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, (v as { content?: string }).content ?? v]));
+    try {
+      const res = await fetch('/api/snapshots', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project_id: projectId, label, files: payload }) });
+      setSaved(res.ok ? `Saved "${label}" in History.` : `Saved "${label}" for Undo in this session only. It could not be saved to History.`);
+    } catch { setSaved(`Saved "${label}" for Undo in this session only. It could not be saved to History.`); }
+  };
+
   const run = async (def: ActionDef) => {
     setRunning(def.id); setError(null); setResult(null); setSaved(null);
     try {
@@ -45,7 +56,7 @@ export function ActionsPanel({ projectId, onSwitchToChat }: { projectId: string;
       if (!res.ok) { setError(json.error || 'The check could not run.'); return; }
       const r = json as RunResult;
       if (typeof r.creditsRemaining === 'number') setCredits(r.creditsRemaining);
-      if (r.clientAction === 'checkpoint') { pushCheckpoint(name.trim() || 'Restore point'); setSaved(`Saved "${name.trim() || 'Restore point'}" in History.`); }
+      if (r.clientAction === 'checkpoint') await saveRestorePoint(name.trim() || 'Restore point');
       setResult(r);
     } catch { setError('Could not reach the server. Nothing was charged.'); }
     finally { setRunning(null); }
@@ -80,7 +91,7 @@ export function ActionsPanel({ projectId, onSwitchToChat }: { projectId: string;
     setTimeout(() => window.dispatchEvent(new CustomEvent('wyber:chat-prompt', { detail: fixPrompt(result) })), 60);
   };
 
-  const fixable = result?.findings.some(f => f.severity !== 'info' && f.fix && !/^(env-doctor|launch-kit|tests-gen|seed-data|restore-point)$/.test(result.actionId));
+  const fixable = result?.findings.some(f => f.severity !== 'info' && f.fix && !/^(env-doctor|launch-kit|tests-gen|seed-data|release-notes|restore-point)$/.test(result.actionId));
   const fileCount = result?.files ? Object.keys(result.files).length : 0;
 
   return (

@@ -3,7 +3,7 @@ import { ACTIONS, RUNNABLE_IDS, actionCost, GROUPS } from './registry'
 import { runAction } from './run'
 import { secretsSweep, authReview, envDoctor, accessibilityCheck, linksAndForms, responsiveCheck, costEstimate, trafficCodeFindings } from './static-checks'
 import { assertPublicHttps, attackMyApp, dependencyAudit, isPrivateAddress, trafficReadiness, MAX_REQUESTS } from './network'
-import { launchKit, seedData, writeTests } from './ai-actions'
+import { launchKit, seedData, writeTests, releaseNotes, diffFiles } from './ai-actions'
 import { tellsIn } from '../pipeline/slop-gate'
 import type { ActionContext } from './types'
 
@@ -24,7 +24,7 @@ describe('registry', () => {
   it('every runnable action has a runner', async () => {
     const gen = async () => ({})
     for (const id of RUNNABLE_IDS) {
-      if (id === 'attack') continue
+      if (id === 'attack' || id === 'release-notes') continue
       await expect(runAction(id, ctx({ 'package.json': '{}' }, 'https://x.example'), { generate: gen, fetcher: async () => new Response('{}', { status: 500 }), probe: { resolve: publicDns, fetcher: async () => new Response('x') } }), id).resolves.toBeTruthy()
     }
   })
@@ -298,5 +298,35 @@ describe('AI actions (model replaced by a stub)', () => {
   })
   it('refuses to run an AI action with no model available', async () => {
     await expect(runAction('launch-kit', ctx(files))).rejects.toThrow('not available')
+  })
+})
+
+describe('release notes', () => {
+  const before = { 'src/a.ts': 'one\ntwo\nthree', 'src/old.ts': 'gone', 'package-lock.json': 'x', 'CHANGELOG.md': '# Changelog\n\n## 2026-01-01: First\n\n- Start\n' }
+  const after = { 'src/a.ts': 'one\nTWO\nthree\nfour', 'src/new.ts': 'fresh', 'package-lock.json': 'y', 'CHANGELOG.md': '# Changelog\n\n## 2026-01-01: First\n\n- Start\n' }
+  const gen = async () => ({ title: 'Faster totals', added: ['A new page.'], changed: ['Totals update sooner.'], fixed: [], removed: [] })
+  it('lists added, removed and changed files, ignoring lock files and the changelog', () => {
+    const d = diffFiles(before, after)
+    expect(d.added).toEqual(['src/new.ts'])
+    expect(d.removed).toEqual(['src/old.ts'])
+    expect(d.changed).toEqual([{ path: 'src/a.ts', plus: 2, minus: 1 }])
+  })
+  it('puts a dated entry above the old ones and keeps them', async () => {
+    const r = await releaseNotes({ ...ctx(after), previousFiles: before }, gen)
+    const text = r.files!['CHANGELOG.md']
+    expect(text.startsWith('# Changelog\n\n## ')).toBe(true)
+    expect(text).toMatch(/## \d{4}-\d{2}-\d{2}: Faster totals/)
+    expect(text.indexOf('Faster totals')).toBeLessThan(text.indexOf('First'))
+    expect(text).toContain('### Added\n- A new page.')
+    expect(text).not.toContain('### Fixed')
+    expect(r.score).toBeNull()
+  })
+  it('says what is needed, and charges nothing, when there is nothing to compare', async () => {
+    await expect(releaseNotes({ ...ctx(after), previousFiles: null }, gen)).rejects.toThrow(/restore point/)
+    await expect(releaseNotes({ ...ctx(before), previousFiles: before }, gen)).rejects.toThrow(/Nothing has changed/)
+  })
+  it('is listed, priced and runs through the dispatcher', async () => {
+    expect(actionCost('release-notes')).toBe(50)
+    await expect(runAction('release-notes', { ...ctx(after), previousFiles: before })).rejects.toThrow('not available')
   })
 })

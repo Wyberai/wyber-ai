@@ -67,6 +67,11 @@ export const ACTIONS: ActionDef[] = [
     blurb: 'What it costs to run at 100, 1,000 and 10,000 visitors.',
     how: 'Looks at which services the code calls (database, AI, email, payments, storage) and gives a range for each at three traffic levels. These are estimates from public price pages, not a quote.',
   },
+  {
+    id: 'release-notes', group: 'ship', label: 'Release notes', credits: 50, ai: true,
+    blurb: 'What changed since your last saved version, in plain words.',
+    how: 'Compares the project with its most recent saved version, lists every file added, removed or changed, and an AI model writes a short dated changelog entry from that difference. It adds the entry to the top of CHANGELOG.md. Every build and every Save Snapshot leaves something to compare with.',
+  },
   { id: 'restore-point', group: 'ship', label: 'Named restore point', credits: 5, blurb: 'Save a version you can return to before a risky change.', how: 'Saves the project as it is now, under a name you choose, in your version history.' },
   {
     id: 'a11y', group: 'quality', label: 'Accessibility check', credits: 40,

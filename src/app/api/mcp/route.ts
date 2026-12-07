@@ -18,6 +18,9 @@ import { Composio } from '@composio/core'
 import type { AuthInfo } from '@modelcontextprotocol/sdk/server/auth/types.js'
 import { sendAdminMcpProjectAlert } from '@/lib/email'
 import { internalSecret, signParams } from '@/lib/internal-auth'
+import { ACTIONS } from '@/lib/dev-actions/registry'
+import { executeAction } from '@/lib/dev-actions/execute'
+import { rateLimit } from '@/lib/rate-limit'
 
 // The MCP route itself only does fast DB work (create/list/get/queue) — the
 // heavy builds run in /api/cron/mcp-consumer, so a short ceiling is fine.
@@ -1121,6 +1124,41 @@ const handler = createMcpHandler(
         if (error) return errorResult(error.message)
         const count = Object.keys((version.files as Record<string, unknown>) ?? {}).length
         return jsonResult({ ok: true, restored_files: count })
+      },
+    )
+
+    server.tool(
+      'list_actions',
+      'List the developer checks you can run on a project (secrets sweep, dependency audit, attack my app, release notes and more), with what each costs in credits. Free to call.',
+      {},
+      { title: 'List developer actions', readOnlyHint: true, openWorldHint: false },
+      async (_args, extra) => {
+        const userId = userIdFromAuth(extra.authInfo as AuthInfo | undefined)
+        if (!userId) return errorResult('Unauthorized')
+        return jsonResult({
+          actions: ACTIONS.filter(a => !a.opens && a.id !== 'restore-point').map(a => ({ id: a.id, group: a.group, label: a.label, what_it_does: a.blurb, credits: a.credits, needs_published_app: !!a.needsPublished, uses_ai: !!a.ai })),
+          note: 'Use run_security_scan for the 16-check database scan. Run an action with run_action. Credits are charged only after a result is produced.',
+        })
+      },
+    )
+
+    server.tool(
+      'run_action',
+      'Run one developer check on a project and get the report back: findings, what was fine, and what was NOT checked. Costs credits (see list_actions), charged only after a result is produced. Actions that write files (tests, launch kit, sample data, release notes) return the files in the result; nothing is saved to the project. These are outside-in and code checks, not a penetration test.',
+      {
+        project_id: z.string().describe('Project ID'),
+        action_id: z.string().describe('An id from list_actions, for example secrets-sweep'),
+      },
+      { title: 'Run a developer action', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      async (args, extra) => {
+        const userId = userIdFromAuth(extra.authInfo as AuthInfo | undefined)
+        if (!userId) return errorResult('Unauthorized')
+        if (args.action_id === 'restore-point') return errorResult('Saving a restore point is done in the editor. Use save_snapshot instead.')
+        if (!rateLimit(`dev-action:${userId}`, 30, 60 * 60 * 1000).allowed) return errorResult('That is a lot of checks in an hour. Try again in a little while.')
+        const out = await executeAction(createServiceClient(), userId, args.project_id, args.action_id)
+        if (!out.ok) return errorResult(String(out.body.error ?? 'The check could not run.'))
+        const r = out.result
+        return jsonResult({ action: r.actionId, summary: r.summary, score: r.score, findings: r.findings, checked_and_fine: r.passed, not_checked: r.notChecked, files_to_add: r.files ?? {}, credits_charged: out.cost, credits_remaining: out.creditsRemaining })
       },
     )
 

@@ -2,7 +2,7 @@
 // Each writes drafts into the project. Nothing is saved until the person saves the result.
 import { tellsIn } from '../pipeline/slop-gate'
 import { codeFiles } from './static-checks'
-import { finish, fileText, type ActionContext, type ActionResult, type Finding } from './types'
+import { finish, fileText, type ProjectFiles, type ActionContext, type ActionResult, type Finding } from './types'
 
 export type Generate = (opts: { system: string; user: string; schema: Record<string, unknown>; model: 'code' | 'cheap'; maxTokens: number }) => Promise<unknown>
 
@@ -132,4 +132,71 @@ export async function seedData(ctx: ActionContext, gen: Generate): Promise<Actio
     if (sql) files['seed/seed.sql'] = `-- Sample data, all made up. Run in the SQL editor of a test database, never on real data.\n${sql}\n`
   }
   return finish('seed-data', 'Realistic sample data', tables.length ? `${tables.length} table${tables.length === 1 ? '' : 's'} of sample rows written to the seed folder.` : 'No sample data could be written.', findings, [], ['Whether the columns match your live database exactly. Check before you run the SQL', 'Anything the app needs that is not a plain record, such as files', ...notes], { score: false, files })
+}
+
+// ── Release notes ────────────────────────────────────────────────────────────
+
+export interface FileDiff { added: string[]; removed: string[]; changed: { path: string; plus: number; minus: number }[] }
+
+const NOISE = /(^|\/)(node_modules|\.next|dist|docs\/wyber)\/|(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|CHANGELOG\.md)$/
+
+/** Which files are new, gone or different between two versions of a project, with rough line counts for the different ones. */
+export function diffFiles(before: ProjectFiles, after: ProjectFiles): FileDiff {
+  const keep = (p: string) => !NOISE.test(p)
+  const out: FileDiff = { added: [], removed: [], changed: [] }
+  for (const p of Object.keys(after).filter(keep)) {
+    if (!(p in before)) { out.added.push(p); continue }
+    const a = fileText(before[p]); const b = fileText(after[p])
+    if (a === b) continue
+    const old = new Map<string, number>()
+    for (const l of a.split('\n')) old.set(l, (old.get(l) ?? 0) + 1)
+    let plus = 0
+    for (const l of b.split('\n')) { const n = old.get(l) ?? 0; if (n > 0) old.set(l, n - 1); else plus++ }
+    let minus = 0
+    for (const n of old.values()) minus += n
+    out.changed.push({ path: p, plus, minus })
+  }
+  for (const p of Object.keys(before).filter(keep)) if (!(p in after)) out.removed.push(p)
+  return out
+}
+
+const NOTES_SCHEMA = { type: 'object', additionalProperties: false, required: ['title', 'added', 'changed', 'fixed', 'removed'], properties: { title: { type: 'string' }, added: { type: 'array', items: { type: 'string' } }, changed: { type: 'array', items: { type: 'string' } }, fixed: { type: 'array', items: { type: 'string' } }, removed: { type: 'array', items: { type: 'string' } } } }
+
+const NOTES_SYSTEM = `You write a changelog entry for a web app from a list of what changed between two saved versions. The reader is the app's users, not its developers.
+${NO_INVENTING}
+You are given file paths with line counts and, for changed files, a few of the new lines. Say what a user would notice. If you cannot tell what a change does from what you were given, describe it by area ("updates to the checkout page") and do not guess. Do not mention file names unless there is no other way to say it.
+title is 3 to 8 words. Each list item is one short sentence. Leave a list empty when there is nothing for it. Plain words, no long dashes, no exclamation marks, no emoji. Never use: revolutionary, seamless, supercharge, cutting-edge, next-level.`
+
+export async function releaseNotes(ctx: ActionContext, gen: Generate): Promise<ActionResult> {
+  if (!ctx.previousFiles) throw new Error('There is no saved version to compare with yet. Save a snapshot or a named restore point, make your changes, then run this again.')
+  const prev = ctx.previousFiles
+  const diff = diffFiles(prev, ctx.files)
+  const total = diff.added.length + diff.removed.length + diff.changed.length
+  if (!total) throw new Error('Nothing has changed since your last saved version.')
+  const sample = (p: string) => {
+    const old = new Set(fileText(prev[p]).split('\n'))
+    const fresh = fileText(ctx.files[p]).split('\n').filter(l => l.trim() && !old.has(l)).slice(0, 25)
+    return `--- ${p} ---\n${fresh.join('\n').slice(0, 1500)}`
+  }
+  const user = [
+    `App: ${ctx.name}`,
+    `Added files: ${diff.added.slice(0, 60).join(', ') || 'none'}`,
+    `Removed files: ${diff.removed.slice(0, 60).join(', ') || 'none'}`,
+    `Changed files: ${diff.changed.slice(0, 60).map(c => `${c.path} (+${c.plus} -${c.minus})`).join(', ') || 'none'}`,
+    '',
+    ...[...diff.added.slice(0, 6), ...diff.changed.slice(0, 8).map(c => c.path)].map(sample),
+  ].join('\n').slice(0, 20_000)
+  const raw = asRecord(await gen({ system: NOTES_SYSTEM, user, schema: NOTES_SCHEMA, model: 'cheap', maxTokens: 1500 }))
+  const list = (v: unknown) => (Array.isArray(v) ? v : []).map(x => str(x, 220)).filter(Boolean).slice(0, 12)
+  const sections: [string, string[]][] = [['Added', list(raw.added)], ['Changed', list(raw.changed)], ['Fixed', list(raw.fixed)], ['Removed', list(raw.removed)]]
+  const date = new Date().toISOString().slice(0, 10)
+  const title = str(raw.title, 80) || 'Updates'
+  const entry = [`## ${date}: ${title}`, '', ...sections.filter(([, items]) => items.length).flatMap(([h, items]) => [`### ${h}`, ...items.map(i => `- ${i}`), ''])].join('\n')
+  const existing = fileText(ctx.files['CHANGELOG.md']).replace(/^# Changelog\s*/i, '').trimStart()
+  const files = { 'CHANGELOG.md': `# Changelog\n\n${entry}\n${existing}`.replace(/\n{3,}/g, '\n\n').trimEnd() + '\n' }
+  const findings: Finding[] = []
+  const tells = tellsIn(entry)
+  if (tells.length) findings.push({ id: 'copy-tell', severity: 'low', title: 'Wording to review in the entry', where: 'CHANGELOG.md', detail: tells.map(t => t.reason).join('; '), fix: 'Rewrite those lines in your own words before you publish.' })
+  const extra = ['## What changed', '', `- ${diff.added.length} added, ${diff.removed.length} removed, ${diff.changed.length} changed`, ...diff.changed.slice(0, 15).map(c => `- ${c.path}: +${c.plus} -${c.minus}`), '', '## Draft entry', '', entry].join('\n')
+  return finish('release-notes', 'Release notes', `${total} file${total === 1 ? '' : 's'} differ from your last saved version. A dated entry is ready to add to CHANGELOG.md.`, findings, [], ['Why a change was made: only the difference in the files was read', 'Changes outside the project files, such as database or settings changes', 'Whether the entry is true: read it before you publish'], { score: false, files, extra })
 }

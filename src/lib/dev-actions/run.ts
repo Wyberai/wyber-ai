@@ -2,7 +2,7 @@
 import { actionById } from './registry'
 import { accessibilityCheck, authReview, costEstimate, envDoctor, linksAndForms, responsiveCheck, secretsSweep } from './static-checks'
 import { attackMyApp, dependencyAudit, trafficReadiness, type AttackProbe, type Fetcher } from './network'
-import { launchKit, seedData, writeTests, type Generate } from './ai-actions'
+import { launchKit, releaseNotes, seedData, writeTests, type Generate } from './ai-actions'
 import { finish, type ActionContext, type ActionResult } from './types'
 
 export interface RunDeps { generate?: Generate; probe?: AttackProbe; fetcher?: Fetcher }
@@ -25,6 +25,7 @@ export async function runAction(id: string, ctx: ActionContext, deps: RunDeps = 
     case 'responsive': return responsiveCheck(ctx)
     case 'tests-gen': return writeTests(ctx, need())
     case 'launch-kit': return launchKit(ctx, need())
+    case 'release-notes': return releaseNotes(ctx, need())
     case 'seed-data': return seedData(ctx, need())
     case 'restore-point': return { ...finish('restore-point', 'Named restore point', 'A restore point was saved. Find it in History.', [], [], [], { score: false }), clientAction: 'checkpoint' }
     default: throw new Error(`Unknown action: ${id}`)
