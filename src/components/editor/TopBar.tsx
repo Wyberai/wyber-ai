@@ -571,7 +571,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
             </button>
           )}
           {Object.keys(files).length > 2 && (
-            <button onClick={() => setShowSupabase(true)} title={t('connectSupabase')} style={{ ...btn, padding: '5px 9px', flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <button onClick={() => setShowSupabase(true)} title={t('loginAndData')} style={{ ...btn, padding: '5px 9px', flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M21.362 9.354H12V.396a.396.396 0 0 0-.716-.233L2.203 12.424l-.401.562a1.04 1.04 0 0 0 .836 1.659H12v8.959a.396.396 0 0 0 .716.233l9.081-12.261.401-.562a1.04 1.04 0 0 0-.836-1.66z" fill="#3ECF8E"/></svg>
               {t('loginAndData')}
             </button>

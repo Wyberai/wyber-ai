@@ -16,10 +16,10 @@ const btn: React.CSSProperties = { padding: '8px 14px', borderRadius: 8, border:
 export default function ComponentsClient() {
   const [category, setCategory] = useState<GalleryCategory | 'All'>('All')
   const [query, setQuery] = useState('')
-  const [selectedId, setSelectedId] = useState(GALLERY[0].id)
+  const [selectedId, setSelectedId] = useState('VideoHero')
   const [copied, setCopied] = useState('')
 
-  const shown = useMemo(() => GALLERY.filter(o => (category === 'All' || o.category === category) && (`${o.label} ${o.blurb}`).toLowerCase().includes(query.trim().toLowerCase())), [category, query])
+  const shown = useMemo(() => GALLERY.filter(o => (category === 'All' || o.category === category) && (`${o.label} ${o.blurb}`).toLowerCase().includes(query.trim().toLowerCase())).sort((a, b) => GALLERY_CATEGORIES.indexOf(a.category) - GALLERY_CATEGORIES.indexOf(b.category)), [category, query])
   const selected = GALLERY.find(o => o.id === selectedId) ?? GALLERY[0]
   const files = useMemo(() => previewFilesFor(selected), [selected])
 
@@ -39,7 +39,7 @@ export default function ComponentsClient() {
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '22px 0 14px', alignItems: 'center' }}>
           <button type="button" style={chip(category === 'All')} onClick={() => setCategory('All')}>All</button>
-          {GALLERY_CATEGORIES.map(c => <button key={c} type="button" style={chip(category === c)} onClick={() => setCategory(c)}>{c}</button>)}
+          {GALLERY_CATEGORIES.map(c => <button key={c} type="button" style={chip(category === c)} onClick={() => { setCategory(c); const first = GALLERY.find(o => o.category === c); if (first) setSelectedId(first.id) }}>{c}</button>)}
           <input aria-label="Search designs" placeholder="Search" value={query} onChange={e => setQuery(e.target.value)}
             style={{ marginLeft: 'auto', padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(0,0,0,0.25)', color: '#fafafa', fontSize: 13, minWidth: 180 }} />
         </div>

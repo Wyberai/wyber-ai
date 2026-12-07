@@ -31,7 +31,7 @@ export const EDITOR_CONNECTORS_STRINGS: Record<Locale, Record<string, string>> =
     workingEllipsis: 'Working…',
 
     // SupabaseConnector.tsx
-    connectSupabaseModalTitle: 'Connect Supabase',
+    connectSupabaseModalTitle: 'Login and database',
     connectSupabaseModalSubtitle: 'Your generated app will use real data persistence',
     supabaseConnectedLabel: 'Supabase Connected',
     connectedExplainer: "Connecting alone doesn't change your app — it still runs on mock data until it's rebuilt against Supabase. One click below rewires it: real reads/writes, auth, and the database tables created automatically.",

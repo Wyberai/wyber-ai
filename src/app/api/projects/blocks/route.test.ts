@@ -10,6 +10,16 @@ let usage: { reason: string; user_id: string; amount: number }[]
 let saves: Record<string, unknown>[]
 let rpcFails: boolean
 
+let modelFails = false
+let snapshots: unknown[] = []
+vi.mock('@/lib/ai-usage', () => ({ createAnthropic: () => ({}) }))
+// The small model, stood in: it returns every text slot rewritten, and slips in a price that must be thrown away.
+vi.mock('@/lib/understand/model-call', () => ({ cheapModelCall: () => async (_system: string, user: string) => {
+  if (modelFails) throw new Error('busy')
+  // The strings are the last line of the request.
+  const list = JSON.parse(user.slice(user.lastIndexOf(String.fromCharCode(10)) + 1)) as string[]
+  return { text: JSON.stringify(list.map((_, i) => (i === 0 ? '$29 a month' : 'Bakery words'))), inputTokens: 1, outputTokens: 1 }
+} }))
 vi.mock('@/lib/project-access', () => ({ mayActOnProject: async () => allowed }))
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ auth: { getUser: async () => ({ data: { user } }) } }),
@@ -24,7 +34,7 @@ vi.mock('@/lib/supabase/server', () => ({
       q.like = (_c: string, pattern: string) => { prefix = pattern.replace(/%$/, ''); return Promise.resolve({ data: rows() }) }
       q.limit = async () => ({ data: rows() })
       q.single = async () => (table === 'projects' ? { data: project } : { data: { credits } })
-      q.insert = async (row: (typeof usage)[number]) => { usage.push(row); return {} }
+      q.insert = async (row: (typeof usage)[number]) => { if (table === 'credit_usage') usage.push(row); else snapshots.push(row); return {} }
       q.update = (values: Record<string, unknown>) => ({ eq: async () => { saves.push(values); project = { ...project, ...values }; return { error: null } } })
       return q
     },
@@ -41,7 +51,7 @@ const page = "import { HeroCentered } from './wyber-sections'\nexport default fu
 beforeEach(() => {
   user = { id: 'u1' }; allowed = true
   project = { name: 'Loaf', project_type: 'website', files: { 'src/App.tsx': { content: page } } }
-  credits = 100; deducts = []; usage = []; saves = []; rpcFails = false
+  credits = 100; deducts = []; usage = []; saves = []; rpcFails = false; modelFails = false; snapshots = []
 })
 
 const post = (body: unknown) => import('./route').then(m => m.POST(new NextRequest('https://x.test/api/projects/blocks', { method: 'POST', body: JSON.stringify(body) })))
@@ -99,6 +109,19 @@ describe('applying a component', () => {
     const data = await (await post({ projectId: 'p', id: 'RateUs' })).json()
     expect(data.cost).toBe(10)
     expect(data.written['components/blocks/RateUs.tsx']).toContain('export default function RateUs')
+  })
+  it('writes the words for the business, makes up no price, and keeps a version in History', async () => {
+    const data = await (await post({ projectId: 'p', id: 'Card' })).json()
+    const page = data.written['src/App.tsx'] as string
+    expect(page).toContain('Bakery words')
+    expect(page).not.toContain('$29')
+    expect(snapshots).toHaveLength(1)
+  })
+  it('adds and charges nothing when the words cannot be written', async () => {
+    modelFails = true
+    expect((await post({ projectId: 'p', id: 'Card' })).status).toBe(503)
+    expect(deducts).toEqual([])
+    expect(saves).toEqual([])
   })
   it('says what the project already paid for', async () => {
     usage = [{ reason: 'component:p:Card', user_id: 'u1', amount: 5 }]

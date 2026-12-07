@@ -3,8 +3,8 @@
 
 /** The "Save customer data" window. Keys are the ones the window already uses. */
 export const PLAIN_DATA_WORDS: Record<string, string> = {
-  connectSupabaseModalTitle: 'Save customer data',
-  connectSupabaseModalSubtitle: 'So that what people enter in your app is kept online, not only on their own device',
+  connectSupabaseModalTitle: 'Sign-in and saved data',
+  connectSupabaseModalSubtitle: 'Let people sign in, and keep what they enter online instead of only on their device',
   supabaseConnectedLabel: 'Data storage connected',
   connectedExplainer: 'Your app is not using it yet. The button below asks WyberAi to change your app so that it saves what people enter. This uses credits.',
   wireAppNowBtn: 'Make my app save data online',

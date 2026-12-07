@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const supabase = await createClient()
   const { data: project } = await supabase.from('projects').select('name').eq('id', id).single()
-  return { title: project?.name ? `${project.name} — WyberAi` : 'Editor — WyberAi' }
+  return { title: { absolute: project?.name ? `${project.name} — WyberAi` : 'Editor — WyberAi' } }
 }
 
 export default async function ProjectPage({ params, searchParams }: Props) {

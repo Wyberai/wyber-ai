@@ -1,7 +1,7 @@
 'use client';
 import { CrashReportsCard } from './CrashReportsCard';
 import { TestLinkCard } from './TestLinkCard';
-import { useState } from 'react';
+import { useState , useEffect } from 'react';
 import { useEditorStore, type FileNode } from '@/store/editor';
 import { ACTIONS, GROUPS, type ActionDef } from '@/lib/dev-actions/registry';
 import type { ActionResult, Finding, Severity } from '@/lib/dev-actions/types';
@@ -37,6 +37,16 @@ export function ActionsPanel({ projectId, onSwitchToChat }: { projectId: string;
   const [saved, setSaved] = useState<string | null>(null);
   const [name, setName] = useState('');
 
+  // Arriving from Business tools: open the action that was asked for and bring it into view.
+  useEffect(() => {
+    try {
+      const wanted = sessionStorage.getItem('wyber-focus-action');
+      if (!wanted) return;
+      sessionStorage.removeItem('wyber-focus-action');
+      setOpen(wanted as never);
+      setTimeout(() => document.getElementById(`action-${wanted}`)?.scrollIntoView({ block: 'center' }), 150);
+    } catch { /* private mode */ }
+  }, []);
   const openExisting = (tab: 'security' | 'seo') => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: tab }));
 
   // A restore point is kept in memory for Undo and also saved to the project's snapshots, which is what History lists.
@@ -122,7 +132,7 @@ export function ActionsPanel({ projectId, onSwitchToChat }: { projectId: string;
             const isOpen = open === a.id;
             const tooPoor = typeof credits === 'number' && credits < a.credits;
             return (
-              <div key={a.id} style={card}>
+              <div key={a.id} id={`action-${a.id}`} style={card}>
                 <button type="button" onClick={() => setOpen(isOpen ? null : a.id)} aria-expanded={isOpen}
                   style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: '11px 12px', cursor: 'pointer', display: 'flex', gap: 10, alignItems: 'center', fontFamily: 'inherit', color: 'inherit' }}>
                   <span style={{ flex: 1, minWidth: 0 }}>

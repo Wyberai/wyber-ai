@@ -6,6 +6,9 @@ import { GALLERY } from '@/lib/component-gallery'
 import { addBlock, swapSection, type Files } from '@/lib/design-blocks'
 import { addNativeBlock, NATIVE_BLOCKS, NATIVE_PRICE } from '@/lib/native-blocks'
 import { blockPrice, blockReason } from '@/lib/block-price'
+import { businessContext, fillUsage, needsOwnerFacts } from '@/lib/block-words'
+import { createAnthropic } from '@/lib/ai-usage'
+import { cheapModelCall } from '@/lib/understand/model-call'
 
 // Applying a component: the change is worked out here, saved, and charged here, so it cannot be had for free by editing the page in the
 // browser. Nothing is charged when the component cannot be applied, or when this project already paid for it. No AI is called.
@@ -34,7 +37,7 @@ export async function POST(req: NextRequest) {
   if (!projectId || !(await mayActOnProject(admin, user.id, projectId))) return refuse(404, 'Project not found')
   if (!rateLimit(`blocks:${user.id}`, 40, 60_000).allowed) return refuse(429, 'Too many changes at once. Wait a minute.')
 
-  const { data: project } = await admin.from('projects').select('name, project_type, files').eq('id', projectId).single()
+  const { data: project } = await admin.from('projects').select('name, project_type, files, first_prompt').eq('id', projectId).single()
   if (!project) return refuse(404, 'Project not found')
   const saved = (project.files ?? {}) as Files
   // The editor's own copy of the pages is newer than the saved one for a moment after an edit, so it is used when sent.
@@ -47,14 +50,26 @@ export async function POST(req: NextRequest) {
   if (!native && !option) return refuse(404, 'That component was not found.')
 
   const extras = { video: typeof body?.video === 'string' ? body.video : undefined, topic: String(project.name ?? '') }
-  const result = native ? addNativeBlock(current, native.id)
-    : typeof body?.swap?.from === 'string' && typeof body.swap.file === 'string' ? swapSection(current, body.swap.file, body.swap.from, id, extras)
+  const swapping = typeof body?.swap?.from === 'string' && typeof body.swap.file === 'string' ? { from: body.swap.from, file: body.swap.file } : null
+  let result = native ? addNativeBlock(current, native.id, String(project.name ?? ''))
+    : swapping ? swapSection(current, swapping.file, swapping.from, id, extras)
     : addBlock(current, id, extras)
   if (!result.ok) return refuse(400, result.reason, { ask: true })
 
+  // A newly added piece is rewritten for this business first. A swap keeps the page's own words, so it needs none of this.
+  if (option && !swapping) {
+    const business = businessContext(String(project.name ?? ''), String(project.first_prompt ?? ''), current)
+    const filled = await fillUsage(option.id, option.label, option.usage, business, cheapModelCall(createAnthropic('component-words')))
+    if (!filled.ok) return refuse(503, filled.reason)
+    result = addBlock(current, id, { ...extras, usage: filled.usage })
+    if (!result.ok) return refuse(400, result.reason, { ask: true })
+  }
+  const warning = swapping ? null : needsOwnerFacts(id)
+  const ownVideo = swapping?.from === id
+
   const reason = blockReason(projectId, id)
   const { data: bought } = await admin.from('credit_usage').select('reason').eq('user_id', user.id).eq('reason', reason).limit(1)
-  const cost = bought?.length ? 0 : native ? NATIVE_PRICE : blockPrice(option!.category)
+  const cost = bought?.length || ownVideo ? 0 : native ? NATIVE_PRICE : blockPrice(option!.category)
   if (cost) {
     const { data: profile } = await admin.from('profiles').select('credits').eq('id', user.id).single()
     if ((profile?.credits ?? 0) < cost) return refuse(402, `Not enough credits. This costs ${cost}.`, { gate: 'upgrade', cost })
@@ -63,6 +78,8 @@ export async function POST(req: NextRequest) {
   const next: Record<string, unknown> = { ...saved }
   for (const [path, content] of Object.entries(sent)) next[path] = { path, content, language: 'typescript' }
   for (const [path, content] of Object.entries(result.written)) next[path] = { path, content, language: 'typescript' }
+  // A version to go back to, listed in History.
+  await admin.from('project_snapshots').insert({ project_id: projectId, user_id: user.id, label: `Before: ${option?.label ?? native!.label}`, files: current })
   const { error } = await admin.from('projects').update({ files: next, updated_at: new Date().toISOString() }).eq('id', projectId)
   if (error) return refuse(500, 'Could not save the change. Nothing was charged.')
 
@@ -76,5 +93,5 @@ export async function POST(req: NextRequest) {
     creditsRemaining = deducted.new_credits
     await admin.from('credit_usage').insert({ user_id: user.id, amount: cost, reason, credits_before: deducted.new_credits + cost, credits_after: deducted.new_credits })
   }
-  return NextResponse.json({ written: result.written, note: result.note, cost, creditsRemaining })
+  return NextResponse.json({ written: result.written, note: [result.note, warning].filter(Boolean).join(' '), cost, creditsRemaining })
 }

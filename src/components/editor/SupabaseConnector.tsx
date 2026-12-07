@@ -52,6 +52,12 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
     }
   }, [project?.id])
 
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [onClose])
+
   // Normal case: the OAuth callback runs in the popup and posts the result
   // back here, so this tab (and its chat history) never navigates away.
   useEffect(() => {
@@ -253,7 +259,7 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
               <span style={{ fontSize: 12, color: '#52526a', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('orPasteKeysManually')}</span>
               <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.08)' }} />
             </div>
-            <ol style={{ fontSize: 12, color: '#a1a1b5', lineHeight: 1.7, margin: '0 0 12px', paddingLeft: 18 }}>
+            <ol style={{ fontSize: 12, color: '#a1a1b5', lineHeight: 1.7, margin: '0 0 12px', paddingLeft: 18, listStyle: 'decimal' }}>
               <li><a href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener noreferrer" style={{ color: '#3ecf8e' }}>Open Supabase in a new tab</a> and create a project (there is a free plan).</li>
               <li>In that project, open Settings, then API keys.</li>
               <li>Copy the project URL and the public key (&quot;anon&quot; or &quot;publishable&quot;, never the secret one) and paste them below.</li>

@@ -1,4 +1,5 @@
 import type { BuildSpec, SiteCopy } from './types'
+import { placeRule } from '../reference/local'
 
 import { BANNED_CLAIMS, IMAGE_BRIEF_BANNED } from '../build-spec/claims'
 export { BANNED_CLAIMS, IMAGE_BRIEF_BANNED }
@@ -84,6 +85,7 @@ export function buildCopyPrompt(spec: BuildSpec, businessPrompt: string, guidanc
     'Plain, specific sentences a real customer would understand. Every FAQ answer starts with the direct answer in its first sentence.',
     `Voice: the design direction is "${spec.direction.name}" (${spec.direction.group}); let it shape tone, not facts.`,
     ...(guidance ? [guidance, 'The category reference shapes what to emphasise and how to say it. It never overrides the rules above: facts only from the owner.'] : []),
+    placeRule(businessPrompt),
   ].join('\n')
   const user = [
     `Business brief: ${businessPrompt}`,

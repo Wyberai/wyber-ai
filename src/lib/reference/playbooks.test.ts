@@ -18,7 +18,8 @@ describe('the written playbooks', () => {
   })
   it('are honest about where they came from', () => {
     for (const id of ['dental', 'restaurant', 'fitness', 'salon', 'coaching', 'law', 'realestate']) expect(PLAYBOOKS[id].basis, id).toMatch(/^Researched 3 Dec 2026/)
-    expect(Object.keys(PLAYBOOKS).sort()).toEqual(['coaching', 'dental', 'fitness', 'law', 'realestate', 'restaurant', 'salon'])
+    expect(PLAYBOOKS.bakery.basis).toMatch(/^Written 7 Dec 2026/)
+    expect(Object.keys(PLAYBOOKS).sort()).toEqual(['bakery', 'coaching', 'dental', 'fitness', 'law', 'realestate', 'restaurant', 'salon'])
   })
   it('hold patterns, never a site to copy, an address or an invented fact', () => {
     for (const p of Object.values(PLAYBOOKS)) {

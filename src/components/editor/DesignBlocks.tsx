@@ -10,6 +10,9 @@ import { blockPrice } from '@/lib/block-price'
 import { NATIVE_BLOCKS, NATIVE_PRICE } from '@/lib/native-blocks'
 import { TAKES_VIDEO } from '@/lib/hero-replace'
 
+/** Made for selling software: out of place on a shop's or a clinic's page. */
+const SOFTWARE_ONLY = new Set(['PricingSwitch', 'PlanComparisonMatrix', 'ComparisonTable', 'ChangelogTimeline', 'TerminalFrame', 'CodeBlock', 'ProductStageHero', 'ThinkingOrbs', 'AIPlanCard', 'AIAssistantPanel', 'ReasoningTrace', 'AppStoreBadgeRow', 'BrowserFrame'])
+
 const DesignPreview = dynamic(() => import('@/components/gallery/DesignPreview'), { ssr: false })
 
 const box = { border: '1px solid var(--ide-border)', borderRadius: 10, padding: 10, marginBottom: 8 } as const
@@ -24,16 +27,20 @@ export function DesignBlocks() {
   const project = useEditorStore(s => s.project)
   const building = useEditorStore(s => s.isGenerating)
   const setCredits = useEditorStore(s => s.setCredits)
-  const phone = project?.project_type === 'mobile'
+  // The phone editor does not always say its type, so the files do: a phone app starts at App.tsx, a web page under src.
+  const phone = project?.project_type === 'mobile' || Boolean(files['App.tsx'] && !files['src/App.tsx'] && !files['src/App.jsx'])
+  const software = project?.project_type === 'saas' || Boolean(files['src/Site.tsx'])
   const [category, setCategory] = useState<GalleryCategory>('Video and motion heroes')
   const [owned, setOwned] = useState<string[]>([])
-  const [video, setVideo] = useState('')
+  // Kept while the browser tab is open, so changing panels does not lose it.
+  const [video, setVideo] = useState(() => { try { return sessionStorage.getItem(`wyber-video-${useEditorStore.getState().project?.id}`) ?? '' } catch { return '' } })
   const [busy, setBusy] = useState('')
   const [message, setMessage] = useState<Message | null>(null)
   const [look, setLook] = useState<Look>(null)
   const placed = useMemo(() => (phone ? [] : sectionsOnPage(files)), [files, phone])
   const built = phone ? Boolean(files['App.tsx']) : Boolean(files['src/App.tsx'] ?? files['src/App.jsx'])
   const projectId = project?.id
+  useEffect(() => { try { if (projectId) sessionStorage.setItem(`wyber-video-${projectId}`, video) } catch { /* private mode */ } }, [video, projectId])
 
   useEffect(() => {
     if (!projectId) return
@@ -98,12 +105,12 @@ export function DesignBlocks() {
     <div style={{ padding: 14, fontSize: 13, color: 'var(--ide-text)' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
         <strong style={{ fontSize: 14 }}>Components</strong>
-        <span style={{ fontSize: 12, color: 'var(--ide-text3)' }}>{phone ? NATIVE_BLOCKS.length : GALLERY.length} to choose from</span>
+        <span style={{ fontSize: 12, color: 'var(--ide-text3)' }}>{phone ? NATIVE_BLOCKS.length : software ? GALLERY.length : GALLERY.filter(o => !SOFTWARE_ONLY.has(o.id)).length} to choose from</span>
         {!phone && <a href="/components" target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--accent)', marginLeft: 'auto' }}>Full gallery</a>}
       </div>
-      <p style={{ margin: '0 0 10px', fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.5 }}>You pay once per component in this project; using it again is free, and so is undo from History.</p>
+      <p style={{ margin: '0 0 10px', fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.5 }}>New pieces are written for your business; no prices or reviews are made up. You pay once per component in this project. Undo from History is free.</p>
       {message && (
-        <div role={message.bad ? 'alert' : 'status'} style={{ ...box, borderColor: message.bad ? 'rgba(245,158,11,0.5)' : 'rgba(34,197,94,0.4)' }}>
+        <div role={message.bad ? 'alert' : 'status'} style={{ ...box, position: 'sticky', top: 0, zIndex: 5, background: 'var(--ide-bg, #0d0d14)', borderColor: message.bad ? 'rgba(245,158,11,0.5)' : 'rgba(34,197,94,0.4)' }}>
           {message.text}
           {message.ask && <div style={{ marginTop: 8 }}><button type="button" style={small} onClick={() => ask(message.ask!)}>Put the request in the chat</button></div>}
         </div>
@@ -133,6 +140,9 @@ export function DesignBlocks() {
             <div key={`${p.file}:${p.option.id}`} style={box}>
               <div style={{ fontWeight: 600, marginBottom: 6 }}>{p.option.label}</div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {TAKES_VIDEO.has(p.option.id) && video.trim() && (
+                  <button type="button" style={{ ...small, borderColor: 'var(--accent)' }} disabled={building || !!busy} onClick={() => apply(p.option.id, { file: p.file, from: p.option.id })}>Use this video here <span style={{ color: 'var(--ide-text3)', fontWeight: 500 }}>Free</span></button>
+                )}
                 {p.others.map(o => button(o.id, o.label.split(': ')[1] ?? o.label, blockPrice(o.category), () => apply(o.id, { file: p.file, from: p.option.id }, requestFor(o)), o.blurb))}
               </div>
             </div>
@@ -141,9 +151,9 @@ export function DesignBlocks() {
 
         <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ide-text2)', margin: '14px 0 6px' }}>Add to your page</div>
         <select aria-label="Kind of component" value={category} onChange={e => { setCategory(e.target.value as GalleryCategory); setLook(null) }} style={{ ...field, marginBottom: 8 }}>
-          {GALLERY_CATEGORIES.filter(c => c !== 'Header' && c !== 'Footer').map(c => <option key={c} value={c}>{c} ({GALLERY.filter(o => o.category === c).length})</option>)}
+          {GALLERY_CATEGORIES.filter(c => c !== 'Header' && c !== 'Footer' && (software || c !== 'AI features')).map(c => <option key={c} value={c}>{c} ({GALLERY.filter(o => o.category === c && (software || !SOFTWARE_ONLY.has(o.id))).length})</option>)}
         </select>
-        {GALLERY.filter(o => o.category === category).map(o => (
+        {GALLERY.filter(o => o.category === category && (software || !SOFTWARE_ONLY.has(o.id))).map(o => (
           <div key={o.id} style={box}>
             <div style={{ fontWeight: 600 }}>{o.label}</div>
             <div style={{ fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.45, marginBottom: 8 }}>{o.blurb}{video.trim() && TAKES_VIDEO.has(o.id) ? ' Will use your video.' : ''}</div>

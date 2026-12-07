@@ -29,7 +29,7 @@ export const NATIVE_BLOCKS: NativeBlock[] = [
         <Animated.View style={{ transform: [{ translateY: rise }] }}>
           <Text accessibilityRole="header" style={{ color: '#fff', fontSize: 28, fontWeight: '800' }}>{title}</Text>
           <Text style={{ color: 'rgba(255,255,255,0.85)', marginTop: 6, marginBottom: 14 }}>{text}</Text>
-          <Pressable accessibilityRole="button" onPress={onPress} style={{ alignSelf: 'flex-start', backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 18, paddingVertical: 11 }}><Text style={{ color: '#111', fontWeight: '700' }}>{button}</Text></Pressable>
+          {onPress ? <Pressable accessibilityRole="button" onPress={onPress} style={{ alignSelf: 'flex-start', backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 18, paddingVertical: 11 }}><Text style={{ color: '#111', fontWeight: '700' }}>{button}</Text></Pressable> : null}
         </Animated.View>
       </View>
     </View>
@@ -333,14 +333,20 @@ const colours = (hasTheme: boolean) => hasTheme
 
 export type NativeResult = { ok: true; written: Record<string, string>; note: string } | { ok: false; reason: string }
 
-/** Where the component goes: at the top of the home screen's scrolling area. */
+/** Just before the screen wrapper closes, or the top of it when there is no clear end. */
+function endOf(source: string): number {
+  const close = /^[ \t]*<\/(Screen|ScrollView)>/m.exec(source.slice(placeIn(source)))
+  return close ? placeIn(source) + close.index : placeIn(source)
+}
+
+/** The top of the home screen's scrolling area. */
 function placeIn(source: string): number {
   // The screen wrapper first; a sideways row is never the right place.
   const open = /^[ \t]*<Screen\b[^\n]*(?<!\/)>[ \t]*\r?\n/m.exec(source) ?? /^[ \t]*<ScrollView\b(?![^\n]*horizontal)[^\n]*(?<!\/)>[ \t]*\r?\n/m.exec(source)
   return open ? open.index + open[0].length : -1
 }
 
-export function addNativeBlock(files: Record<string, FileValue>, id: string): NativeResult {
+export function addNativeBlock(files: Record<string, FileValue>, id: string, appName = ''): NativeResult {
   const picked = NATIVE_BLOCKS.find(b => b.id === id)
   if (!picked) return { ok: false, reason: 'That component was not found.' }
   if (!('App.tsx' in files)) return { ok: false, reason: 'These can be added once your phone app is built.' }
@@ -354,12 +360,15 @@ export function addNativeBlock(files: Record<string, FileValue>, id: string): Na
   const written: Record<string, string> = { [path]: picked.source }
   const palette = `${root}components/blocks/colors.ts`
   if (!(palette in files)) written[palette] = colours(root === '' && /accent:/.test(text(files['theme.ts'])) && /surface:/.test(text(files['theme.ts'])))
-  if (source.includes(`<${id} />`)) return { ok: false, reason: 'That one is already on your home screen.' }
+  if (new RegExp(`<${id}(?![A-Za-z0-9_])`).test(source)) return { ok: false, reason: 'That one is already on your home screen.' }
   if (new RegExp(`(function|const|class)\\s+${id}\\b`).test(source)) return { ok: false, reason: `Your screen already has its own "${id}", so nothing was changed.` }
 
-  const at = placeIn(source)
-  source = source.slice(0, at) + `        <${id} />\n` + source.slice(at)
+  // The header belongs at the top; everything else goes at the end, under what the app is for.
+  const at = id === 'MotionHero' ? placeIn(source) : endOf(source)
+  const name = appName.replace(/["\\{}<>]/g, '').trim().slice(0, 40)
+  const tag = id === 'MotionHero' && name ? `<${id} title="${name}" text="" />` : `<${id} />`
+  source = source.slice(0, at) + `        ${tag}\n` + source.slice(at)
   source = `import ${id} from '${up === './' ? './' : up}components/blocks/${id}'\n` + source
   written[target] = source
-  return { ok: true, written, note: 'Added at the top of your home screen with sample words. Ask the chat to move it or fill in your own.' }
+  return { ok: true, written, note: 'Added to your home screen. It shows example words: ask the chat to put in your own.' }
 }

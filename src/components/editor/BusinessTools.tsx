@@ -6,7 +6,10 @@ import { TestLinkCard } from './TestLinkCard'
 
 const row = { display: 'block', width: '100%', textAlign: 'left', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text)', cursor: 'pointer', fontFamily: 'inherit', marginBottom: 8 } as const
 
-const open = (tab: string) => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: tab }))
+const open = (tab: string) => {
+  if (tab === 'actions') { try { sessionStorage.setItem('wyber-focus-action', 'team-crm') } catch { /* private mode */ } }
+  window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: tab }))
+}
 
 const GO: { tab: string; title: string; text: string }[] = [
   { tab: 'payments', title: 'Take payments', text: 'Connect your payment account, set prices and see orders.' },

@@ -6,6 +6,7 @@
 
 import { restoreTeamGate } from './team-kit/screens'
 import { restoreLoginGate } from './login-kit/gate'
+import { repairDoubledHeadline } from './hero-replace'
 import { collectMissingStubs } from './stub-missing-imports'
 import { restoreBookingGate } from './backend-kit/gate'
 import { TAILWIND_CONFIG_FILE, DEFAULT_TOKENS_CSS, GOOGLE_FONTS_LINKS } from './design-system'
@@ -485,5 +486,12 @@ ReactDOM.createRoot(document.getElementById('root')${tsBang}).render(
   }
 
   // Last, once the start file is settled: an app with booking screens keeps its link to them.
+  for (const [path, value] of Object.entries(out)) {
+    if (!/\.(tsx|jsx)$/.test(path)) continue
+    const source = typeof value === 'string' ? value : (value as { content?: string }).content
+    if (!source?.includes('.filter(Boolean).join(')) continue
+    const next = repairDoubledHeadline(source)
+    if (next !== source) (out as Record<string, unknown>)[path] = typeof value === 'string' ? next : { ...(value as object), content: next }
+  }
   return restoreLoginGate(restoreTeamGate(restoreBookingGate(out))) as T
 }

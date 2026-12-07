@@ -5192,7 +5192,8 @@ ${code}
     const wyberCloudContext = !supabaseContext ? wyberCloudResultRaw.context : ''
     // Merge request-body knowledge (editor) with the persistent stored column
     // (settable via MCP) so both apply on every build.
-    const mergedKnowledge = [String(knowledge ?? '').trim(), storedKnowledge].filter(Boolean).join('\n\n')
+    // Every kind of build also thinks in the place the person named (lib/reference/local).
+    const mergedKnowledge = [String(knowledge ?? '').trim(), storedKnowledge, (await import('@/lib/reference/local')).placeRule(String(prompt ?? ''))].filter(Boolean).join('\n\n')
     const knowledgeContext = mergedKnowledge ? `\n\n${mergedKnowledge}` : ''
     // A project can keep the person's cross-project rules out, for client work.
     const personalRules = skipsPersonalRules(mergedKnowledge) ? '' : allPersonalRules

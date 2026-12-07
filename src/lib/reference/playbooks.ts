@@ -41,7 +41,8 @@ export interface CategoryPlaybook {
 
 const MATCHERS: Array<{ id: string; re: RegExp }> = [
   { id: 'dental', re: /\b(dental|dentist|dentistry|orthodont\w*|teeth|smile clinic|endodont\w*)\b/i },
-  { id: 'restaurant', re: /\b(restaurant|cafe|café|bistro|diner|eatery|bakery|bar and grill|food truck|tiffin)\b/i },
+  { id: 'bakery', re: /\b(bakery|bakers?|cake shop|patisserie)\b/i },
+  { id: 'restaurant', re: /\b(restaurant|cafe|café|bistro|diner|eatery|bar and grill|food truck|tiffin)\b/i },
   { id: 'fitness', re: /\b(gym|fitness|crossfit|yoga studio|pilates|personal trainer|boxing club)\b/i },
   { id: 'salon', re: /\b(salon|barber|spa\b|beauty parlou?r|nail studio|hair studio|makeup artist)\b/i },
   { id: 'law', re: /\b(law firm|lawyer|lawyers|advocate|advocates|attorney|solicitor|legal services)\b/i },
@@ -135,6 +136,31 @@ const RESTAURANT: CategoryPlaybook = {
   voice: 'specific, sensory and brief. Names the ingredients and the place.',
   avoid: ['a PDF-only menu', 'generic stock food photography', 'a long unbroken menu with no grouping', 'a booking button hidden below the fold', 'invented awards or review counts'],
   wishlist: ['menu with category tabs', 'open-now indicator', 'sticky mobile booking bar'],
+}
+
+const BAKERY: CategoryPlaybook = {
+  id: 'bakery', label: 'Bakery or cake shop',
+  basis: 'Written 7 Dec 2026. Local goods and units were checked against a long-running Pune bakery\'s published menu.',
+  bestDo: [
+    'Lead with the things people queue for, named as locals name them, with close photographs.',
+    'Show the range as a readable list grouped the way the counter is (biscuits, cakes, breads, savouries), with the weight or piece it is sold by.',
+    'Say when to come: opening hours, any afternoon break, the weekly day off, and what sells out early.',
+    'Make ordering a cake for a date easy: how much notice, eggless or not, how to ask.',
+  ],
+  storyline: [
+    { part: 'First screen', for: 'what this bakery is known for, where it is, and when it is open.' },
+    { part: 'From the oven', for: 'the range, grouped, with how each is sold. Prices only if the owner gave them.' },
+    { part: 'Cakes to order', for: 'only when offered: notice needed and how to ask.' },
+    { part: 'The bakery', for: 'a short, true story of the shop and the people.' },
+    { part: 'Visit', for: 'hours, address, phone, and delivery partners only if the owner named them.' },
+  ],
+  trust: ['Real photographs of the counter and the goods', 'Correct hours and address', 'The signature item named', 'Real reviews only'],
+  action: 'Visit or order, whichever the owner offers. Never promise delivery or online ordering that is not set up.',
+  look: { feel: 'warm, plain and a little nostalgic; the colour of baked things', imagery: 'trays, paper bags, biscuits by weight, the counter in morning light', type: 'a friendly serif for headings, a very readable text face', motion: 'gentle reveals only' },
+  interactions: ['a price list grouped by kind', 'an open-now line from the hours', 'a one-tap call or WhatsApp button'],
+  voice: 'neighbourly and specific. Names the items as customers ask for them.',
+  avoid: ['foreign items the shop does not sell', 'dollar prices outside the United States', 'subscription style pricing', 'invented awards or review counts'],
+  wishlist: ['price list by kind', 'open-now indicator'],
 }
 
 const FITNESS: CategoryPlaybook = {
@@ -263,7 +289,7 @@ const REALESTATE: CategoryPlaybook = {
   wishlist: ['property card', 'property search with filters', 'agent profile card', 'sticky mobile enquiry bar'],
 }
 
-export const PLAYBOOKS: Record<string, CategoryPlaybook> = { dental: DENTAL, restaurant: RESTAURANT, fitness: FITNESS, salon: SALON, coaching: COACHING, law: LAW, realestate: REALESTATE }
+export const PLAYBOOKS: Record<string, CategoryPlaybook> = { dental: DENTAL, bakery: BAKERY, restaurant: RESTAURANT, fitness: FITNESS, salon: SALON, coaching: COACHING, law: LAW, realestate: REALESTATE }
 
 /** The curated playbook for a brief, or null. The first matching category wins. */
 export function playbookFor(text: string): CategoryPlaybook | null {

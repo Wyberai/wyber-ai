@@ -65,12 +65,18 @@ function pictureOf(attrs: Record<string, string>): string | null {
   return img?.attrs.src ?? null
 }
 
+/** What an earlier version wrote, which printed the accent words twice. */
+const JOINED = /^\[(.+?), .+\]\.filter\(Boolean\)\.join\(' '\)$/
+/** Repairs pages saved with that mistake, wherever they are built. */
+export const repairDoubledHeadline = (source: string): string => source.replace(/headline=\{\[([^,{}\]]+), [^{}\]]+\]\.filter\(Boolean\)\.join\(' '\)\}/g, 'headline={$1}')
+
 const literal = (code: string) => /^"(?:[^"\\]|\\.)*"$/.test(code)
 const prop = (name: string, code: string) => (literal(code) && !code.includes('\\') ? ` ${name}=${code}` : ` ${name}={${code}}`)
 
 export function heroElement(target: string, attrs: Record<string, string>, video?: string): string {
   let out = `<${target}`
-  const headline = attrs.accent ? `[${attrs.headline}, ${attrs.accent}].filter(Boolean).join(' ')` : attrs.headline
+  // An ordinary hero's accent is words already inside the headline (they are underlined), so the headline is used as it is.
+  const headline = attrs.headline?.replace(JOINED, '$1')
   out += prop('headline', headline || '"Welcome"')
   if (attrs.sub) out += prop('sub', attrs.sub)
   // Ordinary heroes give the button as words plus a handler; motion heroes take one object. Motion heroes already have the object.

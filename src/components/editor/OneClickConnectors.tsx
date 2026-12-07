@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useEditorStore, type FileNode } from '@/store/editor';
 import { KITS, addKit, hasKit } from '@/lib/connector-kits';
+import { persistProjectFiles } from '@/lib/persist-project';
 
 // Connectors that add tested code directly: no AI, no credits, same result every time. Shown above the longer list the AI wires up.
 export function OneClickConnectors() {
@@ -12,14 +13,17 @@ export function OneClickConnectors() {
   const [value, setValue] = useState('');
   const [message, setMessage] = useState('');
 
-  const add = (id: string) => {
+  const add = async (id: string) => {
     const r = addKit(files as Record<string, { content?: string }>, id, value);
     if (!r.ok) { setMessage(r.reason); return; }
     pushCheckpoint(`Before adding ${id}`);
     const next: Record<string, FileNode> = { ...files };
     for (const [path, content] of Object.entries(r.written)) next[path] = { path, content, language: 'typescript' } as FileNode;
     setFiles(next);
-    setValue(''); setMessage('Added. Publish again so visitors get it.');
+    // Saved straight away: before this, the add-on vanished on the next reload.
+    const project = useEditorStore.getState().project;
+    const saved = project?.id ? await persistProjectFiles(project.id, next as never, project.userId) : false;
+    setValue(''); setMessage(saved ? 'Added. Publish again so visitors get it.' : 'Added on this screen but not saved yet. Keep this tab open and try again.');
   };
 
   const input = { width: '100%', padding: '8px 10px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text)', fontSize: 12.5, fontFamily: 'inherit' } as const;

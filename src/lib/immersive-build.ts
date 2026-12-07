@@ -9,10 +9,10 @@ export const wantsImmersive = (prompt: string): boolean =>
   /\b(immersive|cinematic|video|animated|animations?|motion|parallax|scroll(ing)?[ -]effects?|wow)\b/i.test(prompt)
   && !/\b(no|without|avoid|less)\s+(any\s+)?(heavy\s+)?(video|animations?|motion|parallax)\b/i.test(prompt)
 
-export function makeImmersive(files: Record<string, string>, prompt: string, kind: 'website' | 'saas' | 'mobile'): Record<string, string> {
+export function makeImmersive(files: Record<string, string>, prompt: string, kind: 'website' | 'saas' | 'mobile', name = ''): Record<string, string> {
   if (!wantsImmersive(prompt)) return files
   if (kind === 'mobile') {
-    const added = addNativeBlock(files, 'MotionHero')
+    const added = addNativeBlock(files, 'MotionHero', name)
     return added.ok ? { ...files, ...added.written } : files
   }
   for (const placed of sectionsOnPage(files)) {

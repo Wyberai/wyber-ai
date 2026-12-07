@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import ComponentsClient from './components-client'
 
 export const metadata: Metadata = {
-  title: 'Design options for your site | WyberAi',
+  title: 'Design options for your site',
   description: 'See every page design WyberAi can build with, running live: headers, heroes, feature sections, FAQs, contact blocks and footers. Browsing is free.',
 }
 

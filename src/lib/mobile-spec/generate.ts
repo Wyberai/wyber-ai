@@ -101,7 +101,7 @@ export async function generateMobileApp(input: MobileGenerateInput, deps: { writ
     if (validateModel(normalizeModel(gated.value)).length === 0) { model = normalizeModel(gated.value); notes.push(...gated.report.notes) } else notes.push('anti-slop: the cleaned text broke a model rule, so the original was kept')
   }
   let files: Record<string, string>
-  try { files = makeImmersive(renderMobileApp(spec, model, isIndianPrompt(input.prompt) ? '₹' : '$', { name: facts.name, email: facts.email }, input.cloud).files, input.prompt, 'mobile') } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
+  try { files = makeImmersive(renderMobileApp(spec, model, isIndianPrompt(input.prompt) ? '₹' : '$', { name: facts.name, email: facts.email }, input.cloud).files, input.prompt, 'mobile', model.appName) } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
   files = withLaunchPack('mobile', files, { name: model.appName, prompt: input.prompt, email: facts.email, phone: facts.phone, city: facts.city, plan: summaryFromApp('mobile', spec, model, input.prompt, { notBuilt: spec.brief.notBuilt }) })
   const order = Object.keys(files).sort((a, b) => (a === 'App.tsx' ? 1 : 0) - (b === 'App.tsx' ? 1 : 0))
   const text = order.map(p => '[progress: Wrote ' + p + ']\n<file path="' + p + '">\n' + files[p] + '\n</file>\n').join('')

@@ -72,12 +72,13 @@ describe('swapping a section', { timeout: 60_000 }, () => {
 
 describe('adding a block', () => {
   it('adds every block above the footer and the page still builds', async () => {
-    for (const option of GALLERY.filter(o => o.category !== 'Header' && o.category !== 'Footer')) {
+    // What the page already has is refused as a duplicate, so those are left out.
+    for (const option of GALLERY.filter(o => o.category !== 'Header' && o.category !== 'Footer' && !page.includes('<' + o.id + ' '))) {
       const r = addBlock(files, option.id)
       expect(r.ok, option.id + ' ' + (r.ok ? '' : r.reason)).toBe(true)
       if (!r.ok) continue
       const next = r.written['src/App.tsx']
-      expect(next.indexOf('{/* ' + option.label)).toBeLessThan(next.indexOf('<FooterSlim brand'))
+      expect(next.indexOf('{/* ' + option.label), option.id).toBeLessThan(next.indexOf('<FooterSlim brand'))
       expect(await compiles(next), option.id).toBe(true)
     }
   }, 120_000)

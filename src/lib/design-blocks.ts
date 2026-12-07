@@ -4,7 +4,7 @@
 import { GALLERY, importsFor, type GalleryCategory, type GalleryOption, type LibraryName } from './component-gallery'
 import { WYBER_SECTIONS_PATH, WYBER_SECTIONS_SOURCE } from './wyber-sections'
 import { WYBER_IMMERSIVE_PATH, WYBER_IMMERSIVE_SOURCE } from './wyber-immersive'
-import { HERO_TARGETS, TAKES_VIDEO, heroOnPage, readElement, replaceHero } from './hero-replace'
+import { HERO_TARGETS, TAKES_VIDEO, heroElement, heroOnPage, readElement, replaceHero } from './hero-replace'
 
 type FileValue = { content?: string; [key: string]: unknown } | string
 export type Files = Record<string, FileValue>
@@ -46,7 +46,7 @@ export function sectionsOnPage(files: Files): PlacedSection[] {
 }
 
 export type BlockResult = { ok: true; written: Record<string, string>; note: string } | { ok: false; reason: string }
-export type BlockExtras = { video?: string; topic?: string }
+export type BlockExtras = { video?: string; topic?: string; usage?: string }
 
 /** Only a plain https address of a video file goes into the page. */
 export const cleanVideo = (url: unknown): string | undefined =>
@@ -90,6 +90,14 @@ export function swapSection(files: Files, file: string, fromId: string, toId: st
   const source = text(files[file])
   const from = GALLERY.find(o => o.id === fromId)
   const to = GALLERY.find(o => o.id === toId)
+  if (from && to && fromId === toId && TAKES_VIDEO.has(toId)) {
+    const element = readElement(source, toId)
+    const video = cleanVideo(extras.video)
+    if (!element) return { ok: false, reason: 'That section is no longer on the page.' }
+    if (!video) return { ok: false, reason: 'Paste a video link or upload a video first.' }
+    const next = source.slice(0, element.start) + heroElement(toId, element.attrs, video) + source.slice(element.end)
+    return { ok: true, written: { [file]: next }, note: 'Your video is in.' }
+  }
   if (!from || !to || !standIns(from).some(o => o.id === toId)) return { ok: false, reason: 'Those two designs cannot stand in for each other.' }
   const fromModule: LibraryName = from.from ?? 'wyber-sections'
   const toModule: LibraryName = to.from ?? 'wyber-sections'
@@ -131,9 +139,15 @@ export function addBlock(files: Files, id: string, extras: BlockExtras = {}): Bl
   const option = GALLERY.find(o => o.id === id)
   if (!option) return { ok: false, reason: 'That block was not found.' }
   if (option.category === 'Header' || option.category === 'Footer') return { ok: false, reason: 'A page has one header and one footer. Swap the one you have instead.' }
-  const file = ['src/App.tsx', 'src/App.jsx'].find(p => p in files)
+  // A SaaS keeps its public page in Site; App only routes between the page and the product.
+  const file = ['src/Site.tsx', 'src/App.tsx', 'src/App.jsx'].find(p => p in files)
   if (!file) return { ok: false, reason: 'Blocks can be added to a web page once it is built.' }
   let source = text(files[file])
+  if (new RegExp(`<${id}(?![A-Za-z0-9_])`).test(source)) return { ok: false, reason: 'That one is already on your page. Remove it first (Undo, or History) if you want it again.' }
+  // In an app with screens, the only shared spot is its frame: a block there would show on every screen.
+  if (!/<(Footer|FooterGiant|FooterSlim)\b/.test(source) && /hashchange|<Routes\b|useRoute\(|createBrowserRouter/.test(source)) {
+    return { ok: false, reason: 'This is an app with several screens. Ask the chat which screen to put it on.' }
+  }
   if (/from ['"]react-native['"]/.test(source)) return { ok: false, reason: 'These blocks are for web pages, not phone apps.' }
   const hero = option.category === 'Video and motion heroes'
   const at = insertionPoint(source, hero)
@@ -146,9 +160,9 @@ export function addBlock(files: Files, id: string, extras: BlockExtras = {}): Bl
   }
 
   const video = cleanVideo(extras.video)
-  let usage = option.usage.replace(/image="HERO_PHOTO"/g, photoFor(extras.topic))
+  let usage = (extras.usage ?? option.usage).replace(/image="HERO_PHOTO"/g, photoFor(extras.topic))
   if (video && TAKES_VIDEO.has(id)) usage = usage.replace(`<${id} `, `<${id} video=${JSON.stringify(video)} `)
-  source = source.slice(0, at) + `      {/* ${option.label}: sample words, change them to yours */}\n      ${usage}\n` + source.slice(at)
+  source = source.slice(0, at) + `      {/* ${option.label}: these words are yours to check */}\n      ${usage}\n` + source.slice(at)
 
   const written: Record<string, string> = {}
   for (const { module, names } of needed) {
@@ -156,5 +170,5 @@ export function addBlock(files: Files, id: string, extras: BlockExtras = {}): Bl
     Object.assign(written, refreshed(files, module, names))
   }
   written[file] = source
-  return { ok: true, written, note: hero ? 'Added at the top of your page with sample words. Ask the chat to put in your own.' : 'Added near the bottom of your page, with sample words. Ask the chat to move it or fill in your own.' }
+  return { ok: true, written, note: hero ? 'Added at the top of your page. Check the words, then publish.' : 'Added near the bottom of your page (scroll down in the preview). Check the words, then publish.' }
 }

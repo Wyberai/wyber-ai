@@ -51,7 +51,9 @@ export function AmbientScene({ className, seed = 1 }: { className?: string; seed
     if (!canvas || !ctx) return
     const css = getComputedStyle(document.documentElement)
     const token = (name: string, fallback: string) => (css.getPropertyValue(name).trim() || fallback).split(' ').join(', ')
-    const colours = [token('--primary', '220 70% 50%'), token('--accent', '190 70% 45%'), token('--secondary', '260 40% 40%')]
+    // A black-and-white theme would give grey smoke, so grey colours are swapped for warm and cool ones.
+    const vivid = (value: string, instead: string) => (parseFloat(value.split(',')[1] || '0') < 18 ? instead : value)
+    const colours = [vivid(token('--primary', '220 70% 50%'), '224, 76%, 52%'), vivid(token('--accent', '190 70% 45%'), '190, 80%, 44%'), vivid(token('--secondary', '260 40% 40%'), '22, 86%, 52%')]
     let frame = 0
     let raf = 0
     const draw = (time: number) => {
@@ -770,6 +772,35 @@ export function TeamSpotlight({ title, people }: { title: string; people: { name
             </ul>
           </div>
         </div>
+      </div>
+    </section>
+  )
+}
+
+/** A shop's list the way the counter is laid out. A price shows only where one was given. */
+export function PriceList({ title, text, groups, note }: { title: string; text?: string; groups: { name: string; items: { name: string; unit?: string; price?: string }[] }[]; note?: string }) {
+  return (
+    <section className="bg-background py-24">
+      <div className={WRAP}>
+        <Head title={title} text={text} />
+        <div className="grid gap-x-14 gap-y-12 md:grid-cols-2">
+          {groups.map(group => (
+            <Rise key={group.name}>
+              <h3 className="border-b-2 border-primary pb-2 font-display text-2xl font-semibold text-foreground">{group.name}</h3>
+              <ul>
+                {group.items.map(item => (
+                  <li key={item.name} className="flex items-baseline gap-3 border-b border-border py-3">
+                    <span className="font-medium text-foreground">{item.name}</span>
+                    {item.unit ? <span className="text-sm text-muted-foreground">{item.unit}</span> : null}
+                    <span aria-hidden className="mx-1 flex-1 border-b border-dotted border-border" />
+                    {item.price ? <span className="font-semibold tabular-nums text-foreground">{item.price}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            </Rise>
+          ))}
+        </div>
+        {note ? <p className="mt-8 text-sm text-muted-foreground">{note}</p> : null}
       </div>
     </section>
   )
