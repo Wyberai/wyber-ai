@@ -6,8 +6,10 @@
 
 import { WYBER_SECTION_NAMES } from './wyber-sections'
 import { WYBER_UI_KIT_SOURCE } from './wyber-ui-kit'
+import { WYBER_IMMERSIVE_SOURCE } from './wyber-immersive'
+import { CATALOG } from './component-catalog'
 
-export type GalleryCategory = 'Header' | 'Hero' | 'Features' | 'Steps' | 'About' | 'FAQ' | 'Call to action' | 'Contact' | 'Footer' | 'Extras' | 'Building blocks' | 'Clinic and booking'
+export type GalleryCategory = 'Header' | 'Hero' | 'Features' | 'Steps' | 'About' | 'FAQ' | 'Call to action' | 'Contact' | 'Footer' | 'Extras' | 'Building blocks' | 'Clinic and booking' | 'Video and motion heroes' | 'Scroll stories' | 'Media' | 'Selling and proof' | 'Text effects' | 'Cards' | 'Product showcase' | 'App and data' | 'Forms' | 'AI features'
 
 export interface GalleryOption {
   /** The exported name in the sections library, for example HeroEditorial. */
@@ -19,8 +21,10 @@ export interface GalleryOption {
   /** The JSX that renders it with sample content. */
   usage: string
   /** Where it is imported from in the preview page. Page sections by default; small pieces come from the UI kit. */
-  from?: 'wyber-sections' | 'wyber-ui'
+  from?: LibraryName
 }
+
+export type LibraryName = 'wyber-sections' | 'wyber-ui' | 'wyber-immersive'
 
 const LINKS = `[{ label: 'Services', href: '#services' }, { label: 'About', href: '#about' }, { label: 'Contact', href: '#contact' }]`
 const ITEMS = `[
@@ -105,31 +109,52 @@ RAW.push(
   kit('Marquee', 'Marquee', 'A slow scrolling line, for logos or short facts.', PAD(`<Marquee>{['Open until 7pm', 'Same-day repairs', 'Free pickup nearby', 'Fixed prices'].map(t => <span key={t} className="mx-6 text-sm">{t}</span>)}</Marquee>`)),
 )
 
+RAW.push(...CATALOG)
+
 export const GALLERY: GalleryOption[] = RAW
 
-export const GALLERY_CATEGORIES: GalleryCategory[] = ['Header', 'Hero', 'Features', 'Steps', 'About', 'FAQ', 'Call to action', 'Contact', 'Footer', 'Extras', 'Clinic and booking', 'Building blocks']
+export const GALLERY_CATEGORIES: GalleryCategory[] = ['Video and motion heroes', 'Scroll stories', 'Media', 'Selling and proof', 'Text effects', 'Cards', 'Product showcase', 'App and data', 'Forms', 'AI features', 'Header', 'Hero', 'Features', 'Steps', 'About', 'FAQ', 'Call to action', 'Contact', 'Footer', 'Extras', 'Clinic and booking', 'Building blocks']
 
-/** Every piece the sample uses: the option itself, and for small pieces any others used inside its sample (a pricing card shows buttons, for example). */
-export function importsFor(option: GalleryOption): string[] {
-  const names = new Set([option.id])
-  if (option.from === 'wyber-ui') for (const m of option.usage.matchAll(/<([A-Z][A-Za-z]+)/g)) if (WYBER_UI_KIT_SOURCE.includes(`export function ${m[1]}(`)) names.add(m[1])
-  return [...names]
+const LIBRARIES: Record<LibraryName, string> = { 'wyber-sections': '', 'wyber-ui': WYBER_UI_KIT_SOURCE, 'wyber-immersive': WYBER_IMMERSIVE_SOURCE }
+
+/** Every library piece the sample uses, grouped by the file it comes from (a pricing card shows buttons; a form piece uses a helper). */
+export function importsFor(option: GalleryOption): { module: LibraryName; names: string[] }[] {
+  const own: LibraryName = option.from ?? 'wyber-sections'
+  const found = new Map<LibraryName, Set<string>>([[own, new Set([option.id])]])
+  for (const m of option.usage.matchAll(/<([A-Z][A-Za-z]+)/g)) {
+    const name = m[1]
+    if (name === option.id) continue
+    const module = (['wyber-ui', 'wyber-immersive'] as const).find(l => LIBRARIES[l].includes(`export function ${name}(`) || LIBRARIES[l].includes(`export function ${name}<`))
+    if (!module) continue
+    if (!found.has(module)) found.set(module, new Set())
+    found.get(module)!.add(name)
+  }
+  return [...found].map(([module, names]) => ({ module, names: [...names] }))
 }
+
+// Colour themes for the previews, so each piece is shown the way it looks on a real, coloured site. A project uses its own colours.
+const theme = (bg: string, fg: string, card: string, primary: string, onPrimary: string, secondary: string, muted: string, soft: string, accent: string, border: string) =>
+  ':root{--background:' + bg + ';--foreground:' + fg + ';--card:' + card + ';--card-foreground:' + fg + ';--primary:' + primary + ';--primary-foreground:' + onPrimary + ';--secondary:' + secondary + ';--secondary-foreground:' + fg + ';--muted:' + muted + ';--muted-foreground:' + soft + ';--accent:' + accent + ';--accent-foreground:' + onPrimary + ';--border:' + border + ';--input:' + border + ';--ring:' + primary + '}'
+const EMBER = theme('230 28% 8%', '40 30% 96%', '230 24% 12%', '18 92% 58%', '0 0% 100%', '262 55% 42%', '230 20% 17%', '230 14% 68%', '190 85% 48%', '230 18% 22%')
+const LAGOON = theme('200 40% 7%', '180 25% 95%', '200 34% 11%', '168 76% 44%', '200 60% 8%', '215 70% 42%', '200 26% 16%', '195 16% 66%', '45 95% 58%', '200 24% 21%')
+const PAPER = theme('40 40% 97%', '220 35% 12%', '0 0% 100%', '225 78% 52%', '0 0% 100%', '16 80% 62%', '40 24% 92%', '220 12% 40%', '160 65% 36%', '40 18% 85%')
+const THEME_FOR: Partial<Record<GalleryCategory, string>> = { 'Video and motion heroes': EMBER, 'Scroll stories': LAGOON, Media: EMBER, 'Product showcase': LAGOON, 'AI features': LAGOON, 'Text effects': EMBER }
+export const previewTheme = (option: GalleryOption) => THEME_FOR[option.category] ?? PAPER
 
 /** The files the preview needs to show one option: a tiny page that renders it on the site's semantic colours. */
 export function previewFilesFor(option: GalleryOption): Record<string, { content: string; path: string }> {
   const app = `import React from 'react'
-import { ${importsFor(option).join(', ')} } from './${option.from ?? 'wyber-sections'}'
+${importsFor(option).map(i => `import { ${i.names.join(', ')} } from './${i.module}'`).join('\n')}
 
 export default function App() {
   return (
     <main className="min-h-screen bg-background text-foreground">
-      ${option.usage}
+      ${option.usage.replace(/ image="HERO_PHOTO"/g, '')}
     </main>
   )
 }
 `
-  return { 'src/App.tsx': { path: 'src/App.tsx', content: app } }
+  return { 'src/App.tsx': { path: 'src/App.tsx', content: app }, 'src/index.css': { path: 'src/index.css', content: previewTheme(option) } }
 }
 
 /** What to say to the editor's chat to switch a page section to this design. Plain words that name the design. */
@@ -138,7 +163,7 @@ export function requestFor(option: GalleryOption): string {
   return `Change the ${option.category.toLowerCase()} section to the "${option.label}" design (${option.id} from the Wyber sections). Keep all my text, pictures and details exactly as they are.`
 }
 
-export const BROWSE_NOTE = 'Browsing is free. Switching a section on your own page is one small edit, the same price as any small edit, and nothing when you build on your own key.'
+export const BROWSE_NOTE = 'Browsing is free. Open Components in the editor to apply one in a click: 5 credits for a small piece, 10 for a page section, 20 for a video or scroll design. You pay once per design in a project.'
 
 /** Every option must be a name the sections library really exports. */
-export const GALLERY_NAMES_KNOWN = GALLERY.every(o => o.from === 'wyber-ui' ? WYBER_UI_KIT_SOURCE.includes(`export function ${o.id}(`) : (WYBER_SECTION_NAMES as readonly string[]).includes(o.id))
+export const GALLERY_NAMES_KNOWN = GALLERY.every(o => o.from ? LIBRARIES[o.from].includes(`export function ${o.id}(`) : (WYBER_SECTION_NAMES as readonly string[]).includes(o.id))

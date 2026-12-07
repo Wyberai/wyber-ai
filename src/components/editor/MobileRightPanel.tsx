@@ -241,6 +241,7 @@ Google Play:       https://play.google.com/console`,
 // app and would do nothing, or write web code, here: Publish and domains, Themes, Suggestions, Figma, Agent, Templates,
 // Images, Connectors, Payments, SEO, Analytics, Feedback and Grow.
 const CloudTab = dynamic(() => import('../cloud/CloudTab').then(m => ({ default: m.CloudTab })), { ssr: false })
+const DesignBlocks = dynamic(() => import('./DesignBlocks').then(m => ({ default: m.DesignBlocks })), { ssr: false })
 const AddLogin = dynamic(() => import('./AddLogin').then(m => ({ default: m.AddLogin })), { ssr: false })
 const SupabasePanel = dynamic(() => import('./SupabasePanel').then(m => ({ default: m.SupabasePanel })), { ssr: false })
 const GitHubPanel = dynamic(() => import('../github/GitHubPanel').then(m => ({ default: m.GitHubPanel })), { ssr: false })
@@ -251,7 +252,7 @@ const VersionHistory = dynamic(() => import('./VersionHistory').then(m => ({ def
 const CodeEditor = dynamic(() => import('./CodeEditor').then(m => ({ default: m.CodeEditor })), { ssr: false })
 
 type ExtraTab = 'code' | 'store' | 'publish'
-type SharedTab = 'database' | 'cloud' | 'github' | 'security' | 'knowledge' | 'history'
+type SharedTab = 'database' | 'cloud' | 'github' | 'security' | 'knowledge' | 'history' | 'blocks'
 type Tab = SharedTab | ExtraTab
 
 type ShellKey = keyof typeof EDITOR_SHELL_STRINGS['en']
@@ -264,6 +265,7 @@ const SHARED_TABS: { id: SharedTab; labelKey: ShellKey; descKey: ShellKey }[] = 
   { id: 'security', labelKey: 'rpTabSecurityLabel', descKey: 'rpTabSecurityDesc' },
   { id: 'knowledge', labelKey: 'rpTabKnowledgeLabel', descKey: 'rpTabKnowledgeDesc' },
   { id: 'history', labelKey: 'rpTabHistoryLabel', descKey: 'rpTabHistoryDesc' },
+  { id: 'blocks', labelKey: 'rpTabBlocksLabel', descKey: 'rpTabBlocksDesc' },
 ]
 
 const TAB_IDS: string[] = [...SHARED_TABS.map(d => d.id), 'code', 'store', 'publish']
@@ -326,7 +328,7 @@ export function MobileRightPanel({ projectId, projectName, userId, githubRepo, l
   ]
   const business = { label: ts('rpTabBusinessLabel'), desc: ts('rpTabBusinessDesc') }
   const tabs = view === 'developer' ? everyTool : [
-    ...(['history', 'knowledge', 'store', 'publish'] as Tab[]).map(id => ({ ...everyTool.find(tab => tab.id === id)!, ...(id === 'knowledge' ? business : {}) })),
+    ...(['history', 'blocks', 'knowledge', 'store', 'publish'] as Tab[]).map(id => ({ ...everyTool.find(tab => tab.id === id)!, ...(id === 'knowledge' ? business : {}) })),
     ...everyTool.filter(tab => tab.id === active && !isShown(MOBILE_TOOLS[tab.id], view)).map(tab => (tab.id === 'security' && !wyberCloudConnected ? { ...tab, desc: PLAIN_SECURITY_HEADING } : tab)),
   ]
   const current = tabs.find(tab => tab.id === active) ?? tabs[0]
@@ -364,6 +366,7 @@ export function MobileRightPanel({ projectId, projectName, userId, githubRepo, l
         {/* Each tab has its own error boundary: a crash in one must never take down the editor or the preview. */}
         <div key={active} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           <ErrorBoundary fallbackMessage={`${ts('rpPanelErrorPrefix')} ${current.label} ${ts('rpPanelErrorSuffix')}`.trim()}>
+            {active === 'blocks' && <div style={scroll}><DesignBlocks /></div>}
             {active === 'database' && <div style={scroll}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><CloudTab projectId={projectId || ''} /></div>}
             {active === 'cloud' && <div style={scroll}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><SupabasePanel projectId={projectId || ''} /></div>}
             {active === 'github' && <div style={scroll}><GitHubPanel projectId={projectId || ''} userId={userId} githubRepo={githubRepo} lastCommitSha={lastCommitSha} /></div>}

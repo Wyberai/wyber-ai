@@ -318,6 +318,8 @@ export default function LoginGate({ children }: { children: ReactNode }) {
 
   if (!ready) return <div className="wl" role="status"><p className="wl-quiet">Loading…</p></div>
   const session = cloud.session()
+  // Lets the app skip its own pretend sign-up when someone is really signed in.
+  ;(window as any).__WYBER_USER__ = session ? { email: session.user.email } : undefined
   const locked = LOCK === 'all' || (typeof LOCK === 'string' && hash.startsWith(LOCK))
   if (!session && (locked || hash === ACCOUNT)) {
     return <div className="wl">{locked ? null : <a className="wl-back" href="#/">Back</a>}<SignInForm /></div>

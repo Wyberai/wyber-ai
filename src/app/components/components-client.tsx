@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { BROWSE_NOTE, GALLERY, GALLERY_CATEGORIES, previewFilesFor, requestFor, type GalleryCategory } from '@/lib/component-gallery'
-import { creditCost } from '@/lib/credits'
+import { blockPrice } from '@/lib/block-price'
 
 // The same in-browser preview the editor uses, so what is shown here is what a built site renders.
 const DesignPreview = dynamic(() => import('@/components/gallery/DesignPreview'), { ssr: false, loading: () => <div style={{ padding: 24, color: '#8797ab' }}>Loading the preview…</div> })
@@ -22,7 +22,6 @@ export default function ComponentsClient() {
   const shown = useMemo(() => GALLERY.filter(o => (category === 'All' || o.category === category) && (`${o.label} ${o.blurb}`).toLowerCase().includes(query.trim().toLowerCase())), [category, query])
   const selected = GALLERY.find(o => o.id === selectedId) ?? GALLERY[0]
   const files = useMemo(() => previewFilesFor(selected), [selected])
-  const editPrice = creditCost('small-edit', 'fast')
 
   const copy = async (what: 'code' | 'request') => {
     const text = what === 'code' ? selected.usage : requestFor(selected)
@@ -35,7 +34,7 @@ export default function ComponentsClient() {
         <Link href="/" style={{ color: '#8797ab', fontSize: 13, textDecoration: 'none' }}>← WyberAi</Link>
         <h1 style={{ fontSize: 30, fontWeight: 800, margin: '12px 0 6px', letterSpacing: '-0.02em' }}>Design options</h1>
         <p style={{ color: '#aab6c6', maxWidth: 720, lineHeight: 1.6, margin: 0 }}>
-          {GALLERY.length} page designs and building blocks you can build with, each running live below. Pick one, and ask for it in the editor. {BROWSE_NOTE} A small edit is about {editPrice} credits.
+          {GALLERY.length} page designs and building blocks, each running live below. Phone apps have their own set in the editor. {BROWSE_NOTE}
         </p>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '22px 0 14px', alignItems: 'center' }}>
@@ -64,7 +63,7 @@ export default function ComponentsClient() {
             <div style={{ ...card, padding: 16, marginTop: 14 }}>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
                 <div style={{ fontSize: 15, fontWeight: 700 }}>{selected.label}</div>
-                <span style={{ fontSize: 12, color: '#8797ab' }}>{selected.category}</span>
+                <span style={{ fontSize: 12, color: '#8797ab' }}>{selected.category} · {blockPrice(selected.category)} credits to apply</span>
                 <span style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button type="button" style={btn} onClick={() => copy('request')}>{copied === 'request' ? 'Copied' : 'Copy my request for the editor'}</button>
                   <button type="button" style={{ ...btn, background: 'transparent', color: '#c8d3e0', border: '1px solid rgba(255,255,255,0.14)' }} onClick={() => copy('code')}>{copied === 'code' ? 'Copied' : 'Copy the code'}</button>

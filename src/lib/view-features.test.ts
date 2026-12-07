@@ -23,8 +23,9 @@ describe('every tool has a view', () => {
 })
 
 describe('General view', () => {
-  it('has seven side panel entries', () => {
-    expect(GENERAL_PANEL).toEqual(['chat', 'style', 'images', 'knowledge', 'payments', 'customers', 'history'])
+  it('has nine side panel entries', () => {
+    // 7 Dec audit: business tools and the safety check moved into the general view, where owners can find them.
+    expect(GENERAL_PANEL).toEqual(['chat', 'style', 'tools', 'images', 'knowledge', 'payments', 'customers', 'security', 'history'])
   })
   it('keeps every everyday tool reachable, in its entry or inside a group that has an entry', () => {
     for (const [tool, place] of Object.entries(PANEL_IN_GENERAL)) {
@@ -33,7 +34,7 @@ describe('General view', () => {
     }
   })
   it('leaves the technical tools to Developer mode', () => {
-    expect(Object.entries(PANEL_IN_GENERAL).filter(([, v]) => v === 'developer').map(([k]) => k).sort()).toEqual(['actions', 'agent', 'cloud', 'connectors', 'database', 'figma', 'github', 'security'])
+    expect(Object.entries(PANEL_IN_GENERAL).filter(([, v]) => v === 'developer').map(([k]) => k).sort()).toEqual(['actions', 'agent', 'cloud', 'connectors', 'database', 'figma', 'github'])
     expect(Object.values(TOP_BAR)).toEqual(['developer', 'developer', 'developer', 'developer'])
     expect(Object.entries(PREVIEW_BAR).filter(([, v]) => v === 'developer').map(([k]) => k)).toEqual(['buildTime', 'bundler'])
     expect(Object.entries(IMPORT_SOURCES).filter(([, v]) => v === 'developer').map(([k]) => k)).toEqual(['github', 'json'])

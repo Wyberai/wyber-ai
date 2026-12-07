@@ -60,13 +60,13 @@ export default function App() {
 
 export interface RenderedSaas { files: Record<string, string> }
 
-export function renderSaas(spec: SaasSpec, model: SaasModel, copy: SiteCopy): RenderedSaas {
+export function renderSaas(spec: SaasSpec, model: SaasModel, copy: SiteCopy, options: { immersive?: boolean } = {}): RenderedSaas {
   const app = model.app
   const html = renderIndexHtml(spec.site, copy, fontsHrefFor(spec.direction.id, ['en'], spec.look))
   return {
     files: {
       'src/App.tsx': ROUTER_TSX,
-      'src/Site.tsx': renderSite(spec, copy, app),
+      'src/Site.tsx': renderSite(spec, copy, app, options),
       'src/product/ProductApp.tsx': renderProductApp(app),
       'src/schema.ts': renderSchema(spec.app, app, spec.currency),
       'src/plans.ts': renderPlansTs(model.plans, app, spec.currency),

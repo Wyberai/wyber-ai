@@ -14,6 +14,7 @@ import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '..
 import { repairLengths } from '../build-spec/trim'
 import { planWebsite } from './plan'
 import { renderWebsite, type Translations } from './render'
+import { makeImmersive } from '../immersive-build'
 import { buildTranslatePrompt, completeTranslation, translatable, validateTranslation } from './translate'
 import type { BuildSpec, LangId, OwnerFacts, SiteCopy } from './types'
 
@@ -153,7 +154,7 @@ export async function generateWebsite(input: GenerateInput, deps: GenerateDeps):
   }
 
   let files: Record<string, string>
-  try { files = renderWebsite(spec, copy, translations).files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
+  try { files = makeImmersive(renderWebsite(spec, copy, translations).files, input.prompt, 'website') } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
   // LAUNCH_PACK=on: the 23 project files, the security and launch checklists and a draft privacy policy and terms ship with the first build.
   files = withLaunchPack('website', files, { name: copy.brand || spec.brief.facts.name || '', prompt: input.prompt, email: spec.brief.facts.email, phone: spec.brief.facts.phone, city: spec.brief.facts.city, plan: summaryFromWebsite(spec, copy, input.prompt) })
 

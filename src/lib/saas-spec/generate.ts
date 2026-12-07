@@ -17,6 +17,7 @@ import type { SiteCopy } from '../website-spec/types'
 import { buildSaasCopyPrompt, buildSaasModelPrompt, normalizeSaasModel, validateSaasModel } from './model'
 import { planSaas } from './plan'
 import { renderSaas } from './render'
+import { wantsImmersive } from '../immersive-build'
 import type { OwnerFacts, SaasModel, SaasSpec } from './types'
 
 export interface SaasGenerateInput { prompt: string; seed: string; facts?: OwnerFacts; directionId?: string | null; avoid?: string[] }
@@ -100,7 +101,7 @@ export async function generateSaas(input: SaasGenerateInput, deps: { write: Mode
     if (validateCopy(spec.site, gatedCopy.value).length === 0) { copy = gatedCopy.value; notes.push(...gatedCopy.report.notes) } else notes.push('anti-slop: the cleaned copy broke a length rule, so the original was kept')
   }
   let files: Record<string, string>
-  try { files = renderSaas(spec, model, copy).files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
+  try { files = renderSaas(spec, model, copy, { immersive: wantsImmersive(input.prompt) }).files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
   { const f = parseFactsFromPrompt(input.prompt); files = withLaunchPack('saas', files, { name: model.app.appName, prompt: input.prompt, email: f.email, phone: f.phone, city: f.city, plan: summaryFromApp('saas', spec, model.app, input.prompt) }) }
   const { text, paths } = toFileBlocks(files)
   return { ok: true, text, spec, model, usage, notes, paths }

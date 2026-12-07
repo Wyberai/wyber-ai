@@ -8,6 +8,7 @@ import { WYBER_BRIDGE_SCRIPT, injectWyberLoc } from '@/lib/wyber-preview/bridge'
 import { WYBER_UI_KIT_FILES } from '@/lib/wyber-ui-kit'
 import { bootSource } from '@/lib/boot-source'
 import { WYBER_SECTIONS_FILES } from '@/lib/wyber-sections'
+import { WYBER_IMMERSIVE_FILES } from '@/lib/wyber-immersive'
 import { WYBER_STORE_FILES } from '@/lib/wyber-store'
 import { resolveDirectivesForPreview } from '@/lib/image-directives'
 
@@ -84,7 +85,7 @@ async function bundleAndHtml(
   }
 
   // Inject UI kit + store
-  for (const [p, c] of Object.entries({ ...WYBER_UI_KIT_FILES, ...WYBER_SECTIONS_FILES })) {
+  for (const [p, c] of Object.entries({ ...WYBER_UI_KIT_FILES, ...WYBER_SECTIONS_FILES, ...WYBER_IMMERSIVE_FILES })) {
     const n = normalise(p); if (!files[n]) files[n] = c
   }
   for (const [p, c] of Object.entries(WYBER_STORE_FILES)) {

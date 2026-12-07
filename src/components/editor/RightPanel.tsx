@@ -16,6 +16,7 @@ import { wyberCloudCreationPaused } from '@/lib/wybercloud-pause'
 const ChatPanel       = dynamic(() => import('./ChatPanel').then(m => ({ default: m.ChatPanel })), { ssr: false });
 const KnowledgePanel  = dynamic(() => import('./KnowledgePanel').then(m => ({ default: m.KnowledgePanel })), { ssr: false });
 const TemplateGallery = dynamic(() => import('../templates/TemplateGallery').then(m => ({ default: m.TemplateGallery })), { ssr: false });
+const BusinessTools   = dynamic(() => import('./BusinessTools').then(m => ({ default: m.BusinessTools })), { ssr: false });
 const DesignBlocks    = dynamic(() => import('./DesignBlocks').then(m => ({ default: m.DesignBlocks })), { ssr: false });
 const AddLogin        = dynamic(() => import('./AddLogin').then(m => ({ default: m.AddLogin })), { ssr: false });
 const ThemePanel      = dynamic(() => import('../themes/ThemePanel').then(m => ({ default: m.ThemePanel })), { ssr: false });
@@ -53,7 +54,7 @@ interface Props {
 
 const INDIA_ONLY_TABS: ReadonlySet<Tab> = new Set<Tab>(['grow']);
 
-type Tab = 'chat' | 'agent' | 'figma' | 'knowledge' | 'templates' | 'database' | 'security' | 'actions' | 'themes' | 'blocks' | 'suggestions' | 'images' | 'connectors' | 'history' | 'github' | 'cloud' | 'payments' | 'grow' | 'seo' | 'analytics' | 'feedback';
+type Tab = 'chat' | 'agent' | 'figma' | 'knowledge' | 'templates' | 'database' | 'security' | 'actions' | 'themes' | 'blocks' | 'tools' | 'suggestions' | 'images' | 'connectors' | 'history' | 'github' | 'cloud' | 'payments' | 'grow' | 'seo' | 'analytics' | 'feedback';
 
 export const TAB_ICONS: Record<string, ReactElement> = {
   chat: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>,
@@ -65,6 +66,7 @@ export const TAB_ICONS: Record<string, ReactElement> = {
   security: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>,
   actions: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>,
   themes: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10M12 2a15.3 15.3 0 00-4 10 15.3 15.3 0 004 10M2 12h20"/></svg>,
+  tools: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>,
   blocks: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="6" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>,
   suggestions: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l1.8 5.5L19 10l-5.2 1.5L12 17l-1.8-5.5L5 10l5.2-1.5z"/><path d="M19 3v4M17 5h4"/></svg>,
   images: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>,
@@ -107,6 +109,7 @@ const TAB_DEFS: { id: Tab; labelKey: keyof typeof EDITOR_SHELL_STRINGS['en']; de
   { id: 'security',   labelKey: 'rpTabSecurityLabel',   descKey: 'rpTabSecurityDesc' },
   { id: 'actions',    labelKey: 'rpTabActionsLabel',    descKey: 'rpTabActionsDesc' },
   { id: 'themes',     labelKey: 'rpTabThemesLabel',     descKey: 'rpTabThemesDesc' },
+  { id: 'tools',      labelKey: 'rpTabToolsLabel',      descKey: 'rpTabToolsDesc' },
   { id: 'blocks',     labelKey: 'rpTabBlocksLabel',     descKey: 'rpTabBlocksDesc' },
   { id: 'suggestions', labelKey: 'rpTabSuggestionsLabel', descKey: 'rpTabSuggestionsDesc' },
   { id: 'images',     labelKey: 'rpTabImagesLabel',     descKey: 'rpTabImagesDesc' },
@@ -174,6 +177,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
     if (id === 'style') return { id, label: t('rpTabStyleLabel'), desc: t('rpTabStyleDesc') };
     if (id === 'customers') return { id, label: t('rpTabCustomersLabel'), desc: t('rpTabCustomersDesc') };
     if (id === 'knowledge') return { id, label: t('rpTabBusinessLabel'), desc: t('rpTabBusinessDesc') };
+    if (id === 'security' && !wyberCloudConnected) return { ...everyTool.find(tool => tool.id === id)!, desc: PLAIN_SECURITY_HEADING };
     return everyTool.find(tool => tool.id === id)!;
   };
   // A developer tool that something on screen opened is listed while it is open, so the person can see where they are.
@@ -326,6 +330,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
               </div>
             )}
             {active === 'themes'     && <div style={scrollStyle}><ThemePanel /></div>}
+            {active === 'tools'      && <div style={scrollStyle}><BusinessTools projectId={projectId || ''} /></div>}
             {active === 'blocks'     && <div style={scrollStyle}><DesignBlocks /></div>}
             {active === 'suggestions' && <div style={scrollStyle}><SuggestionsPanel /></div>}
             {active === 'images'     && <div style={scrollStyle}><ImagesPanel projectId={projectId} /></div>}

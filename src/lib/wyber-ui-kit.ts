@@ -7163,6 +7163,12 @@ AI / AGENT INTERFACES:
 - <ReasoningTrace tabs={['Steps','Reasoning','Search']} items={[{label:'Read the current schema', done:true},{label:'Plan the column moves', done:true},{label:'Write the migration', done:false}]} /> — checklist of completed/pending reasoning steps above a tab row for switching views; use to visualize an agent's chain-of-thought or execution trace.
 - <FloatingAssistantWidget open={open} onOpenChange={setOpen} title="Assistant">{content}</FloatingAssistantWidget> — bottom-right floating launcher button that morphs into a spring-animated popup panel (rotating icon between chat/close); use for a site-wide support/AI-assistant widget.
 
+VIDEO AND MOTION SECTIONS — use ONLY when the person asks for video, animation, motion or an immersive page (import from './wyber-immersive'; this overrides rule 3 and rule 4 above for these):
+- Heroes: <VideoHero headline sub cta={{label,href}} secondary video="https://….mp4" image /> · <CinematicHero headline sub cta image /> · <AmbientHero headline sub cta /> · <ScrollExpandHero headline sub cta video image /> · <SlideshowHero slides={[{headline,sub,image}]} cta /> · <ProductStageHero headline sub cta image /> · <SplitVideoHero headline sub cta video image /> · <TypeHero words={[…]} sub cta />
+- Scroll: <StackingCards title items={[{title,text,image}]} /> · <HorizontalReel title items /> · <PinnedSteps title items /> · <ScrollWords text /> · <ParallaxQuote quote name image /> · <ZoomGallery title images={[{src,alt}]} />
+- Media and proof: <VideoShowcase title video /> · <LightboxGallery title images /> · <ExpandStrip title items /> · <ImageWall title images /> · <PricingSwitch title plans={[{name,monthly,yearly,features,featured}]} /> · <ReviewRiver title reviews /> · <CountStats stats={[{value,label}]} />
+- Never invent a video address: leave video out unless the person gave one. Without it the section shows their photo or a moving background.
+
 RULES:
 - PREFER kit components over hand-rolled ones for: nav, footer, pricing, testimonials, FAQ, stats, feature grids, CTAs, modals, tabs.
 - If the build has a DESIGN DIRECTION block, it wins: follow its hero medium, motion and hard rules, and ignore every effect default in this list (no aurora/glow/orb/mesh/spotlight, no Reveal on every section).

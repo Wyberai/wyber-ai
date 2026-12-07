@@ -124,7 +124,7 @@ const RULES: Rule[] = [
 
 export function scanSlopSource(files: Record<string, FileVal>): SlopResult {
   const code = Object.entries(files || {})
-    .filter(([p]) => /\.(tsx?|jsx?|css)$/.test(p) && !/wyber-ui|wyber-grow|node_modules/.test(p))
+    .filter(([p]) => /\.(tsx?|jsx?|css)$/.test(p) && !/wyber-ui|wyber-immersive|wyber-grow|node_modules/.test(p))
     .map(([, v]) => contentOf(v))
     .join('\n')
   const issues: SlopIssue[] = []

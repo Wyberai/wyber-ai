@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { cleanMarkup, slopGateEnabled } from '@/lib/pipeline/slop-gate'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { rateLimit } from '@/lib/rate-limit'
 import { launchPackEnabled, buildLaunchPack, summaryFromApp, summaryFromWebsite, type PackKind, type PlanSummary } from '@/lib/launch-pack'
@@ -65,7 +66,17 @@ export async function POST(req: NextRequest) {
 
   const lang = (p: string) => (p.endsWith('.md') ? 'markdown' : p.endsWith('.svg') || p.endsWith('.html') ? 'html' : p.endsWith('.json') ? 'json' : 'plaintext')
   const merged = { ...files, ...Object.fromEntries(Object.entries(add).map(([p, c]) => [p, { path: p, content: c, language: lang(p) }])) }
+  // A page built free-form never passed the wording check, so it gets the safe fixes the first time. Imported code is left alone.
+  const cleaned: Record<string, { path: string; content: string; language: string }> = {}
+  if (slopGateEnabled() && !refresh && project.first_prompt && !Object.keys(files).some(p => p.startsWith('docs/wyber/'))) {
+    for (const [p, v] of Object.entries(files)) {
+      if (!/^src\/(?!wyber-).*\.(tsx|jsx)$/.test(p)) continue
+      const next = cleanMarkup(text(v))
+      if (next !== text(v)) cleaned[p] = { path: p, content: next, language: 'typescript' }
+    }
+    Object.assign(merged, cleaned)
+  }
   const { error } = await db.from('projects').update({ files: merged, updated_at: new Date().toISOString() }).eq('id', projectId)
   if (error) return NextResponse.json({ error: 'Could not save the launch pack.' }, { status: 500 })
-  return NextResponse.json({ added: Object.keys(add), files: Object.fromEntries(Object.entries(add).map(([p, c]) => [p, { path: p, content: c, language: lang(p) }])) })
+  return NextResponse.json({ added: Object.keys(add), files: { ...Object.fromEntries(Object.entries(add).map(([p, c]) => [p, { path: p, content: c, language: lang(p) }])), ...cleaned } })
 }

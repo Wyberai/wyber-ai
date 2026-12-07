@@ -5,6 +5,7 @@ import { addBlock, sectionsOnPage, swapSection } from './design-blocks'
 import { GALLERY } from './component-gallery'
 import { WYBER_SECTIONS_SOURCE } from './wyber-sections'
 import { WYBER_UI_KIT_SOURCE } from './wyber-ui-kit'
+import { WYBER_IMMERSIVE_SOURCE } from './wyber-immersive'
 
 const page = `import { Button } from './wyber-ui'
 import { FeaturesCards, FooterSlim, HeroCentered } from './wyber-sections'
@@ -25,7 +26,7 @@ const files = { 'src/App.tsx': page }
 
 /** Bundles the page with the real component libraries, so a broken tag or a missing name fails here. */
 const compiles = async (app: string) => {
-  const sources: Record<string, string> = { './App': app, './wyber-sections': WYBER_SECTIONS_SOURCE, './wyber-ui': WYBER_UI_KIT_SOURCE }
+  const sources: Record<string, string> = { './App': app, './wyber-sections': WYBER_SECTIONS_SOURCE, './wyber-ui': WYBER_UI_KIT_SOURCE, './wyber-immersive': WYBER_IMMERSIVE_SOURCE }
   const out = await build({
     stdin: { contents: app, loader: 'tsx', resolveDir: process.cwd() }, bundle: true, write: false, jsx: 'automatic', logLevel: 'silent',
     plugins: [{ name: 'kit', setup(b) {
@@ -76,7 +77,7 @@ describe('adding a block', () => {
       expect(r.ok, option.id + ' ' + (r.ok ? '' : r.reason)).toBe(true)
       if (!r.ok) continue
       const next = r.written['src/App.tsx']
-      expect(next.indexOf(option.label)).toBeLessThan(next.indexOf('<FooterSlim brand'))
+      expect(next.indexOf('{/* ' + option.label)).toBeLessThan(next.indexOf('<FooterSlim brand'))
       expect(await compiles(next), option.id).toBe(true)
     }
   }, 120_000)

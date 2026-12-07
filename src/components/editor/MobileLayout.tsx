@@ -258,6 +258,7 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
             {!isNarrow && (exporting ? 'Exporting…' : 'Export code')}
           </button>}
+          <button type="button" onClick={() => setShowSupabase(true)} style={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', color: '#d4d4d8', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>{tb('loginAndData')}</button>
           {view === 'simple' && <MoreMenu label={tb('moreMenu')} buttonStyle={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', color: '#d4d4d8', cursor: 'pointer', fontFamily: 'inherit' }}
             items={[{ label: tb('menuHelp'), href: '/docs' }, { label: tb('menuDevMode'), href: '/settings?tab=profile', quiet: true }]} />}
           {!isNarrow && <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: 'rgba(14,165,233,0.12)', color: '#0EA5E9', letterSpacing: '0.04em' }}>MOBILE</span>}

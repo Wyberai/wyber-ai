@@ -116,3 +116,8 @@ export async function slopGate<T>(root: T, o: { call?: ModelCall; brief: string;
   report.notes.push(`anti-slop: ${report.checked} strings read, ${report.fixedCheap} fixed in code, ${report.rewritten} rewritten, ${report.remaining.length} still flagged`)
   return { value, report }
 }
+
+/** The same safe fixes for a page written free-form: only words sitting alone inside one tag are touched, never code. */
+export function cleanMarkup(source: string): string {
+  return source.replace(/(<([A-Za-z][A-Za-z0-9.]*)(?:\s[^<>{}]*)?>)([^<>{}]*[\u2013\u2014!][^<>{}]*)(<\/\2>)/g, (_all, open: string, _tag: string, words: string, close: string) => open + fixCheap(words) + close)
+}

@@ -19,18 +19,18 @@ export const PANEL_GROUPS = {
 export type PanelGroup = keyof typeof PANEL_GROUPS
 
 export type PanelTool =
-  | 'chat' | 'agent' | 'figma' | 'knowledge' | 'database' | 'security' | 'actions' | 'themes' | 'blocks' | 'suggestions' | 'images' | 'connectors'
+  | 'chat' | 'agent' | 'figma' | 'knowledge' | 'database' | 'security' | 'actions' | 'themes' | 'blocks' | 'tools' | 'suggestions' | 'images' | 'connectors'
   | 'payments' | 'grow' | 'seo' | 'analytics' | 'feedback' | 'history' | 'github' | 'cloud'
 
 /** What General does with each tool: shows it as it is, holds it inside a group, or leaves it to Developer mode. */
 export const PANEL_IN_GENERAL: Record<PanelTool, 'shown' | PanelGroup | 'developer'> = {
-  chat: 'shown', images: 'shown', knowledge: 'shown', payments: 'shown', history: 'shown',
+  chat: 'shown', tools: 'shown', security: 'shown', images: 'shown', knowledge: 'shown', payments: 'shown', history: 'shown',
   themes: 'style', blocks: 'style', suggestions: 'style',
   grow: 'customers', analytics: 'customers', seo: 'customers', feedback: 'customers',
-  agent: 'developer', figma: 'developer', database: 'developer', security: 'developer', actions: 'developer', connectors: 'developer', github: 'developer', cloud: 'developer',
+  agent: 'developer', figma: 'developer', database: 'developer', actions: 'developer', connectors: 'developer', github: 'developer', cloud: 'developer',
 }
 
-export const GENERAL_PANEL: readonly (PanelTool | PanelGroup)[] = ['chat', 'style', 'images', 'knowledge', 'payments', 'customers', 'history']
+export const GENERAL_PANEL: readonly (PanelTool | PanelGroup)[] = ['chat', 'style', 'tools', 'images', 'knowledge', 'payments', 'customers', 'security', 'history']
 
 export const isPanelGroup = (id: string): id is PanelGroup => Object.prototype.hasOwnProperty.call(PANEL_GROUPS, id)
 
@@ -55,9 +55,9 @@ export const PREVIEW_BAR: Record<'clickToChange' | 'refresh' | 'newTab' | 'scree
   clickToChange: 'everyone', refresh: 'everyone', newTab: 'everyone', screenSize: 'everyone', buildTime: 'developer', bundler: 'developer',
 }
 
-export type MobileTool = 'database' | 'cloud' | 'github' | 'security' | 'knowledge' | 'history' | 'code' | 'store' | 'publish'
+export type MobileTool = 'database' | 'cloud' | 'github' | 'security' | 'knowledge' | 'history' | 'blocks' | 'code' | 'store' | 'publish'
 export const MOBILE_TOOLS: Record<MobileTool, Audience> = {
-  history: 'everyone', knowledge: 'everyone', store: 'everyone', publish: 'everyone',
+  history: 'everyone', blocks: 'everyone', knowledge: 'everyone', store: 'everyone', publish: 'everyone',
   code: 'developer', github: 'developer', database: 'developer', cloud: 'developer', security: 'developer',
 }
 

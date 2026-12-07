@@ -34,7 +34,7 @@ describe('every section design the library exports', () => {
   })
   it('and the gallery shows nothing the builder cannot use', () => {
     const known = new Set(designs)
-    const extra = GALLERY.filter(o => o.from !== 'wyber-ui').map(o => o.id).filter(id => !known.has(id as never))
+    const extra = GALLERY.filter(o => !o.from).map(o => o.id).filter(id => !known.has(id as never))
     expect(extra, `gallery entries that are not designs: ${extra.join(', ')}`).toEqual([])
   })
 })

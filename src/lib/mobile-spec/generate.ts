@@ -17,6 +17,7 @@ import { withLaunchPack, summaryFromApp } from '../launch-pack'
 
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
 import { renderMobileApp, type MobileCloud } from './render'
+import { makeImmersive } from '../immersive-build'
 
 export interface MobileGenerateInput { prompt: string; seed: string; facts?: OwnerFacts; directionId?: string | null
   /** Set when the app backend is switched on (MOBILE_BACKEND) and the project is known: the app gets sign-in, cloud-saved data, push, links and integrations. */
@@ -100,7 +101,7 @@ export async function generateMobileApp(input: MobileGenerateInput, deps: { writ
     if (validateModel(normalizeModel(gated.value)).length === 0) { model = normalizeModel(gated.value); notes.push(...gated.report.notes) } else notes.push('anti-slop: the cleaned text broke a model rule, so the original was kept')
   }
   let files: Record<string, string>
-  try { files = renderMobileApp(spec, model, isIndianPrompt(input.prompt) ? '₹' : '$', { name: facts.name, email: facts.email }, input.cloud).files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
+  try { files = makeImmersive(renderMobileApp(spec, model, isIndianPrompt(input.prompt) ? '₹' : '$', { name: facts.name, email: facts.email }, input.cloud).files, input.prompt, 'mobile') } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
   files = withLaunchPack('mobile', files, { name: model.appName, prompt: input.prompt, email: facts.email, phone: facts.phone, city: facts.city, plan: summaryFromApp('mobile', spec, model, input.prompt, { notBuilt: spec.brief.notBuilt }) })
   const order = Object.keys(files).sort((a, b) => (a === 'App.tsx' ? 1 : 0) - (b === 'App.tsx' ? 1 : 0))
   const text = order.map(p => '[progress: Wrote ' + p + ']\n<file path="' + p + '">\n' + files[p] + '\n</file>\n').join('')

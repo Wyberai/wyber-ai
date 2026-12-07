@@ -31,7 +31,7 @@ import { create, load, logChange, remove, restore, save, update, wipe, type Stor
 import { entityOf, titleOf, withSample, withoutSample } from '../lib/logic'
 import { LIMIT_ENTITY, RECORD_NOUN, planById } from '../plans'
 import {
-  can, composeMail, currentPlanId, emptyState, fetchStatus, fetchSubscription, isConnected, limitFor, loadState, productName, roleNote, saveState, usageOf, wipeState,
+  can, composeMail, currentPlanId, emptyState, fetchStatus, fetchSubscription, isConnected, limitFor, loadState, newWorkspaceId, productName, roleNote, saveState, usageOf, wipeState,
   type Mail, type SaasState, type StatusResult, type SubscriptionResult,
 } from '../lib/saas'
 import type { Api } from '../components/api'
@@ -74,6 +74,20 @@ export default function ProductApp() {
 
   useEffect(() => { setSaved(save(store)) }, [store])
   useEffect(() => { saveState(saas) }, [saas])
+  // With real sign-in added (Login and database), the demo sign-up is skipped and Sign out leads to the real account page.
+  const real = (window as unknown as { __WYBER_USER__?: { email: string } }).__WYBER_USER__
+  useEffect(() => {
+    if (!real) return
+    if (saas.account && saas.signedIn) return
+    if (saas.account) { setSaas(s => ({ ...s, signedIn: true })); window.location.hash = '#/my-account'; return }
+    const at = new Date().toISOString()
+    const name = real.email.split('@')[0]
+    setSaas(s => ({
+      ...s, account: { name, email: real.email, hash: '', at }, signedIn: true, consentAt: at,
+      workspace: s.workspace || { id: newWorkspaceId(), name: name + ' workspace' }, role: 'owner',
+      members: [{ id: 'me', email: real.email, role: 'owner', status: 'active', at }],
+    }))
+  }, [real, saas.account, saas.signedIn])
   // "Log in" on the website points at #/app/login: once signed in, that address is the dashboard.
   useEffect(() => {
     const toDashboard = () => { if (saas.account && saas.signedIn && window.location.hash.startsWith('#/app/login')) window.location.hash = '#/app' }

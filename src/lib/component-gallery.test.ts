@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { transform } from 'esbuild'
 import { GALLERY, GALLERY_CATEGORIES, GALLERY_NAMES_KNOWN, previewFilesFor, requestFor } from './component-gallery'
 import { WYBER_SECTIONS_SOURCE } from './wyber-sections'
+import { WYBER_IMMERSIVE_SOURCE } from './wyber-immersive'
 
 describe('the design options gallery', () => {
   it('every option is a section or kit piece the library really exports, once', async () => {
@@ -9,7 +10,9 @@ describe('the design options gallery', () => {
     const ids = GALLERY.map(o => o.id)
     expect(new Set(ids).size).toBe(ids.length)
     const { WYBER_UI_KIT_SOURCE } = await import('./wyber-ui-kit')
-    for (const o of GALLERY) expect(o.from === 'wyber-ui' ? WYBER_UI_KIT_SOURCE : WYBER_SECTIONS_SOURCE).toContain(`export function ${o.id}(`)
+    for (const o of GALLERY) expect(o.from === 'wyber-ui' ? WYBER_UI_KIT_SOURCE : o.from === 'wyber-immersive' ? WYBER_IMMERSIVE_SOURCE : WYBER_SECTIONS_SOURCE).toContain(`export function ${o.id}(`)
+    // 7 Dec: the founder asked for a gallery of at least 100.
+    expect(GALLERY.length).toBeGreaterThanOrEqual(100)
   })
   it('every category has options and every option names a known category', () => {
     for (const c of GALLERY_CATEGORIES) expect(GALLERY.some(o => o.category === c)).toBe(true)
@@ -36,6 +39,7 @@ describe('the design options gallery', () => {
     mkdirSync(path.join(dir, 'src'), { recursive: true })
     writeFileSync(path.join(dir, 'src', 'wyber-ui.tsx'), WYBER_UI_KIT_SOURCE)
     writeFileSync(path.join(dir, 'src', 'wyber-sections.tsx'), WYBER_SECTIONS_SOURCE)
+    writeFileSync(path.join(dir, 'src', 'wyber-immersive.tsx'), WYBER_IMMERSIVE_SOURCE)
     const failures: string[] = []
     for (const o of GALLERY) {
       const entry = path.join(dir, 'src', `App-${o.id}.tsx`)
