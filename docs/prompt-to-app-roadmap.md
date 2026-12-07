@@ -18,7 +18,7 @@ marked where they are from memory. Execute one step at a time; each step ends wi
   wyberai.com, not on a preview (the app address points at the live site).
 - A booking backend kit (tables, functions, screens, install) exists for one module only.
 
-## Decisions (recommended, awaiting founder yes)
+## Decisions (agreed by founder, 7 Dec)
 
 1. **One database per app, owned by the customer** (their Supabase), not one shared multi-tenant database. Keeps the no-lock-in
    promise, zero cost to us, no data-processor liability, and one missing policy cannot expose everyone.
@@ -82,3 +82,4 @@ marked where they are from memory. Execute one step at a time; each step ends wi
 
 ## Log
 - 7 Dec: roadmap written. 1a built (Data readiness action, 40 credits), local, not pushed.
+- 7 Dec: decisions 1-4 agreed. 1d built: after a build, an app with sign-in or business records whose data stays in memory or in the browser gets a "Save your data: connect a database" button in the chat's next-step row (opens Connect Supabase). Shared helper `src/lib/data-mode.ts`; Data readiness now recognises the platform's local-first store (wyber-store) as browser-only. Not yet seen on a preview.

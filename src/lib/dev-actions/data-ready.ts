@@ -4,7 +4,8 @@
 import { codeFiles } from './static-checks'
 import { finish, fileText, type ActionContext, type ActionResult, type Finding } from './types'
 
-export type DataMode = 'database-with-login' | 'database-no-login' | 'insert-only' | 'browser-only' | 'in-memory'
+import { dataModeOf, REAL_AUTH, SUPABASE_USED, SEED_ARRAY, type DataMode } from '../data-mode'
+export type { DataMode }
 
 export const DATA_MODE_TEXT: Record<DataMode, string> = {
   'database-with-login': 'a real database with sign-in',
@@ -15,11 +16,6 @@ export const DATA_MODE_TEXT: Record<DataMode, string> = {
 }
 
 const SUPABASE_QUERY = /\bsupabase\w*\s*\.\s*from\(\s*['"`]([\w.]+)['"`]\s*\)/g
-const SUPABASE_USED = /@supabase\/supabase-js|createClient\(\s*[^)]*supabase|\bsupabase\w*\s*\.\s*(from|auth)\b/
-const REAL_AUTH = /\.auth\s*\.\s*(signInWithPassword|signUp|signInWithOtp|signInWithOAuth|getSession|getUser|onAuthStateChange)\b/
-const INSERT_ONLY = /\/api\/(cloud|public)\/[\w/-]*|\bpublic_[a-z][a-z0-9_]*/
-const BROWSER_STORE = /\b(localStorage|sessionStorage)\s*\.\s*setItem\(|\bindexedDB\b|\buse(Local|Session)Storage\b/
-const SEED_ARRAY = /useState(?:<[^>]*>)?\(\s*\[\s*\{[\s\S]{0,400}?\bid\s*:/
 const FAKE_PASSWORD = /\b(password|pass|pin)\s*={2,3}\s*['"`][^'"`]{2,}['"`]|['"`]admin123['"`]|\bpassword\s*:\s*['"`](admin|password|1234|12345|demo)['"`]/i
 
 interface Table { name: string; rls: boolean; policies: string[]; hasOwner: boolean; ownerNeedsValue: boolean; file: string }
@@ -44,7 +40,7 @@ export function readSchema(sources: [string, string][]): Table[] {
 const SQL_FILE = /\.sql$/i
 
 export function dataReadiness(ctx: ActionContext): ActionResult {
-  const code = codeFiles(ctx.files, /\.(tsx?|jsx?|mjs|vue|svelte)$/).filter(([p]) => !/(^|\/)(supabase\/functions|api|server|scripts)\//.test(p) || /supabase/i.test(p))
+  const code = codeFiles(ctx.files, /\.(tsx?|jsx?|mjs|vue|svelte)$/)
   const all = code.map(([, t]) => t).join('\n')
   const sqlSources = Object.entries(ctx.files || {}).filter(([p]) => SQL_FILE.test(p) || /(^|\/)(schema|migrations?|supabase)\b/i.test(p)).map(([p, v]) => [p, fileText(v)] as [string, string])
   // Schema also commonly sits in a comment block of the generated code or in a markdown file.
@@ -54,10 +50,8 @@ export function dataReadiness(ctx: ActionContext): ActionResult {
 
   const usesSupabase = SUPABASE_USED.test(all)
   const realAuth = REAL_AUTH.test(all)
-  const insertOnly = INSERT_ONLY.test(all) && /fetch\(|axios|\.post\(/.test(all)
-  const browserOnly = BROWSER_STORE.test(all)
   const seeded = SEED_ARRAY.test(all)
-  const mode: DataMode = usesSupabase ? (realAuth ? 'database-with-login' : 'database-no-login') : insertOnly ? 'insert-only' : browserOnly ? 'browser-only' : 'in-memory'
+  const mode: DataMode = dataModeOf(all)
 
   const findings: Finding[] = []
   const passed: string[] = []

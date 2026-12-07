@@ -15,6 +15,7 @@ import { persistProjectFiles } from '@/lib/persist-project';
 import { track } from '@/lib/track';
 import { useEditorStore } from '@/store/editor';
 import { useRef, useEffect, useState, useCallback, memo, useMemo, type ReactNode } from 'react';
+import { shouldOfferDatabase } from '@/lib/data-mode';
 import { parseGenerationOutput, parseEditBlocks, cleanStreamingDisplay, extractProgressLines, extractReasoning } from '@/lib/file-parser';
 import { applyEdits } from '@/lib/patch-applier';
 import { STARTER_TEMPLATES, isPlaceholderApp } from '@/lib/starter-templates';
@@ -710,6 +711,8 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   const connectors = useEditorStore(s => s.connectors);
   const supabaseConnected = connectors.some(c => c.service === 'supabase');
   const wyberCloudConnected = connectors.some(c => c.service === 'cloud-database');
+  // After a build: an app with sign-in or business records whose data would be lost on reload gets a plain offer to connect a database.
+  const databaseOffer = useMemo(() => (hasGeneratedFiles ? shouldOfferDatabase(files as Record<string, { content?: string }>, supabaseConnected).offer : false), [files, hasGeneratedFiles, supabaseConnected]);
   const [pendingRegulated, setPendingRegulated] = useState<{ prompt: string; img: AttachedImage | null; domains: RegulatedDomain[] } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -4350,6 +4353,11 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                           style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'1px solid #0EA5E9', background: heroStage === 'confirm' ? '#0EA5E9' : 'transparent', color: heroStage === 'confirm' ? '#03111c' : '#0EA5E9', cursor: heroStage === 'busy' ? 'wait' : 'pointer', fontFamily:'var(--font-sans)' }}>
                           {heroStage === 'busy' ? 'Creating your hero…' : heroStage === 'confirm' ? `Confirm: spend ${heroCost} credits` : `✨ Premium hero image · ${heroCost} credits`}
                         </button>
+                      )}
+                      {databaseOffer && (
+                        <button type="button" title="Right now this app forgets what people enter when the page reloads, and other people cannot see it. A database fixes that."
+                          onClick={() => { track('database_offer_clicked', { projectType: projectType || 'unknown' }); window.dispatchEvent(new CustomEvent('wyber-open-supabase')); }}
+                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'1px solid #f59e0b', background:'transparent', color:'#f59e0b', cursor:'pointer', fontFamily:'var(--font-sans)' }}>Save your data: connect a database</button>
                       )}
                       {developerView && (
                         <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'actions' }))}
