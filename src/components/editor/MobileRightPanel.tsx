@@ -241,6 +241,7 @@ Google Play:       https://play.google.com/console`,
 // app and would do nothing, or write web code, here: Publish and domains, Themes, Suggestions, Figma, Agent, Templates,
 // Images, Connectors, Payments, SEO, Analytics, Feedback and Grow.
 const CloudTab = dynamic(() => import('../cloud/CloudTab').then(m => ({ default: m.CloudTab })), { ssr: false })
+const AddLogin = dynamic(() => import('./AddLogin').then(m => ({ default: m.AddLogin })), { ssr: false })
 const SupabasePanel = dynamic(() => import('./SupabasePanel').then(m => ({ default: m.SupabasePanel })), { ssr: false })
 const GitHubPanel = dynamic(() => import('../github/GitHubPanel').then(m => ({ default: m.GitHubPanel })), { ssr: false })
 const RlsScanPanel = dynamic(() => import('./RlsScanPanel').then(m => ({ default: m.RlsScanPanel })), { ssr: false })
@@ -363,8 +364,8 @@ export function MobileRightPanel({ projectId, projectName, userId, githubRepo, l
         {/* Each tab has its own error boundary: a crash in one must never take down the editor or the preview. */}
         <div key={active} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           <ErrorBoundary fallbackMessage={`${ts('rpPanelErrorPrefix')} ${current.label} ${ts('rpPanelErrorSuffix')}`.trim()}>
-            {active === 'database' && <div style={scroll}><CloudTab projectId={projectId || ''} /></div>}
-            {active === 'cloud' && <div style={scroll}><SupabasePanel projectId={projectId || ''} /></div>}
+            {active === 'database' && <div style={scroll}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><CloudTab projectId={projectId || ''} /></div>}
+            {active === 'cloud' && <div style={scroll}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><SupabasePanel projectId={projectId || ''} /></div>}
             {active === 'github' && <div style={scroll}><GitHubPanel projectId={projectId || ''} userId={userId} githubRepo={githubRepo} lastCommitSha={lastCommitSha} /></div>}
             {active === 'security' && <div style={scroll}>{wyberCloudConnected ? <WyberCloudScanPanel projectId={projectId || ''} />
               : view === 'simple' ? <PlainSecurity projectId={projectId || ''} details={<RlsScanPanel projectId={projectId || ''} publishBadge={false} />} />

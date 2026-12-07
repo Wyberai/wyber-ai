@@ -8,6 +8,7 @@ import { EDITOR_CONNECTORS_STRINGS } from '@/lib/i18n/dict/editor-connectors'
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common'
 import { supabaseRestHeaders } from '@/lib/supabase/keys'
 import { BookingBackendSetup } from './BookingBackendSetup'
+import { AddLogin } from './AddLogin'
 
 interface Connector {
   service: string
@@ -189,6 +190,7 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
               {developer && <div style={{ fontSize: 12, color: '#52526a', fontFamily: 'monospace' }}>{connected.config?.url}</div>}
               {project?.id && <a href={`/api/connectors/supabase/backup?projectId=${encodeURIComponent(project.id)}`} download style={{ display: 'inline-block', marginTop: 8, fontSize: 12, color: '#22c55e' }}>Download a copy of my data</a>}
             </div>
+            {project?.id && <AddLogin projectId={project.id} />}
             <div style={{ fontSize: 12, color: '#8b8b9a', marginBottom: 16 }}>
               {t('connectedExplainer')}
             </div>
@@ -245,17 +247,17 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
               style={{ width: '100%', padding: '11px 0', borderRadius: 8, border: 'none', background: '#3ecf8e', color: '#06281c', fontSize: 14, fontWeight: 700, cursor: 'pointer', marginBottom: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <span style={{ fontSize: 16 }}>⚡</span> {t('connectWithSupabaseBtn')}
             </button>
-            {/* Typing keys by hand is for developers. General keeps the one-click way, and a way to close. */}
-            {!developer && (<>
-              {error && <div role="alert" style={{ fontSize: 12, color: '#ef4444', marginBottom: 10 }}>{error}</div>}
-              <button onClick={onClose} style={{ width: '100%', padding: '9px 0', borderRadius: 8, border: '1px solid rgba(255,255,255,0.08)', background: 'transparent', color: '#8b8b9a', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{tc('close')}</button>
-            </>)}
-            {developer && (<>
+            {/* Or make the keys on Supabase's own site in another tab and paste them here. */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
               <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.08)' }} />
               <span style={{ fontSize: 12, color: '#52526a', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('orPasteKeysManually')}</span>
               <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.08)' }} />
             </div>
+            <ol style={{ fontSize: 12, color: '#a1a1b5', lineHeight: 1.7, margin: '0 0 12px', paddingLeft: 18 }}>
+              <li><a href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener noreferrer" style={{ color: '#3ecf8e' }}>Open Supabase in a new tab</a> and create a project (there is a free plan).</li>
+              <li>In that project, open Settings, then API keys.</li>
+              <li>Copy the project URL and the public key (&quot;anon&quot; or &quot;publishable&quot;, never the secret one) and paste them below.</li>
+            </ol>
             <div style={{ marginBottom: 14 }}>
               <label style={{ fontSize: 12, fontWeight: 600, color: '#8b8b9a', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('projectUrlLabel')}</label>
               <input aria-label="https://xxxxxxxxxxxx.supabase.co" value={url} onChange={e => setUrl(e.target.value)}
@@ -279,7 +281,6 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
                 {saving ? t('connectingEllipsis') : t('connectSupabaseCta')}
               </button>
             </div>
-            </>)}
           </div>
         )}
       </div>

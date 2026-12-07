@@ -6,6 +6,7 @@ import { GOOGLE_FONTS_LINKS, PREVIEW_TAILWIND_CONFIG, TOKEN_VARS_CSS } from '@/l
 import { extraFontLinks } from '@/lib/direction-fonts'
 import { WYBER_BRIDGE_SCRIPT, injectWyberLoc } from '@/lib/wyber-preview/bridge'
 import { WYBER_UI_KIT_FILES } from '@/lib/wyber-ui-kit'
+import { bootSource } from '@/lib/boot-source'
 import { WYBER_SECTIONS_FILES } from '@/lib/wyber-sections'
 import { WYBER_STORE_FILES } from '@/lib/wyber-store'
 import { resolveDirectivesForPreview } from '@/lib/image-directives'
@@ -101,13 +102,7 @@ async function bundleAndHtml(
   // which is valid inside a <script type="module">. We do NOT wrap them in
   // try/catch (that's a SyntaxError for static import declarations).
   const BOOT = '/__wyber_boot.tsx'
-  files[BOOT] = `
-import { createElement } from 'react'
-import { createRoot } from 'react-dom/client'
-import App from '${appEntry}'
-const el = document.getElementById('root')
-if (el) createRoot(el).render(createElement(App))
-`
+  files[BOOT] = bootSource(files, appEntry)
 
   let collectedCSS = ''
 

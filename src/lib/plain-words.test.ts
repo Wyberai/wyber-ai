@@ -40,18 +40,19 @@ describe('General view speaks plainly', () => {
 })
 
 describe('what stays for Developer mode', () => {
-  it('typing database keys by hand, project addresses, the technical files and the booking trial', () => {
+  it('project addresses, the technical files and the booking trial', () => {
     const window = read('src/components/editor/SupabaseConnector.tsx')
-    expect(window).toContain('{developer && (<>')
-    expect(window).toContain('{developer && <div style={{ fontSize: 12, color: \'#52526a\', fontFamily: \'monospace\' }}>{connected.config?.url}</div>}')
+    expect(window).toContain("{developer && <div style={{ fontSize: 12, color: '#52526a', fontFamily: 'monospace' }}>{connected.config?.url}</div>}")
     expect(window).toContain('{developer && project?.id && <BookingBackendSetup ')
     expect(read('src/components/editor/KnowledgePanel.tsx')).toContain('{developer && projectId && <ProjectGuide ')
   })
-  it('General can still close that window when it is not connected', () => {
+  // 7 Dec: the founder asked that anyone can make their keys on the provider's site in another tab and paste them here.
+  it('pasting database keys is open to everyone, with the steps, and the window can still be closed', () => {
     const window = read('src/components/editor/SupabaseConnector.tsx')
-    const general = window.slice(window.indexOf('{!developer && (<>'), window.indexOf('{developer && (<>'))
-    expect(general).toContain('onClick={onClose}')
-    expect(general).toContain('{error')
+    expect(window).not.toContain('{developer && (<>')
+    expect(window).toContain('Open Supabase in a new tab')
+    expect(window).toContain('never the secret one')
+    expect(window).toContain("{tc('cancel')}</button>")
   })
 })
 

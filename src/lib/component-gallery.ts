@@ -110,7 +110,7 @@ export const GALLERY: GalleryOption[] = RAW
 export const GALLERY_CATEGORIES: GalleryCategory[] = ['Header', 'Hero', 'Features', 'Steps', 'About', 'FAQ', 'Call to action', 'Contact', 'Footer', 'Extras', 'Clinic and booking', 'Building blocks']
 
 /** Every piece the sample uses: the option itself, and for small pieces any others used inside its sample (a pricing card shows buttons, for example). */
-function importsFor(option: GalleryOption): string[] {
+export function importsFor(option: GalleryOption): string[] {
   const names = new Set([option.id])
   if (option.from === 'wyber-ui') for (const m of option.usage.matchAll(/<([A-Z][A-Za-z]+)/g)) if (WYBER_UI_KIT_SOURCE.includes(`export function ${m[1]}(`)) names.add(m[1])
   return [...names]

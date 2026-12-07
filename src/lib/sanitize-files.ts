@@ -5,6 +5,7 @@
 // index.html". This normalizes paths and resolves file-vs-directory collisions.
 
 import { restoreTeamGate } from './team-kit/screens'
+import { restoreLoginGate } from './login-kit/gate'
 import { collectMissingStubs } from './stub-missing-imports'
 import { restoreBookingGate } from './backend-kit/gate'
 import { TAILWIND_CONFIG_FILE, DEFAULT_TOKENS_CSS, GOOGLE_FONTS_LINKS } from './design-system'
@@ -483,5 +484,5 @@ ReactDOM.createRoot(document.getElementById('root')${tsBang}).render(
   }
 
   // Last, once the start file is settled: an app with booking screens keeps its link to them.
-  return restoreTeamGate(restoreBookingGate(out)) as T
+  return restoreLoginGate(restoreTeamGate(restoreBookingGate(out))) as T
 }
