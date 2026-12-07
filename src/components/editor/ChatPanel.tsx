@@ -16,7 +16,8 @@ import { track } from '@/lib/track';
 import { useEditorStore } from '@/store/editor';
 import { useRef, useEffect, useState, useCallback, memo, useMemo, type ReactNode } from 'react';
 import { shouldOfferDatabase } from '@/lib/data-mode';
-import { riskMessage, type SqlRisk } from '@/lib/sql-safety';
+import { riskMessage, sqlRisks, type SqlRisk } from '@/lib/sql-safety';
+import { mergeSchemaFile, SCHEMA_PATH } from '@/lib/schema-file';
 import { parseGenerationOutput, parseEditBlocks, cleanStreamingDisplay, extractProgressLines, extractReasoning } from '@/lib/file-parser';
 import { applyEdits } from '@/lib/patch-applier';
 import { STARTER_TEMPLATES, isPlaceholderApp } from '@/lib/starter-templates';
@@ -2409,6 +2410,18 @@ const storeProjectId = useEditorStore.getState().project?.id;
       const schemaSql = (sqlMatch?.[1] ?? sqlFileThisTurn?.content ?? '')
         .replace(/```[\w-]*/g, '')
         .trim()
+      // Keep the schema inside the project (supabase/schema.sql) so an export has its tables and the database can be rebuilt.
+      // SQL that the safety guard would hold back is not recorded as part of the schema.
+      if (schemaSql && !sqlFileThisTurn && sqlRisks(schemaSql).length === 0) {
+        const cur = useEditorStore.getState().files ?? {};
+        const existing = cur[SCHEMA_PATH] as { content?: string } | string | undefined;
+        const merged = mergeSchemaFile(typeof existing === 'string' ? existing : existing?.content, schemaSql, new Date().toISOString().slice(0, 10));
+        if (merged) {
+          const next = { ...cur, [SCHEMA_PATH]: { path: SCHEMA_PATH, content: merged, language: 'sql' } };
+          setFiles(next as typeof cur);
+          void saveProject(next as typeof cur);
+        }
+      }
       if (schemaSql && resolvedProjectId && wyberCloudConnected && !supabaseConnected) {
         // WyberCloud-connected project: same schema-comment-block convention,
         // different backend — apply-schema here always has real credentials
