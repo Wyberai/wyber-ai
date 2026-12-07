@@ -40,7 +40,7 @@ marked where they are from memory. Execute one step at a time; each step ends wi
 5. Realistic starter data. *exists (Actions: sample data)*
 
 ### Layer 2: rails every business needs
-6. Payments: checkout, subscriptions, webhooks, tax, invoices (Dodo, Stripe, Razorpay). *built 7 Dec: one-off and monthly/yearly subscriptions, member status and cancel (needs migration 20261207160000); never run with real provider keys; tax and invoices not built; phone apps not covered. Phone apps got one-touch JavaScript crash reports the same day*
+6. Payments: checkout, subscriptions, webhooks, tax, invoices (Dodo, Stripe, Razorpay). *built 7 Dec: one-off and monthly/yearly subscriptions, member status and cancel (needs migration 20261207160000); never run with real provider keys; tax and invoices not built; phone apps not covered. Phone apps got one-touch JavaScript crash reports the same day. Also 7 Dec: numbered invoices (tax inclusive, not for Dodo), phone usage counting, one-click Sentry / Google Analytics / PostHog / WhatsApp button, and security fixes in the switched-off phone backend and integrations*
 7. Transactional and outbound email (Continuum) and WhatsApp (Sendkar). *pieces exist; verify*
 8. Scheduled jobs (reminders, recurring work). *partial: built 7 Dec, daily "unfinished checkouts" email to the shop owner (never to the visitor, because an order's address is typed by the visitor and unchecked). Also built 7 Dec: one-click buyer opt-in, the paid buyer's receipt has a signed link to a confirmation page; pressing its button schedules ONE reorder email 30 days later (needs migration 20261207110000_app_reminders.sql). Per-app custom jobs still missing*
 9. Owner notifications. *partial (lead emails from `public_` forms exist)*

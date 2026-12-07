@@ -1,3 +1,4 @@
+import { customService } from '@/lib/integrations/catalog'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { NextRequest } from 'next/server'
@@ -89,13 +90,13 @@ describe('connecting a service', () => {
   it('any API: a public https address works; a private or insecure one is refused before anything is called', async () => {
     const f = vi.fn(async () => new Response('{}', { status: 200 })); vi.stubGlobal('fetch', f)
     const custom = { name: 'Weather', baseUrl: 'https://api.weather.example.com/v2', auth: { kind: 'bearer' }, allowPrefix: '/forecast', methods: ['GET'], kind: 'rest', testPath: '/forecast/ping' }
-    const bad = await post({ projectId: 'p1', service: 'custom', custom: { ...custom, baseUrl: 'https://169.254.169.254/latest' }, secrets: { WEATHER_API_KEY: KEY } })
+    const bad = await post({ projectId: 'p1', service: 'custom', custom: { ...custom, baseUrl: 'https://169.254.169.254/latest' }, secrets: { [customService(custom as never).secrets[0].name]: KEY } })
     expect(bad.status).toBe(400)
     expect(f).not.toHaveBeenCalled()
-    const ok = await post({ projectId: 'p1', service: 'custom', custom, secrets: { WEATHER_API_KEY: KEY } })
+    const ok = await post({ projectId: 'p1', service: 'custom', custom, secrets: { [customService(custom as never).secrets[0].name]: KEY } })
     expect(ok.status).toBe(200)
     expect((await ok.json()).written).toContain('api/integrations/weather.ts')
-    expect(tables.user_secrets[0].name).toBe('WEATHER_API_KEY')
+    expect(String(tables.user_secrets[0].name).startsWith('CUSTOM_WEATHER_')).toBe(true)
   })
   it('refuses a mobile app, someone else’s project, a missing key, an unknown service, and a key with spaces', async () => {
     answer(200)

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { useEditorStore } from '@/store/editor';
+import { customService, type CustomApi } from '@/lib/integrations/catalog';
 
 // One-touch connect: choose a service (or describe any API, or any OpenAI-compatible AI), paste the key, and it is checked, saved to the vault
 // and written into the project as a server function plus a small client. The key is never shown again and never reaches the app's browser code.
@@ -43,8 +44,11 @@ export function OneTouchConnect({ projectId }: { projectId: string }) {
       ...extra,
     });
   };
-  // A custom service names its own key after the integration, so the field name the server expects is built here.
-  const customKeyName = () => `${custom.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).toUpperCase().replace(/-/g, '_')}_API_KEY`;
+  // A custom service's key is kept under a name that includes its address; the same function the server uses works it out, so they cannot differ.
+  const customKeyName = () => {
+    try { return customService({ name: custom.name, baseUrl: custom.baseUrl, auth: { kind: custom.authKind as CustomApi['auth']['kind'] }, allowPrefix: '/', methods: ['GET'], kind: custom.kind }).secrets[0]?.name ?? 'KEY'; }
+    catch { return 'KEY'; }
+  };
   const send = async (extra: Record<string, unknown>) => {
     const raw = body(extra).replace('__KEY__', customKeyName());
     return fetch('/api/integrations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: raw });
