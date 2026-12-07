@@ -41,6 +41,19 @@ export function verifyRazorpayPayment(orderId: string, paymentId: string, signat
   return safeEqual(signature, hmacHex(keySecret, `${orderId}|${paymentId}`))
 }
 
+/**
+ * Standard Webhooks, which Dodo Payments uses: headers webhook-id, webhook-timestamp and webhook-signature ("v1,<base64>", several allowed, space
+ * separated). The signed text is "<id>.<timestamp>.<raw body>", signed with the secret's bytes (the part after "whsec_", base64). Old messages are refused.
+ */
+export function verifyStandardWebhook(raw: string, id: string | null | undefined, timestamp: string | null | undefined, signatures: string | null | undefined, secret: string, nowSeconds: number, toleranceSeconds = 300): boolean {
+  if (!id || !timestamp || !signatures || !secret || !/^[0-9]+$/.test(timestamp)) return false
+  if (Math.abs(nowSeconds - Number(timestamp)) > toleranceSeconds) return false
+  const key = Buffer.from(secret.startsWith('whsec_') ? secret.slice(6) : secret, 'base64')
+  if (!key.length) return false
+  const expected = createHmac('sha256', key).update(`${id}.${timestamp}.${raw}`).digest('base64')
+  return signatures.split(' ').some(part => { const [v, sig] = part.split(','); return v === 'v1' && !!sig && safeEqual(sig, expected) })
+}
+
 // ── Creating a payment ───────────────────────────────────────────────────────
 
 const parse = (t: string): Record<string, unknown> => { try { const j = JSON.parse(t); return j && typeof j === 'object' ? j : {} } catch { return {} } }
@@ -83,10 +96,24 @@ export async function createRazorpayOrder(keyId: string, keySecret: string, o: N
   return { id: j.id }
 }
 
+export const dodoBase = (mode: 'test' | 'live'): string => (mode === 'test' ? 'https://test.dodopayments.com' : 'https://live.dodopayments.com')
+
+/** Dodo Payments takes its price from the product the owner made in Dodo, so only the product id, the quantity and our order id are sent. */
+export async function createDodoCheckout(apiKey: string, mode: 'test' | 'live', o: NewOrder, productId: string, returnUrl: string, http: Fetcher = realFetch): Promise<{ id: string; url: string }> {
+  const body = { product_cart: [{ product_id: productId, quantity: o.quantity }], return_url: returnUrl, metadata: { order_id: o.id }, ...(o.email ? { customer: { email: o.email } } : {}) }
+  const r = await http(`${dodoBase(mode)}/checkouts`, { method: 'POST', headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const j = parse(r.text)
+  const url = typeof j.checkout_url === 'string' ? j.checkout_url : ''
+  if (r.status >= 300 || !url) throw new Error('The payment provider refused the request.')
+  return { id: typeof j.session_id === 'string' ? j.session_id : o.id, url }
+}
+
 /** One harmless read that proves a key is accepted. 'unknown' when the provider could not be reached or answered oddly. */
-export async function checkKeys(provider: 'razorpay' | 'stripe', secrets: Record<string, string>, http: Fetcher = realFetch): Promise<'yes' | 'no' | 'unknown'> {
+export async function checkKeys(provider: 'razorpay' | 'stripe' | 'dodo', secrets: Record<string, string>, http: Fetcher = realFetch, mode: 'test' | 'live' = 'live'): Promise<'yes' | 'no' | 'unknown'> {
   try {
-    const r = provider === 'stripe'
+    const r = provider === 'dodo'
+      ? await http(`${dodoBase(mode)}/products?page_size=1`, { method: 'GET', headers: { Authorization: 'Bearer ' + secrets.PAY_DODO_API_KEY } })
+      : provider === 'stripe'
       ? await http('https://api.stripe.com/v1/balance', { method: 'GET', headers: { Authorization: 'Bearer ' + secrets.PAY_STRIPE_SECRET_KEY } })
       : await http('https://api.razorpay.com/v1/orders?count=1', { method: 'GET', headers: { Authorization: basic(secrets.PAY_RAZORPAY_KEY_ID, secrets.PAY_RAZORPAY_KEY_SECRET) } })
     if (r.status === 401 || r.status === 403) return 'no'

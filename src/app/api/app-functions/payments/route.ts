@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
   const have = new Set((saved ?? []).map((r: { name: string }) => r.name))
   const { data: orders } = await own.admin.from('app_orders').select('id, item_name, quantity, amount, currency, status, email, created_at, paid_at').eq('project_id', projectId).order('created_at', { ascending: false }).limit(20)
   return NextResponse.json({
-    connected: true, provider: cfg.checkout.provider, currency: cfg.checkout.currency, items: cfg.checkout.items,
+    connected: true, provider: cfg.checkout.provider, mode: cfg.checkout.mode, currency: cfg.checkout.currency, items: cfg.checkout.items,
     keysSaved: SECRET_NAMES[cfg.checkout.provider].required.every(n => have.has(n)), webhookSecretSaved: have.has(SECRET_NAMES[cfg.checkout.provider].webhook),
     webhookUrl: `${origin()}/api/app-fn/webhook/${cfg.checkout.provider}/${projectId}`, orders: orders ?? [],
   })
@@ -48,11 +48,11 @@ export async function POST(req: NextRequest) {
   const { data: { user } } = await (await createClient()).auth.getUser()
   if (!user) return refuse(401, 'Unauthorized')
   if (!rateLimit(`app-payments:${user.id}`, 20, 600_000).allowed) return refuse(429, 'Too many attempts. Wait a few minutes.')
-  const b = (await req.json().catch(() => null)) as { projectId?: string; provider?: string; currency?: string; items?: unknown; maxTotal?: number; secrets?: Record<string, string> } | null
+  const b = (await req.json().catch(() => null)) as { projectId?: string; provider?: string; mode?: string; currency?: string; items?: unknown; maxTotal?: number; secrets?: Record<string, string> } | null
   const projectId = String(b?.projectId ?? '')
   if (!projectId) return refuse(400, 'Missing project.')
 
-  const parsed = parseCheckout({ provider: b?.provider, currency: b?.currency, items: b?.items, ...(b?.maxTotal !== undefined ? { maxTotal: b.maxTotal } : {}) })
+  const parsed = parseCheckout({ provider: b?.provider, mode: b?.mode, currency: b?.currency, items: b?.items, ...(b?.maxTotal !== undefined ? { maxTotal: b.maxTotal } : {}) })
   if (!parsed.ok) return refuse(400, parsed.error)
   const { checkout } = parsed
   const names = SECRET_NAMES[checkout.provider]
@@ -77,8 +77,8 @@ export async function POST(req: NextRequest) {
     if (lacking.length) return refuse(400, lacking.length === names.required.length ? 'Add your payment keys first.' : `Add ${lacking.join(', ')}.`)
   }
   // The provider is asked about the keys only when all of them were typed now.
-  const check = missing.length ? 'yes' : await checkKeys(checkout.provider, values)
-  if (check === 'no') return refuse(400, `${checkout.provider === 'stripe' ? 'Stripe' : 'Razorpay'} did not accept those keys.`)
+  const check = missing.length ? 'yes' : await checkKeys(checkout.provider, values, undefined, checkout.mode ?? 'live')
+  if (check === 'no') return refuse(400, `${checkout.provider === 'stripe' ? 'Stripe' : checkout.provider === 'dodo' ? 'Dodo Payments' : 'Razorpay'} did not accept those keys.`)
   if (check === 'unknown') return refuse(502, 'Could not check the keys with the payment provider. Try again.')
 
   // Keys go to the project owner's vault, which is where the gateway reads them from.
@@ -96,7 +96,9 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({
     connected: true, provider: checkout.provider, written: [CONFIG_PATH, CLIENT_PATH], webhookUrl: hook,
     files: { [CONFIG_PATH]: files[CONFIG_PATH], [CLIENT_PATH]: files[CLIENT_PATH] },
-    next: checkout.provider === 'stripe'
+    next: checkout.provider === 'dodo'
+      ? `In the Dodo Payments dashboard (${checkout.mode} mode) add a webhook endpoint at ${hook} for the events payment.succeeded and payment.failed, and make sure its signing secret is the one you saved as PAY_DODO_WEBHOOK_SECRET. Every item must point at a product you created in Dodo with the same price, because Dodo charges that product's price. Publish the app, then call buy("item-key") from a button.`
+      : checkout.provider === 'stripe'
       ? `In the Stripe dashboard add a webhook to ${hook} for the events checkout.session.completed, checkout.session.async_payment_succeeded and checkout.session.expired, then save its signing secret as PAY_STRIPE_WEBHOOK_SECRET. Publish the app, then call buy("item-key") from a button.`
       : `In the Razorpay dashboard add a webhook to ${hook} for the event order.paid and save its secret as PAY_RAZORPAY_WEBHOOK_SECRET. Payments are also confirmed straight from the buyer's browser, so the webhook is a safety net. Publish the app, then call buy("item-key") from a button.`,
   })

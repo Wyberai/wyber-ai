@@ -42,9 +42,9 @@ export async function orderStatus(orderId: string): Promise<{ ok: boolean; statu
 
 export interface BuyResult { ok: boolean; orderId?: string; status?: string; error?: string }
 `
-  if (provider === 'stripe') {
+  if (provider === 'stripe' || provider === 'dodo') {
     return head + `
-/** Start a payment for an item from app-functions.json. Opens Stripe's secure payment page in a new tab. */
+/** Start a payment for an item from app-functions.json. Opens the provider's secure payment page in a new tab. */
 export async function buy(item: string, options: { quantity?: number; email?: string } = {}): Promise<BuyResult> {
   const r = await call('checkout.create', { item, ...options })
   if (!r.ok) return { ok: false, error: r.error || 'The payment could not be started.' }

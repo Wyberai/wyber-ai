@@ -5,7 +5,7 @@
 create table if not exists public.app_orders (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects (id) on delete cascade,
-  provider text not null check (provider in ('razorpay', 'stripe')),
+  provider text not null check (provider in ('razorpay', 'stripe', 'dodo')),
   provider_ref text,
   item_key text not null,
   item_name text not null,

@@ -15,7 +15,7 @@ export function buyButtonsPrompt(items: Record<string, PayItem>, currency: strin
     'Rules:',
     '- Wherever the app offers one of these items, add a clear Buy button. On click: `const r = await buy("<item key>", { quantity })` imported from the payment file. While it runs, disable the button and show "Opening payment…".',
     '- If `r.ok` is false, show `r.error` in plain words next to the button. If it is true for Razorpay, show "Payment received. Thank you." and keep the order id in the page.',
-    '- For Stripe, the buyer returns to this page with `?paid=<order id>` in the address. On load, if that is present, call `orderStatus(id)` and show a confirmation when the status is "paid", or "Waiting for confirmation" when it is not yet.',
+    '- For Stripe and Dodo Payments, the buyer returns to this page with `?paid=<order id>` in the address. On load, if that is present, call `orderStatus(id)` and show a confirmation when the status is "paid", or "Waiting for confirmation" when it is not yet.',
     '- Show the price on the page from the list above for display only. The real price is set on the server and cannot be changed from the page.',
     '- Keep the existing design. Do not remove any other feature.',
   ].join('\n')

@@ -5,7 +5,7 @@
 //   checkout.status   has this order been paid
 // Providers also tell us directly (webhooks), which is the safer record of a payment: see handleWebhook.
 import { readConfig, SECRET_NAMES, type CheckoutConfig } from './config'
-import { createRazorpayOrder, createStripeSession, realFetch, verifyRazorpayPayment, verifyRazorpayWebhook, verifyStripeSignature, type Fetcher } from './providers'
+import { createDodoCheckout, createRazorpayOrder, createStripeSession, realFetch, verifyRazorpayPayment, verifyRazorpayWebhook, verifyStandardWebhook, verifyStripeSignature, type Fetcher } from './providers'
 import type { AppFnStore, OrderRow, ProjectRow } from './store'
 
 export interface Ctx {
@@ -84,6 +84,12 @@ export async function handleAppFunction(input: unknown, ctx: Ctx): Promise<Reply
   if (!order) return fail(500, 'Could not start the payment.')
   const spec = { id: order.id, name: item.name, amount: total, quantity, currency: checkout.currency, email: emailRaw || null }
   try {
+    if (checkout.provider === 'dodo') {
+      const home = project.published_url!
+      const d = await createDodoCheckout(secrets.PAY_DODO_API_KEY, checkout.mode ?? 'live', spec, item.productId ?? '', `${home}${home.includes('?') ? '&' : '?'}paid=${order.id}`, http)
+      await ctx.store.setProviderRef(order.id, d.id)
+      return { status: 200, body: { ok: true, provider: 'dodo', orderId: order.id, url: d.url } }
+    }
     if (checkout.provider === 'stripe') {
       const home = project.published_url!
       const s = await createStripeSession(secrets.PAY_STRIPE_SECRET_KEY, spec, { success: `${home}${home.includes('?') ? '&' : '?'}paid=${order.id}`, cancel: home }, http)
@@ -128,6 +134,24 @@ export async function handleWebhook(provider: string, projectId: string, raw: st
       if (obj.payment_status !== 'paid') return { status: 200, body: { ok: true, ignored: true } }
       await settleChecked(ctx, project, order, Number(obj.amount_total), String(obj.currency ?? ''), String(asObj(obj.customer_details).email ?? '') || null)
     }
+    return { status: 200, body: { ok: true } }
+  }
+
+  if (provider === 'dodo') {
+    if (!verifyStandardWebhook(raw, headers('webhook-id'), headers('webhook-timestamp'), headers('webhook-signature'), secret, now)) return fail(400, 'Bad signature.')
+    try { event = JSON.parse(raw) } catch { return fail(400, 'Bad body.') }
+    const data = asObj(event.data)
+    const orderId = String(asObj(data.metadata).order_id ?? '')
+    if (!UUID.test(orderId)) return { status: 200, body: { ok: true, ignored: true } }
+    const order = await ctx.store.getOrder(project.id, orderId)
+    if (!order) return { status: 200, body: { ok: true, ignored: true } }
+    const type = String(event.type ?? '')
+    // The price of a Dodo order is the price of the Dodo product our own price list points at, which the buyer cannot change, and Dodo may add tax
+    // or show another currency, so the amount is not compared here as it is for Stripe and Razorpay.
+    if (type === 'payment.succeeded') {
+      const moved = await ctx.store.settle(order.id, 'paid')
+      if (moved) await paid(ctx, order, project, String(asObj(data.customer).email ?? '') || null)
+    } else if (type === 'payment.failed') await ctx.store.settle(order.id, 'failed')
     return { status: 200, body: { ok: true } }
   }
 
