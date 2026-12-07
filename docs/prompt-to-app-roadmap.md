@@ -1,0 +1,84 @@
+# Roadmap: from prompt-to-code to prompt-to-app (written 7 Dec 2026)
+
+Goal: what WyberAi builds is a business that still works tomorrow, for a stranger, with money and data in it.
+Status tags: **exists** (seen in code), **partial**, **missing**, **verify** (not checked). Facts about outside services are
+marked where they are from memory. Execute one step at a time; each step ends with a test on a preview and a line here.
+
+## Findings that shape the order (checked in code, 7 Dec)
+
+- **Data for generated apps today has three shapes, and only one is real.**
+  1. In-memory seed data (`useState`): the default for web apps. Looks real, forgets everything on reload. (docs/webapp-95-spec.md, 13 Nov)
+  2. WyberCloud: **one billed Google Cloud SQL server per database**, insert-only through `public_` tables, no read-back, no login.
+     Creation is **paused** (1 Dec) after 30 of 31 records sat in "provisioning". Not a base to build on.
+  3. The customer's **own Supabase** (OAuth connect, free tier, created in their organisation). When connected, the generator
+     already writes real `supabase.auth` sign-in, `user_id` columns and row-level-security policies. This is the real path.
+- `provision-supabase` (creating projects in our own organisation) is **disabled on purpose**: it put customer databases on our bill.
+  Its own comment says a managed offering must charge credits per project and a monthly upkeep first.
+- Supabase OAuth has **never been run end to end on a real consent screen** (earlier test notes). Connect has to be done on
+  wyberai.com, not on a preview (the app address points at the live site).
+- A booking backend kit (tables, functions, screens, install) exists for one module only.
+
+## Decisions (recommended, awaiting founder yes)
+
+1. **One database per app, owned by the customer** (their Supabase), not one shared multi-tenant database. Keeps the no-lock-in
+   promise, zero cost to us, no data-processor liability, and one missing policy cannot expose everyone.
+2. **Managed "we host it" data later, priced in credits** (per project plus monthly upkeep), only after step 1 is proven.
+3. **Keep the stack** (React, Vite, Tailwind, Supabase). No move to Next.js.
+4. **No self-hosted model.** The two-model rule stays.
+
+## The list
+
+### Layer 1: real data and accounts
+1. Managed-or-owned database per app with login, read-back, per-user row-level security. *partial*
+   - 1a. Say honestly what an app's data is today (in memory / browser only / insert-only / real database with login). **Built 7 Dec: "Data readiness" action.**
+   - 1b. Make Connect Supabase one click and proven on a real consent screen. *needs founder: consent screen, Connect on wyberai.com*
+   - 1c. Prove persistence in a browser: create a record, reload, still there; a second user cannot see it. *verify-app `--flow` exists; needs a connected test project*
+   - 1d. Offer the connect step inside the build flow, before the app is called finished, for any app that needs data.
+2. Roles and permissions (owner, staff, client). *missing in general*
+3. File storage (uploads, documents, images). *verify*
+4. Safe schema changes on live data (never drop customer rows). *missing*
+5. Realistic starter data. *exists (Actions: sample data)*
+
+### Layer 2: rails every business needs
+6. Payments: checkout, subscriptions, webhooks, tax, invoices (Dodo, Stripe, Razorpay). *pieces exist; verify wiring into generated apps*
+7. Transactional and outbound email (Continuum) and WhatsApp (Sendkar). *pieces exist; verify*
+8. Scheduled jobs (reminders, recurring work). *missing for generated apps*
+9. Owner notifications. *partial (lead emails from `public_` forms exist)*
+
+### Layer 3: proof that it works
+10. A blueprint step before code (tables, roles, flows, rules) that the person approves. *partial (plan mode)*
+11. Run the app after building: type-check, build, real browser flow. *partial (`scripts/verify-app.mjs`; not automatic)*
+12. Security gate: row-level security on every table, no keys in the browser. *partial (scans, Actions)*
+13. Repair loop. *exists; needs 11 to know what is broken*
+
+### Layer 4: day 2
+14. Project memory. *partial*
+15. Production error capture, diagnosis, one-click verified patch and rollback. *missing*
+16. Backups and restore of the customer's data. *missing (a WyberCloud restore route exists)*
+17. Staging versus live. *missing*
+18. Uptime, logs, health page. *missing (WyberCloud logs and health routes exist)*
+
+### Layer 5: business modules on one model
+19. CRM, outbound, client portal, quote-to-cash, bookings and ops, AI receptionist as snap-together modules. *pieces exist internally; missing as customer modules*
+20. A shared data model so modules talk to each other (per customer app, see decision 1). *design needed*
+
+### Layer 6: going live
+21. Domain, SSL, email domain, SEO, analytics, legal and cookie pages. *mostly exists*
+22. Crowd handling. *partial (published-page cache shipped in v1.5; no load test)*
+
+### Layer 7: ownership and trust
+23. GitHub and SQL export, no lock-in. *mostly exists*
+24. Audit log, data region, privacy handling. *missing*
+
+### Layer 8: media
+25. Async Seedance video (hero loops, reels, image-to-video). *missing*
+
+### Layer 9: business model
+26. Pricing for running apps (database, jobs, email, bandwidth). *founder decision; credit policy is frozen*
+
+## Order
+1. Layer 1 (1a done, then 1b, 1c, 1d). 2. Step 11 automatic run-and-prove. 3. Payments and email wired by default (6, 7).
+4. One module end to end (quote-to-cash) to prove the pattern. 5. Layer 4. 6. Other modules, then video.
+
+## Log
+- 7 Dec: roadmap written. 1a built (Data readiness action, 40 credits), local, not pushed.

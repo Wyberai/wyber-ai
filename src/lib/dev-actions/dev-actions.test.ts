@@ -5,6 +5,7 @@ import { secretsSweep, authReview, envDoctor, accessibilityCheck, linksAndForms,
 import { assertPublicHttps, attackMyApp, dependencyAudit, isPrivateAddress, trafficReadiness, MAX_REQUESTS } from './network'
 import { launchKit, seedData, writeTests, releaseNotes, diffFiles } from './ai-actions'
 import { tellsIn } from '../pipeline/slop-gate'
+import { dataReadiness } from './data-ready'
 import type { ActionContext } from './types'
 
 const ctx = (files: Record<string, string>, publishedUrl: string | null = null): ActionContext => ({ name: 'Test app', files, publishedUrl })
@@ -328,5 +329,69 @@ describe('release notes', () => {
   it('is listed, priced and runs through the dispatcher', async () => {
     expect(actionCost('release-notes')).toBe(50)
     await expect(runAction('release-notes', { ...ctx(after), previousFiles: before })).rejects.toThrow('not available')
+  })
+})
+
+describe('data readiness', () => {
+  const SB = `import { createClient } from '@supabase/supabase-js'\nexport const supabase = createClient(url, key)\n`
+  const GOOD_SQL = `create table notes (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users not null default auth.uid(), body text);\nalter table notes enable row level security;\ncreate policy "own" on notes for all using (auth.uid() = user_id) with check (auth.uid() = user_id);`
+  const modeOf = (files: Record<string, string>) => dataReadiness(ctx(files)).summary
+  it('names each of the five cases in plain words', () => {
+    expect(modeOf({ 'src/App.tsx': 'const [items,setItems]=useState([{ id: 1, name: "A" }])' })).toMatch(/forgotten when the page reloads/)
+    expect(modeOf({ 'src/App.tsx': 'localStorage.setItem("k", JSON.stringify(x))' })).toMatch(/browser, on that one device/)
+    expect(modeOf({ 'src/App.tsx': 'fetch("/api/cloud/x", { method: "POST" }); const t = "public_leads"' })).toMatch(/no way to read them back/)
+    expect(modeOf({ 'src/db.ts': SB + 'supabase.from("notes").select()' })).toMatch(/real database, but no sign-in/)
+    expect(modeOf({ 'src/db.ts': SB + 'supabase.auth.signInWithPassword({email,password})' })).toMatch(/real database with sign-in/)
+  })
+  it('flags an app that holds data only in memory, and says it is fine for a design preview', () => {
+    const r = dataReadiness(ctx({ 'src/App.tsx': 'const [rows,setRows]=useState([{ id: 1, n: "x" }])' }))
+    expect(ids(r)).toEqual(['data-in-memory'])
+    expect(r.findings[0].fix).toMatch(/design preview/)
+  })
+  it('a database with login, owner column, RLS and a real policy comes back clean', () => {
+    const r = dataReadiness(ctx({ 'src/db.ts': SB + 'supabase.auth.getSession(); supabase.from("notes").insert({ body: b, user_id: u })', 'supabase/schema.sql': GOOD_SQL }))
+    expect(r.findings).toEqual([])
+    expect(r.score).toBe(100)
+    expect(r.passed.join(' ')).toMatch(/"notes": row-level security on/)
+  })
+  it('flags a table with row-level security off as critical, and an open policy as high', () => {
+    const off = dataReadiness(ctx({ 'src/db.ts': SB + 'supabase.auth.getSession(); supabase.from("notes").select()', 'schema.sql': 'create table notes (id int primary key, user_id uuid, body text);' }))
+    expect(off.findings.find(f => f.id === 'rls-off')?.severity).toBe('critical')
+    const open = dataReadiness(ctx({ 'src/db.ts': SB + 'supabase.auth.getSession(); supabase.from("notes").select()', 'schema.sql': 'create table notes (id int primary key, user_id uuid, body text);\nalter table notes enable row level security;\ncreate policy "all" on notes for select using (true);' }))
+    expect(ids(open)).toContain('policy-open')
+  })
+  it('catches a save that does not set a required owner, and a table the code reads but nothing creates', () => {
+    const r = dataReadiness(ctx({ 'src/db.ts': SB + 'supabase.auth.getSession(); supabase.from("tasks").insert({ title: t }); supabase.from("ghost").select()', 'schema.sql': 'create table tasks (id int primary key, user_id uuid not null, title text);\nalter table tasks enable row level security;\ncreate policy "o" on tasks for all using (auth.uid() = user_id);' }))
+    expect(ids(r)).toContain('insert-no-owner')
+    expect(ids(r)).toContain('table-missing')
+  })
+  it('says when a database is used but the project holds no schema', () => {
+    expect(ids(dataReadiness(ctx({ 'src/db.ts': SB + 'supabase.auth.getSession(); supabase.from("notes").select()' })))).toContain('no-schema')
+  })
+  it('flags a sign-in that compares against a password in the code', () => {
+    expect(ids(dataReadiness(ctx({ 'src/Login.tsx': 'if (password === "admin123") setLoggedIn(true)' })))).toContain('fake-login')
+  })
+  it('reads the schema the builder writes at the end of a code file, and finds it clean', () => {
+    const app = `${SB}supabase.auth.getSession();
+supabase.from("items").insert({ title: t, user_id: user.id });
+/* SQL TO RUN IN SUPABASE DASHBOARD → SQL EDITOR:
+create table if not exists items (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users on delete cascade not null,
+  title text not null,
+  created_at timestamptz default now()
+);
+alter table items enable row level security;
+drop policy if exists "Users manage own items" on items;
+create policy "Users manage own items" on items for all
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+*/`
+    const r = dataReadiness(ctx({ 'src/lib/db.ts': app }))
+    expect(r.findings).toEqual([])
+    expect(r.passed.join(' ')).toMatch(/"items": row-level security on/)
+  })
+  it('is listed under Data, priced, and runs through the dispatcher', async () => {
+    expect(actionCost('data-ready')).toBe(40)
+    expect((await runAction('data-ready', ctx({ 'a.tsx': 'x' }))).actionId).toBe('data-ready')
   })
 })

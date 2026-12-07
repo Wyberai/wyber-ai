@@ -100,6 +100,11 @@ export const ACTIONS: ActionDef[] = [
     how: 'An AI model writes launch copy from what your project actually does, using only facts found in your files. It adds the drafts to docs/launch in your project. Read every line before you post.',
   },
   {
+    id: 'data-ready', group: 'data', label: 'Data readiness', credits: 40,
+    blurb: 'Is your data saved, shared and protected, or just for show?',
+    how: 'Reads your code and schema and tells you in plain words where your data really lives: a real database with sign-in, a form that only sends records in, one browser on one device, or sample data typed into the code. Then checks the tables for row-level security, owner columns, open policies and saves that would be refused.',
+  },
+  {
     id: 'seed-data', group: 'data', label: 'Realistic sample data', credits: 60, ai: true,
     blurb: 'Sample records that fit your tables.',
     how: 'An AI model reads your data shapes and writes a seed file with realistic sample records, so your app does not open empty.',
