@@ -1,5 +1,5 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { getSpeechToText, MAX_AUDIO_BYTES } from '@/lib/voice/stt'
 import { findVoiceLanguage, VOICE_LANGUAGES } from '@/lib/voice/languages'
 
@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
   if (!stt) return NextResponse.json({ error: 'not_enabled' }, { status: 501 })
 
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  if (!rateLimit(`voice-stt:${ip}`, 12, 10 * 60_000).allowed) {
+  if (!(await rateLimitDb(`voice-stt:${ip}`, 12, 10 * 60_000)).allowed) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }
   try {

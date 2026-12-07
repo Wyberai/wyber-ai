@@ -1,7 +1,7 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
-import { rateLimit } from '@/lib/rate-limit'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 import { fetchPublicPage, isBlockedTarget } from '@/lib/websites/safe-fetch'
 
@@ -111,7 +111,7 @@ function buildPrompt(p: Plan, sourceUrl?: string): string {
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  if (!rateLimit(`websites-plan:${ip}`, 6, 60 * 60 * 1000).allowed) {
+  if (!(await rateLimitDb(`websites-plan:${ip}`, 6, 60 * 60 * 1000)).allowed) {
     return NextResponse.json({ error: 'You’ve made a few plans already — try again in a little while.' }, { status: 429 })
   }
   const body = await req.json().catch(() => ({}))

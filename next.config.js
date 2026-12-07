@@ -96,6 +96,9 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+          // Enforced (not report-only): the two rules nothing here depends on. They stop an injected tag from redirecting every relative link
+          // and script to another site, and plugin content from loading at all. Script rules stay report-only below until its reports are clean.
+          { key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'" },
           // microphone=(self): voice prompting (Web Speech API) needs the page's
           // own mic; still denied to all embedded third-party frames.
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=(), interest-cohort=()' },

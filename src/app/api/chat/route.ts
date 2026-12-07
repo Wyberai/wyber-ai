@@ -1,9 +1,9 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { randomUUID } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
 import { createClient } from '@/lib/supabase/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 import { pricingFactsBlock, estimateRubric } from '@/lib/pricing-facts'
 
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
 
     const rateLimitKey = user ? `chat:${user.id}` : `chat:anon:${anonId}`
     const rateLimitMax = user ? 20 : 8
-    const { allowed } = rateLimit(rateLimitKey, rateLimitMax, 60000)
+    const { allowed } = await rateLimitDb(rateLimitKey, rateLimitMax, 60000)
     if (!allowed) return NextResponse.json({ error: 'Too many requests. Please wait a minute.' }, { status: 429 })
 
     const { messages } = await req.json()

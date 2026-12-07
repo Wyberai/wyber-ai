@@ -1,7 +1,7 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { createHash } from 'crypto'
 import { createServiceClient } from '@/lib/supabase/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { sendScannerReport, sendScannerLeadAlert } from '@/lib/email'
 
 // Lead capture for the free public scanners at /tools. A visitor who ran a
@@ -32,7 +32,7 @@ function domainOf(raw: string): string {
 
 export async function POST(req: NextRequest) {
   const ip = clientIp(req)
-  const { allowed } = rateLimit(`tools-lead:${ip}`, 10, 3_600_000) // 10/hour/IP
+  const { allowed } = await rateLimitDb(`tools-lead:${ip}`, 10, 3_600_000) // 10/hour/IP
   if (!allowed) {
     return NextResponse.json({ error: 'Too many requests. Please wait a bit.' }, { status: 429 })
   }

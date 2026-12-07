@@ -1,10 +1,10 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 import { createAnthropic } from '@/lib/ai-usage'
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { MODEL_IDS, creditCost } from '@/lib/credits';
 import { detectDeps } from '@/lib/detect-deps';
-import { rateLimit } from '@/lib/rate-limit';
 
 const client = createAnthropic('app/api/plan', { apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeholder' });
 
@@ -109,7 +109,7 @@ export async function POST(req: NextRequest) {
   // The clarifying-questions phase stays free (cheap Sonnet pass), but the
   // rate limit still applies to both phases so a scripted loop can't farm
   // unlimited paid AI calls.
-  const { allowed } = rateLimit(`plan:${user.id}`, 20, 60 * 60 * 1000);
+  const { allowed } = await rateLimitDb(`plan:${user.id}`, 20, 60 * 60 * 1000);
   if (!allowed) {
     return NextResponse.json({ error: "You've hit the planning limit for this hour — try again shortly, or just describe what to build directly in chat." }, { status: 429 });
   }

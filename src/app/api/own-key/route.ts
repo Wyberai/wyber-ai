@@ -1,6 +1,6 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { ownKeyEnabled } from '@/lib/own-key'
 import { BEDROCK_DEFAULT_URL, PROVIDERS, endpointFor, listModels, loadOwnModel, looksLikeKeyFor, looksLikeModelId, providerById, saveOwnModel, type ProviderId } from '@/lib/own-model'
 
@@ -32,7 +32,7 @@ export async function GET() {
 export async function PUT(req: NextRequest) {
   const access = await guard()
   if (access.error) return access.error
-  if (!rateLimit(`own-key:${access.user.id}`, 20, 600_000).allowed) return NextResponse.json({ error: 'Too many attempts. Wait a few minutes.' }, { status: 429 })
+  if (!(await rateLimitDb(`own-key:${access.user.id}`, 20, 600_000)).allowed) return NextResponse.json({ error: 'Too many attempts. Wait a few minutes.' }, { status: 429 })
   const b = (await req.json().catch(() => null)) ?? {}
   // "Change the model" on an already saved key: the provider, key and address come from what is saved, so the key is not pasted again.
   const saved = b.useSaved ? await loadOwnModel(access.db, access.user.id, true, true) : null
@@ -71,7 +71,7 @@ export async function PUT(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const access = await guard()
   if (access.error) return access.error
-  if (!rateLimit(`own-key-pause:${access.user.id}`, 30, 600_000).allowed) return NextResponse.json({ error: 'Too many attempts. Wait a few minutes.' }, { status: 429 })
+  if (!(await rateLimitDb(`own-key-pause:${access.user.id}`, 30, 600_000)).allowed) return NextResponse.json({ error: 'Too many attempts. Wait a few minutes.' }, { status: 429 })
   const b = (await req.json().catch(() => null)) ?? {}
   if (typeof b.paused !== 'boolean') return NextResponse.json({ error: 'Say whether to pause or resume.' }, { status: 400 })
   const saved = await loadOwnModel(access.db, access.user.id, true, true)

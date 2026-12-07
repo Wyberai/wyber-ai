@@ -1,7 +1,7 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { generateAndPersistImage, billBuildImage, buildImageQuality } from '@/lib/generate-image-persist'
-import { rateLimit } from '@/lib/rate-limit'
 
 // Resolve {{wyber-image}} directives into REAL persisted image URLs for the
 // live preview. Without this, previews showed gradient placeholders and users
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    const limited = rateLimit(`img-resolve:${user.id}`, 30, 10 * 60 * 1000)
+    const limited = await rateLimitDb(`img-resolve:${user.id}`, 30, 10 * 60 * 1000)
     if (!limited.allowed) return NextResponse.json({ error: 'Too many image requests — try again in a few minutes.', reason: 'busy' }, { status: 429 })
 
     const { projectId, directives } = await req.json()

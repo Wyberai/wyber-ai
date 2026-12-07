@@ -1,7 +1,7 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
-import { rateLimit } from '@/lib/rate-limit'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 import { pricingFactsBlock } from '@/lib/pricing-facts'
 
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
   try {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0] ?? 'unknown'
     // 60_000ms window — this was `60` (a 60ms window, i.e. no limiting at all)
-    const { allowed } = rateLimit(`support:${ip}`, 10, 60_000)
+    const { allowed } = await rateLimitDb(`support:${ip}`, 10, 60_000)
     if (!allowed) return new Response('Too many requests', { status: 429 })
 
     const { messages } = await req.json()

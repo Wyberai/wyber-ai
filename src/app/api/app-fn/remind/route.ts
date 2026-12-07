@@ -1,6 +1,6 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { appFunctionsEnabled } from '@/lib/app-functions/flag'
 import { REMIND_AFTER_MS, remindPage, verifyRemind } from '@/lib/app-functions/remind'
 
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   if (!appFunctionsEnabled()) return page(remindPage('invalid', '', ACTION, blank), 404)
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  if (!rateLimit(`app-remind:${ip}`, 20, 600_000).allowed) return page(remindPage('invalid', '', ACTION, blank), 429)
+  if (!(await rateLimitDb(`app-remind:${ip}`, 20, 600_000)).allowed) return page(remindPage('invalid', '', ACTION, blank), 429)
   const form = await req.formData().catch(() => null)
   const g = (k: string) => String(form?.get(k) ?? '')
   const o = g('o'); const e = g('e').toLowerCase(); const t = g('t'); const a = g('a')

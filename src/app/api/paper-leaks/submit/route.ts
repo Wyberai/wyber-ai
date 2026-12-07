@@ -1,9 +1,9 @@
 export const runtime = 'nodejs'
 
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { createHash } from 'crypto'
 import { createServiceClient } from '@/lib/supabase/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { sendAdminPaperLeakTip } from '@/lib/email'
 
 // Public tip-submission endpoint for the /app/paper-leaks dashboard. Anyone can
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
       req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
       req.headers.get('x-real-ip') ||
       'unknown'
-    const { allowed } = rateLimit(`paper-leak-tip:${ip}`, 5, 60_000)
+    const { allowed } = await rateLimitDb(`paper-leak-tip:${ip}`, 5, 60_000)
     if (!allowed) {
       return NextResponse.json({ error: 'Too many submissions. Try again shortly.' }, { status: 429 })
     }

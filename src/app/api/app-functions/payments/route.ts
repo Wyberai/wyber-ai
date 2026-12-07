@@ -1,6 +1,6 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { encrypt } from '@/lib/secrets-crypto'
 import { appFunctionsEnabled } from '@/lib/app-functions/flag'
 import { CONFIG_PATH, SECRET_NAMES, configFileContent, parseCheckout, readConfig } from '@/lib/app-functions/config'
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
   if (!appFunctionsEnabled()) return refuse(404, 'Not found')
   const { data: { user } } = await (await createClient()).auth.getUser()
   if (!user) return refuse(401, 'Unauthorized')
-  if (!rateLimit(`app-payments:${user.id}`, 20, 600_000).allowed) return refuse(429, 'Too many attempts. Wait a few minutes.')
+  if (!(await rateLimitDb(`app-payments:${user.id}`, 20, 600_000)).allowed) return refuse(429, 'Too many attempts. Wait a few minutes.')
   const b = (await req.json().catch(() => null)) as { projectId?: string; provider?: string; mode?: string; currency?: string; items?: unknown; maxTotal?: number; secrets?: Record<string, string> } | null
   const projectId = String(b?.projectId ?? '')
   if (!projectId) return refuse(400, 'Missing project.')

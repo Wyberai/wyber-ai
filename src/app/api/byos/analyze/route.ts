@@ -1,5 +1,5 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { analyzeDomain, getCached, type AnalyzeResult } from '@/lib/byos/analyze'
 import { normalizeDomain } from '@/lib/byos/domain'
 import { getLibraryAnalysis } from '@/lib/byos/library'
@@ -42,10 +42,10 @@ export async function POST(req: NextRequest) {
   // Local seeding (scripts/byos-build-library.mjs) runs many analyses back to back.
   if (process.env.NODE_ENV === 'production') {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-    if (!rateLimit(`byos:${ip}`, 6, 60 * 60 * 1000).allowed) {
+    if (!(await rateLimitDb(`byos:${ip}`, 6, 60 * 60 * 1000)).allowed) {
       return NextResponse.json({ error: "You've analyzed a few tools already. Sign up to keep going, or try again in an hour." }, { status: 429 })
     }
-    if (!rateLimit('byos:global', GLOBAL_PER_HOUR, 60 * 60 * 1000).allowed) {
+    if (!(await rateLimitDb('byos:global', GLOBAL_PER_HOUR, 60 * 60 * 1000)).allowed) {
       return NextResponse.json({ error: 'This is very busy right now. Please try again in a few minutes.' }, { status: 429 })
     }
   }
