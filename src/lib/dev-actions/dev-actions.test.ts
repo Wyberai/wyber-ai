@@ -445,3 +445,27 @@ describe('payments readiness', () => {
     expect((await runAction('payments-ready', ctx({ 'a.tsx': 'x' }))).actionId).toBe('payments-ready')
   })
 })
+
+describe('data readiness: people promoting themselves', () => {
+  const APP = "import { createClient } from '@supabase/supabase-js'\nsupabase.auth.getSession(); supabase.from('profiles').select()"
+  const profiles = (extra = '', policy = 'create policy "own" on profiles for all using (auth.uid() = id) with check (auth.uid() = id);') =>
+    ({ 'src/db.ts': APP, 'schema.sql': `create table profiles (\n  id uuid primary key references auth.users,\n  name text,\n  role text default 'member'\n);\nalter table profiles enable row level security;\n${policy}\n${extra}` })
+  it('flags a role column that the owner-edit policy lets each person change', () => {
+    const r = dataReadiness(ctx(profiles()))
+    const f = r.findings.find(x => x.id === 'role-self-escalation')
+    expect(f?.severity).toBe('high')
+    expect(f?.title).toContain('"role"')
+    expect(f?.fix).toMatch(/revoke update \(role\) on profiles/)
+  })
+  it('also catches plan, credits and similar power columns, and a policy with no for-clause', () => {
+    const files = profiles('', 'create policy "own" on profiles using (id = auth.uid());')
+    files['schema.sql'] = files['schema.sql'].replace("role text default 'member'", 'credits int default 0,\n  is_admin boolean default false')
+    expect(dataReadiness(ctx(files)).findings.filter(x => x.id === 'role-self-escalation').map(x => x.title).join('|')).toMatch(/credits.*\|.*is_admin/)
+  })
+  it('is quiet when the column is revoked, when people can only read their row, or when the table has no power column', () => {
+    expect(ids(dataReadiness(ctx(profiles('revoke update (role) on profiles from authenticated;'))))).not.toContain('role-self-escalation')
+    expect(ids(dataReadiness(ctx(profiles('', 'create policy "read own" on profiles for select using (auth.uid() = id);'))))).not.toContain('role-self-escalation')
+    const plain = profiles(); plain['schema.sql'] = plain['schema.sql'].replace("role text default 'member'", 'bio text')
+    expect(ids(dataReadiness(ctx(plain)))).not.toContain('role-self-escalation')
+  })
+})

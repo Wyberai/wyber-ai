@@ -18,7 +18,10 @@ export const DATA_MODE_TEXT: Record<DataMode, string> = {
 const SUPABASE_QUERY = /\bsupabase\w*\s*\.\s*from\(\s*['"`]([\w.]+)['"`]\s*\)/g
 const FAKE_PASSWORD = /\b(password|pass|pin)\s*={2,3}\s*['"`][^'"`]{2,}['"`]|['"`]admin123['"`]|\bpassword\s*:\s*['"`](admin|password|1234|12345|demo)['"`]/i
 
-interface Table { name: string; rls: boolean; policies: string[]; hasOwner: boolean; ownerNeedsValue: boolean; file: string }
+interface Table { name: string; rls: boolean; policies: string[]; hasOwner: boolean; ownerNeedsValue: boolean; file: string; columns: string[]; revoked: string[] }
+
+/** Columns that give a person power: whoever can write their own value can promote themselves. */
+export const POWER_COLUMNS = /^(role|roles|user_role|is_admin|is_staff|is_superuser|is_owner|is_premium|is_paid|plan|tier|credits|balance)$/i
 
 /** Every create table in the project, with whether row-level security is switched on, which policies exist and whether rows have an owner. */
 export function readSchema(sources: [string, string][]): Table[] {
@@ -27,10 +30,11 @@ export function readSchema(sources: [string, string][]): Table[] {
     for (const m of text.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?(?:public\.)?["`]?(\w+)["`]?\s*\(([\s\S]*?)\)\s*;/gi)) {
       const body = m[2]
       const owner = /\b(user_id|owner_id|created_by)\b[^,\n]*/i.exec(body)
-      tables.set(m[1].toLowerCase(), { name: m[1], rls: false, policies: [], hasOwner: !!owner, ownerNeedsValue: !!owner && /not\s+null/i.test(owner[0]) && !/default\s+auth\.uid\(\)/i.test(owner[0]), file })
+      tables.set(m[1].toLowerCase(), { name: m[1], rls: false, policies: [], hasOwner: !!owner, ownerNeedsValue: !!owner && /not\s+null/i.test(owner[0]) && !/default\s+auth\.uid\(\)/i.test(owner[0]), file, columns: body.split('\n').map(l => (/^\s*["`]?(\w+)["`]?\s+\w/).exec(l)?.[1]?.toLowerCase()).filter((c): c is string => !!c), revoked: [] })
     }
   }
   for (const [, text] of sources) {
+    for (const m of text.matchAll(/revoke\s+update\s*\(([^)]*)\)\s+on\s+(?:table\s+)?(?:public\.)?["`]?(\w+)/gi)) { const t = tables.get(m[2].toLowerCase()); if (t) t.revoked.push(...m[1].split(',').map(c => c.replace(/["`\s]/g, '').toLowerCase())) }
     for (const m of text.matchAll(/alter\s+table\s+(?:public\.)?["`]?(\w+)["`]?\s+enable\s+row\s+level\s+security/gi)) { const t = tables.get(m[1].toLowerCase()); if (t) t.rls = true }
     for (const m of text.matchAll(/create\s+policy\s+["`]?[^"`]*?["`]?\s+on\s+(?:public\.)?["`]?(\w+)["`]?([\s\S]*?);/gi)) { const t = tables.get(m[1].toLowerCase()); if (t) t.policies.push(m[2]) }
   }
@@ -76,6 +80,12 @@ export function dataReadiness(ctx: ActionContext): ActionResult {
       else if (!t.policies.length) findings.push({ id: 'rls-no-policy', severity: 'medium', title: `Table "${t.name}" blocks everyone`, where, detail: 'Row-level security is on but there is no policy, so the app itself cannot read or write it either.', fix: 'Add a policy for the signed-in user.' })
       else if (t.policies.some(p => /using\s*\(\s*true\s*\)|with\s+check\s*\(\s*true\s*\)/i.test(p)) && t.hasOwner) findings.push({ id: 'policy-open', severity: 'high', title: `Table "${t.name}" holds people's records but its policy lets everyone in`, where, detail: 'A policy that says "true" matches every row, so one person can read another\'s records.', fix: 'Change it to compare the row owner with auth.uid().' })
       else passed.push(`"${t.name}": row-level security on, with a policy`)
+      // The usual way a sign-in app is taken over: a table of people with a power column (role, plan, credits), and a policy that lets each person edit
+      // their own row. That policy covers every column, so anyone can set their own role to admin from the browser.
+      const ownerCanWrite = t.policies.some(pol => (/for\s+(all|update)\b/i.test(pol) || !/\bfor\s+(select|insert|delete)\b/i.test(pol)) && (/auth\.uid\(\)\s*=\s*(?:id|user_id|owner_id)\b|\b(?:id|user_id|owner_id)\s*=\s*auth\.uid\(\)/i).test(pol))
+      for (const col of t.columns.filter(c => POWER_COLUMNS.test(c))) {
+        if (ownerCanWrite && !t.revoked.includes(col)) findings.push({ id: 'role-self-escalation', severity: 'high', title: `People can change their own "${col}" on "${t.name}"`, where, detail: 'The rule that lets someone edit their own record also lets them edit this column, so anyone can give themselves an admin role, a paid plan or more credits from their browser.', fix: `Keep "${col}" out of the browser's reach: run revoke update (${col}) on ${t.name} from authenticated, and change it only from a server function or a table only the server can write.` })
+      }
       if (!t.hasOwner && realAuth && !/\bpublic_|settings|categories|plans|products|config/i.test(t.name)) findings.push({ id: 'no-owner-column', severity: 'low', title: `Table "${t.name}" does not record who owns each row`, where, detail: 'With sign-in, a table of personal records normally has a user_id column so each person only reaches their own.', fix: 'Add user_id uuid references auth.users and a policy that uses it, unless this table is meant to be shared.' })
       if (t.ownerNeedsValue) {
         const re = new RegExp(`\\.from\\(\\s*['"\`]${t.name}['"\`]\\s*\\)\\s*\\.insert\\(([\\s\\S]{0,300}?)\\)`, 'gi')

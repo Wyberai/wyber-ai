@@ -3452,6 +3452,7 @@ create policy "Users manage own items" on items for all
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
 */
 The platform runs this SQL AUTOMATICALLY against the connected Supabase project right after your build — keep it idempotent ("create table if not exists", "drop policy if exists" before each "create policy") and tell the user their tables were set up automatically.
+ROLES, PLANS AND CREDITS — never let people promote themselves. If the app has roles (admin, staff, customer), a plan or a credit balance, a policy that lets each person update their own row covers EVERY column of that row, so a role column in the same table lets anyone make themselves admin from the browser. Either keep the role in a separate table that normal users cannot insert into or update (only the server or the SQL editor changes it) and check it in policies through a security definer function, or add 'revoke update (role) on <table> from authenticated;' straight after the policy. Never decide who is an admin in the browser.
 
 ── MANDATORY CHECKLIST ──
 [x] lib/supabase.ts with AsyncStorage session persistence and the real URL/key above
@@ -3544,6 +3545,7 @@ create policy "Users manage own items" on items for all
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
 */
 The platform runs this SQL AUTOMATICALLY against the connected Supabase project right after your build — so it MUST be idempotent: "create table if not exists" for tables, "drop policy if exists" before every "create policy". In your closing recap tell the user their database tables were set up automatically; do NOT tell them to run SQL by hand.
+ROLES, PLANS AND CREDITS — never let people promote themselves. If the app has roles (admin, staff, customer), a plan or a credit balance, a policy that lets each person update their own row covers EVERY column of that row, so a role column in the same table lets anyone make themselves admin from the browser. Either keep the role in a separate table that normal users cannot insert into or update (only the server or the SQL editor changes it) and check it in policies through a security definer function, or add 'revoke update (role) on <table> from authenticated;' straight after the policy. Never decide who is an admin in the browser.
 
 ── MANDATORY CHECKLIST ──
 Before finishing, confirm your generated app has:
