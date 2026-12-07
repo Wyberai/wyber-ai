@@ -68,6 +68,10 @@
     {
       "path": "/api/cron/wpl-monthly-reminder",
       "schedule": "0 6 28-31 * *"
+    },
+    {
+      "path": "/api/cron/app-sales-digest",
+      "schedule": "30 4 * * 1"
     }
   ],
   "headers": [

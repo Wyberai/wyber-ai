@@ -25,6 +25,7 @@ export const JOBS: Job[] = [
   { path: '/api/cron/domain-sweep', cron: '*/15 * * * *', name: 'Domain order sweep', what: 'Carries on any paid domain order that did not finish, finishes bought domains whose connection was not ready, and emails you when an order stays stuck.', touchesCustomers: true },
   { path: '/api/cron/domain-reminders', cron: '0 5 * * *', name: 'Domain reminders', what: 'Emails people 30, 14, 7 and 1 days before a domain or Workspace order expires, and once after it has expired.', touchesCustomers: true },
   { path: '/api/cron/wpl-monthly-reminder', cron: '0 6 28-31 * *', name: 'Premier League reminder', what: 'Month-end reminder for the monthly contest.', touchesCustomers: true },
+  { path: '/api/cron/app-sales-digest', cron: '30 4 * * 1', name: 'Shop sales summary', what: 'Emails each shop owner their last seven days of confirmed sales from published apps (only while payments are switched on).', touchesCustomers: true },
 ]
 
 // ── a small cron matcher (minute hour day-of-month month day-of-week; * , - / supported) ──
