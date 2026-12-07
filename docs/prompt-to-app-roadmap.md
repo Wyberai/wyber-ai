@@ -35,14 +35,14 @@ marked where they are from memory. Execute one step at a time; each step ends wi
    - 1c. Prove persistence in a browser: create a record, reload, still there; a second user cannot see it. *verify-app `--flow` exists; needs a connected test project*
    - 1d. Offer the connect step inside the build flow, before the app is called finished, for any app that needs data.
 2. Roles and permissions (owner, staff, client). *missing in general*
-3. File storage (uploads, documents, images). *verify*
+3. File storage (uploads, documents, images). *partial: built 7 Dec, Data readiness now reads uploads (never saved, stored as text, no storage rules in the project, private-looking documents on public links, no type or size limit); live bucket not checked*
 4. Safe schema changes on live data (never drop customer rows). *partial: built 7 Dec, destructive SQL is held back and explained; no automatic backup or confirm button yet*
 5. Realistic starter data. *exists (Actions: sample data)*
 
 ### Layer 2: rails every business needs
 6. Payments: checkout, subscriptions, webhooks, tax, invoices (Dodo, Stripe, Razorpay). *pieces exist; verify wiring into generated apps*
 7. Transactional and outbound email (Continuum) and WhatsApp (Sendkar). *pieces exist; verify*
-8. Scheduled jobs (reminders, recurring work). *missing for generated apps*
+8. Scheduled jobs (reminders, recurring work). *partial: built 7 Dec, daily "unfinished checkouts" email to the shop owner (never to the visitor, because an order's address is typed by the visitor and unchecked). Per-app custom jobs still missing*
 9. Owner notifications. *partial (lead emails from `public_` forms exist)*
 
 ### Layer 3: proof that it works

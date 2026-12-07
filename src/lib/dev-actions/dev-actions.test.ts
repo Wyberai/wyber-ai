@@ -15,6 +15,38 @@ const ctx = (files: Record<string, string>, publishedUrl: string | null = null):
 const ids = (r: { findings: { id: string }[] }) => r.findings.map(f => f.id)
 const publicDns = async () => ['93.184.216.34']
 
+describe('uploads in data readiness', () => {
+  const run = (files: Record<string, string>) => ids(dataReadiness(ctx(files)))
+  it('says nothing when the app takes no files', () => {
+    expect(run({ 'src/App.tsx': 'export default function A(){ return <p>hi</p> }' })).not.toContain('upload-not-saved')
+  })
+  it('flags a file that is only shown on the page', () => {
+    expect(run({ 'src/App.tsx': 'const u = URL.createObjectURL(e.target.files[0]); <input type="file" />' })).toContain('upload-not-saved')
+  })
+  it('flags files kept as text in the browser', () => {
+    expect(run({ 'src/App.tsx': 'const r = new FileReader(); r.readAsDataURL(f); localStorage.setItem("p", r.result); <input type="file" accept="image/*" />' })).toContain('upload-not-saved')
+  })
+  it('flags a file stored as text in a database row', () => {
+    const r = run({ 'src/App.tsx': 'r.readAsDataURL(f); supabase.storage.from("b").upload(p, f); supabase.from("docs").insert({ data: r.result }); <input type="file" />' })
+    expect(r).toContain('upload-in-database')
+  })
+  it('asks for storage rules when the project has a schema but none for storage', () => {
+    const r = run({ 'src/App.tsx': 'supabase.storage.from("docs").upload(p, f); if (f.size > 1e6) return; <input type="file" />', 'supabase/schema.sql': 'create table docs (id uuid primary key);' })
+    expect(r).toContain('storage-no-policy')
+    expect(r).not.toContain('upload-unchecked')
+  })
+  it('does not ask when the schema already sets storage rules', () => {
+    const r = run({ 'src/App.tsx': 'supabase.storage.from("docs").upload(p, f); <input type="file" accept=".pdf" />', 'supabase/schema.sql': 'create policy p on storage.objects for insert to authenticated with check (true);' })
+    expect(r).not.toContain('storage-no-policy')
+  })
+  it('flags private-looking documents behind a public link', () => {
+    expect(run({ 'src/App.tsx': 'const { data } = supabase.storage.from("kyc").getPublicUrl(p); // passport scan\n<input type="file" accept="image/*" />' })).toContain('private-file-public-link')
+  })
+  it('flags uploads with no type or size limit', () => {
+    expect(run({ 'src/App.tsx': 'supabase.storage.from("b").upload(p, f); <input type="file" />' })).toContain('upload-unchecked')
+  })
+})
+
 describe('registry', () => {
   it('has unique ids, a positive price for each, and every group is used', () => {
     expect(new Set(ACTIONS.map(a => a.id)).size).toBe(ACTIONS.length)

@@ -43,6 +43,23 @@ export function readSchema(sources: [string, string][]): Table[] {
 
 const SQL_FILE = /\.sql$/i
 
+/** Files people upload: are they kept anywhere real, and are they kept safely? Reads the code only; it cannot see the live storage bucket. */
+export function uploadFindings(code: string, sql: string, findings: Finding[], passed: string[]): void {
+  const takesFiles = /type\s*=\s*['"{`]+file\b|type:\s*['"]file['"]|\bFileReader\b|\bdataTransfer\.files\b|\be\.target\.files\b|\.files\?\.\[0\]|\.files\[0\]/.test(code)
+  if (!takesFiles) return
+  const toStorage = /\.storage\s*\.\s*from\(/.test(code) || /\/api\/public\/|cloud-insert|FormData\(\)/.test(code) && /\bfetch\(/.test(code)
+  const asText = /readAsDataURL|btoa\(/.test(code)
+  const browserOnly = /createObjectURL/.test(code) || asText
+  if (!toStorage && browserOnly) findings.push({ id: 'upload-not-saved', severity: 'medium', title: 'Uploaded files are not saved anywhere', detail: asText && /localStorage|sessionStorage/.test(code) ? 'Files are turned into text and kept in this one browser, which holds only a few megabytes and is lost if the person clears it.' : 'Files are shown on the page but never sent to storage, so they disappear on reload and nobody else can open them.', fix: 'Connect a database and ask the AI to upload files to its storage and keep each file\'s link with the record.' })
+  else if (toStorage && asText && /\.from\(\s*['"`][\w.]+['"`]\s*\)\s*\.\s*(insert|upsert|update)\(/.test(code)) findings.push({ id: 'upload-in-database', severity: 'low', title: 'A file is stored as text inside a database row', detail: 'Large rows make every list slower and the database bigger and dearer.', fix: 'Upload the file to storage and save only its link in the row.' })
+  if (/\.storage\s*\.\s*from\(/.test(code)) {
+    if (sql && !/storage\.objects/i.test(sql)) findings.push({ id: 'storage-no-policy', severity: 'medium', title: 'The project does not say who may read or add files in storage', detail: 'No file here sets rules on storage.objects. Either uploads will be refused, or the bucket was made public by hand and anyone can open every file.', fix: 'Add storage policies for the signed-in user, and keep the bucket private unless the files are meant to be public.' })
+    if (/getPublicUrl\(/.test(code) && /\b(invoice|passport|id.?card|aadhaar|contract|resume|cv|medical|kyc|statement)\b/i.test(code)) findings.push({ id: 'private-file-public-link', severity: 'high', title: 'Documents that look private are shared by a public link', detail: 'getPublicUrl gives a link that works for anyone who has it, with no sign-in.', fix: 'Keep that bucket private and use signed links that expire (createSignedUrl).' })
+  }
+  if (!/\.size\b/.test(code) && !/\baccept\s*=/.test(code)) findings.push({ id: 'upload-unchecked', severity: 'low', title: 'Uploads are not limited by type or size', detail: 'Nothing checks the file before it is sent, so a very large or unexpected file can be uploaded.', fix: 'Limit the types with accept and refuse files over a set size before uploading.' })
+  else passed.push('Uploads check the file type or size')
+}
+
 export function dataReadiness(ctx: ActionContext): ActionResult {
   const code = codeFiles(ctx.files, /\.(tsx?|jsx?|mjs|vue|svelte)$/)
   const all = code.map(([, t]) => t).join('\n')
@@ -94,6 +111,8 @@ export function dataReadiness(ctx: ActionContext): ActionResult {
     }
     for (const q of queried) if (tables.length && !tables.some(t => t.name.toLowerCase() === q)) findings.push({ id: 'table-missing', severity: 'medium', title: `The code reads "${q}" but no file creates it`, detail: 'Either the table exists only in your database and is missing from the project, or the name is wrong.', fix: 'Add its schema to the project so a copy of the app can be set up from scratch.' })
   }
+
+  uploadFindings(all, sources.map(([, t]) => t).join('\n'), findings, passed)
 
   const summary = `Your app keeps its data in ${DATA_MODE_TEXT[mode]}.${findings.length ? ` ${findings.length} thing${findings.length === 1 ? '' : 's'} to look at.` : ' Nothing to fix in the files read.'}`
   const extra = ['## Where your data lives', '', `- ${DATA_MODE_TEXT[mode][0].toUpperCase()}${DATA_MODE_TEXT[mode].slice(1)}`, `- Tables found in the project: ${tables.length ? tables.map(t => t.name).join(', ') : 'none'}`, `- Real sign-in in the code: ${realAuth ? 'yes' : 'no'}`].join('\n')
