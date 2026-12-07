@@ -17,8 +17,8 @@ vi.mock('@/lib/ai-usage', () => ({ createAnthropic: () => ({}) }))
 vi.mock('@/lib/understand/model-call', () => ({ cheapModelCall: () => async (_system: string, user: string) => {
   if (modelFails) throw new Error('busy')
   // The strings are the last line of the request.
-  const list = JSON.parse(user.slice(user.lastIndexOf(String.fromCharCode(10)) + 1)) as string[]
-  return { text: JSON.stringify(list.map((_, i) => (i === 0 ? '$29 a month' : 'Bakery words'))), inputTokens: 1, outputTokens: 1 }
+  const asked = JSON.parse(user.slice(user.lastIndexOf(String.fromCharCode(10)) + 1)) as Record<string, string>
+  return { text: 'Here you go: ' + JSON.stringify(Object.fromEntries(Object.keys(asked).map(k => [k, k === '1' ? '$29 a month' : 'Bakery words']))), inputTokens: 1, outputTokens: 1 }
 } }))
 vi.mock('@/lib/project-access', () => ({ mayActOnProject: async () => allowed }))
 vi.mock('@/lib/supabase/server', () => ({

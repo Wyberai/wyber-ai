@@ -3549,7 +3549,11 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
   const dispatchTurn = useCallback(async (content: string, img: AttachedImage | null, hasAttachments = false, paletteId?: string | null) => {
     const isNewBuild = Object.keys(files ?? {}).length === 0;
     if (!img && !hasAttachments) {
-      const intent = classifyIntent(content, !isNewBuild);
+      // A new project already holds starter files. Until a real app replaces them, the first brief is a build, not a comment.
+      const st = useEditorStore.getState();
+      const entry = (st.files?.['src/App.tsx'] || st.files?.['App.tsx'] || st.files?.['src/App.jsx']) as { content?: string } | undefined;
+      const nothingBuilt = isNewBuild || !st.hasGeneratedFiles || isPlaceholderApp(entry?.content);
+      const intent = classifyIntent(content, !nothingBuilt);
       if (intent === 'CHAT' || intent === 'AMBIGUOUS') {
         await handleConversational(content, img, intent === 'CHAT');
         return;

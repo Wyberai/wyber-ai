@@ -31,6 +31,7 @@ const NUMBERS = new Set(['CountStats', 'StatBlock', 'StatsBanner', 'StatCounterG
 
 export const needsOwnerFacts = (id: string): string | null =>
   REVIEWS.has(id) ? 'Put in real words from your customers.'
+    : id === 'VersusTable' || id === 'ComparisonTable' ? 'Every tick is a claim about your business: keep only the true ones.'
     : NUMBERS.has(id) ? 'The numbers are blank or examples: put in your own.'
     : /Pric|Plan|PriceList/.test(id) ? 'Add your prices; none were made up.'
     : null
@@ -38,13 +39,13 @@ export const needsOwnerFacts = (id: string): string | null =>
 export function fillPrompt(componentLabel: string, business: string, slots: Slot[]): { system: string; user: string } {
   return {
     system: [
-      'You rewrite the sample text of a website component so that it is about one particular business. Return ONE JSON array of strings and nothing else.',
-      'The array has exactly as many strings as given, in the same order. Keep each about as long as the original, and keep its role (a heading stays a heading, a button stays a button).',
+      'You rewrite the sample text of a website component so that it is about one particular business. Return ONE JSON object and nothing else.',
+      'It has exactly the same numbered keys as the sample, each with your new string for that number, even where two samples are alike. Keep each about as long as the original, and keep its role (a heading stays a heading, a button stays a button).',
       'Use only facts given about the business. Never invent prices, numbers, years, awards, people\'s names, reviews or quotes. Where a fact is needed and not given, write a short plain placeholder such as "Add your price" or "A customer\'s words go here".',
       'No exclamation marks, no superlatives. No web addresses.',
       placeRule(business),
     ].join('\n'),
-    user: [`Component: ${componentLabel}`, `The business:\n${business.slice(0, 3000)}`, `Sample strings (${slots.length}):\n${JSON.stringify(slots.map(s => s.value))}`].join('\n\n'),
+    user: [`Component: ${componentLabel}`, `The business:\n${business.slice(0, 3000)}`, `Sample strings (${slots.length}):\n${JSON.stringify(Object.fromEntries(slots.map((s, i) => [i + 1, s.value])))}`].join('\n\n'),
   }
 }
 
@@ -72,6 +73,8 @@ export function applyWords(usage: string, slots: Slot[], words: string[]): strin
 /** Example amounts and counts in the sample are not this business's: counts become 0, so a blank is obvious. */
 export function blankNumbers(id: string, usage: string): string {
   let out = usage.replace(/(\b(?:price|monthly|yearly)\s*[:=]\s*)(['"])[^'"]*\2/g, '$1$2Ask us$2')
+  // "per visit" or "/month" belongs to the sample's price, not to "Ask us".
+  out = out.replace(/\bperiod="[^"]*"/g, 'period=""')
   if (NUMBERS.has(id)) out = out.replace(/(\bvalue\s*[:=]\s*\{?)\d[\d.]*/g, '$10')
   return out
 }
@@ -80,19 +83,33 @@ export type Filled = { ok: true; usage: string } | { ok: false; reason: string }
 
 export async function fillUsage(id: string, label: string, usage: string, business: string, call: ModelCall): Promise<Filled> {
   const base = blankNumbers(id, usage)
-  const slots = wordSlots(base)
+  // A price already blanked stays as it is; there is nothing to rewrite in it.
+  const slots = wordSlots(base).filter(s => s.value !== 'Ask us')
   if (!slots.length) return { ok: true, usage: base }
   const failed: Filled = { ok: false, reason: 'The words for your business could not be written just now, so nothing was added or charged. Try again.' }
-  try {
-    const p = fillPrompt(label, business, slots)
-    const reply = await call(p.system, p.user)
-    const json = /\[[\s\S]*\]/.exec(reply.text)?.[0]
-    const words = json ? (JSON.parse(json) as unknown) : null
-    if (!Array.isArray(words) || words.length !== slots.length || words.some(w => typeof w !== 'string')) return failed
-    return { ok: true, usage: applyWords(base, slots, slots.map((s, i) => safeWords(id, s.value, words[i] as string, business))) }
-  } catch {
-    return failed
+  const p = fillPrompt(label, business, slots)
+  // A second try costs a fraction of a cent and saves the person pressing the button again.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const words = readWords((await call(p.system, p.user)).text, slots.length)
+      if (words) return { ok: true, usage: applyWords(base, slots, slots.map((s, i) => safeWords(id, s.value, words[i], business))) }
+    } catch (e) {
+      console.error('[block-words]', id, e instanceof Error ? e.message : e)
+    }
   }
+  console.error('[block-words] no usable reply for', id)
+  return failed
+}
+
+/** One string for every slot, from a numbered object (or a list of the right length), whatever is written around it. */
+export function readWords(reply: string, count: number): string[] | null {
+  const json = /[[{][\s\S]*[\]}]/.exec(reply)?.[0]
+  if (!json) return null
+  try {
+    const value = JSON.parse(json) as Record<string, unknown> | unknown[]
+    const words = Array.isArray(value) ? (value.length === count ? value : null) : Array.from({ length: count }, (_, i) => value[String(i + 1)])
+    return words && words.every(w => typeof w === 'string') ? (words as string[]) : null
+  } catch { return null }
 }
 
 /** What is known about the business: its name, what the person asked for, and the words already on its pages. */

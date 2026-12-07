@@ -2,6 +2,7 @@
 // "Add login and database": one button once the database is connected. The screens are fixed and tested (lib/login-kit), so no AI and no credits.
 import { useCallback, useEffect, useState } from 'react'
 import { useEditorStore } from '@/store/editor'
+import { isPhoneProject } from '@/lib/is-phone-project'
 import { hasLogin } from '@/lib/login-kit/install'
 import { LOGIN_SQL } from '@/lib/login-kit/schema'
 import { supabaseRestHeaders } from '@/lib/supabase/keys'
@@ -15,7 +16,7 @@ const quiet = { padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(25
 
 export function AddLogin({ projectId }: { projectId: string }) {
   const files = useEditorStore(s => s.files)
-  const type = useEditorStore(s => s.project?.project_type)
+  const project = useEditorStore(s => s.project)
   const building = useEditorStore(s => s.isGenerating)
   const [connection, setConnection] = useState<Connection | null | undefined>(undefined)
   const [mode, setMode] = useState<'auto' | 'all' | 'button'>('auto')
@@ -25,7 +26,7 @@ export function AddLogin({ projectId }: { projectId: string }) {
   const [problem, setProblem] = useState('')
   const [copied, setCopied] = useState(false)
   const present = hasLogin(files as never)
-  const phone = type === 'mobile'
+  const phone = isPhoneProject(project, files as never)
 
   const readConnection = useCallback(async () => {
     try {

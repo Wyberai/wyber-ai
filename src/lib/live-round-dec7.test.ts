@@ -4,13 +4,15 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { transformSync } from 'esbuild'
 import { placeRule, localTrade } from './reference/local'
+import { classifyIntent } from './intent'
+import { isPhoneProject } from './is-phone-project'
 import { playbookFor } from './reference/playbooks'
 import { extractFactsFromText } from './build-spec/facts'
 import { heroElement, repairDoubledHeadline } from './hero-replace'
 import { sanitizeFiles } from './sanitize-files'
 import { addBlock } from './design-blocks'
 import { addNativeBlock, NATIVE_BLOCKS } from './native-blocks'
-import { applyWords, blankNumbers, fillPrompt, safeWords, wordSlots } from './block-words'
+import { applyWords, blankNumbers, fillPrompt, readWords, safeWords, wordSlots } from './block-words'
 import { GALLERY } from './component-gallery'
 
 const read = (p: string) => readFileSync(p, 'utf8')
@@ -51,6 +53,12 @@ describe('component words are about this business, with nothing made up', () => 
     expect(out).toContain('className="x"')
     // The result is still valid code, whatever the words held.
     expect(() => transformSync('const x = ' + out, { loader: 'tsx' })).not.toThrow()
+  })
+  it('accepts the reply however it is wrapped, and only when every slot is answered', () => {
+    expect(readWords('Sure: {"1":"a","2":"b"}', 2)).toEqual(['a', 'b'])
+    expect(readWords('{"1":"a"}', 2)).toBeNull()
+    expect(readWords('["a","b"]', 2)).toEqual(['a', 'b'])
+    expect(readWords('no', 2)).toBeNull()
   })
   it('tells the writer where the business is', () => {
     expect(fillPrompt('Price list', 'Name: Loaf House, a bakery in Pune', []).system).toContain('Shrewsbury')
@@ -96,8 +104,26 @@ describe('phone components', () => {
   it('the header has no button unless it does something', () => {
     expect(NATIVE_BLOCKS.find(b => b.id === 'MotionHero')!.source).toContain('{onPress ? <Pressable')
   })
-  it('are what the phone editor lists', () => {
-    expect(read('src/components/editor/DesignBlocks.tsx')).toContain("Boolean(files['App.tsx'] && !files['src/App.tsx']")
+  it('are what the phone editor lists, exactly as it holds a project', () => {
+    // No project_type, framework react-native, and the web starter file still there.
+    const files = { 'src/App.tsx': 'Your app will appear here', 'App.tsx': "import { View } from 'react-native'" }
+    expect(isPhoneProject({ framework: 'react-native' }, files)).toBe(true)
+    expect(isPhoneProject({ framework: 'react-vite' }, files)).toBe(true)
+    expect(isPhoneProject({ project_type: 'website' }, { 'src/App.tsx': 'x' })).toBe(false)
+    expect(read('src/components/editor/MobileLayout.tsx')).toContain("framework: 'react-native'")
+    expect(read('src/components/editor/DesignBlocks.tsx')).toContain('isPhoneProject(project, files)')
+  })
+})
+
+describe('a first brief is built, not chatted about', () => {
+  const brief = 'Sweet Crumb: a website for a neighbourhood bakery in Pune.'
+  it('routes a first brief with no verb to the builder', () => {
+    expect(classifyIntent(brief, false)).toBe('BUILD')
+    expect(classifyIntent('what does it cost?', false)).toBe('CHAT')
+    expect(read('src/components/editor/ChatPanel.tsx')).toContain('classifyIntent(content, !nothingBuilt)')
+  })
+  it('keeps the name the person wrote', () => {
+    expect(extractFactsFromText(brief).name).toBe('Sweet Crumb')
   })
 })
 

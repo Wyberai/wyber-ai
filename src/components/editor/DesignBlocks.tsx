@@ -4,6 +4,7 @@
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useEditorStore } from '@/store/editor'
+import { isPhoneProject } from '@/lib/is-phone-project'
 import { GALLERY, GALLERY_CATEGORIES, previewFilesFor, requestFor, type GalleryCategory, type GalleryOption } from '@/lib/component-gallery'
 import { sectionsOnPage, type Files } from '@/lib/design-blocks'
 import { blockPrice } from '@/lib/block-price'
@@ -27,8 +28,7 @@ export function DesignBlocks() {
   const project = useEditorStore(s => s.project)
   const building = useEditorStore(s => s.isGenerating)
   const setCredits = useEditorStore(s => s.setCredits)
-  // The phone editor does not always say its type, so the files do: a phone app starts at App.tsx, a web page under src.
-  const phone = project?.project_type === 'mobile' || Boolean(files['App.tsx'] && !files['src/App.tsx'] && !files['src/App.jsx'])
+  const phone = isPhoneProject(project, files)
   const software = project?.project_type === 'saas' || Boolean(files['src/Site.tsx'])
   const [category, setCategory] = useState<GalleryCategory>('Video and motion heroes')
   const [owned, setOwned] = useState<string[]>([])
