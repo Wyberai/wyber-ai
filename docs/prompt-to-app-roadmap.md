@@ -34,7 +34,7 @@ marked where they are from memory. Execute one step at a time; each step ends wi
    - 1b. Make Connect Supabase one click and proven on a real consent screen. *needs founder: consent screen, Connect on wyberai.com*
    - 1c. Prove persistence in a browser: create a record, reload, still there; a second user cannot see it. *verify-app `--flow` exists; needs a connected test project*
    - 1d. Offer the connect step inside the build flow, before the app is called finished, for any app that needs data.
-2. Roles and permissions (owner, staff, client). *missing in general*
+2. Roles and permissions (owner, staff, client). *built 7 Dec: "Add team, CRM and client portal" kit; rules tested on real Postgres, screens in real Chrome with a stand-in database; not yet on a real Supabase project. Same day: automatic check after a build (flag NEXT_PUBLIC_AUTO_CHECK), database copy download, private test link*
 3. File storage (uploads, documents, images). *partial: built 7 Dec, Data readiness now reads uploads (never saved, stored as text, no storage rules in the project, private-looking documents on public links, no type or size limit); live bucket not checked*
 4. Safe schema changes on live data (never drop customer rows). *partial: built 7 Dec, destructive SQL is held back and explained; no automatic backup or confirm button yet*
 5. Realistic starter data. *exists (Actions: sample data)*
