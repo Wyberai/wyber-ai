@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { createClient as createSessionClient } from '@/lib/supabase/server';
 import { projectRole } from '@/lib/project-access';
+import { redactDeep } from '@/lib/redact-secrets';
 
 // Pure service-role client — no cookies, safe to call during hydration
 function adminClient() {
@@ -58,7 +59,8 @@ export async function GET(req: NextRequest) {
     const messages = (data || []).map((m: any) => ({
       id: m.id,
       role: m.role,
-      content: m.content,
+      // Also hidden on the way out, for anything saved before keys were taken out on the way in.
+      content: redactDeep(m.content),
       timestamp: new Date(m.created_at).getTime(),
       status: 'done',
       filesChanged: m.files_changed || [],
@@ -81,7 +83,8 @@ export async function POST(req: NextRequest) {
     const { error } = await supabase.from('project_messages').insert({
       project_id: projectId,
       role,
-      content,
+      // Nothing that looks like a key is ever stored in a chat.
+      content: redactDeep(content),
       files_changed: filesChanged || [],
       // The client's own ChatMessage.id — lets a later edit-and-regenerate find
       // this exact row without guessing by created_at timestamp (client Date.now()

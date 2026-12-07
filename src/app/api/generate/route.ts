@@ -1,6 +1,7 @@
 ﻿import { internalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { redactDeep } from '@/lib/redact-secrets'
 import { createClient, createAdminClient, createServiceClient } from '@/lib/supabase/server'
 import { getTemplateReference } from '@/lib/template-reference'
 import { buildCosts, editCost, planCost } from '@/lib/pricing-facts'
@@ -3998,6 +3999,12 @@ async function handlePost(req: NextRequest) {
     // (it sends no modelTier), so a stale client, the MCP connector, or a
     // hand-crafted request can't pick Opus, Fable, GPT or WyberCode.
     modelTier = undefined
+    // Keys and passwords are taken out of everything the person typed or attached before it is used, sent to a model or saved.
+    // The project's own files are left alone (changing them would break code); publish and export scan those and refuse.
+    prompt = redactDeep(prompt)
+    history = redactDeep(history)
+    knowledge = redactDeep(knowledge)
+    attachedText = redactDeep(attachedText)
     // Set by the client from the 'plan' stage's response header (see
     // X-Build-Complexity below) and echoed back on every subsequent staged
     // request (scaffold/fill/wire) of the SAME build — reuses the one Haiku

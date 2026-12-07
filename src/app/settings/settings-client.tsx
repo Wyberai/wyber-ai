@@ -339,7 +339,10 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
   const [recentSpend, setRecentSpend] = useState<{ reason: string; amount: number; created_at: string }[]>([]);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
+    // The saved sign-in is read from this browser, with no round trip, so the page does not sit on "Loading" while the sign-in server answers.
+    // It only decides which rows to ask for: the database and the server routes still check the sign-in on every request.
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      const user = session?.user;
       if (!user) { router.push('/login'); return; }
       supabase.from('profiles').select('*').eq('id', user.id).single().then(({ data }) => {
         setProfile({ ...data, email: user.email });

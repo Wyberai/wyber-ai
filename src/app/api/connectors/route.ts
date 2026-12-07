@@ -3,6 +3,7 @@ import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { mayActOnProject } from '@/lib/project-access';
 import { encrypt, decrypt } from '@/lib/secrets-crypto';
 import { clearUntrustedConnector } from '@/lib/trusted-connector'
+import { publicConnector, isPrivateSupabaseKey } from '@/lib/public-connector'
 
 function safeDecrypt(val: string): string | null {
   if (!val) return val
@@ -40,10 +41,8 @@ export async function GET(req: NextRequest) {
     .eq('project_id', projectId)
     .eq('user_id', user.id);
 
-  const connectors = (data || []).map(c => ({
-    ...c,
-    api_key: safeDecrypt(c.api_key),
-  }))
+  // Saved keys stay on the server: see lib/public-connector.ts for the one public exception.
+  const connectors = (data || []).map(c => publicConnector(c, () => safeDecrypt(c.api_key)))
 
   return NextResponse.json({ connectors });
 }
@@ -56,6 +55,10 @@ export async function POST(req: NextRequest) {
   const { projectId, service, apiKey, config } = await req.json();
   if (typeof projectId !== 'string' || !projectId || typeof service !== 'string' || !service || typeof apiKey !== 'string' || !apiKey.trim()) {
     return NextResponse.json({ error: 'projectId, service and apiKey are required' }, { status: 400 });
+  }
+  // This key is written into the app's own code, so a private one would be published to the world.
+  if (service === 'supabase' && isPrivateSupabaseKey(apiKey.trim())) {
+    return NextResponse.json({ error: 'That is your Supabase secret (service role) key. Use the anon or publishable key here, and replace the secret key in Supabase if you have shared it.' }, { status: 400 });
   }
   // Only on a project the caller may change. Otherwise a row could be planted on someone else's project, which then
   // blocks the owner from connecting that service.
@@ -76,7 +79,7 @@ export async function POST(req: NextRequest) {
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ connector: data });
+  return NextResponse.json({ connector: publicConnector(data, () => apiKey) });
 }
 
 export async function DELETE(req: NextRequest) {

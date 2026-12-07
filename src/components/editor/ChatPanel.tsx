@@ -16,6 +16,7 @@ import { track } from '@/lib/track';
 import { useEditorStore } from '@/store/editor';
 import { useRef, useEffect, useState, useCallback, memo, useMemo, type ReactNode } from 'react';
 import { shouldOfferDatabase } from '@/lib/data-mode';
+import { redactSecrets, isSecretFileName, HIDDEN_KEY_NOTICE } from '@/lib/redact-secrets';
 import { riskMessage, sqlRisks, type SqlRisk } from '@/lib/sql-safety';
 import { mergeSchemaFile, SCHEMA_PATH } from '@/lib/schema-file';
 import { parseGenerationOutput, parseEditBlocks, cleanStreamingDisplay, extractProgressLines, extractReasoning } from '@/lib/file-parser';
@@ -1278,11 +1279,19 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     } else if (kind === 'text') {
       const tr = new FileReader();
       tr.onload = (e) => {
-        const text = (e.target?.result as string || '').slice(0, 20000);
-        setAttachedFiles(prev => [...prev, { localId, name: file.name, mimeType: file.type || 'text/plain', kind, size: file.size, text, uploading: true }]);
-        uploadAsset(file, localId);
+        const raw = (e.target?.result as string || '');
+        const clean = redactSecrets(raw);
+        const text = clean.text.slice(0, 20000);
+        // Uploaded files get a public link, so a file that holds keys is read (with the keys hidden) but never uploaded.
+        const hasSecrets = clean.found.length > 0 || isSecretFileName(file.name);
+        setAttachedFiles(prev => [...prev, { localId, name: file.name, mimeType: file.type || 'text/plain', kind, size: file.size, text, uploading: !hasSecrets }]);
+        if (hasSecrets) addMessage({ id: uid(), role: 'assistant', content: HIDDEN_KEY_NOTICE, timestamp: Date.now(), status: 'done' });
+        else uploadAsset(file, localId);
       };
       tr.readAsText(file);
+    } else if (isSecretFileName(file.name)) {
+      // A key or certificate file is refused outright: uploading would give it a public link.
+      addMessage({ id: uid(), role: 'assistant', content: HIDDEN_KEY_NOTICE, timestamp: Date.now(), status: 'done' });
     } else {
       setAttachedFiles(prev => [...prev, { localId, name: file.name, mimeType: file.type, kind, size: file.size, uploading: true }]);
       uploadAsset(file, localId);
@@ -3631,7 +3640,10 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
     lastSendRef.current = { text: input.trim(), at: Date.now() };
     sendingRef.current = true;
     try {
-      const userMsg = input.trim();
+      // Keys are taken out before the message is shown, sent or saved.
+      const typed = redactSecrets(input.trim());
+      const userMsg = typed.text;
+      if (typed.found.length) addMessage({ id: uid(), role: 'assistant', content: HIDDEN_KEY_NOTICE, timestamp: Date.now(), status: 'done' });
       const img = attachedImage;
       const hasAttachments = attachedFiles.length > 0;
       setInput('');

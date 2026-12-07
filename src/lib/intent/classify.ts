@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { redactText } from '../redact-secrets'
 import { AUDIENCES, JOBS, STAGES, INTENT_LANGS, type Door, type Intent, type IntentLang } from './types'
 
 // Prompt + validation for the visitor-intent classifier (Haiku 5.5, see
@@ -13,7 +14,7 @@ export const MAX_PAIN = 140
 
 /** Remove emails and long digit runs before the text goes anywhere (model, logs). */
 export function redactPII(text: string): string {
-  return text
+  return redactText(text)
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]')
     .replace(/(?:\+?\d[\s-]?){8,}/g, '[number]')
 }

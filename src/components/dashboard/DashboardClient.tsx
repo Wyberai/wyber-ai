@@ -1,6 +1,7 @@
 ﻿'use client';
 import { useEffect } from 'react';
 import { OwnKeySwitch, OWN_KEY_EVENT } from '@/components/OwnKeySwitch';
+import { redactText } from '@/lib/redact-secrets';
 import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { useState, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -421,8 +422,10 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
     if (!p) { openChooser(); return; }
     startProject(p, detectType(p));
   };
-  const startProject = async (prompt?: string, type: ProjectType = 'app', nameOverride?: string, skipFacts = false) => {
+  const startProject = async (typed?: string, type: ProjectType = 'app', nameOverride?: string, skipFacts = false) => {
     if (!profile?.id || creating) return;
+    // A key typed into the build box is taken out here, before the project is named or saved with it.
+    const prompt = typed === undefined ? undefined : redactText(typed);
     // A typed website brief with no business facts in it: ask once for the four that matter (optional, both buttons build).
     if (!skipFacts && shouldAskWebsiteFacts(prompt, type)) { setFactsGate({ prompt: prompt as string, nameOverride }); return; }
     setCreating(true);

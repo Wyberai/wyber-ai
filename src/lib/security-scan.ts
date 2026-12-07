@@ -69,6 +69,10 @@ const looksReal = (value: string) => !PLACEHOLDER.test(value) && new Set(value.s
 const isJustAName = (value: string) => /^[A-Z0-9]*(_[A-Z0-9]+)+$/.test(value) || /^[a-z]+([_.-][a-z]+)+$/.test(value)
 const anyReal = (content: string, pattern: RegExp, group = 0) => [...content.matchAll(pattern)].some(m => looksReal(m[group]) && !(group && isJustAName(m[group])))
 
+/** The key shapes known here, for hiding them in typed text (lib/redact-secrets.ts). One list, so the two never drift apart. */
+export const KNOWN_KEY_SHAPES: { name: string; pattern: RegExp }[] = [...SECRET_PATTERNS, ...KEY_FORMATS]
+export const isRealLookingKey = (value: string) => looksReal(value)
+
 /** What to tell the owner when something is stopped from leaving the editor. */
 export function secretBlockedMessage(action: string, findings: { file: string; name: string }[]): string {
   const summary = findings.slice(0, 5).map(f => `${f.name} in ${f.file}`).join('; ')
