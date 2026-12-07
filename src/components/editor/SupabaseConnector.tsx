@@ -187,6 +187,7 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
                 <span style={{ fontSize: 13, fontWeight: 600, color: '#22c55e' }}>{t('supabaseConnectedLabel')}</span>
               </div>
               {developer && <div style={{ fontSize: 12, color: '#52526a', fontFamily: 'monospace' }}>{connected.config?.url}</div>}
+              {project?.id && <a href={`/api/connectors/supabase/backup?projectId=${encodeURIComponent(project.id)}`} download style={{ display: 'inline-block', marginTop: 8, fontSize: 12, color: '#22c55e' }}>Download a copy of my data</a>}
             </div>
             <div style={{ fontSize: 12, color: '#8b8b9a', marginBottom: 16 }}>
               {t('connectedExplainer')}

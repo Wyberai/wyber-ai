@@ -130,6 +130,7 @@ export async function proxy(request: NextRequest) {
     path.startsWith('/brief/') ||
     // A client's private preview of a project (/preview/<unguessable token>): clients are not signed in.
     path.startsWith('/preview/') ||
+    path.startsWith('/try/') ||
     // Inventory intelligence demo — live under /app/inventory, public for customer demos.
     path.startsWith('/app/inventory') ||
     path.startsWith('/complexity-guide') ||

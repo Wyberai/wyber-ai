@@ -1,4 +1,5 @@
 'use client';
+import { TestLinkCard } from './TestLinkCard';
 import { useState } from 'react';
 import { useEditorStore, type FileNode } from '@/store/editor';
 import { ACTIONS, GROUPS, type ActionDef } from '@/lib/dev-actions/registry';
@@ -106,6 +107,8 @@ export function ActionsPanel({ projectId, onSwitchToChat }: { projectId: string;
           onSave={saveReport} onAddFiles={addFiles} onFix={fixWithAi} onClose={() => { setResult(null); setSaved(null); }} />
       )}
       {error && <div role="alert" style={{ fontSize: 12.5, color: '#F0524B', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{error}</div>}
+
+      <TestLinkCard projectId={projectId} />
 
       {GROUPS.map(g => (
         <section key={g.id} aria-label={g.label} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
