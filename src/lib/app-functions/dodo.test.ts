@@ -82,7 +82,7 @@ function setup(secrets: Record<string, string> = { PAY_DODO_API_KEY: 'k', PAY_DO
   return { ctx, orders, paid }
 }
 const hook = (raw: string, when = 1_800_000_000) => (n: string) => ({ 'webhook-id': 'msg_1', 'webhook-timestamp': String(when), 'webhook-signature': new Webhook(SECRET).sign('msg_1', new Date(when * 1000), raw) } as Record<string, string>)[n] ?? null
-const evt = (type: string, meta: unknown = { order_id: 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001' }) => JSON.stringify({ type, data: { payment_id: 'pay_1', total_amount: 3190, currency: 'EUR', metadata: meta, customer: { email: 'b@example.com' } } })
+const evt = (type: string, meta: unknown = { order_id: 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001' }, extra: Record<string, unknown> = {}) => JSON.stringify({ type, data: { payment_id: 'pay_1', total_amount: 3190, currency: 'EUR', product_cart: [{ product_id: 'pdt_abc123', quantity: 1 }], metadata: meta, customer: { email: 'b@example.com' }, ...extra } })
 
 describe('dodo orders through the gateway', () => {
   it('starts a checkout and returns only the address; refuses when the webhook secret is not saved', async () => {
@@ -116,5 +116,33 @@ describe('dodo orders through the gateway', () => {
     const failed = evt('payment.failed')
     await handleWebhook('dodo', PID, failed, hook(failed), { ...ctx, now: () => 1_800_000_010 * 1000 })
     expect(orders[0].status).toBe('failed')
+  })
+})
+
+describe('a signed dodo payment must be for what the order asked for', () => {
+  async function pay(extra: Record<string, unknown>) {
+    const { ctx, orders, paid } = setup()
+    await handleAppFunction({ projectId: PID, action: 'checkout.create', input: { item: 'pro' } }, ctx)
+    const raw = evt('payment.succeeded', undefined, extra)
+    await handleWebhook('dodo', PID, raw, hook(raw), { ...ctx, now: () => 1_800_000_010 * 1000 })
+    return { status: orders[0].status, paid }
+  }
+  it("settles when the product and quantity are the order's", async () => {
+    expect((await pay({})).status).toBe('paid')
+  })
+  it('does not settle an expensive order from a payment for a different, cheaper product carrying its order id', async () => {
+    const r = await pay({ product_cart: [{ product_id: 'pdt_cheap', quantity: 1 }] })
+    expect(r.status).toBe('mismatch')
+    expect(r.paid).toEqual([])
+  })
+  it('refuses a wrong quantity, an extra product in the cart, and an event with no cart at all', async () => {
+    expect((await pay({ product_cart: [{ product_id: 'pdt_abc123', quantity: 5 }] })).status).toBe('mismatch')
+    expect((await pay({ product_cart: [{ product_id: 'pdt_abc123', quantity: 1 }, { product_id: 'pdt_other', quantity: 1 }] })).status).toBe('mismatch')
+    expect((await pay({ product_cart: undefined })).status).toBe('mismatch')
+  })
+  it("refuses an underpayment in the order's own currency, and allows a higher total (tax) or another currency", async () => {
+    expect((await pay({ currency: 'USD', total_amount: 100 })).status).toBe('mismatch')
+    expect((await pay({ currency: 'USD', total_amount: 3190 })).status).toBe('paid')
+    expect((await pay({ currency: 'EUR', total_amount: 100 })).status).toBe('paid')
   })
 })

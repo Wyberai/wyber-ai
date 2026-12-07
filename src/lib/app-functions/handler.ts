@@ -146,11 +146,13 @@ export async function handleWebhook(provider: string, projectId: string, raw: st
     const order = await ctx.store.getOrder(project.id, orderId)
     if (!order) return { status: 200, body: { ok: true, ignored: true } }
     const type = String(event.type ?? '')
-    // The price of a Dodo order is the price of the Dodo product our own price list points at, which the buyer cannot change, and Dodo may add tax
-    // or show another currency, so the amount is not compared here as it is for Stripe and Razorpay.
+    // A signed event is not enough: it must be a payment for the product and quantity this order was created for. Anyone can start a Dodo payment of
+    // their own (for a cheaper product, say) and try to attach one of our order ids to it, so the product is checked against our price list here.
+    // Dodo may add tax or show another currency, so the amount is only compared when it is reported in the order's own currency.
     if (type === 'payment.succeeded') {
-      const moved = await ctx.store.settle(order.id, 'paid')
-      if (moved) await paid(ctx, order, project, String(asObj(data.customer).email ?? '') || null)
+      const ok = dodoPaymentMatches(data, order, checkout)
+      const moved = await ctx.store.settle(order.id, ok ? 'paid' : 'mismatch')
+      if (moved && ok) await paid(ctx, order, project, String(asObj(data.customer).email ?? '') || null)
     } else if (type === 'payment.failed') await ctx.store.settle(order.id, 'failed')
     return { status: 200, body: { ok: true } }
   }
@@ -177,4 +179,16 @@ async function settleChecked(ctx: Ctx, project: ProjectRow, order: OrderRow, rep
 /** Receipts, once per order, after the status has really changed. A failure here is logged and never changes the order. */
 async function paid(ctx: Ctx, order: OrderRow, project: ProjectRow, providerEmail: string | null): Promise<void> {
   try { await ctx.onPaid?.(order, project, order.email || providerEmail) } catch (e) { console.error('[app-fn] receipt failed:', String(e).slice(0, 200)) }
+}
+
+/** Does this Dodo payment cover exactly what the order asked for: only our price list's product for this item, in the quantity ordered, and not less than the price when the currency is ours. */
+export function dodoPaymentMatches(data: Record<string, unknown>, order: OrderRow, checkout: CheckoutConfig): boolean {
+  const item = Object.prototype.hasOwnProperty.call(checkout.items, order.item_key) ? checkout.items[order.item_key] : undefined
+  if (!item?.productId) return false
+  const cart = Array.isArray(data.product_cart) ? (data.product_cart as unknown[]).map(asObj) : []
+  if (cart.length < 1 || !cart.every(e => e.product_id === item.productId)) return false
+  if (cart.reduce((n, e) => n + Number(e.quantity ?? 0), 0) !== order.quantity) return false
+  const reported = Number(data.total_amount)
+  if (String(data.currency ?? '').toUpperCase() === order.currency.toUpperCase() && Number.isFinite(reported) && reported < order.amount) return false
+  return true
 }
