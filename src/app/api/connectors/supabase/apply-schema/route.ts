@@ -3,6 +3,7 @@ import { platformRef } from '@/lib/platform-ref'
 import { createClient } from '@/lib/supabase/server'
 import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
 import { runSql } from '@/lib/supabase-management'
+import { sqlRisks } from '@/lib/sql-safety'
 
 /**
  * Auto-apply the schema SQL a build emits ("SQL TO RUN IN SUPABASE DASHBOARD"
@@ -33,6 +34,10 @@ export async function POST(req: NextRequest) {
   if (sql.length > 20_000) {
     return NextResponse.json({ error: 'SQL too large' }, { status: 400 })
   }
+
+  // Hold back anything that destroys data or weakens protection. Nothing runs, and the client explains why.
+  const risks = sqlRisks(sql)
+  if (risks.length) return NextResponse.json({ applied: false, reason: 'needs-confirmation', risks })
 
   // Ownership is enforced by the user_id match inside these lookups.
   const conn = await getAnonConnector(supabase, projectId, user.id)

@@ -36,7 +36,7 @@ marked where they are from memory. Execute one step at a time; each step ends wi
    - 1d. Offer the connect step inside the build flow, before the app is called finished, for any app that needs data.
 2. Roles and permissions (owner, staff, client). *missing in general*
 3. File storage (uploads, documents, images). *verify*
-4. Safe schema changes on live data (never drop customer rows). *missing*
+4. Safe schema changes on live data (never drop customer rows). *partial: built 7 Dec, destructive SQL is held back and explained; no automatic backup or confirm button yet*
 5. Realistic starter data. *exists (Actions: sample data)*
 
 ### Layer 2: rails every business needs
@@ -83,3 +83,4 @@ marked where they are from memory. Execute one step at a time; each step ends wi
 ## Log
 - 7 Dec: roadmap written. 1a built (Data readiness action, 40 credits), local, not pushed.
 - 7 Dec: decisions 1-4 agreed. 1d built: after a build, an app with sign-in or business records whose data stays in memory or in the browser gets a "Save your data: connect a database" button in the chat's next-step row (opens Connect Supabase). Shared helper `src/lib/data-mode.ts`; Data readiness now recognises the platform's local-first store (wyber-store) as browser-only. Not yet seen on a preview.
+- 7 Dec: step 4 (partly) built: `src/lib/sql-safety.ts`. Both apply-schema routes now hold back SQL that drops tables or columns, truncates, deletes or updates with no condition, disables row-level security or opens write access to everyone; the chat explains what was held back and that nothing changed. Still missing: a confirm button, an automatic data backup before a risky change.

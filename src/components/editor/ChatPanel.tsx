@@ -16,6 +16,7 @@ import { track } from '@/lib/track';
 import { useEditorStore } from '@/store/editor';
 import { useRef, useEffect, useState, useCallback, memo, useMemo, type ReactNode } from 'react';
 import { shouldOfferDatabase } from '@/lib/data-mode';
+import { riskMessage, type SqlRisk } from '@/lib/sql-safety';
 import { parseGenerationOutput, parseEditBlocks, cleanStreamingDisplay, extractProgressLines, extractReasoning } from '@/lib/file-parser';
 import { applyEdits } from '@/lib/patch-applier';
 import { STARTER_TEMPLATES, isPlaceholderApp } from '@/lib/starter-templates';
@@ -2417,8 +2418,10 @@ const storeProjectId = useEditorStore.getState().project?.id;
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ projectId: resolvedProjectId, sql: schemaSql }),
-        }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string }) => {
-          if (d.applied) {
+        }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string; risks?: SqlRisk[] }) => {
+          if (d.reason === 'needs-confirmation' && d.risks?.length) {
+            addMessage({ id: uid(), role: 'assistant', content: riskMessage(d.risks) + '\n\n```sql\n' + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
+          } else if (d.applied) {
             addMessage({ id: uid(), role: 'assistant', content: t('dbSetupAutoMsgCloud'), timestamp: Date.now(), status: 'done' });
           } else if (d.reason === 'no-cloud-database' || d.reason === 'no-credentials') {
             addMessage({ id: uid(), role: 'assistant', content: t('dbCloudNotReadyMsg') + '\n\n```sql\n' + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
@@ -2431,8 +2434,10 @@ const storeProjectId = useEditorStore.getState().project?.id;
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ projectId: resolvedProjectId, sql: schemaSql }),
-        }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string }) => {
-          if (d.applied) {
+        }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string; risks?: SqlRisk[] }) => {
+          if (d.reason === 'needs-confirmation' && d.risks?.length) {
+            addMessage({ id: uid(), role: 'assistant', content: riskMessage(d.risks) + '\n\n```sql\n' + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
+          } else if (d.applied) {
             addMessage({ id: uid(), role: 'assistant', content: t('dbSetupAutoMsg'), timestamp: Date.now(), status: 'done' });
           } else if (d.reason === 'oauth-expired') {
             addMessage({ id: uid(), role: 'assistant', content: t('dbOauthExpiredMsg') + '\n\n```sql\n' + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
