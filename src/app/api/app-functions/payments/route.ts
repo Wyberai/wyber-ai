@@ -5,6 +5,7 @@ import { encrypt } from '@/lib/secrets-crypto'
 import { appFunctionsEnabled } from '@/lib/app-functions/flag'
 import { CONFIG_PATH, SECRET_NAMES, configFileContent, parseCheckout, readConfig } from '@/lib/app-functions/config'
 import { checkKeys } from '@/lib/app-functions/providers'
+import { parseInvoiceSettings, readInvoiceSettings } from '@/lib/app-functions/invoice'
 import { CLIENT_PATH, clientSource } from '@/lib/app-functions/client-file'
 
 // The owner connects payments for one project: the provider keys (checked with the provider first, then saved encrypted in their vault, never in the
@@ -39,6 +40,7 @@ export async function GET(req: NextRequest) {
   const { data: subscriptions } = await own.admin.from('app_subscriptions').select('id, item_name, billing, amount, currency, status, cancel_at_period_end, current_period_end, email').eq('project_id', projectId).order('created_at', { ascending: false }).limit(50)
   return NextResponse.json({
     subscriptions: subscriptions ?? [],
+    invoice: readInvoiceSettings(own.project.files as Record<string, { content?: string }>),
     connected: true, provider: cfg.checkout.provider, mode: cfg.checkout.mode, currency: cfg.checkout.currency, items: cfg.checkout.items,
     keysSaved: SECRET_NAMES[cfg.checkout.provider].required.every(n => have.has(n)), webhookSecretSaved: have.has(SECRET_NAMES[cfg.checkout.provider].webhook),
     webhookUrl: `${origin()}/api/app-fn/webhook/${cfg.checkout.provider}/${projectId}`, orders: orders ?? [],
@@ -54,6 +56,10 @@ export async function POST(req: NextRequest) {
   const projectId = String(b?.projectId ?? '')
   if (!projectId) return refuse(400, 'Missing project.')
 
+  // Invoice details: left out keeps what is saved, an empty business name turns invoices off.
+  const typedInvoice = (b as { invoice?: unknown } | null)?.invoice
+  const invoiceSettings = typedInvoice === undefined ? undefined : parseInvoiceSettings(typedInvoice)
+  if (typeof invoiceSettings === 'string') return refuse(400, invoiceSettings)
   const parsed = parseCheckout({ provider: b?.provider, mode: b?.mode, currency: b?.currency, items: b?.items, ...(b?.maxTotal !== undefined ? { maxTotal: b.maxTotal } : {}) })
   if (!parsed.ok) return refuse(400, parsed.error)
   const { checkout } = parsed
@@ -93,7 +99,7 @@ export async function POST(req: NextRequest) {
     if (error) return refuse(500, 'Could not save the keys safely.')
   }
   const files = { ...((own.project.files ?? {}) as Record<string, unknown>) }
-  files[CONFIG_PATH] = { path: CONFIG_PATH, content: configFileContent(checkout), language: 'json' }
+  files[CONFIG_PATH] = { path: CONFIG_PATH, content: configFileContent(checkout, invoiceSettings === undefined ? readInvoiceSettings(files as Record<string, { content?: string }>) : invoiceSettings), language: 'json' }
   files[CLIENT_PATH] = { path: CLIENT_PATH, content: clientSource(projectId, origin(), checkout.provider), language: 'typescript' }
   const { error } = await own.admin.from('projects').update({ files, updated_at: now }).eq('id', projectId)
   if (error) return refuse(500, 'Could not add the files to the project.')

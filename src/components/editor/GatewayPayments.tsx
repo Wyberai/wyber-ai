@@ -12,6 +12,7 @@ type Billing = 'once' | 'month' | 'year'
 interface Row { name: string; price: string; productId: string; billing: Billing }
 interface State {
   connected: boolean; provider?: Provider; mode?: 'test' | 'live'; currency?: string; items?: Record<string, PayItem>; keysSaved?: boolean; webhookSecretSaved?: boolean; webhookUrl?: string
+  invoice?: { businessName: string; address: string; taxId: string; taxName: string; taxRate: number } | null
   subscriptions?: { id: string; item_name: string; status: string; cancel_at_period_end: boolean; email: string | null }[]
   orders?: { id: string; item_name: string; quantity: number; amount: number; currency: string; status: string; created_at: string }[]
 }
@@ -40,6 +41,7 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ webhookUrl: string; next: string } | null>(null);
+  const [inv, setInv] = useState({ businessName: '', address: '', taxId: '', taxName: '', taxRate: '' });
   const setFiles = useEditorStore(s => s.setFiles);
   const [found, setFound] = useState<string | null>(null);
 
@@ -67,7 +69,7 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
     const typed = Object.fromEntries(Object.entries(secrets).filter(([, v]) => v.trim()));
     setBusy(true);
     try {
-      const res = await fetch('/api/app-functions/payments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, provider, currency, items, secrets: typed, ...(provider === 'dodo' ? { mode } : {}) }) });
+      const res = await fetch('/api/app-functions/payments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, provider, currency, items, secrets: typed, ...(provider === 'dodo' ? { mode } : { invoice: inv }) }) });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setError(j.error || 'Could not connect payments.'); return; }
       // The server wrote the two files; put the same copies in the editor so a later save does not undo them.
@@ -90,6 +92,8 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
       setProvider(state.provider ?? 'razorpay'); setCurrency(state.currency ?? 'INR'); setMode(state.mode ?? 'test');
       setRows(Object.values(state.items).map(i => ({ name: i.name, price: (i.amount / 100).toString(), productId: i.productId ?? '', billing: (i.billing ?? 'once') as Billing })));
     }
+    const was = state?.invoice;
+    setInv({ businessName: was?.businessName ?? '', address: was?.address ?? '', taxId: was?.taxId ?? '', taxName: was?.taxName ?? '', taxRate: was?.taxRate ? String(was.taxRate) : '' });
     setDone(null); setEditing(true);
   };
 
@@ -153,6 +157,21 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
           {names.map(n => (
             <input key={n} type="password" autoComplete="off" value={secrets[n] ?? ''} onChange={e => setSecrets({ ...secrets, [n]: e.target.value })} placeholder={LABEL[n] ?? n} style={input} aria-label={LABEL[n] ?? n} />
           ))}
+          {provider !== 'dodo' && (
+            <details>
+              <summary style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ide-text)', cursor: 'pointer' }}>Invoices (optional)</summary>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 }}>
+                <div style={{ fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.5 }}>Fill these in and each sale gets a numbered invoice, linked in the receipt. Your prices are treated as already including tax, so nothing extra is charged. Check the invoice with your accountant.</div>
+                <input value={inv.businessName} onChange={e => setInv({ ...inv, businessName: e.target.value })} placeholder="Business name" aria-label="Business name" style={input} />
+                <textarea value={inv.address} onChange={e => setInv({ ...inv, address: e.target.value })} placeholder="Business address" aria-label="Business address" rows={2} style={{ ...input, resize: 'vertical' }} />
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <input value={inv.taxName} onChange={e => setInv({ ...inv, taxName: e.target.value })} placeholder="Tax, e.g. GST" aria-label="Tax name" style={{ ...input, width: 100 }} />
+                  <input value={inv.taxRate} onChange={e => setInv({ ...inv, taxRate: e.target.value })} placeholder="Rate %" inputMode="decimal" aria-label="Tax rate percent" style={{ ...input, width: 70 }} />
+                  <input value={inv.taxId} onChange={e => setInv({ ...inv, taxId: e.target.value })} placeholder="Registration number" aria-label="Tax registration number" style={{ ...input, flex: 1 }} />
+                </div>
+              </div>
+            </details>
+          )}
           {error && <div role="alert" style={{ fontSize: 12, color: '#f87171' }}>{error}</div>}
           <div style={{ display: 'flex', gap: 6 }}>
             <button type="button" disabled={busy} onClick={connect} style={btn()}>{busy ? 'Checking your keys…' : state.connected ? 'Save changes' : 'Connect payments'}</button>

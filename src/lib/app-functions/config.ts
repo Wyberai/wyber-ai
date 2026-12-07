@@ -73,6 +73,7 @@ export const SECRET_NAMES: Record<Provider, { required: string[]; webhook: strin
   dodo: { required: ['PAY_DODO_API_KEY', 'PAY_DODO_WEBHOOK_SECRET'], webhook: 'PAY_DODO_WEBHOOK_SECRET' },
 }
 
-export function configFileContent(checkout: CheckoutConfig): string {
-  return JSON.stringify({ checkout }, null, 2) + '\n'
+/** `invoice` is the owner's invoice details (lib/app-functions/invoice.ts), kept beside the price list. Neither holds a secret. */
+export function configFileContent(checkout: CheckoutConfig, invoice: object | null = null): string {
+  return JSON.stringify(invoice ? { checkout, invoice } : { checkout }, null, 2) + '\n'
 }
