@@ -29,7 +29,7 @@ describe('personal rules', () => {
   })
   it('the build route uses the signed-in user, before project knowledge', () => {
     const route = fs.readFileSync('src/app/api/generate/route.ts', 'utf8')
-    expect(route).toContain('loadPersonalRules(user.id)')
+    expect(route).toContain('loadPersonalRules(user.id, ')
     expect(route.indexOf('perRequestParts.push(userRulesPrompt(personalRules))')).toBeGreaterThan(-1)
     expect(route.indexOf('perRequestParts.push(userRulesPrompt(personalRules))')).toBeLessThan(route.indexOf('perRequestParts.push(knowledgeContext)'))
   })

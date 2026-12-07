@@ -6,6 +6,7 @@ import { useT } from '@/lib/i18n/useT';
 import { EDITOR_TOOLS_STRINGS } from '@/lib/i18n/dict/editor-tools';
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common';
 import { MyRules } from './MyRules';
+import { MySkills } from './MySkills';
 import { McpConnections } from './McpConnections';
 import { ProjectGuide } from './ProjectGuide';
 import { ProjectMemory } from './ProjectMemory';
@@ -227,6 +228,7 @@ export function KnowledgePanel({ projectId }: Props) {
         ? <McpConnections onAdd={(source, tool, text) => handleChange(`${localValue.trimEnd()}${localValue.trim() ? '\n\n' : ''}${asKnowledgeNote(source, tool, text)}`)} />
         : null}
       <MyRules />
+      <MySkills />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );

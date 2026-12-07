@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { redactDeep } from '@/lib/redact-secrets'
+import { loadSkillsFor } from '@/lib/user-skills'
 import { createClient, createAdminClient, createServiceClient } from '@/lib/supabase/server'
 import { getTemplateReference } from '@/lib/template-reference'
 import { buildCosts, editCost, planCost } from '@/lib/pricing-facts'
@@ -3762,11 +3763,13 @@ async function loadProjectMemory(projectId: string): Promise<string> {
   } catch { return '' }
 }
 
-// The signed-in builder's own rules (never taken from the request body).
-async function loadPersonalRules(userId: string): Promise<string> {
+// The signed-in builder's own rules, and whichever of their skills this request calls for (never taken from the request body).
+async function loadPersonalRules(userId: string, request: string): Promise<string> {
   try {
     // (createServiceClient is imported at the top)
-    return await loadUserRules(createServiceClient(), userId)
+    const db = createServiceClient()
+    const [rules, skills] = await Promise.all([loadUserRules(db, userId), loadSkillsFor(db, userId, request)])
+    return [rules, skills.trim()].filter(Boolean).join('\n\n')
   } catch { return '' }
 }
 
@@ -5177,7 +5180,7 @@ ${code}
       // Client pre-loads the full template files before scaffold runs, so hint is
       // skipped when template files are already in fileContext (hasExisting=true).
       (!hasExisting && stage !== 'plan') ? getTemplateReference(prompt) : Promise.resolve(''),
-      loadPersonalRules(user.id),
+      loadPersonalRules(user.id, String(prompt ?? '')),
       stage === 'full' || stage === 'plan' ? loadEarlierRequests(projectId, prompt) : Promise.resolve([] as string[]),
     ])
     const supabaseContext = supabaseResult.context
