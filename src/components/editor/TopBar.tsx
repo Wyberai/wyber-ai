@@ -1,6 +1,7 @@
 'use client';
 import { useEditorStore } from '@/store/editor';
 import { OwnKeySwitch } from '@/components/OwnKeySwitch';
+import { companionConfirm, makeCompanion } from '@/lib/make-companion';
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import { SupabaseConnector } from './SupabaseConnector';
@@ -446,6 +447,12 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
     ...(Object.keys(files).length > 2 ? [{ label: t('menuVersions'), onClick: openSnapshots }] : []),
     ...(projectId ? [{ label: t('menuInvite'), onClick: openTeam }] : []),
     ...(Object.keys(files).length > 2 ? [{ label: t('menuSaveData'), onClick: () => setShowSupabase(true) }] : []),
+    // The second app for the same business, starting from what this one knows.
+    ...(projectId && Object.keys(files).length > 2 ? [(() => {
+      const kind = project?.project_type === 'mobile' ? 'app' as const : 'mobile' as const;
+      const name = project?.name || 'this app';
+      return { label: kind === 'mobile' ? 'Build the mobile app for this' : 'Build the web app for this', onClick: () => { if (window.confirm(companionConfirm(name, kind))) void makeCompanion(projectId, name, kind).then(problem => { if (problem) window.alert(problem); }); } };
+    })()] : []),
     { label: t('menuHelp'), href: '/docs' },
     { label: t('menuDevMode'), href: '/settings?tab=profile', quiet: true },
   ];

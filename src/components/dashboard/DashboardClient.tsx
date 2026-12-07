@@ -2,6 +2,8 @@
 import { useEffect } from 'react';
 import { OwnKeySwitch, OWN_KEY_EVENT } from '@/components/OwnKeySwitch';
 import { redactText } from '@/lib/redact-secrets';
+import { mentionedProject } from '@/lib/companion';
+import { companionConfirm, makeCompanion } from '@/lib/make-companion';
 import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { useState, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -420,7 +422,14 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
   const submitPrompt = () => {
     const p = promptInput.trim();
     if (!p) { openChooser(); return; }
-    startProject(p, detectType(p));
+    // "A mobile app for Rane Traders", where Rane Traders is already a project: offer to start from what that project knows.
+    const type = detectType(p);
+    const known = mentionedProject(p, projects.flatMap(x => (x.id ? [{ id: x.id, name: x.name ?? null }] : [])));
+    if (known && (type === 'mobile' || type === 'app' || type === 'website') && window.confirm(companionConfirm(known.name || 'that app', type))) {
+      void makeCompanion(known.id, known.name || 'that app', type, redactText(p)).then(problem => { if (problem) setCreateError(problem); });
+      return;
+    }
+    startProject(p, type);
   };
   const startProject = async (typed?: string, type: ProjectType = 'app', nameOverride?: string, skipFacts = false) => {
     if (!profile?.id || creating) return;
