@@ -42,7 +42,7 @@ marked where they are from memory. Execute one step at a time; each step ends wi
 ### Layer 2: rails every business needs
 6. Payments: checkout, subscriptions, webhooks, tax, invoices (Dodo, Stripe, Razorpay). *pieces exist; verify wiring into generated apps*
 7. Transactional and outbound email (Continuum) and WhatsApp (Sendkar). *pieces exist; verify*
-8. Scheduled jobs (reminders, recurring work). *partial: built 7 Dec, daily "unfinished checkouts" email to the shop owner (never to the visitor, because an order's address is typed by the visitor and unchecked). Per-app custom jobs still missing*
+8. Scheduled jobs (reminders, recurring work). *partial: built 7 Dec, daily "unfinished checkouts" email to the shop owner (never to the visitor, because an order's address is typed by the visitor and unchecked). Also built 7 Dec: one-click buyer opt-in, the paid buyer's receipt has a signed link to a confirmation page; pressing its button schedules ONE reorder email 30 days later (needs migration 20261207110000_app_reminders.sql). Per-app custom jobs still missing*
 9. Owner notifications. *partial (lead emails from `public_` forms exist)*
 
 ### Layer 3: proof that it works

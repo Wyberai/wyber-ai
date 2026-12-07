@@ -15,15 +15,16 @@ const line = (label: string, value: string) => `<tr><td style="padding:8px 12px 
 
 const short = (id: string) => id.slice(0, 8).toUpperCase()
 
-export function buyerReceipt(order: OrderRow, shop: string): { subject: string; html: string; text: string } {
+export function buyerReceipt(order: OrderRow, shop: string, remindLink: string | null = null): { subject: string; html: string; text: string } {
   const shopName = (shop || 'the shop').slice(0, 60)
   const total = money(order.amount, order.currency)
   const html = shell(
     `<p style="margin:0 0 6px;font-size:12px;color:#6B7280">${esc(shopName)}</p>
 <h1 style="margin:0 0 16px;font-size:20px;color:#0A0A0A">Thank you. Your payment is confirmed.</h1>
-<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-top:1px solid #E5E7EB">${line('Item', `${order.quantity} × ${order.item_name}`)}${line('Total paid', total)}${line('Order', short(order.id))}</table>`,
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-top:1px solid #E5E7EB">${line('Item', `${order.quantity} × ${order.item_name}`)}${line('Total paid', total)}${line('Order', short(order.id))}</table>${remindLink ? `
+<p style="margin:16px 0 0;font-size:13px;color:#374151">Want a nudge to order again? <a href="${esc(remindLink)}" style="color:#0369A1">Remind me once in 30 days</a>. Nothing is sent unless you press the button on the next page.</p>` : ''}`,
     `Sent by WyberAi on behalf of ${esc(shopName)} because a payment was made. Keep this email as your receipt.`)
-  return { subject: `Receipt from ${shopName}: ${total}`, html, text: `Thank you. Your payment to ${shopName} is confirmed.\n${order.quantity} x ${order.item_name}\nTotal paid: ${total}\nOrder: ${short(order.id)}` }
+  return { subject: `Receipt from ${shopName}: ${total}`, html, text: `Thank you. Your payment to ${shopName} is confirmed.\n${order.quantity} x ${order.item_name}\nTotal paid: ${total}\nOrder: ${short(order.id)}${remindLink ? `\n\nWant a nudge to order again? Remind me once in 30 days: ${remindLink}` : ''}` }
 }
 
 export function ownerSale(order: OrderRow, shop: string, projectId: string, appUrl: string): { subject: string; html: string; text: string } {
@@ -45,12 +46,14 @@ export interface ReceiptDeps {
   shop: string
   projectId: string
   appUrl: string
+  /** Makes the one-click reminder link for this order and address; null when links cannot be signed. */
+  remindLink?: (orderId: string, email: string) => string | null
 }
 
 /** Sends both emails; each is tried on its own so one failing does not stop the other. */
 export async function sendReceipts(order: OrderRow, buyerEmail: string | null, d: ReceiptDeps): Promise<void> {
   const tasks: Promise<unknown>[] = []
-  if (buyerEmail) tasks.push(d.send({ to: buyerEmail, ...buyerReceipt(order, d.shop) }))
+  if (buyerEmail) tasks.push(d.send({ to: buyerEmail, ...buyerReceipt(order, d.shop, d.remindLink?.(order.id, buyerEmail) ?? null) }))
   if (d.ownerEmail) tasks.push(d.send({ to: d.ownerEmail, ...ownerSale(order, d.shop, d.projectId, d.appUrl) }))
   await Promise.allSettled(tasks)
 }
