@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useEditorStore } from '@/store/editor'
 import { fixPrompt, type CheckReport } from '@/lib/build-check'
+import { readHarness } from '@/lib/harness'
+import { createClient } from '@/lib/supabase/client'
 
 // After a change the AI made has settled, the app is run in a real browser and one line says how it went. It never changes anything by itself:
 // "Fix it" sends an ordinary chat message (priced like any edit). Quiet when the check is off, fails or cannot run.
@@ -21,6 +23,9 @@ export function AutoCheckBanner({ projectId }: { projectId: string }) {
     const timer = setTimeout(async () => {
       if (useEditorStore.getState().isGenerating) return
       checkedTurn.current = turn
+      // The person can switch this off under My standing checks.
+      const { data: who } = await createClient().auth.getUser().catch(() => ({ data: { user: null } }))
+      if (!readHarness(who.user?.user_metadata).testAfterBuild) return
       setState({ status: 'checking' })
       try {
         const res = await fetch('/api/build-check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, files: useEditorStore.getState().files }) })

@@ -5,6 +5,9 @@ import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { sanitizeFiles } from '@/lib/sanitize-files'
 import { runSmokeTest } from '@/lib/smoke-test'
 import { scanForExposedSecrets } from '@/lib/security-scan'
+import { blockedMessage, readHarness, unsafeReasons } from '@/lib/harness'
+import { autoCheckEnabled } from '@/lib/build-check'
+import type { ProjectFiles } from '@/lib/dev-actions/types'
 import { runProjectRlsScan, hasCriticalLeak } from '@/lib/rls-scan-project'
 import { runProjectWyberCloudScan, hasCriticalWyberCloudLeak } from '@/lib/wybercloud-scan-project'
 import { extractImageDirectives, replaceTokenInFiles, resolveDirectivesForPreview } from '@/lib/image-directives'
@@ -255,6 +258,26 @@ export async function POST(req: NextRequest) {
       const summary = secretScan.findings.map(f => `${f.name} in ${f.file}`).join('; ')
       return NextResponse.json({ error: `Publish blocked: exposed secret detected (${summary})` }, { status: 400 })
     }
+
+    // The publisher's own standing checks (off unless they switched them on). Read from their account, not from the request.
+    const reasons: string[] = []
+    try {
+      const { data: account } = await admin.auth.admin.getUserById(user.id)
+      const harness = readHarness(account?.user?.user_metadata)
+      if (harness.blockUnsafe) reasons.push(...unsafeReasons(sanitized as ProjectFiles))
+      if (harness.blockBroken && autoCheckEnabled() && project.project_type !== 'mobile') {
+        const { checkBuild } = await import('@/lib/build-check')
+        const { headlessBrowse } = await import('@/lib/dev-actions/headless')
+        const { POST: bundle } = await import('@/app/api/web-bundle/route')
+        const flat = Object.fromEntries(Object.entries(sanitized as ProjectFiles).map(([p, v]) => [p, typeof v === 'string' ? v : v.content ?? '']))
+        const report = await checkBuild(flat, async files => (await bundle(new NextRequest('http://internal.invalid/api/web-bundle', { method: 'POST', body: JSON.stringify({ files, projectId }) }))).json(), headlessBrowse)
+        reasons.push(...report.problems.map(p => p.title))
+      }
+    } catch (e) {
+      // A check that cannot run must not take publishing away from people.
+      console.error('[publish] standing checks could not run:', e)
+    }
+    if (reasons.length) return NextResponse.json({ error: blockedMessage(reasons) }, { status: 400 })
 
     // A phone app has no web build: its web version is the same runnable page the editor previews (MOBILE_WEB_PUBLISH=on, see lib/mobile-web-publish).
     const mobileWeb = project.project_type === 'mobile'
