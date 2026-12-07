@@ -39,7 +39,13 @@ async function onPhone(projectId = PID) {
   const sandbox = { module: { exports: {} as Record<string, (e: unknown) => void> }, exports: {}, JSON, String, Set, fetch: async (url: string, init: { body: string }) => { sent.push({ url, body: init.body }) }, ErrorUtils: { getGlobalHandler: () => () => { passedOn++ }, setGlobalHandler: (h: typeof handler) => { handler = h } } } as Record<string, unknown>
   sandbox.globalThis = sandbox
   vm.runInNewContext(code, sandbox)
-  return { sent, crash: (m: string) => handler(new Error(m), true), passedOn: () => passedOn }
+  return {
+    get sent() { return sent.filter(x => x.url.endsWith('/api/app-errors')) },
+    usage: () => sent.filter(x => x.url.endsWith('/api/analytics/track')).map(x => JSON.parse(x.body) as Record<string, string>),
+    screen: (n: string) => (sandbox.module as { exports: { trackScreen: (s: string) => void } }).exports.trackScreen(n),
+    crash: (m: string) => handler(new Error(m), true),
+    passedOn: () => passedOn,
+  }
 }
 
 describe('the file on the phone', () => {
@@ -55,6 +61,17 @@ describe('the file on the phone', () => {
     const p = await onPhone()
     for (let i = 0; i < 25; i++) p.crash(`error ${String.fromCharCode(97 + i)}`)
     expect(p.sent).toHaveLength(10)
+  })
+})
+
+describe('usage', () => {
+  it('counts one opening and each screen reported, identifying nobody', async () => {
+    const p = await onPhone()
+    p.screen('Orders')
+    const usage = p.usage()
+    expect(usage.map(u => u.path)).toEqual(['/opened', '/Orders'])
+    expect(usage[0].sessionId).toBe(usage[1].sessionId)
+    expect(Object.keys(usage[0]).sort()).toEqual(['path', 'projectId', 'sessionId'])
   })
 })
 

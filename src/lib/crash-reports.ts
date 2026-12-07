@@ -18,8 +18,23 @@ export function reporterSource(projectId: string, key: string, appUrl: string): 
 const ENDPOINT = ${JSON.stringify(appUrl.replace(/\/$/, '') + '/api/app-errors')}
 ${MARK}${JSON.stringify(projectId)}
 const KEY: string = ${JSON.stringify(key)}
+const USAGE = ENDPOINT.replace('/api/app-errors', '/api/analytics/track')
 
 const sent = new Set<string>()
+// A new number each time the app is opened. No device or person is identified.
+const SESSION = 'phone-' + Math.random().toString(36).slice(2) + Date.now().toString(36)
+let screens = 0
+
+/** Count a screen being shown. Call it when your app changes screen, for example trackScreen('Orders'). */
+export function trackScreen(name: string): void {
+  try {
+    if (PROJECT_ID === ${JSON.stringify(CRASH_DETACHED)} || screens >= 200) return
+    screens++
+    fetch(USAGE, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ projectId: PROJECT_ID, sessionId: SESSION, path: '/' + String(name).slice(0, 80) }) }).catch(() => {})
+  } catch {
+    // Counting must never break the app.
+  }
+}
 
 export function reportError(error: unknown, where = 'app'): void {
   try {
@@ -50,6 +65,9 @@ if (g.ErrorUtils && typeof g.ErrorUtils.setGlobalHandler === 'function') {
   g.addEventListener('error', (e: any) => reportError(e?.error ?? e?.message, 'preview'))
   g.addEventListener('unhandledrejection', (e: any) => reportError(e?.reason, 'preview'))
 }
+
+// One count each time the app is opened on a phone (not in the editor preview, which is you).
+if (g.ErrorUtils) trackScreen('opened')
 `
 }
 
