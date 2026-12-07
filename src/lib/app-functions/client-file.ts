@@ -7,6 +7,9 @@ export const DETACHED = 'DETACHED_NOT_CONNECTED'
 
 type FileVal = { content?: string; [k: string]: unknown } | string
 
+/** Is this client file the detached kind (a copy that has not reconnected payments)? The file mentions the marker in its own guard, so the assignment is what is checked. */
+export const isDetached = (src: string): boolean => src.includes('const PROJECT_ID: string = ' + JSON.stringify(DETACHED))
+
 /**
  * A copy of a project must not take payments for the original's owner, and must not quietly use the original's price list: its client file is
  * pointed at nothing until the owner of the copy connects payments for it (which writes a fresh file). Nothing else in the copy changes.

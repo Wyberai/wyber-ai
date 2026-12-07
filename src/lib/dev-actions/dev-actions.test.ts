@@ -6,6 +6,9 @@ import { assertPublicHttps, attackMyApp, dependencyAudit, isPrivateAddress, traf
 import { launchKit, seedData, writeTests, releaseNotes, diffFiles } from './ai-actions'
 import { tellsIn } from '../pipeline/slop-gate'
 import { dataReadiness } from './data-ready'
+import { paymentsReadiness } from './payments-ready'
+import { clientSource, CLIENT_PATH, detachPayments } from '../app-functions/client-file'
+import { configFileContent, parseCheckout } from '../app-functions/config'
 import type { ActionContext } from './types'
 
 const ctx = (files: Record<string, string>, publishedUrl: string | null = null): ActionContext => ({ name: 'Test app', files, publishedUrl })
@@ -393,5 +396,52 @@ create policy "Users manage own items" on items for all
   it('is listed under Data, priced, and runs through the dispatcher', async () => {
     expect(actionCost('data-ready')).toBe(40)
     expect((await runAction('data-ready', ctx({ 'a.tsx': 'x' }))).actionId).toBe('data-ready')
+  })
+})
+
+describe('payments readiness', () => {
+  const cfgFile = () => { const r = parseCheckout({ provider: 'razorpay', currency: 'INR', items: { tee: { name: 'T-shirt', amount: 49900 }, mug: { name: 'Mug', amount: 29900 } } }); if (!r.ok) throw new Error(r.error); return configFileContent(r.checkout) }
+  const gateway = (app: string) => ({ 'app-functions.json': cfgFile(), [CLIENT_PATH]: clientSource('11111111-1111-4111-8111-111111111111', 'https://wyberai.com', 'razorpay'), 'src/App.tsx': app })
+  const SHOP = `import { buy } from './lib/app-functions'\nexport default () => <div><h2>T-shirt ₹499</h2><button onClick={async () => { const r = await buy('tee'); if (!r.ok) alert(r.error) }}>Buy now</button><h2>Mug ₹299</h2><button onClick={() => buy('mug')}>Buy now</button></div>`
+  const pay = (files: Record<string, string>) => paymentsReadiness(ctx(files))
+  it('a shop wired to the gateway, with every button on the price list, comes back clean', () => {
+    const r = pay(gateway(SHOP))
+    expect(r.summary).toMatch(/payment gateway/)
+    expect(ids(r).filter(i => i !== 'buy-result-ignored')).toEqual([])
+    expect(r.passed.join(' ')).toMatch(/Every Buy button points at an item/)
+  })
+  it('says a page with prices and a Buy button but no way to charge is not real', () => {
+    const r = pay({ 'src/App.tsx': 'export default () => <div><p>T-shirt $20</p><button>Add to cart</button></div>' })
+    expect(ids(r)).toEqual(['no-real-payment'])
+    expect(r.summary).toMatch(/no payment is really taken/)
+  })
+  it('catches a Pay button that shows success on its own, and card number fields', () => {
+    const fake = pay({ 'src/Checkout.tsx': 'export default () => { const [p,setPaid]=useState(false); return <button onClick={() => setPaid(true)}>Pay now $20</button> }' })
+    expect(ids(fake)).toContain('fake-payment-success')
+    const timer = pay({ 'src/Checkout.tsx': 'function pay(){ setTimeout(() => { setOrderPlaced(true) }, 1500) } export default () => <button onClick={pay}>Checkout $20</button>' })
+    expect(ids(timer)).toContain('fake-payment-success')
+    const card = pay({ 'src/Pay.tsx': 'export default () => <form><input placeholder="Card number" /><input placeholder="CVV" /><button>Pay now $20</button></form>' })
+    expect(card.findings.find(f => f.id === 'collects-card-details')?.severity).toBe('critical')
+  })
+  it('catches buy() for an item that is not for sale, and buy() with payments not connected', () => {
+    const wrong = pay(gateway(SHOP.replace("buy('mug')", "buy('hoodie')")))
+    expect(ids(wrong)).toContain('buy-unknown-item')
+    expect(wrong.findings.find(f => f.id === 'buy-unknown-item')?.fix).toMatch(/tee, mug/)
+    const unconnected = pay({ 'src/App.tsx': SHOP })
+    expect(ids(unconnected)).toContain('gateway-not-connected')
+  })
+  it('catches a copy that was detached, and an item nobody sells', () => {
+    const copy = detachPayments(gateway(SHOP) as Record<string, unknown>) as Record<string, string>
+    expect(ids(pay(copy))).toContain('payments-detached')
+    expect(ids(pay(gateway(SHOP.replace(/<h2>Mug[\s\S]*?<\/button>/, ''))))).toContain('item-without-button')
+  })
+  it('is quiet for an app that sells nothing, and flags payment code that runs in the visitor\'s browser', () => {
+    expect(ids(pay({ 'src/App.tsx': 'export default () => <h1>Hello</h1>' }))).toEqual([])
+    expect(pay({ 'src/App.tsx': 'export default () => <h1>Hello</h1>' }).summary).toMatch(/Nothing in this app asks anyone to pay/)
+    expect(ids(pay({ 'src/App.tsx': 'const s = await loadStripe(k); s.redirectToCheckout({})' }))).toContain('own-provider-code')
+  })
+  it('is listed, priced and runs through the dispatcher', async () => {
+    expect(actionCost('payments-ready')).toBe(40)
+    expect((await runAction('payments-ready', ctx({ 'a.tsx': 'x' }))).actionId).toBe('payments-ready')
   })
 })

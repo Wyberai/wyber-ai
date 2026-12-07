@@ -4,6 +4,7 @@ import { accessibilityCheck, authReview, costEstimate, envDoctor, linksAndForms,
 import { attackMyApp, dependencyAudit, trafficReadiness, type AttackProbe, type Fetcher } from './network'
 import { launchKit, releaseNotes, seedData, writeTests, type Generate } from './ai-actions'
 import { dataReadiness } from './data-ready'
+import { paymentsReadiness } from './payments-ready'
 import { finish, type ActionContext, type ActionResult } from './types'
 
 export interface RunDeps { generate?: Generate; probe?: AttackProbe; fetcher?: Fetcher }
@@ -28,6 +29,7 @@ export async function runAction(id: string, ctx: ActionContext, deps: RunDeps = 
     case 'launch-kit': return launchKit(ctx, need())
     case 'release-notes': return releaseNotes(ctx, need())
     case 'data-ready': return dataReadiness(ctx)
+    case 'payments-ready': return paymentsReadiness(ctx)
     case 'seed-data': return seedData(ctx, need())
     case 'restore-point': return { ...finish('restore-point', 'Named restore point', 'A restore point was saved. Find it in History.', [], [], [], { score: false }), clientAction: 'checkpoint' }
     default: throw new Error(`Unknown action: ${id}`)

@@ -68,6 +68,11 @@ export const ACTIONS: ActionDef[] = [
     how: 'Looks at which services the code calls (database, AI, email, payments, storage) and gives a range for each at three traffic levels. These are estimates from public price pages, not a quote.',
   },
   {
+    id: 'payments-ready', group: 'ship', label: 'Payments readiness', credits: 40,
+    blurb: 'Does your shop really take money, or only look like it?',
+    how: 'Reads your code and tells you in plain words whether anyone can actually pay: a fake Pay button that shows success, card-number fields, Buy buttons for items that are not in your price list, a missing connection, or payments that are not set up. It does not move money.',
+  },
+  {
     id: 'release-notes', group: 'ship', label: 'Release notes', credits: 50, ai: true,
     blurb: 'What changed since your last saved version, in plain words.',
     how: 'Compares the project with its most recent saved version, lists every file added, removed or changed, and an AI model writes a short dated changelog entry from that difference. It adds the entry to the top of CHANGELOG.md. Every build and every Save Snapshot leaves something to compare with.',
