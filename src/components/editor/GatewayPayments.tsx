@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useEditorStore } from '@/store/editor';
 import { SECRET_NAMES, type Provider, type PayItem } from '@/lib/app-functions/config';
 import { buyButtonsPrompt, money } from '@/lib/app-functions/buy-prompt';
+import { findItems } from '@/lib/app-functions/find-items';
 
 // Take real payments from a published app. The owner sets the prices and saves the provider's keys here; the keys go to the vault and the
 // prices to the project, and the published app asks the platform to start each payment (see lib/app-functions). Shown only when the gateway is on.
@@ -38,6 +39,7 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ webhookUrl: string; next: string } | null>(null);
   const setFiles = useEditorStore(s => s.setFiles);
+  const [found, setFound] = useState<string | null>(null);
 
   const load = () => {
     if (!projectId) { setState({ connected: false }); return; }
@@ -71,6 +73,14 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
       setFiles({ ...cur, ...(j.files ?? {}) } as typeof cur);
       setSecrets({}); setEditing(false); setDone({ webhookUrl: j.webhookUrl, next: j.next }); load();
     } catch { setError('Could not reach the server.'); } finally { setBusy(false); }
+  };
+
+  // Fill the list from the products already in the app's code. The owner still reviews every name and price before connecting.
+  const fillFromApp = () => {
+    const items = findItems(useEditorStore.getState().files as Record<string, { content?: string }>);
+    if (!items.length) { setFound('No products with a price were found in your app. Add them below.'); return; }
+    setRows(items.map(i => ({ name: i.name, price: String(i.price), productId: '' })));
+    setFound(`Found ${items.length} product${items.length === 1 ? '' : 's'} in your app. Check every name and price, then connect.`);
   };
 
   const startEdit = () => {
@@ -122,6 +132,8 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
             <input value={currency} onChange={e => setCurrency(e.target.value.toUpperCase().slice(0, 3))} style={{ ...input, width: 70, marginLeft: 8 }} aria-label="Currency code" />
           </label>
           <div style={{ fontSize: 12, color: 'var(--ide-text3)' }}>{provider === 'dodo' ? 'What you sell. Create each product in Dodo first and use the same price here: Dodo charges its own product price, and tax is added by Dodo.' : 'What you sell. The price is set here, on the server, so a visitor cannot change it.'}</div>
+          <button type="button" onClick={fillFromApp} style={{ ...btn(false), alignSelf: 'flex-start' }}>Fill from my app</button>
+          {found && <div role="status" style={{ fontSize: 12, color: 'var(--ide-text2)' }}>{found}</div>}
           {rows.map((r, i) => (
             <div key={i} style={{ display: 'flex', gap: 6 }}>
               <input value={r.name} onChange={e => setRows(rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} placeholder="Name, e.g. T-shirt" style={{ ...input, flex: 1 }} aria-label={`Item ${i + 1} name`} />
