@@ -3,7 +3,7 @@
 // and paths the service was set up for (the same rules as the generated server function for web apps).
 import { customService, serviceById, validateCustom, type CustomApi, type Service } from '../integrations/catalog'
 
-export interface Connected { id: string; model?: string; custom?: CustomApi }
+export interface Connected { id: string; model?: string; custom?: CustomApi; /** The owner's explicit choice to let anyone with an account in the app use a service that reads or sends on their behalf. */ openToAppUsers?: boolean }
 
 /** What the project says it connected, from its mobile-integrations.json file. */
 export function connectedServices(files: Record<string, unknown> | null | undefined): Connected[] {

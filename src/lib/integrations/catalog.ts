@@ -125,13 +125,24 @@ export function validateCustom(c: Partial<CustomApi>): string[] {
   return out
 }
 
-/** A custom API as a Service, so one generator and one test routine handle everything. The secret is named after the integration. */
+// A short fingerprint of the address a custom key was given for.
+const addressMark = (url: string): string => {
+  let h = 2166136261
+  for (const c of new URL(url).origin.toLowerCase()) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
+  return (h >>> 0).toString(36).toUpperCase()
+}
+
+/**
+ * A custom API as a Service, so one generator and one test routine handle everything. SECURITY: its key is kept under a name of its own that includes
+ * the address it was given for. A custom service therefore can never be handed a key saved for a built-in service (naming one "anthropic" gets
+ * nothing), and pointing an existing one at another server finds no key.
+ */
 export function customService(c: CustomApi): Service {
   const slug = slugName(c.name)
   const key = slug.toUpperCase().replace(/-/g, '_')
   return {
     id: slug, name: c.name.trim(), group: 'Any API', does: c.kind === 'ai' ? 'Ask this AI from your app.' : 'Call this API from your app.', kind: c.kind,
-    baseUrl: c.baseUrl.replace(/\/+$/, ''), auth: c.auth, secrets: c.auth.kind === 'none' ? [] : [{ name: `${key}_API_KEY`, label: 'API key', placeholder: '' }],
+    baseUrl: c.baseUrl.replace(/\/+$/, ''), auth: c.auth, secrets: c.auth.kind === 'none' ? [] : [{ name: `CUSTOM_${key}_${addressMark(c.baseUrl)}_API_KEY`, label: 'API key', placeholder: '' }],
     test: c.testPath ? { method: 'GET', path: c.testPath } : undefined,
     allow: [c.kind === 'ai' ? '/chat/completions' : (c.allowPrefix || '/')], methods: c.kind === 'ai' ? ['GET', 'POST'] : c.methods,
     aiStyle: c.kind === 'ai' ? 'openai' : undefined, docs: c.baseUrl,

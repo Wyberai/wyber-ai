@@ -105,7 +105,12 @@ export async function handleMobileBackend(input: unknown, bearer: string, d: Dep
       if (!connected) return fail(404, 'This app has not connected that service.')
       const service = resolveService(connected)
       if (!service) return fail(500, 'That service is not set up correctly.')
+      // SECURITY: anyone can make an account in the app. A service that reads or sends with the owner's key (their CRM, their email, their SMS) would
+      // be open to any stranger, so it is refused unless the owner has switched it on for app users on purpose.
+      if (service.kind === 'rest' && connected.openToAppUsers !== true) return fail(403, 'The owner has not opened this service to the people using the app.')
       if (!d.allow(`mb:call:${session.userId}:${id}`, 30, 60_000)) return fail(429, 'Too many calls. Wait a moment.')
+      // A ceiling on what one person, and the app as a whole, can spend of the owner's account in a day.
+      if (!d.allow(`mb:callday:${session.userId}:${id}`, 100, 86_400_000) || !d.allow(`mb:appday:${projectId}:${id}`, 1000, 86_400_000)) return fail(429, 'This service has reached its limit for today.')
       const names = service.secrets.map(s => s.name)
       const vault = names.length ? await d.store.ownerSecrets(project.user_id, names) : {}
       const modelName = service.kind === 'ai' ? `${(names[0] ?? '').replace(/_API_KEY$|_KEY$/, '')}_MODEL` : ''

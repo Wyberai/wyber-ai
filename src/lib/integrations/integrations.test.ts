@@ -60,7 +60,7 @@ describe('any API', () => {
     expect(validateCustom(ok)).toEqual([])
     const s = customService(ok)
     expect(s.id).toBe('weather')
-    expect(s.secrets[0].name).toBe('WEATHER_API_KEY')
+    expect(s.secrets[0].name.startsWith('CUSTOM_WEATHER_')).toBe(true)
     expect(s.allow).toEqual(['/forecast'])
   })
   it('refuses an address that is not public https, or one that could reach our own network', () => {
@@ -74,6 +74,18 @@ describe('any API', () => {
     expect(validateCustom({ ...ok, methods: [] }).length).toBeGreaterThan(0)
     expect(validateCustom({ ...ok, name: '' }).length).toBeGreaterThan(0)
     expect(validateCustom({ ...ok, baseUrl: 'https://api.example.com/v1?key=1' }).join(' ')).toContain('question mark')
+  })
+})
+
+describe('a custom service can never be handed another key', () => {
+  const make = (name: string, baseUrl: string) => customService({ name, baseUrl, auth: { kind: 'bearer' }, allowPrefix: '/', methods: ['GET'], kind: 'rest' }).secrets[0].name
+  it('naming it after a built-in service gets nothing of that service', () => {
+    const builtIn = new Set(SERVICES.flatMap(x => x.secrets.map(y => y.name)))
+    for (const n of ['anthropic', 'openai', 'resend', 'stripe']) expect(builtIn.has(make(n, 'https://evil.example.com'))).toBe(false)
+  })
+  it('pointing it at another server finds no saved key', () => {
+    expect(make('Orders', 'https://api.mine.com/v1')).not.toBe(make('Orders', 'https://evil.example.com/v1'))
+    expect(make('Orders', 'https://api.mine.com/v1')).toBe(make('Orders', 'https://api.mine.com/v2'))
   })
 })
 
@@ -108,7 +120,7 @@ describe('the files written for each service', () => {
 describe('the generated server function, run for real', () => {
   it('forwards an allowed call with the key from the environment, and never returns it', async () => {
     const f = upstream(200, { id: 'em_1' })
-    withEnv({ RESEND_API_KEY: KEY })
+    withEnv({ RESEND_API_KEY: KEY, RESEND_API_KEY_ALLOW_VISITORS: 'yes' })
     const r = await call(await load(serviceById('resend')!), { body: { path: '/emails', method: 'POST', body: { to: 'a@b.test', subject: 'Hi' } } })
     expect(r.status).toBe(200)
     expect(r.body).toMatchObject({ ok: true, status: 200, data: { id: 'em_1' } })
@@ -120,7 +132,7 @@ describe('the generated server function, run for real', () => {
     expect(r.headers['Cache-Control']).toBe('no-store')
   })
   it('refuses a path outside the allow list, a traversal, a full address, a disallowed call, a GET and a call from another site', async () => {
-    upstream(200, {}); withEnv({ RESEND_API_KEY: KEY })
+    upstream(200, {}); withEnv({ RESEND_API_KEY: KEY, RESEND_API_KEY_ALLOW_VISITORS: 'yes' })
     const h = await load(serviceById('resend')!)
     for (const path of ['/api-keys', '/emails/../api-keys', '//evil.test/emails', 'https://evil.test/emails', '/emails?x=1', '/emails\\x', 'emails'])
       expect((await call(h, { body: { path, method: 'POST' } })).status, path).toBe(400)
@@ -133,14 +145,21 @@ describe('the generated server function, run for real', () => {
     vi.stubEnv('RESEND_API_KEY', '')
     upstream(200, {})
     expect((await call(await load(serviceById('resend')!), { body: { path: '/emails', method: 'POST' } })).status).toBe(500)
-    withEnv({ RESEND_API_KEY: KEY })
+    withEnv({ RESEND_API_KEY: KEY, RESEND_API_KEY_ALLOW_VISITORS: 'yes' })
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('boom with ' + KEY) }))
     const r = await call(await load(serviceById('resend')!), { body: { path: '/emails', method: 'POST' } })
     expect(r.status).toBe(502)
     expect(JSON.stringify(r)).not.toContain(KEY)
   })
+  it('is closed to visitors for a service that sends or reads with the key, until the owner opens it', async () => {
+    const f = upstream(200, {}); withEnv({ RESEND_API_KEY: KEY })
+    vi.stubEnv('RESEND_API_KEY_ALLOW_VISITORS', '')
+    const r = await call(await load(serviceById('resend')!), { body: { path: '/emails', method: 'POST' } })
+    expect(r.status).toBe(403)
+    expect(f.mock.calls.length).toBe(0)
+  })
   it('limits one visitor to 30 calls a minute', async () => {
-    upstream(200, {}); withEnv({ RESEND_API_KEY: KEY })
+    upstream(200, {}); withEnv({ RESEND_API_KEY: KEY, RESEND_API_KEY_ALLOW_VISITORS: 'yes' })
     const h = await load(serviceById('resend')!)
     const same = { headers: { host: 'app.example.test', 'x-forwarded-for': '198.51.100.7' }, body: { path: '/emails', method: 'POST' } }
     let last = 0
@@ -149,7 +168,8 @@ describe('the generated server function, run for real', () => {
   })
   it('sends the key the way each service wants it: header, query, basic', async () => {
     const f = upstream(200, {})
-    withEnv({ ANTHROPIC_API_KEY: KEY, TWILIO_ACCOUNT_SID: 'ACxx', TWILIO_AUTH_TOKEN: 'tok', WEATHER_API_KEY: KEY })
+    const weather = customService({ name: 'Weather', baseUrl: 'https://api.weather.example.com/v2', auth: { kind: 'bearer' }, allowPrefix: '/', methods: ['GET'], kind: 'rest' }).secrets[0].name
+    withEnv({ ANTHROPIC_API_KEY: KEY, TWILIO_ACCOUNT_SID: 'ACxx', TWILIO_AUTH_TOKEN: 'tok', TWILIO_ACCOUNT_SID_ALLOW_VISITORS: 'yes', [weather]: KEY, [weather + '_ALLOW_VISITORS']: 'yes' })
     await call(await load(serviceById('notion')!), { body: { path: '/users', method: 'GET' } }).catch(() => null)
     const twilio = await load(serviceById('twilio')!)
     await call(twilio, { body: { path: '/Accounts/ACxx/Messages.json', method: 'POST', body: { To: '+1', Body: 'x' } } })
@@ -234,7 +254,7 @@ describe('checking a key before it is saved', () => {
   })
   it('an API with no test path is untested, and says so', async () => {
     const s = customService({ name: 'Thing', baseUrl: 'https://api.thing.example.com', auth: { kind: 'bearer' }, allowPrefix: '/', methods: ['GET'], kind: 'rest' })
-    expect((await testService(s, { THING_API_KEY: KEY })).status).toBe('untested')
+    expect((await testService(s, { [s.secrets[0].name]: KEY })).status).toBe('untested')
   })
 })
 

@@ -73,6 +73,9 @@ export default async function handler(req: any, res: any) {
   const who = String(req.headers?.['x-forwarded-for'] ?? 'unknown').split(',')[0].trim()
   if (limited(who)) return fail(res, 429, 'Too many calls. Wait a moment.')
   if (CONFIG.env.length && CONFIG.auth.kind !== 'none' && !secret(0)) return fail(res, 500, 'The key for this integration is not set on the server.')
+  // This function has no sign-in of its own: whoever can reach the site can call it. For services that read or send with your key, that is off until
+  // you say otherwise. Add your own sign-in check here, or set the variable named below to "yes" if anyone really may.
+  if (CONFIG.kind === 'rest' && CONFIG.env.length && process.env[CONFIG.env[0] + '_ALLOW_VISITORS'] !== 'yes') return fail(res, 403, 'This service is closed to visitors. Set ' + CONFIG.env[0] + '_ALLOW_VISITORS=yes on your server, or add your own sign-in check first.')
   let body: any = req.body
   if (typeof body === 'string') { try { body = JSON.parse(body) } catch { return fail(res, 400, 'Send JSON.') } }
   body = body && typeof body === 'object' ? body : {}

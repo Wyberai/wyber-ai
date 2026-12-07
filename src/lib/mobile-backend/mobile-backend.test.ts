@@ -172,6 +172,20 @@ describe('the integration gateway for phone apps', () => {
     const init = f.mock.calls[0][1] as RequestInit
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer sk-secret-key-value')
   })
+  it('a stranger who signs up cannot read or send with the accounts of the owner, unless that service was opened', async () => {
+    const f = vi.fn(async (..._a: unknown[]) => new Response('{}', { status: 200 }))
+    vi.stubGlobal('fetch', f)
+    const run = async (entry: Record<string, unknown>) => {
+      const s = memoryStore({ 'mobile-integrations.json': JSON.stringify({ services: [entry] }) })
+      s.vault['RESEND_API_KEY'] = 're_secret_value'
+      const d = deps(s)
+      const t = String((await handleMobileBackend({ projectId: P1, action: 'signup', email: 'stranger@example.com', password: 'longenough1' }, '', d)).body.token)
+      return handleMobileBackend({ projectId: P1, action: 'call', service: 'resend', input: { path: '/emails', method: 'POST', body: { to: 'victim@example.com' } } }, t, d)
+    }
+    expect((await run({ id: 'resend' })).status).toBe(403)
+    expect(f.mock.calls.length).toBe(0)
+    expect((await run({ id: 'resend', openToAppUsers: true })).status).toBe(200)
+  })
   it('refuses a service the app did not connect, and a call with no sign-in', async () => {
     const s = memoryStore({ 'mobile-integrations.json': connected })
     const d = deps(s)
