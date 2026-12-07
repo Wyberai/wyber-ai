@@ -19,10 +19,15 @@ function visitorPage(title: string, text: string, status: number) {
 const missing = () => visitorPage("This page isn't available", 'It may have been taken down, or the address may be wrong.', 404)
 const unreachable = () => visitorPage("This page can't be loaded right now", 'Please reload in a moment.', 503)
 
+// Hosts that carry a WyberAi sign-in. Customer pages are never served on them.
+const isOurHost = (host: string) => host === 'wyberai.com' || host.endsWith('.wyberai.com') || host.endsWith('.vercel.app') || host === 'localhost' || host === '127.0.0.1'
+
 export async function GET(req: NextRequest) {
-  // Prefer the query param set by the proxy rewrite, but fall back to the Host
-  // header — headers always survive a rewrite even if query params are dropped.
-  const raw = req.nextUrl.searchParams.get('domain') || req.headers.get('host')
+  // SECURITY: this serves a customer's own page, with its own scripts, as a normal web page. It must therefore only ever answer on that customer's
+  // domain. The domain is taken from the address the visitor actually used, never from the query string: with "?domain=" anyone could have made
+  // wyberai.com serve their page, which would then run inside a visitor's signed-in WyberAi session.
+  const raw = (req.headers.get('host') ?? '').toLowerCase().replace(/:d+$/, '')
+  if (isOurHost(raw)) return missing()
 
   if (!raw) return new NextResponse('Not found', { status: 404 })
 

@@ -1,6 +1,8 @@
 import { bundleRnApp } from '@/app/api/rn-web-bundle/route'
 import { buildPreviewHtml } from '@/lib/rnw-preview/shell'
 import { scanForExposedSecrets } from '@/lib/security-scan'
+// The app is the customer's own code: it runs in an isolated frame, so it cannot touch a visitor's WyberAi sign-in.
+import { PUBLISHED_APP_SANDBOX, injectStorageShim } from '@/lib/published-app-sandbox'
 
 // The phone-framed page for a generated mobile app, shared by every link that shows one: /m/<projectId> (the
 // long-standing share link) and /preview/<token> (a per-client preview an agency can switch off). One render, so the
@@ -23,7 +25,7 @@ export function framePage(opts: { name?: string; inner?: string; message?: strin
   const title = opts.name ? `${escText(opts.name)} — WyberAi` : 'Preview — WyberAi'
   const label = opts.name ? escText(opts.name) : 'Mobile preview'
   const screen = opts.inner
-    ? `<iframe title="app" srcdoc="${esc(opts.inner)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"></iframe>`
+    ? `<iframe title="app" sandbox="${PUBLISHED_APP_SANDBOX}" srcdoc="${esc(injectStorageShim(opts.inner, {}))}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"></iframe>`
     : `<div class="msg"><div class="msg-t">${escText(opts.name || 'Preview')}</div><div class="msg-s">${escText(opts.message || 'Nothing to preview yet.')}</div></div>`
   return `<!DOCTYPE html>
 <html lang="en">

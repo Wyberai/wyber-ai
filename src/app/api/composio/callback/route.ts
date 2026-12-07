@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from 'next/server'
 // GET /api/composio/callback?status=success|failed&connectionId=ca_XXX&toolkit=gmail
 // Called by Composio after OAuth completes — this is loaded in the popup window.
 // We return an HTML page that posts a message to the opener and closes itself.
+// A value from the address bar placed inside <script>. JSON alone is not enough: "</script>" would end the script and start another.
+const inScript = (v: string) => JSON.stringify(v.slice(0, 200)).replace(/</g, '\\u003c')
+
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl
   const status = searchParams.get('status') || 'success'
@@ -37,8 +40,8 @@ export async function GET(req: NextRequest) {
         window.opener.postMessage({
           type: 'composio_oauth_result',
           success: ${success},
-          toolkit: ${JSON.stringify(toolkit)},
-          connectionId: ${JSON.stringify(connectionId)},
+          toolkit: ${inScript(toolkit)},
+          connectionId: ${inScript(connectionId)},
         }, '*');
       }
     } catch (e) {}

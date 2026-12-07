@@ -1,4 +1,5 @@
 ﻿import { NextRequest, NextResponse } from 'next/server'
+import { assertPublicUrl } from '@/lib/websites/safe-fetch'
 import { createClient, createServiceClient, createAdminClient } from '@/lib/supabase/server'
 import { getDecryptedSecret } from '@/lib/get-decrypted-secret'
 import Anthropic from '@anthropic-ai/sdk'
@@ -368,7 +369,9 @@ async function executeHttpTool(
   }
 
   const start = Date.now()
-  const res = await fetch(url, fetchOpts)
+  // The address comes from the flow, so it must be a public one, and a redirect is not followed to somewhere that is not.
+  await assertPublicUrl(url)
+  const res = await fetch(url, { ...fetchOpts, redirect: 'error' })
   const elapsed = Date.now() - start
   let responseBody: unknown
   try { responseBody = await res.json() } catch { responseBody = await res.text() }

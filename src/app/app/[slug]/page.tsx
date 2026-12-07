@@ -1,3 +1,4 @@
+import { safeSnapshot } from '@/lib/seo/safe-snapshot'
 import { createServiceClient } from '@/lib/supabase/server'
 import { fixPlaceholderDomains } from '@/lib/seo/placeholder-domains'
 import { headers } from 'next/headers'
@@ -119,7 +120,8 @@ async function loadHtmlInner(slug: string): Promise<{ id: string; name: string; 
     (async (): Promise<string | null> => {
       try {
         const { data: snap } = await supabase.storage.from('published-apps').download(`${project.id}/snapshot.html`)
-        return snap ? await snap.text() : null
+        // Checked before it goes into our own page: see lib/seo/safe-snapshot.ts.
+        return snap ? safeSnapshot(await snap.text()) : null
       } catch { return null }
     })(),
   ])

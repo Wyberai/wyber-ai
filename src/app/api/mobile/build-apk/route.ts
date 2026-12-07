@@ -1,3 +1,4 @@
+import { buildFilesUrl } from '@/lib/build-files-link'
 import { internalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
@@ -152,7 +153,7 @@ export async function POST(req: NextRequest) {
       .then(() => {}, () => {})
 
     // Dispatch the real build to GitHub Actions
-    const filesUrl    = `${APP_URL}/api/appetize/files?projectId=${projectId}&secret=${encodeURIComponent(process.env.APPETIZE_BUILD_SECRET || '')}`
+    const filesUrl    = buildFilesUrl(APP_URL, projectId)
     const callbackUrl = `${APP_URL}/api/mobile/build-webhook`
 
     try {

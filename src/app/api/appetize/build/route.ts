@@ -1,3 +1,4 @@
+import { buildFilesUrl } from '@/lib/build-files-link'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/server'
@@ -55,7 +56,7 @@ export async function POST(req: NextRequest) {
     })
     .eq('id', projectId)
 
-  const filesUrl   = `${APP_URL}/api/appetize/files?projectId=${projectId}&secret=${encodeURIComponent(APPETIZE_BUILD_SECRET)}`
+  const filesUrl   = buildFilesUrl(APP_URL, projectId)
   const callbackUrl = `${APP_URL}/api/appetize/webhook`
 
   const ghRes = await fetch(

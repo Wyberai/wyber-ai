@@ -1,3 +1,4 @@
+import { assertPublicUrl } from '@/lib/websites/safe-fetch'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { decryptCredential } from '@/lib/encryption'
@@ -280,7 +281,10 @@ Execute now. Return a structured summary of what you did and what you found.`
             const { method, url, headers = {}, body } = toolUse.input as {
               method: string; url: string; headers?: Record<string,string>; body?: unknown
             }
+            // The address is chosen by the model, so only public ones are allowed.
+            await assertPublicUrl(url)
             const res = await fetch(url, {
+              redirect: 'error',
               method,
               headers: { 'Content-Type': 'application/json', ...headers },
               body: body ? JSON.stringify(body) : undefined,

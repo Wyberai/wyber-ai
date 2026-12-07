@@ -16,7 +16,7 @@ vi.mock('@/lib/pwa/icon', () => ({ getOrCreateIcon: async () => Buffer.from('') 
 import { GET } from './route'
 
 const visit = async () => {
-  const res = await GET(new NextRequest('https://wyberai.com/api/serve-custom-domain?domain=shop.example.com'))
+  const res = await GET(new NextRequest('https://shop.example.com/api/serve-custom-domain', { headers: { host: 'shop.example.com' } }))
   return { status: res.status, body: await res.text() }
 }
 

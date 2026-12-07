@@ -31,6 +31,13 @@ async function assertPublicHost(url: URL): Promise<void> {
   if (!addrs.length || addrs.some(a => isPrivateIp(a.address))) throw new Error('That address is not public.')
 }
 
+/** Refuses an address that is not a public website: use before any server request to an address a person (or a model) chose. Do not follow redirects. */
+export async function assertPublicUrl(raw: string): Promise<URL> {
+  const url = new URL(raw)
+  await assertPublicHost(url)
+  return url
+}
+
 export async function fetchPublicPage(raw: string): Promise<{ url: string; html: string }> {
   let url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`)
   for (let hop = 0; hop < 4; hop++) {
