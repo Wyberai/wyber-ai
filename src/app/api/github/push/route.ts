@@ -2,6 +2,7 @@ import { internalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { sanitizeFiles } from '@/lib/sanitize-files'
+import { paymentsExportNote } from '@/lib/app-functions/export-note'
 import { buildExpoProject } from '@/lib/expo-project'
 import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan'
 
@@ -26,6 +27,9 @@ export async function POST(req: NextRequest) {
     const { files: rawFiles, projectName, repoName, projectType } = await req.json()
     const input = rawFiles as Record<string, { content: string }>
     const files = projectType === 'mobile' ? buildExpoProject(input, { name: projectName }).files : sanitizeFiles(input)
+    // An app that takes payments through the WyberAi gateway depends on it from GitHub too: the repository says so.
+    const payNote = paymentsExportNote(files as Record<string, { content?: string } | string>)
+    if (payNote && !('docs/PAYMENTS.md' in files)) (files as Record<string, { content: string }>)['docs/PAYMENTS.md'] = { content: payNote }
 
     // Nothing with a live key in it leaves for GitHub. A repository created here is private: the push also sends the project documents,
     // which quote the person's requests, so it must never start out public. They can make it public on GitHub if they choose.

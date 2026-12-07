@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { sanitizeFiles } from '@/lib/sanitize-files';
+import { paymentsExportNote } from '@/lib/app-functions/export-note';
 import { scanForExposedSecrets } from '@/lib/security-scan';
 import { rateLimit } from '@/lib/rate-limit';
 import { buildStorePack } from '@/lib/mobile-store-pack';
@@ -144,6 +145,9 @@ async function handleExport(projectId: string | null, format: string | null) {
     const settings = envNames(files);
     if (settings.length) extras['.env.example'] = envExample(settings);
     extras['docs/PROJECT.md'] = projectDocument(files, { name: String(project.name ?? ''), knowledge: String(project.knowledge ?? '') });
+    // An app that takes payments through the WyberAi gateway depends on it after download: say so, and say how to run it on your own server.
+    const payNote = paymentsExportNote(files as Record<string, { content?: string } | string>);
+    if (payNote) extras['docs/PAYMENTS.md'] = payNote;
     // Project knowledge is free text, so the document is checked for keys like the code is.
     if (!scanForExposedSecrets({ 'docs/PROJECT.md': { content: extras['docs/PROJECT.md'] } }).ok) {
       extras['docs/PROJECT.md'] = projectDocument(files, { name: String(project.name ?? '') });
