@@ -17,6 +17,7 @@ import { chooseViewForAccount, useViewMode } from '@/lib/view-mode';
 import { TOP_BAR, isShown } from '@/lib/view-features';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import DomainsManager from '@/components/domains/DomainsManager';
+import { publishNotices, type PublishNotice } from '@/lib/publish-notices';
 
 interface Props {
   initialProfile?: { credits: number; plan: string; email: string; id?: string } | null;
@@ -67,6 +68,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
   // findings surface as a warning in the share modal; a failed/not-connected
   // scan stays silent so this can never block or noise up publishing.
   const [postPublishScan, setPostPublishScan] = useState<{ score: number; criticals: number } | null>(null);
+  const [publishNotes, setPublishNotes] = useState<PublishNotice[]>([]);
   const [customDomain, setCustomDomain] = useState('');
   const [customDomainStatus, setCustomDomainStatus] = useState<'idle'|'saving'|'verifying'|'verified'|'error'>('idle');
   const [customDomainError, setCustomDomainError] = useState('');
@@ -312,6 +314,11 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
         if (!wasLive) setShowShareModal(true);
         else setRepublished(true);
         setPostPublishScan(null);
+        // Say plainly what a visitor will meet when the app looks finished and is not (a shop that takes no money, records that are not kept).
+        const live = useEditorStore.getState();
+        const notes = publishNotices(project?.name ?? '', live.files as Record<string, { content?: string }>, live.connectors.some(c => c.service === 'supabase' || c.service === 'cloud-database'));
+        setPublishNotes(notes);
+        if (notes.length) setShowShareModal(true);
         fetch('/api/security/rls-scan', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ projectId, silent: true }),
@@ -665,6 +672,19 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
                     ) : republished ? t('republishedDone') : t('republishButton')}
                   </button>
                   {projectId && <UnpublishButton projectId={projectId} disabled={deploying} onDone={handleUnpublished} />}
+                  {publishNotes.length > 0 && (
+                    <div role="status" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 8, padding: '10px 14px', fontSize: 12, color: '#fcd34d', lineHeight: 1.55 }}>
+                      <strong style={{ color: '#f59e0b' }}>Before you share this link</strong>
+                      <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+                        {publishNotes.map(n => (
+                          <li key={n.id}>{n.text}{' '}
+                            <button type="button" onClick={() => { setShowShareModal(false); window.dispatchEvent(new CustomEvent(n.fixIn === 'database' ? 'wyber-open-supabase' : 'wyber-open-panel-tab', { detail: 'payments' })); }}
+                              style={{ background: 'none', border: 'none', padding: 0, color: '#fbbf24', textDecoration: 'underline', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' }}>{n.fixIn === 'database' ? 'Connect a database' : 'Open Payments'}</button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   {postPublishScan && (
                     <div style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 8, padding: '10px 14px', fontSize: 12, color: '#fca5a5', lineHeight: 1.55 }}>
                       ⚠ <strong style={{ color: '#ef4444' }}>{t('securityCheckLabel')}</strong> {t('securityCheckMessage').replace('{count}', String(postPublishScan.criticals)).replace('{plural}', postPublishScan.criticals === 1 ? '' : 's')} <strong>{t('securityTabWord')}</strong> {t('securityCheckSuffix')}
