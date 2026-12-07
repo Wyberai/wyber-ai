@@ -53,6 +53,16 @@ export const ACTIONS: ActionDef[] = [
     how: 'Reads your API routes and pages for missing sign-in checks, missing owner checks on data, admin pages with no guard, and client-only protection.',
   },
   {
+    id: 'business-ready', group: 'ship', label: 'Ready for customers?', credits: 60,
+    blurb: 'Can a stranger find you, trust you, reach you, pay and be remembered?',
+    how: 'Reads your project along the path a customer takes: published address, page title, privacy and refund terms, a way to contact you, made-up details left on the page, whether payment is connected, and whether what people enter reaches you and is protected.',
+  },
+  {
+    id: 'browser-run', group: 'quality', label: 'Run it in a real browser', credits: 80, needsPublished: true,
+    blurb: 'Open the published app on a phone and a desktop and press its buttons.',
+    how: 'Opens your published page in a test browser at phone and desktop width, records script errors and empty screens, measures sideways overflow and presses up to eight buttons on each. It never presses anything that sounds like it pays, orders, sends or deletes.',
+  },
+  {
     id: 'traffic-ready', group: 'ship', label: 'Can it take a crowd?', credits: 80,
     blurb: 'What happens when thousands of people visit.',
     how: 'Reads your code for what breaks first under load (unlimited queries, no caching, large images, data kept in the browser, unprotected endpoints), and if the app is published, measures real response time, compression and caching on your address with a handful of requests. It is not a load test.',

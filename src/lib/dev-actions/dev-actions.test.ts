@@ -60,7 +60,8 @@ describe('registry', () => {
   it('every runnable action has a runner', async () => {
     const gen = async () => ({})
     for (const id of RUNNABLE_IDS) {
-      if (id === 'attack' || id === 'release-notes') continue
+      // browser-run needs a built page and a browser; it has its own tests in business.test.ts.
+      if (id === 'attack' || id === 'release-notes' || id === 'browser-run') continue
       await expect(runAction(id, ctx({ 'package.json': '{}' }, 'https://x.example'), { generate: gen, fetcher: async () => new Response('{}', { status: 500 }), probe: { resolve: publicDns, fetcher: async () => new Response('x') } }), id).resolves.toBeTruthy()
     }
   })

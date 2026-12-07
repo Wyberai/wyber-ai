@@ -8,6 +8,7 @@ import { CHEAP_MODEL, CHEAP_THINKING, CODE_MODEL } from '@/lib/models'
 import { actionById } from './registry'
 import { runAction } from './run'
 import type { Generate } from './ai-actions'
+import type { Browse } from './browser-run'
 import type { ActionResult, ProjectFiles } from './types'
 
 const client = createAnthropic('app/api/dev-actions', { apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeholder' })
@@ -55,6 +56,15 @@ export async function executeAction(admin: SupabaseClient, userId: string, proje
     previousFiles = newest?.files ?? null
   }
 
+  // The built page itself, from our own storage: never an address supplied by anyone.
+  let publishedHtml: string | null = null
+  let browse: Browse | undefined
+  if (actionId === 'browser-run' && project.is_public) {
+    const { data: built } = await admin.storage.from('published-apps').download(`${projectId}/index.html`)
+    publishedHtml = built ? await built.text() : null
+    browse = (await import('./headless')).headlessBrowse
+  }
+
   let result: ActionResult
   try {
     result = await runAction(actionId, {
@@ -62,7 +72,8 @@ export async function executeAction(admin: SupabaseClient, userId: string, proje
       files: (project.files ?? {}) as ProjectFiles,
       publishedUrl: project.is_public ? (project.published_url ?? null) : null,
       previousFiles,
-    }, { generate })
+      publishedHtml,
+    }, { generate, browse })
   } catch (e) {
     return { ok: false, status: 422, body: { error: e instanceof Error ? e.message : 'The check could not run.', cost: 0 } }
   }

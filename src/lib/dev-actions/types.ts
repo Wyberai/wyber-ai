@@ -23,6 +23,8 @@ export interface ActionContext {
   publishedUrl: string | null
   /** The last saved version of the project, when there is one. Only the release notes action reads it. */
   previousFiles?: ProjectFiles | null
+  /** The built page as published. Only the real-browser run reads it. */
+  publishedHtml?: string | null
 }
 
 export interface ActionResult {

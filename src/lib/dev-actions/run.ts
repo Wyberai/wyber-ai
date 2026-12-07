@@ -5,9 +5,11 @@ import { attackMyApp, dependencyAudit, trafficReadiness, type AttackProbe, type 
 import { launchKit, releaseNotes, seedData, writeTests, type Generate } from './ai-actions'
 import { dataReadiness } from './data-ready'
 import { paymentsReadiness } from './payments-ready'
+import { businessReadiness } from './business-ready'
+import { browserRun, type Browse } from './browser-run'
 import { finish, type ActionContext, type ActionResult } from './types'
 
-export interface RunDeps { generate?: Generate; probe?: AttackProbe; fetcher?: Fetcher }
+export interface RunDeps { generate?: Generate; probe?: AttackProbe; fetcher?: Fetcher; browse?: Browse }
 
 export async function runAction(id: string, ctx: ActionContext, deps: RunDeps = {}): Promise<ActionResult> {
   const def = actionById(id)
@@ -31,6 +33,8 @@ export async function runAction(id: string, ctx: ActionContext, deps: RunDeps = 
     case 'data-ready': return dataReadiness(ctx)
     case 'payments-ready': return paymentsReadiness(ctx)
     case 'seed-data': return seedData(ctx, need())
+    case 'business-ready': return businessReadiness(ctx)
+    case 'browser-run': return browserRun(ctx, deps.browse)
     case 'restore-point': return { ...finish('restore-point', 'Named restore point', 'A restore point was saved. Find it in History.', [], [], [], { score: false }), clientAction: 'checkpoint' }
     default: throw new Error(`Unknown action: ${id}`)
   }
