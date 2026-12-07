@@ -16,6 +16,7 @@ import { track } from '@/lib/track';
 import { useEditorStore } from '@/store/editor';
 import { useRef, useEffect, useState, useCallback, memo, useMemo, type ReactNode } from 'react';
 import { shouldOfferDatabase } from '@/lib/data-mode';
+import { AutoCheckBanner } from './AutoCheckBanner';
 import { redactSecrets, isSecretFileName, HIDDEN_KEY_NOTICE } from '@/lib/redact-secrets';
 import { riskMessage, sqlRisks, type SqlRisk } from '@/lib/sql-safety';
 import { mergeSchemaFile, SCHEMA_PATH } from '@/lib/schema-file';
@@ -4116,6 +4117,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       {resolvedProjectId && (
         <AgentFeedBoundary>
           <LiveErrorsBanner projectId={resolvedProjectId} />
+          <AutoCheckBanner projectId={resolvedProjectId} />
         </AgentFeedBoundary>
       )}
       <div style={{ flex:1, minHeight:0, position:'relative', display:'flex', flexDirection:'column' }}>
