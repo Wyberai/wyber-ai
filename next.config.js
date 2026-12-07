@@ -9,7 +9,9 @@ const nextConfig = {
   // @sparticuz/chromium and puppeteer-core must stay external: the package ships a compressed browser in its own bin
   // folder, and bundling it leaves that folder out of the function, so executablePath() fails. The publish-time
   // crawler snapshot (src/lib/seo/static-snapshot.ts) and screenshots need it. Four live websites had no snapshot.
-  serverExternalPackages: ['esbuild', 'googleapis', 'google-auth-library', '@sparticuz/chromium', 'puppeteer-core'],
+  // esbuild-wasm is only ever run in the browser (the instant preview). It is listed so the server build does not try to bundle its Node entry,
+  // which starts a program by a path worked out at run time and fails the build from Next 16.5.
+  serverExternalPackages: ['esbuild', 'esbuild-wasm', 'googleapis', 'google-auth-library', '@sparticuz/chromium', 'puppeteer-core'],
   // Next streams <title>, meta and canonical into the BODY for any user agent it does not recognise as a limited bot, so
   // crawlers and AI readers that do not run JavaScript (GPTBot, ClaudeBot, PerplexityBot, SEO scanners, curl) saw a head with
   // no title or description (live, 18 Nov: our own /tools scanner scored a published site 36/100). Keep Next's own list
