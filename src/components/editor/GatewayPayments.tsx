@@ -99,7 +99,8 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
 
   if (!state) return <div style={{ fontSize: 12, color: 'var(--ide-text3)' }}>Loading…</div>;
   const showForm = editing || !state.connected;
-  const names = [...SECRET_NAMES[provider].required, SECRET_NAMES[provider].webhook];
+  // Dodo needs its webhook secret, so it is in both lists: show each field once.
+  const names = [...new Set([...SECRET_NAMES[provider].required, SECRET_NAMES[provider].webhook])];
   const resave = !!state.connected && state.provider === provider && state.keysSaved;
 
   return (
