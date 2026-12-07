@@ -1,0 +1,158 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { useEditorStore } from '@/store/editor';
+import { SECRET_NAMES, type Provider, type PayItem } from '@/lib/app-functions/config';
+import { buyButtonsPrompt, money } from '@/lib/app-functions/buy-prompt';
+
+// Take real payments from a published app. The owner sets the prices and saves the provider's keys here; the keys go to the vault and the
+// prices to the project, and the published app asks the platform to start each payment (see lib/app-functions). Shown only when the gateway is on.
+
+interface Row { name: string; price: string }
+interface State {
+  connected: boolean; provider?: Provider; currency?: string; items?: Record<string, PayItem>; keysSaved?: boolean; webhookSecretSaved?: boolean; webhookUrl?: string
+  orders?: { id: string; item_name: string; quantity: number; amount: number; currency: string; status: string; created_at: string }[]
+}
+
+const LABEL: Record<string, string> = {
+  PAY_RAZORPAY_KEY_ID: 'Razorpay Key ID', PAY_RAZORPAY_KEY_SECRET: 'Razorpay Key Secret', PAY_RAZORPAY_WEBHOOK_SECRET: 'Webhook secret (optional)',
+  PAY_STRIPE_SECRET_KEY: 'Stripe secret key', PAY_STRIPE_WEBHOOK_SECRET: 'Webhook signing secret (optional)',
+}
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'item';
+
+const box = { padding: 12, borderRadius: 10, border: '1px solid var(--ide-border)', background: 'var(--ide-bg2, transparent)', display: 'flex', flexDirection: 'column', gap: 8 } as const;
+const input = { padding: '7px 9px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text)', fontSize: 12.5, fontFamily: 'inherit', minWidth: 0 } as const;
+const btn = (primary = true) => ({ padding: '7px 12px', borderRadius: 7, border: primary ? 'none' : '1px solid var(--ide-border)', background: primary ? '#0EA5E9' : 'transparent', color: primary ? '#03111c' : 'var(--ide-text2)', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }) as const;
+
+export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: string; onSwitchToChat?: () => void }) {
+  const [state, setState] = useState<State | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [provider, setProvider] = useState<Provider>('razorpay');
+  const [currency, setCurrency] = useState('INR');
+  const [rows, setRows] = useState<Row[]>([{ name: '', price: '' }]);
+  const [secrets, setSecrets] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<{ webhookUrl: string; next: string } | null>(null);
+  const setFiles = useEditorStore(s => s.setFiles);
+
+  const load = () => {
+    if (!projectId) { setState({ connected: false }); return; }
+    fetch(`/api/app-functions/payments?projectId=${encodeURIComponent(projectId)}`).then(r => r.json()).then(j => setState(j && typeof j === 'object' && 'connected' in j ? j : { connected: false })).catch(() => setState({ connected: false }));
+  };
+  useEffect(load, [projectId]);
+
+  const pickProvider = (p: Provider) => { setProvider(p); setCurrency(p === 'razorpay' ? 'INR' : 'USD'); setSecrets({}); };
+
+  const connect = async () => {
+    setError(null);
+    const items: Record<string, { name: string; amount: number }> = {};
+    for (const r of rows.filter(r => r.name.trim() || r.price.trim())) {
+      const price = Number(r.price);
+      if (!r.name.trim() || !Number.isFinite(price) || price <= 0) { setError('Give every item a name and a price above zero.'); return; }
+      let key = slug(r.name); let n = 2;
+      while (items[key]) key = `${slug(r.name)}-${n++}`;
+      items[key] = { name: r.name.trim(), amount: Math.round(price * 100) };
+    }
+    if (!Object.keys(items).length) { setError('Add at least one item to sell.'); return; }
+    // With keys already saved, the form can be sent without them to change only the prices.
+    const typed = Object.fromEntries(Object.entries(secrets).filter(([, v]) => v.trim()));
+    setBusy(true);
+    try {
+      const res = await fetch('/api/app-functions/payments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, provider, currency, items, secrets: typed }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) { setError(j.error || 'Could not connect payments.'); return; }
+      // The server wrote the two files; put the same copies in the editor so a later save does not undo them.
+      const cur = useEditorStore.getState().files ?? {};
+      setFiles({ ...cur, ...(j.files ?? {}) } as typeof cur);
+      setSecrets({}); setEditing(false); setDone({ webhookUrl: j.webhookUrl, next: j.next }); load();
+    } catch { setError('Could not reach the server.'); } finally { setBusy(false); }
+  };
+
+  const startEdit = () => {
+    if (state?.connected && state.items) {
+      setProvider(state.provider ?? 'razorpay'); setCurrency(state.currency ?? 'INR');
+      setRows(Object.values(state.items).map(i => ({ name: i.name, price: (i.amount / 100).toString() })));
+    }
+    setDone(null); setEditing(true);
+  };
+
+  const addButtons = () => {
+    if (!state?.items || !state.currency) return;
+    onSwitchToChat?.();
+    setTimeout(() => window.dispatchEvent(new CustomEvent('wyber:chat-prompt', { detail: buyButtonsPrompt(state.items!, state.currency!) })), 60);
+  };
+
+  if (!state) return <div style={{ fontSize: 12, color: 'var(--ide-text3)' }}>Loading…</div>;
+  const showForm = editing || !state.connected;
+  const names = [...SECRET_NAMES[provider].required, SECRET_NAMES[provider].webhook];
+  const resave = !!state.connected && state.provider === provider && state.keysSaved;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ide-text)' }}>Take payments from your published app</div>
+
+      {done && (
+        <div style={{ ...box, borderColor: 'rgba(34,197,94,0.35)' }} role="status">
+          <div style={{ fontSize: 12.5, color: '#22c55e', fontWeight: 700 }}>Payments are connected.</div>
+          <div style={{ fontSize: 12, color: 'var(--ide-text2)', lineHeight: 1.55 }}>{done.next}</div>
+          <code style={{ fontSize: 11.5, wordBreak: 'break-all', color: 'var(--ide-text2)' }}>{done.webhookUrl}</code>
+        </div>
+      )}
+
+      {showForm ? (
+        <div style={box}>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {(['razorpay', 'stripe'] as Provider[]).map(p => (
+              <button key={p} type="button" onClick={() => pickProvider(p)} style={{ ...btn(provider === p), flex: 1 }} aria-pressed={provider === p}>{p === 'razorpay' ? 'Razorpay (India)' : 'Stripe (global)'}</button>
+            ))}
+          </div>
+          <label style={{ fontSize: 12, color: 'var(--ide-text3)' }}>Currency
+            <input value={currency} onChange={e => setCurrency(e.target.value.toUpperCase().slice(0, 3))} style={{ ...input, width: 70, marginLeft: 8 }} aria-label="Currency code" />
+          </label>
+          <div style={{ fontSize: 12, color: 'var(--ide-text3)' }}>What you sell. The price is set here, on the server, so a visitor cannot change it.</div>
+          {rows.map((r, i) => (
+            <div key={i} style={{ display: 'flex', gap: 6 }}>
+              <input value={r.name} onChange={e => setRows(rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} placeholder="Name, e.g. T-shirt" style={{ ...input, flex: 1 }} aria-label={`Item ${i + 1} name`} />
+              <input value={r.price} onChange={e => setRows(rows.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)))} placeholder="Price" inputMode="decimal" style={{ ...input, width: 80 }} aria-label={`Item ${i + 1} price`} />
+              {rows.length > 1 && <button type="button" onClick={() => setRows(rows.filter((_, j) => j !== i))} style={btn(false)} aria-label={`Remove item ${i + 1}`}>×</button>}
+            </div>
+          ))}
+          <button type="button" onClick={() => setRows([...rows, { name: '', price: '' }])} style={{ ...btn(false), alignSelf: 'flex-start' }}>+ Add item</button>
+          <div style={{ fontSize: 12, color: 'var(--ide-text3)' }}>{resave ? 'Your keys are already saved. Leave these empty to keep them.' : 'Use your test keys first. They are checked with the provider, then stored encrypted. They never go in your app.'}</div>
+          {names.map(n => (
+            <input key={n} type="password" autoComplete="off" value={secrets[n] ?? ''} onChange={e => setSecrets({ ...secrets, [n]: e.target.value })} placeholder={LABEL[n] ?? n} style={input} aria-label={LABEL[n] ?? n} />
+          ))}
+          {error && <div role="alert" style={{ fontSize: 12, color: '#f87171' }}>{error}</div>}
+          <div style={{ display: 'flex', gap: 6 }}>
+            <button type="button" disabled={busy} onClick={connect} style={btn()}>{busy ? 'Checking your keys…' : state.connected ? 'Save changes' : 'Connect payments'}</button>
+            {state.connected && <button type="button" onClick={() => { setEditing(false); setError(null); }} style={btn(false)}>Cancel</button>}
+          </div>
+        </div>
+      ) : (
+        <div style={box}>
+          <div style={{ fontSize: 12.5, color: 'var(--ide-text)' }}>{state.provider === 'stripe' ? 'Stripe' : 'Razorpay'} · {state.currency} · keys {state.keysSaved ? 'saved' : 'missing'}</div>
+          {Object.entries(state.items ?? {}).map(([k, it]) => (
+            <div key={k} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--ide-text2)' }}><span>{it.name} <code style={{ opacity: 0.6 }}>{k}</code></span><span>{money(it.amount, state.currency ?? '')}</span></div>
+          ))}
+          {state.webhookUrl && <div style={{ fontSize: 11.5, color: 'var(--ide-text3)', wordBreak: 'break-all' }}>Webhook address ({state.webhookSecretSaved ? 'secret saved' : 'secret not saved yet'}): {state.webhookUrl}</div>}
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <button type="button" onClick={addButtons} style={btn()}>Add Buy buttons to my app</button>
+            <button type="button" onClick={startEdit} style={btn(false)}>Change prices or keys</button>
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--ide-text3)' }}>Publish the app after adding the buttons. Payments work from the published address, not from the editor preview.</div>
+        </div>
+      )}
+
+      {state.connected && (state.orders?.length ?? 0) > 0 && (
+        <div style={box}>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ide-text)' }}>Latest orders</div>
+          {state.orders!.slice(0, 8).map(o => (
+            <div key={o.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--ide-text2)' }}>
+              <span>{o.quantity} × {o.item_name}</span><span>{money(o.amount, o.currency)} · {o.status}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

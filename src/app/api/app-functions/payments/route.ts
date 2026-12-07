@@ -9,7 +9,7 @@ import { CLIENT_PATH, clientSource } from '@/lib/app-functions/client-file'
 
 // The owner connects payments for one project: the provider keys (checked with the provider first, then saved encrypted in their vault, never in the
 // project), the price list (written to app-functions.json) and the small client file the app's screens call. GET shows the current state and the
-// latest orders. Off unless APP_FUNCTIONS=on.
+// latest orders. Off unless NEXT_PUBLIC_APP_FUNCTIONS=on.
 export const maxDuration = 60
 
 const refuse = (status: number, error: string) => NextResponse.json({ error }, { status })
@@ -61,19 +61,23 @@ export async function POST(req: NextRequest) {
   if (!own) return refuse(404, 'Project not found')
   const now = new Date().toISOString()
   const values: Record<string, string> = {}
-  // A copy of a project is reconnected without typing the keys again when they are already in the owner's vault.
-  const reuse = !b?.secrets || Object.keys(b.secrets).length === 0
-  if (reuse) {
-    const { data: have } = await own.admin.from('user_secrets').select('name').eq('user_id', own.project.user_id).in('name', names.required)
-    if ((have ?? []).length < names.required.length) return refuse(400, 'Add your payment keys first.')
-  }
-  for (const n of reuse ? [] : [...names.required, names.webhook]) {
+  // Only what was typed is checked and saved. A key that is already in the owner's vault does not need typing again, so prices can be
+  // changed, a webhook secret added, or a copy of a project reconnected without re-entering the keys.
+  for (const n of [...names.required, names.webhook]) {
     const v = String(b?.secrets?.[n] ?? '').trim()
-    if (!v) { if (n === names.webhook) continue; return refuse(400, `Add ${n}.`) }
+    if (!v) continue
     if (v.length > 2000 || /[\s\u0000-\u001f]/.test(v)) return refuse(400, `${n} does not look right.`)
     values[n] = v
   }
-  const check = reuse ? 'yes' : await checkKeys(checkout.provider, values)
+  const missing = names.required.filter(n => !values[n])
+  if (missing.length) {
+    const { data: have } = await own.admin.from('user_secrets').select('name').eq('user_id', own.project.user_id).in('name', missing)
+    const haveNames = new Set((have ?? []).map((r: { name: string }) => r.name))
+    const lacking = missing.filter(n => !haveNames.has(n))
+    if (lacking.length) return refuse(400, lacking.length === names.required.length ? 'Add your payment keys first.' : `Add ${lacking.join(', ')}.`)
+  }
+  // The provider is asked about the keys only when all of them were typed now.
+  const check = missing.length ? 'yes' : await checkKeys(checkout.provider, values)
   if (check === 'no') return refuse(400, `${checkout.provider === 'stripe' ? 'Stripe' : 'Razorpay'} did not accept those keys.`)
   if (check === 'unknown') return refuse(502, 'Could not check the keys with the payment provider. Try again.')
 
@@ -91,6 +95,7 @@ export async function POST(req: NextRequest) {
   const hook = `${origin()}/api/app-fn/webhook/${checkout.provider}/${projectId}`
   return NextResponse.json({
     connected: true, provider: checkout.provider, written: [CONFIG_PATH, CLIENT_PATH], webhookUrl: hook,
+    files: { [CONFIG_PATH]: files[CONFIG_PATH], [CLIENT_PATH]: files[CLIENT_PATH] },
     next: checkout.provider === 'stripe'
       ? `In the Stripe dashboard add a webhook to ${hook} for the events checkout.session.completed, checkout.session.async_payment_succeeded and checkout.session.expired, then save its signing secret as PAY_STRIPE_WEBHOOK_SECRET. Publish the app, then call buy("item-key") from a button.`
       : `In the Razorpay dashboard add a webhook to ${hook} for the event order.paid and save its secret as PAY_RAZORPAY_WEBHOOK_SECRET. Payments are also confirmed straight from the buyer's browser, so the webhook is a safety net. Publish the app, then call buy("item-key") from a button.`,

@@ -8,7 +8,7 @@ import { supabaseAppFnStore } from '@/lib/app-functions/store'
 
 // The platform function gateway for published web apps (payments first). Called from the visitor's browser inside a sandboxed page, so it answers any
 // origin and uses no cookies. What it will do is fixed (see lib/app-functions/handler.ts); the keys are the project owner's, held in their vault.
-// Off unless APP_FUNCTIONS=on.
+// Off unless NEXT_PUBLIC_APP_FUNCTIONS=on.
 export const maxDuration = 30
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' }

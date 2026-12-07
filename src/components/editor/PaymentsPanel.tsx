@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useViewMode } from '@/lib/view-mode';
 import { PLAIN_PAYMENTS } from '@/lib/plain-words';
+import { GatewayPayments } from './GatewayPayments';
 
 // Payment providers pulled from the same catalog ConnectorsPanel uses — this
 // panel doesn't duplicate the integration logic, it's a guided, opinionated
@@ -44,6 +45,9 @@ export function PaymentsPanel({ projectId, onSwitchToChat }: { projectId: string
   };
 
   const anyConnected = PAYMENT_PROVIDERS.some(isConnected);
+  // With the platform gateway on, Stripe and Razorpay are connected through it (a published app has no server of its own to run the old route).
+  const gateway = process.env.NEXT_PUBLIC_APP_FUNCTIONS === 'on';
+  const shown = gateway ? PAYMENT_PROVIDERS.filter(p => p.id !== 'stripe' && p.id !== 'razorpay') : PAYMENT_PROVIDERS;
 
   return (
     <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 14, overflow: 'auto', height: '100%' }}>
@@ -60,8 +64,10 @@ export function PaymentsPanel({ projectId, onSwitchToChat }: { projectId: string
         </div>
       )}
 
+      {gateway && <GatewayPayments projectId={projectId} onSwitchToChat={onSwitchToChat} />}
+
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {PAYMENT_PROVIDERS.map(p => {
+        {shown.map(p => {
           const connected = isConnected(p);
           return (
             <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, border: p.recommended ? '1px solid rgba(99,91,255,0.35)' : '1px solid var(--ide-border)', background: 'var(--bg-surface)' }}>
