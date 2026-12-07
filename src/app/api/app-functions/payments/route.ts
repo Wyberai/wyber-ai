@@ -1,0 +1,98 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { rateLimit } from '@/lib/rate-limit'
+import { encrypt } from '@/lib/secrets-crypto'
+import { appFunctionsEnabled } from '@/lib/app-functions/flag'
+import { CONFIG_PATH, SECRET_NAMES, configFileContent, parseCheckout, readConfig } from '@/lib/app-functions/config'
+import { checkKeys } from '@/lib/app-functions/providers'
+import { CLIENT_PATH, clientSource } from '@/lib/app-functions/client-file'
+
+// The owner connects payments for one project: the provider keys (checked with the provider first, then saved encrypted in their vault, never in the
+// project), the price list (written to app-functions.json) and the small client file the app's screens call. GET shows the current state and the
+// latest orders. Off unless APP_FUNCTIONS=on.
+export const maxDuration = 60
+
+const refuse = (status: number, error: string) => NextResponse.json({ error }, { status })
+const origin = () => (process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com').replace(/\/$/, '')
+
+async function owned(projectId: string, userId: string) {
+  const admin = await createAdminClient()
+  const { data: project } = await admin.from('projects').select('id, user_id, files, project_type').eq('id', projectId).maybeSingle()
+  // Only the project's owner: the keys are the owner's money, so a collaborator who can edit the app must not be able to replace them.
+  if (!project || project.user_id !== userId) return null
+  return { admin, project }
+}
+
+export async function GET(req: NextRequest) {
+  if (!appFunctionsEnabled()) return refuse(404, 'Not found')
+  const { data: { user } } = await (await createClient()).auth.getUser()
+  if (!user) return refuse(401, 'Unauthorized')
+  const projectId = req.nextUrl.searchParams.get('projectId') ?? ''
+  const own = projectId ? await owned(projectId, user.id) : null
+  if (!own) return refuse(404, 'Project not found')
+  const cfg = readConfig(own.project.files as Record<string, { content?: string } | string>)
+  if (!cfg.ok) return NextResponse.json({ connected: false })
+  const names = [...SECRET_NAMES[cfg.checkout.provider].required, SECRET_NAMES[cfg.checkout.provider].webhook]
+  const { data: saved } = await own.admin.from('user_secrets').select('name').eq('user_id', own.project.user_id).in('name', names)
+  const have = new Set((saved ?? []).map((r: { name: string }) => r.name))
+  const { data: orders } = await own.admin.from('app_orders').select('id, item_name, quantity, amount, currency, status, email, created_at, paid_at').eq('project_id', projectId).order('created_at', { ascending: false }).limit(20)
+  return NextResponse.json({
+    connected: true, provider: cfg.checkout.provider, currency: cfg.checkout.currency, items: cfg.checkout.items,
+    keysSaved: SECRET_NAMES[cfg.checkout.provider].required.every(n => have.has(n)), webhookSecretSaved: have.has(SECRET_NAMES[cfg.checkout.provider].webhook),
+    webhookUrl: `${origin()}/api/app-fn/webhook/${cfg.checkout.provider}/${projectId}`, orders: orders ?? [],
+  })
+}
+
+export async function POST(req: NextRequest) {
+  if (!appFunctionsEnabled()) return refuse(404, 'Not found')
+  const { data: { user } } = await (await createClient()).auth.getUser()
+  if (!user) return refuse(401, 'Unauthorized')
+  if (!rateLimit(`app-payments:${user.id}`, 20, 600_000).allowed) return refuse(429, 'Too many attempts. Wait a few minutes.')
+  const b = (await req.json().catch(() => null)) as { projectId?: string; provider?: string; currency?: string; items?: unknown; maxTotal?: number; secrets?: Record<string, string> } | null
+  const projectId = String(b?.projectId ?? '')
+  if (!projectId) return refuse(400, 'Missing project.')
+
+  const parsed = parseCheckout({ provider: b?.provider, currency: b?.currency, items: b?.items, ...(b?.maxTotal !== undefined ? { maxTotal: b.maxTotal } : {}) })
+  if (!parsed.ok) return refuse(400, parsed.error)
+  const { checkout } = parsed
+  const names = SECRET_NAMES[checkout.provider]
+
+  const own = await owned(projectId, user.id)
+  if (!own) return refuse(404, 'Project not found')
+  const now = new Date().toISOString()
+  const values: Record<string, string> = {}
+  // A copy of a project is reconnected without typing the keys again when they are already in the owner's vault.
+  const reuse = !b?.secrets || Object.keys(b.secrets).length === 0
+  if (reuse) {
+    const { data: have } = await own.admin.from('user_secrets').select('name').eq('user_id', own.project.user_id).in('name', names.required)
+    if ((have ?? []).length < names.required.length) return refuse(400, 'Add your payment keys first.')
+  }
+  for (const n of reuse ? [] : [...names.required, names.webhook]) {
+    const v = String(b?.secrets?.[n] ?? '').trim()
+    if (!v) { if (n === names.webhook) continue; return refuse(400, `Add ${n}.`) }
+    if (v.length > 2000 || /[\s\u0000-\u001f]/.test(v)) return refuse(400, `${n} does not look right.`)
+    values[n] = v
+  }
+  const check = reuse ? 'yes' : await checkKeys(checkout.provider, values)
+  if (check === 'no') return refuse(400, `${checkout.provider === 'stripe' ? 'Stripe' : 'Razorpay'} did not accept those keys.`)
+  if (check === 'unknown') return refuse(502, 'Could not check the keys with the payment provider. Try again.')
+
+  // Keys go to the project owner's vault, which is where the gateway reads them from.
+  for (const [name, value] of Object.entries(values)) {
+    const { error } = await own.admin.from('user_secrets').upsert({ user_id: own.project.user_id, name, value_encrypted: encrypt(value), updated_at: now }, { onConflict: 'user_id,name' })
+    if (error) return refuse(500, 'Could not save the keys safely.')
+  }
+  const files = { ...((own.project.files ?? {}) as Record<string, unknown>) }
+  files[CONFIG_PATH] = { path: CONFIG_PATH, content: configFileContent(checkout), language: 'json' }
+  files[CLIENT_PATH] = { path: CLIENT_PATH, content: clientSource(projectId, origin(), checkout.provider), language: 'typescript' }
+  const { error } = await own.admin.from('projects').update({ files, updated_at: now }).eq('id', projectId)
+  if (error) return refuse(500, 'Could not add the files to the project.')
+
+  const hook = `${origin()}/api/app-fn/webhook/${checkout.provider}/${projectId}`
+  return NextResponse.json({
+    connected: true, provider: checkout.provider, written: [CONFIG_PATH, CLIENT_PATH], webhookUrl: hook,
+    next: checkout.provider === 'stripe'
+      ? `In the Stripe dashboard add a webhook to ${hook} for the events checkout.session.completed, checkout.session.async_payment_succeeded and checkout.session.expired, then save its signing secret as PAY_STRIPE_WEBHOOK_SECRET. Publish the app, then call buy("item-key") from a button.`
+      : `In the Razorpay dashboard add a webhook to ${hook} for the event order.paid and save its secret as PAY_RAZORPAY_WEBHOOK_SECRET. Payments are also confirmed straight from the buyer's browser, so the webhook is a safety net. Publish the app, then call buy("item-key") from a button.`,
+  })
+}

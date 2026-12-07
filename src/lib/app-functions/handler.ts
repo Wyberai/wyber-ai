@@ -1,0 +1,145 @@
+// The gateway for published web apps. A published app is a page in a sandbox: it has no server of its own and must never hold a key. It asks
+// this gateway to do one of a short fixed list of things, and the gateway uses the key the project's owner saved in their vault.
+//   checkout.create   pick an item and a quantity; the price comes from the owner's app-functions.json, never from the request
+//   checkout.confirm  Razorpay only: the browser hands back the signed receipt of a payment, which is checked with the key secret
+//   checkout.status   has this order been paid
+// Providers also tell us directly (webhooks), which is the safer record of a payment: see handleWebhook.
+import { readConfig, SECRET_NAMES, type CheckoutConfig } from './config'
+import { createRazorpayOrder, createStripeSession, realFetch, verifyRazorpayPayment, verifyRazorpayWebhook, verifyStripeSignature, type Fetcher } from './providers'
+import type { AppFnStore, OrderRow, ProjectRow } from './store'
+
+export interface Ctx { store: AppFnStore; ip: string; allow: (key: string, max: number, windowMs: number) => boolean; fetcher?: Fetcher; now?: () => number }
+export type Reply = { status: number; body: Record<string, unknown> }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const EMAIL = /^[^\s@]{1,100}@[^\s@]{1,100}\.[^\s@]{2,30}$/
+const fail = (status: number, error: string): Reply => ({ status, body: { ok: false, error } })
+const asObj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {})
+
+async function load(store: AppFnStore, projectId: unknown): Promise<{ project: ProjectRow; checkout: CheckoutConfig } | Reply> {
+  if (typeof projectId !== 'string' || !UUID.test(projectId)) return fail(400, 'Missing project.')
+  const project = await store.project(projectId)
+  // A project that is not published is not reachable from outside, and says nothing about whether it exists.
+  if (!project || !project.is_public || !project.published_url) return fail(404, 'Not available.')
+  const cfg = readConfig(project.files as Record<string, { content?: string } | string>)
+  if (!cfg.ok) return fail(404, 'Payments are not set up for this app.')
+  return { project, checkout: cfg.checkout }
+}
+const isReply = (x: unknown): x is Reply => !!x && typeof x === 'object' && 'status' in x && 'body' in x
+
+export async function handleAppFunction(input: unknown, ctx: Ctx): Promise<Reply> {
+  const body = asObj(input)
+  const action = String(body.action ?? '')
+  if (!['checkout.create', 'checkout.confirm', 'checkout.status'].includes(action)) return fail(400, 'Unknown action.')
+  const loaded = await load(ctx.store, body.projectId)
+  if (isReply(loaded)) return loaded
+  const { project, checkout } = loaded
+  const args = asObj(body.input)
+  const http = ctx.fetcher ?? realFetch
+
+  const create = action === 'checkout.create'
+  if (!ctx.allow(`appfn:${action}:${project.id}:${ctx.ip}`, create ? 20 : 60, 10 * 60_000)) return fail(429, 'Too many requests. Try again shortly.')
+
+  if (action === 'checkout.status') {
+    const id = String(args.orderId ?? '')
+    if (!UUID.test(id)) return fail(400, 'Missing order.')
+    const o = await ctx.store.getOrder(project.id, id)
+    return o ? { status: 200, body: { ok: true, status: o.status, item: o.item_name, quantity: o.quantity } } : fail(404, 'Order not found.')
+  }
+
+  const secretNames = [...SECRET_NAMES[checkout.provider].required]
+  const secrets = await ctx.store.ownerSecrets(project.user_id, secretNames)
+  if (secretNames.some(n => !secrets[n])) return fail(503, 'This shop cannot take payments right now.')
+
+  if (action === 'checkout.confirm') {
+    if (checkout.provider !== 'razorpay') return fail(400, 'Not available for this provider.')
+    const orderId = String(args.orderId ?? '')
+    if (!UUID.test(orderId)) return fail(400, 'Missing order.')
+    const order = await ctx.store.getOrder(project.id, orderId)
+    if (!order || order.provider !== 'razorpay' || !order.provider_ref) return fail(404, 'Order not found.')
+    if (order.status === 'paid') return { status: 200, body: { ok: true, status: 'paid' } }
+    if (!verifyRazorpayPayment(order.provider_ref, String(args.paymentId ?? ''), String(args.signature ?? ''), secrets.PAY_RAZORPAY_KEY_SECRET)) return fail(400, 'The payment could not be verified.')
+    const moved = await ctx.store.settle(order.id, 'paid')
+    const now = moved ? 'paid' : (await ctx.store.getOrder(project.id, order.id))?.status ?? 'created'
+    return { status: 200, body: { ok: now === 'paid', status: now } }
+  }
+
+  // checkout.create
+  const key = String(args.item ?? '')
+  const item = Object.prototype.hasOwnProperty.call(checkout.items, key) ? checkout.items[key] : undefined
+  if (!item) return fail(400, 'That item is not for sale.')
+  const quantity = args.quantity === undefined ? 1 : Number(args.quantity)
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > item.maxQuantity) return fail(400, `Choose between 1 and ${item.maxQuantity}.`)
+  const total = item.amount * quantity
+  if (total > checkout.maxTotal) return fail(400, 'That order is too large.')
+  const emailRaw = typeof args.email === 'string' ? args.email.trim() : ''
+  if (emailRaw && !EMAIL.test(emailRaw)) return fail(400, 'That email address does not look right.')
+
+  const order = await ctx.store.createOrder({ project_id: project.id, provider: checkout.provider, item_key: key, item_name: item.name, quantity, amount: total, currency: checkout.currency, email: emailRaw || null })
+  if (!order) return fail(500, 'Could not start the payment.')
+  const spec = { id: order.id, name: item.name, amount: total, quantity, currency: checkout.currency, email: emailRaw || null }
+  try {
+    if (checkout.provider === 'stripe') {
+      const home = project.published_url!
+      const s = await createStripeSession(secrets.PAY_STRIPE_SECRET_KEY, spec, { success: `${home}${home.includes('?') ? '&' : '?'}paid=${order.id}`, cancel: home }, http)
+      await ctx.store.setProviderRef(order.id, s.id)
+      return { status: 200, body: { ok: true, provider: 'stripe', orderId: order.id, url: s.url } }
+    }
+    const r = await createRazorpayOrder(secrets.PAY_RAZORPAY_KEY_ID, secrets.PAY_RAZORPAY_KEY_SECRET, spec, http)
+    await ctx.store.setProviderRef(order.id, r.id)
+    return { status: 200, body: { ok: true, provider: 'razorpay', orderId: order.id, keyId: secrets.PAY_RAZORPAY_KEY_ID, razorpayOrderId: r.id, amount: total, currency: checkout.currency, name: item.name } }
+  } catch {
+    await ctx.store.settle(order.id, 'failed')
+    return fail(502, 'The payment service did not answer. Nothing was charged.')
+  }
+}
+
+/**
+ * A provider telling us a payment happened. The signature is checked with the owner's webhook secret before anything is read, the amount the
+ * provider reports must equal the amount we asked for (an underpayment is recorded as a mismatch, not as paid), and a repeated message changes nothing.
+ */
+export async function handleWebhook(provider: string, projectId: string, raw: string, headers: (name: string) => string | null, ctx: Ctx): Promise<Reply> {
+  const loaded = await load(ctx.store, projectId)
+  if (isReply(loaded)) return loaded
+  const { project, checkout } = loaded
+  if (provider !== checkout.provider) return fail(404, 'Not available.')
+  const secrets = await ctx.store.ownerSecrets(project.user_id, [SECRET_NAMES[provider].webhook])
+  const secret = secrets[SECRET_NAMES[provider].webhook]
+  if (!secret) return fail(503, 'Webhook secret not saved.')
+  const now = Math.floor((ctx.now?.() ?? Date.now()) / 1000)
+  let event: Record<string, unknown>
+
+  if (provider === 'stripe') {
+    if (!verifyStripeSignature(raw, headers('stripe-signature'), secret, now)) return fail(400, 'Bad signature.')
+    try { event = JSON.parse(raw) } catch { return fail(400, 'Bad body.') }
+    const type = String(event.type ?? '')
+    const obj = asObj(asObj(event.data).object)
+    const orderId = String(obj.client_reference_id ?? asObj(obj.metadata).order_id ?? '')
+    if (!UUID.test(orderId)) return { status: 200, body: { ok: true, ignored: true } }
+    const order = await ctx.store.getOrder(project.id, orderId)
+    if (!order) return { status: 200, body: { ok: true, ignored: true } }
+    if (type === 'checkout.session.expired') { await ctx.store.settle(order.id, 'failed'); return { status: 200, body: { ok: true } } }
+    if (type === 'checkout.session.completed' || type === 'checkout.session.async_payment_succeeded') {
+      if (obj.payment_status !== 'paid') return { status: 200, body: { ok: true, ignored: true } }
+      await settleChecked(ctx, order, Number(obj.amount_total), String(obj.currency ?? ''))
+    }
+    return { status: 200, body: { ok: true } }
+  }
+
+  // razorpay
+  if (!verifyRazorpayWebhook(raw, headers('x-razorpay-signature'), secret)) return fail(400, 'Bad signature.')
+  try { event = JSON.parse(raw) } catch { return fail(400, 'Bad body.') }
+  const type = String(event.type ?? event.event ?? '')
+  if (type === 'order.paid' || type === 'payment.captured') {
+    const pay = asObj(asObj(asObj(event.payload).payment).entity)
+    const ref = String(pay.order_id ?? '')
+    const order = ref ? await ctx.store.findOrderByRef(project.id, 'razorpay', ref) : null
+    if (order) await settleChecked(ctx, order, Number(pay.amount), String(pay.currency ?? ''))
+  }
+  return { status: 200, body: { ok: true } }
+}
+
+async function settleChecked(ctx: Ctx, order: OrderRow, reportedAmount: number, reportedCurrency: string): Promise<void> {
+  const ok = reportedAmount === order.amount && reportedCurrency.toUpperCase() === order.currency.toUpperCase()
+  await ctx.store.settle(order.id, ok ? 'paid' : 'mismatch')
+}

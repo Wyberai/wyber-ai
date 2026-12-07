@@ -19,6 +19,7 @@ import type { AuthInfo } from '@modelcontextprotocol/sdk/server/auth/types.js'
 import { sendAdminMcpProjectAlert } from '@/lib/email'
 import { internalSecret, signParams } from '@/lib/internal-auth'
 import { ACTIONS } from '@/lib/dev-actions/registry'
+import { detachPayments } from '@/lib/app-functions/client-file'
 import { executeAction } from '@/lib/dev-actions/execute'
 import { rateLimit } from '@/lib/rate-limit'
 
@@ -987,7 +988,7 @@ const handler = createMcpHandler(
           name: `${original.name} (copy)`,
           description: original.description,
           framework: original.framework,
-          files: original.files,
+          files: detachPayments((original.files ?? {}) as Record<string, unknown>),
           is_public: false,
         }).select('id, name').single()
         if (error) return errorResult(error.message)

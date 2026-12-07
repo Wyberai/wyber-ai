@@ -1,0 +1,95 @@
+// Talking to the payment providers, and checking that a message really came from them. No secrets are ever returned or logged from here.
+import { createHmac, timingSafeEqual } from 'crypto'
+
+export interface HttpResult { status: number; text: string }
+export type Fetcher = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<HttpResult>
+
+export const realFetch: Fetcher = async (url, init) => {
+  const r = await fetch(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(20_000) })
+  return { status: r.status, text: (await r.text()).slice(0, 200_000) }
+}
+
+const hmacHex = (secret: string, data: string) => createHmac('sha256', secret).update(data).digest('hex')
+function safeEqual(a: string, b: string): boolean {
+  const x = Buffer.from(a); const y = Buffer.from(b)
+  return x.length === y.length && timingSafeEqual(x, y)
+}
+
+// ── Signatures ───────────────────────────────────────────────────────────────
+
+/** Stripe-Signature: t=<seconds>,v1=<hex>[,v1=...]. The signed text is "<t>.<raw body>". Old messages are refused (replay). */
+export function verifyStripeSignature(raw: string, header: string | null | undefined, secret: string, nowSeconds: number, toleranceSeconds = 300): boolean {
+  if (!header || !secret) return false
+  const parts = header.split(',').map(p => p.trim().split('='))
+  const t = parts.find(p => p[0] === 't')?.[1]
+  const sigs = parts.filter(p => p[0] === 'v1' && p[1]).map(p => p[1])
+  if (!t || !/^\d+$/.test(t) || !sigs.length) return false
+  if (Math.abs(nowSeconds - Number(t)) > toleranceSeconds) return false
+  const expected = hmacHex(secret, `${t}.${raw}`)
+  return sigs.some(s => safeEqual(s, expected))
+}
+
+/** X-Razorpay-Signature on a webhook: HMAC-SHA256 of the raw body with the webhook secret. */
+export function verifyRazorpayWebhook(raw: string, signature: string | null | undefined, secret: string): boolean {
+  if (!signature || !secret) return false
+  return safeEqual(signature, hmacHex(secret, raw))
+}
+
+/** The signature Razorpay Checkout returns in the browser after a payment: HMAC-SHA256 of "<order_id>|<payment_id>" with the key secret. */
+export function verifyRazorpayPayment(orderId: string, paymentId: string, signature: string, keySecret: string): boolean {
+  if (!orderId || !paymentId || !signature || !keySecret) return false
+  return safeEqual(signature, hmacHex(keySecret, `${orderId}|${paymentId}`))
+}
+
+// ── Creating a payment ───────────────────────────────────────────────────────
+
+const parse = (t: string): Record<string, unknown> => { try { const j = JSON.parse(t); return j && typeof j === 'object' ? j : {} } catch { return {} } }
+const basic = (a: string, b: string) => 'Basic ' + Buffer.from(`${a}:${b}`).toString('base64')
+
+/** Stripe wants form fields, with nesting written as line_items[0][quantity]. */
+export function stripeForm(obj: Record<string, unknown>, prefix = ''): string[] {
+  const out: string[] = []
+  for (const [k, v] of Object.entries(obj)) {
+    const key = prefix ? `${prefix}[${k}]` : k
+    if (v === undefined || v === null) continue
+    if (Array.isArray(v)) v.forEach((x, i) => { if (x && typeof x === 'object') out.push(...stripeForm(x as Record<string, unknown>, `${key}[${i}]`)); else out.push(`${encodeURIComponent(`${key}[${i}]`)}=${encodeURIComponent(String(x))}`) })
+    else if (typeof v === 'object') out.push(...stripeForm(v as Record<string, unknown>, key))
+    else out.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(v))}`)
+  }
+  return out
+}
+
+export interface NewOrder { id: string; name: string; amount: number; quantity: number; currency: string; email?: string | null }
+
+export async function createStripeSession(secretKey: string, o: NewOrder, urls: { success: string; cancel: string }, http: Fetcher = realFetch): Promise<{ id: string; url: string }> {
+  const unit = Math.round(o.amount / o.quantity)
+  const body = stripeForm({
+    mode: 'payment',
+    line_items: [{ quantity: o.quantity, price_data: { currency: o.currency.toLowerCase(), unit_amount: unit, product_data: { name: o.name } } }],
+    success_url: urls.success, cancel_url: urls.cancel,
+    client_reference_id: o.id, 'metadata': { order_id: o.id },
+    ...(o.email ? { customer_email: o.email } : {}),
+  }).join('&')
+  const r = await http('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { Authorization: 'Bearer ' + secretKey, 'Content-Type': 'application/x-www-form-urlencoded' }, body })
+  const j = parse(r.text)
+  if (r.status >= 300 || typeof j.id !== 'string' || typeof j.url !== 'string') throw new Error('The payment provider refused the request.')
+  return { id: j.id, url: j.url }
+}
+
+export async function createRazorpayOrder(keyId: string, keySecret: string, o: NewOrder, http: Fetcher = realFetch): Promise<{ id: string }> {
+  const r = await http('https://api.razorpay.com/v1/orders', { method: 'POST', headers: { Authorization: basic(keyId, keySecret), 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: o.amount, currency: o.currency, receipt: o.id.slice(0, 40), notes: { order_id: o.id } }) })
+  const j = parse(r.text)
+  if (r.status >= 300 || typeof j.id !== 'string') throw new Error('The payment provider refused the request.')
+  return { id: j.id }
+}
+
+/** One harmless read that proves a key is accepted. 'unknown' when the provider could not be reached or answered oddly. */
+export async function checkKeys(provider: 'razorpay' | 'stripe', secrets: Record<string, string>, http: Fetcher = realFetch): Promise<'yes' | 'no' | 'unknown'> {
+  try {
+    const r = provider === 'stripe'
+      ? await http('https://api.stripe.com/v1/balance', { method: 'GET', headers: { Authorization: 'Bearer ' + secrets.PAY_STRIPE_SECRET_KEY } })
+      : await http('https://api.razorpay.com/v1/orders?count=1', { method: 'GET', headers: { Authorization: basic(secrets.PAY_RAZORPAY_KEY_ID, secrets.PAY_RAZORPAY_KEY_SECRET) } })
+    if (r.status === 401 || r.status === 403) return 'no'
+    return r.status < 300 ? 'yes' : 'unknown'
+  } catch { return 'unknown' }
+}
