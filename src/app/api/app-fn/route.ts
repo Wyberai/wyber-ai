@@ -1,3 +1,4 @@
+import { supabaseSubStore } from '@/lib/app-functions/sub-store'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { rateLimit } from '@/lib/rate-limit'
@@ -25,6 +26,6 @@ export async function POST(req: NextRequest) {
   try { body = JSON.parse(text) } catch { /* handled below */ }
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   const admin = await createAdminClient()
-  const r = await handleAppFunction(body, { store: supabaseAppFnStore(admin, decrypt), ip, allow: (key, max, windowMs) => rateLimit(key, max, windowMs).allowed, onPaid: receiptSender(admin) })
+  const r = await handleAppFunction(body, { store: supabaseAppFnStore(admin, decrypt), ip, allow: (key, max, windowMs) => rateLimit(key, max, windowMs).allowed, onPaid: receiptSender(admin), subs: supabaseSubStore(admin, decrypt) })
   return NextResponse.json(r.body, { status: r.status, headers: { ...CORS, 'Cache-Control': 'no-store' } })
 }

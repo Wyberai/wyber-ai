@@ -7,11 +7,14 @@
 import { readConfig, SECRET_NAMES, type CheckoutConfig } from './config'
 import { createDodoCheckout, createRazorpayOrder, createStripeSession, realFetch, verifyRazorpayPayment, verifyRazorpayWebhook, verifyStandardWebhook, verifyStripeSignature, type Fetcher } from './providers'
 import type { AppFnStore, OrderRow, ProjectRow } from './store'
+import { applySubscriptionChange, cancelAtProvider, createRazorpaySubscription, createStripeSubscription, entitled, planSummary, readSubscriptionEvent, verifiedMember, type SubStore } from './subscriptions'
 
 export interface Ctx {
   store: AppFnStore; ip: string; allow: (key: string, max: number, windowMs: number) => boolean; fetcher?: Fetcher; now?: () => number
   /** Called once, when an order first becomes paid. Receipts go here. Never throws into the payment. */
   onPaid?: (order: OrderRow, project: ProjectRow, buyerEmail: string | null) => Promise<void>
+  /** Without this, recurring items cannot be sold. */
+  subs?: SubStore
 }
 export type Reply = { status: number; body: Record<string, unknown> }
 
@@ -34,14 +37,14 @@ const isReply = (x: unknown): x is Reply => !!x && typeof x === 'object' && 'sta
 export async function handleAppFunction(input: unknown, ctx: Ctx): Promise<Reply> {
   const body = asObj(input)
   const action = String(body.action ?? '')
-  if (!['checkout.create', 'checkout.confirm', 'checkout.status'].includes(action)) return fail(400, 'Unknown action.')
+  if (!['checkout.create', 'checkout.confirm', 'checkout.status', 'subscription.mine', 'subscription.cancel'].includes(action)) return fail(400, 'Unknown action.')
   const loaded = await load(ctx.store, body.projectId)
   if (isReply(loaded)) return loaded
   const { project, checkout } = loaded
   const args = asObj(body.input)
   const http = ctx.fetcher ?? realFetch
 
-  const create = action === 'checkout.create'
+  const create = action === 'checkout.create' || action === 'subscription.cancel'
   if (!ctx.allow(`appfn:${action}:${project.id}:${ctx.ip}`, create ? 20 : 60, 10 * 60_000)) return fail(429, 'Too many requests. Try again shortly.')
 
   if (action === 'checkout.status') {
@@ -49,6 +52,28 @@ export async function handleAppFunction(input: unknown, ctx: Ctx): Promise<Reply
     if (!UUID.test(id)) return fail(400, 'Missing order.')
     const o = await ctx.store.getOrder(project.id, id)
     return o ? { status: 200, body: { ok: true, status: o.status, item: o.item_name, quantity: o.quantity } } : fail(404, 'Order not found.')
+  }
+
+  if (action === 'subscription.mine' || action === 'subscription.cancel') {
+    const signIn = ctx.subs ? await ctx.subs.memberSignIn(project.id) : null
+    if (!ctx.subs || !signIn) return fail(503, 'Members cannot be checked: this app has no database connected.')
+    const email = await verifiedMember(signIn, String(args.token ?? ''), http).catch(() => null)
+    if (!email) return fail(401, 'Sign in with a confirmed email address first.')
+    const now = ctx.now?.() ?? Date.now()
+    const mine = await ctx.subs.forMember(project.id, email)
+    if (action === 'subscription.mine') {
+      const plans = mine.map(s => planSummary(s, now))
+      return { status: 200, body: { ok: true, active: plans.some(p => p.active), plans } }
+    }
+    const live = mine.filter(s => s.status !== 'cancelled' && !s.cancel_at_period_end && (!args.item || s.item_key === String(args.item)))
+    if (!live.length) return fail(404, 'There is no running subscription to cancel.')
+    const keys = await ctx.store.ownerSecrets(project.user_id, [...SECRET_NAMES[checkout.provider].required])
+    let stopped = 0
+    for (const s of live) {
+      if (s.provider !== checkout.provider) continue
+      if (await cancelAtProvider(s, keys, checkout.mode ?? 'live', http).catch(() => false)) { await ctx.subs.update(s.id, { cancel_at_period_end: true }); stopped++ }
+    }
+    return stopped ? { status: 200, body: { ok: true, cancelled: stopped, stillActive: live.some(s => entitled(s, now)) } } : fail(502, 'The payment service did not accept the cancellation. Try again.')
   }
 
   const secretNames = [...SECRET_NAMES[checkout.provider].required]
@@ -84,6 +109,15 @@ export async function handleAppFunction(input: unknown, ctx: Ctx): Promise<Reply
   if (!order) return fail(500, 'Could not start the payment.')
   const spec = { id: order.id, name: item.name, amount: total, quantity, currency: checkout.currency, email: emailRaw || null }
   try {
+    if (item.billing && checkout.provider !== 'dodo') {
+      if (!ctx.subs) throw new Error('subscriptions are not available')
+      const home = project.published_url!
+      const s = checkout.provider === 'stripe'
+        ? await createStripeSubscription(secrets.PAY_STRIPE_SECRET_KEY, spec, item.billing, { success: `${home}${home.includes('?') ? '&' : '?'}paid=${order.id}`, cancel: home }, http)
+        : await createRazorpaySubscription(secrets.PAY_RAZORPAY_KEY_ID, secrets.PAY_RAZORPAY_KEY_SECRET, spec, item.billing, http)
+      await ctx.store.setProviderRef(order.id, s.id)
+      return { status: 200, body: { ok: true, provider: checkout.provider, subscription: true, orderId: order.id, url: s.url } }
+    }
     if (checkout.provider === 'dodo') {
       const home = project.published_url!
       const d = await createDodoCheckout(secrets.PAY_DODO_API_KEY, checkout.mode ?? 'live', spec, item.productId ?? '', `${home}${home.includes('?') ? '&' : '?'}paid=${order.id}`, http)
@@ -123,6 +157,8 @@ export async function handleWebhook(provider: string, projectId: string, raw: st
   if (provider === 'stripe') {
     if (!verifyStripeSignature(raw, headers('stripe-signature'), secret, now)) return fail(400, 'Bad signature.')
     try { event = JSON.parse(raw) } catch { return fail(400, 'Bad body.') }
+    const sub = await handleSubscription('stripe', event, ctx, project, checkout)
+    if (sub) return sub
     const type = String(event.type ?? '')
     const obj = asObj(asObj(event.data).object)
     const orderId = String(obj.client_reference_id ?? asObj(obj.metadata).order_id ?? '')
@@ -140,11 +176,15 @@ export async function handleWebhook(provider: string, projectId: string, raw: st
   if (provider === 'dodo') {
     if (!verifyStandardWebhook(raw, headers('webhook-id'), headers('webhook-timestamp'), headers('webhook-signature'), secret, now)) return fail(400, 'Bad signature.')
     try { event = JSON.parse(raw) } catch { return fail(400, 'Bad body.') }
+    const sub = await handleSubscription('dodo', event, ctx, project, checkout)
+    if (sub) return sub
     const data = asObj(event.data)
     const orderId = String(asObj(data.metadata).order_id ?? '')
     if (!UUID.test(orderId)) return { status: 200, body: { ok: true, ignored: true } }
     const order = await ctx.store.getOrder(project.id, orderId)
     if (!order) return { status: 200, body: { ok: true, ignored: true } }
+    // A recurring order is recorded from the subscription messages, not from the payment ones.
+    if (checkout.items[order.item_key]?.billing) return { status: 200, body: { ok: true, ignored: true } }
     const type = String(event.type ?? '')
     // A signed event is not enough: it must be a payment for the product and quantity this order was created for. Anyone can start a Dodo payment of
     // their own (for a cheaper product, say) and try to attach one of our order ids to it, so the product is checked against our price list here.
@@ -160,6 +200,8 @@ export async function handleWebhook(provider: string, projectId: string, raw: st
   // razorpay
   if (!verifyRazorpayWebhook(raw, headers('x-razorpay-signature'), secret)) return fail(400, 'Bad signature.')
   try { event = JSON.parse(raw) } catch { return fail(400, 'Bad body.') }
+  const sub = await handleSubscription('razorpay', event, ctx, project, checkout)
+  if (sub) return sub
   const type = String(event.type ?? event.event ?? '')
   if (type === 'order.paid' || type === 'payment.captured') {
     const pay = asObj(asObj(asObj(event.payload).payment).entity)
@@ -168,6 +210,22 @@ export async function handleWebhook(provider: string, projectId: string, raw: st
     if (order) await settleChecked(ctx, project, order, Number(pay.amount), String(pay.currency ?? ''), null)
   }
   return { status: 200, body: { ok: true } }
+}
+
+/** A signed message about a subscription, or null when it is about something else. */
+async function handleSubscription(provider: 'stripe' | 'razorpay' | 'dodo', event: Record<string, unknown>, ctx: Ctx, project: ProjectRow, checkout: CheckoutConfig): Promise<Reply | null> {
+  const change = readSubscriptionEvent(provider, event)
+  if (!change) return null
+  // Ask the provider to send it again later rather than lose it.
+  if (!ctx.subs) return fail(503, 'Subscriptions are not available.')
+  const done = await applySubscriptionChange(provider, change, {
+    subs: ctx.subs, project, checkout,
+    getOrder: id => (UUID.test(id) ? ctx.store.getOrder(project.id, id) : Promise.resolve(null)),
+    findOrderByRef: ref => ctx.store.findOrderByRef(project.id, provider, ref),
+    settle: (id, status) => ctx.store.settle(id, status),
+    onPaid: (order, email) => paid(ctx, order, project, email),
+  })
+  return { status: 200, body: { ok: true, ...(done === 'ignored' ? { ignored: true } : {}) } }
 }
 
 async function settleChecked(ctx: Ctx, project: ProjectRow, order: OrderRow, reportedAmount: number, reportedCurrency: string, providerEmail: string | null): Promise<void> {

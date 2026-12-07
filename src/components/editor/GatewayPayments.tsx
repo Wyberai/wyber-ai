@@ -8,9 +8,11 @@ import { findItems } from '@/lib/app-functions/find-items';
 // Take real payments from a published app. The owner sets the prices and saves the provider's keys here; the keys go to the vault and the
 // prices to the project, and the published app asks the platform to start each payment (see lib/app-functions). Shown only when the gateway is on.
 
-interface Row { name: string; price: string; productId: string }
+type Billing = 'once' | 'month' | 'year'
+interface Row { name: string; price: string; productId: string; billing: Billing }
 interface State {
   connected: boolean; provider?: Provider; mode?: 'test' | 'live'; currency?: string; items?: Record<string, PayItem>; keysSaved?: boolean; webhookSecretSaved?: boolean; webhookUrl?: string
+  subscriptions?: { id: string; item_name: string; status: string; cancel_at_period_end: boolean; email: string | null }[]
   orders?: { id: string; item_name: string; quantity: number; amount: number; currency: string; status: string; created_at: string }[]
 }
 
@@ -32,7 +34,7 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
   const [editing, setEditing] = useState(false);
   const [provider, setProvider] = useState<Provider>('razorpay');
   const [currency, setCurrency] = useState('INR');
-  const [rows, setRows] = useState<Row[]>([{ name: '', price: '', productId: '' }]);
+  const [rows, setRows] = useState<Row[]>([{ name: '', price: '', productId: '', billing: 'once' }]);
   const [mode, setMode] = useState<'test' | 'live'>('test');
   const [secrets, setSecrets] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -51,14 +53,14 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
 
   const connect = async () => {
     setError(null);
-    const items: Record<string, { name: string; amount: number }> = {};
+    const items: Record<string, { name: string; amount: number; billing?: Billing }> = {};
     for (const r of rows.filter(r => r.name.trim() || r.price.trim())) {
       const price = Number(r.price);
       if (!r.name.trim() || !Number.isFinite(price) || price <= 0) { setError('Give every item a name and a price above zero.'); return; }
       let key = slug(r.name); let n = 2;
       while (items[key]) key = `${slug(r.name)}-${n++}`;
       if (provider === 'dodo' && !r.productId.trim()) { setError('Add the Dodo product id for every item. Create the product in Dodo with the same price.'); return; }
-      items[key] = { name: r.name.trim(), amount: Math.round(price * 100), ...(provider === 'dodo' ? { productId: r.productId.trim() } : {}) };
+      items[key] = { name: r.name.trim(), amount: Math.round(price * 100), ...(provider === 'dodo' ? { productId: r.productId.trim() } : {}), ...(r.billing !== 'once' ? { billing: r.billing } : {}) };
     }
     if (!Object.keys(items).length) { setError('Add at least one item to sell.'); return; }
     // With keys already saved, the form can be sent without them to change only the prices.
@@ -71,7 +73,7 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
       // The server wrote the two files; put the same copies in the editor so a later save does not undo them.
       const cur = useEditorStore.getState().files ?? {};
       setFiles({ ...cur, ...(j.files ?? {}) } as typeof cur);
-      setSecrets({}); setEditing(false); setDone({ webhookUrl: j.webhookUrl, next: j.next }); load();
+      setSecrets({}); setEditing(false); setDone({ webhookUrl: j.webhookUrl, next: [j.next, j.subscriptionNote].filter(Boolean).join(' ') }); load();
     } catch { setError('Could not reach the server.'); } finally { setBusy(false); }
   };
 
@@ -79,14 +81,14 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
   const fillFromApp = () => {
     const items = findItems(useEditorStore.getState().files as Record<string, { content?: string }>);
     if (!items.length) { setFound('No products with a price were found in your app. Add them below.'); return; }
-    setRows(items.map(i => ({ name: i.name, price: String(i.price), productId: '' })));
+    setRows(items.map(i => ({ name: i.name, price: String(i.price), productId: '', billing: 'once' as Billing })));
     setFound(`Found ${items.length} product${items.length === 1 ? '' : 's'} in your app. Check every name and price, then connect.`);
   };
 
   const startEdit = () => {
     if (state?.connected && state.items) {
       setProvider(state.provider ?? 'razorpay'); setCurrency(state.currency ?? 'INR'); setMode(state.mode ?? 'test');
-      setRows(Object.values(state.items).map(i => ({ name: i.name, price: (i.amount / 100).toString(), productId: i.productId ?? '' })));
+      setRows(Object.values(state.items).map(i => ({ name: i.name, price: (i.amount / 100).toString(), productId: i.productId ?? '', billing: (i.billing ?? 'once') as Billing })));
     }
     setDone(null); setEditing(true);
   };
@@ -139,11 +141,14 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
             <div key={i} style={{ display: 'flex', gap: 6 }}>
               <input value={r.name} onChange={e => setRows(rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} placeholder="Name, e.g. T-shirt" style={{ ...input, flex: 1 }} aria-label={`Item ${i + 1} name`} />
               <input value={r.price} onChange={e => setRows(rows.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)))} placeholder="Price" inputMode="decimal" style={{ ...input, width: 80 }} aria-label={`Item ${i + 1} price`} />
+              <select value={r.billing} onChange={e => setRows(rows.map((x, j) => (j === i ? { ...x, billing: e.target.value as Billing } : x)))} style={{ ...input, width: 92 }} aria-label={`Item ${i + 1} billing`}>
+                <option value="once">Once</option><option value="month">Monthly</option><option value="year">Yearly</option>
+              </select>
               {provider === 'dodo' && <input value={r.productId} onChange={e => setRows(rows.map((x, j) => (j === i ? { ...x, productId: e.target.value } : x)))} placeholder="pdt_…" style={{ ...input, width: 90 }} aria-label={`Item ${i + 1} Dodo product id`} />}
               {rows.length > 1 && <button type="button" onClick={() => setRows(rows.filter((_, j) => j !== i))} style={btn(false)} aria-label={`Remove item ${i + 1}`}>×</button>}
             </div>
           ))}
-          <button type="button" onClick={() => setRows([...rows, { name: '', price: '', productId: '' }])} style={{ ...btn(false), alignSelf: 'flex-start' }}>+ Add item</button>
+          <button type="button" onClick={() => setRows([...rows, { name: '', price: '', productId: '', billing: 'once' }])} style={{ ...btn(false), alignSelf: 'flex-start' }}>+ Add item</button>
           <div style={{ fontSize: 12, color: 'var(--ide-text3)' }}>{resave ? 'Your keys are already saved. Leave these empty to keep them.' : 'Use your test keys first. They are checked with the provider, then stored encrypted. They never go in your app.'}</div>
           {names.map(n => (
             <input key={n} type="password" autoComplete="off" value={secrets[n] ?? ''} onChange={e => setSecrets({ ...secrets, [n]: e.target.value })} placeholder={LABEL[n] ?? n} style={input} aria-label={LABEL[n] ?? n} />
@@ -158,7 +163,7 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
         <div style={box}>
           <div style={{ fontSize: 12.5, color: 'var(--ide-text)' }}>{state.provider === 'stripe' ? 'Stripe' : state.provider === 'dodo' ? `Dodo Payments (${state.mode})` : 'Razorpay'} · {state.currency} · keys {state.keysSaved ? 'saved' : 'missing'}</div>
           {Object.entries(state.items ?? {}).map(([k, it]) => (
-            <div key={k} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--ide-text2)' }}><span>{it.name} <code style={{ opacity: 0.6 }}>{k}</code></span><span>{money(it.amount, state.currency ?? '')}</span></div>
+            <div key={k} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--ide-text2)' }}><span>{it.name} <code style={{ opacity: 0.6 }}>{k}</code></span><span>{money(it.amount, state.currency ?? '')}{it.billing ? ` / ${it.billing}` : ''}</span></div>
           ))}
           {state.webhookUrl && <div style={{ fontSize: 11.5, color: 'var(--ide-text3)', wordBreak: 'break-all' }}>Webhook address ({state.webhookSecretSaved ? 'secret saved' : 'secret not saved yet'}): {state.webhookUrl}</div>}
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -166,6 +171,18 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
             <button type="button" onClick={startEdit} style={btn(false)}>Change prices or keys</button>
           </div>
           <div style={{ fontSize: 12, color: 'var(--ide-text3)' }}>Publish the app after adding the buttons. Payments work from the published address, not from the editor preview.</div>
+        </div>
+      )}
+
+      {state.connected && (state.subscriptions?.length ?? 0) > 0 && (
+        <div style={box}>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ide-text)' }}>Subscribers ({state.subscriptions!.filter(x => x.status === 'active').length} active)</div>
+          {state.subscriptions!.slice(0, 10).map(x => (
+            <div key={x.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12, color: 'var(--ide-text2)' }}>
+              <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.email || 'No email'} · {x.item_name}</span>
+              <span style={{ whiteSpace: 'nowrap' }}>{x.status === 'past_due' ? 'Payment failed' : x.status === 'cancelled' ? 'Cancelled' : x.cancel_at_period_end ? 'Ending' : 'Active'}</span>
+            </div>
+          ))}
         </div>
       )}
 

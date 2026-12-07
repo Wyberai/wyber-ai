@@ -36,7 +36,9 @@ export async function GET(req: NextRequest) {
   const { data: saved } = await own.admin.from('user_secrets').select('name').eq('user_id', own.project.user_id).in('name', names)
   const have = new Set((saved ?? []).map((r: { name: string }) => r.name))
   const { data: orders } = await own.admin.from('app_orders').select('id, item_name, quantity, amount, currency, status, email, created_at, paid_at').eq('project_id', projectId).order('created_at', { ascending: false }).limit(20)
+  const { data: subscriptions } = await own.admin.from('app_subscriptions').select('id, item_name, billing, amount, currency, status, cancel_at_period_end, current_period_end, email').eq('project_id', projectId).order('created_at', { ascending: false }).limit(50)
   return NextResponse.json({
+    subscriptions: subscriptions ?? [],
     connected: true, provider: cfg.checkout.provider, mode: cfg.checkout.mode, currency: cfg.checkout.currency, items: cfg.checkout.items,
     keysSaved: SECRET_NAMES[cfg.checkout.provider].required.every(n => have.has(n)), webhookSecretSaved: have.has(SECRET_NAMES[cfg.checkout.provider].webhook),
     webhookUrl: `${origin()}/api/app-fn/webhook/${cfg.checkout.provider}/${projectId}`, orders: orders ?? [],
@@ -76,6 +78,10 @@ export async function POST(req: NextRequest) {
     const lacking = missing.filter(n => !haveNames.has(n))
     if (lacking.length) return refuse(400, lacking.length === names.required.length ? 'Add your payment keys first.' : `Add ${lacking.join(', ')}.`)
   }
+  if (Object.values(checkout.items).some(i => i.billing) && !values[names.webhook]) {
+    const { data: hookSaved } = await own.admin.from('user_secrets').select('name').eq('user_id', own.project.user_id).eq('name', names.webhook)
+    if (!hookSaved?.length) return refuse(400, 'Subscriptions need the webhook secret: without it renewals and cancellations are never heard.')
+  }
   // The provider is asked about the keys only when all of them were typed now.
   const check = missing.length ? 'yes' : await checkKeys(checkout.provider, values, undefined, checkout.mode ?? 'live')
   if (check === 'no') return refuse(400, `${checkout.provider === 'stripe' ? 'Stripe' : checkout.provider === 'dodo' ? 'Dodo Payments' : 'Razorpay'} did not accept those keys.`)
@@ -93,6 +99,12 @@ export async function POST(req: NextRequest) {
   if (error) return refuse(500, 'Could not add the files to the project.')
 
   const hook = `${origin()}/api/app-fn/webhook/${checkout.provider}/${projectId}`
+  const recurring = Object.values(checkout.items).some(i => i.billing)
+  const moreEvents = !recurring ? '' : checkout.provider === 'stripe'
+    ? ' Because you sell subscriptions, also tick customer.subscription.updated and customer.subscription.deleted.'
+    : checkout.provider === 'razorpay'
+      ? ' Because you sell subscriptions, also tick every "subscription" event. Subscriptions must be switched on in your Razorpay account.'
+      : ' Because you sell subscriptions, also tick every "subscription" event, and make each recurring item a subscription product in Dodo.'
   return NextResponse.json({
     connected: true, provider: checkout.provider, written: [CONFIG_PATH, CLIENT_PATH], webhookUrl: hook,
     files: { [CONFIG_PATH]: files[CONFIG_PATH], [CLIENT_PATH]: files[CLIENT_PATH] },
@@ -101,5 +113,6 @@ export async function POST(req: NextRequest) {
       : checkout.provider === 'stripe'
       ? `In the Stripe dashboard add a webhook to ${hook} for the events checkout.session.completed, checkout.session.async_payment_succeeded and checkout.session.expired, then save its signing secret as PAY_STRIPE_WEBHOOK_SECRET. Publish the app, then call buy("item-key") from a button.`
       : `In the Razorpay dashboard add a webhook to ${hook} for the event order.paid and save its secret as PAY_RAZORPAY_WEBHOOK_SECRET. Payments are also confirmed straight from the buyer's browser, so the webhook is a safety net. Publish the app, then call buy("item-key") from a button.`,
+    subscriptionNote: moreEvents.trim(),
   })
 }

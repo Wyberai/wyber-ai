@@ -44,6 +44,23 @@ export async function orderStatus(orderId: string): Promise<{ ok: boolean; statu
 }
 
 export interface BuyResult { ok: boolean; orderId?: string; status?: string; error?: string }
+
+export interface Plan { item: string; name: string; status: 'active' | 'past_due' | 'cancelled'; active: boolean; until: string | null; cancelling: boolean }
+
+/**
+ * Is the signed-in person subscribed? Pass their access token from your database sign-in:
+ *   const { data } = await supabase.auth.getSession(); await mySubscription(data.session?.access_token ?? '')
+ * The platform asks your database who the token belongs to, so a visitor cannot claim to be someone else. Use it to show or hide paid screens;
+ * data that must stay private still needs its own database rules.
+ */
+export async function mySubscription(accessToken: string): Promise<{ ok: boolean; active?: boolean; plans?: Plan[]; error?: string }> {
+  return call('subscription.mine', { token: accessToken })
+}
+
+/** Stop the signed-in person's subscription at the end of the period they have paid for. */
+export async function cancelSubscription(accessToken: string, item?: string): Promise<{ ok: boolean; error?: string }> {
+  return call('subscription.cancel', { token: accessToken, ...(item ? { item } : {}) })
+}
 `
   if (provider === 'stripe' || provider === 'dodo') {
     return head + `
@@ -74,6 +91,7 @@ function loadRazorpay(): Promise<boolean> {
 export async function buy(item: string, options: { quantity?: number; email?: string } = {}): Promise<BuyResult> {
   const r = await call('checkout.create', { item, ...options })
   if (!r.ok) return { ok: false, error: r.error || 'The payment could not be started.' }
+  if (r.subscription) { window.open(r.url, '_blank', 'noopener'); return { ok: true, orderId: r.orderId, status: 'opened' } }
   if (!(await loadRazorpay())) return { ok: false, orderId: r.orderId, error: 'The payment window could not load.' }
   return new Promise<BuyResult>(resolve => {
     const box = new Razorpay({

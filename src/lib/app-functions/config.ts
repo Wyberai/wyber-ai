@@ -7,7 +7,7 @@ export type Provider = 'razorpay' | 'stripe' | 'dodo'
 export const PROVIDERS: Provider[] = ['razorpay', 'stripe', 'dodo']
 export const CONFIG_PATH = 'app-functions.json'
 
-export interface PayItem { name: string; /** Smallest currency unit: paise, cents. */ amount: number; maxQuantity: number; /** Dodo Payments only: the product the owner created in Dodo. Its price is the real price. */ productId?: string }
+export interface PayItem { name: string; /** Smallest currency unit: paise, cents. */ amount: number; maxQuantity: number; /** Dodo Payments only: the product the owner created in Dodo. Its price is the real price. */ productId?: string; /** Set for a subscription: billed again every month or year. */ billing?: 'month' | 'year' }
 export interface CheckoutConfig { provider: Provider; currency: string; items: Record<string, PayItem>; maxTotal: number; /** Dodo Payments only: which of its two environments the keys belong to. */ mode?: 'test' | 'live' }
 const DODO_PRODUCT = /^[A-Za-z0-9_-]{3,80}$/
 
@@ -40,13 +40,16 @@ export function parseCheckout(raw: unknown): ConfigResult {
     const it = (itemsIn[k] && typeof itemsIn[k] === 'object' ? itemsIn[k] : {}) as Record<string, unknown>
     const name = String(it.name ?? '').trim()
     const amount = Number(it.amount)
-    const maxQuantity = it.maxQuantity === undefined ? 10 : Number(it.maxQuantity)
+    if (it.billing !== undefined && it.billing !== 'once' && it.billing !== 'month' && it.billing !== 'year') return { ok: false, error: `"${k}" can be billed once, every month or every year.` }
+    const billing = it.billing === 'month' || it.billing === 'year' ? it.billing : undefined
+    // A person holds one of a subscription.
+    const maxQuantity = billing ? 1 : it.maxQuantity === undefined ? 10 : Number(it.maxQuantity)
     if (!name || name.length > 80) return { ok: false, error: `Give "${k}" a name of up to 80 characters.` }
     if (!Number.isInteger(amount) || amount < MIN_AMOUNT || amount > MAX_ITEM_AMOUNT) return { ok: false, error: `The price of "${k}" must be a whole number of the smallest unit (paise or cents), at least ${MIN_AMOUNT}.` }
     if (!Number.isInteger(maxQuantity) || maxQuantity < 1 || maxQuantity > 100) return { ok: false, error: `The most of "${k}" per order must be between 1 and 100.` }
     const productId = typeof it.productId === 'string' ? it.productId.trim() : ''
     if (provider === 'dodo' && !DODO_PRODUCT.test(productId)) return { ok: false, error: `Add the Dodo product id for "${k}" (it looks like pdt_...).` }
-    items[k] = { name, amount, maxQuantity, ...(provider === 'dodo' ? { productId } : {}) }
+    items[k] = { name, amount, maxQuantity, ...(provider === 'dodo' ? { productId } : {}), ...(billing ? { billing } : {}) }
   }
   const maxTotal = c.maxTotal === undefined ? DEFAULT_MAX_TOTAL : Number(c.maxTotal)
   if (!Number.isInteger(maxTotal) || maxTotal < MIN_AMOUNT || maxTotal > 500_000_000) return { ok: false, error: 'The most one order can cost is out of range.' }
