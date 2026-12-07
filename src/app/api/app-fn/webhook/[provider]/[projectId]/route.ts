@@ -5,6 +5,7 @@ import { decrypt } from '@/lib/secrets-crypto'
 import { appFunctionsEnabled } from '@/lib/app-functions/flag'
 import { handleWebhook } from '@/lib/app-functions/handler'
 import { supabaseAppFnStore } from '@/lib/app-functions/store'
+import { receiptSender } from '@/lib/app-functions/send-receipts'
 
 // Where a payment provider tells us a payment happened. The body is read as raw text because the signature is over those exact bytes.
 // Nothing is believed until the signature has been checked with the owner's webhook secret.
@@ -16,6 +17,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pro
   const raw = (await req.text().catch(() => '')).slice(0, 200_000)
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   const admin = await createAdminClient()
-  const r = await handleWebhook(provider, projectId, raw, n => req.headers.get(n), { store: supabaseAppFnStore(admin, decrypt), ip, allow: (key, max, windowMs) => rateLimit(key, max, windowMs).allowed })
+  const r = await handleWebhook(provider, projectId, raw, n => req.headers.get(n), { store: supabaseAppFnStore(admin, decrypt), ip, allow: (key, max, windowMs) => rateLimit(key, max, windowMs).allowed, onPaid: receiptSender(admin) })
   return NextResponse.json(r.body, { status: r.status, headers: { 'Cache-Control': 'no-store' } })
 }

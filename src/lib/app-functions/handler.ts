@@ -8,7 +8,11 @@ import { readConfig, SECRET_NAMES, type CheckoutConfig } from './config'
 import { createRazorpayOrder, createStripeSession, realFetch, verifyRazorpayPayment, verifyRazorpayWebhook, verifyStripeSignature, type Fetcher } from './providers'
 import type { AppFnStore, OrderRow, ProjectRow } from './store'
 
-export interface Ctx { store: AppFnStore; ip: string; allow: (key: string, max: number, windowMs: number) => boolean; fetcher?: Fetcher; now?: () => number }
+export interface Ctx {
+  store: AppFnStore; ip: string; allow: (key: string, max: number, windowMs: number) => boolean; fetcher?: Fetcher; now?: () => number
+  /** Called once, when an order first becomes paid. Receipts go here. Never throws into the payment. */
+  onPaid?: (order: OrderRow, project: ProjectRow, buyerEmail: string | null) => Promise<void>
+}
 export type Reply = { status: number; body: Record<string, unknown> }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -60,6 +64,7 @@ export async function handleAppFunction(input: unknown, ctx: Ctx): Promise<Reply
     if (order.status === 'paid') return { status: 200, body: { ok: true, status: 'paid' } }
     if (!verifyRazorpayPayment(order.provider_ref, String(args.paymentId ?? ''), String(args.signature ?? ''), secrets.PAY_RAZORPAY_KEY_SECRET)) return fail(400, 'The payment could not be verified.')
     const moved = await ctx.store.settle(order.id, 'paid')
+    if (moved) await paid(ctx, order, project, null)
     const now = moved ? 'paid' : (await ctx.store.getOrder(project.id, order.id))?.status ?? 'created'
     return { status: 200, body: { ok: now === 'paid', status: now } }
   }
@@ -121,7 +126,7 @@ export async function handleWebhook(provider: string, projectId: string, raw: st
     if (type === 'checkout.session.expired') { await ctx.store.settle(order.id, 'failed'); return { status: 200, body: { ok: true } } }
     if (type === 'checkout.session.completed' || type === 'checkout.session.async_payment_succeeded') {
       if (obj.payment_status !== 'paid') return { status: 200, body: { ok: true, ignored: true } }
-      await settleChecked(ctx, order, Number(obj.amount_total), String(obj.currency ?? ''))
+      await settleChecked(ctx, project, order, Number(obj.amount_total), String(obj.currency ?? ''), String(asObj(obj.customer_details).email ?? '') || null)
     }
     return { status: 200, body: { ok: true } }
   }
@@ -134,12 +139,18 @@ export async function handleWebhook(provider: string, projectId: string, raw: st
     const pay = asObj(asObj(asObj(event.payload).payment).entity)
     const ref = String(pay.order_id ?? '')
     const order = ref ? await ctx.store.findOrderByRef(project.id, 'razorpay', ref) : null
-    if (order) await settleChecked(ctx, order, Number(pay.amount), String(pay.currency ?? ''))
+    if (order) await settleChecked(ctx, project, order, Number(pay.amount), String(pay.currency ?? ''), null)
   }
   return { status: 200, body: { ok: true } }
 }
 
-async function settleChecked(ctx: Ctx, order: OrderRow, reportedAmount: number, reportedCurrency: string): Promise<void> {
+async function settleChecked(ctx: Ctx, project: ProjectRow, order: OrderRow, reportedAmount: number, reportedCurrency: string, providerEmail: string | null): Promise<void> {
   const ok = reportedAmount === order.amount && reportedCurrency.toUpperCase() === order.currency.toUpperCase()
-  await ctx.store.settle(order.id, ok ? 'paid' : 'mismatch')
+  const moved = await ctx.store.settle(order.id, ok ? 'paid' : 'mismatch')
+  if (moved && ok) await paid(ctx, order, project, providerEmail)
+}
+
+/** Receipts, once per order, after the status has really changed. A failure here is logged and never changes the order. */
+async function paid(ctx: Ctx, order: OrderRow, project: ProjectRow, providerEmail: string | null): Promise<void> {
+  try { await ctx.onPaid?.(order, project, order.email || providerEmail) } catch (e) { console.error('[app-fn] receipt failed:', String(e).slice(0, 200)) }
 }

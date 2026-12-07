@@ -5,6 +5,7 @@ import { decrypt } from '@/lib/secrets-crypto'
 import { appFunctionsEnabled } from '@/lib/app-functions/flag'
 import { handleAppFunction } from '@/lib/app-functions/handler'
 import { supabaseAppFnStore } from '@/lib/app-functions/store'
+import { receiptSender } from '@/lib/app-functions/send-receipts'
 
 // The platform function gateway for published web apps (payments first). Called from the visitor's browser inside a sandboxed page, so it answers any
 // origin and uses no cookies. What it will do is fixed (see lib/app-functions/handler.ts); the keys are the project owner's, held in their vault.
@@ -24,6 +25,6 @@ export async function POST(req: NextRequest) {
   try { body = JSON.parse(text) } catch { /* handled below */ }
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   const admin = await createAdminClient()
-  const r = await handleAppFunction(body, { store: supabaseAppFnStore(admin, decrypt), ip, allow: (key, max, windowMs) => rateLimit(key, max, windowMs).allowed })
+  const r = await handleAppFunction(body, { store: supabaseAppFnStore(admin, decrypt), ip, allow: (key, max, windowMs) => rateLimit(key, max, windowMs).allowed, onPaid: receiptSender(admin) })
   return NextResponse.json(r.body, { status: r.status, headers: { ...CORS, 'Cache-Control': 'no-store' } })
 }
