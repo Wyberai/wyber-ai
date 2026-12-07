@@ -49,7 +49,10 @@ export function uploadFindings(code: string, sql: string, findings: Finding[], p
   if (!takesFiles) return
   const toStorage = /\.storage\s*\.\s*from\(/.test(code) || /\/api\/public\/|cloud-insert|FormData\(\)/.test(code) && /\bfetch\(/.test(code)
   const asText = /readAsDataURL|btoa\(/.test(code)
-  const browserOnly = /createObjectURL/.test(code) || asText
+  // A link made from text the app wrote (a CSV or file download) is not a kept upload, and a data-file import is read, not uploaded.
+  const browserOnly = /createObjectURL\((?!\s*(new\s+Blob|blob\b))/i.test(code) || asText
+  const fileInputs = code.match(/<input[^\n]*type=["']file["'][^\n]*/g) ?? []
+  if (fileInputs.length && fileInputs.every(i => /accept=["'][^"']*\.(csv|json|xlsx?)/i.test(i))) return
   if (!toStorage && browserOnly) findings.push({ id: 'upload-not-saved', severity: 'medium', title: 'Uploaded files are not saved anywhere', detail: asText && /localStorage|sessionStorage/.test(code) ? 'Files are turned into text and kept in this one browser, which holds only a few megabytes and is lost if the person clears it.' : 'Files are shown on the page but never sent to storage, so they disappear on reload and nobody else can open them.', fix: 'Connect a database and ask the AI to upload files to its storage and keep each file\'s link with the record.' })
   else if (toStorage && asText && /\.from\(\s*['"`][\w.]+['"`]\s*\)\s*\.\s*(insert|upsert|update)\(/.test(code)) findings.push({ id: 'upload-in-database', severity: 'low', title: 'A file is stored as text inside a database row', detail: 'Large rows make every list slower and the database bigger and dearer.', fix: 'Upload the file to storage and save only its link in the row.' })
   if (/\.storage\s*\.\s*from\(/.test(code)) {

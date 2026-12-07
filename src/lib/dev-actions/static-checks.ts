@@ -145,8 +145,17 @@ export function accessibilityCheck(ctx: ActionContext): ActionResult {
     const noAlt = tags(text, 'img').filter(t => !/\balt\s*=/.test(t) && !/\{\.\.\./.test(t)).length
     if (noAlt) bump('img', path, noAlt)
     const fields = tags(text, '(?:input|textarea|select)').filter(t => !/type\s*=\s*["'](hidden|submit|button|checkbox|radio)["']/.test(t) && !/aria-label|aria-labelledby|\{\.\.\./.test(t))
-    const labels = (text.match(/<label\b/gi) ?? []).length
-    if (fields.length > labels) bump('label', path, fields.length - labels)
+    // A field whose id is the target of a label in the same file is labelled, however many field variants share that one label.
+    const unlinked = fields.filter(t => { const id = /\bid\s*=\s*(\{[^}]*\}|"[^"]*"|'[^']*')/.exec(t)?.[1]; 
+      if (!id) return true
+      if (text.includes('htmlFor=' + id)) return false
+      // The label may write out the value the field holds in a variable: const id = 'f-' + x, then htmlFor={'f-' + x}.
+      const name = /^\{(\w+)\}$/.exec(id)?.[1]
+      const value = name ? new RegExp(`const ${name} = ([^\\n;]+)`).exec(text)?.[1]?.trim() : undefined
+      return !value || !text.includes(`htmlFor={${value}}`)
+    })
+    const labels = (text.match(/<label\b(?![^>]*htmlFor)/gi) ?? []).length
+    if (unlinked.length > labels) bump('label', path, unlinked.length - labels)
     const iconButtons = [...text.matchAll(/<button\b([^>]*)>\s*<(svg|img|i)\b/gi)].filter(m => !/aria-label|title=/.test(m[1])).length
     if (iconButtons) bump('iconbtn', path, iconButtons)
     const clickable = [...text.matchAll(/<(div|span|li|p)\b([^>]*\bonClick\b[^>]*)>/g)].filter(m => !/role\s*=|tabIndex|onKeyDown|onKeyUp/.test(m[2])).length

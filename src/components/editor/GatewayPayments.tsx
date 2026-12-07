@@ -171,7 +171,10 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
 
       {state.connected && (state.orders?.length ?? 0) > 0 && (
         <div style={box}>
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ide-text)' }}>Latest orders</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ide-text)' }}>Latest orders</span>
+            <a href={`/api/app-functions/orders?projectId=${encodeURIComponent(projectId)}`} download style={{ fontSize: 12, color: '#0EA5E9' }}>Download all (CSV)</a>
+          </div>
           {state.orders!.slice(0, 8).map(o => (
             <div key={o.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--ide-text2)' }}>
               <span>{o.quantity} × {o.item_name}</span><span>{money(o.amount, o.currency)} · {o.status}</span>

@@ -47,7 +47,7 @@ marked where they are from memory. Execute one step at a time; each step ends wi
 
 ### Layer 3: proof that it works
 10. A blueprint step before code (tables, roles, flows, rules) that the person approves. *partial (plan mode)*
-11. Run the app after building: type-check, build, real browser flow. *partial (`scripts/verify-app.mjs`; not automatic)*
+11. Run the app after building: type-check, build, real browser flow. *partial: built 7 Dec, "Run it in a real browser" action (published page at phone and desktop width, errors, blank screen, overflow, presses safe buttons), tested against local Chrome; not yet run on Vercel's browser, and not automatic after a build. Also built: "Ready for customers?" action and order CSV download*
 12. Security gate: row-level security on every table, no keys in the browser. *partial (scans, Actions)*
 13. Repair loop. *exists; needs 11 to know what is broken*
 
