@@ -61,7 +61,8 @@ describe('registry', () => {
     const gen = async () => ({})
     for (const id of RUNNABLE_IDS) {
       // browser-run needs a built page and a browser; it has its own tests in business.test.ts.
-      if (id === 'attack' || id === 'release-notes' || id === 'browser-run') continue
+      // team-crm needs a connected database in the files; it has its own tests in lib/team-kit.
+      if (id === 'attack' || id === 'release-notes' || id === 'browser-run' || id === 'team-crm') continue
       await expect(runAction(id, ctx({ 'package.json': '{}' }, 'https://x.example'), { generate: gen, fetcher: async () => new Response('{}', { status: 500 }), probe: { resolve: publicDns, fetcher: async () => new Response('x') } }), id).resolves.toBeTruthy()
     }
   })
