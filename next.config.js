@@ -114,7 +114,7 @@ const nextConfig = {
               "font-src 'self' data: https://fonts.gstatic.com",
               "img-src 'self' data: blob: https:",
               "connect-src 'self' https: wss:",
-              "frame-src 'self' https:",
+              "frame-src 'self' https: blob:",
               "frame-ancestors 'self'",
               "base-uri 'self'",
               "object-src 'none'",

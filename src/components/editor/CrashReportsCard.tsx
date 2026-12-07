@@ -5,20 +5,20 @@ import { hasCrashReports } from '@/lib/crash-reports';
 import type { FileNode } from '@/store/editor';
 
 // One touch, for phone apps: adds the small reporting file to the project. Free. Errors then arrive as email alerts and in the editor.
-export function CrashReportsCard({ projectId }: { projectId: string }) {
+export function CrashReportsCard({ projectId, mobile = false }: { projectId: string; mobile?: boolean }) {
   const files = useEditorStore(s => s.files);
   const type = useEditorStore(s => s.project?.project_type);
   const setFiles = useEditorStore(s => s.setFiles);
   const pushCheckpoint = useEditorStore(s => s.pushCheckpoint);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  if (type !== 'mobile') return null;
+  if (!mobile && type !== 'mobile') return null;
   const on = hasCrashReports(files as Record<string, { content?: string }>);
 
   const turnOn = async () => {
     setBusy(true); setMessage('');
     try {
-      const res = await fetch('/api/crash-reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, files }) });
+      const res = await fetch('/api/crash-reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setMessage(data.error || 'That did not work.'); return; }
       pushCheckpoint('Before crash reports');

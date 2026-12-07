@@ -2,6 +2,7 @@
 import { useState, useCallback, useEffect, type ReactElement } from 'react'
 import { PlainSecurity } from './PlainSecurity'
 import { LaunchKitCard } from './LaunchKitCard'
+import { CrashReportsCard } from './CrashReportsCard'
 import { PLAIN_SECURITY_HEADING } from '@/lib/plain-words'
 import { useViewMode } from '@/lib/view-mode'
 import { MOBILE_TOOLS, isShown } from '@/lib/view-features'
@@ -372,7 +373,7 @@ export function MobileRightPanel({ projectId, projectName, userId, githubRepo, l
             {active === 'history' && <div style={scroll}><VersionHistory projectId={projectId || ''} canPreview={false} /></div>}
             {active === 'code' && <CodeView />}
             {active === 'store' && <StoreListing projectId={projectId} projectName={projectName} />}
-            {active === 'publish' && <PublishGuide />}
+            {active === 'publish' && <><div style={{ flexShrink: 0, padding: '12px 14px 0' }}><CrashReportsCard projectId={projectId || ''} mobile /></div><PublishGuide /></>}
           </ErrorBoundary>
         </div>
       </div>

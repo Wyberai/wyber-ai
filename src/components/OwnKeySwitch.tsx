@@ -30,7 +30,8 @@ export function OwnKeySwitch({ className }: { className?: string }) {
       const r = await fetch('/api/own-key', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paused: !state.paused }) });
       if (!r.ok) { setErr('Could not switch. Nothing changed.'); return; }
       setState({ saved: true, paused: !state.paused });
-      window.dispatchEvent(new Event(OWN_KEY_EVENT));
+      // The new state travels with the event, so the price shown beside the button changes at once instead of after another request.
+      window.dispatchEvent(new CustomEvent(OWN_KEY_EVENT, { detail: { onOwnKey: state.paused } }));
     } catch { setErr('Network error. Nothing changed.'); }
     finally { setBusy(false); }
   };

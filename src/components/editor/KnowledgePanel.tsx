@@ -205,6 +205,10 @@ export function KnowledgePanel({ projectId }: Props) {
           <button type="button" className="btn btn-ghost" onClick={() => handleChange(withProjectRulesTemplate(localValue))} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>+ Add project plan and rules headings</button>
         </div>
       )}
+      {/* The person's own settings for every project sit above the long reference cards, where they can be found. */}
+      <MyRules />
+      <MySkills />
+      <MyChecks />
       {developer && Object.keys(files).length > 0 && <TechnologyCard projectType={project?.project_type} />}
       {developer && Object.keys(files).length > 0 && (
         <div style={{ flexShrink: 0, padding: '0 14px 10px' }}>
@@ -228,9 +232,6 @@ export function KnowledgePanel({ projectId }: Props) {
       {developer
         ? <McpConnections onAdd={(source, tool, text) => handleChange(`${localValue.trimEnd()}${localValue.trim() ? '\n\n' : ''}${asKnowledgeNote(source, tool, text)}`)} />
         : null}
-      <MyRules />
-      <MySkills />
-      <MyChecks />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );

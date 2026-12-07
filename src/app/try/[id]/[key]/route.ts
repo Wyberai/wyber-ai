@@ -13,6 +13,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const { id, key } = await params
   if (!isProjectId(id) || !validTestKey(id, key)) return gone()
   const db = createServiceClient()
+  // The store keeps serving a removed file from its cache, so ask its list (which is not cached) whether the copy still exists.
+  // Found on live on 7 Dec: "Take it down" left the link open.
+  const { data: listed } = await db.storage.from(TEST_BUCKET).list(`test-links/${id}`, { limit: 5 })
+  if (!listed?.some(f => f.name === `${key}.html`)) return gone()
   const { data: file } = await db.storage.from(TEST_BUCKET).download(testPath(id, key))
   if (!file) return gone()
   const { data: project } = await db.from('projects').select('name').eq('id', id).maybeSingle()

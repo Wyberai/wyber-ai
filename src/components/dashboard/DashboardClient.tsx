@@ -179,8 +179,12 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
       .then(async r => { if (live) setOnOwnKey(r.ok ? await r.json().then((j: { saved?: boolean; paused?: boolean }) => !!j.saved && !j.paused) : false); })
       .catch(() => { if (live) setOnOwnKey(false); });
     void check();
-    window.addEventListener(OWN_KEY_EVENT, check);
-    return () => { live = false; window.removeEventListener(OWN_KEY_EVENT, check); };
+    const changed = (e: Event) => {
+      const now = (e as CustomEvent<{ onOwnKey?: boolean }>).detail?.onOwnKey;
+      if (typeof now === 'boolean') setOnOwnKey(now); else void check();
+    };
+    window.addEventListener(OWN_KEY_EVENT, changed);
+    return () => { live = false; window.removeEventListener(OWN_KEY_EVENT, changed); };
   }, []);
   // True when the type chip came from a confirmed voice brief: the chip then wins over keyword guessing, so the type shown is the type built.
   const [voiceLockedType, setVoiceLockedType] = useState(false);

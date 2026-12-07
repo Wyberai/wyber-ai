@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
   const { POST: bundle } = await import('@/app/api/web-bundle/route')
   const built = await (await bundle(new NextRequest('http://internal.invalid/api/web-bundle', { method: 'POST', body: JSON.stringify({ files, projectId: a.projectId }) }))).json() as { html?: string; error?: string }
   if (!built.html) return NextResponse.json({ error: 'The app does not build yet, so there is nothing to share.' }, { status: 422 })
-  const { error } = await a.admin.storage.from(TEST_BUCKET).upload(testPath(a.projectId, a.key), built.html, { contentType: 'text/html', upsert: true })
+  const { error } = await a.admin.storage.from(TEST_BUCKET).upload(testPath(a.projectId, a.key), built.html, { contentType: 'text/html', upsert: true, cacheControl: '0' })
   if (error) return NextResponse.json({ error: 'Could not save the test copy.' }, { status: 500 })
   return NextResponse.json({ url: testUrl(process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com', a.projectId, a.key) })
 }
