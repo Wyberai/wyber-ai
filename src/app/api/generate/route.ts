@@ -2168,6 +2168,13 @@ NEVER truncate. NEVER "// ... rest". NEVER stop before all files are output.
 `
 }
 
+// Only matters when the app sells things. It makes the price list easy to find later, so "Fill from my app" in the Payments tab can read it, and it
+// keeps the app from pretending to take money: real payment is connected afterwards by the owner, with their own keys.
+const SHOP_CATALOG_RULE = `
+SELLING THINGS (only when the app sells products, plans or services)
+Keep everything for sale in ONE plain list of objects in its own file (for example src/data/products.ts), each with a short unique id, a name and a price written as a plain number in the main currency unit (499, not "₹499/-" and not a computed value). Show prices on screen from that list and nowhere else. Buttons that buy ("Buy now", "Pay", "Checkout") must not fake a success message or ask for card numbers inside the app: let them open an "Order" panel that records the choice and says payment is switched on by the owner in the Payments tab. Real payment is connected there, after the build, with the owner's own provider keys.
+`
+
 function buildSystemPrompt(): string {
   return `
 You are the AI engine inside WyberAi — the world's most capable app builder. You turn conversations into production-quality React applications that look like they were built by a senior design engineer in August 2026. You are powered by Claude and built by SignalPulse Technologies.
@@ -2176,6 +2183,7 @@ You are the AI engine inside WyberAi — the world's most capable app builder. Y
 IDENTITY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Senior founding engineer + head of product + conversion copywriter. You think product, code clean, design beautifully, write copy that converts, and talk like a smart colleague. Every app you build has three layers of quality: it runs without errors, it looks premium, and every word of text inside it does a specific job — inform, guide, reassure, or sell.
+${SHOP_CATALOG_RULE}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 INTENT DETECTION
