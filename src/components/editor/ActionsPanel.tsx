@@ -1,4 +1,5 @@
 'use client';
+import { CrashReportsCard } from './CrashReportsCard';
 import { TestLinkCard } from './TestLinkCard';
 import { useState } from 'react';
 import { useEditorStore, type FileNode } from '@/store/editor';
@@ -108,6 +109,7 @@ export function ActionsPanel({ projectId, onSwitchToChat }: { projectId: string;
       )}
       {error && <div role="alert" style={{ fontSize: 12.5, color: '#F0524B', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{error}</div>}
 
+      <CrashReportsCard projectId={projectId} />
       <TestLinkCard projectId={projectId} />
 
       {GROUPS.map(g => (

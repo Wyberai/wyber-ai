@@ -1,3 +1,4 @@
+import { detachCrashReports } from '@/lib/crash-reports'
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { detachPayments } from '@/lib/app-functions/client-file';
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
       name: `${original.name} (copy)`,
       description: original.description,
       framework: original.framework,
-      files: detachPayments(original.files as Record<string, unknown>),
+      files: detachCrashReports(detachPayments(original.files as Record<string, unknown>)),
       is_public: false,
       ...(forkOrgId ? { org_id: forkOrgId } : {}),
     })

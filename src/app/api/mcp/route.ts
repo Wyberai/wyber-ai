@@ -1,3 +1,4 @@
+import { detachCrashReports } from '@/lib/crash-reports'
 import { createMcpHandler, withMcpAuth } from 'mcp-handler'
 import { z } from 'zod'
 import { headers } from 'next/headers'
@@ -988,7 +989,7 @@ const handler = createMcpHandler(
           name: `${original.name} (copy)`,
           description: original.description,
           framework: original.framework,
-          files: detachPayments((original.files ?? {}) as Record<string, unknown>),
+          files: detachCrashReports(detachPayments((original.files ?? {}) as Record<string, unknown>)),
           is_public: false,
         }).select('id, name').single()
         if (error) return errorResult(error.message)
