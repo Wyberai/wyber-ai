@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useEditorStore } from '@/store/editor'
 import { isPhoneProject } from '@/lib/is-phone-project'
-import { hasLogin } from '@/lib/login-kit/install'
+import { hasLogin, ownSignIn } from '@/lib/login-kit/install'
 import { LOGIN_SQL } from '@/lib/login-kit/schema'
 import { supabaseRestHeaders } from '@/lib/supabase/keys'
 
@@ -26,6 +26,7 @@ export function AddLogin({ projectId }: { projectId: string }) {
   const [problem, setProblem] = useState('')
   const [copied, setCopied] = useState(false)
   const present = hasLogin(files as never)
+  const own = ownSignIn(files as never)
   const phone = isPhoneProject(project, files as never)
 
   const readConnection = useCallback(async () => {
@@ -78,6 +79,15 @@ export function AddLogin({ projectId }: { projectId: string }) {
   const ref = connection ? /https:\/\/([a-z0-9]+)\.supabase\.co/.exec(connection.url)?.[1] : undefined
   const off = busy || building
 
+  // The app signs people in by itself and the added login is not in use: there is nothing to add.
+  if (own && !present) return (
+    <div style={card}>
+      <strong style={{ color: '#f0f0f5', fontSize: 14 }}>Your app has its own sign-in</strong>
+      <p style={{ margin: '4px 0 0' }}>People sign up and sign in with the screens your app already has, so there is nothing to add here.</p>
+      {done && <p role="status" style={{ margin: '8px 0 0', color: '#86efac' }}>{done}</p>}
+    </div>
+  )
+
   return (
     <div style={card}>
       <strong style={{ color: '#f0f0f5', fontSize: 14 }}>{present ? 'Login and database are in your app' : 'Add login and database'}</strong>
@@ -87,6 +97,9 @@ export function AddLogin({ projectId }: { projectId: string }) {
       {connection === undefined ? <p role="status">Checking your database…</p> : connection === null ? (
         <button type="button" style={primary(true)} onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-supabase'))}>Step 1: connect your database</button>
       ) : (<>
+        {present && own && (
+          <p role="alert" style={{ margin: '0 0 10px', color: '#fcd34d' }}>Your app also has its own sign-in, so people are asked to sign in twice. Press Remove it to keep just one.</p>
+        )}
         {!present && !phone && (
           <label style={{ display: 'block', marginBottom: 10 }}>Who has to sign in?
             <select value={mode} onChange={e => setMode(e.target.value as typeof mode)} style={{ display: 'block', width: '100%', marginTop: 4, padding: '7px 8px', borderRadius: 8, background: '#1a1a24', color: '#f0f0f5', border: '1px solid rgba(255,255,255,0.14)', fontSize: 13 }}>
@@ -99,7 +112,7 @@ export function AddLogin({ projectId }: { projectId: string }) {
         {!present
           ? <button type="button" style={primary(!off)} disabled={off} onClick={() => run('add')}>{busy ? 'Adding…' : 'Add login to my app'}</button>
           : <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button type="button" style={quiet} disabled={off} onClick={() => run('add')}>{busy ? 'Working…' : 'Update it'}</button>
+              {!own && <button type="button" style={quiet} disabled={off} onClick={() => run('add')}>{busy ? 'Working…' : 'Update it'}</button>}
               <button type="button" style={quiet} disabled={off} onClick={() => run('remove')}>Remove it</button>
             </div>}
         {present && table === 'missing' && (

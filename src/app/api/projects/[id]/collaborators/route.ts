@@ -1,3 +1,4 @@
+import { afterAnswer } from '@/lib/after-answer'
 import { internalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
@@ -96,7 +97,7 @@ export async function POST(req: NextRequest, { params }: Params) {
   const senderName = user.email ?? 'A teammate'
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com'
   const link = alreadyIn ? `/project/${id}` : invitePath(saved.id, saved.invited_at)
-  sendCollaboratorInviteEmail(email, senderName, project.name, `${appUrl}${link}`).catch(() => {})
+  afterAnswer(sendCollaboratorInviteEmail(email, senderName, project.name, `${appUrl}${link}`).catch(() => {}))
 
   return NextResponse.json({ collaborator: { id: saved.id }, invited: true })
 }

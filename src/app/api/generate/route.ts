@@ -1,4 +1,5 @@
 ﻿import { internalSecret } from '@/lib/internal-auth'
+import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { redactDeep } from '@/lib/redact-secrets'
@@ -4682,7 +4683,7 @@ async function handlePost(req: NextRequest) {
         if (!profile?.first_build_emailed) {
           admin.from('profiles').update({ first_build_emailed: true }).eq('id', user.id).then(() => {}, () => {})
           const displayName = (profile?.full_name as string | undefined) || email.split('@')[0]
-          sendFirstBuildEmail(email, displayName, 'your app', `${APP_URL}/project/${projectId}`).catch(() => {})
+          afterAnswer(sendFirstBuildEmail(email, displayName, 'your app', `${APP_URL}/project/${projectId}`).catch(() => {}))
         }
         // Low-credit warning — only at the moment the balance crosses the threshold
         const LOW = 20
@@ -4693,7 +4694,7 @@ async function handlePost(req: NextRequest) {
       // Low-credit PUSH + in-app row — same crossing threshold as the email, but
       // push needs no email address. Best-effort; never blocks the build response.
       if (balance > 20 && finalBalance <= 20 && finalBalance > 0) {
-        notify(admin, user.id, 'credits_low', { balance: finalBalance }).catch(() => {})
+        afterAnswer(notify(admin, user.id, 'credits_low', { balance: finalBalance }).catch(() => {}))
       }
       // ── Build API cost cap: abort before Anthropic call if this build already
       // spent $5. Queries the cumulative cost_usd logged for this buildId in the

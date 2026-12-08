@@ -22,7 +22,14 @@ export type LoginResult = { ok: true; written: Record<string, string>; phone: bo
 
 const isPhone = (files: ProjectFiles, projectType?: string) => projectType === 'mobile' || ('App.tsx' in files && /from ['"]react-native['"]/.test(text(files['App.tsx'])))
 
-export const hasLogin = (files: ProjectFiles) => LOGIN_DIR + 'LoginGate.tsx' in files || PHONE_DIR + 'LoginGate.tsx' in files
+// "In your app" means the app really starts through it. A later rebuild can leave the files behind, unused.
+export const hasLogin = (files: ProjectFiles) =>
+  (LOGIN_DIR + 'LoginGate.tsx' in files || PHONE_DIR + 'LoginGate.tsx' in files)
+  && [...ENTRIES, 'App.tsx'].some(p => text(files[p]).includes('wyber-login/LoginGate'))
+
+/** The app's own code signs people in already (not counting the added login). A second one would ask them twice. */
+export const ownSignIn = (files: ProjectFiles) => Object.entries(files).some(([path, v]) =>
+  /\.(tsx?|jsx?)$/.test(path) && !/(^|\/)wyber-login\//.test(path) && /\.auth\s*\.\s*(signInWithPassword|signUp|signInWithOtp|signInWithOAuth)\b/.test(text(v)))
 
 /** Which part of a web app needs sign-in. A product with its own website keeps the website open and locks only the product. */
 export function lockFor(files: ProjectFiles, projectType: string | undefined, mode: LockMode = 'auto'): string | false {
@@ -60,6 +67,7 @@ export function loginKitFiles(files: ProjectFiles, input: LoginInput): LoginResu
   const url = input.url.trim().replace(/\/$/, '')
   if (!/^https:\/\/[a-z0-9]{15,40}\.supabase\.co$/.test(url)) return { ok: false, reason: 'That does not look like a Supabase project address.' }
   if (!isPublicKey(input.key.trim())) return { ok: false, reason: 'The saved key is not a public Supabase key, so it was not put into your app. Use the "anon" or "publishable" key.' }
+  if (ownSignIn(files)) return { ok: false, reason: 'This app already has its own sign-in. Adding another would make people sign in twice. Nothing was changed.' }
   const written: Record<string, string> = {}
 
   if (isPhone(files, input.projectType)) {

@@ -4379,6 +4379,8 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                       {nextStepsFor(projectType, hasSignIn(useEditorStore.getState().files as Record<string, { content?: string }>)).slice(0, 1).map(label => (
                         <button key={label} type="button" onClick={() => {
                             track('chat_next_step_picked', { label, projectType: projectType || 'unknown' });
+                            // Sign-in is a free, tested button once a database is connected: no AI request for it.
+                            if (label === 'Add sign-in and user accounts') { window.dispatchEvent(new CustomEvent('wyber-open-supabase')); return; }
                             setInput(label);
                             setDismissedNext(true);
                             setTimeout(() => (document.querySelector('[data-send-button]') as HTMLButtonElement | null)?.click(), 120);
@@ -4591,7 +4593,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                 ? [
                     ...(wyberCloudConnected || wyberCloudCreationPaused() ? [] : [{ label: t('quickActionAddWyberCloud'), action: 'openCloud' as const }]),
                     { label: t('quickActionDarkMode'), prompt: 'Add a dark/light mode toggle with persistent theme. Use CSS variables for all colors.' },
-                    ...(supabaseConnected ? [] : [{ label: t('quickActionConnectSupabase'), prompt: 'Connect Supabase for real auth and database. Replace all mock data with live queries.' }]),
+                    ...(supabaseConnected ? [] : [{ label: t('quickActionConnectSupabase'), action: 'openSupabase' as const }]),
                     { label: t('quickActionAddSettings'), prompt: 'Add a Settings page with profile info, notification preferences, and theme toggle.' },
                     // A phone app has one screen size to fit; "make responsive" means nothing there.
                     ...(projectType === 'mobile' ? [] : [{ label: t('quickActionMakeResponsive'), prompt: 'Make the entire app fully responsive. Mobile-first layout, collapsible sidebar, stacked cards on small screens.' }]),
@@ -4610,6 +4612,8 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                   onClick={() => {
                     if (isWyberCloud) {
                       window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'database' })); // 'database' is WyberCloud (free); 'cloud' is the bring-your-own Supabase form
+                    } else if ('action' in s && s.action === 'openSupabase') {
+                      window.dispatchEvent(new CustomEvent('wyber-open-supabase'));
                     } else if ('prompt' in s) {
                       setInput(s.prompt);
                       textareaRef.current?.focus();

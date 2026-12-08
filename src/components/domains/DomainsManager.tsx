@@ -96,6 +96,7 @@ export default function DomainsManager({ projectId = null, initialContact = null
   const loadMine = useCallback(async () => {
     const r = await fetch('/api/domains/mine')
     if (r.ok) setMine(await r.json())
+    else if (r.status === 502) setMsg('Your domains could not be loaded just now. Reload to try again.')
   }, [])
   useEffect(() => { loadMine() }, [loadMine])
 

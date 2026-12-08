@@ -10,7 +10,7 @@ import { slopGate, slopGateEnabled } from '../pipeline/slop-gate'
 import { withLaunchPack, summaryFromApp } from '../launch-pack'
 import { lookGuidanceFor } from '../reference/playbooks'
 import { claimUnique, designKey, wantsSameDesign, type DesignRegistry } from '../build-spec/design-registry'
-import { buildModelPrompt, normalizeModel, usefulMetrics, validateModel } from './model'
+import { billRunReminder, buildModelPrompt, normalizeModel, usefulMetrics, validateModel } from './model'
 import { planApp } from './plan'
 import { renderApp } from './render'
 import type { AppModel, AppSpec, OwnerFacts } from './types'
@@ -58,10 +58,11 @@ export async function generateApp(input: AppGenerateInput, deps: { writeModel: M
   } else notes.push('shape: kept the keyword choice')
 
   const { system, user } = buildModelPrompt({ ...spec.brief }, stripFactsSuffix(input.prompt))
+  const billsMissing = billRunReminder(input.prompt)
   const asked = await askForJson<AppModel>({ scrub: scrubClaims,
     call: deps.writeModel, system, user, attempts: 2,
     onUsage: r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens },
-    validate: v => validateModel(normalizeModel(v)),
+    validate: v => { const m = normalizeModel(v); return [...validateModel(m), ...billsMissing(m)] },
   })
   if (!asked.ok) return { ok: false, reason: 'model: ' + asked.problems.slice(0, 12).map(p => '- ' + p).join('\n'), usage }
   let model = normalizeModel(asked.value)

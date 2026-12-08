@@ -3,7 +3,7 @@ import { checkAppText } from '../build-checks/app-text-check'
 import { askForJson } from '../build-spec/ask'
 import { parseFactsFromPrompt, stripFactsSuffix } from '../build-spec/facts'
 import type { ModelCall } from '../build-spec/types'
-import { buildModelPrompt, normalizeModel, validateModel } from '../app-spec/model'
+import { billRunReminder, buildModelPrompt, normalizeModel, validateModel } from '../app-spec/model'
 import type { AppIntentBrief } from '../app-spec/intents'
 import { chooseShape, specFitCheckEnabled, NOT_A_RECORD_APP } from '../app-spec/choose'
 import { APP_LIMITS } from '../app-spec/intents'
@@ -83,10 +83,11 @@ export async function generateMobileApp(input: MobileGenerateInput, deps: { writ
   else notes.push('shape: kept the keyword choice')
 
   const { system, user } = buildMobileModelPrompt(spec.brief, stripFactsSuffix(input.prompt), Boolean(input.cloud))
+  const billsMissing = billRunReminder(input.prompt)
   const asked = await askForJson<AppModel>({ scrub: scrubClaims,
     call: deps.writeModel, system, user, attempts: 2,
     onUsage: r => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens },
-    validate: v => validateModel(normalizeModel(v)),
+    validate: v => { const m = normalizeModel(v); return [...validateModel(m), ...billsMissing(m)] },
   })
   if (!asked.ok) return { ok: false, reason: 'model: ' + asked.problems.slice(0, 12).map(p => '- ' + p).join('\n'), usage }
   let model = normalizeModel(asked.value)

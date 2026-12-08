@@ -14,12 +14,13 @@ interface State {
   connected: boolean; provider?: Provider; mode?: 'test' | 'live'; currency?: string; items?: Record<string, PayItem>; keysSaved?: boolean; webhookSecretSaved?: boolean; webhookUrl?: string
   invoice?: { businessName: string; address: string; taxId: string; taxName: string; taxRate: number } | null
   subscriptions?: { id: string; item_name: string; status: string; cancel_at_period_end: boolean; email: string | null }[]
+  problem?: string
   orders?: { id: string; item_name: string; quantity: number; amount: number; currency: string; status: string; created_at: string }[]
 }
 
 const LABEL: Record<string, string> = {
-  PAY_RAZORPAY_KEY_ID: 'Razorpay Key ID', PAY_RAZORPAY_KEY_SECRET: 'Razorpay Key Secret', PAY_RAZORPAY_WEBHOOK_SECRET: 'Webhook secret (optional)',
-  PAY_STRIPE_SECRET_KEY: 'Stripe secret key', PAY_STRIPE_WEBHOOK_SECRET: 'Webhook signing secret (optional)',
+  PAY_RAZORPAY_KEY_ID: 'Razorpay Key ID', PAY_RAZORPAY_KEY_SECRET: 'Razorpay Key Secret', PAY_RAZORPAY_WEBHOOK_SECRET: 'Webhook secret (add it after the first save)',
+  PAY_STRIPE_SECRET_KEY: 'Stripe secret key', PAY_STRIPE_WEBHOOK_SECRET: 'Webhook secret (leave empty: set up for you)',
   PAY_DODO_API_KEY: 'Dodo Payments API key', PAY_DODO_WEBHOOK_SECRET: 'Dodo webhook signing secret',
 }
 const PROVIDER_NAME: Record<Provider, string> = { razorpay: 'Razorpay (India)', stripe: 'Stripe (global)', dodo: 'Dodo Payments (tax handled)' }
@@ -40,7 +41,8 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
   const [secrets, setSecrets] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ webhookUrl: string; next: string } | null>(null);
+  const [done, setDone] = useState<{ webhookUrl: string; next: string; provider: Provider; webhookDone: boolean } | null>(null);
+  const [copied, setCopied] = useState(false);
   const [inv, setInv] = useState({ businessName: '', address: '', taxId: '', taxName: '', taxRate: '' });
   const setFiles = useEditorStore(s => s.setFiles);
   const [found, setFound] = useState<string | null>(null);
@@ -75,7 +77,7 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
       // The server wrote the two files; put the same copies in the editor so a later save does not undo them.
       const cur = useEditorStore.getState().files ?? {};
       setFiles({ ...cur, ...(j.files ?? {}) } as typeof cur);
-      setSecrets({}); setEditing(false); setDone({ webhookUrl: j.webhookUrl, next: [j.next, j.subscriptionNote].filter(Boolean).join(' ') }); load();
+      setSecrets({}); setEditing(false); setDone({ webhookUrl: j.webhookUrl, next: [j.next, j.subscriptionNote].filter(Boolean).join(' '), provider, webhookDone: j.webhookDone === true }); setCopied(false); load();
     } catch { setError('Could not reach the server.'); } finally { setBusy(false); }
   };
 
@@ -112,12 +114,20 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ide-text)' }}>Take payments from your published app</div>
+      {state.problem && <div role="alert" style={{ fontSize: 12, color: '#fbbf24' }}>{state.problem}</div>}
 
       {done && (
         <div style={{ ...box, borderColor: 'rgba(34,197,94,0.35)' }} role="status">
           <div style={{ fontSize: 12.5, color: '#22c55e', fontWeight: 700 }}>Payments are connected.</div>
           <div style={{ fontSize: 12, color: 'var(--ide-text2)', lineHeight: 1.55 }}>{done.next}</div>
-          <code style={{ fontSize: 11.5, wordBreak: 'break-all', color: 'var(--ide-text2)' }}>{done.webhookUrl}</code>
+          {!done.webhookDone && (<>
+            <code style={{ fontSize: 11.5, wordBreak: 'break-all', color: 'var(--ide-text2)' }}>{done.webhookUrl}</code>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <button type="button" style={btn(false)} onClick={async () => { try { await navigator.clipboard.writeText(done.webhookUrl); setCopied(true); } catch { /* the address is shown above */ } }}>{copied ? 'Copied' : 'Copy the address'}</button>
+              {done.provider === 'razorpay' && <a style={{ ...btn(false), textDecoration: 'none' }} href="https://dashboard.razorpay.com/app/webhooks" target="_blank" rel="noopener noreferrer">Open Razorpay webhooks</a>}
+              {done.provider === 'stripe' && <a style={{ ...btn(false), textDecoration: 'none' }} href="https://dashboard.stripe.com/webhooks" target="_blank" rel="noopener noreferrer">Open Stripe webhooks</a>}
+            </div>
+          </>)}
         </div>
       )}
 

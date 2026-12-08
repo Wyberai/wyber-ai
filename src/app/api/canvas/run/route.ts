@@ -1,4 +1,5 @@
 ﻿import { NextRequest, NextResponse } from 'next/server'
+import { afterAnswer } from '@/lib/after-answer'
 import { assertPublicUrl } from '@/lib/websites/safe-fetch'
 import { createClient, createServiceClient, createAdminClient } from '@/lib/supabase/server'
 import { getDecryptedSecret } from '@/lib/get-decrypted-secret'
@@ -792,9 +793,9 @@ export async function POST(req: NextRequest) {
       const creditsUsed = steps.filter(s => s.nodeType === 'ai').length * creditCost('execution', 'default')
       if (hasError) {
         const errStep = steps.find(s => s.status === 'error')
-        sendWorkflowFailedEmail(prof.email, flowName, errStep?.log?.[0] ?? 'Unknown error').catch(() => {})
+        afterAnswer(sendWorkflowFailedEmail(prof.email, flowName, errStep?.log?.[0] ?? 'Unknown error').catch(() => {}))
       } else {
-        sendWorkflowCompletedEmail(prof.email, flowName, creditsUsed).catch(() => {})
+        afterAnswer(sendWorkflowCompletedEmail(prof.email, flowName, creditsUsed).catch(() => {}))
       }
     }
 

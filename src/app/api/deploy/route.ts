@@ -1,3 +1,4 @@
+import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { sendDeploySuccessEmail } from '@/lib/email';
@@ -335,7 +336,7 @@ export async function POST(req: NextRequest) {
       const supabase = await createAdminClient();
       const { data: prof } = await supabase.from('profiles').select('email').eq('id', userId).single();
       if (prof?.email) {
-        sendDeploySuccessEmail(prof.email, projectName ?? 'Your app', deployedUrl).catch(() => {});
+        afterAnswer(sendDeploySuccessEmail(prof.email, projectName ?? 'Your app', deployedUrl).catch(() => {}));
       }
     }
 

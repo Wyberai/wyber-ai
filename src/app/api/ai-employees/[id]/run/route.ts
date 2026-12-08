@@ -1,3 +1,4 @@
+import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { runEmployee } from '@/lib/ai-employees/run-engine'
@@ -63,7 +64,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   if (profile?.email) {
     if (result.error) {
-      sendAIEmployeeFailedEmail(profile.email, employee, result.error).catch(() => {})
+      afterAnswer(sendAIEmployeeFailedEmail(profile.email, employee, result.error).catch(() => {}))
     } else {
       sendAIEmployeeDigestEmail(profile.email, employee, {
         summary: result.summary,

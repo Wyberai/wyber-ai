@@ -1,3 +1,4 @@
+import { afterAnswer } from '@/lib/after-answer'
 import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { createHash } from 'crypto'
@@ -77,8 +78,8 @@ export async function POST(req: NextRequest) {
   }
 
   // Fire-and-forget both emails: the report to the visitor, an alert to the founder.
-  sendScannerReport(email, { tool, domain: domain || 'your site', score: score ?? 0, findingsCount, topSeverity: topSeverity ?? undefined }).catch(() => {})
-  sendScannerLeadAlert({ email, tool, domain: domain || 'unknown', score: score ?? 0, findingsCount }).catch(() => {})
+  afterAnswer(sendScannerReport(email, { tool, domain: domain || 'your site', score: score ?? 0, findingsCount, topSeverity: topSeverity ?? undefined }).catch(() => {}))
+  afterAnswer(sendScannerLeadAlert({ email, tool, domain: domain || 'unknown', score: score ?? 0, findingsCount }).catch(() => {}))
 
   return NextResponse.json({ ok: true })
 }

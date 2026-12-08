@@ -134,6 +134,14 @@ export async function POST(req: NextRequest) {
     } catch { /* non-fatal — surfaced as empty warning */ }
     return NextResponse.json({ linked: true, ref, url: projectUrl(ref), tablesWithoutRls: rlsWarning })
   } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 400 })
+    console.error('[supabase/projects POST] failed:', String(e))
+    // Our own sentences are shown as they are. Anything from Supabase is turned into what to do next.
+    const raw = e instanceof Error ? e.message : String(e)
+    const error = /Management API|token (exchange|refresh)/.test(raw)
+      ? /already|limit|maximum|quota/i.test(raw)
+        ? 'Supabase would not create another project: your free plan may be full. Pick one of your existing projects instead.'
+        : 'Supabase did not accept that. Press Disconnect, connect again, then pick your project.'
+      : raw
+    return NextResponse.json({ error }, { status: 400 })
   }
 }

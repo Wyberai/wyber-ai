@@ -1,3 +1,4 @@
+import { afterAnswer } from '@/lib/after-answer'
 import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 
@@ -86,7 +87,7 @@ export async function POST(req: NextRequest) {
       const { data: { user } } = await (await createClient()).auth.getUser()
       if (user?.email && user.email.toLowerCase() === cleanEmail.toLowerCase()) {
         const { sendSupportAckEmail } = await import('@/lib/email')
-        sendSupportAckEmail(cleanEmail, cleanEmail.split('@')[0], cleanMessage).catch(() => {})
+        afterAnswer(sendSupportAckEmail(cleanEmail, cleanEmail.split('@')[0], cleanMessage).catch(() => {}))
       }
     } catch { /* ack is a nicety */ }
 

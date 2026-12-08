@@ -1,3 +1,4 @@
+import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 import { createAnthropic } from '@/lib/ai-usage'
@@ -73,7 +74,7 @@ Respond ONLY with JSON, no markdown:
           const { data: prof } = await supabase
             .from('profiles').select('email').eq('id', proj.user_id).single();
           if (prof?.email) {
-            sendSecurityAlertEmail(prof.email, proj.name, result.flags).catch(() => {});
+            afterAnswer(sendSecurityAlertEmail(prof.email, proj.name, result.flags).catch(() => {}));
           }
         }
       } catch { /* non-critical */ }

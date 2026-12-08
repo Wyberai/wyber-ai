@@ -1,3 +1,4 @@
+import { afterAnswer } from '@/lib/after-answer'
 import { internalSecret } from '@/lib/internal-auth'
 import { alertFounder } from '@/lib/ops/alert'
 import { MOBILE_WEB_OFF, mobileWebPage, mobileWebPublishEnabled } from '@/lib/mobile-web-publish'
@@ -470,7 +471,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Notify: project published (in-app Activity row + push). Best-effort.
-    notify(admin, user.id, 'published', { projectId, url: publishedUrl }).catch(() => {})
+    afterAnswer(notify(admin, user.id, 'published', { projectId, url: publishedUrl }).catch(() => {}))
 
     return NextResponse.json({ subdomain, publishedUrl, signInWarning })
   } catch (err: any) {

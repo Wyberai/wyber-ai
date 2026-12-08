@@ -1,3 +1,4 @@
+import { afterAnswer } from '@/lib/after-answer'
 import { assertPublicUrl } from '@/lib/websites/safe-fetch'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
@@ -355,7 +356,7 @@ Execute now. Return a structured summary of what you did and what you found.`
     if (userEmail && agent?.name) {
       const creditsUsed = (profile.credits ?? 0) - creditBalance
       if (finalStatus === 'completed') {
-        sendAgentCompletedEmail(userEmail, agent.name, stepCount, creditsUsed, finalText.slice(0, 300)).catch(() => {})
+        afterAnswer(sendAgentCompletedEmail(userEmail, agent.name, stepCount, creditsUsed, finalText.slice(0, 300)).catch(() => {}))
       }
     }
 

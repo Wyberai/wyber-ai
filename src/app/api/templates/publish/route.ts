@@ -1,3 +1,4 @@
+import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { sendTemplatePublishedEmail } from '@/lib/email';
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest) {
     const { data: prof } = await admin.from('profiles').select('email').eq('id', user.id).single();
     if (prof?.email) {
       const templateUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com'}/templates/${data.id}`;
-      sendTemplatePublishedEmail(prof.email, name.trim(), templateUrl).catch(() => {});
+      afterAnswer(sendTemplatePublishedEmail(prof.email, name.trim(), templateUrl).catch(() => {}));
     }
 
     return NextResponse.json({ id: data.id, success: true });

@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import { build } from 'esbuild'
 import { renderApp, planApp, normalizeModel, validateModel } from './index'
+import { billRunReminder } from './model'
 
 const RAW = {
   appName: 'Tiffin Register', tagline: 'Customers, daily tiffins and monthly bills', homeIntro: 'Keep customers, mark tiffins each day and make the bills every month.',
@@ -59,5 +60,20 @@ describe('monthly bills worked out from what each person took', () => {
   it('leaves the app as it was when the parts do not fit', () => {
     expect(normalizeModel({ ...RAW, billRun: { ...RAW.billRun, rate: 'phone' } }).billRun).toBeUndefined()
     expect(normalizeModel({ ...RAW, billRun: undefined }).billRun).toBeUndefined()
+  })
+})
+
+describe('a plan that leaves the bills to be typed is sent back once', () => {
+  const tiffin = 'I keep my customers, mark who takes lunch or dinner each day, and make the monthly bill.'
+  const none = { appName: 'T', tagline: '', homeIntro: '', entities: [], metrics: [] }
+  it('asks again for a business billed by what is taken, and never fails the build over it', () => {
+    const check = billRunReminder(tiffin)
+    expect(check(none)).toHaveLength(1)
+    expect(check(none)).toEqual([])
+  })
+  it('leaves other businesses alone', () => {
+    for (const other of ['Job cards for my workshop: customer, problem and charges.', 'Udhaar book: who bought on credit and how much they owe.', 'Gym members, plans and daily check-ins.']) {
+      expect(billRunReminder(other)(none), other).toEqual([])
+    }
   })
 })

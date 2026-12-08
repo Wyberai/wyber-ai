@@ -150,6 +150,23 @@ export function readBillRun(raw: unknown, entities: AppEntity[]): AppBillRun | u
   return b
 }
 
+/** The owner wants bills worked out from what each person takes: bills, plus something recorded day by day. */
+export const asksForBillRun = (prompt: string): boolean =>
+  /\bbill(s|ing)?\b/i.test(prompt) && /\b(each day|every (day|morning|evening)|daily|per (litre|liter|jar|tiffin|meal|copy|class|day)|who takes|delivered)\b/i.test(prompt)
+
+/**
+ * A check to run on each answer. The first answer that leaves the bills to be typed by hand is sent back once; a second
+ * one is accepted, so a build never fails over this.
+ */
+export function billRunReminder(prompt: string): (model: AppModel) => string[] {
+  let reminded = false
+  return model => {
+    if (reminded || model.billRun || !asksForBillRun(prompt)) return []
+    reminded = true
+    return ['billRun is missing or invalid, so the owner would have to type every bill. Add billRun. The person entity needs a money field for their price for one; the daily record needs a ref to the person, a date and a number; the bills entity needs a field of type ref to the person (not text), a date, a money total and a text title. No bill lines entity.']
+  }
+}
+
 /**
  * Drops tiles that only fill space: a split by quantity ("orders of one jar"), and a total of everything beside tiles
  * that already say what needs doing. At most four, and never fewer than the home screen needs.

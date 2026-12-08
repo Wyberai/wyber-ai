@@ -31,7 +31,9 @@ describe('where sign-up email links lead', () => {
 
 describe('an app that already has sign-in', () => {
   it('is recognised from the added login or from its own code', () => {
-    expect(hasSignIn({ 'src/wyber-login/LoginGate.tsx': { content: '' } })).toBe(true)
+    expect(hasSignIn({ 'src/wyber-login/LoginGate.tsx': { content: '' }, 'src/main.tsx': { content: "import LoginGate from './wyber-login/LoginGate'" } })).toBe(true)
+    // Files left behind and not used are not sign-in.
+    expect(hasSignIn({ 'src/wyber-login/LoginGate.tsx': { content: '' }, 'src/main.tsx': { content: '<App />' } })).toBe(false)
     expect(hasSignIn({ 'src/components/AuthScreen.tsx': { content: 'await supabase.auth.signUp({ email, password })' } })).toBe(true)
     expect(hasSignIn({ 'src/App.tsx': { content: 'export default () => <button>Sign in</button>' } })).toBe(false)
   })
