@@ -31,7 +31,8 @@ export default function Page() {
         <ul style={{ paddingLeft: 20, margin: 0 }}>
           <li style={li}>Web apps, websites and SaaS: React 18 with Vite, TypeScript and Tailwind CSS.</li>
           <li style={li}>Mobile apps: React Native with Expo and TypeScript.</li>
-          <li style={li}>Not available yet: a project written in plain HTML, CSS and JavaScript, Vue, WordPress (there is no WordPress theme export), Flutter and native Swift or Kotlin.</li>
+          <li style={li}>A website can also be downloaded as a WordPress theme or a Vue project, an app built from our templates as a Vue project, and a phone app built from our templates as a Flutter project.</li>
+          <li style={li}>Not available yet: a project written in plain HTML, CSS and JavaScript, and native Swift or Kotlin.</li>
           <li style={li}>You can download a web project as a ZIP, as a Next.js (TypeScript) project, or as one HTML file that opens in any browser (it loads React and Tailwind from a CDN, so it needs an internet connection), or push it to GitHub.</li>
         </ul>
         <p style={{ ...p, marginTop: 10 }}>

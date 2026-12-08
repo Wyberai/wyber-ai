@@ -72,7 +72,9 @@ describe('the export route, format "html"', () => {
   it('the download button is in the Developer part of the Knowledge panel and hidden for mobile projects', () => {
     const k = readFileSync('src/components/editor/KnowledgePanel.tsx', 'utf8')
     expect(k).toContain("format: 'html'")
-    expect(k).toContain("project?.project_type !== 'mobile'")
+    // By what the project is, not only its type: the phone editor does not set the type (found live, 8 Dec).
+    expect(k).toContain('isPhoneProject(')
+    expect(k).toContain('{!phone && (')
     expect(k).toContain('Download as one HTML file')
   })
 })

@@ -47,6 +47,20 @@ export function siteScript(owner: Owner): string {
     if (OWNER.whatsapp) window.location.href = 'https://wa.me/' + OWNER.whatsapp + '?text=' + text
     else if (OWNER.email) window.location.href = 'mailto:' + OWNER.email + '?body=' + text
   })
+  // A site with several pages carries them all; the address says which one to show.
+  function showPage() {
+    var pages = document.querySelectorAll('[data-page]')
+    var hash = window.location.hash
+    if (!pages.length || (hash && hash.indexOf('#/') !== 0)) return
+    var want = hash.slice(2)
+    try { want = decodeURIComponent(want) } catch (e) {}
+    var known = Array.prototype.some.call(pages, function (p) { return p.getAttribute('data-page') === want })
+    Array.prototype.forEach.call(pages, function (p) {
+      p.style.display = p.getAttribute('data-page') === (known ? want : '') ? 'contents' : 'none'
+    })
+  }
+  window.addEventListener('hashchange', function () { showPage(); if (window.location.hash.indexOf('#/') === 0) window.scrollTo(0, 0) })
+  setTimeout(showPage, 0)
   document.addEventListener('click', function (e) {
     var go = e.target.closest && e.target.closest('[data-go]')
     if (go) { window.location.href = go.getAttribute('data-go').replace(/&amp;/g, '&'); return }
@@ -57,7 +71,13 @@ export function siteScript(owner: Owner): string {
     var panel = (id && document.getElementById(id)) || button.nextElementSibling
     if (!panel) return
     button.setAttribute('aria-expanded', String(!open))
-    panel.style.display = open ? 'none' : ''
+    if (open) {
+      panel.style.display = panel.getAttribute('data-shown') ? '' : 'none'
+      panel.removeAttribute('data-shown')
+      return
+    }
+    panel.style.display = ''
+    if (window.getComputedStyle(panel).display === 'none') { panel.style.display = 'flex'; panel.setAttribute('data-shown', '1') }
   })
 })()
 `

@@ -1,5 +1,6 @@
 'use client';
-import { captureSnapshot, readyForCapture } from '@/lib/site-export/snapshot';
+import { captureSnapshot, readyForCapture, type Snapshot } from '@/lib/site-export/snapshot';
+import { isPhoneProject } from '@/lib/is-phone-project';
 import { extractImageDirectives, replaceTokenInFiles } from '@/lib/image-directives';
 import { sanitizeFiles } from '@/lib/sanitize-files';
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -29,6 +30,8 @@ export function KnowledgePanel({ projectId }: Props) {
   const t = useT(EDITOR_TOOLS_STRINGS);
   const tc = useT(COMMON_STRINGS);
   const { knowledge, setKnowledge, files, framework, project } = useEditorStore();
+  // The phone editor does not set the project's type, so the type alone would offer a phone app the web downloads.
+  const phone = isPhoneProject({ project_type: project?.project_type, framework }, files);
   const [localValue, setLocalValue] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
@@ -105,7 +108,8 @@ export function KnowledgePanel({ projectId }: Props) {
     setMoveNote('Preparing…');
     try {
       const { project: current, files: now } = useEditorStore.getState();
-      let snapshot: unknown;
+      let snapshot: Snapshot | undefined;
+      let short = '';
       // A website is copied as it looks, so the page is drawn here first. An app is described by its own records file.
       if (format === 'wordpress' || !now['src/build-spec.json'] || current?.project_type === 'website') {
         // The photos the preview already made, so the copy shows them and not placeholders.
@@ -118,6 +122,7 @@ export function KnowledgePanel({ projectId }: Props) {
         const built = await fetch('/api/web-bundle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ files: sanitizeFiles(readyForCapture(withPhotos)), projectId }) }).then(r => r.json());
         if (!built.html || built.error) throw new Error('The preview does not build, so there is nothing to copy yet.');
         snapshot = await captureSnapshot(built.html);
+        if (snapshot.missed) short = ` ${snapshot.missed} pages were too many to fit and are not in it.`;
       }
       const res = await fetch('/api/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, format, snapshot }) });
       if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? 'Could not prepare the download');
@@ -125,7 +130,7 @@ export function KnowledgePanel({ projectId }: Props) {
       const link = document.createElement('a');
       link.href = url; link.download = format === 'wordpress' ? 'wordpress-theme.zip' : 'vue-project.zip'; link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMoveNote(format === 'wordpress' ? 'Downloaded. In WordPress: Appearance, Themes, Add New, Upload Theme.' : 'Downloaded. Run npm install, then npm run dev.');
+      setMoveNote((format === 'wordpress' ? 'Downloaded. In WordPress: Appearance, Themes, Add New, Upload Theme.' : 'Downloaded. Run npm install, then npm run dev.') + short);
     } catch (e) { setMoveNote(e instanceof Error ? e.message : 'Could not prepare the download'); }
   };
 
@@ -241,7 +246,7 @@ export function KnowledgePanel({ projectId }: Props) {
       <MyRules />
       <MySkills />
       <MyChecks />
-      {developer && Object.keys(files).length > 0 && <TechnologyCard projectType={project?.project_type} />}
+      {developer && Object.keys(files).length > 0 && <TechnologyCard projectType={phone ? 'mobile' : project?.project_type} />}
       {developer && Object.keys(files).length > 0 && (
         <div style={{ flexShrink: 0, padding: '0 14px 10px' }}>
           <button type="button" className="btn btn-ghost" onClick={downloadDocument} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download project document</button>
@@ -249,17 +254,17 @@ export function KnowledgePanel({ projectId }: Props) {
             <button type="button" className="btn btn-ghost" onClick={downloadAsNext} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as Next.js (TypeScript)</button>
           )}
           {nextNote && <p role="status" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ide-text2)' }}>{nextNote}</p>}
-          {project?.project_type !== 'mobile' && (
+          {!phone && (
             <button type="button" className="btn btn-ghost" onClick={downloadAsHtml} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as one HTML file</button>
           )}
-          {project?.project_type === 'website' && (
+          {!phone && project?.project_type === 'website' && (
             <button type="button" className="btn btn-ghost" onClick={() => downloadAs('wordpress')} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as a WordPress theme</button>
           )}
-          {project?.project_type !== 'mobile' && (
+          {!phone && (
             <button type="button" className="btn btn-ghost" onClick={() => downloadAs('vue')} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as a Vue project</button>
           )}
           {moveNote && <p role="status" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ide-text2)' }}>{moveNote}</p>}
-          {project?.project_type === 'mobile' && process.env.NEXT_PUBLIC_FLUTTER_EXPORT === 'on' && (
+          {phone && process.env.NEXT_PUBLIC_FLUTTER_EXPORT === 'on' && (
             <button type="button" className="btn btn-ghost" onClick={downloadAsFlutter} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as a Flutter project</button>
           )}
           {flutterNote && <p role="status" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ide-text2)' }}>{flutterNote}</p>}

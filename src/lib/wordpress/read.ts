@@ -93,6 +93,16 @@ const unwrap = (s: string): string => {
 }
 const tagText = (xml: string, tag: string): string => unwrap(xml.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'i'))?.[1] ?? '')
 
+const textOf = (p: WpPage) => p.blocks.map(b => ('parts' in b ? b.parts.map(s => s.t).join('') : '')).join(' ')
+
+/** WordPress starts every site with a "Sample Page" and a "Hello world!" post. Left untouched, they are not the owner's words. */
+function withoutStarters(site: WpSite): WpSite {
+  const pages = site.pages.filter(p => !(p.slug === 'sample-page' && /^This is an example page\. It.s different from a blog post/.test(textOf(p))))
+  const posts = site.posts.filter(p => !(p.slug === 'hello-world' && /^Welcome to WordPress\. This is your first post\./.test(textOf(p))))
+  // A brand-new site has nothing else, and an empty website would be worse than the placeholders.
+  return pages.length || posts.length ? { ...site, pages, posts } : site
+}
+
 /** The file from Tools → Export (WXR). */
 export function parseWxr(xml: string): WpSite {
   if (!/<rss[\s>]/i.test(xml) || !/wordpress\.org\/export/i.test(xml)) throw new Error('That is not a WordPress export file. In WordPress, use Tools, then Export, then All content.')
@@ -107,7 +117,7 @@ export function parseWxr(xml: string): WpSite {
   }
   site.pages = site.pages.slice(0, MAX_PAGES)
   site.posts = site.posts.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).slice(0, MAX_POSTS)
-  return site
+  return withoutStarters(site)
 }
 
 type Rendered = { rendered?: string }
@@ -119,10 +129,10 @@ export function fromRest(info: { name?: string; description?: string }, pages: W
     const title = decode((i.title?.rendered ?? '').replace(/<[^>]+>/g, '')).trim() || 'Untitled'
     return { title, slug: slugOf(i.slug ?? '', slugOf(title, `page-${n + 1}`)), blocks: toBlocks(i.content?.rendered ?? ''), date: i.date?.slice(0, 10) }
   }
-  return {
+  return withoutStarters({
     name: decode(info.name ?? '').trim(),
     description: decode(info.description ?? '').trim(),
     pages: [...pages].sort((a, b) => (a.menu_order ?? 0) - (b.menu_order ?? 0)).slice(0, MAX_PAGES).map(page),
     posts: posts.slice(0, MAX_POSTS).map(page),
-  }
+  })
 }

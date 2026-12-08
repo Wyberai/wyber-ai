@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isPhoneProject } from '@/lib/is-phone-project'
 import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { sanitizeFiles } from '@/lib/sanitize-files';
 import { paymentsExportNote } from '@/lib/app-functions/export-note';
@@ -104,7 +105,7 @@ async function handleExport(projectId: string | null, format: string | null, sna
   // The same mobile app as a Flutter project. Off unless FLUTTER_EXPORT=on, and only for apps the structured mobile builder made.
   if (format === 'flutter') {
     if (!flutterExportEnabled()) return NextResponse.json({ error: 'Flutter download is not available yet.' }, { status: 404 })
-    if (project.project_type !== 'mobile') return NextResponse.json({ error: 'Flutter download is for mobile apps.' }, { status: 400 })
+    if (!isPhoneProject(project, {})) return NextResponse.json({ error: 'Flutter download is for mobile apps.' }, { status: 400 })
     const made = flutterFromProjectFiles((project.files ?? {}) as Record<string, { content: string }>)
     if (!made.ok) return NextResponse.json({ error: made.reason }, { status: 400 })
     const FlutterZip = (await import('jszip')).default
@@ -118,7 +119,7 @@ async function handleExport(projectId: string | null, format: string | null, sna
   // A WordPress theme, or the project in Vue. A website is copied as it looks, from a snapshot the person's own browser
   // took; nothing of theirs is run on this server. An app from our record templates becomes a working Vue app.
   if (format === 'wordpress' || format === 'vue') {
-    if (project.project_type === 'mobile') return NextResponse.json({ error: 'A phone app cannot be downloaded this way.' }, { status: 400 })
+    if (isPhoneProject(project, {})) return NextResponse.json({ error: 'A phone app cannot be downloaded this way.' }, { status: 400 })
     const files = (project.files ?? {}) as Record<string, { content: string }>
     const leak = scanForExposedSecrets(files)
     if (!leak.ok) return NextResponse.json({ error: `Export blocked: exposed secret detected (${leak.findings.map(f => `${f.name} in ${f.file}`).join('; ')}).` }, { status: 400 })

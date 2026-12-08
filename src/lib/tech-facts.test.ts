@@ -13,12 +13,16 @@ describe('Technology card (Developer view)', () => {
     expect(techFacts(undefined).builtWith).toBe(web.builtWith)
     expect(techFacts('mobile').builtWith).toMatch(/React Native with Expo/)
   })
-  it('lists what is not available yet, including WordPress, instead of offering it', () => {
-    const list = techFacts('app').notAvailableYet.join(' | ')
-    expect(list).toMatch(/plain HTML/i)
-    expect(list).toMatch(/Vue/)
-    expect(list).toMatch(/WordPress/)
-    expect(techFacts('mobile').notAvailableYet.join(' ')).toMatch(/Flutter/)
+  it('offers the downloads that exist and never also calls them missing', () => {
+    const site = techFacts('website')
+    expect(site.takeItElsewhere.join(' ')).toMatch(/Vue project/)
+    expect(site.takeItElsewhere.join(' ')).toMatch(/WordPress theme/)
+    expect(site.notAvailableYet.join(' ')).toMatch(/plain HTML/i)
+    expect(site.notAvailableYet.join(' ')).not.toMatch(/Vue|WordPress/)
+    expect(techFacts('app').takeItElsewhere.join(' ')).not.toMatch(/WordPress/)
+    expect(techFacts('mobile', true).takeItElsewhere.join(' ')).toMatch(/Flutter/)
+    expect(techFacts('mobile', true).notAvailableYet.join(' ')).not.toMatch(/Flutter/)
+    expect(techFacts('mobile', false).notAvailableYet.join(' ')).toMatch(/Flutter/)
   })
   it('renders the parts as plain words', () => {
     const html = renderToStaticMarkup(createElement(TechnologyCard, { projectType: 'app' }))

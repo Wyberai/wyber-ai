@@ -64,7 +64,7 @@ export default function App() {
 
   const post = SITE.posts.find((p: Page) => 'blog/' + p.slug === at)
   const page = post ?? SITE.pages.find((p: Page) => p.slug === at) ?? SITE.pages.find((p: Page) => p.slug === SITE.home)
-  const blog = at === 'blog'
+  const blog = at === 'blog' || (!at && SITE.pages.length === 0 && SITE.posts.length > 0)
   const links = [
     ...SITE.pages.filter((p: Page) => p.slug !== SITE.home).map((p: Page) => ({ href: '#/' + p.slug, label: p.title })),
     ...(SITE.posts.length ? [{ href: '#/blog', label: 'Blog' }] : []),

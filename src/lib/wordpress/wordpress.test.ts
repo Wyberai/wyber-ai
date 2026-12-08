@@ -69,3 +69,20 @@ describe.skipIf(!CHROME)('the imported website', () => {
     } finally { await browser.close() }
   }, 180_000)
 })
+
+describe("WordPress's own placeholders", () => {
+  const sample = { slug: 'sample-page', title: { rendered: 'Sample Page' }, content: { rendered: '<p>This is an example page. It&#8217;s different from a blog post because it stays in one place.</p>' } }
+  const hello = { slug: 'hello-world', title: { rendered: 'Hello world!' }, content: { rendered: '<p>Welcome to WordPress. This is your first post. Edit or delete it, then start writing!</p>' } }
+  const story = { slug: 'our-story', title: { rendered: 'Our story' }, content: { rendered: '<p>We began with one oven.</p>' } }
+
+  it('are left behind when the owner has their own pages', () => {
+    const site = fromRest({ name: 'Sweet Crumb' }, [sample, story], [hello])
+    expect(site.pages.map(p => p.slug)).toEqual(['our-story'])
+    expect(site.posts).toEqual([])
+  })
+  it('stay if the owner rewrote them, or if there is nothing else', () => {
+    const rewritten = { ...sample, content: { rendered: '<p>Our shop opens at seven.</p>' } }
+    expect(fromRest({}, [rewritten, story], []).pages).toHaveLength(2)
+    expect(fromRest({}, [sample], [hello]).pages).toHaveLength(1)
+  })
+})

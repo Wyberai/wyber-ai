@@ -97,6 +97,6 @@ add_action('customize_register', function ($customize) {
 });
 `,
     'site.js': siteScript(owner),
-    'README.txt': `${title}\n\n1. In WordPress: Appearance, Themes, Add New, Upload Theme, and choose this ZIP.\n2. Activate it. The front page is your site.\n3. To change any words: Appearance, Customize, Page words.\n\nWhat does not come over: animations that run as you scroll, and a language switch. The enquiry form opens WhatsApp or email with what the visitor typed. Pictures load from where they are kept now.\n`,
+    'README.txt': `${title}\n\n1. In WordPress: Appearance, Themes, Add New, Upload Theme, and choose this ZIP.\n2. Activate it. The front page is your site, including its other pages. They are part of the theme, not entries under Pages.\n3. To change any words: Appearance, Customize, Page words.\n\nWhat does not come over: animations that run as you scroll, and a language switch. The enquiry form opens WhatsApp or email with what the visitor typed. Pictures load from where they are kept now.\n`,
   }
 }

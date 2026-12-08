@@ -40,7 +40,7 @@ export const LIMITS = [
   'A standard build has no server code of its own and keeps its data in the browser until you connect Supabase or WyberCloud.',
   'No automated tests or CI are set up, and the editor has no terminal. Download the project or push it to GitHub to run your own.',
   'The checks read the code only. They do not run the app, they do not test sign-in strength, and they cannot tell whether one customer can see another customer\'s data.',
-  'It builds with React and Vite for the web and React Native with Expo for phones. It does not produce plain HTML projects, Vue, WordPress themes, Flutter or native Swift and Kotlin.',
+  'It builds with React and Vite for the web and React Native with Expo for phones. It can also download a website as a WordPress theme or a Vue project, and a phone app built from its templates as a Flutter project. It does not produce plain HTML projects or native Swift and Kotlin.',
 ]
 
 export const FAQS: { q: string; a: string }[] = [
