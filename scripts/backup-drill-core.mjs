@@ -9,7 +9,17 @@ const ident = name => `"${String(name).replace(/"/g, '""')}"`
 const KNOWN = /^(uuid|text|integer|bigint|smallint|boolean|jsonb|json|numeric|real|double precision|date|timestamp with time zone|timestamp without time zone|time without time zone|bytea)(\[\])?$/
 
 async function get(url, key, extra = {}) {
-  const res = await fetch(url, { headers: { apikey: key, Authorization: `Bearer ${key}`, ...extra }, signal: AbortSignal.timeout(60_000) })
+  // These are all reads, so a dropped connection (common after a long pause while a big table loads) is simply asked again.
+  let res
+  for (let attempt = 1; ; attempt++) {
+    try {
+      res = await fetch(url, { headers: { apikey: key, Authorization: `Bearer ${key}`, ...extra }, signal: AbortSignal.timeout(60_000) })
+      break
+    } catch (e) {
+      if (attempt >= 4) throw e
+      await new Promise(r => setTimeout(r, 300 * attempt))
+    }
+  }
   if (!res.ok) throw new Error(`${new URL(url).pathname} answered ${res.status}: ${(await res.text()).slice(0, 200)}`)
   return res
 }

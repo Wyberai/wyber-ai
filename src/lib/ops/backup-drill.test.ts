@@ -10,6 +10,7 @@ import { drill, tablesInRepo } from '../../../scripts/backup-drill-core.mjs'
 const orders = Array.from({ length: 2300 }, (_, i) => ({ id: i + 1, note: `Order ${i + 1} — "quoted", ₹`, paid: i % 2 === 0, tags: ['a', 'b c'], meta: { n: i }, at: '2026-12-08T10:00:00+00:00' }))
 const column = (format: string, pk = false) => ({ format, description: pk ? 'Note:\n<pk/>' : '' })
 let hide = 0
+let drop = 1
 let server: http.Server
 let base = ''
 let folder = ''
@@ -20,6 +21,7 @@ beforeAll(async () => {
     const url = new URL(req.url!, 'http://x')
     const send = (body: unknown, headers: Record<string, string> = {}) => { res.writeHead(200, { 'content-type': 'application/json', ...headers }); res.end(JSON.stringify(body)) }
     if (req.headers.apikey !== 'service') { res.writeHead(401); return res.end('no') }
+    if (drop > 0 && url.searchParams.has('offset')) { drop -= 1; return req.socket.destroy() }
     if (url.pathname === '/rest/v1/') return send({
       definitions: { orders: { properties: { id: column('bigint', true), note: column('text'), paid: column('boolean'), tags: column('text[]'), meta: column('jsonb'), at: column('timestamp with time zone') } }, a_view: { properties: { id: column('bigint') } } },
       paths: { '/orders': { get: {}, post: {} }, '/a_view': { get: {} } },
