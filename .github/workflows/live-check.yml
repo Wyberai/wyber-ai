@@ -1,7 +1,9 @@
 name: live check
 
 # Checks wyberai.com after each production release, and every half hour once this file is on the main branch.
-# A failure emails whoever watches the repository (GitHub's own notification). It signs in to nothing and costs no AI credits.
+# A failed run asks the site to send the founder's alert email (GitHub's own notice does not reliably reach anyone for
+# runs started by a release). If the whole site is down that cannot work, so an outside uptime monitor is still worth having.
+# It signs in to nothing and costs no AI credits.
 on:
   deployment_status:
   schedule:
@@ -30,3 +32,8 @@ jobs:
       - if: github.event_name == 'deployment_status'
         run: sleep 45
       - run: node scripts/live-check.mjs https://wyberai.com
+      # No secret and no detail: this repository is public, so what failed is read in the run's own log.
+      - if: failure()
+        run: >
+          curl -sS --max-time 30 -X POST https://wyberai.com/api/client-error -H 'Content-Type: application/json'
+          -d '{"message":"The live site check failed. Open GitHub, Actions, live check.","path":"live check"}'
