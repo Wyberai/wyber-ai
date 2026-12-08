@@ -29,10 +29,10 @@ export function hostingFiles(files: Files): Record<string, string> {
   const hasServerFiles = Object.keys(files).some(p => /^api\//.test(p))
   const out: Record<string, string> = {}
   // A single-page app needs every address to load index.html; server addresses under /api are left alone.
-  if (!has('vercel.json')) out['vercel.json'] = JSON.stringify({ rewrites: [{ source: '/((?!api/).*)', destination: '/index.html' }] }, null, 2) + '\n'
+  if (!has('vercel.json')) out['vercel.json'] = JSON.stringify({ buildCommand: 'npx vite build', outputDirectory: 'dist', rewrites: [{ source: '/((?!api/).*)', destination: '/index.html' }] }, null, 2) + '\n'
   // These two hosts do not run this project's api/ folder, so they are only offered when there is none.
   if (!hasServerFiles) {
-    if (!has('netlify.toml')) out['netlify.toml'] = '[build]\n  command = "npm run build"\n  publish = "dist"\n\n[[redirects]]\n  from = "/*"\n  to = "/index.html"\n  status = 200\n'
+    if (!has('netlify.toml')) out['netlify.toml'] = '[build]\n  command = "npx vite build"\n  publish = "dist"\n\n[[redirects]]\n  from = "/*"\n  to = "/index.html"\n  status = 200\n'
     if (!has('public/_redirects')) out['public/_redirects'] = '/*  /index.html  200\n'
   }
   return out

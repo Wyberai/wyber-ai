@@ -4,6 +4,8 @@ import { pushFilesToGitHub, listUserRepos, createRepo, getPushableRepo, isPrivat
 import { buildExpoProject, expoRunGuide } from '@/lib/expo-project';
 import { changesSince, getBranchHead } from '@/lib/github/pull';
 import { openPullRequest } from '@/lib/github/pull-request';
+import { openPreview, previewSite, sendToPreview, promote, ShipError } from '@/lib/github/ship';
+import { readyToHost } from '@/lib/github/ready-to-host';
 import { filesAPushWouldReplace, replaceWarning } from '@/lib/github/first-push';
 import { buildProjectFiles, atProjectPaths, codeOnly } from '@/lib/project-files/build';
 import { loadProjectRecords } from '@/lib/project-files/records';
@@ -117,7 +119,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    if (action === 'push' || action === 'pull_request') {
+    if (action === 'ship_status' || action === 'promote') {
+      if (!project.github_repo) return NextResponse.json({ error: 'No GitHub repo connected' }, { status: 400 });
+      const [owner, repo] = project.github_repo.split('/');
+      const where = { token: conn.access_token, owner, repo, base: project.github_branch ?? 'main' };
+      if (action === 'ship_status') {
+        const waiting = await openPreview(where);
+        return NextResponse.json({ preview: waiting ? { ...waiting, siteUrl: await previewSite(where, waiting.sha) } : null });
+      }
+      if (!/^[0-9a-f]{40}$/i.test(String(headSha ?? ''))) return NextResponse.json({ error: 'Missing commit' }, { status: 400 });
+      const done = await promote({ ...where, since: project.last_commit_sha ?? null, seen: String(headSha) });
+      // Only when GitHub held nothing the editor did not: otherwise those edits must still show up under "Get changes".
+      if (done.current) await supabase.from('projects').update({ last_commit_sha: done.sha }).eq('id', projectId);
+      return NextResponse.json({ promoted: done.sha, current: done.current });
+    }
+
+    if (action === 'push' || action === 'pull_request' || action === 'preview') {
       if (!project.github_repo) return NextResponse.json({ error: 'No GitHub repo connected' }, { status: 400 });
 
       // A push writes this project's files over whatever is on the branch, so edits made on GitHub would be replaced
@@ -139,6 +156,8 @@ export async function POST(req: NextRequest) {
       if (project.project_type === 'mobile') {
         const expo = buildExpoProject(files, { name: project.name ?? '' });
         toPush = { ...expo.files, 'RUNNING.md': { content: expoRunGuide(project.name ?? '', expo.unpinned) } };
+      } else if (Object.keys(toPush ?? {}).length) {
+        toPush = readyToHost(toPush);
       }
       // The project files travel with the code, in their own folder. A project's own file at the same path wins. Several of
       // them repeat what the person typed, so a repository that is not private gets only the ones written from the code.
@@ -164,11 +183,15 @@ export async function POST(req: NextRequest) {
 
       const [owner, repo] = project.github_repo.split('/');
       // Nothing pushed or pulled yet, so the check above could not run: look at what is on the branch instead.
-      if (action === 'push' && !project.last_commit_sha && force !== true) {
+      if (action !== 'pull_request' && !project.last_commit_sha && force !== true) {
         const replaced = await filesAPushWouldReplace(conn.access_token, owner, repo, project.github_branch ?? 'main', toPush);
         if (replaced === null || replaced.length) return NextResponse.json({ error: replaceWarning(replaced), behind: true }, { status: 409 });
       }
       const message = commitMessage || `wyber: update via AI — ${new Date().toISOString().slice(0, 16)}`;
+      // With nothing on GitHub yet there is nothing to compare a preview with, so the first push goes to the main branch.
+      if (action === 'preview' && project.last_commit_sha) {
+        return NextResponse.json({ preview: await sendToPreview({ token: conn.access_token, owner, repo, base: project.github_branch ?? 'main', since: project.last_commit_sha, files: toPush, message }) });
+      }
       if (action === 'pull_request') {
         // The last pushed commit is deliberately unchanged: nothing has reached the main branch yet.
         return NextResponse.json({ pullRequest: await openPullRequest({ token: conn.access_token, owner, repo, base: project.github_branch ?? 'main', since: project.last_commit_sha ?? null, files: toPush, message }) });
@@ -185,7 +208,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ sha: result.sha, url: result.url });
     }
   } catch (err) {
-    if (err instanceof BranchError) return NextResponse.json({ error: err.message }, { status: 400 });
+    if (err instanceof BranchError || err instanceof ShipError) return NextResponse.json({ error: err.message }, { status: 400 });
     console.error('GitHub request failed:', action, err);
     const reason = err instanceof Error ? err.message.split(' - ')[0].slice(0, 200) : 'unknown error';
     return NextResponse.json({ error: `GitHub request failed: ${reason}` }, { status: 502 });

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { alertFounder } from '@/lib/ops/alert'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { PLAN_VALUE, PLAN_VALUE_INR } from '@/lib/pricing-values'
 import { isAdminEmail } from '@/lib/admin'
@@ -130,6 +131,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ url })
   } catch (err) {
+    await alertFounder({ source: 'server', message: `Someone could not start paying: ${String(err)}`, path: 'POST /api/dodo/checkout' })
     return NextResponse.json({ error: String(err) }, { status: 500 })
   }
 }

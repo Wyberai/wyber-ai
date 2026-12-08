@@ -32,7 +32,7 @@ const octokit = {
 vi.mock('@/lib/github/client', () => ({
   getOctokit: () => octokit,
   pushFilesToGitHub: async () => { calls.push('push'); return { sha: 'c'.repeat(40), url: 'u' } },
-  listUserRepos: async () => [], createRepo: async () => ({}), getPushableRepo: async () => null,
+  listUserRepos: async () => [], createRepo: async () => ({}), getPushableRepo: async () => null, isPrivateRepo: async () => false,
 }))
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ auth: { getUser: async () => ({ data: { user: { id: 'OWNER' } } }) } }),

@@ -1,4 +1,5 @@
 import { internalSecret } from '@/lib/internal-auth'
+import { alertFounder } from '@/lib/ops/alert'
 import { MOBILE_WEB_OFF, mobileWebPage, mobileWebPublishEnabled } from '@/lib/mobile-web-publish'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
@@ -453,6 +454,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ subdomain, publishedUrl })
   } catch (err: any) {
     console.error('Publish error:', err)
+    await alertFounder({ source: 'server', message: `Publishing failed: ${err.message || String(err)}`, path: 'POST /api/publish' })
     return NextResponse.json({ error: err.message || String(err) }, { status: 500 })
   }
 }

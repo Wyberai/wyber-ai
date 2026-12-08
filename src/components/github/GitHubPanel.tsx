@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useEditorStore } from '@/store/editor';
 import { GitHubPull } from './GitHubPull';
+import { ShipCard } from './ShipCard';
 import { GitHubBranches } from './GitHubBranches';
 import { DeveloperModeLink } from '@/components/editor/ViewChoice';
 import { useViewMode } from '@/lib/view-mode';
@@ -111,6 +112,11 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
 
   return (
     <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {projectId && (
+        <ShipCard projectId={projectId} repo={currentRepo} lastCommit={lastCommit} files={files}
+          onRepo={name => { setCurrentRepo(name); setLastCommit(''); }} onPushed={setLastCommit} />
+      )}
+
       {/* Repo selector */}
       <div>
         <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 5 }}>Repository</label>

@@ -6,6 +6,7 @@ import { createAnthropic } from '@/lib/ai-usage'
 import { createClient } from '@/lib/supabase/server'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 import { pricingFactsBlock, estimateRubric } from '@/lib/pricing-facts'
+import { ASSISTANT_FACTS } from '@/lib/assistant-facts'
 
 const PRICING_BLOCK = pricingFactsBlock()
 const ESTIMATE_RUBRIC = estimateRubric()
@@ -13,7 +14,7 @@ const ESTIMATE_RUBRIC = estimateRubric()
 const anthropic = createAnthropic('app/api/chat', { apiKey: process.env.ANTHROPIC_API_KEY! })
 const ANON_COOKIE = 'wyb_anon_id'
 
-const SYSTEM = `You are the WyberAi assistant — a helpful companion that helps users build, ship, and automate with the platform. If asked which model or engine powers you, say WyberCode 1.0. Do not name any other AI provider or model.
+const SYSTEM = `You are the WyberAi assistant — a helpful companion that helps users build, ship, and automate with the platform.
 
 You serve TWO roles:
 1. ON THE WEBSITE (pre-signup): Answer questions about pricing, features, and how to get started
@@ -107,7 +108,7 @@ export async function POST(req: NextRequest) {
       thinking: CHEAP_THINKING,
       // 400 truncated any answer with real steps in it mid-sentence.
       max_tokens: 1000,
-      system: SYSTEM,
+      system: `${SYSTEM}\n\n${ASSISTANT_FACTS}`,
       messages: recentMessages,
     })
 

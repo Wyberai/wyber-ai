@@ -3,6 +3,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
 import { createClient } from '@supabase/supabase-js'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
+import { MODEL_ANSWER } from '@/lib/assistant-facts'
 
 const client = createAnthropic('app/api/canvas-chat', { apiKey: process.env.ANTHROPIC_API_KEY })
 
@@ -106,7 +107,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const systemWithContext = SYSTEM + agentContext + `\n\nCANVAS TYPE: ${canvasType} (agent or workflow)`
+    const systemWithContext = SYSTEM + agentContext + `\n\nCANVAS TYPE: ${canvasType} (agent or workflow)\n\n${MODEL_ANSWER}`
 
     const encoder = new TextEncoder()
     const stream = new ReadableStream({

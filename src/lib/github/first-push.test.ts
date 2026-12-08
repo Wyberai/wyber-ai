@@ -46,7 +46,7 @@ describe('the first push to a repository', () => {
   })
   it('is checked by the push before anything is sent, unless the person chose to push anyway', () => {
     const route = fs.readFileSync('src/app/api/github/route.ts', 'utf8')
-    expect(route).toContain("action === 'push' && !project.last_commit_sha && force !== true")
+    expect(route).toContain("action !== 'pull_request' && !project.last_commit_sha && force !== true")
     expect(route.indexOf('filesAPushWouldReplace(')).toBeLessThan(route.indexOf('pushFilesToGitHub({'))
   })
 })

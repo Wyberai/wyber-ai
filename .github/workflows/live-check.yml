@@ -1,0 +1,32 @@
+name: live check
+
+# Checks wyberai.com after each production release, and every half hour once this file is on the main branch.
+# A failure emails whoever watches the repository (GitHub's own notification). It signs in to nothing and costs no AI credits.
+on:
+  deployment_status:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+jobs:
+  site:
+    # Preview builds also report here; only a successful production release is checked.
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # A just-promoted release takes a moment to answer on the live address.
+      - if: github.event_name == 'deployment_status'
+        run: sleep 45
+      - run: node scripts/live-check.mjs https://wyberai.com

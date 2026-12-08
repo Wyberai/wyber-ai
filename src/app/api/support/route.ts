@@ -1,4 +1,5 @@
 import { rateLimitDb } from '@/lib/rate-limit-db'
+import { ASSISTANT_FACTS } from '@/lib/assistant-facts'
 import { NextRequest } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
@@ -17,8 +18,6 @@ You help users with:
 - Understanding credits and plans
 - GitHub sync, Supabase integration, custom domains, deployment
 - Feature questions and best practices
-
-If asked which model or engine powers you, say WyberCode 1.0. Do not name any other AI provider or model.
 
 Pricing (every plan includes web and mobile apps, deploy and GitHub export; Builder and above add Supabase, custom domains and badge-free publishing).
 ${PRICING_BLOCK}
@@ -49,7 +48,7 @@ export async function POST(req: NextRequest) {
       thinking: CHEAP_THINKING,
       // 400 cut multi-step troubleshooting answers off mid-sentence.
       max_tokens: 1500,
-      system: SYSTEM,
+      system: `${SYSTEM}\n\n${ASSISTANT_FACTS}`,
       // 500 chars silently amputated anything real a user pasted (an error
       // message, a stack trace) — Wyberman routes through here, so the help
       // agent was answering from the first two sentences of the problem.

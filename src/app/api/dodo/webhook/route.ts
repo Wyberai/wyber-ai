@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { alertFounder } from '@/lib/ops/alert'
 import { createClient } from '@supabase/supabase-js'
 import {
   sendUpgradeConfirmEmail,
@@ -644,6 +645,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ received: true })
   } catch (err) {
     console.error('Webhook DB error:', String(err))
+    await alertFounder({ source: 'server', message: `A payment came in but was not applied: ${err instanceof Error ? err.message : String(err)}`, path: 'POST /api/dodo/webhook' })
     // A failed grant must never be acked with 200: the user paid, and the
     // provider's retry — the one chance to fix it — would then be swallowed
     // as a duplicate by the idempotency claims taken above. Release every
