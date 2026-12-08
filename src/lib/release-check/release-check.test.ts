@@ -22,6 +22,11 @@ vi.mock('../website-spec/render', async original => {
   return { ...real, renderWebsite: (...args: Parameters<typeof real.renderWebsite>) => { written.args = args; return real.renderWebsite(...args) } }
 })
 
+vi.mock('../saas-spec/render', async original => {
+  const real = await original<typeof import('../saas-spec/render')>()
+  return { ...real, renderSaas: (...args: Parameters<typeof real.renderSaas>) => { written.args = args; return real.renderSaas(...args) } }
+})
+
 const FIXTURES = path.join(process.cwd(), 'src/lib/release-check/fixtures')
 const asked = (process.env.RELEASE_CHECK_AI ?? '').split(',').map(s => s.trim()).filter(Boolean)
 const live = (b: Brief) => asked.includes('all') || asked.includes(b.id)
@@ -60,6 +65,12 @@ async function askAI(brief: Brief): Promise<Saved> {
     if (!r.ok) throw new Error(`the build left the templates: ${r.reason.slice(0, 300)}`)
     return { spec: r.spec, model: r.model }
   }
+  if (brief.kind === 'saas') {
+    const { generateSaas } = await import('../saas-spec/generate')
+    const r = await generateSaas(input, { write: write(12_000) })
+    if (!r.ok) throw new Error(`the build left the templates: ${r.reason.slice(0, 300)}`)
+    return { site: written.args! }
+  }
   const { generateWebsite } = await import('../website-spec/generate')
   const r = await generateWebsite(input, { writeCopy: write(8_000) })
   if (!r.ok) throw new Error(`the build left the templates: ${r.reason.slice(0, 300)}`)
@@ -70,6 +81,21 @@ async function sitePages(brief: Brief, site: unknown[]): Promise<Record<string, 
   const { renderWebsite } = await import('../website-spec/render')
   const { makeImmersive } = await import('../immersive-build')
   return makeImmersive(renderWebsite(...(site as Parameters<typeof renderWebsite>)).files, brief.prompt, 'website')
+}
+
+/** The database script a SaaS ships, run on a real Postgres engine with the parts Supabase provides stood in. */
+async function databaseRuns(sql: string) {
+  const { PGlite } = await import('@electric-sql/pglite')
+  const db = new PGlite()
+  await db.exec(`create schema auth; create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
+    create role anon; create role authenticated; create role service_role;
+    create function auth.uid() returns uuid language sql as $$ select null::uuid $$;
+    create function auth.jwt() returns jsonb language sql as $$ select '{}'::jsonb $$;
+    create function auth.role() returns text language sql as $$ select 'authenticated'::text $$;`)
+  await db.exec(sql)
+  const tables = await db.query<{ relname: string; relrowsecurity: boolean }>("select relname, relrowsecurity from pg_class where relkind = 'r' and relnamespace = 'public'::regnamespace")
+  expect(tables.rows.length).toBeGreaterThan(0)
+  expect(tables.rows.filter(t => !t.relrowsecurity).map(t => t.relname), 'tables anyone could read').toEqual([])
 }
 
 describe.skipIf(!CHROME)('every business can do its job', () => {
@@ -104,6 +130,14 @@ describe.skipIf(!CHROME)('every business can do its job', () => {
       } else {
         made = JSON.parse(fs.readFileSync(fixtureFile(brief), 'utf8')) as Saved
       }
+      if (brief.kind === 'saas') {
+        const { renderSaas } = await import('../saas-spec/render')
+        const args = made.site as Parameters<typeof renderSaas>
+        const pages = renderSaas(...args).files
+        expect(await driveApp(browser, brief, args[1].app, pages, 'try the demo')).toEqual([])
+        await databaseRuns(pages['backend/database.sql.txt'])
+        return
+      }
       const failures = brief.kind === 'webapp'
         // Rendered afresh each time, so a change to the templates is what gets tried.
         ? await driveApp(browser, brief, normalizeModel(made.model), renderApp(made.spec!, normalizeModel(made.model), '₹').files)
@@ -111,4 +145,15 @@ describe.skipIf(!CHROME)('every business can do its job', () => {
       expect(failures).toEqual([])
     }, 240_000)
   }
+})
+
+describe.skipIf(!CHROME)('a website asked for in 3D', () => {
+  it('gets the tilting first screen, and still works', async () => {
+    const brief = { ...BRIEFS.find(b => b.id === 'bakery-site')!, id: 'bakery-3d' }
+    const saved = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'bakery-site.json'), 'utf8')) as Saved
+    const files = await sitePages({ ...brief, prompt: `${brief.prompt} Make it 3D.` }, saved.site!)
+    expect(files['src/App.tsx']).toContain('<ProductStageHero')
+    const browser = await puppeteer.launch({ executablePath: CHROME, headless: true })
+    try { expect(await driveSite(browser, brief, files)).toEqual([]) } finally { await browser.close() }
+  }, 240_000)
 })

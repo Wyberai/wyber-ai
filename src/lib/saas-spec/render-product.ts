@@ -52,7 +52,7 @@ ${entityNavJs},
 ]
 
 const routeOf = (): string => {
-  const m = /^#\\/app\\/?([a-z0-9-]*)/.exec(window.location.hash)
+  const m = /^#\\/app\\/?([A-Za-z0-9_-]*)/.exec(window.location.hash)
   return m && m[1] ? m[1] : 'home'
 }
 

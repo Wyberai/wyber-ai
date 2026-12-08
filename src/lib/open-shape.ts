@@ -36,6 +36,8 @@ O6 TRUTH: no invented statistics, testimonials, user counts or logos. If the bri
 O7 METADATA AND EDITS: set a real document title and description. When changing an existing app, change only what was asked and keep the rest working.
 
 O8 THE LAST INSTRUCTION COUNTS: if the brief asks for a closing statement, write exactly that in the "Built:" summary.
+
+WORKED-OUT AMOUNTS: if people are charged for what they take or use (meals, litres, jars, classes, hours), keep each person’s price, record what they took, and work every bill out from those records with one button. Never ask the owner to type a total the app can calculate, and never bill the same person twice for one period.
 `
 
 export const OPEN_MOBILE_CONTRACT = `
@@ -55,6 +57,8 @@ P4 SAVING AND PERMISSIONS: if the app saves anything, use one lib/db.ts over Asy
 P5 ACCESS: every Pressable has accessibilityRole and accessibilityLabel, touch targets at least 44x44, safe-area insets on every screen, text containers without fixed heights.
 
 P6 TRUTH AND STORE: if the brief needs a server (sign-in, shared data, payments, push messages), build what works on one phone and say plainly what is not built. Write app.json with name, slug and primary color.
+
+WORKED-OUT AMOUNTS: if people are charged for what they take or use (meals, litres, jars, classes, hours), keep each person’s price, record what they took, and work every bill out from those records with one button. Never ask the owner to type a total the app can calculate, and never bill the same person twice for one period.
 `
 
 /** Swaps the record-app contract for the open one in an already assembled system prompt. A prompt without a contract is returned as it is. */

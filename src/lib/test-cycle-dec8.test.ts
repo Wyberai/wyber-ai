@@ -11,6 +11,7 @@ import { addKit } from './connector-kits'
 import { buildProjectFiles } from './project-files/build'
 import { freshenDoc } from './project-files/freshen'
 import { buildExpoProject } from './expo-project'
+import { stripPlaceholderFiles } from './seo/placeholder-domains'
 import { summaryFromWebsite, plannedText } from './launch-pack/plan-notes'
 
 vi.mock('@anthropic-ai/sdk', () => ({ default: class { messages = { create: async () => ({ content: [] }) } } }))
@@ -55,9 +56,23 @@ describe('checks tell the truth', () => {
     expect(plainError(new Error('Connect your database first.'))).toBe('Connect your database first.')
   })
 
-  it('does not carry a made-up address into a download', () => {
-    const out = sanitizeFiles({ 'index.html': '<head><link rel="canonical" href="https://bakery-pune.example.com/" /><meta property="og:url" content="https://bakery-pune.example.com/" /></head>' })
-    expect(JSON.stringify(out['index.html'])).not.toContain('example.com')
+  it('does not carry a made-up address into a download, wherever it hides', () => {
+    const made = 'https://gym-owners-app.example.com/'
+    const out = stripPlaceholderFiles({
+      'index.html': `<head><link rel="canonical" href="${made}" /><meta property="og:image" content="${made}og.jpg" /><meta name="twitter:image" content="${made}og.jpg" /><meta name="description" content="Gym" /><script type="application/ld+json">{"name":"Gym Desk","url":"${made}"}</script></head>`,
+      'public/sitemap.xml': `<urlset><url><loc>${made}</loc></url></urlset>`,
+      'public/robots.txt': `User-agent: *\nSitemap: ${made}sitemap.xml`,
+      'src/App.tsx': '<a href="https://example.com">x</a>',
+    })
+    expect(JSON.stringify([out['index.html'], out['public/sitemap.xml'], out['public/robots.txt']])).not.toContain('example.com')
+    expect(out['index.html']).toContain('name="description"')
+    expect(out['index.html']).toContain('Gym Desk')
+    expect(out['src/App.tsx']).toContain('https://example.com')
+  })
+
+  it('leaves publishing to put the real address in', () => {
+    const out = sanitizeFiles({ 'index.html': '<head><meta property="og:image" content="https://x-y.example.com/og.jpg" /></head>' })
+    expect(JSON.stringify(out['index.html'])).toContain('example.com')
   })
 })
 

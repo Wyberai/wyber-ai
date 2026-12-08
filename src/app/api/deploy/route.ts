@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { sendDeploySuccessEmail } from '@/lib/email';
 import { sanitizeFiles } from '@/lib/sanitize-files';
+import { stripPlaceholderFiles } from '@/lib/seo/placeholder-domains';
 import { scanForExposedSecrets } from '@/lib/security-scan';
 import { runProjectRlsScan, hasCriticalLeak } from '@/lib/rls-scan-project';
 import { getDeployEnvVars } from '@/lib/deploy-env';
@@ -187,7 +188,7 @@ export async function POST(req: NextRequest) {
     // Guarantee the Tailwind build inputs (index.css directives + tailwind/postcss
     // config) so `vite build` on Vercel actually compiles utility classes — a CDN
     // <script> would be stripped by the build, same as the preview/publish path.
-    const sanitized = sanitizeFiles(finalFiles as Record<string, string>);
+    const sanitized = stripPlaceholderFiles(sanitizeFiles(finalFiles as Record<string, string>) as Record<string, { content: string }>);
 
     // ── PUBLISH SECURITY GATE ────────────────────────────────────────────────
     // 1. A server-only secret (service-role key, Stripe secret, private key)

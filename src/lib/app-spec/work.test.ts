@@ -46,7 +46,7 @@ describe('the working screen follows the job', () => {
   })
   it('has a screen for every choice, and every one can add and open a record', () => {
     for (const name of ['Board', 'Agenda', 'Ledger', 'Log', 'Directory']) expect(HOME_TSX).toContain(`function ${name}(`)
-    expect(HOME_TSX).toContain('const SCREENS = { board: Board, agenda: Agenda, ledger: Ledger, log: Log, directory: Directory }')
+    expect(HOME_TSX).toContain('const SCREENS = { board: Board, agenda: Agenda, ledger: Ledger, log: Log, directory: Directory, round: Round }')
     expect(HOME_TSX).toContain('<FormDialog entity={entity}')
   })
 })

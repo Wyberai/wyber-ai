@@ -82,6 +82,8 @@ LR12 DEFINITION OF DONE (confirm silently before the "Built:" line): empty first
 LR13 SAMPLE PEOPLE: sample data covers people on the owner's side too (doctors, physios, stylists, staff, drivers), not only customers. Mark every sample person as demo in the app (for example "Demo: Dr A. Sample") and load them only with the sample data button; the default state has no invented names. Do not invent real-sounding professionals.
 
 LR14 THE LAST INSTRUCTION COUNTS: if the brief asks for a closing statement (for example which items could not be completed, or what the owner must still do), write exactly that in the "Built:" summary, item by item, and say plainly when an item is only partly done. A generic "all items present" line never replaces a statement the brief asked for.
+
+WORKED-OUT AMOUNTS: if people are charged for what they take or use (meals, litres, jars, classes, hours), keep each person’s price, record what they took, and work every bill out from those records with one button. Never ask the owner to type a total the app can calculate, and never bill the same person twice for one period.
 `
 
 // ── The check ────────────────────────────────────────────────────────────────

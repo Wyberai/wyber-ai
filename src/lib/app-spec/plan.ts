@@ -16,7 +16,8 @@ export function pickAppDirection(prompt: string, o: AppPlanOptions): Direction {
   // A stated feel decides: only directions that deliver the most of it stay in the running; the neutral app default is just a tiebreak.
   const scored = wide.map((d, i) => ({ d, i, f: feelScore(prompt, d), n: d.appDefault ? 1 : 0 })).sort((a, b) => b.f - a.f || b.n - a.n || a.i - b.i)
   const top = scored[0]?.f ?? 0
-  const ranked = scored.filter(x => top === 0 || x.f === top).slice(0, 3).map(x => x.d)
+  // With no feel asked for, choose among more of them: three left most apps looking alike.
+  const ranked = scored.filter(x => top === 0 || x.f === top).slice(0, top === 0 ? 8 : 3).map(x => x.d)
   const fresh = ranked.filter(d => !(o.avoid ?? []).includes(d.id))
   const pool = fresh.length ? fresh : ranked
   return pool[Math.floor(rnd() * pool.length)]

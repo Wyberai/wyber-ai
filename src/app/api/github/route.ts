@@ -8,6 +8,7 @@ import { filesAPushWouldReplace, replaceWarning } from '@/lib/github/first-push'
 import { buildProjectFiles, atProjectPaths, codeOnly } from '@/lib/project-files/build';
 import { loadProjectRecords } from '@/lib/project-files/records';
 import { freshenDoc } from '@/lib/project-files/freshen';
+import { stripPlaceholderFiles } from '@/lib/seo/placeholder-domains';
 import { listBranches, createBranch, switchBranch, BranchError } from '@/lib/github/branches';
 import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan';
 import { githubIsOwnerOnly, GITHUB_OWNER_ONLY_MESSAGE } from '@/lib/github-owner-only';
@@ -156,6 +157,7 @@ export async function POST(req: NextRequest) {
           }
         } catch (e) { console.error('[github] project files left out of this push', projectId, e) }
       }
+      toPush = stripPlaceholderFiles(toPush as Record<string, { content: string }>);
       // Nothing with a live key in it leaves for GitHub, whatever kind of project it is.
       const secrets = scanForExposedSecrets(toPush);
       if (!secrets.ok) return NextResponse.json({ error: secretBlockedMessage('Push', secrets.findings) }, { status: 400 });

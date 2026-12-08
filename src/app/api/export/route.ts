@@ -12,6 +12,10 @@ import { toNextProject, nextExportBlocker } from '@/lib/next-export';
 import { buildProjectFiles, atProjectPaths } from '@/lib/project-files/build';
 import { loadProjectRecords } from '@/lib/project-files/records';
 import { freshenDoc } from '@/lib/project-files/freshen';
+import { cleanSnapshot, ownerOf } from '@/lib/site-export/clean';
+import { wordPressTheme } from '@/lib/site-export/wordpress-theme';
+import { modelOf, vueApp, vueSite } from '@/lib/site-export/vue-project';
+import { stripPlaceholderAddresses, stripPlaceholderFiles } from '@/lib/seo/placeholder-domains';
 import { standaloneFileName, toStandaloneHtml } from '@/lib/standalone-html';
 import { flutterExportEnabled, flutterFromProjectFiles } from '@/lib/flutter-app';
 
@@ -25,11 +29,11 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const { projectId, format } = await req.json();
-  return handleExport(projectId, format)
+  const { projectId, format, snapshot } = await req.json();
+  return handleExport(projectId, format, snapshot)
 }
 
-async function handleExport(projectId: string | null, format: string | null) {
+async function handleExport(projectId: string | null, format: string | null, snapshot?: unknown) {
   // Auth: only the project owner may export
   const auth = await createClient()
   const { data: { user } } = await auth.auth.getUser()
@@ -92,7 +96,7 @@ async function handleExport(projectId: string | null, format: string | null) {
     const built = await bundle(new NextRequest('http://internal.invalid/api/web-bundle', { method: 'POST', body: JSON.stringify({ files: clean, projectId }) }))
     const out = await built.json().catch(() => ({})) as { html?: string; error?: string }
     if (!out.html || out.error) return NextResponse.json({ error: `The page could not be built: ${out.error ?? 'no output'}` }, { status: 502 })
-    return new Response(toStandaloneHtml(out.html, String(project.name ?? '')), {
+    return new Response(stripPlaceholderAddresses('index.html', toStandaloneHtml(out.html, String(project.name ?? ''))), {
       headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': `attachment; filename="${standaloneFileName(project.name)}"` },
     })
   }
@@ -108,6 +112,32 @@ async function handleExport(projectId: string | null, format: string | null) {
     for (const [path, content] of Object.entries(made.files)) flutterZip.file(path, content)
     return new Response(new Uint8Array(await flutterZip.generateAsync({ type: 'uint8array' })), {
       headers: { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="${made.package}-flutter.zip"` },
+    })
+  }
+
+  // A WordPress theme, or the project in Vue. A website is copied as it looks, from a snapshot the person's own browser
+  // took; nothing of theirs is run on this server. An app from our record templates becomes a working Vue app.
+  if (format === 'wordpress' || format === 'vue') {
+    if (project.project_type === 'mobile') return NextResponse.json({ error: 'A phone app cannot be downloaded this way.' }, { status: 400 })
+    const files = (project.files ?? {}) as Record<string, { content: string }>
+    const leak = scanForExposedSecrets(files)
+    if (!leak.ok) return NextResponse.json({ error: `Export blocked: exposed secret detected (${leak.findings.map(f => `${f.name} in ${f.file}`).join('; ')}).` }, { status: 400 })
+    const records = modelOf(files)
+    let made: Record<string, string>
+    if (format === 'vue' && records) made = vueApp(records.model, records.currency)
+    else {
+      if (project.project_type !== 'website') return NextResponse.json({ error: format === 'vue' ? 'Vue is available for websites and for apps built from our templates.' : 'A WordPress theme is for websites. An app with records and sign-in is not something WordPress can run.' }, { status: 400 })
+      const page = cleanSnapshot(snapshot)
+      if (!page.body) return NextResponse.json({ error: 'The page could not be read. Open the preview and try again.' }, { status: 400 })
+      made = format === 'wordpress' ? wordPressTheme(String(project.name ?? ''), page, ownerOf(files)) : vueSite(String(project.name ?? ''), page, ownerOf(files))
+    }
+    const Zip = (await import('jszip')).default
+    const zip = new Zip()
+    const folder = String(project.name ?? 'site').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'site'
+    // WordPress wants the theme inside a folder of its own.
+    for (const [path, content] of Object.entries(made)) zip.file(format === 'wordpress' ? `${folder}/${path}` : path, stripPlaceholderAddresses(path, content))
+    return new Response(new Uint8Array(await zip.generateAsync({ type: 'uint8array' })), {
+      headers: { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="${folder}-${format === 'wordpress' ? 'wordpress-theme' : 'vue'}.zip"` },
     })
   }
 
@@ -131,6 +161,7 @@ async function handleExport(projectId: string | null, format: string | null) {
       files = toNextProject(files as Record<string, { content: string }>, String(project.name ?? ''));
     }
 
+    files = stripPlaceholderFiles(files as Record<string, { content: string }>);
     const secretScan = scanForExposedSecrets(files);
     if (!secretScan.ok) {
       const summary = secretScan.findings.map(f => `${f.name} in ${f.file}`).join('; ');

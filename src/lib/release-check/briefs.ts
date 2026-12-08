@@ -3,7 +3,7 @@
 
 export interface Brief {
   id: string
-  kind: 'webapp' | 'website'
+  kind: 'webapp' | 'website' | 'saas'
   prompt: string
   /** The owner charges for what each person took, so the app must work the bills out itself. */
   bills?: boolean
@@ -20,6 +20,7 @@ export const BRIEFS: Brief[] = [
   { id: 'gym', kind: 'webapp', keeps: [/member/i, /fee|payment|bill|renewal|plan/i], prompt: 'Gym members and fees for my gym in Kochi. Who joined, which plan, when it expires and who owes money.' },
   { id: 'udhaar', kind: 'webapp', keeps: [/customer|bill|udhaar|account/i], prompt: 'Udhaar book for my kirana shop in Surat: who bought on credit, how much they owe and a reminder for late payers.' },
   { id: 'job-cards', kind: 'webapp', keeps: [/job|repair/i], prompt: 'Job cards for my two wheeler workshop in Coimbatore: customer, vehicle number, problem, status and charges.' },
+  { id: 'gym-saas', kind: 'saas', keeps: [/member/i], prompt: 'A SaaS for gym owners in India to manage members, fees and daily check-ins, with monthly plans for the gym owners.' },
   { id: 'bakery-site', kind: 'website', prompt: 'A website for Sweet Crumb, a neighbourhood bakery in Pune. My WhatsApp number is 9000000001.' },
   { id: 'clinic-site', kind: 'website', prompt: 'A website for Dr Rao dental clinic in Mysuru with an enquiry form. Email care@example.org' },
 ]

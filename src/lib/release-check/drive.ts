@@ -93,7 +93,7 @@ async function addRecord(page: Page, entity: AppEntity, model: AppModel): Promis
   return null
 }
 
-export async function driveApp(browser: Browser, brief: Brief, model: AppModel, files: Record<string, string>): Promise<string[]> {
+export async function driveApp(browser: Browser, brief: Brief, model: AppModel, files: Record<string, string>, enter?: string): Promise<string[]> {
   const failures: string[] = []
   const names = model.entities.map(e => `${e.label} ${e.singular}`).join(' | ')
   for (const wanted of brief.keeps ?? []) if (!wanted.test(names)) failures.push(`keeps nothing matching ${wanted} (has: ${names})`)
@@ -101,6 +101,18 @@ export async function driveApp(browser: Browser, brief: Brief, model: AppModel, 
 
   const { page, errors } = await open(browser, brief.id, files)
   try {
+    // A SaaS opens on its sales page; the product is behind this button.
+    if (enter && !(await press(page, enter))) failures.push(`no "${enter}" button on the first page`)
+    // The demo account lives only in this throwaway browser.
+    if (enter && (await page.$('input[type="password"]'))) {
+      for (const box of await page.$$('form input')) {
+        const kind = await box.evaluate(el => (el as HTMLInputElement).type)
+        if (kind === 'checkbox') await box.evaluate(el => (el as HTMLElement).click())
+        else await box.type(kind === 'email' ? 'owner@example.com' : kind === 'password' ? 'release-check-1234' : 'Check Gym')
+      }
+      await page.evaluate(() => document.querySelector<HTMLElement>('form button[type="submit"]')?.click())
+      await wait(600)
+    }
     await press(page, 'skip for now')
     const added: AppEntity[] = []
     for (const entity of inOrder(model.entities)) {
@@ -112,11 +124,15 @@ export async function driveApp(browser: Browser, brief: Brief, model: AppModel, 
     }
     const run = model.billRun
     if (run) {
+      // The daily round: one tap on the home screen marks one more for that person.
+      const party = model.entities.find(e => e.id === run.party)!
+      await press(page, 'home')
+      if (!(await press(page, `one more for check ${party.singular}`))) failures.push('no one-tap way to mark what a person took today')
       const bills = model.entities.find(e => e.id === run.bills)!
       await press(page, bills.label)
       if (!(await press(page, 'make the bills'))) failures.push('no "Make the bills" button')
       const text = await bodyText(page)
-      const total = run.quantity ? '240' : '80'
+      const total = run.quantity ? '320' : '160'
       if (!/1 bill made/.test(text)) failures.push('pressing "Make the bills" made no bill')
       else if (!text.includes(`₹${total}`)) failures.push(`the bill is not ₹${total}`)
       else added.push(bills)

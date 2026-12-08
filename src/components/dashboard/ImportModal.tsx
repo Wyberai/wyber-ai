@@ -5,6 +5,7 @@ import { IMPORT_SOURCES, isShown } from '@/lib/view-features';
 import { ImportReportView } from './ImportReportView';
 import type { ImportReport } from '@/lib/import/collect';
 import { packFolder, MAX_UPLOAD_BYTES } from '@/lib/import/folder';
+import { WordPressImport } from './WordPressImport';
 import { useRouter } from 'next/navigation';
 import { Dialog } from '@/components/ui/dialog';
 import { useT } from '@/lib/i18n/useT';
@@ -17,7 +18,7 @@ interface Props {
 }
 
 type Tab = 'web' | 'mobile' | 'website' | 'saas' | 'workflow';
-type InputMode = 'zip' | 'folder' | 'github' | 'json';
+type InputMode = 'zip' | 'folder' | 'github' | 'json' | 'wordpress';
 
 const TAB_META: { id: Tab; labelKey: keyof typeof DASHBOARD_STRINGS['en']; color: string; icon: React.ReactNode }[] = [
   {
@@ -400,6 +401,14 @@ export function ImportModal({ open, onClose }: Props) {
                 {m === 'zip' ? `⬆ ${t('importUploadZip')}` : m === 'folder' ? t('importChooseFolder') : t('importGithubUrlBtn')}
               </button>
             ))}
+            {tab === 'web' && (
+              <button
+                onClick={() => { setMode('wordpress'); setFile(null); setFolder(null); setGithubUrl(''); setError(null); }}
+                style={{ flex: 1, padding: '7px 0', borderRadius: 8, border: `1px solid ${mode === 'wordpress' ? activeColor + '60' : BORDER}`, background: mode === 'wordpress' ? `${activeColor}10` : 'transparent', color: mode === 'wordpress' ? activeColor : MUTED, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}
+              >
+                WordPress
+              </button>
+            )}
           </div>
         )}
 
@@ -421,7 +430,9 @@ export function ImportModal({ open, onClose }: Props) {
         </div>
 
         {/* ── File drop / GitHub URL ── */}
-        {mode === 'folder' ? (
+        {mode === 'wordpress' ? (
+          <WordPressImport name={projectName.trim()} onClose={onClose} />
+        ) : mode === 'folder' ? (
           <div style={{ marginBottom: 13 }}>
             <button
               type="button"
@@ -533,7 +544,7 @@ export function ImportModal({ open, onClose }: Props) {
           >
             {tc('cancel')}
           </button>
-          <button
+          {mode !== 'wordpress' && <button
             onClick={submit}
             disabled={loading || packing}
             style={{
@@ -545,7 +556,7 @@ export function ImportModal({ open, onClose }: Props) {
             }}
           >
             {getImportBtn()}
-          </button>
+          </button>}
         </div>
       </div>
     </Dialog>

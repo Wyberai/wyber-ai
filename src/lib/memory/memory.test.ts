@@ -41,9 +41,14 @@ describe('learning from chosen projects', () => {
   ]
   it('suggests rules with the projects they came from, most common first', () => {
     const notes = learnFromProjects(projects)
-    expect(notes[0]).toEqual({ id: 'Style with Tailwind CSS', rule: 'Style with Tailwind CSS', seenIn: ['A', 'B'] })
+    expect(notes.find(n => n.code)).toEqual({ id: 'Style with Tailwind CSS', rule: 'Style with Tailwind CSS', seenIn: ['A', 'B'], code: true })
     const rules = notes.map(n => n.rule)
     for (const rule of ['Check data shapes with Zod', 'Write tests with Vitest', 'Write TypeScript', 'Write plain JavaScript, not TypeScript', 'Name component files like OrderList']) expect(rules).toContain(rule)
+  })
+  it('puts what a business owner would recognise first', () => {
+    const shop = { name: 'Shop', files: { 'src/App.tsx': "const p = '₹'; const u = 'https://wa.me/' + n", 'src/index.css': ':root { --background: 30 40% 96%; }' } }
+    const owner = learnFromProjects([shop]).filter(n => !n.code).map(n => n.rule)
+    expect(owner).toEqual(['Let customers message us on WhatsApp', 'Prefer a light design', 'Show prices in rupees'])
   })
   it('copies nothing out of the files', () => expect(JSON.stringify(learnFromProjects(projects))).not.toContain('Ravi'))
   it('adds only what is not already a rule', () => {

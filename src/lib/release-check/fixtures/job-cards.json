@@ -11,7 +11,7 @@
     "displayTracking": "-0.02em"
    },
    "radius": "0rem",
-   "why": "A workshop owner and mechanics need to scan job cards quickly in a busy garage, so a dense, utilitarian, high-legibility tool look in neutral slate with clear status colours fits better than anything decorative."
+   "why": "A workshop owner and mechanics need to scan vehicle numbers, statuses and charges quickly on a working screen, so a dense, utilitarian, high-legibility tool look in neutral slate with precise type fits better than anything decorative."
   },
   "version": 1,
   "brief": {
@@ -21,6 +21,7 @@
    "facts": {
     "city": "Coimbatore"
    },
+   "secondary": "billing",
    "notBuilt": []
   },
   "direction": {
@@ -40,22 +41,139 @@
  },
  "model": {
   "appName": "Workshop Job Cards",
-  "tagline": "Every two wheeler in the workshop, from received to delivered.",
-  "homeIntro": "Add a job card when a vehicle comes in. Move it through each stage with a button, set the promised date, and note the charges. Jobs past their promised date show as overdue.",
+  "tagline": "Job cards, follow-ups and bills for the two wheeler workshop in Coimbatore",
+  "homeIntro": "Open a job card when a vehicle comes in and move it from Received to Delivered with one button. Jobs past their follow-up date show as overdue. Bills list what customers still owe, line by line.",
   "entities": [
    {
-    "id": "jobCards",
+    "id": "jobs",
     "label": "Job cards",
     "singular": "Job card",
-    "title": "customer",
-    "blurb": "One card for each vehicle that comes into the workshop.",
+    "title": "vehicle",
+    "blurb": "Every vehicle in the workshop, from received to delivered.",
     "status": "stage",
-    "due": "promised",
+    "due": "followUp",
     "amount": "charges",
     "contact": "phone",
     "finalStatuses": [
-     "Delivered",
-     "Cancelled"
+     "Delivered"
+    ],
+    "fields": [
+     {
+      "id": "vehicle",
+      "label": "Vehicle number",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "customer",
+      "label": "Customer",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "model",
+      "label": "Make and model",
+      "type": "text"
+     },
+     {
+      "id": "problem",
+      "label": "Problem",
+      "type": "longtext"
+     },
+     {
+      "id": "stage",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Received",
+       "Diagnosing",
+       "Waiting for parts",
+       "In repair",
+       "Ready for pickup",
+       "Delivered"
+      ]
+     },
+     {
+      "id": "followUp",
+      "label": "Follow up on",
+      "type": "date"
+     },
+     {
+      "id": "charges",
+      "label": "Charges",
+      "type": "money"
+     }
+    ],
+    "sample": [
+     {
+      "vehicle": "TN 66 AB 1234",
+      "customer": "Murugan",
+      "phone": "90000 00001",
+      "model": "Honda Activa",
+      "problem": "Engine noise and loose chain",
+      "stage": "In repair",
+      "followUp": "+1d",
+      "charges": 1800
+     },
+     {
+      "vehicle": "TN 37 CD 5678",
+      "customer": "Karthik",
+      "phone": "90000 00002",
+      "model": "Royal Enfield Classic 350",
+      "problem": "Clutch plate worn, gear shifting is hard",
+      "stage": "Waiting for parts",
+      "followUp": "-2d",
+      "charges": 3500
+     },
+     {
+      "vehicle": "TN 38 EF 9012",
+      "customer": "Selvi",
+      "phone": "90000 00003",
+      "model": "TVS Jupiter",
+      "problem": "Brake pads to be replaced, general service",
+      "stage": "Ready for pickup",
+      "followUp": "today",
+      "charges": 950
+     },
+     {
+      "vehicle": "TN 41 GH 3456",
+      "customer": "Anand",
+      "phone": "90000 00004",
+      "model": "Bajaj Pulsar 150",
+      "problem": "Battery not charging",
+      "stage": "Delivered",
+      "followUp": "-5d",
+      "charges": 1200
+     },
+     {
+      "vehicle": "TN 66 JK 7788",
+      "customer": "Divya",
+      "phone": "90000 00005",
+      "model": "Suzuki Access",
+      "problem": "Puncture and rear tyre change",
+      "stage": "Received",
+      "followUp": "+3d",
+      "charges": 700
+     }
+    ]
+   },
+   {
+    "id": "bills",
+    "label": "Bills",
+    "singular": "Bill",
+    "title": "customer",
+    "blurb": "Money customers owe for finished work.",
+    "status": "status",
+    "due": "due",
+    "amount": "owed",
+    "contact": "phone",
+    "finalStatuses": [
+     "Paid"
     ],
     "fields": [
      {
@@ -70,187 +188,198 @@
       "type": "phone"
      },
      {
-      "id": "vehicleNo",
-      "label": "Vehicle number",
-      "type": "text",
-      "required": true
+      "id": "jobCard",
+      "label": "Job card",
+      "type": "ref",
+      "ref": "jobs"
      },
      {
-      "id": "vehicle",
-      "label": "Vehicle",
-      "type": "text"
-     },
-     {
-      "id": "jobType",
-      "label": "Type of work",
-      "type": "select",
-      "options": [
-       "Regular service",
-       "Repair",
-       "Electrical",
-       "Tyre and brake",
-       "Accident work"
-      ]
-     },
-     {
-      "id": "problem",
-      "label": "Problem",
-      "type": "longtext"
-     },
-     {
-      "id": "stage",
-      "label": "Status",
-      "type": "select",
-      "options": [
-       "Received",
-       "Diagnosed",
-       "Quoted",
-       "In repair",
-       "Ready",
-       "Delivered",
-       "Cancelled"
-      ],
-      "required": true
-     },
-     {
-      "id": "promised",
-      "label": "Promised date",
+      "id": "date",
+      "label": "Bill date",
       "type": "date"
      },
      {
-      "id": "charges",
-      "label": "Charges",
-      "type": "money"
+      "id": "due",
+      "label": "Due date",
+      "type": "date"
      },
      {
-      "id": "paid",
-      "label": "Paid",
-      "type": "checkbox"
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Unpaid",
+       "Part paid",
+       "Paid"
+      ]
+     },
+     {
+      "id": "owed",
+      "label": "Amount owed",
+      "type": "money"
+     }
+    ],
+    "computed": [
+     {
+      "id": "total",
+      "label": "Bill total",
+      "kind": "sumChild",
+      "entity": "billLines",
+      "field": "amount",
+      "ref": "bill"
      }
     ],
     "sample": [
      {
-      "customer": "Murugan S",
-      "phone": "90000 00001",
-      "vehicleNo": "TN 37 AB 1234",
-      "vehicle": "Honda Activa",
-      "jobType": "Regular service",
-      "problem": "Free service due. Brake feels soft and chain is noisy.",
-      "stage": "Received",
-      "promised": "+2d",
-      "charges": 650,
-      "paid": false
-     },
-     {
-      "customer": "Kavitha R",
-      "phone": "90000 00002",
-      "vehicleNo": "TN 38 CD 5678",
-      "vehicle": "TVS Jupiter",
-      "jobType": "Electrical",
-      "problem": "Self start not working. Headlight flickers.",
-      "stage": "In repair",
-      "promised": "-2d",
-      "charges": 1400,
-      "paid": false
-     },
-     {
-      "customer": "Arun Kumar",
-      "phone": "90000 00003",
-      "vehicleNo": "TN 66 EF 4321",
-      "vehicle": "Royal Enfield Classic 350",
-      "jobType": "Repair",
-      "problem": "Clutch plate worn. Oil leak near the engine.",
-      "stage": "Quoted",
-      "promised": "+3d",
-      "charges": 4200,
-      "paid": false
-     },
-     {
-      "customer": "Selvi M",
+      "customer": "Anand",
       "phone": "90000 00004",
-      "vehicleNo": "TN 37 GH 8765",
-      "vehicle": "Hero Splendor",
-      "jobType": "Tyre and brake",
-      "problem": "Rear tyre worn. Brake shoe replacement.",
-      "stage": "Ready",
-      "promised": "today",
-      "charges": 1850,
-      "paid": false
+      "jobCard": "TN 41 GH 3456",
+      "date": "-12d",
+      "due": "-5d",
+      "status": "Part paid",
+      "owed": 400
      },
      {
-      "customer": "Rajesh P",
-      "phone": "90000 00005",
-      "vehicleNo": "TN 99 JK 2468",
-      "vehicle": "Bajaj Pulsar 150",
-      "jobType": "Accident work",
-      "problem": "Front fork bent and left mirror broken after a fall.",
-      "stage": "Delivered",
-      "promised": "-3d",
-      "charges": 3600,
-      "paid": true
+      "customer": "Selvi",
+      "phone": "90000 00003",
+      "jobCard": "TN 38 EF 9012",
+      "date": "today",
+      "due": "+7d",
+      "status": "Unpaid",
+      "owed": 950
+     },
+     {
+      "customer": "Suresh",
+      "phone": "90000 00006",
+      "date": "-15d",
+      "due": "-8d",
+      "status": "Paid",
+      "owed": 0
+     }
+    ]
+   },
+   {
+    "id": "billLines",
+    "label": "Bill lines",
+    "singular": "Line",
+    "title": "item",
+    "blurb": "Parts and labour charged on each bill.",
+    "amount": "amount",
+    "fields": [
+     {
+      "id": "bill",
+      "label": "Bill",
+      "type": "ref",
+      "ref": "bills",
+      "required": true
+     },
+     {
+      "id": "item",
+      "label": "Item",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "quantity",
+      "label": "Quantity",
+      "type": "number"
+     },
+     {
+      "id": "rate",
+      "label": "Rate",
+      "type": "money"
+     },
+     {
+      "id": "amount",
+      "label": "Amount",
+      "type": "money"
+     }
+    ],
+    "sample": [
+     {
+      "bill": "Anand",
+      "item": "Battery 12V",
+      "quantity": 1,
+      "rate": 850,
+      "amount": 850
+     },
+     {
+      "bill": "Anand",
+      "item": "Labour",
+      "quantity": 1,
+      "rate": 350,
+      "amount": 350
+     },
+     {
+      "bill": "Selvi",
+      "item": "Brake pad set",
+      "quantity": 1,
+      "rate": 550,
+      "amount": 550
+     },
+     {
+      "bill": "Selvi",
+      "item": "General service",
+      "quantity": 1,
+      "rate": 400,
+      "amount": 400
+     },
+     {
+      "bill": "Suresh",
+      "item": "Engine oil 1 L",
+      "quantity": 1,
+      "rate": 450,
+      "amount": 450
      }
     ]
    }
   ],
   "metrics": [
    {
-    "id": "totalJobs",
-    "label": "All job cards",
-    "kind": "count",
-    "entity": "jobCards"
-   },
-   {
-    "id": "inRepair",
-    "label": "In repair",
+    "id": "followUpsOverdue",
+    "label": "Job cards past follow-up date",
     "kind": "countWhere",
-    "entity": "jobCards",
+    "entity": "jobs",
     "where": {
-     "field": "stage",
-     "op": "eq",
-     "value": "In repair"
-    }
-   },
-   {
-    "id": "readyPickup",
-    "label": "Ready for pickup",
-    "kind": "countWhere",
-    "entity": "jobCards",
-    "where": {
-     "field": "stage",
-     "op": "eq",
-     "value": "Ready"
-    }
-   },
-   {
-    "id": "overduePromised",
-    "label": "Past promised date",
-    "kind": "countWhere",
-    "entity": "jobCards",
-    "where": {
-     "field": "promised",
+     "field": "followUp",
      "op": "overdue"
     }
    },
    {
-    "id": "openCharges",
-    "label": "Charges on jobs not yet delivered",
-    "kind": "sumWhere",
-    "entity": "jobCards",
-    "field": "charges",
-    "money": true,
+    "id": "readyForPickup",
+    "label": "Vehicles ready for pickup",
+    "kind": "countWhere",
+    "entity": "jobs",
     "where": {
      "field": "stage",
-     "op": "neq",
-     "value": "Delivered"
+     "op": "eq",
+     "value": "Ready for pickup"
     }
    },
    {
-    "id": "allCharges",
-    "label": "Total charges on all cards",
-    "kind": "sum",
-    "entity": "jobCards",
-    "field": "charges",
-    "money": true
+    "id": "unpaidAmount",
+    "label": "Unpaid amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "owed",
+    "money": true,
+    "where": {
+     "field": "status",
+     "op": "neq",
+     "value": "Paid"
+    }
+   },
+   {
+    "id": "overdueAmount",
+    "label": "Overdue amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "owed",
+    "money": true,
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
    }
   ]
  }

@@ -409,8 +409,6 @@ ReactDOM.createRoot(document.getElementById('root')${tsBang}).render(
     // href is root/empty/dot — the published page hoists real canonical
     // metadata anyway (app/[slug] generateMetadata), so nothing is lost.
     nextIdx = nextIdx.replace(/<link\b[^>]*\bhref=["'](?:\/|\.\/?)?["'][^>]*\/?>[ \t]*(\r?\n)?/gi, '')
-    // A made-up address (x.example.com) would travel with a download. Published pages get the real one from app/[slug].
-    nextIdx = nextIdx.replace(/<(?:link\b[^>]*rel=["']canonical["']|meta\b[^>]*property=["']og:url["'])[^>]*https?:\/\/[^"'\s]*[a-z0-9][.-]example\.(?:com|org|net)[^>]*>[ \t]*(\r?\n)?/gi, '')
     if (!nextIdx.includes('wyber-error-relay')) {
       nextIdx = nextIdx.includes('<head>')
         ? nextIdx.replace('<head>', `<head>\n    ${ERROR_RELAY}`)

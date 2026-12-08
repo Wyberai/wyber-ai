@@ -83,7 +83,7 @@ export const type: { title: Size; number: Size; body: Size; caption: Size; label
 export function renderSchema(spec: MobileSpec, model: AppModel, currency: string): string {
   const app = {
     id: slug(model.appName), name: model.appName, tagline: model.tagline, homeIntro: model.homeIntro, currency, version: '1.0.0',
-    layout: spec.layout, entities: model.entities, metrics: model.metrics,
+    layout: spec.layout, entities: model.entities, metrics: model.metrics, ...(model.billRun ? { billRun: model.billRun } : {}),
   }
   const icons = Object.fromEntries(model.entities.map(e => [e.id, iconFor(e)]))
   return `// The shape of this app, as data. The screens in screens/ read it.
@@ -110,6 +110,7 @@ export const APP: {
   id: string; name: string; tagline: string; homeIntro: string; currency: string; version: string
   layout: { structure: 'tabs-feed' | 'tool-first' | 'tabs-dashboard' | 'cards-swipe' | 'split-list' | 'sheet-nav'; rows: 'plain' | 'cards'; density: 'compact' | 'roomy'; add: 'fab' | 'header'; titles: 'large' | 'compact' }
   entities: Entity[]; metrics: Metric[]
+  billRun?: { party: string; rate: string; source: string; sourceParty: string; sourceDate: string; quantity?: string; bills: string; billParty: string; billDate: string; billAmount: string }
 } = ${JSON.stringify(app, null, 2)}
 
 export const ENTITY_ICONS: Record<string, IconName> = ${JSON.stringify(icons)}

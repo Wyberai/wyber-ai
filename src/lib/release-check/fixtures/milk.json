@@ -1,8 +1,8 @@
 {
  "spec": {
   "look": {
-   "hue": 201.5,
-   "family": "sky",
+   "hue": 145.1,
+   "family": "forest",
    "type": "humanist",
    "fonts": {
     "display": "Fredoka",
@@ -11,7 +11,7 @@
     "displayTracking": "0em"
    },
    "radius": "1.5rem",
-   "why": "A dairy owner in Nashik will log litres quickly each morning and print monthly bills, so the design should be a clean, easy-to-read working tool with a friendly milk-fresh feel, using a light sky blue rather than cream and orange, and rounded, legible type."
+   "why": "A dairy owner in Nashik will tap in litres each morning and print monthly bills, so it needs a clear, low-clutter working tool with a friendly, fresh green feel that suits dairy and farming rather than a cold finance look."
   },
   "version": 1,
   "brief": {
@@ -41,20 +41,20 @@
  },
  "model": {
   "appName": "Doodh Hisab",
-  "tagline": "Daily milk delivered to each house, and a monthly bill for every house.",
-  "homeIntro": "Add each house with its rate per litre. Note the litres given every morning. At the end of the month, make the bills from the litres noted and mark them paid as the money comes in.",
+  "tagline": "Daily litres for every house, and a monthly bill for each one.",
+  "homeIntro": "Add each house with its rate per litre. Note the litres you gave every morning. At the end of the month, make the bills from those litres and mark them paid as the money comes in.",
   "entities": [
    {
     "id": "houses",
     "label": "Houses",
     "singular": "House",
     "title": "name",
-    "blurb": "Every house you deliver to, with its own rate per litre.",
+    "blurb": "Each house you deliver to, with its own rate per litre.",
     "contact": "phone",
     "fields": [
      {
       "id": "name",
-      "label": "House",
+      "label": "House name",
       "type": "text",
       "required": true
      },
@@ -65,7 +65,7 @@
      },
      {
       "id": "address",
-      "label": "Address or lane",
+      "label": "Lane or address",
       "type": "text"
      },
      {
@@ -80,56 +80,46 @@
       "type": "longtext"
      }
     ],
-    "computed": [
-     {
-      "id": "litresTotal",
-      "label": "Litres noted",
-      "kind": "sumChild",
-      "entity": "deliveries",
-      "field": "litres",
-      "ref": "house"
-     }
-    ],
     "sample": [
      {
-      "name": "Joshi House",
+      "name": "Joshi",
       "phone": "90000 00001",
-      "address": "Gangapur Road",
-      "rate": 58,
-      "note": ""
-     },
-     {
-      "name": "Patil House",
-      "phone": "90000 00002",
-      "address": "College Road",
-      "rate": 62,
-      "note": "Leave the packet at the gate"
-     },
-     {
-      "name": "Deshmukh House",
-      "phone": "90000 00003",
-      "address": "Panchavati",
+      "address": "Gangapur Road, flat 4",
       "rate": 56,
+      "note": "Leave the packet at the door"
+     },
+     {
+      "name": "Kulkarni",
+      "phone": "90000 00002",
+      "address": "College Road, bungalow 2",
+      "rate": 60,
       "note": ""
      },
      {
-      "name": "Shinde House",
+      "name": "Patil",
+      "phone": "90000 00003",
+      "address": "Panchavati, near the temple",
+      "rate": 52,
+      "note": ""
+     },
+     {
+      "name": "Deshmukh",
       "phone": "90000 00004",
-      "address": "Indira Nagar",
-      "rate": 60,
+      "address": "Indira Nagar, house 17",
+      "rate": 58,
       "note": "Pays at the start of the month"
      }
     ]
    },
    {
     "id": "deliveries",
-    "label": "Daily deliveries",
+    "label": "Deliveries",
     "singular": "Delivery",
-    "title": "entry",
-    "blurb": "Litres given to a house on a morning.",
+    "title": "what",
+    "blurb": "Litres given to a house on a day.",
     "fields": [
      {
-      "id": "entry",
+      "id": "what",
       "label": "Entry",
       "type": "text",
       "required": true
@@ -156,43 +146,43 @@
      {
       "id": "note",
       "label": "Note",
-      "type": "longtext"
+      "type": "text"
      }
     ],
     "sample": [
      {
-      "entry": "Joshi House morning",
-      "house": "Joshi House",
+      "what": "Joshi morning",
+      "house": "Joshi",
       "date": "today",
+      "litres": 1,
+      "note": ""
+     },
+     {
+      "what": "Kulkarni morning",
+      "house": "Kulkarni",
+      "date": "today",
+      "litres": 2,
+      "note": "Guests at home"
+     },
+     {
+      "what": "Patil morning",
+      "house": "Patil",
+      "date": "-1d",
       "litres": 1.5,
       "note": ""
      },
      {
-      "entry": "Patil House morning",
-      "house": "Patil House",
-      "date": "today",
-      "litres": 2,
-      "note": ""
-     },
-     {
-      "entry": "Deshmukh House morning",
-      "house": "Deshmukh House",
+      "what": "Deshmukh morning",
+      "house": "Deshmukh",
       "date": "-1d",
       "litres": 1,
       "note": ""
      },
      {
-      "entry": "Shinde House morning",
-      "house": "Shinde House",
-      "date": "-1d",
-      "litres": 2.5,
-      "note": "Extra for guests"
-     },
-     {
-      "entry": "Joshi House morning",
-      "house": "Joshi House",
+      "what": "Joshi morning",
+      "house": "Joshi",
       "date": "-2d",
-      "litres": 1.5,
+      "litres": 1,
       "note": ""
      }
     ]
@@ -202,7 +192,7 @@
     "label": "Bills",
     "singular": "Bill",
     "title": "title",
-    "blurb": "Monthly bill for a house, made from the litres noted.",
+    "blurb": "Monthly bill for each house, with its due date and status.",
     "status": "status",
     "due": "due",
     "amount": "total",
@@ -242,7 +232,8 @@
        "Unpaid",
        "Part paid",
        "Paid"
-      ]
+      ],
+      "required": true
      },
      {
       "id": "total",
@@ -253,54 +244,41 @@
     ],
     "sample": [
      {
-      "title": "Joshi House - previous month",
-      "house": "Joshi House",
+      "title": "Joshi - last month",
+      "house": "Joshi",
       "date": "-20d",
-      "due": "-10d",
+      "due": "-5d",
       "status": "Unpaid",
-      "total": 2610
+      "total": 1736
      },
      {
-      "title": "Patil House - previous month",
-      "house": "Patil House",
+      "title": "Kulkarni - last month",
+      "house": "Kulkarni",
       "date": "-20d",
-      "due": "-10d",
+      "due": "-5d",
       "status": "Paid",
-      "total": 3720
+      "total": 1860
      },
      {
-      "title": "Deshmukh House - previous month",
-      "house": "Deshmukh House",
-      "date": "-20d",
-      "due": "+5d",
-      "status": "Part paid",
-      "total": 1680
-     },
-     {
-      "title": "Shinde House - previous month",
-      "house": "Shinde House",
-      "date": "-20d",
-      "due": "+5d",
+      "title": "Patil - last month",
+      "house": "Patil",
+      "date": "-3d",
+      "due": "+7d",
       "status": "Unpaid",
-      "total": 4200
+      "total": 1612
+     },
+     {
+      "title": "Deshmukh - last month",
+      "house": "Deshmukh",
+      "date": "-12d",
+      "due": "+2d",
+      "status": "Part paid",
+      "total": 1798
      }
     ]
    }
   ],
   "metrics": [
-   {
-    "id": "litresTotal",
-    "label": "Litres noted",
-    "kind": "sum",
-    "entity": "deliveries",
-    "field": "litres"
-   },
-   {
-    "id": "houseCount",
-    "label": "Houses",
-    "kind": "count",
-    "entity": "houses"
-   },
    {
     "id": "unpaidAmount",
     "label": "Unpaid amount",
@@ -310,8 +288,8 @@
     "money": true,
     "where": {
      "field": "status",
-     "op": "neq",
-     "value": "Paid"
+     "op": "eq",
+     "value": "Unpaid"
     }
    },
    {
@@ -335,6 +313,13 @@
      "field": "due",
      "op": "overdue"
     }
+   },
+   {
+    "id": "litresLogged",
+    "label": "Litres delivered",
+    "kind": "sum",
+    "entity": "deliveries",
+    "field": "litres"
    }
   ],
   "billRun": {

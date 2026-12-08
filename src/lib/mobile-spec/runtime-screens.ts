@@ -256,9 +256,49 @@ import { space as S } from '../theme'
 import { Button, Chips, EmptyState, Fab, Header, ListRow, Screen, SearchBar, Sheet } from '../components/ui'
 import RowItem from '../components/RowItem'
 import { filterRows, isChild } from '../lib/present'
-import { isEmpty, titleOf } from '../lib/logic'
-import { list } from '../lib/db'
+import { billsFor, entityOf, isEmpty, titleOf } from '../lib/logic'
+import { list, today } from '../lib/db'
 import type { Api } from '../lib/api'
+
+// Daily round: tap a name to mark one more for them today.
+function Round({ api }: { api: Api }) {
+  const run = APP.billRun!
+  const party = entityOf(run.party)!
+  const source = entityOf(run.source)!
+  const todays = list(api.store, source.id).filter(r => String(r[run.sourceDate] || '') === today())
+  const count = (id: string) => todays.filter(r => r[run.sourceParty] === id).reduce((n, r) => n + (run.quantity ? Number(r[run.quantity]) || 0 : 1), 0)
+  const more = (person: Row) => {
+    const entry: Record<string, string | number | boolean> = { [source.title]: titleOf(party, person) + ', ' + today(), [run.sourceParty]: person.id, [run.sourceDate]: today() }
+    if (run.quantity) entry[run.quantity] = 1
+    for (const f of source.fields) if (f.type === 'select' && f.options) entry[f.id] = f.options[0]
+    api.create(source.id, entry)
+  }
+  return (
+    <View style={{ marginBottom: S.md }}>
+      {list(api.store, party.id).map(person => (
+        <ListRow key={person.id} title={titleOf(party, person)} subtitle={count(person.id) + ' today. Tap to add one'} chevron={false} onPress={() => more(person)} />
+      ))}
+    </View>
+  )
+}
+
+function BillRun({ api }: { api: Api }) {
+  const [said, setSaid] = useState('')
+  const make = () => {
+    const due = billsFor(api.store, today().slice(0, 7))
+    due.bills.forEach(bill => api.create(APP.billRun!.bills, bill as Record<string, string | number | boolean>))
+    const parts = [due.bills.length ? due.bills.length + (due.bills.length === 1 ? ' bill made.' : ' bills made.') : 'No new bills for this month.']
+    if (due.already) parts.push(due.already + ' already billed.')
+    if (due.noPrice.length) parts.push('Add a price for: ' + due.noPrice.join(', ') + '.')
+    setSaid(parts.join(' '))
+  }
+  return (
+    <View style={{ marginBottom: S.md, alignItems: 'flex-start' }}>
+      <Button label="Make this month's bills" onPress={make} />
+      {said ? <ListRow title={said} chevron={false} /> : null}
+    </View>
+  )
+}
 
 export default function EntityList({ api, entity, overdue, pushed }: { api: Api; entity: Entity; overdue?: boolean; pushed: boolean }) {
   const { store } = api
@@ -291,6 +331,8 @@ export default function EntityList({ api, entity, overdue, pushed }: { api: Api;
           </View>
         ) : null}
         <View style={{ marginTop: S.md }}>
+          {APP.billRun && entity.id === APP.billRun.source ? <Round api={api} /> : null}
+          {APP.billRun && entity.id === APP.billRun.bills ? <BillRun api={api} /> : null}
           {all.length === 0 ? (
             <View>
               <EmptyState title={'No ' + entity.label.toLowerCase() + ' yet'} body={isChild(entity) ? 'These are added from the item they belong to, or here.' : entity.blurb} actionLabel={'Add ' + entity.singular.toLowerCase()} onAction={add} icon={ENTITY_ICONS[entity.id]} />

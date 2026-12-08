@@ -47,6 +47,8 @@ M9 OFFLINE AND ERRORS: every data screen has loading, empty, error (with Try aga
 M10 ACCESS: every Pressable has accessibilityRole and accessibilityLabel, touch targets at least 44x44, text containers have no fixed heights so larger system text never clips, contrast passes in light and dark, respect reduce-motion.
 M11 STORE READINESS: set name, slug, icon, splash, adaptive icon and primary color in app.json; a Settings screen with About (version), Privacy policy and Terms links built from lib/owner-details.ts (leave empty where unknown); no placeholder text anywhere. Declare what data is collected in lib/owner-details.ts so the store forms can be filled truthfully.
 M12 DEFINITION OF DONE (confirm silently before the "Built:" line): empty first run with labelled demo data; lib/db.ts with honest storage wording; export and delete data; account deletion if accounts; permissions asked in context with a denied path; every swipe has a visible alternative; four states on data screens; accessibility labels; app identity in app.json; no invented insights or claims.
+
+WORKED-OUT AMOUNTS: if people are charged for what they take or use (meals, litres, jars, classes, hours), keep each person’s price, record what they took, and work every bill out from those records with one button. Never ask the owner to type a total the app can calculate, and never bill the same person twice for one period.
 `
 
 type FileVal = { content?: string } | string | undefined

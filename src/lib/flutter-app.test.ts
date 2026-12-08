@@ -62,7 +62,7 @@ describe('the Flutter project', () => {
     it(`${demo.key}: every file is present, the data round-trips and the files are well formed`, () => {
       const spec = planMobile(demo.prompt, { seed: demo.seed })
       const out = renderFlutterApp(spec, demo.model, '₹')
-      expect(Object.keys(out.files).sort()).toEqual(['README.md', 'analysis_options.yaml', 'lib/app_data.dart', 'lib/app_theme.dart', 'lib/main.dart', 'pubspec.yaml'])
+      expect(Object.keys(out.files).sort()).toEqual(['README.md', 'analysis_options.yaml', 'lib/app_data.dart', 'lib/app_theme.dart', 'lib/main.dart', 'pubspec.yaml', 'test/widget_test.dart'])
       for (const p of ['lib/app_data.dart', 'lib/app_theme.dart', 'lib/main.dart']) expect(bracketProblems(out.files[p]), p).toEqual([])
       // The data string is JSON with the app's own entities.
       const literal = /const String kAppJson = (.*);\n/.exec(out.files['lib/app_data.dart'])![1]

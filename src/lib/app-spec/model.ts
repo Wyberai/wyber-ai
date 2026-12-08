@@ -30,7 +30,7 @@ export function buildModelPrompt(brief: AppIntentBrief, businessPrompt: string):
     'Entity: { id (letters and digits, starts with a letter), label (plural), singular, title (id of the field that names a row), blurb (one line), fields: [Field] (3 to 10), computed?: [{ id, label, kind: "sumChild", entity (child entity id), field (child number or money field id), ref (child field id of type ref pointing at this entity) }], status?: id of a select field of stages, finalStatuses?: the options that mean finished, due?: id of a date field, amount?: id of a money field, contact?: id of a phone field, sample: [3 to 5 demo rows] }.',
     'Field: { id, label, type: text | longtext | number | money | date | phone | select | ref | checkbox, options? (select: 2 to 8 short choices), ref? (ref: entity id), required? }. The title field is type text and required.',
     'Sample rows: an object of field id to value. Dates are "today", "+3d" or "-5d" (relative to the day it is loaded) or YYYY-MM-DD. Phones look like "90000 00001", "90000 00002". A ref field holds the title of a sample row of the referenced entity. Make the samples realistic for this business (names, items, amounts) and cover the interesting cases (one overdue, one finished).',
-    'Metric: { id, label, kind: count | sum | countWhere | sumWhere, entity, field? (sum kinds: a number or money field), where?: { field, op: eq | neq | overdue, value? }, money? }. Give 3 to 6 metrics worked out from the rows, for example unpaid amount, overdue count, this-month total. Never a made-up number.',
+    'Metric: { id, label, kind: count | sum | countWhere | sumWhere, entity, field? (sum kinds: a number or money field), where?: { field, op: eq | neq | overdue, value? }, money? }. Give 3 or 4 metrics the owner would act on today, worked out from the rows, for example unpaid amount, overdue count, jobs ready for pickup. Never a made-up number, never a count of everything just to fill a tile, never rows split by how many they asked for.',
     'billRun: add it ONLY when the owner charges each person for what they took over a period at a price for one (tiffins, milk, water jars, newspapers, classes). Then the person entity has a money field for their price for one; the daily record entity has a ref to the person, a date and a number for how many; the bills entity has a ref to the person, a date, a money total and a text title. Do not add a bill lines entity. billRun is { party, rate, source, sourceParty, sourceDate, quantity, bills, billParty, billDate, billAmount }, each an entity id (party, source, bills) or a field id of that entity.',
     `Done means: ${bp.proof}.`,
   ].join('\n')
@@ -148,6 +148,20 @@ export function readBillRun(raw: unknown, entities: AppEntity[]): AppBillRun | u
   if (!ok) return undefined
   if (b.quantity && !is(b.source, b.quantity, ['number'])) delete b.quantity
   return b
+}
+
+/**
+ * Drops tiles that only fill space: a split by quantity ("orders of one jar"), and a total of everything beside tiles
+ * that already say what needs doing. At most four, and never fewer than the home screen needs.
+ */
+export function usefulMetrics(model: AppModel): AppMetric[] {
+  const fieldType = (m: AppMetric) => model.entities.find(e => e.id === m.entity)?.fields.find(f => f.id === m.where?.field)?.type
+  const sliced = (m: AppMetric) => Boolean(m.where) && m.where!.op !== 'overdue' && ['number', 'money'].includes(fieldType(m) ?? '')
+  const real = model.metrics.filter(m => !sliced(m))
+  const filler = (m: AppMetric) => !m.where && real.some(o => o.where && o.entity === m.entity)
+  const useful = real.filter(m => !filler(m))
+  const kept = useful.length >= 3 ? useful : [...useful, ...real.filter(filler)].slice(0, 3)
+  return (kept.length >= 2 ? kept : model.metrics).slice(0, 4)
 }
 
 /** Keeps only the keys the schema knows, so a model reply can never smuggle extra text into the app. */

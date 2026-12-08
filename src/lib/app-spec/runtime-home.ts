@@ -1,8 +1,8 @@
-// The home screen of a generated app: one of five working screens, chosen by the job (see work.ts).
+// The home screen of a generated app: one of six working screens, chosen by the job (see work.ts).
 // Same rules as the other runtime files: a String.raw template, NO backticks and NO ${ sequences inside it.
 
 export const HOME_TSX = String.raw`import { useState } from 'react'
-import { ArrowRight, MessageCircle, Plus, Search } from 'lucide-react'
+import { ArrowRight, MessageCircle, Minus, Plus, Search } from 'lucide-react'
 import { Badge, Button, Card, EmptyState, Input, StatBlock } from '../wyber-ui'
 import { APP, type Entity, type Row } from '../schema'
 import { list } from '../lib/db'
@@ -244,7 +244,66 @@ function Directory({ api, entity, add }: Props) {
   )
 }
 
-const SCREENS = { board: Board, agenda: Agenda, ledger: Ledger, log: Log, directory: Directory }
+// ── Daily round: one line per person, tap to mark what they took today ──
+function Round({ api, add }: Props) {
+  const run = APP.billRun!
+  const party = APP.entities.find(e => e.id === run.party)!
+  const source = APP.entities.find(e => e.id === run.source)!
+  const [query, setQuery] = useState('')
+  const people = list(api.store, party.id).filter(p => titleOf(party, p).toLowerCase().includes(query.trim().toLowerCase()))
+  const today = list(api.store, source.id).filter(r => String(r[run.sourceDate] || '') === todayIso())
+  const units = (r: Row) => (run.quantity && r[run.quantity] !== '' && r[run.quantity] != null ? Number(r[run.quantity]) || 0 : 1)
+  const of = (id: string) => today.filter(r => r[run.sourceParty] === id)
+  const more = (person: Row) => {
+    const entry: Record<string, unknown> = { [source.title]: titleOf(party, person) + ', ' + todayIso(), [run.sourceParty]: person.id, [run.sourceDate]: todayIso() }
+    if (run.quantity) entry[run.quantity] = 1
+    for (const f of source.fields) if (f.type === 'select' && f.options) entry[f.id] = f.options[0]
+    api.create(source.id, entry)
+  }
+  const less = (person: Row) => {
+    const last = of(person.id)[0]
+    if (!last) return
+    if (run.quantity && units(last) > 1) api.update(source.id, last.id, { ...last, [run.quantity]: units(last) - 1 })
+    else api.remove(source.id, [last.id])
+  }
+  if (list(api.store, party.id).length === 0) return <Nothing entity={party} add={() => api.go(party.id)} />
+  const total = today.reduce((n, r) => n + units(r), 0)
+  return (
+    <section aria-label="Today" className="space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-display text-lg font-semibold text-foreground">{'Today, ' + niceDate(todayIso())}</h2>
+          <p className="text-sm text-muted-foreground" aria-live="polite">{total + ' marked so far'}</p>
+        </div>
+        <div className="relative w-full sm:w-64">
+          <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Input value={query} onChange={e => setQuery(e.target.value)} placeholder={'Find a ' + party.singular.toLowerCase()} aria-label={'Find a ' + party.singular.toLowerCase()} className="pl-9" />
+        </div>
+      </div>
+      <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+        {people.map(person => {
+          const count = of(person.id).reduce((n, r) => n + units(r), 0)
+          return (
+            <li key={person.id} className="flex items-center justify-between gap-3 px-4 py-3">
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold text-foreground">{titleOf(party, person)}</span>
+                <span className="block truncate text-xs text-muted-foreground">{Number(person[run.rate]) > 0 ? formatMoney(Number(person[run.rate])) + ' each' : 'No price yet'}</span>
+              </span>
+              <span className="flex shrink-0 items-center gap-2">
+                <Button variant="outline" size="sm" onClick={() => less(person)} disabled={count === 0} aria-label={'One less for ' + titleOf(party, person)}><Minus size={16} aria-hidden="true" /></Button>
+                <span className="w-8 text-center text-base font-semibold text-foreground">{count}</span>
+                <Button size="sm" onClick={() => more(person)} aria-label={'One more for ' + titleOf(party, person)}><Plus size={16} aria-hidden="true" /></Button>
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+      <Button variant="outline" size="sm" onClick={add}>{'Add a ' + source.singular.toLowerCase() + ' with details'}</Button>
+    </section>
+  )
+}
+
+const SCREENS = { board: Board, agenda: Agenda, ledger: Ledger, log: Log, directory: Directory, round: Round }
 
 export default function HomePage({ api }: { api: Api }) {
   const { store } = api
@@ -309,7 +368,7 @@ export default function HomePage({ api }: { api: Api }) {
         </div>
         <div className="flex flex-wrap gap-3">
           {hasSample(store) ? null : <Button variant="outline" onClick={api.loadSample}>Load sample data (demo)</Button>}
-          {APP.layout.work === 'log' ? null : <Button onClick={add}><Plus size={16} aria-hidden="true" />{'Add ' + entity.singular.toLowerCase()}</Button>}
+          {APP.layout.work === 'log' || APP.layout.work === 'round' ? null : <Button onClick={add}><Plus size={16} aria-hidden="true" />{'Add ' + entity.singular.toLowerCase()}</Button>}
         </div>
       </header>
       {empty ? (

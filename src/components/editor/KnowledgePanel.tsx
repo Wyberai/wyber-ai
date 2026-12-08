@@ -1,4 +1,7 @@
 'use client';
+import { captureSnapshot, readyForCapture } from '@/lib/site-export/snapshot';
+import { extractImageDirectives, replaceTokenInFiles } from '@/lib/image-directives';
+import { sanitizeFiles } from '@/lib/sanitize-files';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { PLAIN_NOTES_EXAMPLE } from '@/lib/plain-words';
 import { useEditorStore } from '@/store/editor';
@@ -95,6 +98,35 @@ export function KnowledgePanel({ projectId }: Props) {
     link.href = url; link.download = `${(useEditorStore.getState().project?.name ?? 'app').toString().replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'app'}.html`; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setHtmlNote('Downloaded. It opens in any browser and loads React and Tailwind from a CDN, so it needs an internet connection.');
+  };
+
+  const [moveNote, setMoveNote] = useState('');
+  const downloadAs = async (format: 'wordpress' | 'vue') => {
+    setMoveNote('Preparing…');
+    try {
+      const { project: current, files: now } = useEditorStore.getState();
+      let snapshot: unknown;
+      // A website is copied as it looks, so the page is drawn here first. An app is described by its own records file.
+      if (format === 'wordpress' || !now['src/build-spec.json'] || current?.project_type === 'website') {
+        // The photos the preview already made, so the copy shows them and not placeholders.
+        let withPhotos = now;
+        const wanted = extractImageDirectives(now);
+        if (wanted.length) {
+          const got = await fetch('/api/images/resolve-directives', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, directives: wanted, cachedOnly: true }) }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+          for (const [token, address] of Object.entries((got?.urls ?? {}) as Record<string, string>)) withPhotos = replaceTokenInFiles(withPhotos, token, address);
+        }
+        const built = await fetch('/api/web-bundle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ files: sanitizeFiles(readyForCapture(withPhotos)), projectId }) }).then(r => r.json());
+        if (!built.html || built.error) throw new Error('The preview does not build, so there is nothing to copy yet.');
+        snapshot = await captureSnapshot(built.html);
+      }
+      const res = await fetch('/api/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, format, snapshot }) });
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? 'Could not prepare the download');
+      const url = URL.createObjectURL(await res.blob());
+      const link = document.createElement('a');
+      link.href = url; link.download = format === 'wordpress' ? 'wordpress-theme.zip' : 'vue-project.zip'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMoveNote(format === 'wordpress' ? 'Downloaded. In WordPress: Appearance, Themes, Add New, Upload Theme.' : 'Downloaded. Run npm install, then npm run dev.');
+    } catch (e) { setMoveNote(e instanceof Error ? e.message : 'Could not prepare the download'); }
   };
 
   const [flutterNote, setFlutterNote] = useState('');
@@ -220,6 +252,13 @@ export function KnowledgePanel({ projectId }: Props) {
           {project?.project_type !== 'mobile' && (
             <button type="button" className="btn btn-ghost" onClick={downloadAsHtml} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as one HTML file</button>
           )}
+          {project?.project_type === 'website' && (
+            <button type="button" className="btn btn-ghost" onClick={() => downloadAs('wordpress')} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as a WordPress theme</button>
+          )}
+          {project?.project_type !== 'mobile' && (
+            <button type="button" className="btn btn-ghost" onClick={() => downloadAs('vue')} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as a Vue project</button>
+          )}
+          {moveNote && <p role="status" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ide-text2)' }}>{moveNote}</p>}
           {project?.project_type === 'mobile' && process.env.NEXT_PUBLIC_FLUTTER_EXPORT === 'on' && (
             <button type="button" className="btn btn-ghost" onClick={downloadAsFlutter} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as a Flutter project</button>
           )}

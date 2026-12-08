@@ -52,8 +52,11 @@ export async function GET(req: NextRequest) {
   if (!projectId || !(await mayActOnProject(admin, user.id, projectId))) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
   const key = testKey(projectId)
   if (!key) return NextResponse.json({ url: null })
-  const { data, error } = await admin.storage.from(TEST_BUCKET).download(testPath(projectId, key))
-  return NextResponse.json({ url: data && !error ? testUrl(process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com', projectId, key) : null })
+  const path = testPath(projectId, key)
+  const slash = path.lastIndexOf('/')
+  const { data, error } = await admin.storage.from(TEST_BUCKET).list(path.slice(0, slash))
+  const up = !error && Boolean(data?.some(f => f.name === path.slice(slash + 1)))
+  return NextResponse.json({ url: up ? testUrl(process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com', projectId, key) : null })
 }
 
 export async function DELETE(req: NextRequest) {

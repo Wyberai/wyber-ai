@@ -13,6 +13,8 @@ export interface Note {
   rule: string
   /** The chosen projects it was seen in. */
   seenIn: string[]
+  /** How the code is put together. Shown only in the developer view: it means nothing to a business owner. */
+  code?: boolean
 }
 
 const text = (v: { content?: string } | string): string => (typeof v === 'string' ? v : (v?.content ?? ''))
@@ -28,6 +30,27 @@ const KNOWN: [string, string][] = [
   ['jest', 'Write tests with Jest'], ['@playwright/test', 'Test whole journeys with Playwright'], ['cypress', 'Test whole journeys with Cypress'],
   ['framer-motion', 'Animate with Framer Motion'], ['recharts', 'Draw charts with Recharts'], ['date-fns', 'Handle dates with date-fns'],
 ]
+
+/** What a visitor or customer would notice, in the owner's own terms. Read from the project's screens, never its records. */
+const HABITS: [RegExp, string][] = [
+  [/₹/, 'Show prices in rupees'],
+  [/\bmr\s*:\s*\{|"mr"|'mr'/, 'Offer Marathi as well as English'],
+  [/\bhi\s*:\s*\{|"hi"|'hi'/, 'Offer Hindi as well as English'],
+  [/wa\.me\//, 'Let customers message us on WhatsApp'],
+  [/['"`]tel:/, 'Show a phone number people can tap to call'],
+  [/id="privacy"|PrivacyPage/, 'Include a short privacy notice'],
+  [/billRun["']?\s*:/, 'Work out the bills from what each customer took'],
+  [/downloadCsv\(/, 'Let me download my records as a spreadsheet'],
+  [/window\.print\(/, 'Let me print lists'],
+]
+
+function habits(project: StudiedProject): string[] {
+  const code = Object.entries(project.files).filter(([path]) => /^(src\/|App\.|screens\/)/.test(path) && /\.(tsx?|jsx?)$/.test(path) && !SUPPORT.test(path)).map(([, v]) => text(v)).join('\n')
+  const found = HABITS.filter(([sign]) => sign.test(code)).map(([, rule]) => rule)
+  const light = text(project.files['src/index.css'] ?? '').match(/--background\s*:\s*[\d.]+\s+[\d.]+%\s+([\d.]+)%/)?.[1]
+  if (light) found.push(Number(light) > 50 ? 'Prefer a light design' : 'Prefer a dark design')
+  return found
+}
 
 function observe(project: StudiedProject): string[] {
   const entries = Object.entries(project.files).filter(([path]) => !SUPPORT.test(path))
@@ -54,13 +77,15 @@ function observe(project: StudiedProject): string[] {
 }
 
 export function learnFromProjects(projects: StudiedProject[]): Note[] {
-  const notes = new Map<string, string[]>()
+  const notes = new Map<string, { seenIn: string[]; code: boolean }>()
+  const note = (rule: string, name: string, code: boolean) => notes.set(rule, { code, seenIn: [...(notes.get(rule)?.seenIn ?? []), name] })
   for (const project of projects) {
-    for (const rule of new Set(observe(project))) notes.set(rule, [...(notes.get(rule) ?? []), project.name])
+    for (const rule of new Set(habits(project))) note(rule, project.name, false)
+    for (const rule of new Set(observe(project))) note(rule, project.name, true)
   }
   return [...notes]
-    .map(([rule, seenIn]) => ({ id: rule, rule, seenIn }))
-    .sort((a, b) => b.seenIn.length - a.seenIn.length || a.rule.localeCompare(b.rule))
+    .map(([rule, { seenIn, code }]) => ({ id: rule, rule, seenIn, ...(code ? { code } : {}) }))
+    .sort((a, b) => Number(a.code ?? false) - Number(b.code ?? false) || b.seenIn.length - a.seenIn.length || a.rule.localeCompare(b.rule))
 }
 
 /** The rules text with the chosen notes added, skipping any already there. */

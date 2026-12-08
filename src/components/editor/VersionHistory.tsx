@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { useEditorStore } from '@/store/editor'
-import { persistProjectFiles } from '@/lib/persist-project'
+import { restoreVersion } from '@/lib/restore-version'
 import { PreviousPublish } from './PreviousPublish'
 import { SkeletonList, EmptyState } from './ui'
 import { VersionPreviewModal } from './VersionPreviewModal'
@@ -47,7 +47,7 @@ export function VersionHistory({ projectId, canPreview = true }: { projectId: st
   const [naming, setNaming] = useState(false)
   const [labelInput, setLabelInput] = useState('')
   const [previewing, setPreviewing] = useState<Version | null>(null)
-  const { files, setFiles, setHasGeneratedFiles, project } = useEditorStore()
+  const { files, project } = useEditorStore()
 
   useEffect(() => { loadVersions() }, [projectId])
 
@@ -116,11 +116,7 @@ export function VersionHistory({ projectId, canPreview = true }: { projectId: st
     setRestoring(v.id)
     const full = await withFiles(v)
     if (!full?.files) { setRestoring(null); return }
-    // Update the store (triggers preview auto-rebuild)
-    setFiles(full.files)
-    setHasGeneratedFiles(true)
-    // Persist the restore to Supabase so it survives refresh
-    await persistProjectFiles(projectId, full.files, project?.userId)
+    await restoreVersion(projectId, full.files)
     setTimeout(() => setRestoring(null), 1200)
   }
 

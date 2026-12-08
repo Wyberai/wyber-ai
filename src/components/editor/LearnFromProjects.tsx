@@ -43,9 +43,10 @@ export function LearnFromProjects({ onAdd }: { onAdd: (rules: string[]) => void 
     const body = source === 'github' ? { repos: [...chosen] } : { projectIds: [...chosen] };
     const { data, error } = await ask<{ notes: Note[]; unread?: string[] }>(from.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (data) {
-      setNotes(data.notes); setTicked(new Set());
+      const shown = developer ? data.notes : data.notes.filter(n => !n.code);
+      setNotes(shown); setTicked(new Set());
       if (data.unread?.length) setMessage('Could not read: ' + data.unread.join(', '));
-      else if (!data.notes.length) setMessage('Nothing clear enough to suggest was found.');
+      else if (!shown.length) setMessage('Nothing clear enough to suggest was found.');
     } else setMessage(error);
     setBusy(false);
   };

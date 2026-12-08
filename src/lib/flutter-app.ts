@@ -2,7 +2,7 @@
 // colours, written as a ready Flutter project. The Dart code is one fixed program that reads the app's data from a JSON string, so only data
 // changes between apps and the program itself is the same every time. Records stay on the phone (shared_preferences).
 //
-// Honest limits: there is no Flutter SDK on our servers, so this cannot be previewed here and is not compiled by us. The person runs it with
+// Honest limits: there is no Flutter SDK on our servers, so this cannot be previewed or compiled there. It was compiled and tested by hand with Flutter 3.50.2 (8 Dec 2026). The person runs it with
 // `flutter run` on their own machine. It is offered behind FLUTTER_EXPORT=on.
 
 import type { AppModel } from './app-spec/types'
@@ -91,10 +91,25 @@ We have not compiled this on our side, because our servers have no Flutter. If \
 
 export interface FlutterAppFiles { files: Record<string, string>; package: string }
 
+const WIDGET_TEST = (pkg: string) => `import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:${pkg}/main.dart';
+
+void main() {
+  testWidgets('the app opens', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const WyberApp());
+    await tester.pumpAndSettle();
+    expect(find.byType(WyberApp), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+`
+
 export function renderFlutterApp(spec: MobileSpec, model: AppModel, currency = '$'): FlutterAppFiles {
   const pkg = dartPackageName(model.appName)
   const t = flutterThemeFor(spec.direction.id, spec.direction.mode)
-  const data = { name: model.appName, tagline: model.tagline, homeIntro: model.homeIntro, currency, entities: model.entities, metrics: model.metrics }
+  const data = { name: model.appName, tagline: model.tagline, homeIntro: model.homeIntro, currency, entities: model.entities, metrics: model.metrics, ...(model.billRun ? { billRun: model.billRun } : {}) }
   const dataDart = `// The shape of this app, as data. Generated; edit the words freely.
 const String kAppJson = ${dartString(JSON.stringify(data))};
 `
@@ -137,6 +152,8 @@ ThemeData buildTheme() {
       'lib/app_data.dart': dataDart,
       'lib/app_theme.dart': themeDart,
       'lib/main.dart': MAIN_DART,
+      // Ours replaces the starter test `flutter create` would add, which expects a different app and fails.
+      'test/widget_test.dart': WIDGET_TEST(pkg),
     },
   }
 }
@@ -169,6 +186,10 @@ class WyberApp extends StatelessWidget {
     );
   }
 }
+
+// The clock alone is not enough: two quick taps can land in the same tick and one record would replace the other.
+int _made = 0;
+String newId() => 'r_\${DateTime.now().microsecondsSinceEpoch}_\${_made++}';
 
 /// Every row of every entity, kept on the phone.
 class Store extends ChangeNotifier {
@@ -293,6 +314,77 @@ num metricValue(Map<String, dynamic> m) {
   return list.fold<num>(0, (a, r) => a + numOf(r[m['field']]));
 }
 
+// Bills worked out from what each person took: their price times what was marked this month. Nobody is billed twice.
+Map<String, dynamic>? get billRun => app['billRun'] as Map<String, dynamic>?;
+Map<String, dynamic> entityById(String id) => entities.firstWhere((e) => e['id'] == id);
+String isoDay(DateTime d) => '\${d.year}-\${d.month.toString().padLeft(2, '0')}-\${d.day.toString().padLeft(2, '0')}';
+
+Future<String> makeBills() async {
+  final run = billRun!;
+  final party = entityById(run['party'] as String);
+  final bills = entityById(run['bills'] as String);
+  final today = isoDay(DateTime.now());
+  final month = today.substring(0, 7);
+  var made = 0;
+  final noPrice = <String>[];
+  for (final person in store.of(run['party'] as String)) {
+    num units = 0;
+    for (final r in store.of(run['source'] as String)) {
+      if (r[run['sourceParty']] != person['id'] || !(r[run['sourceDate']] ?? '').toString().startsWith(month)) continue;
+      final q = run['quantity'] == null ? null : r[run['quantity']];
+      units += q == null || q.toString().isEmpty ? 1 : numOf(q);
+    }
+    final billed = store.of(run['bills'] as String).any((r) => r[run['billParty']] == person['id'] && (r[run['billDate']] ?? '').toString().startsWith(month));
+    if (units == 0 || billed) continue;
+    final price = numOf(person[run['rate']]);
+    final name = (person[party['title']] ?? '').toString();
+    if (price <= 0) {
+      noPrice.add(name);
+      continue;
+    }
+    final bill = <String, dynamic>{
+      'id': newId(),
+      bills['title'] as String: '$name, $month',
+      run['billParty'] as String: person['id'],
+      run['billDate'] as String: today,
+      run['billAmount'] as String: (units * price * 100).round() / 100,
+    };
+    if (bills['status'] != null) {
+      final field = (bills['fields'] as List).cast<Map<String, dynamic>>().firstWhere((f) => f['id'] == bills['status']);
+      bill[bills['status'] as String] = (field['options'] as List).first;
+    }
+    if (bills['due'] != null) bill[bills['due'] as String] = isoDay(DateTime.now().add(const Duration(days: 7)));
+    await store.upsert(run['bills'] as String, bill);
+    made++;
+  }
+  final said = made == 0 ? 'No new bills for this month.' : '$made bill\${made == 1 ? '' : 's'} made.';
+  return noPrice.isEmpty ? said : '$said Add a price for: \${noPrice.join(', ')}.';
+}
+
+/// One more for this person today.
+Future<void> markOne(Map<String, dynamic> person) async {
+  final run = billRun!;
+  final source = entityById(run['source'] as String);
+  final party = entityById(run['party'] as String);
+  final row = <String, dynamic>{
+    'id': newId(),
+    source['title'] as String: '\${person[party['title']]}, \${isoDay(DateTime.now())}',
+    run['sourceParty'] as String: person['id'],
+    run['sourceDate'] as String: isoDay(DateTime.now()),
+  };
+  if (run['quantity'] != null) row[run['quantity'] as String] = 1;
+  for (final f in (source['fields'] as List).cast<Map<String, dynamic>>()) {
+    if (f['type'] == 'select') row[f['id'] as String] = (f['options'] as List).first;
+  }
+  await store.upsert(run['source'] as String, row);
+}
+
+num markedToday(String personId) {
+  final run = billRun!;
+  final today = isoDay(DateTime.now());
+  return store.of(run['source'] as String).where((r) => r[run['sourceParty']] == personId && r[run['sourceDate']] == today).fold<num>(0, (a, r) => a + (run['quantity'] == null ? 1 : numOf(r[run['quantity']])));
+}
+
 class Shell extends StatefulWidget {
   const Shell({super.key});
   @override
@@ -320,7 +412,8 @@ class _ShellState extends State<Shell> {
     super.dispose();
   }
 
-  List<Map<String, dynamic>> get mains => entities.where((e) => !isChild(e)).take(3).toList();
+  // The daily record a bill is worked out from gets its own tab, though it looks like a detail of another list.
+  List<Map<String, dynamic>> get mains => entities.where((e) => !isChild(e) || e['id'] == billRun?['source']).take(3).toList();
 
   @override
   Widget build(BuildContext context) {
@@ -396,6 +489,42 @@ class _EntityPageState extends State<EntityPage> {
         label: Text('Add \${e['singular']}'),
       ),
       body: Column(children: [
+        if (billRun != null && billRun!['bills'] == id)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton(
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final said = await makeBills();
+                  if (mounted) setState(() {});
+                  messenger.showSnackBar(SnackBar(content: Text(said)));
+                },
+                child: const Text("Make this month's bills"),
+              ),
+            ),
+          ),
+        if (billRun != null && billRun!['source'] == id)
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 280),
+            child: ListView(shrinkWrap: true, children: [
+              for (final person in store.of(billRun!['party'] as String))
+                ListTile(
+                  dense: true,
+                  title: Text((person[entityById(billRun!['party'] as String)['title']] ?? '').toString(), style: const TextStyle(color: kText)),
+                  subtitle: Text('\${markedToday(person['id'] as String)} today', style: const TextStyle(color: kTextSecondary)),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.add_circle, color: kAccent),
+                    tooltip: 'One more',
+                    onPressed: () async {
+                      await markOne(person);
+                      if (mounted) setState(() {});
+                    },
+                  ),
+                ),
+            ]),
+          ),
         if (field != null)
           SizedBox(
             height: 48,
@@ -476,7 +605,7 @@ class _RowFormState extends State<RowForm> {
   Future<void> _save() async {
     if (!(_key.currentState?.validate() ?? false)) return;
     _key.currentState?.save();
-    draft['id'] = draft['id'] ?? 'r_\${DateTime.now().microsecondsSinceEpoch}';
+    draft['id'] = draft['id'] ?? newId();
     draft.remove('demo');
     await store.upsert(widget.entity['id'] as String, draft);
     if (mounted) Navigator.of(context).pop();

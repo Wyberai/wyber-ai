@@ -11,7 +11,7 @@
     "displayTracking": "0em"
    },
    "radius": "1.5rem",
-   "why": "A physiotherapy clinic's appointment book is used daily by staff and seen by patients recovering from pain, so it should feel calm, clean and approachable while keeping patient, appointment and visit-note lists dense, readable and quick to scan."
+   "why": "A physiotherapy clinic's appointment book is a daily working tool for staff and a recovery-focused space for patients, so it needs a clean, calm teal and light look with friendly rounded type, while keeping the layout orderly and easy to scan for patient records and visit notes."
   },
   "version": 1,
   "brief": {
@@ -39,19 +39,18 @@
   "blueprint": "booking"
  },
  "model": {
-  "appName": "Clinic Appointment Book",
+  "appName": "Physio Appointment Book",
   "tagline": "Patients, appointments and what each visit was for",
-  "homeIntro": "Book patients into time slots, see who is coming today, send a WhatsApp reminder for upcoming visits and mark each visit Done or Cancelled. Past bookings still marked Booked show as overdue.",
+  "homeIntro": "Book patients into time slots, send a WhatsApp reminder for upcoming visits, and mark each visit Done or Cancelled. Visits whose date has passed while still Booked show as overdue.",
   "entities": [
    {
     "id": "appointments",
     "label": "Appointments",
     "singular": "Appointment",
     "title": "patient",
-    "blurb": "Each booked slot with date, time, reason for the visit and status.",
+    "blurb": "Each booked visit with its date, time, service and status.",
     "status": "status",
     "due": "date",
-    "amount": "fee",
     "contact": "phone",
     "finalStatuses": [
      "Done",
@@ -82,17 +81,21 @@
      },
      {
       "id": "service",
-      "label": "Visit for",
+      "label": "Service",
       "type": "select",
       "options": [
        "Assessment",
-       "Follow-up session",
-       "Back and neck",
-       "Knee and joint",
-       "Sports injury",
-       "Post-surgery rehab",
-       "Exercise review"
+       "Follow-up",
+       "Manual therapy",
+       "Exercise session",
+       "Electrotherapy",
+       "Post-surgery rehab"
       ]
+     },
+     {
+      "id": "visitFor",
+      "label": "What the visit was for",
+      "type": "longtext"
      },
      {
       "id": "status",
@@ -104,68 +107,53 @@
        "Cancelled"
       ],
       "required": true
-     },
-     {
-      "id": "fee",
-      "label": "Fee",
-      "type": "money"
-     },
-     {
-      "id": "visitNotes",
-      "label": "Visit notes",
-      "type": "longtext"
      }
     ],
     "sample": [
      {
-      "patient": "Rakesh Verma",
+      "patient": "Meena Joshi",
       "phone": "90000 00001",
       "date": "-2d",
-      "time": "10:00 AM",
-      "service": "Back and neck",
-      "status": "Booked",
-      "fee": 600,
-      "visitNotes": "Lower back pain after long drives."
+      "time": "10:30 AM",
+      "service": "Follow-up",
+      "visitFor": "Knee pain after fall, third session",
+      "status": "Booked"
      },
      {
-      "patient": "Sunita Joshi",
+      "patient": "Rakesh Verma",
       "phone": "90000 00002",
       "date": "-5d",
-      "time": "11:30 AM",
-      "service": "Post-surgery rehab",
-      "status": "Done",
-      "fee": 800,
-      "visitNotes": "Knee exercises reviewed. Continue twice daily."
+      "time": "5:00 PM",
+      "service": "Assessment",
+      "visitFor": "Lower back pain, first assessment",
+      "status": "Done"
      },
      {
-      "patient": "Imran Khan",
+      "patient": "Sunita Patel",
       "phone": "90000 00003",
       "date": "today",
-      "time": "05:00 PM",
-      "service": "Sports injury",
-      "status": "Booked",
-      "fee": 700,
-      "visitNotes": "Ankle sprain from football."
+      "time": "11:00 AM",
+      "service": "Manual therapy",
+      "visitFor": "Stiff neck and shoulder",
+      "status": "Booked"
      },
      {
-      "patient": "Pooja Chouhan",
+      "patient": "Arjun Sharma",
       "phone": "90000 00004",
-      "date": "+1d",
-      "time": "09:30 AM",
-      "service": "Assessment",
-      "status": "Booked",
-      "fee": 500,
-      "visitNotes": ""
+      "date": "+2d",
+      "time": "6:30 PM",
+      "service": "Post-surgery rehab",
+      "visitFor": "Ligament surgery recovery, range of motion work",
+      "status": "Booked"
      },
      {
-      "patient": "Anil Patidar",
+      "patient": "Kavita Singh",
       "phone": "90000 00005",
-      "date": "+3d",
-      "time": "06:00 PM",
-      "service": "Follow-up session",
-      "status": "Cancelled",
-      "fee": 600,
-      "visitNotes": "Asked to rebook next week."
+      "date": "+1d",
+      "time": "9:00 AM",
+      "service": "Exercise session",
+      "visitFor": "Posture correction exercises",
+      "status": "Cancelled"
      }
     ]
    },
@@ -174,7 +162,7 @@
     "label": "Patients",
     "singular": "Patient",
     "title": "name",
-    "blurb": "Everyone who visits the clinic, with phone and notes.",
+    "blurb": "People who visit the clinic, with their phone and notes.",
     "contact": "phone",
     "fields": [
      {
@@ -206,39 +194,32 @@
     ],
     "sample": [
      {
-      "name": "Rakesh Verma",
+      "name": "Meena Joshi",
       "phone": "90000 00001",
-      "age": 47,
-      "complaint": "Lower back pain",
-      "notes": "Desk job. Prefers evening slots."
+      "age": 54,
+      "complaint": "Knee pain",
+      "notes": "Pain on climbing stairs. Advised to avoid sitting cross-legged."
      },
      {
-      "name": "Sunita Joshi",
+      "name": "Rakesh Verma",
       "phone": "90000 00002",
-      "age": 58,
-      "complaint": "Knee replacement recovery",
-      "notes": "Needs a ground floor room."
+      "age": 41,
+      "complaint": "Lower back pain",
+      "notes": "Desk job. Home exercise sheet given at first visit."
      },
      {
-      "name": "Imran Khan",
+      "name": "Sunita Patel",
       "phone": "90000 00003",
-      "age": 24,
-      "complaint": "Ankle sprain",
-      "notes": ""
-     },
-     {
-      "name": "Pooja Chouhan",
-      "phone": "90000 00004",
-      "age": 35,
+      "age": 36,
       "complaint": "Neck and shoulder stiffness",
-      "notes": "First visit booked."
+      "notes": "Prefers morning slots."
      },
      {
-      "name": "Anil Patidar",
-      "phone": "90000 00005",
-      "age": 62,
-      "complaint": "Shoulder pain",
-      "notes": ""
+      "name": "Arjun Sharma",
+      "phone": "90000 00004",
+      "age": 29,
+      "complaint": "Ligament surgery recovery",
+      "notes": "Surgeon report kept in file."
      }
     ]
    }
@@ -253,6 +234,16 @@
      "field": "status",
      "op": "eq",
      "value": "Booked"
+    }
+   },
+   {
+    "id": "overdue",
+    "label": "Past date, still Booked",
+    "kind": "countWhere",
+    "entity": "appointments",
+    "where": {
+     "field": "date",
+     "op": "overdue"
     }
    },
    {
@@ -276,35 +267,6 @@
      "op": "eq",
      "value": "Cancelled"
     }
-   },
-   {
-    "id": "overdue",
-    "label": "Past bookings not closed",
-    "kind": "countWhere",
-    "entity": "appointments",
-    "where": {
-     "field": "date",
-     "op": "overdue"
-    }
-   },
-   {
-    "id": "feesDone",
-    "label": "Fees from Done visits",
-    "kind": "sumWhere",
-    "entity": "appointments",
-    "field": "fee",
-    "money": true,
-    "where": {
-     "field": "status",
-     "op": "eq",
-     "value": "Done"
-    }
-   },
-   {
-    "id": "patientCount",
-    "label": "Patients",
-    "kind": "count",
-    "entity": "patients"
    }
   ]
  }

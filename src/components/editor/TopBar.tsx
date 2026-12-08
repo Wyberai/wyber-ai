@@ -1,4 +1,5 @@
 'use client';
+import { restoreVersion } from '@/lib/restore-version';
 import { useEditorStore } from '@/store/editor';
 import { OwnKeySwitch } from '@/components/OwnKeySwitch';
 import { companionConfirm, makeCompanion } from '@/lib/make-companion';
@@ -182,10 +183,8 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
     const res = await fetch(`/api/snapshots/${id}?project_id=${projectId}`);
     if (res.ok) {
       const { snapshot } = await res.json();
-      const { setFiles } = useEditorStore.getState();
-      const restored = Object.fromEntries(Object.entries(snapshot.files as Record<string, string>).map(([k, v]) => [k, { path: k, content: v, language: k.endsWith('.tsx') || k.endsWith('.ts') ? 'typescript' : 'css' }]));
-      setFiles(restored);
       setShowSnapshots(false);
+      await restoreVersion(projectId, snapshot.files);
     }
     setRestoringId(null);
   };

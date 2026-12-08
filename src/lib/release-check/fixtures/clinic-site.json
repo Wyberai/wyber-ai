@@ -13,7 +13,7 @@
      "displayTracking": "0em"
     },
     "radius": "1.5rem",
-    "why": "Patients in Mysuru, often anxious about dental visits, need to feel at ease and trust the clinic within seconds, so a light, airy teal-based design with friendly rounded type and a clear enquiry path fits best."
+    "why": "Patients of a local dental clinic, often anxious, need to feel at ease and trust the care within seconds, so a light, airy teal palette with friendly rounded type and clear enquiry paths fits better than anything clinical or loud."
    },
    "layout": {
     "sx": {
@@ -159,130 +159,125 @@
    }
   },
   {
-   "brand": "Dr Rao Dental Clinic",
+   "brand": "Dr Rao Dental Clinic, Mysuru",
    "seo": {
-    "title": "Dental clinic in Mysuru | Enquire, call or book",
-    "description": "Dr Rao dental clinic in Mysuru. Send an enquiry, call or message on WhatsApp to ask about check-ups, cleaning, fillings and to book a visit."
+    "title": "Dental clinic in Mysuru | Enquire, call or book a visit",
+    "description": "Dr Rao dental clinic in Mysuru for check-ups, cleaning, fillings and more. Send an enquiry, call or message on WhatsApp to book a visit."
    },
    "hero": {
     "eyebrow": "Dental clinic in Mysuru",
-    "headline": "Dental care in Mysuru, explained before it begins",
-    "sub": "Dr Rao's clinic is a place to ask about a toothache, a check-up or a child's first visit. Tell us what is bothering you, and we will help you choose a time to come in.",
+    "headline": "A dentist in Mysuru who explains before treating",
+    "sub": "Dr Rao's clinic looks after teeth and gums for children and adults. Tell us what is troubling you, ask your questions, and book a visit that suits your day.",
     "cta": "Book a visit",
-    "secondary": "Send an enquiry",
-    "imageAlt": "A quiet dental treatment room in morning daylight, with a reclined chair, a tray of clean instruments and a green tree outside the window.",
-    "imageBrief": "A quiet dental treatment room in soft morning daylight, a reclined patient chair beside a small tray of clean instruments, a wooden stool nearby, and a window with a green tree outside."
+    "secondary": "Call or WhatsApp",
+    "imageAlt": "A dentist's gloved hands holding a model of teeth while a patient sits upright in a dental chair, in soft daylight.",
+    "imageBrief": "Inside a quiet dental treatment room in Mysuru, a dentist in a mask and gloves holds a plaster model of teeth to show a patient seated in a reclined chair. Soft daylight from a window falls on a clean instrument tray."
    },
    "sections": {
     "services": {
-     "title": "What the clinic does",
-     "description": "General dental care for the whole family. If you need something that is not listed here, ask when you get in touch.",
+     "title": "What the clinic looks after",
+     "description": "Everyday dental care for the whole family. If your problem is not listed here, send an enquiry and ask.",
      "items": [
       {
        "title": "Check-ups and advice",
-       "text": "A careful look at your teeth and gums, with a plain explanation of what is healthy and what needs attention."
+       "text": "A careful look at your teeth and gums, with a plain explanation of what is fine and what needs attention."
       },
       {
-       "title": "Cleaning",
-       "text": "Removal of plaque and tartar that daily brushing leaves behind, along with advice on caring for your gums at home."
+       "title": "Cleaning and scaling",
+       "text": "Removal of plaque and tartar that brushing leaves behind, which helps with bleeding gums and bad breath."
       },
       {
-       "title": "Fillings",
-       "text": "Repair of teeth damaged by decay, so that chewing is comfortable again and the problem does not spread."
+       "title": "Fillings and repairs",
+       "text": "Treatment for cavities, chipped teeth and worn edges, so you can chew comfortably again."
       },
       {
        "title": "Root canal treatment",
-       "text": "Treatment for a tooth with a deep infection or lasting pain, aimed at saving the tooth where that is possible."
+       "text": "Care for a tooth with deep decay or a lasting ache, aimed at saving the tooth where that is possible."
       },
       {
-       "title": "Children's dental care",
-       "text": "Gentle visits for young children, including check-ups and guidance for parents on brushing and sweets."
+       "title": "Extractions",
+       "text": "Removal of a tooth that cannot be saved, with aftercare explained before you leave the chair."
       },
       {
-       "title": "Tooth removal and replacement",
-       "text": "When a tooth cannot be saved, we talk through removal and the options for replacing it, at your pace."
+       "title": "Dental care for children",
+       "text": "Gentle check-ups and advice on brushing and sweets for younger patients, with parents welcome beside them."
       }
      ]
     },
     "how": {
-     "title": "From first contact to your first visit",
-     "description": "There is nothing to prepare. Reach out in whichever way is easiest for you.",
+     "title": "From first message to first visit",
+     "description": "There is nothing complicated about getting started.",
      "items": [
       {
        "title": "Get in touch",
-       "text": "Call, send a message on WhatsApp, or fill in the enquiry form on this page. You can also write to care@example.org.",
+       "text": "Call, send a WhatsApp message or fill in the form below. Say what is bothering you and how long it has been going on.",
        "meta": "Step one"
       },
       {
-       "title": "Tell us what is wrong",
-       "text": "Describe the pain, the swelling or the question you have. This helps us understand how soon you should be seen.",
+       "title": "Choose a time",
+       "text": "We suggest a visit time and tell you anything you should bring, such as old dental records or X-rays.",
        "meta": "Step two"
       },
       {
-       "title": "Choose a time",
-       "text": "We suggest an appointment time and tell you what to bring, such as earlier dental records or a list of your medicines.",
+       "title": "Your examination",
+       "text": "The dentist examines your mouth, listens to your concerns and explains what was found in simple words.",
        "meta": "Step three"
       },
       {
-       "title": "Your first visit",
-       "text": "Dr Rao examines you, explains what is found and talks through the options before any treatment is started.",
+       "title": "Decide with full information",
+       "text": "You hear the options and the cost in rupees before any treatment begins, and you choose how to go ahead.",
        "meta": "Step four"
       }
      ]
     },
     "about": {
-     "title": "Why people choose a clinic like this",
+     "title": "Why people choose a small neighbourhood dental clinic",
      "paragraphs": [
-      "Many people put off the dentist because they worry about pain, cost or being judged for waiting too long. A local clinic can answer those worries directly, in person and in plain words.",
-      "At Dr Rao's clinic in Mysuru, the approach is to listen first, examine carefully and explain what is happening in your mouth and why a treatment is suggested. Nothing is started until you have understood the choices, and if you want time to think or to ask your family, that is a reasonable thing to do."
-     ],
-     "imageAlt": "A small model of teeth and a dental mirror on a clean tray in soft daylight.",
-     "imageBrief": "A clean tray holding a small model of teeth and a dental mirror on a wooden counter, with soft daylight falling from a nearby window."
+      "Many people put off the dentist because they fear pain, or because they worry about being told off or sold treatment they do not need. A clinic led by one named dentist can answer those worries directly.",
+      "At Dr Rao's clinic the approach is to listen first, examine carefully and explain what you are looking at. You are free to ask questions, take time to think, and say when you are uncomfortable. Parents, grandparents and children in Mysuru can all be looked after in one place."
+     ]
     },
     "faq": {
-     "title": "Questions people ask before getting in touch",
+     "title": "Questions before you get in touch",
      "faq": [
       {
-       "question": "How do I book an appointment?",
-       "answer": "You can book by calling, sending a WhatsApp message or filling in the enquiry form on this page. Share your name and a short note about the problem, and we will reply with a suitable time."
+       "question": "Do I need an appointment?",
+       "answer": "Booking ahead is the better way, because it lets the clinic set aside time for you. If you are in sudden pain, call or message and explain, and the clinic will tell you what can be done."
       },
       {
-       "question": "Can I ask about cost before I come?",
-       "answer": "Yes, you can ask about cost when you get in touch. The final amount usually depends on what the examination finds, so a firm figure is given only after Dr Rao has seen you."
+       "question": "How much will treatment cost?",
+       "answer": "The cost depends on what the dentist finds, so it cannot be fairly stated before an examination. After checking, you can ask for the amount in rupees and for the options before you agree to anything."
       },
       {
-       "question": "Do you treat children?",
-       "answer": "Yes, children are welcome at the clinic. Tell us your child's age and the concern when you enquire, so we can plan the visit around them."
+       "question": "Will the treatment hurt?",
+       "answer": "Dentists usually numb the area for treatments that would otherwise be painful, but everyone feels it differently. Tell the dentist if you are nervous, and ask for a pause whenever you need one."
+      },
+      {
+       "question": "Can I bring my child?",
+       "answer": "Children can usually be seen at a general dental clinic, but please confirm when you enquire. Mention your child's age and what is worrying you, so the visit can be planned well."
       },
       {
        "question": "What should I bring to the first visit?",
-       "answer": "Bring any earlier dental records or X-rays you have, and a list of medicines you take. If you have none of these, you can still come and we will start with an examination."
+       "answer": "Bring any earlier dental records or X-rays you have, and a list of the medicines you take. This helps the dentist understand your health before starting."
       },
       {
-       "question": "I have a bad toothache. Can I be seen soon?",
-       "answer": "Please call or message us as soon as you can and describe the pain. We will try to offer the earliest suitable time, though availability on any given day can vary."
-      },
-      {
-       "question": "Will treatment hurt?",
-       "answer": "Dental treatment is generally planned to keep you comfortable, but how you feel depends on the problem and the person. Tell Dr Rao about any worries beforehand so that they can be addressed during the visit."
+       "question": "What is the quickest way to book?",
+       "answer": "A phone call or WhatsApp message is the quickest way to book. You can also use the form on this page or write to care@example.org, and the clinic will reply with a suggested time."
       }
      ]
     },
     "visit": {
      "title": "Find the clinic",
-     "description": "Dr Rao's dental clinic is in Mysuru.",
      "paragraphs": [
-      "To avoid you travelling to the wrong place or at the wrong hour, we share the exact address, landmarks and clinic timings when you call, message on WhatsApp or send an enquiry.",
-      "If you are coming from outside the city, tell us and we will help you plan a time that suits your travel."
-     ],
-     "imageAlt": "A tree-lined street in Mysuru in soft morning light.",
-     "imageBrief": "A calm tree-lined street in Mysuru in soft morning light, with a low building entrance and a few parked scooters."
+      "Dr Rao's dental clinic is in Mysuru. Ask for the exact address, a landmark and the current opening hours when you call or message, so you arrive at the right door at the right time.",
+      "If you are coming from outside the city, tell us where you are travelling from and we can help you plan a time that avoids a wasted trip. Please arrive a few minutes early for your first visit."
+     ]
     },
     "contact": {
      "title": "Send an enquiry",
-     "description": "Fill in the short form and we will reply to you. For the quickest answer, call or send a message on WhatsApp.",
+     "description": "Tell us your name, what is troubling you and when you would like to come. The clinic will reply to arrange a time.",
      "paragraphs": [
-      "Tell us your name, the best way to reach you and a line about what you need. You can also write directly to care@example.org."
+      "For the quickest answer, call or send a WhatsApp message. If you prefer to write, use the form or email care@example.org."
      ],
      "button": "Send enquiry"
     }
@@ -290,140 +285,135 @@
   },
   {
    "hi": {
-    "brand": "Dr Rao Dental Clinic",
+    "brand": "Dr Rao Dental Clinic, मैसूरु",
     "hero": {
      "eyebrow": "मैसूरु में डेंटल क्लिनिक",
-     "headline": "मैसूरु में दांतों की देखभाल, शुरू होने से पहले पूरी जानकारी के साथ",
-     "sub": "डॉ. राव का क्लिनिक एक ऐसी जगह है जहाँ आप दांत दर्द, चेक-अप या बच्चे की पहली विज़िट के बारे में पूछ सकते हैं। हमें बताइए कि आपको क्या परेशानी है, और हम आपको आने का समय चुनने में मदद करेंगे।",
+     "headline": "मैसूरु में एक ऐसा डेंटिस्ट जो इलाज से पहले समझाता है",
+     "sub": "डॉ. राव का क्लिनिक बच्चों और बड़ों के दांतों और मसूड़ों की देखभाल करता है। हमें बताइए कि आपको क्या परेशानी है, अपने सवाल पूछिए, और अपने दिन के हिसाब से विज़िट बुक कीजिए।",
      "cta": "विज़िट बुक करें",
-     "secondary": "पूछताछ भेजें",
-     "imageAlt": "सुबह की धूप में एक शांत डेंटल ट्रीटमेंट रूम, जिसमें पीछे की ओर झुकी हुई कुर्सी, साफ औज़ारों की ट्रे और खिड़की के बाहर एक हरा पेड़ है।",
-     "imageBrief": "A quiet dental treatment room in soft morning daylight, a reclined patient chair beside a small tray of clean instruments, a wooden stool nearby, and a window with a green tree outside."
+     "secondary": "कॉल या WhatsApp करें",
+     "imageAlt": "एक डेंटिस्ट के दस्ताने पहने हाथ दांतों का मॉडल पकड़े हुए हैं, और मरीज़ हल्की दिन की रोशनी में डेंटल चेयर पर सीधा बैठा है।",
+     "imageBrief": "Inside a quiet dental treatment room in Mysuru, a dentist in a mask and gloves holds a plaster model of teeth to show a patient seated in a reclined chair. Soft daylight from a window falls on a clean instrument tray."
     },
     "sections": {
      "services": {
-      "title": "क्लिनिक क्या-क्या करता है",
-      "description": "पूरे परिवार के लिए दांतों की सामान्य देखभाल। अगर आपको कुछ ऐसा चाहिए जो यहाँ नहीं लिखा है, तो संपर्क करते समय पूछ लीजिए।",
+      "title": "क्लिनिक में क्या-क्या इलाज होता है",
+      "description": "पूरे परिवार के लिए दांतों की रोज़मर्रा की देखभाल। अगर आपकी समस्या यहां नहीं लिखी है, तो पूछताछ भेजकर हमसे पूछिए।",
       "items": [
        {
         "title": "चेक-अप और सलाह",
-        "text": "आपके दांतों और मसूड़ों की ध्यान से जाँच, और सरल शब्दों में बताना कि क्या ठीक है और किस पर ध्यान देने की ज़रूरत है।"
+        "text": "आपके दांतों और मसूड़ों की ध्यान से जांच, और सीधी-सादी भाषा में यह बताना कि क्या ठीक है और किस पर ध्यान देने की ज़रूरत है।"
        },
        {
-        "title": "सफाई",
-        "text": "रोज़ ब्रश करने के बाद भी जमी रह जाने वाली प्लाक और टार्टर को हटाना, साथ में घर पर मसूड़ों की देखभाल की सलाह।"
+        "title": "सफ़ाई और स्केलिंग",
+        "text": "ब्रश करने के बाद भी जमा रह गई प्लाक और टार्टर की सफ़ाई, जिससे मसूड़ों से खून आने और मुंह की बदबू में मदद मिलती है।"
        },
        {
-        "title": "फिलिंग",
-        "text": "सड़न से खराब हुए दांत की मरम्मत, ताकि चबाना फिर से आरामदायक हो और परेशानी आगे न फैले।"
+        "title": "फिलिंग और मरम्मत",
+        "text": "कैविटी, टूटे दांत और घिसे किनारों का इलाज, ताकि आप फिर से आराम से चबा सकें।"
        },
        {
-        "title": "रूट कैनाल ट्रीटमेंट",
-        "text": "गहरे इंफेक्शन या लगातार दर्द वाले दांत का इलाज, जिसका मकसद जहाँ संभव हो वहाँ दांत को बचाना है।"
+        "title": "रूट कैनाल इलाज",
+        "text": "गहरी सड़न या लगातार दर्द वाले दांत की देखभाल, जिसका मकसद जहां मुमकिन हो वहां दांत को बचाना है।"
+       },
+       {
+        "title": "दांत निकालना",
+        "text": "ऐसे दांत को निकालना जिसे बचाया नहीं जा सकता, और कुर्सी से उठने से पहले बाद की देखभाल समझाना।"
        },
        {
         "title": "बच्चों के दांतों की देखभाल",
-        "text": "छोटे बच्चों के लिए नरमी से भरी विज़िट, जिसमें चेक-अप और माता-पिता के लिए ब्रश करने और मिठाई के बारे में सलाह शामिल है।"
-       },
-       {
-        "title": "दांत निकालना और बदलना",
-        "text": "जब किसी दांत को बचाया नहीं जा सकता, तो हम दांत निकालने और उसकी जगह नया दांत लगाने के विकल्पों के बारे में आपकी सुविधा के अनुसार बात करते हैं।"
+        "text": "छोटे मरीज़ों के लिए नरमी से चेक-अप और ब्रश करने व मीठा खाने पर सलाह, और माता-पिता साथ में रह सकते हैं।"
        }
       ]
      },
      "how": {
-      "title": "पहले संपर्क से पहली विज़िट तक",
-      "description": "आपको कोई तैयारी नहीं करनी है। जो तरीका आपके लिए सबसे आसान हो, उसी से संपर्क करें।",
+      "title": "पहले मैसेज से पहली विज़िट तक",
+      "description": "शुरुआत करने में कोई झंझट नहीं है।",
       "items": [
        {
-        "title": "संपर्क करें",
-        "text": "फोन करें, WhatsApp पर मैसेज भेजें, या इस पेज पर दिया गया पूछताछ फॉर्म भरें। आप care@example.org पर भी लिख सकते हैं।",
+        "title": "हमसे संपर्क करें",
+        "text": "कॉल करें, WhatsApp मैसेज भेजें या नीचे दिया फ़ॉर्म भरें। बताइए कि आपको क्या परेशानी है और कितने समय से है।",
         "meta": "पहला कदम"
        },
        {
-        "title": "बताइए क्या परेशानी है",
-        "text": "अपना दर्द, सूजन या जो भी सवाल हो, उसके बारे में बताइए। इससे हमें समझने में मदद मिलती है कि आपको कितनी जल्दी दिखाना चाहिए।",
+        "title": "समय चुनें",
+        "text": "हम विज़िट का एक समय बताते हैं और यह भी कि आपको क्या साथ लाना है, जैसे पुराने डेंटल रिकॉर्ड या X-ray।",
         "meta": "दूसरा कदम"
        },
        {
-        "title": "समय चुनें",
-        "text": "हम मिलने का एक समय सुझाते हैं और बताते हैं कि क्या लेकर आना है, जैसे पहले के डेंटल रिकॉर्ड या आपकी दवाइयों की सूची।",
+        "title": "आपकी जांच",
+        "text": "डेंटिस्ट आपके मुंह की जांच करते हैं, आपकी चिंताएं सुनते हैं और जो मिला उसे आसान शब्दों में समझाते हैं।",
         "meta": "तीसरा कदम"
        },
        {
-        "title": "आपकी पहली विज़िट",
-        "text": "डॉ. राव आपकी जाँच करते हैं, जो पाया गया उसे समझाते हैं और कोई भी इलाज शुरू करने से पहले विकल्पों के बारे में बात करते हैं।",
+        "title": "पूरी जानकारी के साथ फ़ैसला",
+        "text": "कोई भी इलाज शुरू होने से पहले आप विकल्प और रुपयों में खर्च सुनते हैं, और खुद चुनते हैं कि आगे कैसे बढ़ना है।",
         "meta": "चौथा कदम"
        }
       ]
      },
      "about": {
-      "title": "लोग ऐसा क्लिनिक क्यों चुनते हैं",
+      "title": "लोग छोटा मोहल्ले वाला डेंटल क्लिनिक क्यों चुनते हैं",
       "paragraphs": [
-       "बहुत से लोग दर्द, खर्च या बहुत देर से आने पर डांट सुनने के डर से डेंटिस्ट के पास जाना टालते रहते हैं। एक स्थानीय क्लिनिक इन चिंताओं का जवाब सीधे, आमने-सामने और सरल शब्दों में दे सकता है।",
-       "मैसूरु में डॉ. राव के क्लिनिक में तरीका यह है कि पहले आपकी बात सुनी जाए, ध्यान से जाँच की जाए, और समझाया जाए कि आपके मुँह में क्या हो रहा है और कोई इलाज क्यों सुझाया जा रहा है। जब तक आप विकल्पों को समझ नहीं लेते, कुछ भी शुरू नहीं किया जाता, और अगर आप सोचने के लिए या अपने परिवार से पूछने के लिए समय चाहते हैं, तो यह बिल्कुल ठीक बात है।"
-      ],
-      "imageAlt": "साफ ट्रे पर हल्की धूप में रखा दांतों का एक छोटा मॉडल और डेंटल मिरर।",
-      "imageBrief": "A clean tray holding a small model of teeth and a dental mirror on a wooden counter, with soft daylight falling from a nearby window."
+       "बहुत से लोग डेंटिस्ट के पास जाना टालते रहते हैं, क्योंकि उन्हें दर्द का डर होता है, या यह चिंता कि डांट पड़ेगी या ऐसा इलाज थमा दिया जाएगा जिसकी ज़रूरत नहीं है। जिस क्लिनिक में एक जाने-पहचाने डेंटिस्ट हों, वहां इन चिंताओं का सीधे जवाब मिल सकता है।",
+       "डॉ. राव के क्लिनिक में तरीका यह है कि पहले सुनें, ध्यान से जांच करें और जो दिख रहा है उसे समझाएं। आप बेझिझक सवाल पूछ सकते हैं, सोचने के लिए समय ले सकते हैं, और जब असहज लगे तो बता सकते हैं। मैसूरु में माता-पिता, दादा-दादी और बच्चे, सबकी देखभाल एक ही जगह हो सकती है।"
+      ]
      },
      "faq": {
-      "title": "संपर्क करने से पहले लोग क्या पूछते हैं",
+      "title": "संपर्क करने से पहले के सवाल",
       "faq": [
        {
-        "question": "अपॉइंटमेंट कैसे बुक करूँ?",
-        "answer": "आप फोन करके, WhatsApp पर मैसेज भेजकर या इस पेज पर दिया गया पूछताछ फॉर्म भरकर बुक कर सकते हैं। अपना नाम और परेशानी के बारे में एक छोटा सा नोट भेजिए, और हम आपको उचित समय बताकर जवाब देंगे।"
+        "question": "क्या मुझे अपॉइंटमेंट लेना ज़रूरी है?",
+        "answer": "पहले से बुक करना बेहतर है, क्योंकि इससे क्लिनिक आपके लिए समय अलग रख पाता है। अगर अचानक दर्द हो रहा है, तो कॉल या मैसेज करके बताइए, और क्लिनिक आपको बताएगा कि क्या किया जा सकता है।"
        },
        {
-        "question": "क्या मैं आने से पहले खर्च के बारे में पूछ सकता/सकती हूँ?",
-        "answer": "जी हाँ, संपर्क करते समय आप खर्च के बारे में पूछ सकते हैं। अंतिम रकम आमतौर पर इस पर निर्भर करती है कि जाँच में क्या निकलता है, इसलिए पक्की रकम डॉ. राव के आपको देखने के बाद ही बताई जाती है।"
-       },
-       {
-        "question": "क्या आप बच्चों का इलाज करते हैं?",
-        "answer": "जी हाँ, क्लिनिक में बच्चों का स्वागत है। पूछताछ करते समय अपने बच्चे की उम्र और परेशानी बताइए, ताकि हम विज़िट की योजना उसी के अनुसार बना सकें।"
-       },
-       {
-        "question": "पहली विज़िट में मुझे क्या लाना चाहिए?",
-        "answer": "अगर आपके पास पहले के कोई डेंटल रिकॉर्ड या X-ray हैं तो उन्हें लाइए, और जो दवाइयाँ आप लेते हैं उनकी सूची भी लाइए। अगर इनमें से कुछ भी नहीं है, तब भी आप आ सकते हैं और हम जाँच से शुरुआत करेंगे।"
-       },
-       {
-        "question": "मुझे दांत में बहुत दर्द है। क्या मुझे जल्दी दिखाया जा सकता है?",
-        "answer": "कृपया जितनी जल्दी हो सके हमें फोन करें या मैसेज भेजें और अपना दर्द बताएँ। हम सबसे जल्दी का उचित समय देने की कोशिश करेंगे, हालाँकि किसी भी दिन समय मिलना अलग-अलग हो सकता है।"
+        "question": "इलाज में कितना खर्च आएगा?",
+        "answer": "खर्च इस पर निर्भर करता है कि डेंटिस्ट को जांच में क्या मिलता है, इसलिए जांच से पहले सही-सही नहीं बताया जा सकता। जांच के बाद आप रुपयों में रकम और विकल्प पूछ सकते हैं, किसी भी बात के लिए हां कहने से पहले।"
        },
        {
         "question": "क्या इलाज में दर्द होगा?",
-        "answer": "दांतों का इलाज आमतौर पर इस तरह प्लान किया जाता है कि आपको आराम रहे, लेकिन आपको कैसा लगेगा यह समस्या और व्यक्ति पर निर्भर करता है। अपनी किसी भी चिंता के बारे में डॉ. राव को पहले ही बता दीजिए, ताकि विज़िट के दौरान उस पर ध्यान दिया जा सके।"
+        "answer": "जिन इलाजों में वरना दर्द होता, उनमें डेंटिस्ट आमतौर पर उस जगह को सुन्न कर देते हैं, लेकिन हर किसी को अलग महसूस होता है। अगर आप घबराए हुए हैं तो डेंटिस्ट को बताइए, और जब भी ज़रूरत हो रुकने के लिए कहिए।"
+       },
+       {
+        "question": "क्या मैं अपने बच्चे को ला सकता हूं?",
+        "answer": "आमतौर पर सामान्य डेंटल क्लिनिक में बच्चों को दिखाया जा सकता है, लेकिन पूछताछ करते समय कृपया पक्का कर लें। अपने बच्चे की उम्र और आपको क्या चिंता है, यह बताइए, ताकि विज़िट की अच्छी तैयारी हो सके।"
+       },
+       {
+        "question": "पहली विज़िट पर मुझे क्या लाना चाहिए?",
+        "answer": "पहले के कोई भी डेंटल रिकॉर्ड या X-ray जो आपके पास हों, और जो दवाइयां आप लेते हैं उनकी सूची साथ लाइए। इससे डेंटिस्ट को शुरू करने से पहले आपकी सेहत समझने में मदद मिलती है।"
+       },
+       {
+        "question": "बुक करने का सबसे तेज़ तरीका क्या है?",
+        "answer": "फ़ोन कॉल या WhatsApp मैसेज बुक करने का सबसे तेज़ तरीका है। आप इस पेज का फ़ॉर्म भी भर सकते हैं या care@example.org पर लिख सकते हैं, और क्लिनिक एक सुझाए गए समय के साथ जवाब देगा।"
        }
       ]
      },
      "visit": {
-      "title": "क्लिनिक कैसे पहुँचें",
-      "description": "डॉ. राव का डेंटल क्लिनिक मैसूरु में है।",
+      "title": "क्लिनिक कैसे पहुंचें",
       "paragraphs": [
-       "ताकि आप गलत जगह या गलत समय पर न पहुँच जाएँ, जब आप फोन करते हैं, WhatsApp पर मैसेज करते हैं या पूछताछ भेजते हैं, तब हम आपको सही पता, आसपास की पहचान की जगहें और क्लिनिक का समय बता देते हैं।",
-       "अगर आप शहर के बाहर से आ रहे हैं, तो हमें बताइए और हम आपकी यात्रा के हिसाब से समय तय करने में मदद करेंगे।"
-      ],
-      "imageAlt": "सुबह की हल्की रोशनी में मैसूरु की पेड़ों से घिरी एक सड़क।",
-      "imageBrief": "A calm tree-lined street in Mysuru in soft morning light, with a low building entrance and a few parked scooters."
+       "डॉ. राव का डेंटल क्लिनिक मैसूरु में है। कॉल या मैसेज करते समय पूरा पता, कोई पहचान की जगह और अभी के खुलने के समय पूछ लीजिए, ताकि आप सही दरवाज़े पर सही समय पर पहुंचें।",
+       "अगर आप शहर के बाहर से आ रहे हैं, तो बताइए कि आप कहां से आ रहे हैं, और हम ऐसा समय तय करने में मदद करेंगे जिससे आपका चक्कर बेकार न जाए। कृपया पहली विज़िट पर कुछ मिनट पहले पहुंचें।"
+      ]
      },
      "contact": {
       "title": "पूछताछ भेजें",
-      "description": "छोटा सा फॉर्म भरिए और हम आपको जवाब देंगे। सबसे जल्दी जवाब के लिए फोन करें या WhatsApp पर मैसेज भेजें।",
+      "description": "हमें अपना नाम बताइए, आपको क्या परेशानी है और आप कब आना चाहेंगे। क्लिनिक समय तय करने के लिए आपको जवाब देगा।",
       "paragraphs": [
-       "हमें अपना नाम, आपसे संपर्क करने का सबसे अच्छा तरीका और एक लाइन में बताइए कि आपको क्या चाहिए। आप सीधे care@example.org पर भी लिख सकते हैं।"
+       "सबसे तेज़ जवाब के लिए कॉल करें या WhatsApp मैसेज भेजें। अगर आप लिखना पसंद करते हैं, तो फ़ॉर्म भरें या care@example.org पर ईमेल करें।"
       ],
       "button": "पूछताछ भेजें"
      }
     },
     "nav": {
      "services": "हम क्या करते हैं",
-     "how": "यह कैसे काम करता है",
+     "how": "कैसे होता है",
      "faq": "सवाल",
      "visit": "आइए",
      "contact": "संपर्क"
     },
     "seo": {
-     "title": "Dental clinic in Mysuru | Enquire, call or book",
-     "description": "Dr Rao dental clinic in Mysuru. Send an enquiry, call or message on WhatsApp to ask about check-ups, cleaning, fillings and to book a visit."
+     "title": "Dental clinic in Mysuru | Enquire, call or book a visit",
+     "description": "Dr Rao dental clinic in Mysuru for check-ups, cleaning, fillings and more. Send an enquiry, call or message on WhatsApp to book a visit."
     }
    }
   }
