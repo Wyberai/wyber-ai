@@ -27,6 +27,13 @@ export const generate: Generate = async ({ system, user, schema, model, maxToken
   return JSON.parse(text)
 }
 
+/** Our own messages are written for people. A service's error text (status codes, JSON, request ids) is not. */
+export function plainError(e: unknown): string {
+  const message = e instanceof Error ? e.message : ''
+  const technical = !message || /^d{3}|[{}]|request_id|invalid_request|ECONN|fetch failed|Unexpected token|JSON/.test(message)
+  return technical ? 'This check could not run just now. You have not been charged. Please try again.' : message
+}
+
 export type ExecOutcome =
   | { ok: true; status: 200; result: ActionResult; cost: number; creditsRemaining: number }
   | { ok: false; status: number; body: Record<string, unknown> }
@@ -75,7 +82,8 @@ export async function executeAction(admin: SupabaseClient, userId: string, proje
       publishedHtml,
     }, { generate, browse })
   } catch (e) {
-    return { ok: false, status: 422, body: { error: e instanceof Error ? e.message : 'The check could not run.', cost: 0 } }
+    console.error('[dev-actions]', actionId, e)
+    return { ok: false, status: 422, body: { error: plainError(e), cost: 0 } }
   }
 
   const { data: deducted, error: deductErr } = await admin.rpc('deduct_credits', { p_user_id: userId, p_amount: cost })

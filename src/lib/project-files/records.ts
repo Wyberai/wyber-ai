@@ -15,6 +15,7 @@ interface ProjectRow {
   memory_summary?: string | null
   published_url?: string | null
   is_public?: boolean | null
+  project_type?: string | null
 }
 
 /** A table that cannot be read gives null, so a file can say "not read" instead of "nothing". */
@@ -51,6 +52,7 @@ export async function loadProjectRecords(db: Db, project: ProjectRow): Promise<P
 
   return {
     name: String(project.name ?? ''),
+    mobile: project.project_type === 'mobile',
     files: project.files ?? {},
     knowledge: String(project.knowledge ?? ''),
     memory: String(project.memory_summary ?? ''),

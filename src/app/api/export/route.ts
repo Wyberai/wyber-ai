@@ -11,6 +11,7 @@ import { hostingFiles, hostingGuide, viteConfigFiles } from '@/lib/hosting-files
 import { toNextProject, nextExportBlocker } from '@/lib/next-export';
 import { buildProjectFiles, atProjectPaths } from '@/lib/project-files/build';
 import { loadProjectRecords } from '@/lib/project-files/records';
+import { freshenDoc } from '@/lib/project-files/freshen';
 import { standaloneFileName, toStandaloneHtml } from '@/lib/standalone-html';
 import { flutterExportEnabled, flutterFromProjectFiles } from '@/lib/flutter-app';
 
@@ -153,14 +154,21 @@ async function handleExport(projectId: string | null, format: string | null) {
       extras['docs/PROJECT.md'] = projectDocument(files, { name: String(project.name ?? '') });
     }
     // The project files. The download still works if the history behind them cannot be read.
-    try { Object.assign(extras, atProjectPaths(buildProjectFiles(await loadProjectRecords(supabase, project)))) } catch (e) { console.error('[export] project files failed', projectId, e) }
+    // Written from the files as they leave, so the package list and run commands match the download.
+    try {
+      const fresh = atProjectPaths(buildProjectFiles(await loadProjectRecords(supabase, { ...project, files })))
+      for (const [path, content] of Object.entries(fresh)) {
+        const saved = (files as Record<string, { content?: string } | string>)[path]
+        extras[path] = freshenDoc(typeof saved === 'string' ? saved : saved?.content, content)
+      }
+    } catch (e) { console.error('[export] project files failed', projectId, e) }
     // A README at the top, where a developer or GitHub looks first: the project's own README from the project files, unless one is already there.
     if (!('README.md' in files) && !('README.md' in extras)) {
-      const own = (files as Record<string, { content?: string } | string>)['docs/wyber/README.md'] ?? extras['docs/wyber/README.md'];
-      const body = typeof own === 'string' ? own : own?.content;
+      const own = extras['docs/wyber/README.md'] ?? (files as Record<string, { content?: string } | string>)['docs/wyber/README.md'];
+      const body = typeof own === 'string' ? own : (own as { content?: string } | undefined)?.content;
       if (body) extras['README.md'] = body;
     }
-    for (const [path, content] of Object.entries(extras)) if (!(path in files)) zip.file(path, content);
+    for (const [path, content] of Object.entries(extras)) if (!(path in files) || path.startsWith('docs/wyber/')) zip.file(path, content);
 
     const hasSupabaseEnv = Object.keys(files).some(p => /supabase/i.test(p));
     const looksMobile = project.project_type === 'mobile' || Object.keys(files).some(p => /^(src\/)?screens\//i.test(p));

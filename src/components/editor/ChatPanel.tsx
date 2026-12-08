@@ -4588,7 +4588,8 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                     { label: t('quickActionDarkMode'), prompt: 'Add a dark/light mode toggle with persistent theme. Use CSS variables for all colors.' },
                     ...(supabaseConnected ? [] : [{ label: t('quickActionConnectSupabase'), prompt: 'Connect Supabase for real auth and database. Replace all mock data with live queries.' }]),
                     { label: t('quickActionAddSettings'), prompt: 'Add a Settings page with profile info, notification preferences, and theme toggle.' },
-                    { label: t('quickActionMakeResponsive'), prompt: 'Make the entire app fully responsive. Mobile-first layout, collapsible sidebar, stacked cards on small screens.' },
+                    // A phone app has one screen size to fit; "make responsive" means nothing there.
+                    ...(projectType === 'mobile' ? [] : [{ label: t('quickActionMakeResponsive'), prompt: 'Make the entire app fully responsive. Mobile-first layout, collapsible sidebar, stacked cards on small screens.' }]),
                   ]
                 : [
                     { label: t('quickActionCrmDashboard'), prompt: 'Build a CRM dashboard with leads table, pipeline columns, and KPI cards.' },

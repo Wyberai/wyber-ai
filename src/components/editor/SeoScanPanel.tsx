@@ -214,7 +214,7 @@ export function SeoScanPanel({ projectId, projectType: projectTypeProp, onSwitch
       )}
 
       {phase !== 'idle' && (
-        <div style={{ border: '1px solid var(--ide-border)', borderRadius: 10, overflow: 'hidden' }}>
+        <div style={{ flexShrink: 0, border: '1px solid var(--ide-border)', borderRadius: 10, overflow: 'hidden' }}>
           <div style={{ padding: '10px 12px', fontSize: 12, fontWeight: 700, color: 'var(--ide-text)', background: 'var(--bg-surface, #16181d)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span>{phase === 'preview' ? "We'll check all of this:" : phase === 'scanning' ? 'Scanning…' : developer ? 'SEO & Marketing Beast scan' : PLAIN_GOOGLE.heading}</span>
             {phase === 'done' && report && (

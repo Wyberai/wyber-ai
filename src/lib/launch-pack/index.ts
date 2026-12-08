@@ -235,8 +235,8 @@ export function buildLaunchPack(i: PackInput): Record<string, string> {
   const f = factsOf(i.files)
   const now = new Date().toISOString()
   const code = Object.fromEntries(Object.entries(i.files).filter(([p]) => !p.startsWith('docs/')))
-  const docs = atProjectPaths(buildProjectFiles(i.records ? { ...i.records, files: code, planned: i.plan ? plannedText(i.plan) : i.records.planned } : {
-    name: i.name, files: code, knowledge: '', memory: '', publishedUrl: null,
+  const docs = atProjectPaths(buildProjectFiles(i.records ? { ...i.records, files: code, planned: i.plan ? plannedText(i.plan) : i.records.planned, mobile: i.kind === 'mobile' } : {
+    name: i.name, mobile: i.kind === 'mobile', files: code, knowledge: '', memory: '', publishedUrl: null,
     requests: [{ at: now, text: i.prompt }], changes: [{ at: now, asked: i.prompt, files: Object.keys(code) }], restorePoints: [], builds: [], errors: null,
     planned: i.plan ? plannedText(i.plan) : undefined,
   }))

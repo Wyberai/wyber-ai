@@ -31,7 +31,8 @@ export function routesOf(files: Files): string[] {
 export function tablesOf(files: Files): { table: string; columns: string[] }[] {
   const tables = new Map<string, string[]>()
   for (const [path, v] of Object.entries(files)) {
-    if (!path.endsWith('.sql')) continue
+    // A build keeps its tables as backend/database.sql.txt so the preview never tries to read them.
+    if (!/\.sql(\.txt)?$/.test(path)) continue
     const sql = text(v).replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/--[^\n]*/g, ' ')
     for (const m of sql.matchAll(/\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?([\w."]+)\s*\(([\s\S]*?)\)\s*;/gi)) {
       // Split on top-level commas only: numeric(10,2) is one column.

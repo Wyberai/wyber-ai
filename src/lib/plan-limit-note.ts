@@ -12,5 +12,5 @@ export function isPlanLimitResponse(status: number, body?: { error?: unknown } |
 }
 
 export const PLAN_LIMIT_NOTE =
-  `You have used today's ${FREE_PLAN_PREVIEWS_PER_DAY} free plan previews, so I could not plan this one first. ` +
-  `Your build still works: reply "go ahead" and I will build it. The previews come back within 24 hours.`
+  `You have used today's ${FREE_PLAN_PREVIEWS_PER_DAY} free plan previews, so I am building this one without showing a plan first. ` +
+  `There is nothing you need to do. The previews come back within 24 hours.`

@@ -2,6 +2,7 @@
 // was recorded as it happened. Nothing is guessed. A file with nothing to say says so, and says how to fill it in.
 // They are made fresh when asked for, so they match the project as it is then. Safe for the browser.
 
+import { buildExpoProject } from '../expo-project'
 import { envNames, envExample, routesOf, tablesOf, packagesOf } from '@/lib/project-docs'
 import { protectedPatterns } from '@/lib/protected-files'
 import { PROJECT_RULES_TEMPLATE } from '@/lib/project-rules-template'
@@ -28,6 +29,8 @@ export interface ProjectRecords {
   errors: { at: string; message: string; count: number }[] | null
   /** What the first build already knew (brief, plan, data model), written from its own structured data. Shown only where the person has written nothing, and labelled as planned by WyberAi. */
   planned?: { purpose: string; design: string; flows: string; acceptance: string; roadmap: string; decisions: string; rules: string }
+  /** A phone app. Its saved files are source only (sometimes with a leftover web page), so the facts are read from the Expo project they become. */
+  mobile?: boolean
 }
 
 const text = (v: { content?: string } | string): string => (typeof v === 'string' ? v : (v?.content ?? ''))
@@ -104,7 +107,7 @@ function factsOf(files: ProjectRecords['files']): Facts {
     for (const m of source.matchAll(/(?:\/\/|\/\*)\s*(?:TODO|FIXME)\b:?\s*(.*?)(?:\*\/)?$/gm)) todos.push(`${oneLine(m[1] || 'no description', 120)} (\`${path}\`)`)
   }
   const secured = new Set<string>()
-  for (const path of paths.filter(p => p.endsWith('.sql'))) {
+  for (const path of paths.filter(p => /\.sql(\.txt)?$/.test(p))) {
     for (const m of text(files[path]).matchAll(/alter\s+table\s+(?:if\s+exists\s+)?([\w."]+)\s+enable\s+row\s+level\s+security/gi)) secured.add(m[1].replace(/"/g, '').replace(/^public\./i, ''))
   }
   let pkg: { scripts?: Record<string, string>; devDependencies?: Record<string, string>; dependencies?: Record<string, string> } = {}
@@ -141,7 +144,8 @@ export type ProjectFileName = (typeof PROJECT_FILE_NAMES)[number]
 
 export function buildProjectFiles(records: ProjectRecords): Record<ProjectFileName, string> {
   const name = records.name.trim() || 'This project'
-  const f = factsOf(records.files)
+  const files = records.mobile ? buildExpoProject(records.files, { name }).files : records.files
+  const f = factsOf(files)
   const knowledge = withoutSecrets(records.knowledge)
   const memory = withoutSecrets(records.memory).trim()
   const sections = knowledgeSections(knowledge)
@@ -157,7 +161,7 @@ export function buildProjectFiles(records: ProjectRecords): Record<ProjectFileNa
   const pl = records.planned
   // The person's own words win. With none, the plan the build was made from is shown, and says so.
   const withPlan = (own: string, planned: string | undefined, hint: string): string => own || (planned ? `_Planned by WyberAi from your request and the build plan. Write your own under “${hint}” in the Knowledge tab and it replaces this._\n\n${planned}` : writeUnder(hint))
-  const found = checkApp(records.files)
+  const found = checkApp(files)
   const kind = f.mobile ? 'mobile app (Expo / React Native)' : 'web app'
   const runSteps = f.scripts.length
     ? `\`\`\`\nnpm install\n${f.scripts.map(([k]) => (k === 'start' ? 'npm start' : `npm run ${k}`)).join('\n')}\n\`\`\`\n\nThe commands come from package.json. Run the one you need.`
@@ -193,7 +197,7 @@ export function buildProjectFiles(records: ProjectRecords): Record<ProjectFileNa
       'This describes the files only. It does not check the database that is actually running.'),
     'API_DOCUMENTATION.md': doc('Server addresses and outside services', FROM_CODE,
       part('Server files', list(f.server.map(p => {
-        const methods = [...text(records.files[p]).matchAll(/export\s+(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE)\b/g)].map(m => m[1])
+        const methods = [...text(files[p]).matchAll(/export\s+(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE)\b/g)].map(m => m[1])
         return `- \`${p}\`: ${methods.length ? methods.join(', ') : 'methods not detected'}`
       }), 'This project has no server files, so it offers no addresses of its own.')),
       part('Outside services', bullets([...f.hosts.keys()], 'No fixed outside web addresses were found.'))),

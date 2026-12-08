@@ -8,7 +8,7 @@
 // idempotent cache can never return the old picture) and PINS the new
 // permanent URL into the source — preview and publish both ship it.
 // Uploads are free; regens charge credits (server-priced).
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, useEffect } from 'react';
 import { useEditorStore } from '@/store/editor';
 import { extractImageDirectives, replaceTokenInFiles, gradientDataUri } from '@/lib/image-directives';
 import { persistProjectFiles } from '@/lib/persist-project';
@@ -32,10 +32,23 @@ export function ImagesPanel({ projectId }: { projectId?: string }) {
   const { files, setFiles, project, setCredits, credits } = useEditorStore();
   const resolvedProjectId = projectId || project?.id;
 
+  // Pictures already made for the placeholders in the code, so the list shows what the preview shows.
+  const [made, setMade] = useState<Record<string, string>>({});
+  const tokens = useMemo(() => JSON.stringify(extractImageDirectives(files).map(d => ({ token: d.token, prompt: d.prompt, ratio: d.ratio }))), [files]);
+  useEffect(() => {
+    if (!resolvedProjectId || tokens === '[]') return;
+    let stale = false;
+    fetch('/api/images/resolve-directives', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: resolvedProjectId, directives: JSON.parse(tokens), cachedOnly: true }) })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => { if (!stale && data?.urls) setMade(data.urls); })
+      .catch(() => {});
+    return () => { stale = true; };
+  }, [resolvedProjectId, tokens]);
+
   const entries = useMemo<ImageEntry[]>(() => {
     const out: ImageEntry[] = [];
     for (const d of extractImageDirectives(files)) {
-      out.push({ key: d.token, kind: 'directive', prompt: d.prompt, ratio: d.ratio, thumb: gradientDataUri(d.prompt, d.ratio) });
+      out.push({ key: d.token, kind: 'directive', prompt: d.prompt, ratio: d.ratio, thumb: made[d.token] ?? gradientDataUri(d.prompt, d.ratio) });
     }
     const seen = new Set<string>();
     for (const val of Object.values(files)) {
@@ -47,7 +60,7 @@ export function ImagesPanel({ projectId }: { projectId?: string }) {
       }
     }
     return out;
-  }, [files]);
+  }, [files, made]);
 
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [transparent, setTransparent] = useState<Record<string, boolean>>({});

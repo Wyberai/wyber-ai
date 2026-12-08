@@ -7,6 +7,7 @@ import { openPullRequest } from '@/lib/github/pull-request';
 import { filesAPushWouldReplace, replaceWarning } from '@/lib/github/first-push';
 import { buildProjectFiles, atProjectPaths, codeOnly } from '@/lib/project-files/build';
 import { loadProjectRecords } from '@/lib/project-files/records';
+import { freshenDoc } from '@/lib/project-files/freshen';
 import { listBranches, createBranch, switchBranch, BranchError } from '@/lib/github/branches';
 import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan';
 import { githubIsOwnerOnly, GITHUB_OWNER_ONLY_MESSAGE } from '@/lib/github-owner-only';
@@ -146,7 +147,12 @@ export async function POST(req: NextRequest) {
           if (row) {
             const built = buildProjectFiles(await loadProjectRecords(supabase, { ...row, files: toPush }));
             const guide = atProjectPaths(await isPrivateRepo(conn.access_token, String(project.github_repo)) ? built : codeOnly(built));
-            toPush = { ...Object.fromEntries(Object.entries(guide).map(([path, content]) => [path, { content }])), ...toPush };
+            const pushed = toPush as Record<string, { content?: string } | string>;
+            const written = Object.entries(guide).map(([path, content]) => {
+              const saved = pushed[path];
+              return [path, { content: freshenDoc(typeof saved === 'string' ? saved : saved?.content, content) }];
+            });
+            toPush = { ...toPush, ...Object.fromEntries(written) };
           }
         } catch (e) { console.error('[github] project files left out of this push', projectId, e) }
       }

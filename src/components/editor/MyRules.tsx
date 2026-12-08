@@ -37,7 +37,7 @@ export function MyRules() {
   };
 
   return (
-    <div style={{ flexShrink: 0, maxHeight: '60%', overflowY: 'auto', borderTop: '1px solid var(--ide-border)', padding: '10px 14px' }}>
+    <div style={{ flexShrink: 0, borderTop: '1px solid var(--ide-border)', padding: '10px 14px' }}>
       <button type="button" aria-expanded={open} onClick={() => setOpen(v => !v)}
         style={{ width: '100%', display: 'flex', justifyContent: 'space-between', gap: 8, background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--ide-text)', fontSize: 12, fontWeight: 700, textAlign: 'left' }}>
         <span>My rules (all projects){saved.content.trim() ? (saved.enabled ? ' · on' : ' · off') : ''}</span>

@@ -150,6 +150,17 @@ export interface GenerateAndPersistResult {
   wasGenerated: boolean
 }
 
+/** The picture already made for this prompt, if any. Never generates, so it never costs anything. */
+export async function cachedImageUrl(admin: SupabaseClient, prompt: string, size: string, scope: string, variant = ''): Promise<string | null> {
+  try {
+    const { data } = admin.storage.from(GENERATED_IMAGES_BUCKET).getPublicUrl(imageKey(scope, prompt, size, variant))
+    if (!data?.publicUrl) return null
+    return (await fetch(data.publicUrl, { method: 'HEAD' })).ok ? data.publicUrl : null
+  } catch {
+    return null
+  }
+}
+
 /** Generate + persist in one step. Returns a permanent URL (or null on any
  * failure) plus whether a real generation happened.
  *
@@ -171,13 +182,8 @@ export async function generateAndPersistImage(
   // skips this — combined with a fresh variant nonce it guarantees a NEW image
   // at a NEW URL instead of the cached original.
   if (!opts?.force) {
-    try {
-      const { data } = admin.storage.from(GENERATED_IMAGES_BUCKET).getPublicUrl(key)
-      if (data?.publicUrl) {
-        const head = await fetch(data.publicUrl, { method: 'HEAD' })
-        if (head.ok) return { url: data.publicUrl, wasGenerated: false }
-      }
-    } catch { /* fall through to generation */ }
+    const cached = await cachedImageUrl(admin, prompt, size, scope, variant)
+    if (cached) return { url: cached, wasGenerated: false }
   }
 
   const b64 = await generateImageB64(prompt, size, opts)

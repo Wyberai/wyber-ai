@@ -1,5 +1,6 @@
 // One-click connectors: the same small, tested file every time, with no AI and no credits. Only services whose value is PUBLIC by design are here (it is
 // meant to sit in the browser), so nothing secret is written into an app. The value is checked strictly before it goes anywhere near code.
+import { fillOwnerWhatsApp } from './site-contact'
 
 export interface Kit { id: string; name: string; does: string; label: string; placeholder: string; parse: (typed: string) => string | null; source: (value: string) => string }
 
@@ -30,7 +31,7 @@ export const KITS: Kit[] = [
     id: 'whatsapp-button', name: 'WhatsApp chat button', does: 'A button visitors tap to message you on WhatsApp.', label: 'Your number with country code', placeholder: '+91 98450 12345',
     parse: v => { const d = v.replace(/[\s()+-]/g, ''); return /^[1-9]\d{9,14}$/.test(d) ? d : null },
     source: number => head('puts a WhatsApp button in the corner of the app.')
-      + `const NUMBER = ${JSON.stringify(number)}\nif (typeof document !== 'undefined' && !document.getElementById('wyber-whatsapp')) {\n  const a = document.createElement('a')\n  a.id = 'wyber-whatsapp'\n  a.href = 'https://wa.me/' + NUMBER\n  a.target = '_blank'\n  a.rel = 'noopener noreferrer'\n  a.textContent = 'WhatsApp'\n  a.setAttribute('aria-label', 'Message us on WhatsApp')\n  a.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483000;background:#25D366;color:#06210f;font:700 14px/1 system-ui,sans-serif;padding:14px 18px;border-radius:999px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.25)'\n  const add = () => document.body.appendChild(a)\n  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add)\n}\nexport {}\n`,
+      + `const NUMBER = ${JSON.stringify(number)}\nif (typeof document !== 'undefined' && !document.getElementById('wyber-whatsapp')) {\n  const a = document.createElement('a')\n  a.id = 'wyber-whatsapp'\n  a.href = 'https://wa.me/' + NUMBER\n  a.target = '_blank'\n  a.rel = 'noopener noreferrer'\n  a.textContent = 'WhatsApp'\n  a.setAttribute('aria-label', 'Message us on WhatsApp')\n  a.style.cssText = 'position:fixed;right:16px;bottom:80px;z-index:2147483000;background:#25D366;color:#06210f;font:700 14px/1 system-ui,sans-serif;padding:14px 18px;border-radius:999px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.25)'\n  const add = () => document.body.appendChild(a)\n  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add)\n}\nexport {}\n`,
   },
 ]
 
@@ -50,7 +51,8 @@ export function addKit(files: Record<string, FileVal>, id: string, typed: string
   const app = ['src/App.tsx', 'src/App.jsx'].find(p => p in files)
   if (!app) return { ok: false, reason: 'One-click connectors work on web apps and websites (a project with src/App).' }
   if (/from ['"]react-native['"]/.test(text(files[app]))) return { ok: false, reason: 'This is a phone app. Use Crash reports and usage in Developer mode instead.' }
-  const written: Record<string, string> = { [kitPath(id)]: kit.source(value) }
+  // The same number also switches on the site's own enquiry form, if it was waiting for one.
+  const written: Record<string, string> = { [kitPath(id)]: kit.source(value), ...(id === 'whatsapp-button' ? fillOwnerWhatsApp(files, value) : {}) }
   const line = `import './integrations/${id}';\n`
   if (!text(files[app]).includes(`./integrations/${id}`)) written[app] = line + text(files[app])
   return { ok: true, written }

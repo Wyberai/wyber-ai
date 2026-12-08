@@ -5,11 +5,12 @@ import { Download, MessageCircle, Pencil, Plus, Printer, Search, Trash2, Upload 
 import { Badge, Button, Card, Drawer, EmptyState, Input } from '../wyber-ui'
 import { APP, type Entity, type Row } from '../schema'
 import { list } from '../lib/db'
-import { childrenOf, computedValue, formatMoney, formatValue, hasSample, isFinal, isOverdue, reminderEligible, reminderLink, titleOf } from '../lib/logic'
+import { billsFor, childrenOf, computedValue, formatMoney, formatValue, hasSample, isFinal, isOverdue, reminderEligible, reminderLink, titleOf } from '../lib/logic'
 import { downloadCsv, toCsv } from '../lib/csv'
 import type { Api } from './api'
 import FormDialog from './FormDialog'
 import CsvImport from './CsvImport'
+import { today } from '../lib/db'
 
 const control = 'h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
@@ -20,6 +21,29 @@ function StatusPill({ final, text }: { final: boolean; text: string }) {
       {final ? null : <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-primary" />}
       {text}
     </span>
+  )
+}
+
+function BillRunCard({ api }: { api: Api }) {
+  const [month, setMonth] = useState(today().slice(0, 7))
+  const [said, setSaid] = useState('')
+  const make = () => {
+    const due = billsFor(api.store, month)
+    due.bills.forEach(bill => api.create(APP.billRun!.bills, bill))
+    const parts = [due.bills.length ? due.bills.length + (due.bills.length === 1 ? ' bill made.' : ' bills made.') : 'No new bills for this month.']
+    if (due.already) parts.push(due.already + ' already billed for it.')
+    if (due.noPrice.length) parts.push('Add a price for: ' + due.noPrice.join(', ') + '.')
+    setSaid(parts.join(' '))
+  }
+  return (
+    <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4" data-noprint>
+      <div>
+        <label htmlFor="bill-month" className="mb-1.5 block text-sm font-medium text-foreground">Month to bill</label>
+        <input id="bill-month" type="month" value={month} onChange={e => { setMonth(e.target.value); setSaid('') }} className={control} />
+      </div>
+      <Button onClick={make}>Make the bills</Button>
+      <p className="text-sm text-muted-foreground" aria-live="polite">{said || 'Each bill is what the person took that month, times their price.'}</p>
+    </div>
   )
 }
 
@@ -116,6 +140,8 @@ export default function EntityPage(props: { entity: Entity; api: Api }) {
           <Button size="sm" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />{'Add ' + entity.singular.toLowerCase()}</Button>
         </div>
       </header>
+
+      {APP.billRun && entity.id === APP.billRun.bills ? <BillRunCard api={api} /> : null}
 
       {all.length > 0 ? (
         <div className="flex flex-wrap items-center gap-3" data-noprint>

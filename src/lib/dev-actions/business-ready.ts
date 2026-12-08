@@ -56,7 +56,7 @@ export function businessReadiness(ctx: ActionContext): ActionResult {
   const data = dataReadiness(ctx)
   const collects = /<form[\s>]|<input[\s>]|<textarea[\s>]/i.test(all)
   const lost = data.findings.some(f => f.id === 'data-in-memory' || f.id === 'data-browser-only')
-  if (collects) check('records', !lost, 'What people enter is kept', { id: 'records-lost', severity: 'high', title: 'What people enter does not reach you', detail: 'It stays in their own browser or disappears on reload, so you never see it.', fix: 'Connect a database (More, then Save customer data), or ask the AI to send form entries to you.' })
+  if (collects) check('records', !lost, 'What people enter is kept', { id: 'records-lost', severity: 'high', title: 'What people enter does not reach you', detail: 'It stays in their own browser or disappears on reload, so you never see it.', fix: 'Press Login & data at the top to connect a database, or ask the AI to send form entries to you.' })
   const exposed = data.findings.filter(f => f.id === 'rls-off' || f.id === 'policy-open' || f.id === 'fake-login')
   if (exposed.length) { findings.push({ id: 'records-open', severity: 'critical', title: "Customers' records are not protected", detail: exposed[0].title, fix: 'Run Data readiness and fix what it marks critical or high before real people use it.' }); blocked.add('records') }
 

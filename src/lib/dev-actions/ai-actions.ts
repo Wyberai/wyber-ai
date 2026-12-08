@@ -108,14 +108,19 @@ export async function writeTests(ctx: ActionContext, gen: Generate): Promise<Act
 
 // ── Sample data ──────────────────────────────────────────────────────────────
 
-const SEED_SCHEMA = { type: 'object', additionalProperties: false, required: ['tables', 'notes'], properties: { tables: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'rows'], properties: { name: { type: 'string' }, rows: { type: 'array', items: { type: 'object', additionalProperties: true } } } } }, notes: { type: 'array', items: { type: 'string' } } } }
+const SEED_SCHEMA = { type: 'object', additionalProperties: false, required: ['tables', 'notes'], properties: { tables: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'rowsJson'], properties: { name: { type: 'string' }, rowsJson: { type: 'string' } } } }, notes: { type: 'array', items: { type: 'string' } } } }
 
 const SEED_SYSTEM = `You write realistic sample data for a web app so it does not open empty.
-Read the data shapes in the project (SQL, types, schema files, or the way the code reads and writes records) and produce 6 to 10 rows per table, with the exact column names the project uses. Make values plausible for the app's subject and varied: names, dates within the last 90 days, amounts that make sense. Use fake people only: example.com emails, no real phone numbers. If a table has foreign keys, reuse ids from the rows you wrote for the other table. If you cannot tell the columns of a table, leave that table out and say so in notes.`
+Read the data shapes in the project (SQL, types, schema files, or the way the code reads and writes records) and produce 6 to 10 rows per table, with the exact column names the project uses. Make values plausible for the app's subject and varied: names, dates within the last 90 days, amounts that make sense. Use fake people only: example.com emails, no real phone numbers. If a table has foreign keys, reuse ids from the rows you wrote for the other table. If you cannot tell the columns of a table, leave that table out and say so in notes. For each table, rowsJson is the rows written as one JSON array of objects, as text.`
+
+const rowsOf = (table: Record<string, unknown>): unknown[] => {
+  if (Array.isArray(table.rows)) return table.rows
+  try { const parsed = JSON.parse(String(table.rowsJson ?? '')); return Array.isArray(parsed) ? parsed : [] } catch { return [] }
+}
 
 export async function seedData(ctx: ActionContext, gen: Generate): Promise<ActionResult> {
   const raw = asRecord(await gen({ system: SEED_SYSTEM, user: projectDigest(ctx, 30_000), schema: SEED_SCHEMA, model: 'cheap', maxTokens: 6000 }))
-  const tables = (Array.isArray(raw.tables) ? raw.tables : []).map(t => ({ name: str(asRecord(t).name, 60).replace(/[^\w]/g, ''), rows: (Array.isArray(asRecord(t).rows) ? (asRecord(t).rows as unknown[]) : []).slice(0, 12) })).filter(t => t.name && t.rows.length)
+  const tables = (Array.isArray(raw.tables) ? raw.tables : []).map(t => ({ name: str(asRecord(t).name, 60).replace(/[^\w]/g, ''), rows: rowsOf(asRecord(t)).slice(0, 12) })).filter(t => t.name && t.rows.length)
   const notes = (Array.isArray(raw.notes) ? raw.notes : []).map(n => str(n, 300)).filter(Boolean)
   const findings: Finding[] = []
   if (!tables.length) findings.push({ id: 'no-shape', severity: 'medium', title: 'Could not tell what records this app stores', detail: 'No schema, types or clear data reads were found.', fix: 'Add a schema, or connect a database, then run this again.' })
@@ -198,5 +203,5 @@ export async function releaseNotes(ctx: ActionContext, gen: Generate): Promise<A
   const tells = tellsIn(entry)
   if (tells.length) findings.push({ id: 'copy-tell', severity: 'low', title: 'Wording to review in the entry', where: 'CHANGELOG.md', detail: tells.map(t => t.reason).join('; '), fix: 'Rewrite those lines in your own words before you publish.' })
   const extra = ['## What changed', '', `- ${diff.added.length} added, ${diff.removed.length} removed, ${diff.changed.length} changed`, ...diff.changed.slice(0, 15).map(c => `- ${c.path}: +${c.plus} -${c.minus}`), '', '## Draft entry', '', entry].join('\n')
-  return finish('release-notes', 'Release notes', `${total} file${total === 1 ? '' : 's'} differ from your last saved version. A dated entry is ready to add to CHANGELOG.md.`, findings, [], ['Why a change was made: only the difference in the files was read', 'Changes outside the project files, such as database or settings changes', 'Whether the entry is true: read it before you publish'], { score: false, files, extra })
+  return finish('release-notes', 'Release notes', `${total} file${total === 1 ? ' differs' : 's differ'} from your last saved version. A dated entry is ready to add to CHANGELOG.md.`, findings, [], ['Why a change was made: only the difference in the files was read', 'Changes outside the project files, such as database or settings changes', 'Whether the entry is true: read it before you publish'], { score: false, files, extra })
 }

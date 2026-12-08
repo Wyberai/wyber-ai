@@ -175,7 +175,11 @@ export function runSecurityBeastScan(files: Record<string, FileVal>): BeastScanR
   const envFiles = entries.filter(([p]) => /(^|\/)\.env(\.\w+)?$/.test(p))
   const envWithSecrets = envFiles.filter(([, v]) => {
     const c = fileContent(v)
-    return /=\s*[^\s"'`]{8,}/.test(c) && !/^.*=\s*(your[_-]?\w*|xxx+|changeme|placeholder|example)\s*$/im.test(c)
+    // One line at a time: an empty value must never borrow the next line's name and look like a secret.
+    return c.split('\n').some(line => {
+      const value = line.match(/^\s*(?:export\s+)?[A-Za-z_]\w*[ \t]*=[ \t]*["'`]?([^\s"'`#]{8,})/)?.[1]
+      return Boolean(value) && !/^(your[_-]?|xxx|changeme|placeholder|example|<)/i.test(value!)
+    })
   })
   checks.push(envWithSecrets.length === 0
     ? mk('env-file', 'pass', 'critical', 'No .env file with real-looking values is committed to the project.')

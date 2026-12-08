@@ -62,7 +62,7 @@ export function LearnFromProjects({ onAdd }: { onAdd: (rules: string[]) => void 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, border: '1px solid var(--ide-border)', borderRadius: 8, padding: 8, ...small, color: 'var(--ide-text2)' }}>
       <span>{from.pick} Pick only work you have the right to reuse.</span>
-      <div style={{ maxHeight: 130, overflowY: 'auto' }}>
+      <div style={{ maxHeight: 220, overflowY: 'auto' }}>
         {projects.length === 0 && <span>{from.none}</span>}
         {projects.map(p => (
           <label key={p.id} style={{ display: 'flex', gap: 6, padding: '2px 0' }}>

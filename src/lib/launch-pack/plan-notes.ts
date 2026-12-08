@@ -22,6 +22,8 @@ export interface PlanSummary {
   decisions: string[]
 }
 
+/** Without its own full stop, so a sentence built around it does not end in two. */
+const bare = (s: string) => s.replace(/[.\s]+$/, '')
 const bullets = (xs: string[]) => xs.map(x => `- ${x}`).join('\n')
 
 export interface PlannedText { purpose: string; design: string; flows: string; acceptance: string; roadmap: string; decisions: string; rules: string }
@@ -29,8 +31,8 @@ export interface PlannedText { purpose: string; design: string; flows: string; a
 export function plannedText(p: PlanSummary): PlannedText {
   const purpose = [
     p.purpose,
-    p.audience ? `Who it is for: ${p.audience}.` : '',
-    p.goal ? `The main thing a person should be able to do: ${p.goal}.` : '',
+    p.audience ? `Who it is for: ${bare(p.audience)}.` : '',
+    p.goal ? `The main thing a person should be able to do: ${bare(p.goal)}.` : '',
     p.things?.length ? `What it keeps records of:\n${bullets(p.things.map(t => `${t.name} (${t.fields.join(', ')})`))}` : '',
     p.metrics?.length ? `Numbers on the home screen:\n${bullets(p.metrics)}` : '',
     p.notBuilt.length ? `Asked for but not built in this version:\n${bullets(p.notBuilt)}` : '',
@@ -46,12 +48,12 @@ export function plannedText(p: PlanSummary): PlannedText {
   const flows = [
     'The parts of the project, in the order a person meets them:',
     bullets(p.parts.map(x => `${x.name}: ${x.purpose}`)),
-    p.goal ? `Main path: arrive, understand what this is, then ${p.goal}.` : '',
+    p.goal ? `Main path: arrive, understand what this is, then ${bare(p.goal)}.` : '',
   ].filter(Boolean).join('\n\n')
 
   const acceptance = bullets([
     ...p.parts.map(x => `${x.name} is present and ${x.purpose.charAt(0).toLowerCase()}${x.purpose.slice(1).replace(/\.$/, '')}.`),
-    p.goal ? `A person can ${p.goal} in a few steps without help.` : '',
+    p.goal ? `A person can ${bare(p.goal)} in a few steps without help.` : '',
     ...(p.things ?? []).map(t => `A person can add, change and delete a ${t.name.toLowerCase().replace(/s$/, '')} and the change is still there after reloading.`),
     'It reads well at phone width and at desktop width.',
     'Nothing on it was invented about the real business: names, numbers and claims come from the owner.',
@@ -94,14 +96,14 @@ export function summaryFromWebsite(spec: SiteLike, copy: CopyLike, prompt: strin
       const c = copy.sections?.[s.id]
       const name = s.nav ?? copy.nav?.[s.id] ?? c?.title ?? s.id.charAt(0).toUpperCase() + s.id.slice(1)
       // The page's own words, not the instruction the writer was given.
-      return { name, purpose: [c?.title, c?.description].filter(Boolean).join('. ').replace(/..+/g, '.') || s.purpose }
+      return { name, purpose: [c?.title, c?.description].filter(Boolean).join('. ').replace(/\.{2,}/g, '.') || s.purpose }
     }),
     design: { direction: spec.direction.name, mode: spec.direction.mode, feel: spec.look?.family ? `${spec.look.family} colour family, matched to the business` : undefined, fonts: spec.look ? `${spec.look.fonts?.display} for headlines, ${spec.look.fonts?.body} for text` : undefined },
     notBuilt: (spec.brief.unsupported ?? []).map(x => String(x)),
     languages: spec.languages,
     decisions: [
       `The site was planned as a “${spec.brief.intent ?? spec.brief.industry}” site because of: “${prompt.replace(/\s+/g, ' ').slice(0, 140)}”.`,
-      `The headline is “${copy.hero.headline.replace(/[.s]+$/, '')}”.`,
+      `The headline is “${copy.hero.headline.replace(/[.\s]+$/, '')}”.`,
       ...(spec.clinicParts ? ['A treatment finder and a phone booking bar were used because this is a clinic.'] : []),
     ],
   }

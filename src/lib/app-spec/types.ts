@@ -60,7 +60,25 @@ export interface AppMetric {
   money?: boolean
 }
 
+/** Bills worked out from what each person took: for example tiffins, milk or water jars at a price each, billed every month. */
+export interface AppBillRun {
+  /** Who is billed, and their price for one unit. */
+  party: string
+  rate: string
+  /** The daily record, who it belongs to, its date, and how many (one when absent). */
+  source: string
+  sourceParty: string
+  sourceDate: string
+  quantity?: string
+  /** The bills, who each is for, its date and its total. */
+  bills: string
+  billParty: string
+  billDate: string
+  billAmount: string
+}
+
 export interface AppModel {
+  billRun?: AppBillRun
   appName: string
   tagline: string
   /** One sentence for the home screen, plain and specific to this business. */

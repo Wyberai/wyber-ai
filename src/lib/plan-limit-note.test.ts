@@ -12,7 +12,7 @@ describe('daily plan-preview limit note', () => {
   })
   it('says what happened and what to do, in plain words', () => {
     expect(PLAN_LIMIT_NOTE).toContain(`${FREE_PLAN_PREVIEWS_PER_DAY} free plan previews`)
-    expect(PLAN_LIMIT_NOTE).toContain('go ahead')
+    expect(PLAN_LIMIT_NOTE).not.toContain('go ahead')
     expect(PLAN_LIMIT_NOTE).toContain('24 hours')
   })
   it('matches the limit the server enforces', () => {

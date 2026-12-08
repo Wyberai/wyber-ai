@@ -138,6 +138,11 @@ export function buildExpoProject(
   }
 
   const has = (...paths: string[]) => paths.find(p => p in files)
+
+  // A web page left behind by the starter (src/main.tsx drawing with react-dom) beside the real phone app is not part of it.
+  if (has('App.tsx', 'App.ts', 'App.jsx', 'App.js') && /['"]react-dom/.test(files['src/main.tsx']?.content ?? '')) {
+    for (const web of ['index.html', 'vite.config.ts', 'src/main.tsx', 'src/App.tsx', 'src/index.css']) delete files[web]
+  }
   const version = (name: string): string | undefined =>
     (sdk === '58' ? SDK_58_VERSIONS : EXPORT_SDK_54)[name] ?? COMMUNITY[name]
 

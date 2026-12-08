@@ -1,11 +1,20 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // A private test copy of the app as it is now, while the published one stays as it was. Free. Anyone with the address can open it until it is taken down.
 export function TestLinkCard({ projectId }: { projectId: string }) {
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    let stale = false;
+    fetch('/api/test-link?projectId=' + encodeURIComponent(projectId))
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => { if (!stale && data?.url) setUrl(data.url); })
+      .catch(() => {});
+    return () => { stale = true; };
+  }, [projectId]);
 
   const call = async (method: 'POST' | 'DELETE') => {
     setBusy(true); setMessage('');

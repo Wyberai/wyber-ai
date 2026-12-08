@@ -9,7 +9,7 @@ import { restoreLoginGate } from './login-kit/gate'
 import { repairDoubledHeadline } from './hero-replace'
 import { collectMissingStubs } from './stub-missing-imports'
 import { restoreBookingGate } from './backend-kit/gate'
-import { TAILWIND_CONFIG_FILE, DEFAULT_TOKENS_CSS, GOOGLE_FONTS_LINKS } from './design-system'
+import { TAILWIND_CONFIG_FILE, DEFAULT_TOKENS_CSS, GOOGLE_FONTS_LINKS, INDIC_TEXT_CSS } from './design-system'
 import { extraFontLinks } from './direction-fonts'
 import { WYBER_UI_KIT_FILES } from './wyber-ui-kit'
 import { WYBER_SECTIONS_FILES } from './wyber-sections'
@@ -172,6 +172,7 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
     let nextCss = css
     if (!nextCss.includes('@tailwind')) nextCss = `${TW_DIRECTIVES}\n${nextCss}`
     if (!/--background\s*:/.test(nextCss)) nextCss = `${nextCss.trimEnd()}\n\n${DEFAULT_TOKENS_CSS}`
+    if (!nextCss.includes(INDIC_TEXT_CSS)) nextCss = `${nextCss.trimEnd()}\n\n${INDIC_TEXT_CSS}`
     if (nextCss !== css) {
       out['src/index.css'] = { content: nextCss.trim() + '\n', language: 'css' }
     }
@@ -408,6 +409,8 @@ ReactDOM.createRoot(document.getElementById('root')${tsBang}).render(
     // href is root/empty/dot — the published page hoists real canonical
     // metadata anyway (app/[slug] generateMetadata), so nothing is lost.
     nextIdx = nextIdx.replace(/<link\b[^>]*\bhref=["'](?:\/|\.\/?)?["'][^>]*\/?>[ \t]*(\r?\n)?/gi, '')
+    // A made-up address (x.example.com) would travel with a download. Published pages get the real one from app/[slug].
+    nextIdx = nextIdx.replace(/<(?:link\b[^>]*rel=["']canonical["']|meta\b[^>]*property=["']og:url["'])[^>]*https?:\/\/[^"'\s]*[a-z0-9][.-]example\.(?:com|org|net)[^>]*>[ \t]*(\r?\n)?/gi, '')
     if (!nextIdx.includes('wyber-error-relay')) {
       nextIdx = nextIdx.includes('<head>')
         ? nextIdx.replace('<head>', `<head>\n    ${ERROR_RELAY}`)

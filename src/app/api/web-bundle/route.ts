@@ -2,7 +2,7 @@ export const runtime = 'nodejs'
 export const maxDuration = 30
 
 import { NextRequest, NextResponse } from 'next/server'
-import { GOOGLE_FONTS_LINKS, PREVIEW_TAILWIND_CONFIG, TOKEN_VARS_CSS } from '@/lib/design-system'
+import { GOOGLE_FONTS_LINKS, PREVIEW_TAILWIND_CONFIG, TOKEN_VARS_CSS, INDIC_TEXT_CSS } from '@/lib/design-system'
 import { extraFontLinks } from '@/lib/direction-fonts'
 import { findAppEntry } from '@/lib/app-entry'
 import { WYBER_BRIDGE_SCRIPT, injectWyberLoc } from '@/lib/wyber-preview/bridge'
@@ -211,6 +211,7 @@ function generateHtml(js: string, css: string, projectId: string): string {
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body, #root { height: 100%; width: 100%; }
     body { background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font-sans, 'Inter', ui-sans-serif, system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
+    ${INDIC_TEXT_CSS}
     @keyframes wSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     @keyframes wFadeIn  { from { opacity: 0; }                 to { opacity: 1; }              }
   </style>

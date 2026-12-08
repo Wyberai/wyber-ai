@@ -1,4 +1,5 @@
 // The actions that read the project's files. Pure functions: files in, a report out. No network, no model.
+import { hasNoContact } from '../site-contact'
 import { scanFileForSecrets } from '../security-scan'
 import { finish, fileText, type ActionContext, type ActionResult, type Finding, type ProjectFiles } from './types'
 
@@ -33,7 +34,7 @@ export function secretsSweep(ctx: ActionContext): ActionResult {
         findings.push({ id: 'secret-in-code', severity: 'critical', title: `${name} in the project`, where: path, detail: inPublic ? 'This file is in the public folder, so anyone who opens your site can read it.' : 'Anything in the code can end up in the browser or in a repository.', fix: 'Remove it from the code, store it as a secret in Settings, and replace the key with a new one if it was ever public.' })
       }
     }
-    if (/(^|\/)\.env(\.(local|production|development))?$/i.test(path) && /^[A-Z0-9_]+\s*=\s*\S+/m.test(text)) {
+    if (/(^|\/)\.env(\.(local|production|development))?$/i.test(path) && /^[A-Z0-9_]+[ \t]*=[ \t]*\S+/m.test(text)) {
       findings.push({ id: 'env-committed', severity: 'high', title: 'An .env file with values is part of the project', where: path, detail: 'Env files are meant to stay on your machine. If you download or push this project, the values go with it.', fix: 'Move the values to Settings, then leave only .env.example with empty values.' })
     }
     for (const m of text.matchAll(/\b((?:NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC)_[A-Z0-9_]*?(SECRET|PRIVATE|SERVICE_ROLE|PASSWORD|TOKEN)[A-Z0-9_]*)\b/g)) {
@@ -107,7 +108,9 @@ export function envNames(files: ProjectFiles): Map<string, { files: Set<string>;
 export function envDoctor(ctx: ActionContext): ActionResult {
   const used = envNames(ctx.files)
   const example = fileText(ctx.files['.env.example'] ?? ctx.files['.env.sample'])
-  const documented = new Set([...example.matchAll(/^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=/gm)].map(m => m[1]))
+  // The project files we write keep their own list in docs/wyber, which counts as documented too.
+  const listed = `${example}\n${fileText(ctx.files['docs/wyber/.env.example'])}`
+  const documented = new Set([...listed.matchAll(/^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)[ \t]*=/gm)].map(m => m[1]))
   const findings: Finding[] = []
   const passed: string[] = []
   const missing: string[] = []
@@ -229,6 +232,7 @@ export function linksAndForms(ctx: ActionContext): ActionResult {
       }
     }
   }
+  if (hasNoContact(ctx.files)) findings.push({ id: 'no-contact', severity: 'high', title: 'Visitors have no way to contact you', detail: 'The enquiry form and contact buttons stay hidden until your WhatsApp number or email is filled in.', fix: 'Add your WhatsApp number or email to the site details.' })
   for (const [target, paths] of dead) findings.push({ id: 'dead-route', severity: 'high', title: `Link to ${target}, which has no page`, where: list([...paths], 3), detail: 'Visitors who click it will see a 404.', fix: 'Create the page or point the link somewhere that exists.' })
   const map: [string, Finding['severity'], string, string, string][] = [
     ['hash', 'low', 'Links that go nowhere (href="#" or empty)', 'They look clickable and do nothing.', 'Point each at a real address, or make it a button.'],
@@ -280,7 +284,7 @@ export function trafficCodeFindings(files: ProjectFiles): { findings: Finding[];
   const hasBackend = /supabase|createClient\(|fetch\(\s*['"`]\/?api\/|firebase|prisma|mongoose|axios|wybercloud/i.test(joined)
   const usesStorage = /localStorage|indexedDB|sessionStorage/.test(joined)
   const usesBrowserStorageOnly = usesStorage && !hasBackend
-  if (usesBrowserStorageOnly) findings.push({ id: 'browser-data', severity: 'medium', title: 'All data lives in each visitor\'s own browser', detail: 'A crowd will not slow this down, but nobody shares anything: one visitor cannot see another\'s data and nothing is kept if they clear their browser.', fix: 'Connect Supabase or WyberCloud if visitors need shared or saved data.' })
+  if (usesBrowserStorageOnly) findings.push({ id: 'browser-data', severity: 'medium', title: 'All data lives in each visitor\'s own browser', detail: 'A crowd will not slow this down, but nobody shares anything: one visitor cannot see another\'s data and nothing is kept if they clear their browser.', fix: 'Connect a Supabase database if visitors need shared or saved data.' })
   const unbounded = all.filter(([, t]) => /\.from\(\s*['"][^'"]+['"]\s*\)\s*\.select\(\s*(?:['"`]\*?['"`])?\s*\)(?!\s*\.(limit|range|single|maybeSingle|eq|in|match)\()/.test(t.replace(/\n\s*/g, ' ')) || /findMany\(\s*\)/.test(t) || /SELECT\s+\*\s+FROM\s+\w+\s*(?:;|`|'|")/i.test(t)).map(([p]) => p)
   if (unbounded.length) findings.push({ id: 'unbounded-query', severity: 'high', title: 'Queries that read a whole table', where: list(unbounded), detail: 'This is fine with 50 rows and slow or expensive with 50,000, and every visitor triggers it.', fix: 'Add .limit() or paging, and select only the columns the screen shows.' })
   const loopQueries = all.filter(([, t]) => /for\s*\([^)]*\)\s*\{[^}]{0,200}await\s+[^;]*(\.from\(|fetch\()/.test(t) || /\.map\(\s*async[^)]*\)\s*=>[^}]{0,200}(\.from\(|fetch\()/.test(t)).map(([p]) => p)
@@ -319,6 +323,7 @@ export function costEstimate(ctx: ActionContext): ActionResult {
   const used = SERVICES.filter(s => s.test.test(joined))
   const findings: Finding[] = []
   if (used.some(s => s.name.startsWith('AI model')) && !RATE_SIGNS.test(joined)) findings.push({ id: 'ai-cost-open', severity: 'high', title: 'AI cost has no ceiling', detail: 'The code calls an AI model and has no rate limit, so the bill depends on how many calls anyone makes.', fix: 'Add a per-user daily limit before you share the link widely.' })
+  for (const s of used) findings.push({ id: `cost-${findings.length}`, severity: 'info', title: s.name, detail: `Per month at 100 visitors: ${s.at100}. At 1,000: ${s.at1000}. At 10,000: ${s.at10000}. ${s.note}` })
   const table = used.length
     ? ['## Rough monthly cost by visitors per month', '', '| Service | 100 | 1,000 | 10,000 |', '| --- | --- | --- | --- |', ...used.map(s => `| ${s.name} | ${s.at100} | ${s.at1000} | ${s.at10000} |`), '', '## Notes', '', ...used.map(s => `- ${s.name}: ${s.note}`), '- Hosting your published app is included with WyberAi.'].join('\n')
     : 'No paid or capped services were found in the code. Hosting a published app is included with WyberAi.'

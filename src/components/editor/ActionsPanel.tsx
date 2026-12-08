@@ -113,11 +113,14 @@ export function ActionsPanel({ projectId, onSwitchToChat }: { projectId: string;
         {typeof credits === 'number' && <span style={{ color: 'var(--ide-text3)' }}> You have {credits} credits.</span>}
       </div>
 
+      {/* The answer appears above the list of checks: bring it into view, or it looks as if only the credits went. */}
       {result && (
-        <ResultView result={result} saved={saved} fileCount={fileCount} fixable={!!fixable}
-          onSave={saveReport} onAddFiles={addFiles} onFix={fixWithAi} onClose={() => { setResult(null); setSaved(null); }} />
+        <div ref={showAnswer}>
+          <ResultView result={result} saved={saved} fileCount={fileCount} fixable={!!fixable}
+            onSave={saveReport} onAddFiles={addFiles} onFix={fixWithAi} onClose={() => { setResult(null); setSaved(null); }} />
+        </div>
       )}
-      {error && <div role="alert" style={{ fontSize: 12.5, color: '#F0524B', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{error}</div>}
+      {error && <div ref={showAnswer} role="alert" style={{ fontSize: 12.5, color: '#F0524B', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{error}</div>}
 
       <CrashReportsCard projectId={projectId} />
       <TestLinkCard projectId={projectId} />
@@ -169,6 +172,9 @@ export function ActionsPanel({ projectId, onSwitchToChat }: { projectId: string;
     </div>
   );
 }
+
+// Defined outside the component so React calls it once, when the answer first appears.
+const showAnswer = (el: HTMLElement | null) => { el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }) }
 
 function ResultView({ result, saved, fileCount, fixable, onSave, onAddFiles, onFix, onClose }: { result: RunResult; saved: string | null; fileCount: number; fixable: boolean; onSave: () => void; onAddFiles: () => void; onFix: () => void; onClose: () => void }) {
   const [showPassed, setShowPassed] = useState(false);

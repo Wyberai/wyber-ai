@@ -75,6 +75,8 @@ export function blankNumbers(id: string, usage: string): string {
   let out = usage.replace(/(\b(?:price|monthly|yearly)\s*[:=]\s*)(['"])[^'"]*\2/g, '$1$2Ask us$2')
   // "per visit" or "/month" belongs to the sample's price, not to "Ask us".
   out = out.replace(/\bperiod="[^"]*"/g, 'period=""')
+  // Beside "Ask us", a software button such as "Get started" or "Start free" makes no sense for a shop.
+  if (/pric/i.test(id)) out = out.replace(/(\b\w*[cC]ta\w*\s*[:=]\s*)(['"])(?:Get started|Start [^'"]*|Subscribe|Choose [^'"]*)\2/g, '$1$2Ask us$2')
   if (NUMBERS.has(id)) out = out.replace(/(\bvalue\s*[:=]\s*\{?)\d[\d.]*/g, '$10')
   return out
 }

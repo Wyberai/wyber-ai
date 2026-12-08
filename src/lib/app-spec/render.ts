@@ -21,7 +21,7 @@ export function renderSchema(spec: AppSpec, model: AppModel, currency: string): 
   const app = {
     id: slug(model.appName), intent: spec.brief.intent, name: model.appName, tagline: model.tagline, homeIntro: model.homeIntro, currency,
     layout: { list: spec.layout.list, density: spec.layout.density, home: spec.layout.home, ...workFor(spec.brief.intent, model.entities) },
-    entities: model.entities, metrics: model.metrics,
+    entities: model.entities, metrics: model.metrics, ...(model.billRun ? { billRun: model.billRun } : {}),
   }
   return `// The shape of this app, as data. The screens in src/components read it.
 export type FieldType = 'text' | 'longtext' | 'number' | 'money' | 'date' | 'phone' | 'select' | 'ref' | 'checkbox'
@@ -45,6 +45,7 @@ export const APP: {
   id: string; intent: string; name: string; tagline: string; homeIntro: string; currency: string
   layout: { list: 'table' | 'cards'; density: 'compact' | 'roomy'; home: 'metrics-first' | 'shortcuts-first'; work: 'board' | 'agenda' | 'ledger' | 'log' | 'directory'; focus: string }
   entities: Entity[]; metrics: Metric[]
+  billRun?: { party: string; rate: string; source: string; sourceParty: string; sourceDate: string; quantity?: string; bills: string; billParty: string; billDate: string; billAmount: string }
 } = ${JSON.stringify(app, null, 2)}
 `
 }
