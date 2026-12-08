@@ -133,6 +133,12 @@ export async function listModels(m: Pick<OwnModel, 'provider' | 'key' | 'baseUrl
   const url = isClaude ? `${base}/models?limit=100` : `${base}/models`
   const headers: Record<string, string> = isClaude ? { 'x-api-key': m.key, 'anthropic-version': '2023-06-01' } : { Authorization: `Bearer ${m.key}` }
   try {
+    // OpenRouter lists its models to anyone, so the list proves nothing about a key. Its key address does.
+    if (m.provider === 'openrouter') {
+      const own = await fetchImpl(`${base}/key`, { headers, signal: AbortSignal.timeout(10_000), redirect: 'error' })
+      if (own.status === 401 || own.status === 403) return { status: 'no', models: [] }
+      if (!own.ok) return { status: 'unknown', models: [] }
+    }
     const res = await fetchImpl(url, { headers, signal: AbortSignal.timeout(10_000), redirect: 'error' })
     // Google answers a wrong key with 400 ("API key not valid"), not 401.
     if (res.status === 401 || res.status === 403 || (res.status === 400 && !isClaude)) return { status: 'no', models: [] }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { FORMS_SERVICE } from '@/lib/app-connect/destinations';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { mayActOnProject } from '@/lib/project-access';
 import { encrypt, decrypt } from '@/lib/secrets-crypto';
@@ -56,6 +57,8 @@ export async function POST(req: NextRequest) {
   if (typeof projectId !== 'string' || !projectId || typeof service !== 'string' || !service || typeof apiKey !== 'string' || !apiKey.trim()) {
     return NextResponse.json({ error: 'projectId, service and apiKey are required' }, { status: 400 });
   }
+  // Where form entries go is the owner's choice alone and has its own checked address (/api/project-forms).
+  if (service === FORMS_SERVICE) return NextResponse.json({ error: 'Use Business plugins to set this up.' }, { status: 400 });
   // This key is written into the app's own code, so a private one would be published to the world.
   if (service === 'supabase' && isPrivateSupabaseKey(apiKey.trim())) {
     return NextResponse.json({ error: 'That is your Supabase secret (service role) key. Use the anon or publishable key here, and replace the secret key in Supabase if you have shared it.' }, { status: 400 });

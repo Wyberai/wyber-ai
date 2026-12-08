@@ -54,6 +54,7 @@ import { LiveErrorsBanner } from './LiveErrorsBanner';
 import { jsonRequestBody } from '@/lib/compressed-body';
 import { isExactRequest } from '@/lib/exact-request';
 import { WebsiteLaunchChecklist } from './WebsiteLaunchChecklist';
+import { PluginTray } from './PluginTray';
 import { TurnReceipt } from './agent-team/TurnReceipt';
 import { SecurityReportCard } from './agent-team/SecurityReportCard';
 import { LoopStopCard } from './agent-team/LoopStopCard';
@@ -4561,6 +4562,9 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
 
       {/* Input */}
       <div style={{ padding:'8px 10px', borderTop:'1px solid var(--ide-border)', background:'var(--bg-base)', flexShrink:0 }}>
+        <AgentFeedBoundary>
+          <PluginTray phone={projectType === 'mobile'} projectId={resolvedProjectId} onAsk={request => { setInput(request); textareaRef.current?.focus(); }} />
+        </AgentFeedBoundary>
         <div style={{ background:'var(--bg-elevated)', borderRadius:10, border:`1px solid ${input.trim() ? 'var(--ide-border-light)' : 'var(--ide-border)'}`, overflow:'visible', position:'relative', transition:'border-color 0.15s', display:'flex', flexDirection:'column' }}>{mentionQuery !== null && (
             <FileMentionDropdown
               query={mentionQuery}

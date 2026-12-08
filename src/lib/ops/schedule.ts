@@ -28,6 +28,7 @@ export const JOBS: Job[] = [
   { path: '/api/cron/app-buyer-reminders', cron: '0 5 * * *', name: 'Buyer reorder reminders', what: 'Sends the one reorder reminder a buyer asked for (by pressing the button in their receipt) 30 days after their order (only while payments are switched on).', touchesCustomers: true },
   { path: '/api/cron/app-unfinished-checkouts', cron: '45 4 * * *', name: 'Unfinished checkouts', what: 'Emails each shop owner (never the visitor) the checkouts started 24 to 48 hours ago and not paid (only while payments are switched on).', touchesCustomers: true },
   { path: '/api/cron/app-sales-digest', cron: '30 4 * * 1', name: 'Shop sales summary', what: 'Emails each shop owner their last seven days of confirmed sales from published apps (only while payments are switched on).', touchesCustomers: true },
+  { path: '/api/cron/connection-health', cron: '0 4 * * *', name: 'Connection health', what: 'Checks that each signed-in service an app sends form entries to is still connected, and emails that app’s owner (at most every three days) if one has been cut off.', touchesCustomers: true },
 ]
 
 // ── a small cron matcher (minute hour day-of-month month day-of-week; * , - / supported) ──

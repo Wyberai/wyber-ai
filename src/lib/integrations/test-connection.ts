@@ -37,6 +37,8 @@ export async function testService(s: Service, secrets: Record<string, string>, f
     const res = await fetchImpl(url, { headers, signal: AbortSignal.timeout(10_000), redirect: 'error' })
     if (res.ok) return { status: 'yes' }
     if (res.status === 401 || res.status === 403) return { status: 'no' }
+    // Resend answers a wrong key with 400 "API key is invalid": that is a refusal, not a service we could not reach.
+    if (res.status === 400 && /api key is invalid|invalid api key/i.test(await res.text().catch(() => ''))) return { status: 'no' }
     return { status: 'unknown' }
   } catch { return { status: 'unknown' } }
 }

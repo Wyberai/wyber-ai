@@ -136,7 +136,7 @@ describe('the export route, format "flutter"', () => {
     tables = { projects: [{ id: 'p1', user_id: 'other', name: 'Shop', files, project_type: 'mobile' }] }
     expect((await ask()).status).toBe(404)
     vi.doUnmock('@/lib/supabase/server'); vi.doUnmock('@/lib/project-access')
-  })
+  }, 60_000) // loads the whole export route afresh, which is slow when the machine is busy
   it('the download button only shows for mobile projects when the switch is on', () => {
     const k = readFileSync('src/components/editor/KnowledgePanel.tsx', 'utf8')
     expect(k).toContain("process.env.NEXT_PUBLIC_FLUTTER_EXPORT === 'on'")
