@@ -9,6 +9,8 @@ import { COMMON_STRINGS } from '@/lib/i18n/dict/common'
 import { supabaseRestHeaders } from '@/lib/supabase/keys'
 import { BookingBackendSetup } from './BookingBackendSetup'
 import { AddLogin } from './AddLogin'
+import { hasSignIn } from '@/lib/has-sign-in'
+import { SetupGuide } from './SetupGuide'
 
 interface Connector {
   service: string
@@ -17,7 +19,9 @@ interface Connector {
 }
 
 export function SupabaseConnector({ onClose }: { onClose: () => void }) {
-  const { project } = useEditorStore()
+  const { project, files } = useEditorStore()
+  // Once the app has sign-in, offering to wire it again only spends credits and replaces what works.
+  const signedIn = hasSignIn(files as Record<string, { content?: string }>)
   const { developer } = useViewMode()
   const words = useT(EDITOR_CONNECTORS_STRINGS)
   // General view has its own plain words for this window.
@@ -197,7 +201,8 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
               {project?.id && <a href={`/api/connectors/supabase/backup?projectId=${encodeURIComponent(project.id)}`} download style={{ display: 'inline-block', marginTop: 8, fontSize: 12, color: '#22c55e' }}>Download a copy of my data</a>}
             </div>
             {project?.id && <AddLogin projectId={project.id} />}
-            <div style={{ fontSize: 12, color: '#8b8b9a', marginBottom: 16 }}>
+            {signedIn && project?.id && <SetupGuide projectId={project.id} />}
+            {!signedIn && <><div style={{ fontSize: 12, color: '#8b8b9a', marginBottom: 12 }}>
               {t('connectedExplainer')}
             </div>
             <button
@@ -207,9 +212,9 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
                 }))
                 onClose()
               }}
-              style={{ width: '100%', padding: '11px 0', borderRadius: 8, border: 'none', background: '#3ecf8e', color: '#06281c', fontSize: 14, fontWeight: 700, cursor: 'pointer', marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-              <span style={{ fontSize: 16 }}>⚡</span> {t('wireAppNowBtn')}
-            </button>
+              style={{ width: '100%', padding: '9px 0', borderRadius: 8, border: '1px solid rgba(62,207,142,0.4)', background: 'transparent', color: '#3ecf8e', fontSize: 13, fontWeight: 600, cursor: 'pointer', marginBottom: 10 }}>
+              {t('wireAppNowBtn')}
+            </button></>}
             {developer && project?.id && <BookingBackendSetup projectId={project.id} />}
             <div style={{ display: 'flex', gap: 8 }}>
               <button onClick={disconnect} style={{ flex: 1, padding: '9px 0', borderRadius: 8, border: '1px solid rgba(239,68,68,0.3)', background: 'rgba(239,68,68,0.08)', color: '#ef4444', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>

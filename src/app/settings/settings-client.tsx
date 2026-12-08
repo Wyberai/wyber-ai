@@ -7,7 +7,9 @@ import { SETTINGS_TABS, isShown } from '@/lib/view-features';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { buildRowPriceRange } from '@/lib/first-build-price';
-import { friendlyCreditReason } from '@/lib/credit-reason';
+import { creditChange, friendlyCreditReason } from '@/lib/credit-reason';
+
+const CHANGE_COLOUR = { spent: '#ef4444', back: '#22c55e', free: '#8797ab' } as const;
 import { MODEL_META, MODEL_MULTIPLIERS, estimateCost, tierAllowedForPlan, type ModelTier } from '@/lib/credits';
 import { WyberLogo } from '@/components/shared/WyberLogo';
 import { PLAN_FACTS, creditsLine } from '@/lib/plans';
@@ -114,7 +116,7 @@ function CreditHistory() {
                 <span>{reasonLabels[h.reason] || friendlyCreditReason(h.reason)}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ color: '#ef4444', fontWeight: 600 }}>-{h.amount}</span>
+                <span style={{ color: CHANGE_COLOUR[creditChange(h.amount).tone], fontWeight: 600 }}>{creditChange(h.amount).text}</span>
                 <span style={{ color: '#8797ab', fontSize: 11 }}>{new Date(h.created_at).toLocaleDateString()}</span>
               </div>
             </div>
@@ -614,9 +616,7 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                   : recentSpend.map((row, i) => (
                     <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#9aa8bb', marginBottom: 3 }}>
                       <span>{friendlyCreditReason(row.reason)}</span>
-                      {row.amount < 0
-                        ? <span style={{ color: '#22c55e', fontWeight: 600 }}>+{Math.abs(row.amount)} cr</span>
-                        : <span style={{ color: '#ef4444', fontWeight: 600 }}>−{row.amount} cr</span>}
+                      <span style={{ color: CHANGE_COLOUR[creditChange(row.amount).tone], fontWeight: 600 }}>{creditChange(row.amount).text}</span>
                     </div>
                   ))
                 }

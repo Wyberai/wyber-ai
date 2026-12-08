@@ -1,4 +1,5 @@
 'use client'
+import { hasSignIn } from '@/lib/has-sign-in';
 import { notBuiltSentence } from '@/lib/not-built-note';
 import { compactProgress } from '@/lib/progress-lines';
 import { useViewMode } from '@/lib/view-mode';
@@ -428,12 +429,12 @@ const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 // Next-step prompts for the latest finished build. The first one is shown as the single recommended step and runs on one
 // click (owner decision, 18 Nov 2026: one line, one button). The list is the same for everyone of that project type, so
 // nothing here claims to know the user's project.
-function nextStepsFor(projectType?: string): string[] {
+function nextStepsFor(projectType?: string, signedIn = false): string[] {
   switch (projectType) {
     case 'website': return ['Add a contact form', 'Add a pricing section', 'Improve it for search (SEO)'];
     case 'mobile': return ['Add a profile screen', 'Add an empty state for each list', 'Make the buttons bigger and easier to tap'];
     case 'saas': return ['Add a billing page', 'Add team members and roles', 'Add a first-time setup checklist'];
-    default: return ['Add sign-in and user accounts', 'Make it work well on a phone', 'Add a settings page'];
+    default: return [...(signedIn ? [] : ['Add sign-in and user accounts']), 'Make it work well on a phone', 'Add a settings page'];
   }
 }
 
@@ -4375,7 +4376,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                     <div style={{ marginTop:8, display:'flex', flexWrap:'wrap', gap:6, alignItems:'center' }} role="group" aria-label="Suggested next steps">
                       <span style={{ fontSize:12, color:'var(--ide-text3)' }}>Recommended next:</span>
                       {/* One recommended step, one click: it sends straight away. The edit price is shown before it runs, as for any change. */}
-                      {nextStepsFor(projectType).slice(0, 1).map(label => (
+                      {nextStepsFor(projectType, hasSignIn(useEditorStore.getState().files as Record<string, { content?: string }>)).slice(0, 1).map(label => (
                         <button key={label} type="button" onClick={() => {
                             track('chat_next_step_picked', { label, projectType: projectType || 'unknown' });
                             setInput(label);

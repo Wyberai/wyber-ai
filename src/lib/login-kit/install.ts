@@ -46,7 +46,7 @@ const guide = (phone: boolean, dir: string) => [
   'Your app has sign-up, sign-in and sign-out, and saves each person\'s data in your own Supabase project.', '',
   '## Set up once',
   '1. In Supabase, open the SQL editor, paste all of `supabase/login.sql` and run it. (WyberAi does this for you if you connected with the Supabase button.)',
-  '2. Supabase sends a confirmation email when someone signs up. Under Authentication, then URL configuration, set the Site URL to your published address.',
+  '2. Supabase sends a confirmation email when someone signs up. Its built-in sender only writes to your own Supabase team, so add your own email sender (Authentication, then SMTP) or switch Confirm email off. The Site URL under URL Configuration should be your published address.',
   '3. Keep "Confirm email" switched on for a real business. Switch it off only for testing.', '',
   '## What it does',
   '- Each signed-in person has a private copy of the app\'s data. It follows them to other devices.',

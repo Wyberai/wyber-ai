@@ -149,15 +149,15 @@ export function projectUrl(ref: string): string {
  * for real users. Call this whenever a project gets a real live URL
  * (Vercel deploy, wyberai.com publish, custom domain).
  */
-export function updateAuthConfig(token: string, ref: string, opts: { siteUrl: string; extraRedirectUrls?: string[] }): Promise<unknown> {
-  const redirects = [opts.siteUrl, `${opts.siteUrl}/**`, ...(opts.extraRedirectUrls ?? [])]
+export function updateAuthConfig(token: string, ref: string, opts: { siteUrl: string; allowList: string[] }): Promise<unknown> {
   return mgmt(token, `/projects/${ref}/config/auth`, {
     method: 'PATCH',
-    body: JSON.stringify({
-      site_url: opts.siteUrl,
-      uri_allow_list: redirects.join(','),
-    }),
+    body: JSON.stringify({ site_url: opts.siteUrl, uri_allow_list: opts.allowList.join(',') }),
   })
+}
+
+export function getAuthConfig(token: string, ref: string): Promise<{ site_url?: string; uri_allow_list?: string }> {
+  return mgmt(token, `/projects/${ref}/config/auth`)
 }
 
 /**

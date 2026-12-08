@@ -114,7 +114,6 @@ export function AddLogin({ projectId }: { projectId: string }) {
           </div>
         )}
         {present && table === 'ready' && <p role="status" style={{ margin: '8px 0 0', color: '#86efac' }}>Database table is ready.</p>}
-        {present && <p style={{ margin: '8px 0 0', color: '#9a9aae', fontSize: 12 }}>Sign-up sends a confirmation email. In Supabase, set the Site URL (Authentication, then URL configuration) to your published address.</p>}
       </>)}
       {building && <p style={{ margin: '8px 0 0', color: '#9a9aae' }}>Wait for the current build to finish.</p>}
       {done && <p role="status" style={{ margin: '8px 0 0', color: '#86efac' }}>{done}</p>}

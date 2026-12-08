@@ -317,6 +317,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
         // Say plainly what a visitor will meet when the app looks finished and is not (a shop that takes no money, records that are not kept).
         const live = useEditorStore.getState();
         const notes = publishNotices(project?.name ?? '', live.files as Record<string, { content?: string }>, live.connectors.some(c => c.service === 'supabase' || c.service === 'cloud-database'));
+        if (data.signInWarning) notes.unshift({ id: 'sign-in-address', text: String(data.signInWarning) });
         setPublishNotes(notes);
         if (notes.length) setShowShareModal(true);
         fetch('/api/security/rls-scan', {

@@ -14,6 +14,10 @@ import { runProjectWyberCloudScan, hasCriticalWyberCloudLeak } from '@/lib/wyber
 import { extractImageDirectives, replaceTokenInFiles, resolveDirectivesForPreview } from '@/lib/image-directives'
 import { generateAndPersistImage, billBuildImage, buildImageQuality } from '@/lib/generate-image-persist'
 import { syncSupabaseAuthUrl } from '@/lib/sync-supabase-auth-url'
+import { trustedConnector } from '@/lib/trusted-connector'
+import { hasSignIn } from '@/lib/has-sign-in'
+import { setupWarning } from '@/lib/setup-guide'
+import { readSetup } from '@/lib/setup-guide.server'
 import { notify } from '@/lib/push'
 import { rateLimit } from '@/lib/rate-limit'
 import { injectPwa } from '@/lib/pwa/install-snippet'
@@ -420,7 +424,17 @@ export async function POST(req: NextRequest) {
 
     // Keep the connected Supabase project's Auth Site URL pointed at this
     // published URL — see deploy/route.ts for why. Best-effort.
-    syncSupabaseAuthUrl(projectId, publishedUrl).catch(() => {})
+    // Waited for: work left running after the answer is sent can be cut off, and then sign-up emails point nowhere.
+    const address = await Promise.race([
+      syncSupabaseAuthUrl(projectId, publishedUrl),
+      new Promise<'failed'>(resolve => setTimeout(() => resolve('failed'), 10_000)),
+    ])
+    let signInWarning: string | undefined
+    if (address !== 'none' && hasSignIn(project.files as Record<string, { content?: string }>)) {
+      const connection = await trustedConnector<{ config?: { ref?: string } }>(createServiceClient(), projectId, 'supabase', 'config')
+      const steps = await readSetup(user.id, projectId, publishedUrl, connection?.config?.ref)
+      signInWarning = steps ? setupWarning(steps, publishedUrl) : undefined
+    }
 
     // Warm the PWA icons (regenerates on republish so a fresh thumbnail is
     // picked up). Best-effort — the icon routes lazily generate on a miss.
@@ -458,7 +472,7 @@ export async function POST(req: NextRequest) {
     // Notify: project published (in-app Activity row + push). Best-effort.
     notify(admin, user.id, 'published', { projectId, url: publishedUrl }).catch(() => {})
 
-    return NextResponse.json({ subdomain, publishedUrl })
+    return NextResponse.json({ subdomain, publishedUrl, signInWarning })
   } catch (err: any) {
     console.error('Publish error:', err)
     await alertFounder({ source: 'server', message: `Publishing failed: ${err.message || String(err)}`, path: 'POST /api/publish' })

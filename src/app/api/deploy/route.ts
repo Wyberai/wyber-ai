@@ -328,7 +328,7 @@ export async function POST(req: NextRequest) {
     // Keep the connected Supabase project's Auth Site URL pointed at this
     // deploy — without this, email confirmation/magic-link/OAuth redirects
     // keep pointing at localhost even after the app is live. Best-effort.
-    if (projectId) syncSupabaseAuthUrl(projectId, deployedUrl).catch(() => {});
+    if (projectId) await syncSupabaseAuthUrl(projectId, deployedUrl);
 
     // Email notification — fire-and-forget
     if (userId) {
