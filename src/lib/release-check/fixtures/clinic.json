@@ -1,0 +1,311 @@
+{
+ "spec": {
+  "look": {
+   "hue": 185.6,
+   "family": "teal",
+   "type": "humanist",
+   "fonts": {
+    "display": "Baloo 2",
+    "body": "Nunito",
+    "displayWeight": 700,
+    "displayTracking": "0em"
+   },
+   "radius": "1.5rem",
+   "why": "A physiotherapy clinic's appointment book is used daily by staff and seen by patients recovering from pain, so it should feel calm, clean and approachable while keeping patient, appointment and visit-note lists dense, readable and quick to scan."
+  },
+  "version": 1,
+  "brief": {
+   "intent": "booking",
+   "confidence": 0.75,
+   "industry": "physiotherapy",
+   "facts": {
+    "city": "Indore"
+   },
+   "notBuilt": []
+  },
+  "direction": {
+   "id": "app-calm-ledger",
+   "name": "Calm ledger",
+   "group": "tool",
+   "mode": "light"
+  },
+  "layout": {
+   "list": "cards",
+   "density": "compact",
+   "home": "metrics-first",
+   "sidebar": "full",
+   "nav": "side"
+  },
+  "blueprint": "booking"
+ },
+ "model": {
+  "appName": "Clinic Appointment Book",
+  "tagline": "Patients, appointments and what each visit was for",
+  "homeIntro": "Book patients into time slots, see who is coming today, send a WhatsApp reminder for upcoming visits and mark each visit Done or Cancelled. Past bookings still marked Booked show as overdue.",
+  "entities": [
+   {
+    "id": "appointments",
+    "label": "Appointments",
+    "singular": "Appointment",
+    "title": "patient",
+    "blurb": "Each booked slot with date, time, reason for the visit and status.",
+    "status": "status",
+    "due": "date",
+    "amount": "fee",
+    "contact": "phone",
+    "finalStatuses": [
+     "Done",
+     "Cancelled"
+    ],
+    "fields": [
+     {
+      "id": "patient",
+      "label": "Patient",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "date",
+      "label": "Date",
+      "type": "date",
+      "required": true
+     },
+     {
+      "id": "time",
+      "label": "Time",
+      "type": "text"
+     },
+     {
+      "id": "service",
+      "label": "Visit for",
+      "type": "select",
+      "options": [
+       "Assessment",
+       "Follow-up session",
+       "Back and neck",
+       "Knee and joint",
+       "Sports injury",
+       "Post-surgery rehab",
+       "Exercise review"
+      ]
+     },
+     {
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Booked",
+       "Done",
+       "Cancelled"
+      ],
+      "required": true
+     },
+     {
+      "id": "fee",
+      "label": "Fee",
+      "type": "money"
+     },
+     {
+      "id": "visitNotes",
+      "label": "Visit notes",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "patient": "Rakesh Verma",
+      "phone": "90000 00001",
+      "date": "-2d",
+      "time": "10:00 AM",
+      "service": "Back and neck",
+      "status": "Booked",
+      "fee": 600,
+      "visitNotes": "Lower back pain after long drives."
+     },
+     {
+      "patient": "Sunita Joshi",
+      "phone": "90000 00002",
+      "date": "-5d",
+      "time": "11:30 AM",
+      "service": "Post-surgery rehab",
+      "status": "Done",
+      "fee": 800,
+      "visitNotes": "Knee exercises reviewed. Continue twice daily."
+     },
+     {
+      "patient": "Imran Khan",
+      "phone": "90000 00003",
+      "date": "today",
+      "time": "05:00 PM",
+      "service": "Sports injury",
+      "status": "Booked",
+      "fee": 700,
+      "visitNotes": "Ankle sprain from football."
+     },
+     {
+      "patient": "Pooja Chouhan",
+      "phone": "90000 00004",
+      "date": "+1d",
+      "time": "09:30 AM",
+      "service": "Assessment",
+      "status": "Booked",
+      "fee": 500,
+      "visitNotes": ""
+     },
+     {
+      "patient": "Anil Patidar",
+      "phone": "90000 00005",
+      "date": "+3d",
+      "time": "06:00 PM",
+      "service": "Follow-up session",
+      "status": "Cancelled",
+      "fee": 600,
+      "visitNotes": "Asked to rebook next week."
+     }
+    ]
+   },
+   {
+    "id": "patients",
+    "label": "Patients",
+    "singular": "Patient",
+    "title": "name",
+    "blurb": "Everyone who visits the clinic, with phone and notes.",
+    "contact": "phone",
+    "fields": [
+     {
+      "id": "name",
+      "label": "Name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "age",
+      "label": "Age",
+      "type": "number"
+     },
+     {
+      "id": "complaint",
+      "label": "Main complaint",
+      "type": "text"
+     },
+     {
+      "id": "notes",
+      "label": "Notes",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "name": "Rakesh Verma",
+      "phone": "90000 00001",
+      "age": 47,
+      "complaint": "Lower back pain",
+      "notes": "Desk job. Prefers evening slots."
+     },
+     {
+      "name": "Sunita Joshi",
+      "phone": "90000 00002",
+      "age": 58,
+      "complaint": "Knee replacement recovery",
+      "notes": "Needs a ground floor room."
+     },
+     {
+      "name": "Imran Khan",
+      "phone": "90000 00003",
+      "age": 24,
+      "complaint": "Ankle sprain",
+      "notes": ""
+     },
+     {
+      "name": "Pooja Chouhan",
+      "phone": "90000 00004",
+      "age": 35,
+      "complaint": "Neck and shoulder stiffness",
+      "notes": "First visit booked."
+     },
+     {
+      "name": "Anil Patidar",
+      "phone": "90000 00005",
+      "age": 62,
+      "complaint": "Shoulder pain",
+      "notes": ""
+     }
+    ]
+   }
+  ],
+  "metrics": [
+   {
+    "id": "booked",
+    "label": "Booked",
+    "kind": "countWhere",
+    "entity": "appointments",
+    "where": {
+     "field": "status",
+     "op": "eq",
+     "value": "Booked"
+    }
+   },
+   {
+    "id": "done",
+    "label": "Done",
+    "kind": "countWhere",
+    "entity": "appointments",
+    "where": {
+     "field": "status",
+     "op": "eq",
+     "value": "Done"
+    }
+   },
+   {
+    "id": "cancelled",
+    "label": "Cancelled",
+    "kind": "countWhere",
+    "entity": "appointments",
+    "where": {
+     "field": "status",
+     "op": "eq",
+     "value": "Cancelled"
+    }
+   },
+   {
+    "id": "overdue",
+    "label": "Past bookings not closed",
+    "kind": "countWhere",
+    "entity": "appointments",
+    "where": {
+     "field": "date",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "feesDone",
+    "label": "Fees from Done visits",
+    "kind": "sumWhere",
+    "entity": "appointments",
+    "field": "fee",
+    "money": true,
+    "where": {
+     "field": "status",
+     "op": "eq",
+     "value": "Done"
+    }
+   },
+   {
+    "id": "patientCount",
+    "label": "Patients",
+    "kind": "count",
+    "entity": "patients"
+   }
+  ]
+ }
+}

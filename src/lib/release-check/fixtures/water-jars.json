@@ -1,0 +1,369 @@
+{
+ "spec": {
+  "look": {
+   "hue": 201.3,
+   "family": "sky",
+   "type": "humanist",
+   "fonts": {
+    "display": "Fredoka",
+    "body": "Nunito",
+    "displayWeight": 600,
+    "displayTracking": "0em"
+   },
+   "radius": "1.5rem",
+   "why": "A small water-jar supplier needs a quick daily-entry and billing tool that feels fresh like water yet precise with its numbers, so an airy light interface in sky blue with friendly, readable type and tidy tabular layouts suits an owner logging deliveries and sending monthly bills."
+  },
+  "version": 1,
+  "brief": {
+   "intent": "tracker",
+   "confidence": 0.46,
+   "industry": "billing",
+   "facts": {
+    "city": "Hyderabad"
+   },
+   "secondary": "billing",
+   "notBuilt": []
+  },
+  "direction": {
+   "id": "app-owned-tool",
+   "name": "Owned-personality tool",
+   "group": "tool",
+   "mode": "light"
+  },
+  "layout": {
+   "list": "table",
+   "density": "compact",
+   "home": "shortcuts-first",
+   "sidebar": "icons",
+   "nav": "side"
+  },
+  "blueprint": "tracker"
+ },
+ "model": {
+  "appName": "Jar Ledger",
+  "tagline": "Daily water jar deliveries to offices and monthly bills, with each office at its own price.",
+  "homeIntro": "Add each office with its price per jar, note the jars you drop off every day, then make the monthly bill for each office from those drops. Unpaid and overdue amounts below are worked out from the bills you have saved.",
+  "entities": [
+   {
+    "id": "offices",
+    "label": "Offices",
+    "singular": "Office",
+    "title": "name",
+    "blurb": "Each office you supply, with the price it pays for one jar.",
+    "contact": "phone",
+    "fields": [
+     {
+      "id": "name",
+      "label": "Office",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "contactPerson",
+      "label": "Contact person",
+      "type": "text"
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "area",
+      "label": "Area",
+      "type": "text"
+     },
+     {
+      "id": "pricePerJar",
+      "label": "Price per jar",
+      "type": "money",
+      "required": true
+     },
+     {
+      "id": "directions",
+      "label": "Where to drop the jars",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "name": "Green Leaf Consultancy",
+      "contactPerson": "Ramesh",
+      "phone": "90000 00001",
+      "area": "Madhapur",
+      "pricePerJar": 30,
+      "directions": "Reception, 2nd floor"
+     },
+     {
+      "name": "Charminar Accounts Office",
+      "contactPerson": "Farida",
+      "phone": "90000 00002",
+      "area": "Abids",
+      "pricePerJar": 35,
+      "directions": "Pantry behind the main hall"
+     },
+     {
+      "name": "Banjara Legal Associates",
+      "contactPerson": "Suresh",
+      "phone": "90000 00003",
+      "area": "Banjara Hills",
+      "pricePerJar": 40,
+      "directions": "Ground floor, ask the security guard"
+     },
+     {
+      "name": "Kukatpally Software Desk",
+      "contactPerson": "Anitha",
+      "phone": "90000 00004",
+      "area": "Kukatpally",
+      "pricePerJar": 28,
+      "directions": "Lift to 4th floor, pantry on the left"
+     }
+    ]
+   },
+   {
+    "id": "deliveries",
+    "label": "Deliveries",
+    "singular": "Delivery",
+    "title": "drop",
+    "blurb": "The daily record of jars left at each office.",
+    "fields": [
+     {
+      "id": "drop",
+      "label": "Delivery",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "office",
+      "label": "Office",
+      "type": "ref",
+      "ref": "offices",
+      "required": true
+     },
+     {
+      "id": "date",
+      "label": "Date",
+      "type": "date",
+      "required": true
+     },
+     {
+      "id": "jars",
+      "label": "Jars delivered",
+      "type": "number",
+      "required": true
+     },
+     {
+      "id": "note",
+      "label": "Note",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "drop": "Morning drop",
+      "office": "Green Leaf Consultancy",
+      "date": "-2d",
+      "jars": 6,
+      "note": ""
+     },
+     {
+      "drop": "Morning drop",
+      "office": "Charminar Accounts Office",
+      "date": "-2d",
+      "jars": 4,
+      "note": "Asked for two extra tomorrow"
+     },
+     {
+      "drop": "Afternoon drop",
+      "office": "Banjara Legal Associates",
+      "date": "-1d",
+      "jars": 3,
+      "note": ""
+     },
+     {
+      "drop": "Morning drop",
+      "office": "Kukatpally Software Desk",
+      "date": "-1d",
+      "jars": 8,
+      "note": "Pantry was locked, left with security"
+     },
+     {
+      "drop": "Morning drop",
+      "office": "Green Leaf Consultancy",
+      "date": "today",
+      "jars": 5,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "id": "bills",
+    "label": "Bills",
+    "singular": "Bill",
+    "title": "bill",
+    "blurb": "Monthly bill for each office, made from its deliveries.",
+    "status": "status",
+    "due": "due",
+    "amount": "total",
+    "finalStatuses": [
+     "Paid"
+    ],
+    "fields": [
+     {
+      "id": "bill",
+      "label": "Bill",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "office",
+      "label": "Office",
+      "type": "ref",
+      "ref": "offices",
+      "required": true
+     },
+     {
+      "id": "date",
+      "label": "Bill date",
+      "type": "date",
+      "required": true
+     },
+     {
+      "id": "due",
+      "label": "Due date",
+      "type": "date",
+      "required": true
+     },
+     {
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Unpaid",
+       "Part paid",
+       "Paid"
+      ],
+      "required": true
+     },
+     {
+      "id": "total",
+      "label": "Total",
+      "type": "money",
+      "required": true
+     },
+     {
+      "id": "note",
+      "label": "Note",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "bill": "Green Leaf Consultancy - last month",
+      "office": "Green Leaf Consultancy",
+      "date": "-40d",
+      "due": "-25d",
+      "status": "Paid",
+      "total": 3600,
+      "note": "Paid by UPI"
+     },
+     {
+      "bill": "Charminar Accounts Office - last month",
+      "office": "Charminar Accounts Office",
+      "date": "-20d",
+      "due": "-5d",
+      "status": "Unpaid",
+      "total": 3850,
+      "note": "Reminder sent"
+     },
+     {
+      "bill": "Banjara Legal Associates - last month",
+      "office": "Banjara Legal Associates",
+      "date": "-8d",
+      "due": "+7d",
+      "status": "Part paid",
+      "total": 2400,
+      "note": "Half received in cash"
+     },
+     {
+      "bill": "Kukatpally Software Desk - last month",
+      "office": "Kukatpally Software Desk",
+      "date": "-3d",
+      "due": "+12d",
+      "status": "Unpaid",
+      "total": 4200,
+      "note": ""
+     }
+    ]
+   }
+  ],
+  "metrics": [
+   {
+    "id": "jarsDelivered",
+    "label": "Jars delivered",
+    "kind": "sum",
+    "entity": "deliveries",
+    "field": "jars"
+   },
+   {
+    "id": "deliveriesLogged",
+    "label": "Deliveries logged",
+    "kind": "count",
+    "entity": "deliveries"
+   },
+   {
+    "id": "officesCount",
+    "label": "Offices supplied",
+    "kind": "count",
+    "entity": "offices"
+   },
+   {
+    "id": "unpaidAmount",
+    "label": "Unpaid amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "total",
+    "money": true,
+    "where": {
+     "field": "status",
+     "op": "neq",
+     "value": "Paid"
+    }
+   },
+   {
+    "id": "overdueAmount",
+    "label": "Overdue amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "total",
+    "money": true,
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "overdueBills",
+    "label": "Overdue bills",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   }
+  ],
+  "billRun": {
+   "party": "offices",
+   "rate": "pricePerJar",
+   "source": "deliveries",
+   "sourceParty": "office",
+   "sourceDate": "date",
+   "quantity": "jars",
+   "bills": "bills",
+   "billParty": "office",
+   "billDate": "date",
+   "billAmount": "total"
+  }
+ }
+}

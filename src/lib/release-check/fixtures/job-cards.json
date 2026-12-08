@@ -1,0 +1,257 @@
+{
+ "spec": {
+  "look": {
+   "hue": 207.2,
+   "family": "slate",
+   "type": "technical",
+   "fonts": {
+    "display": "Space Mono",
+    "body": "Inter Tight",
+    "displayWeight": 700,
+    "displayTracking": "-0.02em"
+   },
+   "radius": "0rem",
+   "why": "A workshop owner and mechanics need to scan job cards quickly in a busy garage, so a dense, utilitarian, high-legibility tool look in neutral slate with clear status colours fits better than anything decorative."
+  },
+  "version": 1,
+  "brief": {
+   "intent": "pipeline",
+   "confidence": 0.46,
+   "industry": "workshop",
+   "facts": {
+    "city": "Coimbatore"
+   },
+   "notBuilt": []
+  },
+  "direction": {
+   "id": "app-sales-desk",
+   "name": "Quiet sales desk",
+   "group": "tool",
+   "mode": "light"
+  },
+  "layout": {
+   "list": "table",
+   "density": "compact",
+   "home": "metrics-first",
+   "sidebar": "icons",
+   "nav": "side"
+  },
+  "blueprint": "pipeline"
+ },
+ "model": {
+  "appName": "Workshop Job Cards",
+  "tagline": "Every two wheeler in the workshop, from received to delivered.",
+  "homeIntro": "Add a job card when a vehicle comes in. Move it through each stage with a button, set the promised date, and note the charges. Jobs past their promised date show as overdue.",
+  "entities": [
+   {
+    "id": "jobCards",
+    "label": "Job cards",
+    "singular": "Job card",
+    "title": "customer",
+    "blurb": "One card for each vehicle that comes into the workshop.",
+    "status": "stage",
+    "due": "promised",
+    "amount": "charges",
+    "contact": "phone",
+    "finalStatuses": [
+     "Delivered",
+     "Cancelled"
+    ],
+    "fields": [
+     {
+      "id": "customer",
+      "label": "Customer",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "vehicleNo",
+      "label": "Vehicle number",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "vehicle",
+      "label": "Vehicle",
+      "type": "text"
+     },
+     {
+      "id": "jobType",
+      "label": "Type of work",
+      "type": "select",
+      "options": [
+       "Regular service",
+       "Repair",
+       "Electrical",
+       "Tyre and brake",
+       "Accident work"
+      ]
+     },
+     {
+      "id": "problem",
+      "label": "Problem",
+      "type": "longtext"
+     },
+     {
+      "id": "stage",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Received",
+       "Diagnosed",
+       "Quoted",
+       "In repair",
+       "Ready",
+       "Delivered",
+       "Cancelled"
+      ],
+      "required": true
+     },
+     {
+      "id": "promised",
+      "label": "Promised date",
+      "type": "date"
+     },
+     {
+      "id": "charges",
+      "label": "Charges",
+      "type": "money"
+     },
+     {
+      "id": "paid",
+      "label": "Paid",
+      "type": "checkbox"
+     }
+    ],
+    "sample": [
+     {
+      "customer": "Murugan S",
+      "phone": "90000 00001",
+      "vehicleNo": "TN 37 AB 1234",
+      "vehicle": "Honda Activa",
+      "jobType": "Regular service",
+      "problem": "Free service due. Brake feels soft and chain is noisy.",
+      "stage": "Received",
+      "promised": "+2d",
+      "charges": 650,
+      "paid": false
+     },
+     {
+      "customer": "Kavitha R",
+      "phone": "90000 00002",
+      "vehicleNo": "TN 38 CD 5678",
+      "vehicle": "TVS Jupiter",
+      "jobType": "Electrical",
+      "problem": "Self start not working. Headlight flickers.",
+      "stage": "In repair",
+      "promised": "-2d",
+      "charges": 1400,
+      "paid": false
+     },
+     {
+      "customer": "Arun Kumar",
+      "phone": "90000 00003",
+      "vehicleNo": "TN 66 EF 4321",
+      "vehicle": "Royal Enfield Classic 350",
+      "jobType": "Repair",
+      "problem": "Clutch plate worn. Oil leak near the engine.",
+      "stage": "Quoted",
+      "promised": "+3d",
+      "charges": 4200,
+      "paid": false
+     },
+     {
+      "customer": "Selvi M",
+      "phone": "90000 00004",
+      "vehicleNo": "TN 37 GH 8765",
+      "vehicle": "Hero Splendor",
+      "jobType": "Tyre and brake",
+      "problem": "Rear tyre worn. Brake shoe replacement.",
+      "stage": "Ready",
+      "promised": "today",
+      "charges": 1850,
+      "paid": false
+     },
+     {
+      "customer": "Rajesh P",
+      "phone": "90000 00005",
+      "vehicleNo": "TN 99 JK 2468",
+      "vehicle": "Bajaj Pulsar 150",
+      "jobType": "Accident work",
+      "problem": "Front fork bent and left mirror broken after a fall.",
+      "stage": "Delivered",
+      "promised": "-3d",
+      "charges": 3600,
+      "paid": true
+     }
+    ]
+   }
+  ],
+  "metrics": [
+   {
+    "id": "totalJobs",
+    "label": "All job cards",
+    "kind": "count",
+    "entity": "jobCards"
+   },
+   {
+    "id": "inRepair",
+    "label": "In repair",
+    "kind": "countWhere",
+    "entity": "jobCards",
+    "where": {
+     "field": "stage",
+     "op": "eq",
+     "value": "In repair"
+    }
+   },
+   {
+    "id": "readyPickup",
+    "label": "Ready for pickup",
+    "kind": "countWhere",
+    "entity": "jobCards",
+    "where": {
+     "field": "stage",
+     "op": "eq",
+     "value": "Ready"
+    }
+   },
+   {
+    "id": "overduePromised",
+    "label": "Past promised date",
+    "kind": "countWhere",
+    "entity": "jobCards",
+    "where": {
+     "field": "promised",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "openCharges",
+    "label": "Charges on jobs not yet delivered",
+    "kind": "sumWhere",
+    "entity": "jobCards",
+    "field": "charges",
+    "money": true,
+    "where": {
+     "field": "stage",
+     "op": "neq",
+     "value": "Delivered"
+    }
+   },
+   {
+    "id": "allCharges",
+    "label": "Total charges on all cards",
+    "kind": "sum",
+    "entity": "jobCards",
+    "field": "charges",
+    "money": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,298 @@
+{
+ "spec": {
+  "look": {
+   "hue": 147,
+   "family": "forest",
+   "type": "humanist",
+   "fonts": {
+    "display": "Rubik",
+    "body": "Nunito",
+    "displayWeight": 500,
+    "displayTracking": "-0.01em"
+   },
+   "radius": "1.25rem",
+   "why": "A kirana owner in Surat needs a quick, easy-to-read ledger of who owes what, so a light, dense-but-friendly interface with a trustworthy green (money and growth, not the usual orange) and rounded approachable type keeps reminders polite and numbers easy to scan."
+  },
+  "version": 1,
+  "brief": {
+   "intent": "billing",
+   "confidence": 0.58,
+   "industry": "kirana",
+   "facts": {
+    "city": "Surat"
+   },
+   "notBuilt": []
+  },
+  "direction": {
+   "id": "mk-photo-grid",
+   "name": "Photo-grid marketplace",
+   "group": "tool",
+   "mode": "light"
+  },
+  "layout": {
+   "list": "cards",
+   "density": "compact",
+   "home": "metrics-first",
+   "sidebar": "full",
+   "nav": "top"
+  },
+  "blueprint": "billing"
+ },
+ "model": {
+  "appName": "Udhaar Book",
+  "tagline": "Who took on credit, how much is pending, and a WhatsApp reminder for late payers.",
+  "homeIntro": "Write each udhaar as a bill with its lines. The total comes from the lines, and the amount owed is what is still pending. When a bill passes its due date unpaid, send the customer a reminder on WhatsApp.",
+  "entities": [
+   {
+    "id": "bills",
+    "label": "Bills",
+    "singular": "Bill",
+    "title": "customer",
+    "blurb": "One udhaar bill per customer purchase, with a due date and what is still owed.",
+    "status": "status",
+    "due": "due",
+    "amount": "owed",
+    "contact": "phone",
+    "finalStatuses": [
+     "Paid"
+    ],
+    "fields": [
+     {
+      "id": "customer",
+      "label": "Customer",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "date",
+      "label": "Bill date",
+      "type": "date"
+     },
+     {
+      "id": "due",
+      "label": "Due date",
+      "type": "date"
+     },
+     {
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Unpaid",
+       "Part paid",
+       "Paid"
+      ]
+     },
+     {
+      "id": "owed",
+      "label": "Amount owed",
+      "type": "money"
+     },
+     {
+      "id": "note",
+      "label": "Note",
+      "type": "longtext"
+     }
+    ],
+    "computed": [
+     {
+      "id": "total",
+      "label": "Bill total",
+      "kind": "sumChild",
+      "entity": "lines",
+      "field": "amount",
+      "ref": "bill"
+     }
+    ],
+    "sample": [
+     {
+      "customer": "Ramesh Patel",
+      "phone": "90000 00001",
+      "date": "-20d",
+      "due": "-5d",
+      "status": "Unpaid",
+      "owed": 660,
+      "note": "Said he will pay after the weekend."
+     },
+     {
+      "customer": "Meena Shah",
+      "phone": "90000 00002",
+      "date": "-10d",
+      "due": "+4d",
+      "status": "Part paid",
+      "owed": 400,
+      "note": "Paid 500 in cash."
+     },
+     {
+      "customer": "Imran Sheikh",
+      "phone": "90000 00003",
+      "date": "-25d",
+      "due": "-10d",
+      "status": "Paid",
+      "owed": 0,
+      "note": ""
+     },
+     {
+      "customer": "Kavita Desai",
+      "phone": "90000 00004",
+      "date": "-2d",
+      "due": "+12d",
+      "status": "Unpaid",
+      "owed": 390,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "id": "lines",
+    "label": "Bill lines",
+    "singular": "Line",
+    "title": "item",
+    "blurb": "Each item given on credit in a bill, with quantity and rate.",
+    "fields": [
+     {
+      "id": "bill",
+      "label": "Bill",
+      "type": "ref",
+      "ref": "bills",
+      "required": true
+     },
+     {
+      "id": "item",
+      "label": "Item",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "quantity",
+      "label": "Quantity",
+      "type": "number"
+     },
+     {
+      "id": "unit",
+      "label": "Unit",
+      "type": "select",
+      "options": [
+       "kg",
+       "litre",
+       "packet",
+       "piece",
+       "dozen"
+      ]
+     },
+     {
+      "id": "rate",
+      "label": "Rate",
+      "type": "money"
+     },
+     {
+      "id": "amount",
+      "label": "Amount",
+      "type": "money"
+     }
+    ],
+    "sample": [
+     {
+      "bill": "Ramesh Patel",
+      "item": "Atta",
+      "quantity": 10,
+      "unit": "kg",
+      "rate": 38,
+      "amount": 380
+     },
+     {
+      "bill": "Ramesh Patel",
+      "item": "Sunflower oil",
+      "quantity": 2,
+      "unit": "litre",
+      "rate": 140,
+      "amount": 280
+     },
+     {
+      "bill": "Meena Shah",
+      "item": "Basmati rice",
+      "quantity": 10,
+      "unit": "kg",
+      "rate": 90,
+      "amount": 900
+     },
+     {
+      "bill": "Imran Sheikh",
+      "item": "Sugar",
+      "quantity": 5,
+      "unit": "kg",
+      "rate": 44,
+      "amount": 220
+     },
+     {
+      "bill": "Kavita Desai",
+      "item": "Toor dal",
+      "quantity": 3,
+      "unit": "kg",
+      "rate": 130,
+      "amount": 390
+     }
+    ]
+   }
+  ],
+  "metrics": [
+   {
+    "id": "unpaidAmount",
+    "label": "Total udhaar pending",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "owed",
+    "money": true,
+    "where": {
+     "field": "status",
+     "op": "neq",
+     "value": "Paid"
+    }
+   },
+   {
+    "id": "overdueAmount",
+    "label": "Pending past due date",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "owed",
+    "money": true,
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "overdueCount",
+    "label": "Late bills",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "openCount",
+    "label": "Bills not yet paid",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "status",
+     "op": "neq",
+     "value": "Paid"
+    }
+   },
+   {
+    "id": "allBills",
+    "label": "Bills in the book",
+    "kind": "count",
+    "entity": "bills"
+   }
+  ]
+ }
+}
