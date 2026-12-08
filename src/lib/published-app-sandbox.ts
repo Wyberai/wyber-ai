@@ -50,6 +50,29 @@ document.addEventListener('click',function(e){
 },false);
 }catch(e){}`
 
+// The browser refuses its Locks API to a frame with no origin of its own, and Supabase's library asks for it before every
+// read: published apps failed with "Access to the Locks API is denied" (found 8 Dec 2026). One page, one copy of the
+// app, so a simple queue inside the page does the same job.
+export const FRAME_LOCKS_JS = `try{
+if(String(window.origin)==='null'){
+  var tails={},held={};
+  var locks={
+    request:function(name,options,run){
+      if(typeof options==='function'){run=options;options={}}
+      var mode=(options&&options.mode)||'exclusive';
+      if(options&&options.ifAvailable&&held[name])return Promise.resolve().then(function(){return run(null)});
+      held[name]=(held[name]||0)+1;
+      var result=(tails[name]||Promise.resolve()).then(function(){return run({name:name,mode:mode})});
+      var done=function(){held[name]--};
+      tails[name]=result.then(done,done);
+      return result;
+    },
+    query:function(){return Promise.resolve({held:[],pending:[]})}
+  };
+  Object.defineProperty(navigator,'locks',{value:locks,configurable:true});
+}
+}catch(e){}`
+
 export function buildStorageShim(seed: Record<string, string>): string {
   // JSON.stringify + "<" escaping so seed data can't close the script tag.
   const seedJson = JSON.stringify(seed).replace(/</g, '\\u003c')
@@ -79,6 +102,7 @@ try{document.cookie}catch(e){
     get:function(){return Object.keys(jar).map(function(k){return k+'='+jar[k]}).join('; ')},
     set:function(v){var p=String(v).split(';')[0];var i=p.indexOf('=');if(i>0)jar[p.slice(0,i).trim()]=p.slice(i+1).trim()}})}catch(e2){}
 }
+${FRAME_LOCKS_JS}
 try{
   var sb=navigator.sendBeacon&&navigator.sendBeacon.bind(navigator);
   if(sb)navigator.sendBeacon=function(url,data){

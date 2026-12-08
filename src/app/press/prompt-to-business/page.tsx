@@ -4,12 +4,12 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 const URL = 'https://wyberai.com/press/prompt-to-business'
-const TITLE = 'WyberAi starts the Day 100 project: from prompt to code to prompt to business'
-const SUMMARY = 'WyberAi is working past the flashy front end: describe your business in plain words and build the parts behind the screen, such as records, monthly bills and sign-in.'
+const TITLE = 'WyberAi moves from prompt to code to prompt to business'
+const SUMMARY = 'Say what your business does and WyberAi builds the whole thing: the screens and everything behind them, from sign-in and customer records to bills and payments.'
 const PUBLISHED = '2026-12-09'
 
 export const metadata: Metadata = {
-  title: { absolute: 'WyberAi: the Day 100 project, from prompt to business' },
+  title: { absolute: 'WyberAi moves from prompt to code to prompt to business' },
   description: SUMMARY,
   alternates: { canonical: URL },
   openGraph: { type: 'article', url: URL, title: TITLE, description: SUMMARY, publishedTime: PUBLISHED },
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 }
 
 const jsonLd = {
-  '@context': 'https://schema.org', '@type': 'NewsArticle', headline: 'WyberAi starts the Day 100 project: prompt to business', description: SUMMARY,
+  '@context': 'https://schema.org', '@type': 'NewsArticle', headline: TITLE, description: SUMMARY,
   datePublished: PUBLISHED, dateModified: PUBLISHED, mainEntityOfPage: URL,
   author: { '@type': 'Organization', name: 'WyberAi', url: 'https://wyberai.com' },
   publisher: { '@type': 'Organization', name: 'SignalPulse Technologies LLC', url: 'https://wyberai.com' },
@@ -36,22 +36,42 @@ export default function Page() {
         <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--sky)', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 14 }}>Press release · December 9, 2026</div>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,4.5vw,44px)', fontWeight: 700, letterSpacing: '-0.025em', color: 'var(--text)', margin: '0 0 24px', lineHeight: 1.15 }}>{TITLE}</h1>
 
-        <p style={p}>Products made by prompting are often described as a good-looking front end with little behind it. The complaint is fair more often than it should be: the demo looks finished, and then somebody needs to sign in, a customer asks what they owe, and last week’s records have to still be there.</p>
-        <p style={p}>WyberAi is calling its answer the Day 100 project. The aim is that an app made today should work like one that has been in use for a hundred days, and that building the part behind the screen should be far easier and faster than wiring it up by hand.</p>
+        <p style={{ ...p, fontSize: 19, color: 'var(--text)' }}>Most AI builders hand you screens. WyberAi is building you the business behind them: say what you do in your own words, and get an app that signs people in, keeps your records, works out who owes what and takes the money.</p>
+        <p style={p}>We call it the Day 100 project. An app you create today should work like one you have been running for a hundred days. No coding needed to start.</p>
 
-        <h2 style={h2}>What you can do now</h2>
+        <h2 style={h2}>Say it, and it is built</h2>
         <ul style={list}>
-          <li>Describe your business in your own words and get a working website or app, with no coding needed to start.</li>
-          <li>Keep customers and daily records, and have monthly bills worked out from them, for services such as tiffin, milk or water jar delivery.</li>
-          <li>Connect your own Supabase account to add sign-in and keep data online, with a list of what is still left to set up and a link to each setting.</li>
-          <li>Publish to a link you can share, try changes on a private test link first, and go back to an earlier version.</li>
+          <li>Websites, web apps, SaaS products and mobile apps, from a description in plain words.</li>
+          <li>It remembers your business: your rules and skills carry across everything you build.</li>
+          <li>Designs and ready components you can drop in, with words written for your business.</li>
         </ul>
 
-        <h2 style={h2}>What is still early</h2>
-        <p style={p}>Taking payments with your own Razorpay, Stripe or Dodo account, subscriptions and invoices are available to set up, and are the newest parts of the project. Day 100 is a high bar and we are not there yet. If you try it and something breaks, we would rather hear it than pretend it does not: <a href="mailto:hello@wyberai.com" style={{ color: 'var(--sky)' }}>hello@wyberai.com</a>.</p>
+        <h2 style={h2}>Run your day on it</h2>
+        <ul style={list}>
+          <li>Customers, daily records and monthly bills worked out for you, for tiffin, milk, water jars and services like them.</li>
+          <li>Sign-up and sign-in with your data in your own database, and a guide that tells you exactly what to switch on.</li>
+          <li>Team roles, a customer list and a client portal, added from Developer mode.</li>
+          <li>Connect Google Sheets, Gmail, HubSpot or Slack so form entries land where you already work.</li>
+        </ul>
+
+        <h2 style={h2}>Get paid</h2>
+        <ul style={list}>
+          <li>Take payments with your own Razorpay, Stripe or Dodo account, so the money goes to you.</li>
+          <li>Subscriptions, numbered invoices and receipts.</li>
+        </ul>
+
+        <h2 style={h2}>Go live and stay in control</h2>
+        <ul style={list}>
+          <li>Publish in one press, try changes on a private test link, and go back to an earlier version.</li>
+          <li>Security checks before your app goes live, and saved keys are stored encrypted.</li>
+          <li>Visitor counts without cookies, and an email when a visitor hits an error.</li>
+          <li>Building for clients? Take their brief, share a preview, send a quote and collect their approval.</li>
+        </ul>
+
+        <p style={p}>Tomorrow: the next announcement, for the people who do write code.</p>
 
         <h2 style={h2}>About WyberAi</h2>
-        <p style={p}>WyberAi is an AI app builder for web apps, websites, SaaS products and mobile apps, with security checks before an app goes live. It is a product of SignalPulse Technologies LLC.</p>
+        <p style={p}>WyberAi turns plain words into websites, web apps, SaaS products and mobile apps, with security checks before they go live. It is a product of SignalPulse Technologies LLC. Questions and feedback: <a href="mailto:hello@wyberai.com" style={{ color: 'var(--sky)' }}>hello@wyberai.com</a>.</p>
 
         <p style={{ ...p, marginTop: 28 }}>
           <Link href="/signup" style={{ color: 'var(--sky)', fontWeight: 700 }}>Start building free</Link>

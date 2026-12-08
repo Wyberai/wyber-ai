@@ -13,10 +13,10 @@ export const metadata: Metadata = {
 // clears the wire's editorial review. Keep `live: false` (no dead link) until then.
 const RELEASES = [
   {
-    title: 'WyberAi starts the Day 100 project: from prompt to code to prompt to business',
+    title: 'WyberAi moves from prompt to code to prompt to business',
     outlet: 'WyberAi newsroom',
     date: 'December 9, 2026',
-    excerpt: 'Describe your business in plain words and build the parts behind the screen: records, monthly bills and sign-in.',
+    excerpt: 'Say what your business does and get the screens and everything behind them: sign-in, customer records, bills and payments.',
     url: '/press/prompt-to-business',
     live: true,
   },
