@@ -1,3 +1,4 @@
+import { openToken } from '@/lib/github/token';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { planImport, needsConfirmation, MAX_FILE_CHARS, type Entry } from '@/lib/import/collect';
@@ -10,7 +11,7 @@ import { planImport, needsConfirmation, MAX_FILE_CHARS, type Entry } from '@/lib
 // imports always silently fell back to unauthenticated requests.
 async function getGithubToken(admin: Awaited<ReturnType<typeof createAdminClient>>, userId: string): Promise<string | undefined> {
   const { data } = await admin.from('github_connections').select('access_token').eq('user_id', userId).maybeSingle();
-  return data?.access_token ?? undefined;
+  return data?.access_token ? openToken(data.access_token) : undefined;
 }
 
 const MAX_FILES = 120;

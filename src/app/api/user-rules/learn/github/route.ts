@@ -1,3 +1,4 @@
+import { openToken } from '@/lib/github/token'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { learnFromProjects } from '@/lib/memory/learn'
@@ -14,7 +15,7 @@ async function myToken(): Promise<{ userId: string; token: string | null } | nul
   if (!user) return null
   // The caller's own connection only.
   const { data } = await createServiceClient().from('github_connections').select('access_token').eq('user_id', user.id).maybeSingle()
-  return { userId: user.id, token: data?.access_token ?? null }
+  return { userId: user.id, token: data?.access_token ? openToken(data.access_token) : null }
 }
 
 export async function GET() {

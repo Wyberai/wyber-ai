@@ -1,3 +1,4 @@
+import { redactDeep } from '@/lib/redact-secrets'
 import { afterAnswer } from '@/lib/after-answer'
 import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest) {
     const { allowed } = await rateLimitDb(`support-escalate:${ip}`, 5, 60_000)
     if (!allowed) return NextResponse.json({ error: 'Too many requests — please wait a minute.' }, { status: 429 })
 
-    const { email, message, transcript, page } = await req.json() as {
+    const { email, message, transcript, page } = redactDeep(await req.json()) as {
       email?: string; message?: string; transcript?: { role: string; content: string }[]; page?: string
     }
     if (!email?.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {

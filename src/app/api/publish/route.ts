@@ -1,5 +1,5 @@
 import { afterAnswer } from '@/lib/after-answer'
-import { internalSecret } from '@/lib/internal-auth'
+import { isInternalSecret } from '@/lib/internal-auth'
 import { alertFounder } from '@/lib/ops/alert'
 import { MOBILE_WEB_OFF, mobileWebPage, mobileWebPublishEnabled } from '@/lib/mobile-web-publish'
 import { NextRequest, NextResponse, after } from 'next/server'
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
     // internal-bypass convention used by /api/agents/run and /api/generate.
     const schedulerSecret = req.headers.get('x-scheduler-secret')
     const schedulerUserId = req.headers.get('x-scheduler-user-id')
-    const isInternalCall = !!schedulerUserId && schedulerSecret === internalSecret()
+    const isInternalCall = !!schedulerUserId && isInternalSecret(schedulerSecret)
 
     const supabase = await createClient()
     let user: { id: string; email?: string } | null

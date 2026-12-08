@@ -9,7 +9,7 @@ import { createAnthropic } from '@/lib/ai-usage'
 import { creditCost } from '@/lib/credits'
 import { sendAgentCompletedEmail, sendAgentFailedEmail } from '@/lib/email'
 import { withCacheBreakpoint } from '@/lib/anthropic-cache'
-import { internalSecret } from '@/lib/internal-auth'
+import { isInternalSecret } from '@/lib/internal-auth'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 
 const anthropic = createAnthropic('app/api/agents/run', { apiKey: process.env.ANTHROPIC_API_KEY! })
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     const schedulerSecret = req.headers.get('x-scheduler-secret')
     const schedulerUserId = req.headers.get('x-scheduler-user-id')
     const isSchedulerCall =
-      schedulerSecret === internalSecret() && !!schedulerUserId
+      isInternalSecret(schedulerSecret) && !!schedulerUserId
 
     let user: { id: string } | null = null
     if (isSchedulerCall) {

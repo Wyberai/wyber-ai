@@ -1,5 +1,5 @@
 import { afterAnswer } from '@/lib/after-answer'
-import { internalSecret } from '@/lib/internal-auth'
+import { isInternalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { sendTeamInviteEmail as sendCollaboratorInviteEmail } from '@/lib/email'
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest, { params }: Params) {
   // session — same X-Scheduler-Secret/X-Scheduler-User-Id bypass as /api/publish.
   const schedulerSecret = req.headers.get('x-scheduler-secret')
   const schedulerUserId = req.headers.get('x-scheduler-user-id')
-  const isInternalCall = !!schedulerUserId && schedulerSecret === internalSecret()
+  const isInternalCall = !!schedulerUserId && isInternalSecret(schedulerSecret)
 
   let user: { id: string; email?: string }
   if (isInternalCall) {

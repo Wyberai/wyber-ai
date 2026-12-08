@@ -1,3 +1,4 @@
+import { redactDeep } from '@/lib/redact-secrets'
 import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAnthropic } from '@/lib/ai-usage'
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }
   let body: { transcript?: unknown; lang?: unknown; canAsk?: unknown }
-  try { body = await req.json() } catch { return NextResponse.json({ error: 'bad_request' }, { status: 400 }) }
+  try { body = redactDeep(await req.json()) } catch { return NextResponse.json({ error: 'bad_request' }, { status: 400 }) }
   const transcript = typeof body.transcript === 'string' ? body.transcript.trim().slice(0, 4000) : ''
   if (transcript.length < 2) return NextResponse.json({ error: 'empty' }, { status: 400 })
   const canAsk = body.canAsk !== false

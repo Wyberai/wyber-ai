@@ -15,7 +15,10 @@ describe('the client file written into a project', () => {
     }
   })
   it('stripe opens the checkout page in a new tab; razorpay opens its window and confirms the receipt', () => {
-    expect(clientSource(ID, 'https://x', 'stripe')).toContain("window.open(r.url, '_blank'")
+    // The tab is opened at the press (phones block one opened after waiting), then pointed at the payment page.
+    const stripe = clientSource(ID, 'https://x', 'stripe')
+    expect(stripe.indexOf('const tab = openTab()')).toBeLessThan(stripe.indexOf("call('checkout.create'"))
+    expect(stripe).toContain('tab.location.href = url')
     const r = clientSource(ID, 'https://x', 'razorpay')
     expect(r).toContain('checkout.razorpay.com/v1/checkout.js')
     expect(r).toContain("call('checkout.confirm'")

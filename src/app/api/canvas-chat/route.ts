@@ -1,3 +1,4 @@
+import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
@@ -91,7 +92,7 @@ export async function POST(req: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return new Response('Unauthorized', { status: 401 })
 
-    const { messages, canvasType, projectId } = await req.json()
+    const { messages, canvasType, projectId } = redactDeep(await req.json())
 
     // Get the last user message to search agents
     const lastUserMsg = [...messages].reverse().find((m: any) => m.role === 'user')?.content || ''

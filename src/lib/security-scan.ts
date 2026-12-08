@@ -45,6 +45,7 @@ const KEY_FORMATS: { name: string; pattern: RegExp }[] = [
   // Needs a digit as well as length, so a long snake_case name starting "re_" is not taken for a key.
   { name: 'Resend API key', pattern: /\bre_(?=[A-Za-z_]*\d)[A-Za-z0-9]{6,}_?[A-Za-z0-9]{18,}\b/g },
   { name: 'Stripe webhook secret', pattern: /\bwhsec_[A-Za-z0-9]{24,}/g },
+  { name: 'Supabase account token', pattern: /\bsbp_[a-f0-9]{40}\b/g },
   { name: 'Groq key', pattern: /\bgsk_[A-Za-z0-9]{40,}/g },
   { name: 'xAI key', pattern: /\bxai-[A-Za-z0-9]{40,}/g },
   { name: 'Hugging Face token', pattern: /\bhf_[A-Za-z0-9]{30,}/g },

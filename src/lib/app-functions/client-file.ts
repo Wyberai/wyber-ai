@@ -57,6 +57,19 @@ export async function mySubscription(accessToken: string): Promise<{ ok: boolean
   return call('subscription.mine', { token: accessToken })
 }
 
+// Opened while the press is still fresh, so the browser allows it.
+function openTab(): Window | null {
+  const tab = window.open('', '_blank')
+  if (tab) tab.opener = null
+  return tab
+}
+
+function goTo(tab: Window | null, url: string, orderId: string): BuyResult {
+  if (!tab) return { ok: false, orderId, error: 'Your browser blocked the payment page. Allow pop-ups for this site and press again.' }
+  tab.location.href = url
+  return { ok: true, orderId, status: 'opened' }
+}
+
 /** Stop the signed-in person's subscription at the end of the period they have paid for. */
 export async function cancelSubscription(accessToken: string, item?: string): Promise<{ ok: boolean; error?: string }> {
   return call('subscription.cancel', { token: accessToken, ...(item ? { item } : {}) })
@@ -66,10 +79,10 @@ export async function cancelSubscription(accessToken: string, item?: string): Pr
     return head + `
 /** Start a payment for an item from app-functions.json. Opens the provider's secure payment page in a new tab. */
 export async function buy(item: string, options: { quantity?: number; email?: string } = {}): Promise<BuyResult> {
+  const tab = openTab()
   const r = await call('checkout.create', { item, ...options })
-  if (!r.ok) return { ok: false, error: r.error || 'The payment could not be started.' }
-  window.open(r.url, '_blank', 'noopener')
-  return { ok: true, orderId: r.orderId, status: 'opened' }
+  if (!r.ok) { tab?.close(); return { ok: false, error: r.error || 'The payment could not be started.' } }
+  return goTo(tab, r.url, r.orderId)
 }
 `
   }
@@ -91,7 +104,8 @@ function loadRazorpay(): Promise<boolean> {
 export async function buy(item: string, options: { quantity?: number; email?: string } = {}): Promise<BuyResult> {
   const r = await call('checkout.create', { item, ...options })
   if (!r.ok) return { ok: false, error: r.error || 'The payment could not be started.' }
-  if (r.subscription) { window.open(r.url, '_blank', 'noopener'); return { ok: true, orderId: r.orderId, status: 'opened' } }
+  // A subscription is paid on Razorpay's own page.
+  if (r.subscription) return goTo(openTab(), r.url, r.orderId)
   if (!(await loadRazorpay())) return { ok: false, orderId: r.orderId, error: 'The payment window could not load.' }
   return new Promise<BuyResult>(resolve => {
     const box = new Razorpay({

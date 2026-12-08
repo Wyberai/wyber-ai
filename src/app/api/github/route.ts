@@ -1,3 +1,4 @@
+import { useToken } from '@/lib/github/token';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { pushFilesToGitHub, listUserRepos, createRepo, getPushableRepo, isPrivateRepo } from '@/lib/github/client';
@@ -40,6 +41,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ownerOnly: true, message: GITHUB_OWNER_ONLY_MESSAGE, connected: false, repos: null });
   }
   const { data: conn } = await supabase.from('github_connections').select('access_token').eq('user_id', user.id).maybeSingle();
+  if (conn?.access_token) conn.access_token = await useToken(supabase, user.id, conn.access_token);
   // Not connected yet is the normal first state of the panel, not an auth failure: answer 200 so it is not logged as an error.
   if (!conn?.access_token) return NextResponse.json({ connected: false, repos: null });
 
@@ -68,6 +70,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: GITHUB_OWNER_ONLY_MESSAGE, ownerOnly: true }, { status: 403 });
   }
   const { data: conn } = await supabase.from('github_connections').select('access_token').eq('user_id', user.id).maybeSingle();
+  if (conn?.access_token) conn.access_token = await useToken(supabase, user.id, conn.access_token);
   if (!conn?.access_token) return NextResponse.json({ error: 'GitHub not connected' }, { status: 401 });
 
   // Ownership check on every action — projectId is client-supplied.

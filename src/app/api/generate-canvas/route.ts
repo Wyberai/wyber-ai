@@ -1,3 +1,4 @@
+import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
@@ -89,7 +90,7 @@ export async function POST(req: NextRequest) {
     const { data: { user } } = await auth.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    const { prompt } = await req.json()
+    const { prompt } = redactDeep(await req.json())
     if (!prompt?.trim()) return NextResponse.json({ error: 'prompt required' }, { status: 400 })
 
     const msg = await anthropic.messages.create({

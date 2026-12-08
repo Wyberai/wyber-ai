@@ -1,3 +1,4 @@
+import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest) {
       return new Response(JSON.stringify({ error: 'API not configured' }), { status: 500 })
     }
 
-    const body = await req.json()
+    const body = redactDeep(await req.json())
     const {
       prompt,
       fileContext = '',

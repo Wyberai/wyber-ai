@@ -1,3 +1,4 @@
+import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    const { projectId, prompt } = await req.json()
+    const { projectId, prompt } = redactDeep(await req.json())
     const promptStr = String(prompt ?? '').trim()
     if (!projectId || !promptStr) {
       return NextResponse.json({ error: 'projectId and prompt required' }, { status: 400 })

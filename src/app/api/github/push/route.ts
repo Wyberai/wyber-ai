@@ -1,4 +1,5 @@
-import { internalSecret } from '@/lib/internal-auth'
+import { openToken } from '@/lib/github/token'
+import { isInternalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { sanitizeFiles } from '@/lib/sanitize-files'
@@ -12,7 +13,7 @@ export async function POST(req: NextRequest) {
     // same X-Scheduler-Secret/X-Scheduler-User-Id bypass as /api/publish.
     const schedulerSecret = req.headers.get('x-scheduler-secret')
     const schedulerUserId = req.headers.get('x-scheduler-user-id')
-    const isInternalCall = !!schedulerUserId && schedulerSecret === internalSecret()
+    const isInternalCall = !!schedulerUserId && isInternalSecret(schedulerSecret)
 
     let userId: string
     if (isInternalCall) {
@@ -43,7 +44,8 @@ export async function POST(req: NextRequest) {
       .select('access_token, github_username').eq('user_id', userId).single()
     if (!conn) return NextResponse.json({ error: 'GitHub not connected' }, { status: 400 })
 
-    const { access_token: token, github_username: username } = conn
+    const { access_token: stored, github_username: username } = conn
+    const token = openToken(stored)
     const repo = repoName || projectName?.toLowerCase().replace(/[^a-z0-9]/g, '-') || 'wyber-app'
 
     // Create repo if it doesn't exist. 422 here means the repo already exists

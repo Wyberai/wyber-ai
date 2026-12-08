@@ -1,3 +1,4 @@
+import { redactDeep } from '@/lib/redact-secrets'
 import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
@@ -114,7 +115,7 @@ export async function POST(req: NextRequest) {
   if (!(await rateLimitDb(`websites-plan:${ip}`, 6, 60 * 60 * 1000)).allowed) {
     return NextResponse.json({ error: 'You’ve made a few plans already — try again in a little while.' }, { status: 429 })
   }
-  const body = await req.json().catch(() => ({}))
+  const body = redactDeep(await req.json().catch(() => ({})))
   let input = ''
   let sourceUrl: string | undefined
   try {

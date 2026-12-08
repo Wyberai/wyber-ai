@@ -1,3 +1,4 @@
+import { redactDeep } from '@/lib/redact-secrets'
 import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
@@ -114,7 +115,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "You've hit the planning limit for this hour — try again shortly, or just describe what to build directly in chat." }, { status: 429 });
   }
 
-  const { prompt, framework, fileContext, phase, answers } = await req.json();
+  const { prompt, framework, fileContext, phase, answers } = redactDeep(await req.json());
 
   // The actual plan (phase 2) is a paid action: it's an Opus-tier,
   // thinking-enabled call. Deducted up front, refunded if the call fails —

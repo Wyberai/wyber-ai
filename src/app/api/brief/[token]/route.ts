@@ -1,3 +1,4 @@
+import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { hit, LIMITS } from '@/lib/agency/limits'
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   const found = await clientForToken(token)
   if (!found) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-  const body = await req.json().catch(() => ({}))
+  const body = redactDeep(await req.json().catch(() => ({})))
   const v = validateBrief(body.answers)
   if (!v.ok) return NextResponse.json({ error: 'Some answers are missing', errors: v.errors }, { status: 400 })
 

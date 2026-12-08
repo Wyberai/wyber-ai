@@ -1,3 +1,4 @@
+import { redactDeep } from '@/lib/redact-secrets'
 import { rateLimitDb } from '@/lib/rate-limit-db'
 import { ASSISTANT_FACTS } from '@/lib/assistant-facts'
 import { NextRequest } from 'next/server'
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest) {
     const { allowed } = await rateLimitDb(`support:${ip}`, 10, 60_000)
     if (!allowed) return new Response('Too many requests', { status: 429 })
 
-    const { messages } = await req.json()
+    const { messages } = redactDeep(await req.json())
     if (!messages?.length) return new Response('No messages', { status: 400 })
 
     const stream = await client.messages.stream({

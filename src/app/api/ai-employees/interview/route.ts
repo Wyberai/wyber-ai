@@ -1,3 +1,4 @@
+import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
     const { allowed } = rateLimit(`employee-interview:${user.id}`, 30, 60000)
     if (!allowed) return NextResponse.json({ error: 'Too many messages. Please wait a minute.' }, { status: 429 })
 
-    const { slug, messages } = await req.json()
+    const { slug, messages } = redactDeep(await req.json())
     const role = getRoleBySlug(slug)
     if (!role) return NextResponse.json({ error: 'Unknown role' }, { status: 400 })
     if (!Array.isArray(messages)) return NextResponse.json({ error: 'Messages required' }, { status: 400 })

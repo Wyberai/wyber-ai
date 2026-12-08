@@ -1,4 +1,4 @@
-﻿import { internalSecret } from '@/lib/internal-auth'
+﻿import { isInternalSecret } from '@/lib/internal-auth'
 import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
@@ -4069,7 +4069,7 @@ async function handlePost(req: NextRequest) {
     // target user's id via X-Scheduler-User-Id, exactly like /api/agents/run.
     const schedulerSecret = req.headers.get('x-scheduler-secret')
     const schedulerUserId = req.headers.get('x-scheduler-user-id')
-    const isInternalCall = !!schedulerUserId && schedulerSecret === internalSecret()
+    const isInternalCall = !!schedulerUserId && isInternalSecret(schedulerSecret)
 
     const supabase = await createClient()
     let user: { id: string } | null

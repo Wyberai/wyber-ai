@@ -1,3 +1,4 @@
+import { appUrl } from '@/lib/app-url'
 import Anthropic from '@anthropic-ai/sdk'
 import { internalCallHeaders } from '@/lib/internal-auth'
 import { createAnthropic } from '@/lib/ai-usage'
@@ -303,7 +304,7 @@ async function handleWyberTool(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   db?: any,
 ): Promise<{ result: string; kpiResult?: KpiResult; creditsUsed?: number }> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+  const baseUrl = appUrl()
 
   if (toolName === 'WYBERAI_escalate' && db && employeeId) {
     const question = input.question as string

@@ -1,3 +1,4 @@
+import { appUrl } from '@/lib/app-url'
 /**
  * Supabase OAuth + Management API wrapper.
  *
@@ -33,9 +34,6 @@ export interface SupabaseOrg {
   name: string
 }
 
-function appUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '')
-}
 
 export function redirectUri(): string {
   return `${appUrl()}/api/connectors/supabase/callback`

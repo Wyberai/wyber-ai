@@ -1,3 +1,4 @@
+import { redactDeep } from '@/lib/redact-secrets'
 import { rateLimitDb } from '@/lib/rate-limit-db'
 import { randomUUID } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
@@ -95,7 +96,7 @@ export async function POST(req: NextRequest) {
     const { allowed } = await rateLimitDb(rateLimitKey, rateLimitMax, 60000)
     if (!allowed) return NextResponse.json({ error: 'Too many requests. Please wait a minute.' }, { status: 429 })
 
-    const { messages } = await req.json()
+    const { messages } = redactDeep(await req.json())
     if (!messages?.length) {
       return new Response('Messages required', { status: 400 })
     }

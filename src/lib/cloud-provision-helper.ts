@@ -3,6 +3,7 @@
  * Called after project creation if user has opted in.
  */
 
+import { appUrl as siteUrl } from '@/lib/app-url'
 import { createAdminClient } from '@/lib/supabase/server'
 import { internalCallHeaders } from '@/lib/internal-auth'
 
@@ -76,7 +77,7 @@ export async function autoProvisionCloudDatabase(options: ProvisionOptions): Pro
     console.log('[cloud-provision] APP_URL:', process.env.NEXT_PUBLIC_APP_URL)
     console.log('[cloud-provision] CRON_SECRET set:', !!process.env.CRON_SECRET)
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+    const appUrl = siteUrl()
     const url = `${appUrl}/api/cloud/create-database`
     console.log('[cloud-provision] Fetching:', url)
 
