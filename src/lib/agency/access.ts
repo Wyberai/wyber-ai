@@ -43,12 +43,32 @@ export async function myWorkspaces(db: Db, userId: string): Promise<Array<{ id: 
   })
 }
 
+// Added by a later database script than the rest of agency mode.
+const PREVIEW_COLUMNS = 'preview_token, preview_enabled, preview_built_at, '
+
+/**
+ * A failed read must never look like "you have no clients" (it did on the live site: the list came back empty while
+ * the clients were saved). If only the preview columns are missing, the list is read without them; anything else fails
+ * out loud.
+ */
+async function readClients(select: string, query: (columns: string) => PromiseLike<{ data: unknown; error?: { message?: string } | null }>): Promise<unknown[]> {
+  let got = await query(select)
+  if (got.error && /preview_(token|enabled|built_at)/.test(got.error.message ?? '') && select.includes(PREVIEW_COLUMNS)) {
+    console.error('[agency] preview columns are missing: run supabase/migrations/20261114000000_agency_previews.sql')
+    got = await query(select.replace(PREVIEW_COLUMNS, ''))
+  }
+  if (got.error) throw new Error(`Could not load clients: ${got.error.message ?? 'unknown error'}`)
+  return (got.data as unknown[] | null) ?? []
+}
+
 /** Every client the caller can see: their own, plus the ones in their workspaces. Newest first, with their role on each. */
 export async function visibleClients(db: Db, userId: string, select: string): Promise<Array<Record<string, unknown> & { id: string; _role: ClientRole; _canEdit: boolean; _canDelete: boolean }>> {
   const spaces = await myWorkspaces(db, userId)
   const roleByOrg = new Map(spaces.map(s => [s.id, s.role]))
-  const own = (await db.from('clients').select(select).eq('owner_id', userId)).data ?? []
-  const shared = spaces.length ? (await db.from('clients').select(select).in('org_id', spaces.map(s => s.id))).data ?? [] : []
+  const [own, shared] = await Promise.all([
+    readClients(select, s => db.from('clients').select(s).eq('owner_id', userId)),
+    spaces.length ? readClients(select, s => db.from('clients').select(s).in('org_id', spaces.map(x => x.id))) : Promise.resolve([]),
+  ])
   const seen = new Set<string>()
   const out: Array<Record<string, unknown> & { id: string; _role: ClientRole; _canEdit: boolean; _canDelete: boolean }> = []
   for (const c of [...own, ...shared] as Array<Record<string, unknown> & { id: string; owner_id: string; org_id: string | null; created_at: string }>) {

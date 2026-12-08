@@ -40,7 +40,7 @@ export function OwnAiKeyPanel() {
   const providers = state.providers;
   const current = providers.find(p => p.id === provider);
   const isClaude = provider === 'anthropic';
-  const label = (id: string | null) => providers.find(p => p.id === id)?.label.split(' (')[0] ?? 'Claude';
+  const label = (id: string | null) => providers.find(p => p.id === id)?.label.split(' (')[0] ?? 'your provider';
 
   const send = async (check: boolean) => {
     const r = await fetch('/api/own-key', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider, key, model, baseUrl: address, check, useSaved }) });
@@ -114,13 +114,13 @@ export function OwnAiKeyPanel() {
       <p style={note}>
         Builds and edits run on your own account with the AI company you choose, and take no credits here. You pay them directly.
         Pictures are still made with our image service and still use credits. If your key runs out or is rejected, the build stops and says so;
-        we never switch to ours. Other companies&apos; models can build less reliably than Claude, so check the result. The key is stored encrypted and
+        we never switch to ours. A model other than our default can build less reliably, so check the result. The key is stored encrypted and
         only its last four characters are ever shown.
       </p>
       {state.saved ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 14, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 13, color: '#22c55e', fontWeight: 600 }}>
-            {state.paused ? 'Paused, builds use your WyberAi credits. ' : 'Using '}{label(state.provider)}{state.model ? `, model ${state.model}` : ', our default Claude model'}, key ending {state.hint}
+            {state.paused ? 'Paused, builds use your WyberAi credits. ' : 'Using '}{label(state.provider)}{state.model ? `, model ${state.model}` : ', WyberAi’s default model'}, key ending {state.hint}
           </span>
           <button type="button" style={btn} disabled={busy} onClick={() => { setUseSaved(true); setProvider(state.provider ?? 'anthropic'); setKey(''); setModels(null); void changeModel(); }}>Change model</button>
           <button type="button" style={btn} disabled={busy} onClick={() => void setPaused(!state.paused)}>{state.paused ? 'Use my key again' : 'Use WyberAi credits instead'}</button>
@@ -145,7 +145,7 @@ export function OwnAiKeyPanel() {
       {models ? (
         <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap', alignItems: 'center' }}>
           <select aria-label="Model" value={model} onChange={e => setModel(e.target.value)} style={{ ...field, flex: '1 1 260px' }} disabled={busy}>
-            {isClaude ? <option value="">Our default Claude model (recommended)</option> : null}
+            {isClaude ? <option value="">WyberAi’s default (recommended)</option> : null}
             {models.map(m => <option key={m} value={m}>{m}</option>)}
           </select>
           <input value={model} onChange={e => setModel(e.target.value.trim())} placeholder="or type a model name" aria-label="Model name" spellCheck={false} style={{ ...field, flex: '1 1 200px' }} />

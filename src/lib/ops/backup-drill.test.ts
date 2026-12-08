@@ -4,7 +4,6 @@ import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-// @ts-expect-error a plain script module, no types
 import { drill, tablesInRepo } from '../../../scripts/backup-drill-core.mjs'
 
 const orders = Array.from({ length: 2300 }, (_, i) => ({ id: i + 1, note: `Order ${i + 1} — "quoted", ₹`, paid: i % 2 === 0, tags: ['a', 'b c'], meta: { n: i }, at: '2026-12-08T10:00:00+00:00' }))

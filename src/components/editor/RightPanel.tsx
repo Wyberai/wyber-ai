@@ -206,6 +206,10 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
     return () => window.removeEventListener('wyber-open-panel-tab', handler);
   }, [indiaFeatures]);
 
+  const [named, setNamed] = useState(false);
+  const namesTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (namesTimer.current) clearTimeout(namesTimer.current); }, []);
+
   // FigmaImportPanel callback — add the imported component to the editor store and switch to chat
   const handleFigmaImport = (code: string, fileName: string) => {
     const path = `components/${fileName.replace(/\s+/g, '')}Figma.tsx`;
@@ -216,7 +220,11 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
   return (
     <div style={{ display: 'flex', height: '100%', background: 'var(--bg-base)', borderLeft: '1px solid var(--ide-border)' }}>
       {/* Icon sidebar */}
-      <div role="navigation" aria-label="Panels" style={{ width: 44, height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', borderRight: '1px solid var(--ide-border)', background: 'var(--bg-surface)', padding: '8px 0', gap: 2, flexShrink: 0 }}>
+      <div style={{ width: 44, flexShrink: 0, position: 'relative' }}>
+      <div role="navigation" aria-label="Panels"
+        onMouseEnter={() => { namesTimer.current = setTimeout(() => setNamed(true), 350); }}
+        onMouseLeave={() => { if (namesTimer.current) clearTimeout(namesTimer.current); setNamed(false); }}
+        style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: named ? 200 : 44, zIndex: 40, overflowX: 'hidden', overflowY: 'auto', display: 'flex', flexDirection: 'column', alignItems: named ? 'stretch' : 'center', borderRight: '1px solid var(--ide-border)', background: 'var(--bg-surface)', padding: named ? '8px 6px' : '8px 0', gap: 2, boxShadow: named ? '8px 0 24px rgba(0,0,0,0.35)' : 'none' }}>
         {TABS.map(tab => {
           const isCloud = tab.id === 'database';
           return (
@@ -229,12 +237,12 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             }
           }} title={`${tab.label} — ${tab.desc}`}
             style={{
-              width: 38, height: 38, borderRadius: 9, border: isCloud ? '1px solid rgba(37,99,235,0.35)' : 'none',
+              width: named ? '100%' : 38, height: 38, minHeight: 28, padding: named ? '0 10px' : 0, gap: 10, borderRadius: 9, border: isCloud ? '1px solid rgba(37,99,235,0.35)' : 'none',
               background: active === tab.id
                 ? 'var(--brand-glow-soft, rgba(14,165,233,0.12))'
                 : isCloud ? 'rgba(37,99,235,0.12)' : 'transparent',
               color: active === tab.id ? 'var(--brand-accent, #0EA5E9)' : 'var(--ide-text3)',
-              cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative',
+              cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: named ? 'flex-start' : 'center', position: 'relative',
               fontSize: 16, transition: 'all var(--brand-dur-fast, 0.15s) var(--brand-ease, ease)',
               outline: active === tab.id ? '1px solid var(--brand-border-accent, rgba(14,165,233,0.25))' : 'none',
               boxShadow: active === tab.id ? '0 0 10px var(--brand-glow-soft, rgba(14,165,233,0.15))' : 'none',
@@ -243,6 +251,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             onMouseLeave={e => { if (active !== tab.id) (e.currentTarget as HTMLElement).style.background = isCloud ? 'rgba(37,99,235,0.12)' : 'transparent'; }}
           >
             {isCloud ? CLOUD_ICON_ACCENT : iconOf(tab.id)}
+            {named && <span style={{ fontSize: 12.5, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{tab.label}</span>}
             {isCloud && wyberCloudConnected && (
               <span style={{
                 position: 'absolute', top: -3, right: -3, width: 8, height: 8, borderRadius: '50%',
@@ -268,6 +277,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             ✕
           </button>
         )}
+      </div>
       </div>
 
       {/* Panel content */}
@@ -312,7 +322,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
                 : technical}</div>;
             })()}
             {active === 'actions'    && <div style={scrollStyle}><ActionsPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
-            {active === 'style'      && <div style={scrollStyle}><DesignBlocks /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><ThemePanel /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><SuggestionsPanel /></div>}
+            {active === 'style'      && <div style={scrollStyle}><ThemePanel /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><DesignBlocks /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><SuggestionsPanel /></div>}
             {active === 'customers'  && (
               <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                 <div role="group" aria-label={t('rpTabCustomersLabel')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '10px 12px', borderBottom: '1px solid var(--ide-border)', flexShrink: 0 }}>

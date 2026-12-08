@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { buildFixPrompt, type OpenFeedback } from '@/lib/agency/feedback-prompt'
+import { projectLabels } from '@/lib/agency/defaults'
 import { api, ago, ghostBtn, primaryBtn, inputStyle, sectionTitle, dangerText } from './ui'
 import { GoLive } from './GoLive'
 import { SharePreview } from './SharePreview'
@@ -33,6 +34,7 @@ export function WorkTab({ ctx }: { ctx: Ctx }) {
   const hasEmail = !!client.contact_email
   const attached = new Set(dels.map(d => d.project_id))
   const pickable = projects.filter(p => !attached.has(p.id) && (!client.org_id || p.org_id === client.org_id || !p.org_id))
+  const labels = projectLabels(projects)
 
   const setDel = (id: string, p: Partial<Deliverable>) => merge({ client_deliverables: client.client_deliverables.map(d => (d.id === id ? { ...d, ...p } : d)) })
 
@@ -224,7 +226,7 @@ export function WorkTab({ ctx }: { ctx: Ctx }) {
           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
             <select aria-label="Attach a project" value={pick} onChange={e => setPick(e.target.value)} style={{ ...inputStyle, flex: 1, padding: '8px 12px' }}>
               <option value="">Attach a project…</option>
-              {pickable.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+              {pickable.map(p => <option key={p.id} value={p.id}>{labels.get(p.id)}</option>)}
             </select>
             <button onClick={attach} disabled={!pick} style={{ ...primaryBtn, opacity: pick ? 1 : 0.5 }}>Attach</button>
           </div>
@@ -233,7 +235,7 @@ export function WorkTab({ ctx }: { ctx: Ctx }) {
           <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
             <select aria-label="Start from a copy of an earlier project" value={copyFrom} onChange={e => setCopyFrom(e.target.value)} style={{ ...inputStyle, flex: 1, padding: '8px 12px' }}>
               <option value="">Start from a copy of an earlier project…</option>
-              {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+              {projects.map(p => <option key={p.id} value={p.id}>{labels.get(p.id)}</option>)}
             </select>
             <button onClick={copyAndAttach} disabled={!copyFrom || copying} style={{ ...ghostBtn, opacity: copyFrom ? 1 : 0.5 }}>{copying ? 'Copying…' : 'Copy and attach'}</button>
           </div>

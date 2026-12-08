@@ -33,7 +33,7 @@ import { DASHBOARD_STRINGS } from '@/lib/i18n/dict/dashboard';
 import { isLocale, LOCALE_SPEECH_CODE } from '@/lib/i18n/locales';
 import { WebsiteCreditGate } from '@/components/websites/WebsiteCreditGate';
 import { websiteLaunchEstimate } from '@/lib/credits';
-import { firstBuildPriceText, FIRST_BUILD_PRICE_NOTE } from '@/lib/first-build-price';
+import { firstBuildPriceRange, firstBuildPriceText, FIRST_BUILD_PRICE_NOTE } from '@/lib/first-build-price';
 import { PLAN_FACTS, LARGE_PLAN_CREDITS } from '@/lib/plans';
 
 // Deterministic, timezone/locale-independent date label. toLocaleDateString()
@@ -74,7 +74,6 @@ const IconChevronDown = ({ rotated }: { rotated?: boolean }) => <svg width="12" 
 const IconDot = () => <div style={{ width: 6, height: 6, borderRadius: 2, background: '#0EA5E9', flexShrink: 0 }} />;
 const IconTrash = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>;
 const IconCopy = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>;
-const IconPlaceholder = () => <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8797ab" strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>;
 const IconEmpty = () => <svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#8797ab" strokeWidth="1.5" strokeLinecap="round"><rect x="6" y="10" width="36" height="28" rx="4"/><path d="M16 10V6M32 10V6M6 18h36"/></svg>;
 const IconDocs = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>;
 const IconLearn = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>;
@@ -734,7 +733,9 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                   ))}
                 </div>
                 <span style={{ fontSize: 12, color: credits <= 10 ? '#ef4444' : '#8797ab', fontWeight: credits <= 10 ? 600 : 400 }}>{credits} {t('creditsWord')}</span>
-                <span title={FIRST_BUILD_PRICE_NOTE} style={{ fontSize: 12, color: '#8797ab', whiteSpace: 'nowrap' }}>{onOwnKey === null ? '' : onOwnKey ? 'On your own key: 0 cr' : firstBuildPriceText(buildMode)} {onOwnKey === null ? '' : '·'} {t('enterToBuild')}</span>
+                {onOwnKey === false && credits < firstBuildPriceRange(buildMode).low
+                  ? <Link href="/pricing" title={FIRST_BUILD_PRICE_NOTE} data-testid="build-short-of-credits" style={{ fontSize: 12, fontWeight: 600, color: '#fbbf24' }}>A first build takes {firstBuildPriceText(buildMode)}. Add credits</Link>
+                  : <span title={FIRST_BUILD_PRICE_NOTE} style={{ fontSize: 12, color: '#8797ab', whiteSpace: 'nowrap' }}>{onOwnKey === null ? '' : onOwnKey ? 'On your own key: 0 cr' : firstBuildPriceText(buildMode)} {onOwnKey === null ? '' : '·'} {t('enterToBuild')}</span>}
                 <OwnKeySwitch />
                 <VoiceBuildButton size={26} surface="dashboard" disabled={creating}
                   onConfirm={({ prompt, type }) => { setPromptInput(prev => (prev.trim() ? prev.trim() + ' ' + prompt : prompt)); setBuildMode(type); setVoiceLockedType(true); textareaRef.current?.focus(); track('dashboard_voice_used', { length: prompt.length, type }); }} />
@@ -813,7 +814,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                         {(p as any).thumbnail_url
                           ? <img src={(p as any).thumbnail_url} alt={p.name || ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.6 }}>
-                              <IconPlaceholder />
+                              <span aria-hidden style={{ fontSize: 40, fontWeight: 800, color: accentFor(p.name) }}>{(p.name || '?').trim().charAt(0).toUpperCase()}</span>
                             </div>
                         }
                       </div>
@@ -829,7 +830,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                           <TypeBadge type={(p as any).project_type} />
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <span style={{ fontSize: 12, color: DIM, flex: 1 }}>{p.framework || 'react'} · {fmtDate(p.updated_at)}</span>
+                          <span style={{ fontSize: 12, color: DIM, flex: 1 }}>{developer ? `${p.framework || 'react'} · ` : ''}{fmtDate(p.updated_at)}</span>
                           {p.id && <ProjectSecurityBadge info={securityByProject[p.id]} />}
                         </div>
                       </div>

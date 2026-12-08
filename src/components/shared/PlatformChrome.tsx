@@ -18,7 +18,8 @@ import { useCookieConsent } from '@/lib/cookie-consent'
 // (/p/[id] is intentionally NOT here — it's our branded share/growth page.)
 // /showcase/ is a client sales demo (a prospect's own concept site) — same
 // reasoning: it must read as THEIR site, not ours.
-const WHITE_LABEL_ROUTES = ['/app/', '/showcase/']
+// /client/ and /brief/ are an agency's own pages for its client.
+const WHITE_LABEL_ROUTES = ['/app/', '/showcase/', '/client/', '/brief/']
 
 export function PlatformChrome() {
   const pathname = usePathname()

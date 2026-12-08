@@ -124,7 +124,7 @@ describe('push to preview, then promote', () => {
 describe('what is pushed can be built by a host', () => {
   it('adds the package list, entry points and build settings to a web project', async () => {
     const saved = JSON.parse(fs.readFileSync('src/lib/release-check/fixtures/bakery-site.json', 'utf8')) as { site: Parameters<typeof renderWebsite> }
-    const out = readyToHost(renderWebsite(...saved.site).files as Record<string, { content: string }>)
+    const out = readyToHost(renderWebsite(...saved.site).files as unknown as Record<string, { content: string }>)
     expect(Object.keys(out)).toEqual(expect.arrayContaining(['package.json', 'index.html', 'src/main.tsx', 'vercel.json', 'vite.config.js']))
     expect(out['vercel.json'].content).toContain('npx vite build')
     // HOST_OUT=<folder> writes the files, to install and build them for real.

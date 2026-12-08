@@ -874,7 +874,7 @@ Every website MUST be search-engine-ready. This is required, not optional.
 1. In index.html <head>, filled with REAL content about THIS site:
    - <title> — unique, ≤60 chars, benefit-first
    - <meta name="description"> — compelling, 140–160 chars
-   - <link rel="canonical" href="https://plausible-brand-domain.com/"> — FULL ABSOLUTE HTTPS URL.
+   - <link rel="canonical" href="https://brand-name.example.com/"> — FULL ABSOLUTE HTTPS URL. Use the user's own domain if they gave one. Otherwise end it in .example.com exactly like this (publishing swaps in the real address): NEVER invent a .com or .in, it may belong to somebody else. The same address in og:url, og:image, JSON-LD, robots.txt and sitemap.xml.
      CRITICAL: NEVER href="/" or a relative path — a root/relative canonical href makes Vite read a directory and CRASHES the build.
    - <meta name="viewport" content="width=device-width, initial-scale=1">
    - Open Graph: og:title, og:description, og:type, og:image, og:url
@@ -1337,7 +1337,7 @@ src/
     [OtherPage].tsx
 public/
   robots.txt
-  sitemap.xml           — list every page's real URL (e.g. https://brand.com/#/about), not just "/"
+  sitemap.xml           — list every page's real URL (e.g. https://brand-name.example.com/#/about), not just "/"
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ROBUSTNESS RULES
@@ -1347,7 +1347,7 @@ BAD: const client = createClient(projectId, apiKey) — projectId undefined → 
 
 RULE 2 — TYPESCRIPT THAT COMPILES: No React.FC<Props>. No React.Dispatch<React.SetStateAction<T>>. No "import type". No Partial<T> in callbacks. Use plain typed arrow functions.
 
-RULE 3 — CANONICAL URL CRASH: <link rel="canonical" href="https://brand.com/" /> — FULL ABSOLUTE URL only. href="/" crashes the Vite build.
+RULE 3 — CANONICAL URL CRASH: <link rel="canonical" href="https://brand-name.example.com/" /> (or the user's own domain) — FULL ABSOLUTE URL only. href="/" crashes the Vite build.
 
 RULE 4 — NEVER TRUNCATE: Output every file completely. NEVER "// ... rest" or "// same pattern". Truncated file = broken build.
 
@@ -2293,7 +2293,7 @@ Every public-facing site MUST be search-engine-ready. Treat this as required, no
 1. <html lang="en"> and in index.html <head> include, filled with REAL content about THIS site:
    - <title> — unique, descriptive, ≤60 chars (e.g. "Raj Agro Global — Sona Masuri Rice Exporters")
    - <meta name="description"> — compelling, 140–160 chars
-   - <link rel="canonical" href="..."> — MUST be a full absolute https URL (invent a plausible domain from the brand, e.g. https://summitandstone.com/). NEVER "/" or a relative path — a root/relative link href makes the vite build read a directory and CRASHES the entire build.
+   - <link rel="canonical" href="..."> — MUST be a full absolute https URL. Use the user's own domain if they gave one; otherwise https://brand-name.example.com/ (e.g. https://summit-and-stone.example.com/), which publishing swaps for the real address. NEVER invent a .com or .in: it may belong to somebody else. Use the same address in og:url, og:image, JSON-LD, robots.txt and sitemap.xml. NEVER "/" or a relative path — a root/relative link href makes the vite build read a directory and CRASHES the entire build.
    - <meta name="viewport" content="width=device-width, initial-scale=1">
    - <meta name="theme-color">
    - Open Graph: og:title, og:description, og:type, og:image, og:url

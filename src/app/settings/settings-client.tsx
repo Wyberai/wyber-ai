@@ -847,7 +847,7 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           </div>
 
           <div style={{ padding: '12px 14px', borderRadius: 8, background: 'rgba(14,165,233,0.04)', border: '1px solid rgba(14,165,233,0.12)', fontSize: 12, color: '#8797ab', lineHeight: 1.6 }}>
-            <span style={{ color: '#0EA5E9', fontWeight: 700 }}>{t('secretsHowItWorksLabel')}</span> {t('secretsHowItWorksDesc')} <code style={{ fontFamily: 'monospace', color: '#9aa8bb' }}>getDecryptedSecret(userId, name)</code>.
+            <span style={{ color: '#0EA5E9', fontWeight: 700 }}>{t('secretsHowItWorksLabel')}</span> {t('secretsHowItWorksDesc')}
           </div>
         </>}
 
