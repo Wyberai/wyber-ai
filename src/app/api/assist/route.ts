@@ -1,3 +1,4 @@
+import { overAiAllowance } from '@/lib/ai-allowance'
 import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
@@ -68,6 +69,8 @@ export async function POST(req: NextRequest) {
     if (!user) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })
     }
+    const tooMany = await overAiAllowance(user.id)
+    if (tooMany) return tooMany
 
     // ── Step 1: classify (only when the client wasn't sure) ──────────────
     if (!forceChat) {

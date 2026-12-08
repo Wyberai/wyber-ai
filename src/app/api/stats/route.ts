@@ -26,6 +26,7 @@ export async function GET() {
       deployments: deployCount ?? 0,
     });
   } catch {
-    return NextResponse.json({ projects: 1000, users: 500, templates: 50, deployments: 200 });
+    // Never invented numbers: a failed count says so.
+    return NextResponse.json({ error: 'Counts are not available.' }, { status: 503 });
   }
 }
