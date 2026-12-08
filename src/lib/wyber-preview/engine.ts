@@ -19,6 +19,7 @@
  *   App renders at full screen
  */
 
+import { findAppEntry } from '../app-entry'
 import { GOOGLE_FONTS_LINKS, PREVIEW_TAILWIND_CONFIG, TOKEN_VARS_CSS } from '@/lib/design-system'
 import { extraFontLinks } from '@/lib/direction-fonts'
 import { resolveDirectivesForPreview } from '@/lib/image-directives'
@@ -185,8 +186,7 @@ async function bundleFilesInternal(
     let entry = normalizeFilePath(entryPoint)
     if (!normalizedFiles[entry]) {
       // Try common entry points
-      const candidates = ['/src/App.tsx', '/App.tsx', '/src/index.tsx', '/index.tsx', '/src/main.tsx']
-      entry = candidates.find(c => normalizedFiles[c]) || Object.keys(normalizedFiles).find(k => k.endsWith('.tsx')) || ''
+      entry = findAppEntry(normalizedFiles)
       if (!entry) throw new Error('No entry point found')
     }
 
@@ -312,6 +312,7 @@ async function bundleFilesInternal(
                 resolved,
                 resolved + '.tsx',
                 resolved + '.ts',
+                resolved + '.jsx',
                 resolved + '.js',
                 resolved + '/index.tsx',
                 resolved + '/index.ts',

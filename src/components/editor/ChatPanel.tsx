@@ -2327,7 +2327,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
       // assessDesignFreshness's own gate) — never mobile (no Tailwind CSS
       // tokens there) and never a repair pass itself, so a failed attempt
       // can't loop.
-      if (!isSelfHeal && !hasGeneratedFiles && projectType !== 'mobile'
+      if (!isSelfHeal && !hasGeneratedFiles && projectType !== 'mobile' && !exactBuild
           && !fileCut && !editCut && !placeholderRetryFired && !qaRetryFired && !completenessRetryFired
           && (newFiles.length > 0 || editBlocks.length > 0)) {
         const cssEntry = updatedFiles['src/index.css'] as { content?: string } | string | undefined

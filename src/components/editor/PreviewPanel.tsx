@@ -119,12 +119,14 @@ export function PreviewPanel() {
   useEffect(() => { setPreviewError(error) }, [error, setPreviewError])
   useEffect(() => { setPreviewHealFailed(healFailed) }, [healFailed, setPreviewHealFailed])
 
-  const appFile = (files['src/App.tsx'] || files['src/App.jsx']) as any
+  const appFile = (files['src/App.tsx'] || files['src/App.jsx'] || files['src/App.js'] || files['src/main.jsx']) as any
   // "A real App exists" — not the starter placeholder. The old `length > 200`
   // check passed for the ~460-char starter placeholder, so a build that never
   // wrote App.tsx still "previewed": it built the placeholder page with every
   // generated component unmounted, which users read as a blank/broken preview.
-  const hasApp = Object.keys(files).length >= 2 && !isPlaceholderApp(appFile?.content)
+  // Our starter is always App.tsx, so a JavaScript start file is the person's own, however short it is.
+  const ownScript = !files['src/App.tsx'] && Boolean(appFile?.content?.trim())
+  const hasApp = Object.keys(files).length >= 2 && (ownScript || !isPlaceholderApp(appFile?.content))
 
   // Set when a build request arrives while another build is in flight. Without
   // this, that request was silently DROPPED (build() early-returns on

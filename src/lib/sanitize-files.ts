@@ -80,7 +80,7 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
   const fileContent = (v: FileVal | undefined): string =>
     v == null ? '' : typeof v === 'string' ? v : (v.content ?? '')
 
-  let appExt = 'src/App.tsx' in out ? 'tsx' : 'src/App.jsx' in out ? 'jsx' : null
+  let appExt = 'src/App.tsx' in out ? 'tsx' : 'src/App.jsx' in out ? 'jsx' : 'src/App.js' in out ? 'js' : null
 
   // If no App.tsx exists but component files do, synthesize a stateful entry
   // point. The smart synthesizer parses each component's Props interface and
