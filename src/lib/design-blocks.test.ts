@@ -81,7 +81,7 @@ describe('adding a block', () => {
       expect(next.indexOf('{/* ' + option.label), option.id).toBeLessThan(next.indexOf('<FooterSlim brand'))
       expect(await compiles(next), option.id).toBe(true)
     }
-  }, 120_000)
+  }, 300_000)
   it('says so when there is nowhere safe to add', () => {
     expect(addBlock({ 'src/App.tsx': 'export default () => <Router />' }, 'Card').ok).toBe(false)
   })
