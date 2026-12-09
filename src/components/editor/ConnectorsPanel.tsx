@@ -1,4 +1,5 @@
 'use client';
+import { explainFor } from '@/lib/day100/explain';
 import { useState, useEffect } from 'react';
 import { useEditorStore } from '@/store/editor';
 import { useT } from '@/lib/i18n/useT';
@@ -139,6 +140,7 @@ export function ConnectorsPanel({ projectId, onSwitchToChat }: { projectId: stri
   const filtered = CONNECTORS.filter(c =>
     c.name.toLowerCase().includes(search.toLowerCase()) ||
     c.desc.toLowerCase().includes(search.toLowerCase()) ||
+    (explainFor(c.id)?.for ?? '').toLowerCase().includes(search.toLowerCase()) ||
     c.category.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -198,7 +200,9 @@ export function ConnectorsPanel({ projectId, onSwitchToChat }: { projectId: stri
         <ConnectorIcon logoUrl={logoUrl} emoji={c.icon} color={c.color} name={c.name} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>{c.name}</div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{c.desc}</div>
+          {(() => { const x = explainFor(c.id); return x
+            ? <><div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.4 }}>{x.for}</div><div style={{ fontSize: 11.5, color: 'var(--text-muted)', opacity: 0.85, lineHeight: 1.4, marginTop: 1 }}>Use it when: {x.when}</div></>
+            : <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{c.desc}</div>; })()}
         </div>
         <button
           onClick={() => handleAdd(c)}
