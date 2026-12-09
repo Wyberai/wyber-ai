@@ -31,7 +31,10 @@ const record = (journey, status, note = '') => { results.push({ journey, status,
 
 /** The sealed frame an app runs in, once it has drawn something. */
 async function appFrame(page, url) {
-  await page.goto(url, { waitUntil: 'load', timeout: 45_000 })
+  // A page that will not load is a failed journey, not a crash of the whole run. One more try first: a single slow start is not an outage.
+  for (let attempt = 1; ; attempt++) {
+    try { await page.goto(url, { waitUntil: 'load', timeout: 45_000 }); break } catch { if (attempt >= 2) return null }
+  }
   for (let i = 0; i < 80; i++) {
     const child = page.frames().find(f => f !== page.mainFrame())
     if (child) {
