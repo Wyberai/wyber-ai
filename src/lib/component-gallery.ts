@@ -149,7 +149,7 @@ RAW.push(...MORE_META.map(m => ({ id: m.id, label: m.label, category: m.category
 
 export const GALLERY: GalleryOption[] = RAW
 
-export const GALLERY_CATEGORIES: GalleryCategory[] = ['Video and motion heroes', 'Scroll stories', 'Media', 'Selling and proof', 'Text effects', 'Cards', 'Product showcase', 'App and data', 'Forms', 'AI features', 'Header', 'Hero', 'Features', 'Steps', 'About', 'FAQ', 'Call to action', 'Contact', 'Footer', 'Extras', 'Clinic and booking', 'Building blocks', ...WEB_CATEGORIES].filter(c => RAW.some(o => o.category === c))
+export const GALLERY_CATEGORIES: GalleryCategory[] = ['Video and motion heroes', 'Scroll stories', 'Media', 'Selling and proof', 'Text effects', 'Cards', 'Product showcase', 'App and data', 'Forms', 'AI features', 'Header', 'Hero', 'Features', 'Steps', 'About', 'FAQ', 'Call to action', 'Contact', 'Footer', 'Extras', 'Clinic and booking', 'Building blocks', ...WEB_CATEGORIES].filter(c => RAW.some(o => o.category === c)) as GalleryCategory[]
 
 const LIBRARIES: Record<LibraryName, string> = { 'wyber-sections': '', 'wyber-ui': WYBER_UI_KIT_SOURCE, 'wyber-immersive': WYBER_IMMERSIVE_SOURCE }
 
