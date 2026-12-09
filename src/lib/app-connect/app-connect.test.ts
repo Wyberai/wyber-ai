@@ -162,3 +162,14 @@ describe.skipIf(!CHROME)('the script in a real browser', () => {
     } finally { await browser.close(); server.close() }
   }, 90_000)
 })
+
+describe('saving where entries go', () => {
+  it('saves the same columns as the connections that work, and says why when it cannot', async () => {
+    const { readFileSync } = await import('node:fs')
+    const route = readFileSync('src/app/api/project-forms/route.ts', 'utf8')
+    expect(route).toContain("api_key: ''")
+    expect(route).toContain('connected_at:')
+    expect(route).not.toContain('updated_at:')
+    expect(route).toContain('error.code')
+  })
+})

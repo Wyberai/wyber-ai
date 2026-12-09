@@ -45,10 +45,15 @@ export async function PUT(req: NextRequest) {
     if (!active?.has(d.id)) return NextResponse.json({ error: `Sign in to ${d.name} first.` }, { status: 400 })
   }
   const destinations = { ...who.choices, [d.id]: { on, ...(d.ask && value ? { [d.ask.setting]: value } : {}) } }
+  // The same columns every other connection saves. This row holds no key; the column is filled because the live table
+  // refused the save without it (9 Dec 2026, first real use: "Could not save that").
   const { error } = await who.db.from('project_connectors').upsert(
-    { project_id: who.project.id, user_id: who.user.id, service: FORMS_SERVICE, config: { destinations }, updated_at: new Date().toISOString() },
+    { project_id: who.project.id, user_id: who.user.id, service: FORMS_SERVICE, api_key: '', config: { destinations }, connected_at: new Date().toISOString() },
     { onConflict: 'project_id,service' },
   )
-  if (error) return NextResponse.json({ error: 'Could not save that.' }, { status: 500 })
+  if (error) {
+    console.error('[project-forms] could not save the choice:', error.code, error.message)
+    return NextResponse.json({ error: `Could not save that${error.code ? ` (code ${error.code})` : ''}.` }, { status: 500 })
+  }
   return NextResponse.json({ saved: true, on, published: !!who.project.published_url })
 }
