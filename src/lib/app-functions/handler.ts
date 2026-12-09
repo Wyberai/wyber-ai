@@ -5,7 +5,7 @@
 //   checkout.status   has this order been paid
 // Providers also tell us directly (webhooks), which is the safer record of a payment: see handleWebhook.
 import { readConfig, SECRET_NAMES, type CheckoutConfig } from './config'
-import { createDodoCheckout, createRazorpayOrder, createStripeSession, realFetch, verifyRazorpayPayment, verifyRazorpayWebhook, verifyStandardWebhook, verifyStripeSignature, type Fetcher } from './providers'
+import { KeyRefused, createDodoCheckout, createRazorpayOrder, createStripeSession, realFetch, verifyRazorpayPayment, verifyRazorpayWebhook, verifyStandardWebhook, verifyStripeSignature, type Fetcher } from './providers'
 import type { AppFnStore, OrderRow, ProjectRow } from './store'
 import { applySubscriptionChange, cancelAtProvider, createRazorpaySubscription, createStripeSubscription, entitled, planSummary, readSubscriptionEvent, verifiedMember, type SubStore } from './subscriptions'
 
@@ -15,6 +15,8 @@ export interface Ctx {
   onPaid?: (order: OrderRow, project: ProjectRow, buyerEmail: string | null) => Promise<void>
   /** Without this, recurring items cannot be sold. */
   subs?: SubStore
+  /** The provider does not accept the owner's saved key: the owner needs to hear about it, the visitor only needs to know the shop cannot take payments. Never throws into the payment. */
+  onKeyRefused?: (project: ProjectRow, provider: string) => Promise<void>
 }
 export type Reply = { status: number; body: Record<string, unknown> }
 
@@ -133,8 +135,12 @@ export async function handleAppFunction(input: unknown, ctx: Ctx): Promise<Reply
     const r = await createRazorpayOrder(secrets.PAY_RAZORPAY_KEY_ID, secrets.PAY_RAZORPAY_KEY_SECRET, spec, http)
     await ctx.store.setProviderRef(order.id, r.id)
     return { status: 200, body: { ok: true, provider: 'razorpay', orderId: order.id, keyId: secrets.PAY_RAZORPAY_KEY_ID, razorpayOrderId: r.id, amount: total, currency: checkout.currency, name: item.name } }
-  } catch {
+  } catch (e) {
     await ctx.store.settle(order.id, 'failed')
+    if (e instanceof KeyRefused) {
+      try { await ctx.onKeyRefused?.(project, checkout.provider) } catch (err) { console.error('[app-fn] owner alert failed:', String(err).slice(0, 200)) }
+      return fail(503, 'This shop cannot take payments right now. Nothing was charged.')
+    }
     return fail(502, 'The payment service did not answer. Nothing was charged.')
   }
 }

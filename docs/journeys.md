@@ -21,3 +21,12 @@ node scripts/journeys.mjs
 
 Every release: run it, and do not promote while any line says FAIL. Say publicly only what has passed.
 Add a new journey here whenever a customer finds a break the four did not catch.
+
+## Payments without anyone's keys
+A fake Stripe and a fake Razorpay run the real gateway and the real app-side `buy()` in a real browser, in the sealed frame, with a switch for each way things go wrong: provider down, garbage answer, timeout, key refused, window closed, receipt tampered, wrong amount, repeated or unsigned messages, browser lost before confirming. Run it with:
+
+```powershell
+$env:LOCAL_CHROME_PATH = "C:/Program Files/Google/Chrome/Application/chrome.exe"; npx vitest run src/lib/app-functions/payment-scenarios.live.test.ts
+```
+
+It proves how the platform behaves. It does not prove that the real Stripe or Razorpay accept our requests: that is journey 4, with your own test keys.

@@ -4,6 +4,10 @@ import { createHmac, timingSafeEqual } from 'crypto'
 export interface HttpResult { status: number; text: string }
 export type Fetcher = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<HttpResult>
 
+/** The provider said the owner's key is not accepted (401 or 403). The owner must act, so this is told apart from a provider that is simply down. */
+export class KeyRefused extends Error { constructor() { super('The payment provider does not accept the saved key.') } }
+const refusedKey = (status: number): void => { if (status === 401 || status === 403) throw new KeyRefused() }
+
 export const realFetch: Fetcher = async (url, init) => {
   const r = await fetch(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(20_000) })
   return { status: r.status, text: (await r.text()).slice(0, 200_000) }
@@ -85,6 +89,7 @@ export async function createStripeSession(secretKey: string, o: NewOrder, urls: 
   }).join('&')
   const r = await http('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { Authorization: 'Bearer ' + secretKey, 'Content-Type': 'application/x-www-form-urlencoded' }, body })
   const j = parse(r.text)
+  refusedKey(r.status)
   if (r.status >= 300 || typeof j.id !== 'string' || typeof j.url !== 'string') throw new Error('The payment provider refused the request.')
   return { id: j.id, url: j.url }
 }
@@ -92,6 +97,7 @@ export async function createStripeSession(secretKey: string, o: NewOrder, urls: 
 export async function createRazorpayOrder(keyId: string, keySecret: string, o: NewOrder, http: Fetcher = realFetch): Promise<{ id: string }> {
   const r = await http('https://api.razorpay.com/v1/orders', { method: 'POST', headers: { Authorization: basic(keyId, keySecret), 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: o.amount, currency: o.currency, receipt: o.id.slice(0, 40), notes: { order_id: o.id } }) })
   const j = parse(r.text)
+  refusedKey(r.status)
   if (r.status >= 300 || typeof j.id !== 'string') throw new Error('The payment provider refused the request.')
   return { id: j.id }
 }
@@ -104,6 +110,7 @@ export async function createDodoCheckout(apiKey: string, mode: 'test' | 'live', 
   const r = await http(`${dodoBase(mode)}/checkouts`, { method: 'POST', headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   const j = parse(r.text)
   const url = typeof j.checkout_url === 'string' ? j.checkout_url : ''
+  refusedKey(r.status)
   if (r.status >= 300 || !url) throw new Error('The payment provider refused the request.')
   return { id: typeof j.session_id === 'string' ? j.session_id : o.id, url }
 }

@@ -26,6 +26,16 @@ export async function POST(req: NextRequest) {
   try { body = JSON.parse(text) } catch { /* handled below */ }
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   const admin = await createAdminClient()
-  const r = await handleAppFunction(body, { store: supabaseAppFnStore(admin, decrypt), ip, allow: (key, max, windowMs) => rateLimit(key, max, windowMs).allowed, onPaid: receiptSender(admin), subs: supabaseSubStore(admin, decrypt) })
+  const r = await handleAppFunction(body, { store: supabaseAppFnStore(admin, decrypt), ip, allow: (key, max, windowMs) => rateLimit(key, max, windowMs).allowed, onPaid: receiptSender(admin), onKeyRefused: tellOwnerKeyRefused, subs: supabaseSubStore(admin, decrypt) })
   return NextResponse.json(r.body, { status: r.status, headers: { ...CORS, 'Cache-Control': 'no-store' } })
+}
+
+// The owner's payment key was refused by the provider: raise it as an alert in the same place a visitor's browser error lands (an email to the
+// owner and a banner in the editor), at most once a day for the same problem.
+async function tellOwnerKeyRefused(project: { id: string }, provider: string): Promise<void> {
+  const name = provider === 'razorpay' ? 'Razorpay' : provider === 'stripe' ? 'Stripe' : 'Dodo Payments'
+  await fetch('https://wyberai.com/api/app-errors', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(8_000),
+    body: JSON.stringify({ projectId: project.id, message: `Payments are off: ${name} does not accept the key saved for this app. Open Payments, paste the key again, and visitors can pay.`, path: 'payments' }),
+  })
 }
