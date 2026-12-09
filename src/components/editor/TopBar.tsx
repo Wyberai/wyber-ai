@@ -300,7 +300,8 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
           data = await res.json();
           if (res.status === 402 && data.message) data = { error: data.message };
         } else {
-          data = { error: data.message };
+          // Declining a charge is a choice, not a failure.
+          data = { error: data.message, declined: true };
         }
       }
       const url = data.publishedUrl || data.url;
@@ -334,7 +335,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
           }
         }).catch(() => {});
       } else {
-        alert(t('publishFailedPrefix') + ' ' + (data.error || t('unknownErrorTryAgain')));
+        alert((data.declined ? 'Not published.' : t('publishFailedPrefix')) + ' ' + (data.error || t('unknownErrorTryAgain')));
       }
     } catch (e) {
       const aborted = e instanceof DOMException && e.name === 'AbortError';
