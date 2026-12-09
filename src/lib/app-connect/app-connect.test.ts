@@ -156,6 +156,7 @@ describe.skipIf(!CHROME)('the script in a real browser', () => {
       await new Promise(r => setTimeout(r, 1800))
       expect(await page.evaluate(() => (window as unknown as { handled: number }).handled)).toBe(2)
       // The app showed nothing after sending, so the visitor is told it was sent and the form is cleared.
+      await page.waitForSelector('#wyber-sent', { timeout: 15_000 })
       expect(await page.$eval('#wyber-sent', e => e.textContent)).toContain('Sent')
       expect(await page.$eval('#n', e => (e as HTMLInputElement).value)).toBe('')
       expect(got).toHaveLength(1)
