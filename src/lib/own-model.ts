@@ -142,6 +142,7 @@ export async function listModels(m: Pick<OwnModel, 'provider' | 'key' | 'baseUrl
     }
     const res = await fetchImpl(url, { headers, signal: AbortSignal.timeout(10_000), redirect: 'error' })
     // Google answers a wrong key with 400 ("API key not valid"), not 401. A restricted key that may not list models is 'limited': it is saved, and the model is typed in.
+    if (res.status === 400 && !isClaude) return { status: 'no', models: [] }
     if (!res.ok) return { status: judgeRefusal(res.status, await res.text().catch(() => '')), models: [] }
     const j = await res.json().catch(() => ({}))
     const rows: Array<{ id?: unknown; name?: unknown }> = Array.isArray(j?.data) ? j.data : Array.isArray(j?.models) ? j.models : []
