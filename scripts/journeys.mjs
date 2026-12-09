@@ -1,8 +1,9 @@
-// The four journeys a customer must always be able to finish, run in a real browser against the live site:
+// The journeys a customer must always be able to finish, run in a real browser against the live site:
 //   1 BUILD    a built project opens in the editor and its preview draws
 //   2 PUBLISH  a published app loads inside its sealed frame, has the browser lock, and its form sends and says so
 //   3 SIGN-IN  an app with sign-in shows it, signs in on two devices, and a saved record is there on both
 //   4 PAYMENT  an app that takes money opens a real checkout in test mode
+//   5 EXIT AND RETURN  records read out exactly, put back into an emptied table, and a second restore changes nothing
 //
 //   node scripts/journeys.mjs [https://wyberai.com]
 //
@@ -12,11 +13,13 @@
 //   JOURNEY_COOKIE        the Cookie header of a signed-in test account, and JOURNEY_PROJECT_ID of one of its built projects  (journey 1)
 //   JOURNEY_SUBMIT_FORM=1 really send one test enquiry from the published app (it lands in the owner's connected sheet/inbox)  (journey 2)
 //   JOURNEY_EMAIL, JOURNEY_PASSWORD, JOURNEY_DATA_TEXT   a test account of the sign-in app and text of a record saved once  (journey 3)
+//   JOURNEY_COOKIE and JOURNEY_PROJECT_ID of a project connected to a TEST Supabase with the Connect button  (journey 5; it uses its own scratch table)
 //   JOURNEY_PAY_URL, JOURNEY_PAY_BUTTON   a published app address and the text of its Pay button, with TEST keys connected  (journey 4)
 //   JOURNEY_PUBLISHED, JOURNEY_SIGNIN_APP   override the two default apps below
 
 import fs from 'node:fs'
 import puppeteer from 'puppeteer-core'
+import { runExitReturn } from './journey-exit-return.mjs'
 
 const BASE = (process.argv[2] || process.env.LIVE_URL || 'https://wyberai.com').replace(/\/+$/, '')
 const PUBLISHED = process.env.JOURNEY_PUBLISHED || `${BASE}/app/pune-crumb-corner`
@@ -163,6 +166,14 @@ try {
       }
     }
     await ctx.close()
+  }
+
+  // ---- 5 EXIT AND RETURN -----------------------------------------------------------------------------------------------
+  if (!process.env.JOURNEY_COOKIE || !process.env.JOURNEY_PROJECT_ID) {
+    record('5 exit and return', 'SKIP', 'needs JOURNEY_COOKIE and JOURNEY_PROJECT_ID of a project connected to a TEST Supabase with the Connect button')
+  } else {
+    const out = await runExitReturn({ base: BASE, cookie: process.env.JOURNEY_COOKIE, projectId: process.env.JOURNEY_PROJECT_ID })
+    record('5 exit and return', out.status, out.note)
   }
 } finally {
   await browser.close()
