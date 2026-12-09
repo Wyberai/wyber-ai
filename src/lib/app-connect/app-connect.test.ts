@@ -153,12 +153,38 @@ describe.skipIf(!CHROME)('the script in a real browser', () => {
       await page.type('#login [name=email]', 'asha@example.com')
       await page.type('#login [name=password]', 'x1y2z3')
       await page.click('#login button')
-      await new Promise(r => setTimeout(r, 800))
+      await new Promise(r => setTimeout(r, 1800))
       expect(await page.evaluate(() => (window as unknown as { handled: number }).handled)).toBe(2)
+      // The app showed nothing after sending, so the visitor is told it was sent and the form is cleared.
+      expect(await page.$eval('#wyber-sent', e => e.textContent)).toContain('Sent')
+      expect(await page.$eval('#n', e => (e as HTMLInputElement).value)).toBe('')
       expect(got).toHaveLength(1)
       expect(got[0].fields).toEqual({ Name: 'Asha', email: 'asha@example.com', 'Phone number': '9845012345', message: 'Two kilos of khari' })
       expect(cleanEntry(got[0].fields)).toMatchObject({ name: 'Asha', email: 'asha@example.com', phone: '9845012345', message: 'Two kilos of khari' })
       expect(errors).toEqual([])
+    } finally { await browser.close(); server.close() }
+  }, 90_000)
+})
+
+describe.skipIf(!CHROME)('the sent note', () => {
+  it('stays out of the way when the app already thanks the visitor', async () => {
+    const server = http.createServer((req, res) => {
+      const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type' }
+      if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end() }
+      req.on('data', () => {}); req.on('end', () => { res.writeHead(200, cors); res.end('{}') })
+    })
+    await new Promise<void>(r => server.listen(0, '127.0.0.1', r))
+    const browser = await puppeteer.launch({ executablePath: CHROME, headless: true })
+    try {
+      const page = await browser.newPage()
+      await page.setContent(`
+        <form id="enquiry"><input name="message"><button>Send</button></form>
+        <script>document.getElementById('enquiry').addEventListener('submit',e=>{e.preventDefault();e.target.insertAdjacentHTML('beforeend','<p>Thank you, we will reply.</p>')})</script>
+        ${formsSnippet(PID, `http://127.0.0.1:${(server.address() as { port: number }).port}/api/app-forms`)}`)
+      await page.type('#enquiry [name=message]', 'hello')
+      await page.click('#enquiry button')
+      await new Promise(r => setTimeout(r, 1800))
+      expect(await page.$('#wyber-sent')).toBeNull()
     } finally { await browser.close(); server.close() }
   }, 90_000)
 })

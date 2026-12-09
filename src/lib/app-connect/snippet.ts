@@ -27,7 +27,25 @@ export function formsSnippet(projectId: string, endpoint = 'https://wyberai.com/
       if (!Object.keys(fields).length || body === last) return
       last = body
       setTimeout(function () { last = '' }, 5000)
-      fetch(${js(endpoint)}, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: body }).catch(function () {})
+      var before = form.innerText
+      fetch(${js(endpoint)}, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: body }).then(function (r) {
+        if (!r.ok) return
+        // Many generated forms show nothing after sending. If the app showed no sign of its own, say it was sent and clear the form.
+        setTimeout(function () {
+          try {
+            if (!document.body.contains(form) || form.innerText !== before) return
+            if (document.getElementById('wyber-sent')) return
+            form.reset()
+            var note = document.createElement('div')
+            note.id = 'wyber-sent'
+            note.setAttribute('role', 'status')
+            note.textContent = '\u2713 Sent'
+            note.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:999px;font:600 14px system-ui,sans-serif;z-index:2147483000;box-shadow:0 4px 16px rgba(0,0,0,.3)'
+            document.body.appendChild(note)
+            setTimeout(function () { note.remove() }, 4000)
+          } catch (err) { /* never disturb the app */ }
+        }, 800)
+      }).catch(function () {})
     } catch (err) { /* the app's own form must never be disturbed */ }
   }, true)
 })()

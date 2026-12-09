@@ -121,16 +121,16 @@ export async function POST(req: NextRequest) {
     if (!isAdminEmail(user.email) && !(await (await import('@/lib/project-access')).canEditProject(admin, user.id, projectId))) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 })
     }
-    const { data: project } = await admin.from('projects').select('*').eq('id', projectId).single()
-
-    if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
+    // Three small fields decide the live-site question, so the person is asked at once. The whole project (every file) is loaded after.
+    const { data: gate } = await admin.from('projects').select('user_id, published_url, is_demo').eq('id', projectId).single()
+    if (!gate) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
 
     // Plan limit on live sites (src/lib/plan-limits.ts). It applies only when a NEW site goes live: updating a site that is already live
     // is never limited, and support-mode admins and demo projects are exempt. Past the limit the person is asked first and is only
     // charged after the site has really gone live.
     let extraSiteCredits = 0
     {
-      const ownerId: string = project.user_id
+      const ownerId: string = gate.user_id
       const [{ data: ownerProfile }, { count: liveCount }] = await Promise.all([
         admin.from('profiles').select('plan, credits').eq('id', ownerId).single(),
         admin.from('projects').select('id', { count: 'exact', head: true }).eq('user_id', ownerId).not('published_url', 'is', null).or('is_demo.is.null,is_demo.eq.false'),
@@ -138,9 +138,9 @@ export async function POST(req: NextRequest) {
       const decision = liveSiteDecision({
         plan: ownerProfile?.plan,
         live: liveCount ?? 0,
-        alreadyLive: !!project.published_url,
+        alreadyLive: !!gate.published_url,
         // Not exempt: internal calls. The MCP tool publishes on a real person's behalf, so their plan applies.
-        exempt: isAdminEmail(user.email) || !!project.is_demo,
+        exempt: isAdminEmail(user.email) || !!gate.is_demo,
         confirmed: !!confirmExtraSite,
         balance: Number(ownerProfile?.credits ?? 0),
       })
@@ -152,6 +152,9 @@ export async function POST(req: NextRequest) {
       }
       if (decision.action === 'charge') extraSiteCredits = decision.credits
     }
+
+    const { data: project } = await admin.from('projects').select('*').eq('id', projectId).single()
+    if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
 
     // Generate clean slug
     let subdomain = project.subdomain

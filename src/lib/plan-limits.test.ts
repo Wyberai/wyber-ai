@@ -98,8 +98,8 @@ describe('the routes use these rules', () => {
   it('publish checks the live-site limit for new sites only, exempting only admins and demos (not internal tools)', () => {
     const r = read('src/app/api/publish/route.ts')
     expect(r).toContain('liveSiteDecision(')
-    expect(r).toContain('alreadyLive: !!project.published_url')
-    expect(r).toContain('exempt: isAdminEmail(user.email) || !!project.is_demo')
+    expect(r).toContain('alreadyLive: !!gate.published_url')
+    expect(r).toContain('exempt: isAdminEmail(user.email) || !!gate.is_demo')
     expect(r).not.toMatch(/exempt: [^\n]*isInternalCall/)
   })
   it('the extra site is charged only after it has gone live, and the record of the charge is waited for', () => {
