@@ -9,7 +9,7 @@ import { GALLERY, GALLERY_CATEGORIES, kindsOf, previewFilesFor, requestFor, type
 import type { WebKind } from '@/lib/ui-more'
 import { sectionsOnPage, type Files } from '@/lib/design-blocks'
 import { blockPrice } from '@/lib/block-price'
-import { NATIVE_BLOCKS, NATIVE_PRICE } from '@/lib/native-blocks'
+import { NATIVE_BLOCKS, nativePrice } from '@/lib/native-blocks'
 import { TAKES_VIDEO } from '@/lib/hero-replace'
 
 const DesignPreview = dynamic(() => import('@/components/gallery/DesignPreview'), { ssr: false })
@@ -126,7 +126,7 @@ export function DesignBlocks() {
             <div style={{ fontWeight: 600 }}>{b.label}</div>
             <div style={{ fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.45 }}>{b.blurb}</div>
           </div>
-          {button(b.id, 'Add', NATIVE_PRICE, () => apply(b.id, undefined, `Add a "${b.label}" component to my home screen. ${b.blurb}`))}
+          {button(b.id, 'Add', nativePrice(b), () => apply(b.id, undefined, `Add a "${b.label}" component to my home screen. ${b.blurb}`))}
         </div>
       )) : (<>
         <div style={box}>

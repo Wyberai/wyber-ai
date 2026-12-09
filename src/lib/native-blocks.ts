@@ -5,14 +5,16 @@
 type FileValue = { content?: string; [key: string]: unknown } | string
 const text = (v: FileValue | undefined) => (typeof v === 'string' ? v : v?.content ?? '')
 
+import { NATIVE_BLOCKS_MORE } from './native-blocks-more'
+
 export const NATIVE_PRICE = 10
 
-export type NativeBlock = { id: string; label: string; blurb: string; source: string }
+export type NativeBlock = { id: string; label: string; blurb: string; source: string; price?: number }
 
 const RN = (names: string) => `import React, { useEffect, useRef, useState } from 'react'\nimport { ${names} } from 'react-native'\n`
 const block = (id: string, label: string, blurb: string, names: string, body: string): NativeBlock => ({ id, label, blurb, source: RN(names) + 'import { C } from \'./colors\'\n\n' + body })
 
-export const NATIVE_BLOCKS: NativeBlock[] = [
+const BASE_BLOCKS: NativeBlock[] = [
   block('MotionHero', 'Moving header', 'A large header whose picture slowly drifts.', 'Animated, ImageBackground, Pressable, Text, View', `export default function MotionHero({ title = 'Welcome back', text = 'Here is what matters today.', button = 'Get started', image, onPress }: { title?: string; text?: string; button?: string; image?: string; onPress?: () => void }) {
   const zoom = useRef(new Animated.Value(1)).current
   const rise = useRef(new Animated.Value(24)).current
@@ -326,6 +328,9 @@ export default function GoalBars({ goals = [{ label: 'This week', value: 72 }, {
 }
 `),
 ]
+
+export const NATIVE_BLOCKS: NativeBlock[] = [...BASE_BLOCKS, ...NATIVE_BLOCKS_MORE]
+export const nativePrice = (b?: NativeBlock) => b?.price ?? NATIVE_PRICE
 
 const colours = (hasTheme: boolean) => hasTheme
   ? "import { theme } from '../../theme'\n// The app's own colours.\nexport const C = { ink: theme.text, soft: theme.text, card: theme.surface, accent: theme.accent, line: theme.border }\n"
