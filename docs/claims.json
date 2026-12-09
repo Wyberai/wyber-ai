@@ -278,9 +278,18 @@
         {
           "type": "test",
           "file": "src/lib/dev-actions/every-action.test.ts"
+        },
+        {
+          "type": "test",
+          "file": "src/lib/dev-actions/real-world-regressions.test.ts"
+        },
+        {
+          "type": "manual",
+          "date": "2026-12-09",
+          "note": "Every offline action run on ten real projects: no crashes; false alarms found and fixed (docs/devmode-real-world-check.md)."
         }
       ],
-      "notProven": "Accuracy on other people's real-world code, and AI-backed actions against real model output."
+      "notProven": "What it misses on real code (only planted-flaw tests measure that), code from other teams, the AI actions and the live-address actions on real projects."
     },
     {
       "id": "github-push",

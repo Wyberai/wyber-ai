@@ -49,7 +49,7 @@ export function secretsSweep(ctx: ActionContext): ActionResult {
 
 const ROUTE_FILE = /(^|\/)(app\/api\/.+\/route|pages\/api\/.+|api\/.+|server\/.+|routes\/.+)\.(ts|js|mjs)$/
 const WRITES = /export\s+(?:async\s+)?function\s+(POST|PUT|PATCH|DELETE)\b|export\s+const\s+(POST|PUT|PATCH|DELETE)\b|\b(?:app|router)\.(post|put|patch|delete)\s*\(|req\.method\s*[=!]==?\s*['"](POST|PUT|PATCH|DELETE)/
-const AUTH_SIGNS = /getUser\s*\(|auth\.getSession|getServerSession|getSession\s*\(|\bauth\s*\(\s*\)|currentUser|verifyToken|jwt\.verify|requireAuth|withAuth|isAuthenticated|req\.user|session\.user|authorization|clerk|supabase\.auth|verifyIdToken|passport\./i
+const AUTH_SIGNS = /getUser\s*\(|auth\.getSession|getServerSession|getSession\s*\(|\bauth\s*\(\s*\)|currentUser|verifyToken|jwt\.verify|requireAuth|withAuth|isAuthenticated|req\.user|session\.user|authorization|clerk|supabase\.auth|verifyIdToken|passport\.|require(?:Admin|User|Owner|Session|Role|Login)\w*\s*\(|\bwith\w*Auth\w*\s*\(|verify\w*(?:Secret|Signature|Token)\w*\s*\(|CRON_SECRET|assert(?:Admin|User|Auth)\w*\s*\(|isAdmin\s*\(|headers\.get\(\s*['"]x-[\w-]*(?:secret|key|token)['"]/i
 const OWNER_SIGNS = /user\.id|userId|user_id|auth\.uid|session\.user|owner_id|ownerId|req\.user/
 
 export function authReview(ctx: ActionContext): ActionResult {
@@ -71,11 +71,28 @@ export function authReview(ctx: ActionContext): ActionResult {
     }
   }
   const pages = codeFiles(ctx.files, /\.(tsx|jsx|vue|svelte)$/)
+  // A page is often guarded somewhere else: by the project's middleware (or proxy) for a whole section, or by a layout above it.
+  const MW_FILE = /(^|\/)(middleware|proxy)\.(ts|js|mjs)$/
+  const mwGuarded = new Set<string>()
+  for (const [mp, mt] of codeFiles(ctx.files, /\.(ts|js|mjs)$/)) {
+    if (!MW_FILE.test(mp) || !/cookie|session|token|getUser|jwt|authorization/i.test(mt) || !/redirect|401|unauthor|NextResponse/i.test(mt)) continue
+    for (const m of mt.matchAll(/["'`]\/([a-z0-9_-]+)/gi)) mwGuarded.add(m[1].toLowerCase())
+  }
+  const layouts = new Map(codeFiles(ctx.files, /\.(tsx|jsx)$/).filter(([p]) => /(^|\/)layout\.(tsx|jsx)$/.test(p)))
+  const guardedElsewhere = (path: string): boolean => {
+    for (const seg of path.toLowerCase().split('/')) if (mwGuarded.has(seg.replace(/^\(|\)$/g, ''))) return true
+    const parts = path.split('/')
+    for (let i = parts.length - 1; i > 0; i--) {
+      const layout = layouts.get([...parts.slice(0, i), 'layout.tsx'].join('/')) ?? layouts.get([...parts.slice(0, i), 'layout.jsx'].join('/'))
+      if (layout && (AUTH_SIGNS.test(layout) || /redirect\(|ProtectedRoute|RequireAuth/.test(layout))) return true
+    }
+    return false
+  }
   for (const [path, text] of pages) {
     if (/localStorage\.getItem\(\s*['"][^'"]*(isAdmin|admin|role)[^'"]*['"]\s*\)/i.test(text)) {
       findings.push({ id: 'client-only-admin', severity: 'high', title: 'Who is an admin is decided in the browser', where: path, detail: 'A visitor can change what is stored in their own browser, so this protects nothing.', fix: 'Decide it on the server from the signed-in account, and enforce it in the database.' })
     }
-    if (/(^|\/)(admin|dashboard)\b/i.test(path) && !AUTH_SIGNS.test(text) && !/redirect\(|navigate\(|useAuth|useSession|useUser|ProtectedRoute|RequireAuth/.test(text)) {
+    if (/(^|\/)(admin|dashboard)\b/i.test(path) && !AUTH_SIGNS.test(text) && !guardedElsewhere(path) && !/redirect\(|navigate\(|useAuth|useSession|useUser|ProtectedRoute|RequireAuth/.test(text)) {
       findings.push({ id: 'page-no-guard', severity: 'medium', title: 'A private-looking page has no sign-in guard', where: path, detail: 'No sign-in check or redirect was found in this page.', fix: 'Redirect signed-out visitors, and make sure the data it loads is protected on the server too.' })
     }
   }
@@ -263,10 +280,12 @@ export function responsiveCheck(ctx: ActionContext): ActionResult {
     if (/\b100vw\b|\bw-screen\b/.test(text)) vw.add(path)
   }
   const hasStyles = codeFiles(ctx.files, STYLE).length > 0
-  if (hasStyles && queries === 0) findings.push({ id: 'no-breakpoints', severity: 'high', title: 'No small-screen rules anywhere', detail: 'There are no media queries or responsive classes, so the layout is the same on a phone as on a desktop.', fix: 'Add responsive rules for narrow screens, for example stacking columns under 640px.' })
-  if (wide.size) findings.push({ id: 'fixed-wide', severity: 'medium', title: 'Fixed widths wider than a phone screen', where: list([...wide]), detail: 'A phone is about 360 to 430 pixels wide, so these can force sideways scrolling.', fix: 'Use max-width with width: 100%, or percentages, instead of a fixed width.' })
+  // A phone app (React Native, Expo) has no media queries or CSS widths: those rules are for web pages and would only raise false alarms.
+  const native = /["']react-native["']|["']expo["']|from\s+["']expo[\w/-]*["']/.test(fileText(ctx.files['package.json']) + codeFiles(ctx.files, STYLE).map(([, t]) => t.slice(0, 3000)).join('\n'))
+  if (!native && hasStyles && queries === 0) findings.push({ id: 'no-breakpoints', severity: 'high', title: 'No small-screen rules anywhere', detail: 'There are no media queries or responsive classes, so the layout is the same on a phone as on a desktop.', fix: 'Add responsive rules for narrow screens, for example stacking columns under 640px.' })
+  if (!native && wide.size) findings.push({ id: 'fixed-wide', severity: 'medium', title: 'Fixed widths wider than a phone screen', where: list([...wide]), detail: 'A phone is about 360 to 430 pixels wide, so these can force sideways scrolling.', fix: 'Use max-width with width: 100%, or percentages, instead of a fixed width.' })
   if (tiny.size) findings.push({ id: 'tiny-text', severity: 'low', title: 'Text smaller than 12px', where: list([...tiny]), detail: 'Hard to read on a phone.', fix: 'Use 14px or more for body text.' })
-  if (vw.size) findings.push({ id: 'vw', severity: 'low', title: '100vw or w-screen used', where: list([...vw]), detail: 'It includes the scrollbar width and often causes a small sideways scroll.', fix: 'Use width: 100% instead.' })
+  if (!native && vw.size) findings.push({ id: 'vw', severity: 'low', title: '100vw or w-screen used', where: list([...vw]), detail: 'It includes the scrollbar width and often causes a small sideways scroll.', fix: 'Use width: 100% instead.' })
   if (!findings.length) passed.push('A viewport tag, small-screen rules and no oversized fixed widths were found')
   return finish('responsive', 'Phone and tablet fit', findings.length ? `${findings.length} thing${findings.length === 1 ? '' : 's'} that may not fit a small screen.` : 'No small-screen problems found in the code.', findings, passed, ['How it actually looks (this reads code, it does not render the page)', 'Tap target sizes', 'Anything set only through a component library\'s own styles'])
 }

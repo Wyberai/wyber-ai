@@ -1,6 +1,7 @@
 // "Data readiness": says in plain words what an app's data really is, and checks the parts that make it real.
 // An app that looks finished but keeps its records in the browser tab is the most common way a prototype lets someone down,
 // so the first thing this does is name which of five cases the project is in. Reads the files only: no network, no model.
+import { splitStatements } from '../sql-safety'
 import { codeFiles } from './static-checks'
 import { finish, fileText, type ActionContext, type ActionResult, type Finding } from './types'
 
@@ -21,23 +22,66 @@ const FAKE_PASSWORD = /\b(password|pass|pin)\s*={2,3}\s*['"`][^'"`]{2,}['"`]|['"
 interface Table { name: string; rls: boolean; policies: string[]; hasOwner: boolean; ownerNeedsValue: boolean; file: string; columns: string[]; revoked: string[] }
 
 /** Columns that give a person power: whoever can write their own value can promote themselves. */
-export const POWER_COLUMNS = /^(role|roles|user_role|is_admin|is_staff|is_superuser|is_owner|is_premium|is_paid|plan|tier|credits|balance)$/i
+/** A policy that says "true" matches every row. One limited to the service role is not a hole: that role skips row-level security anyway. */
+export const isOpenPolicy = (p: string): boolean =>
+  /using\s*\(\s*true\s*\)|with\s+check\s*\(\s*true\s*\)/i.test(p) && !(/\bto\s+service_role\b/i.test(p) && !/\bto\s+[^;]*\b(anon|authenticated|public)\b/i.test(p))
 
-/** Every create table in the project, with whether row-level security is switched on, which policies exist and whether rows have an owner. */
+export const POWER_COLUMNS =/^(role|roles|user_role|is_admin|is_staff|is_superuser|is_owner|is_premium|is_paid|plan|tier|credits|balance)$/i
+
+/**
+ * The tables a project ends up with, with whether row-level security is on, which policies are left and whether rows have an owner.
+ * Files are read in name order, statement by statement, the way a database would run them, so a policy that a later migration drops or
+ * replaces, a table it drops and a security switch it turns off all count. Reading each file on its own reported rules that were
+ * already gone (22 stale "open policy" warnings on a project whose later migrations had locked them down).
+ */
 export function readSchema(sources: [string, string][]): Table[] {
   const tables = new Map<string, Table>()
-  for (const [file, text] of sources) {
-    for (const m of text.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?(?:public\.)?["`]?(\w+)["`]?\s*\(([\s\S]*?)\)\s*;/gi)) {
-      const body = m[2]
-      const owner = /\b(user_id|owner_id|created_by)\b[^,\n]*/i.exec(body)
-      tables.set(m[1].toLowerCase(), { name: m[1], rls: false, policies: [], hasOwner: !!owner, ownerNeedsValue: !!owner && /not\s+null/i.test(owner[0]) && !/default\s+auth\.uid\(\)/i.test(owner[0]), file, columns: body.split('\n').map(l => (/^\s*["`]?(\w+)["`]?\s+\w/).exec(l)?.[1]?.toLowerCase()).filter((c): c is string => !!c), revoked: [] })
+  const policies = new Map<string, Map<string, string>>()
+  const ident = /(?:public\.)?["`]?(\w+)["`]?/.source
+  const polName = /(?:"([^"]+)"|[`']?([\w-]+)[`']?)/.source
+  const re = {
+    create: new RegExp(String.raw`create\s+table\s+(?:if\s+not\s+exists\s+)?${ident}\s*\(([\s\S]*)\)`, 'i'),
+    dropTable: new RegExp(String.raw`drop\s+table\s+(?:if\s+exists\s+)?${ident}`, 'i'),
+    rls: new RegExp(String.raw`alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?${ident}\s+(enable|disable)\s+row\s+level\s+security`, 'i'),
+    addColumn: new RegExp(String.raw`alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?${ident}\s+add\s+column`, 'i'),
+    column: /add\s+column\s+(?:if\s+not\s+exists\s+)?["`]?(\w+)["`]?([^,]*)/gi,
+    policy: new RegExp(String.raw`create\s+policy\s+${polName}\s+on\s+${ident}([\s\S]*)`, 'i'),
+    dropPolicy: new RegExp(String.raw`drop\s+policy\s+(?:if\s+exists\s+)?${polName}\s+on\s+${ident}`, 'i'),
+    revoke: new RegExp(String.raw`revoke\s+update\s*\(([^)]*)\)\s+on\s+(?:table\s+)?${ident}`, 'i'),
+  }
+  const ordered = [...sources].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+  for (const [file, text] of ordered) {
+    // A .sql file is split the way a database reads it. Anywhere else (a code file or a document the builder wrote the schema into) the SQL sits
+    // inside comments, so the text is split on semicolons without removing them.
+    for (const stmt of /\.sql$/i.test(file) ? splitStatements(text) : text.split(';')) {
+      let m: RegExpExecArray | null
+      if ((m = re.create.exec(stmt))) {
+        const key = m[1].toLowerCase()
+        if (/if\s+not\s+exists/i.test(stmt) && tables.has(key)) continue
+        const body = m[2]
+        const owner = /\b(user_id|owner_id|created_by)\b[^,\n]*/i.exec(body)
+        tables.set(key, { name: m[1], rls: false, policies: [], hasOwner: !!owner, ownerNeedsValue: !!owner && /not\s+null/i.test(owner[0]) && !/default\s+auth\.uid\(\)/i.test(owner[0]), file, columns: body.split('\n').map(l => (/^\s*["`]?(\w+)["`]?\s+\w/).exec(l)?.[1]?.toLowerCase()).filter((c): c is string => !!c), revoked: [] })
+        policies.set(key, new Map())
+      } else if ((m = re.dropTable.exec(stmt))) {
+        tables.delete(m[1].toLowerCase()); policies.delete(m[1].toLowerCase())
+      } else if ((m = re.rls.exec(stmt))) {
+        const t = tables.get(m[1].toLowerCase()); if (t) t.rls = m[2].toLowerCase() === 'enable'
+      } else if ((m = re.addColumn.exec(stmt))) {
+        const t = tables.get(m[1].toLowerCase())
+        if (t) for (const c of stmt.matchAll(re.column)) {
+          t.columns.push(c[1].toLowerCase())
+          if (/^(user_id|owner_id|created_by)$/i.test(c[1])) { t.hasOwner = true; t.ownerNeedsValue = /not\s+null/i.test(c[2]) && !/default\s+auth\.uid\(\)/i.test(c[2]) }
+        }
+      } else if ((m = re.policy.exec(stmt))) {
+        policies.get(m[3].toLowerCase())?.set(m[1] ?? m[2], m[4])
+      } else if ((m = re.dropPolicy.exec(stmt))) {
+        policies.get(m[3].toLowerCase())?.delete(m[1] ?? m[2])
+      } else if ((m = re.revoke.exec(stmt))) {
+        const t = tables.get(m[2].toLowerCase()); if (t) t.revoked.push(...m[1].split(',').map(c => c.replace(/["`\s]/g, '').toLowerCase()))
+      }
     }
   }
-  for (const [, text] of sources) {
-    for (const m of text.matchAll(/revoke\s+update\s*\(([^)]*)\)\s+on\s+(?:table\s+)?(?:public\.)?["`]?(\w+)/gi)) { const t = tables.get(m[2].toLowerCase()); if (t) t.revoked.push(...m[1].split(',').map(c => c.replace(/["`\s]/g, '').toLowerCase())) }
-    for (const m of text.matchAll(/alter\s+table\s+(?:public\.)?["`]?(\w+)["`]?\s+enable\s+row\s+level\s+security/gi)) { const t = tables.get(m[1].toLowerCase()); if (t) t.rls = true }
-    for (const m of text.matchAll(/create\s+policy\s+["`]?[^"`]*?["`]?\s+on\s+(?:public\.)?["`]?(\w+)["`]?([\s\S]*?);/gi)) { const t = tables.get(m[1].toLowerCase()); if (t) t.policies.push(m[2]) }
-  }
+  for (const [key, t] of tables) t.policies = [...(policies.get(key)?.values() ?? [])]
   return [...tables.values()]
 }
 
@@ -73,6 +117,8 @@ export function dataReadiness(ctx: ActionContext): ActionResult {
   const tables = readSchema(sources)
 
   const usesSupabase = SUPABASE_USED.test(all)
+  // A table with security on and no policy is the right way to keep it server-only, which an app using the all-access key on its server does on purpose.
+  const serverUses = /service_role|SERVICE_ROLE|createAdminClient|createServiceClient/.test(all)
   const realAuth = REAL_AUTH.test(all)
   const seeded = SEED_ARRAY.test(all)
   const mode: DataMode = dataModeOf(all)
@@ -97,8 +143,8 @@ export function dataReadiness(ctx: ActionContext): ActionResult {
     for (const t of tables) {
       const where = `${t.file} (${t.name})`
       if (!t.rls) findings.push({ id: 'rls-off', severity: 'critical', title: `Table "${t.name}" has no row-level security`, where, detail: 'Without it, anyone with your public key can read and change every row in this table from their own browser.', fix: `Add: alter table ${t.name} enable row level security; and a policy that lets people reach only their own rows.` })
-      else if (!t.policies.length) findings.push({ id: 'rls-no-policy', severity: 'medium', title: `Table "${t.name}" blocks everyone`, where, detail: 'Row-level security is on but there is no policy, so the app itself cannot read or write it either.', fix: 'Add a policy for the signed-in user.' })
-      else if (t.policies.some(p => /using\s*\(\s*true\s*\)|with\s+check\s*\(\s*true\s*\)/i.test(p)) && t.hasOwner) findings.push({ id: 'policy-open', severity: 'high', title: `Table "${t.name}" holds people's records but its policy lets everyone in`, where, detail: 'A policy that says "true" matches every row, so one person can read another\'s records.', fix: 'Change it to compare the row owner with auth.uid().' })
+      else if (!t.policies.length) findings.push({ id: 'rls-no-policy', severity: serverUses ? 'low' : 'medium', title: `Table "${t.name}" blocks everyone`, where, detail: 'Row-level security is on but there is no policy, so the app itself cannot read or write it either.' + (serverUses ? ' If only your server code uses this table, that is the safe way to keep it.' : ''), fix: 'Add a policy for the signed-in user.' })
+      else if (t.policies.some(isOpenPolicy) && t.hasOwner) findings.push({ id: 'policy-open', severity: 'high', title: `Table "${t.name}" holds people's records but its policy lets everyone in`, where, detail: 'A policy that says "true" matches every row, so one person can read another\'s records.', fix: 'Change it to compare the row owner with auth.uid().' })
       else passed.push(`"${t.name}": row-level security on, with a policy`)
       // The usual way a sign-in app is taken over: a table of people with a power column (role, plan, credits), and a policy that lets each person edit
       // their own row. That policy covers every column, so anyone can set their own role to admin from the browser.
