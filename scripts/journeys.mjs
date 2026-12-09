@@ -3,7 +3,7 @@
 //   2 PUBLISH  a published app loads inside its sealed frame, has the browser lock, and its form sends and says so
 //   3 SIGN-IN  an app with sign-in shows it, signs in on two devices, and a saved record is there on both
 //   4 PAYMENT  an app that takes money opens a real checkout in test mode
-//   5 EXIT AND RETURN  records read out exactly, put back into an emptied table, and a second restore changes nothing
+//   5 EXIT AND RETURN  records read out exactly, put back into an emptied table, and a second restore changes nothing (5b: the same, pressing the two buttons in the editor)
 //
 //   node scripts/journeys.mjs [https://wyberai.com]
 //
@@ -20,6 +20,7 @@
 import fs from 'node:fs'
 import puppeteer from 'puppeteer-core'
 import { runExitReturn } from './journey-exit-return.mjs'
+import { runExitClick } from './journey-exit-click.mjs'
 
 const BASE = (process.argv[2] || process.env.LIVE_URL || 'https://wyberai.com').replace(/\/+$/, '')
 const PUBLISHED = process.env.JOURNEY_PUBLISHED || `${BASE}/app/pune-crumb-corner`
@@ -174,6 +175,9 @@ try {
   } else {
     const out = await runExitReturn({ base: BASE, cookie: process.env.JOURNEY_COOKIE, projectId: process.env.JOURNEY_PROJECT_ID })
     record('5 exit and return', out.status, out.note)
+    // The same trip in the editor, pressing the two real buttons.
+    const clicked = await runExitClick({ browser, base: BASE, cookie: process.env.JOURNEY_COOKIE, projectId: process.env.JOURNEY_PROJECT_ID })
+    record('5b exit and return, buttons', clicked.status, clicked.note)
   }
 } finally {
   await browser.close()

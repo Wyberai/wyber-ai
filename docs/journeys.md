@@ -33,7 +33,7 @@ $env:LOCAL_CHROME_PATH = "C:/Program Files/Google/Chrome/Application/chrome.exe"
 It proves how the platform behaves. It does not prove that the real Stripe or Razorpay accept our requests: that is journey 4, with your own test keys.
 
 ## Exit and return (journey 5)
-It creates one scratch table, `wyber_journey_roundtrip`, in the connected test database, saves three records, reads them back through the same routes the Take my business with me button uses, empties the table, restores the records through the same routes Bring my data back uses, and checks they are identical. It then tries a second restore and checks nothing was overwritten. It also checks the app download is a real ZIP with WYBER_EXPORT.md in it. The scratch table is left empty. Use a TEST project: it runs SQL in the database it is connected to.
+It creates one scratch table, `wyber_journey_roundtrip`, in the connected test database, saves three records, reads them back through the same routes the Take my business with me button uses, empties the table, restores the records through the same routes Bring my data back uses, and checks they are identical. It then tries a second restore and checks nothing was overwritten. It also checks the app download is a real ZIP with WYBER_EXPORT.md in it. Journey 5b then does the same trip in a real browser: it opens the project, opens the Supabase window, presses **Take my business with me**, checks the downloaded ZIP holds the app and the records, empties the table, picks that same file in **Bring my data back**, and checks the window reports the three records and the database holds them. The scratch table is left empty. Use a TEST project: it runs SQL in the database it is connected to.
 
 It is not run by the post-release workflow, because it needs the owner's cookie. Run it by hand before any release that touches export, import or the Supabase connector:
 
@@ -43,4 +43,4 @@ $env:JOURNEY_PROJECT_ID = "<project id connected to the test Supabase>"
 node scripts/journeys.mjs
 ```
 
-The same checks run in every test run against a stand-in site, including a site that overwrites on a second restore, which must make the journey FAIL: `npx vitest run src/lib/exit-package/journey.test.ts`. What the stand-in cannot show is how the real Supabase treats the generated insert SQL, and that is what a real run proves.
+Both run in every test run against a stand-in site. `journey.test.ts` covers journey 5, including a site that overwrites on a second restore, which must make it FAIL. `journey-click.live.test.ts` covers 5b: it runs the real panel and real client code in Chrome (`$env:LOCAL_CHROME_PATH = "C:/Program Files/Google/Chrome/Application/chrome.exe"; npx vitest run src/lib/exit-package`, skipped without Chrome), including a site that refuses the records, which must make it FAIL. What the stand-in cannot show is how the real Supabase treats the generated insert SQL, and that is what a real run proves.

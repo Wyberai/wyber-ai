@@ -9,7 +9,8 @@ const TABLE = 'wyber_journey_roundtrip'
 const SEED = [{ id: 1, note: 'alpha' }, { id: 2, note: 'beta' }, { id: 3, note: 'gamma' }]
 const same = (a, b) => JSON.stringify([...a].sort((x, y) => x.id - y.id)) === JSON.stringify([...b].sort((x, y) => x.id - y.id))
 
-export async function runExitReturn({ base, cookie, projectId, fetchImpl = fetch }) {
+/** The calls both journeys make to the site and to the scratch table. */
+export function scratchApi({ base, cookie, projectId, fetchImpl = fetch }) {
   const call = (path, init = {}) => fetchImpl(base + path, { ...init, headers: { 'Content-Type': 'application/json', Cookie: cookie, ...(init.headers || {}) } })
   const json = async res => res.json().catch(() => ({}))
   const sql = async q => {
@@ -17,7 +18,9 @@ export async function runExitReturn({ base, cookie, projectId, fetchImpl = fetch
     const out = await json(res)
     if (!res.ok || !out.applied) throw new Error(`the setup SQL did not run (${out.reason || out.error || res.status})`)
   }
+  const setup = () => sql(`create table if not exists public.${TABLE} (id int primary key, note text); alter table public.${TABLE} enable row level security`)
   const emptyIt = () => sql(`delete from public.${TABLE} where id >= 0`)
+  const seed = () => sql(`insert into public.${TABLE} (id, note) values (1, 'alpha'), (2, 'beta'), (3, 'gamma')`)
   const readTable = async () => {
     const list = await call(`/api/connectors/supabase/export-data?projectId=${encodeURIComponent(projectId)}`)
     const tables = await json(list)
@@ -29,13 +32,19 @@ export async function runExitReturn({ base, cookie, projectId, fetchImpl = fetch
     return { rows: body.rows }
   }
   const restore = async body => { const res = await call('/api/connectors/supabase/restore-data', { method: 'POST', body: JSON.stringify({ projectId, ...body }) }); return { ok: res.ok, ...(await json(res)) } }
+  return { call, json, sql, setup, emptyIt, seed, readTable, restore }
+}
+export { TABLE, SEED, same }
 
+export async function runExitReturn(opts) {
+  const { call, sql, setup, emptyIt, seed, readTable, restore } = scratchApi(opts)
+  const projectId = opts.projectId
   const problems = []
   const said = []
   try {
-    await sql(`create table if not exists public.${TABLE} (id int primary key, note text); alter table public.${TABLE} enable row level security`)
+    await setup()
     await emptyIt()
-    await sql(`insert into public.${TABLE} (id, note) values (1, 'alpha'), (2, 'beta'), (3, 'gamma')`)
+    await seed()
 
     // OUT
     const first = await readTable()
