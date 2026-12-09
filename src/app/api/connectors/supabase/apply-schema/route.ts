@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
 import { runSql } from '@/lib/supabase-management'
 import { sqlRisks } from '@/lib/sql-safety'
+import { applySql } from '@/lib/apply-sql'
 
 /**
  * Auto-apply the schema SQL a build emits ("SQL TO RUN IN SUPABASE DASHBOARD"
@@ -62,16 +63,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ applied: false, reason: oauthRow ? 'oauth-expired' : 'no-oauth' })
   }
 
-  try {
-    await runSql(token, conn.ref, sql)
-    return NextResponse.json({ applied: true })
-  } catch (e) {
-    const msg = String(e)
-    // Re-running non-idempotent statements (e.g. `create policy` that already
-    // exists) is a benign no-op from the user's perspective — the schema is
-    // already in place. Report it as applied so the client stays quiet.
-    if (/already exists/i.test(msg)) return NextResponse.json({ applied: true, note: 'already-exists' })
-    console.error('[apply-schema] failed:', msg.slice(0, 300))
-    return NextResponse.json({ applied: false, reason: 'sql-error', error: msg.slice(0, 500) })
-  }
+  const out = await applySql(q => runSql(token, conn.ref!, q), sql)
+  if (out.applied) return NextResponse.json(out.note ? { applied: true, note: out.note } : { applied: true })
+  console.error('[apply-schema] failed:', out.error.slice(0, 300))
+  return NextResponse.json({ applied: false, reason: 'sql-error', error: out.error })
 }
