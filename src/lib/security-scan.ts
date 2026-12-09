@@ -70,6 +70,27 @@ const looksReal = (value: string) => !PLACEHOLDER.test(value) && new Set(value.s
 const isJustAName = (value: string) => /^[A-Z0-9]*(_[A-Z0-9]+)+$/.test(value) || /^[a-z]+([_.-][a-z]+)+$/.test(value)
 const anyReal = (content: string, pattern: RegExp, group = 0) => [...content.matchAll(pattern)].some(m => looksReal(m[group]) && !(group && isJustAName(m[group])))
 
+const globalOf = (p: RegExp) => new RegExp(p.source, p.flags.includes('g') ? p.flags : p.flags + 'g')
+
+// A database address on this computer, in a container, or at an example domain is not a leaked credential, and neither is a password that is
+// plainly a stand-in. CI files, scripts and tests are full of these.
+const SAFE_DB_HOST = /^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[?::1\]?|host\.docker\.internal|postgres|db|database|[\w.-]*\.(example\.(com|org|net)|invalid|test|local|localhost))$/i
+const TRIVIAL_DB_PASSWORD = /^(p|pass|password|passwd|pwd|secret|changeme|postgres|root|test|example|x{3,}|\*+|<[^>]*>|\[[^\]]*\]|\{[^}]*\}|\$\{[^}]*\}|\$[A-Za-z_]\w*)$/i
+
+/** Whether a match is a made-up example rather than a real credential. */
+function isPlaceholderMatch(name: string, value: string): boolean {
+  if (name === 'Database connection string') {
+    const m = /^postgres(?:ql)?:\/\/([^:\s/]*):([^@\s]*)@([^:/\s?]+)/i.exec(value)
+    if (!m) return false
+    return SAFE_DB_HOST.test(m[3]) || TRIVIAL_DB_PASSWORD.test(m[2]) || PLACEHOLDER.test(value)
+  }
+  // A private key header or a service-role token is never a stand-in.
+  if (name === 'Generic private key block' || name === 'Supabase service-role key') return false
+  // Only a plain stand-in is let through (a run of x, "your", "example", dots). A low-variety value is still blocked here: for a key with a
+  // fixed prefix, stopping an export by mistake costs less than letting a real key out.
+  return PLACEHOLDER.test(value)
+}
+
 /** The key shapes known here, for hiding them in typed text (lib/redact-secrets.ts). One list, so the two never drift apart. */
 export const KNOWN_KEY_SHAPES: { name: string; pattern: RegExp }[] = [...SECRET_PATTERNS, ...KEY_FORMATS]
 export const isRealLookingKey = (value: string) => looksReal(value)
@@ -90,7 +111,7 @@ export function scanFileForSecrets(content: string): string[] {
   if (!content) return []
   const names: string[] = []
   for (const { name, pattern } of SECRET_PATTERNS) {
-    if (pattern.test(content)) names.push(name)
+    if ([...content.matchAll(globalOf(pattern))].some(m => !isPlaceholderMatch(name, m[0]))) names.push(name)
   }
   for (const { name, pattern } of KEY_FORMATS) {
     if (anyReal(content, pattern)) names.push(name)
