@@ -1,4 +1,5 @@
 import { createServiceClient } from '@/lib/supabase/server'
+import { rateLimit } from '@/lib/rate-limit'
 
 /**
  * Durable counterpart to rate-limit.ts's in-memory limiter, for endpoints
@@ -12,14 +13,13 @@ export async function rateLimitDb(key: string, maxRequests: number, windowMs: nu
     const db = createServiceClient()
     const { data, error } = await db.rpc('rate_limit_hit', { p_key: key, p_window_ms: windowMs, p_max: maxRequests })
     if (error || !data || !data[0]) {
-      // Fail open on infra trouble — a rate limiter that itself takes the
-      // endpoint down is worse than a temporarily-unbounded one.
-      console.error('[rate-limit-db] rate_limit_hit failed, failing open:', error)
-      return { allowed: true, remaining: maxRequests }
+      // The database cannot count right now: keep a bound from this server's own memory rather than none at all.
+      console.error('[rate-limit-db] rate_limit_hit failed, using the in-memory limit:', error)
+      return rateLimit(key, maxRequests, windowMs)
     }
     return { allowed: data[0].allowed, remaining: data[0].remaining }
   } catch (e) {
-    console.error('[rate-limit-db] unexpected error, failing open:', e)
-    return { allowed: true, remaining: maxRequests }
+    console.error('[rate-limit-db] unexpected error, using the in-memory limit:', e)
+    return rateLimit(key, maxRequests, windowMs)
   }
 }

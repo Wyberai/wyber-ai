@@ -1,4 +1,6 @@
+import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse } from 'next/server'
+import { alertFounder } from '@/lib/ops/alert'
 import { createClient } from '@supabase/supabase-js'
 import {
   sendUpgradeConfirmEmail,
@@ -275,7 +277,7 @@ export async function POST(req: NextRequest) {
         const { fulfilOrder } = await import('@/lib/domains/orders')
         const provider = getProvider()
         if (!provider) {
-          sendAdminPaymentAlert(userEmail || 'unknown', `Domain order ${orderId} was paid but the domain provider is not configured. Fulfil it by hand.`).catch(() => {})
+          afterAnswer(sendAdminPaymentAlert(userEmail || 'unknown', `Domain order ${orderId} was paid but the domain provider is not configured. Fulfil it by hand.`).catch(() => {}))
         } else {
           const store = supabaseStore(admin)
           // The registrar is charged for real, so the amount paid must cover the order before anything is registered.
@@ -283,11 +285,11 @@ export async function POST(req: NextRequest) {
           const pending = await store.getOrder(orderId)
           const covers = pending ? paymentCoversOrder(pending.total_cents, event.data as Record<string, unknown> | undefined) : { verdict: 'ok' as const }
           if (covers.verdict === 'short') {
-            sendAdminPaymentAlert(userEmail || 'unknown', `Domain order ${orderId} was NOT fulfilled: ${'reason' in covers ? covers.reason : 'payment too low'}. The order stays awaiting_payment; check the payment in Dodo, then fix or refund.`).catch(() => {})
+            afterAnswer(sendAdminPaymentAlert(userEmail || 'unknown', `Domain order ${orderId} was NOT fulfilled: ${'reason' in covers ? covers.reason : 'payment too low'}. The order stays awaiting_payment; check the payment in Dodo, then fix or refund.`).catch(() => {}))
             return NextResponse.json({ received: true, held: true })
           }
           if (covers.verdict === 'unverified') {
-            sendAdminPaymentAlert(userEmail || 'unknown', `Domain order ${orderId} was fulfilled but the paid amount could not be read from the payment event (${covers.reason}). Check it in Dodo.`).catch(() => {})
+            afterAnswer(sendAdminPaymentAlert(userEmail || 'unknown', `Domain order ${orderId} was fulfilled but the paid amount could not be read from the payment event (${covers.reason}). Check it in Dodo.`).catch(() => {}))
           }
           const r = await fulfilOrder({ provider, store }, orderId)
           if (!r.ok) sendAdminPaymentAlert(userEmail || 'unknown', `Domain order ${orderId} was paid but did not finish (${r.status}). Open it in commerce_orders.`).catch(() => {})
@@ -493,8 +495,8 @@ export async function POST(req: NextRequest) {
         }
         console.log(`Topup +${topupCredits} for ${userId}`)
         if (userEmail) {
-          sendTopupEmail(userEmail, topupCredits, newBalance).catch(() => {})
-          sendAdminPaymentAlert(userEmail, `Top-up: ${topupCredits} credits`).catch(() => {})
+          afterAnswer(sendTopupEmail(userEmail, topupCredits, newBalance).catch(() => {}))
+          afterAnswer(sendAdminPaymentAlert(userEmail, `Top-up: ${topupCredits} credits`).catch(() => {}))
         }
         await reportMetaPurchase(req, event, metadata, userEmail, dedupeId)
         // A top-up is a real payment — the referred-by-a-friend reward is
@@ -558,8 +560,8 @@ export async function POST(req: NextRequest) {
       if (planErr) throw planErr // unacked → Dodo retries (all claims released below)
       console.log(`Plan activated: ${planConfig.plan} for ${userId} (credits ${grantCredits ? `+${planConfig.credits}` : 'already granted'})`)
       if (userEmail && grantCredits) {
-        sendUpgradeConfirmEmail(userEmail, planConfig.label, planConfig.credits).catch(() => {})
-        sendAdminPaymentAlert(userEmail, `${planConfig.label} plan`).catch(() => {})
+        afterAnswer(sendUpgradeConfirmEmail(userEmail, planConfig.label, planConfig.credits).catch(() => {}))
+        afterAnswer(sendAdminPaymentAlert(userEmail, `${planConfig.label} plan`).catch(() => {}))
       }
       // A payment just went through — clear any payment-failed dunning streak.
       admin.from('email_events').delete().eq('user_id', userId).eq('kind', 'payment-failed').then(() => {}, () => {})
@@ -604,8 +606,8 @@ export async function POST(req: NextRequest) {
         if (renewErr) throw renewErr // unacked → Dodo retries
         console.log(`Renewed for ${userId}, rollover: ${rollover}`)
         if (userEmail) {
-          sendRenewalEmail(userEmail, planConfig.label, planConfig.credits, rollover).catch(() => {})
-          sendAdminPaymentAlert(userEmail, `${planConfig.label} renewal`).catch(() => {})
+          afterAnswer(sendRenewalEmail(userEmail, planConfig.label, planConfig.credits, rollover).catch(() => {}))
+          afterAnswer(sendAdminPaymentAlert(userEmail, `${planConfig.label} renewal`).catch(() => {}))
         }
         // Renewal succeeded — clear any payment-failed dunning streak.
         admin.from('email_events').delete().eq('user_id', userId).eq('kind', 'payment-failed').then(() => {}, () => {})
@@ -644,6 +646,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ received: true })
   } catch (err) {
     console.error('Webhook DB error:', String(err))
+    await alertFounder({ source: 'server', message: `A payment came in but was not applied: ${err instanceof Error ? err.message : String(err)}`, path: 'POST /api/dodo/webhook' })
     // A failed grant must never be acked with 200: the user paid, and the
     // provider's retry — the one chance to fix it — would then be swallowed
     // as a duplicate by the idempotency claims taken above. Release every

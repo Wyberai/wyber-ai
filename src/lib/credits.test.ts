@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { GENERATION_PRICE_FACTOR, PLAN_RANK, MODEL_META, MODEL_MULTIPLIERS, tierAllowedForPlan, creditCost, estimateCost, resolveBuildTier, computeOverageCharge, websiteLaunchEstimate, type ModelTier, type PlanId, type BuildSizeTier, largestAffordableSmallerBuild } from './credits'
+import { GENERATION_PRICE_FACTOR, PLAN_RANK, MODEL_META, MODEL_MULTIPLIERS, tierAllowedForPlan, creditCost, estimateCost, buildPriceRange, resolveBuildTier, computeOverageCharge, websiteLaunchEstimate, type ModelTier, type PlanId, type BuildSizeTier, largestAffordableSmallerBuild } from './credits'
 
 const TIERS: ModelTier[] = ['fast', 'default', 'premium', 'fable', 'gpt']
 const PLANS: PlanId[] = ['free', 'spark', 'starter', 'builder', 'pro', 'growth', 'scale']
@@ -207,5 +207,16 @@ describe('websiteLaunchEstimate', () => {
   })
   it('needs more than the free signup credits', () => {
     expect(websiteLaunchEstimate().min).toBeGreaterThan(30)
+  })
+})
+
+describe('buildPriceRange (the build rows of the price table in Settings)', () => {
+  it('runs from the smallest to the largest size the server charges, for each column', () => {
+    expect(buildPriceRange('web-build', 'fast')).toEqual({ low: creditCost('web-build', 'fast', 'small'), high: creditCost('web-build', 'fast', 'xl') })
+    expect(buildPriceRange('mobile-build', 'default')).toEqual({ low: creditCost('mobile-build', 'default', 'small'), high: creditCost('mobile-build', 'default', 'xl') })
+  })
+  it('is not the old flat price, which is below what a real large build costs', () => {
+    const { high } = buildPriceRange('web-build', 'default')
+    expect(high).toBeGreaterThan(estimateCost('default', 'build'))
   })
 })

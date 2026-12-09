@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { encrypt } from '@/lib/secrets-crypto'
 import { exchangeCode } from '@/lib/supabase-management'
+import { clearUntrustedConnector } from '@/lib/trusted-connector'
 
 /**
  * Supabase OAuth callback. Verifies the CSRF state cookie, exchanges the code
@@ -51,6 +52,7 @@ export async function GET(req: NextRequest) {
     return fail('Authorization failed: ' + String(e).slice(0, 120))
   }
 
+  await clearUntrustedConnector(await createAdminClient(), projectId, 'supabase-oauth', user.id)
   const { error } = await supabase.from('project_connectors').upsert({
     project_id: projectId,
     user_id: user.id,

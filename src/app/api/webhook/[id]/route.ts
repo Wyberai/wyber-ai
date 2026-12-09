@@ -1,3 +1,4 @@
+import { appUrl } from '@/lib/app-url'
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   req.headers.forEach((v, k) => { headers[k] = v })
 
   // Trigger the flow run via the canvas run API (internal)
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+  const baseUrl = appUrl()
   try {
     const runRes = await fetch(`${baseUrl}/api/canvas/run`, {
       method: 'POST',
@@ -50,6 +51,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     })
 
     const runData = await runRes.json().catch(() => ({}))
+    // Never say it ran when it did not: the sender would believe its event was handled.
+    if (!runRes.ok) return NextResponse.json({ ok: false, error: 'The flow could not be started.' }, { status: 502 })
     return NextResponse.json({
       ok: true,
       message: `Flow "${flow.name}" triggered`,

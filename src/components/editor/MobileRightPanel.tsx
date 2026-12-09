@@ -1,10 +1,22 @@
 'use client'
-import { useState, useCallback, useEffect, useRef } from 'react'
+import { useState, useCallback, useEffect, type ReactElement } from 'react'
+import { PlainSecurity } from './PlainSecurity'
+import { LaunchKitCard } from './LaunchKitCard'
+import { CrashReportsCard } from './CrashReportsCard'
+import { PhoneWebPublish } from './PhoneWebPublish'
+import { PLAIN_SECURITY_HEADING } from '@/lib/plain-words'
+import { useViewMode } from '@/lib/view-mode'
+import { MOBILE_TOOLS, isShown } from '@/lib/view-features'
+import dynamic from 'next/dynamic'
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
+import { PanelHeader } from './ui'
+import { TAB_ICONS, CLOUD_ICON_ACCENT } from './RightPanel'
+import { EDITOR_SHELL_STRINGS } from '@/lib/i18n/dict/editor-shell'
 import { useEditorStore } from '@/store/editor'
 import { useT } from '@/lib/i18n/useT'
 import { EDITOR_MOBILE_STRINGS } from '@/lib/i18n/dict/editor-mobile'
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common'
-import { supabaseRestHeaders } from '@/lib/supabase/keys'
+import { wyberCloudCreationPaused } from '@/lib/wybercloud-pause'
 
 interface StoreListing {
   title: string
@@ -157,14 +169,15 @@ function PublishGuide() {
   const steps = [
     {
       title: t('stepInstallTitle'),
-      body: `npm install -g expo-cli eas-cli
+      body: `npm install -g eas-cli
 npx expo login
 eas login`,
     },
     {
       title: t('stepInitTitle'),
-      body: `# Export your code first (Download button above)
+      body: `# Export your code first (the Export code button, or push from the GitHub tab)
 # Then in the project folder:
+npm install
 eas build:configure
 # This creates eas.json — paste the config from Store Listing tab`,
     },
@@ -225,183 +238,150 @@ Google Play:       https://play.google.com/console`,
   )
 }
 
-interface Props {
-  projectId?: string
-  projectName?: string
+// The tools the web editor offers that also work for an Expo app. Left out on purpose, because they are built around a web
+// app and would do nothing, or write web code, here: Publish and domains, Themes, Suggestions, Figma, Agent, Templates,
+// Images, Connectors, Payments, SEO, Analytics, Feedback and Grow.
+const CloudTab = dynamic(() => import('../cloud/CloudTab').then(m => ({ default: m.CloudTab })), { ssr: false })
+const DesignBlocks = dynamic(() => import('./DesignBlocks').then(m => ({ default: m.DesignBlocks })), { ssr: false })
+const AddLogin = dynamic(() => import('./AddLogin').then(m => ({ default: m.AddLogin })), { ssr: false })
+const SupabasePanel = dynamic(() => import('./SupabasePanel').then(m => ({ default: m.SupabasePanel })), { ssr: false })
+const GitHubPanel = dynamic(() => import('../github/GitHubPanel').then(m => ({ default: m.GitHubPanel })), { ssr: false })
+const RlsScanPanel = dynamic(() => import('./RlsScanPanel').then(m => ({ default: m.RlsScanPanel })), { ssr: false })
+const WyberCloudScanPanel = dynamic(() => import('./WyberCloudScanPanel').then(m => ({ default: m.WyberCloudScanPanel })), { ssr: false })
+const KnowledgePanel = dynamic(() => import('./KnowledgePanel').then(m => ({ default: m.KnowledgePanel })), { ssr: false })
+const VersionHistory = dynamic(() => import('./VersionHistory').then(m => ({ default: m.VersionHistory })), { ssr: false })
+const CodeEditor = dynamic(() => import('./CodeEditor').then(m => ({ default: m.CodeEditor })), { ssr: false })
+
+type ExtraTab = 'code' | 'store' | 'publish'
+type SharedTab = 'database' | 'cloud' | 'github' | 'security' | 'knowledge' | 'history' | 'blocks'
+type Tab = SharedTab | ExtraTab
+
+type ShellKey = keyof typeof EDITOR_SHELL_STRINGS['en']
+
+// Same names and descriptions as the web editor's tabs.
+const SHARED_TABS: { id: SharedTab; labelKey: ShellKey; descKey: ShellKey }[] = [
+  { id: 'database', labelKey: 'rpTabDatabaseLabel', descKey: 'rpTabDatabaseDesc' },
+  { id: 'cloud', labelKey: 'rpTabCloudLabel', descKey: 'rpTabCloudDesc' },
+  { id: 'github', labelKey: 'rpTabGithubLabel', descKey: 'rpTabGithubDesc' },
+  { id: 'security', labelKey: 'rpTabSecurityLabel', descKey: 'rpTabSecurityDesc' },
+  { id: 'knowledge', labelKey: 'rpTabKnowledgeLabel', descKey: 'rpTabKnowledgeDesc' },
+  { id: 'history', labelKey: 'rpTabHistoryLabel', descKey: 'rpTabHistoryDesc' },
+  { id: 'blocks', labelKey: 'rpTabBlocksLabel', descKey: 'rpTabBlocksDesc' },
+]
+
+const TAB_IDS: string[] = [...SHARED_TABS.map(d => d.id), 'code', 'store', 'publish']
+
+const EXTRA_ICONS: Record<ExtraTab, ReactElement> = {
+  code: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>,
+  store: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>,
+  publish: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3" /><path d="m7 8 5-5 5 5" /><path d="M5 21h14" /></svg>,
 }
 
-function DatabaseTab({ projectId }: { projectId?: string }) {
-  const t = useT(EDITOR_MOBILE_STRINGS)
-  // WyberCloud state
-  const [cloudDbs, setCloudDbs] = useState<any[]>([])
-  const [cloudLoading, setCloudLoading] = useState(true)
-  const [provisioning, setProvisioning] = useState(false)
-  const [cloudError, setCloudError] = useState<string | null>(null)
-  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  // Supabase state
-  const [showSupabase, setShowSupabase] = useState(false)
-  const [url, setUrl] = useState('')
-  const [anonKey, setAnonKey] = useState('')
-  const [connected, setConnected] = useState(false)
-  const [testing, setTesting] = useState(false)
-  const [supabaseError, setSupabaseError] = useState<string | null>(null)
+const iconFor = (id: Tab): ReactElement =>
+  id === 'database' ? CLOUD_ICON_ACCENT : id === 'code' || id === 'store' || id === 'publish' ? EXTRA_ICONS[id] : TAB_ICONS[id]
 
-  useEffect(() => {
-    if (!projectId) return
-    // Load WyberCloud databases
-    fetch(`/api/cloud/databases?projectId=${projectId}`)
-      .then(r => r.json())
-      .then(d => { setCloudDbs(d.databases || []) })
-      .catch(() => {})
-      .finally(() => setCloudLoading(false))
-    // Load Supabase connector (secondary)
-    fetch(`/api/connectors?projectId=${projectId}`)
-      .then(r => r.json())
-      .then(d => { if (d.supabase?.url) { setUrl(d.supabase.url); setAnonKey('••••••••'); setConnected(true) } })
-      .catch(() => {})
-    return () => { if (pollRef.current) clearInterval(pollRef.current) }
-  }, [projectId])
-
-  const provisionCloud = async () => {
-    if (!projectId) return
-    setProvisioning(true); setCloudError(null)
-    try {
-      const res = await fetch('/api/cloud/create-database', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId, dbName: 'app_db', dbPassword: Math.random().toString(36).slice(2, 14) + 'A1!' }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Provisioning failed')
-      const refetch = () => fetch(`/api/cloud/databases?projectId=${projectId}`).then(r => r.json()).then(d => setCloudDbs(d.databases || []))
-      await refetch()
-      if (data.cloudDatabaseId) {
-        pollRef.current = setInterval(async () => {
-          const st = await fetch(`/api/cloud/create-database/status?cloudDatabaseId=${data.cloudDatabaseId}`).then(r => r.json())
-          if (st.status === 'ready' || st.status === 'failed') {
-            if (pollRef.current) clearInterval(pollRef.current)
-            if (st.status === 'failed') setCloudError('Provisioning failed — try again.')
-            await refetch()
-          }
-        }, 10_000)
-      }
-    } catch (e: any) { setCloudError(e.message) }
-    setProvisioning(false)
-  }
-
-  const handleConnect = async () => {
-    if (!url.trim() || !anonKey.trim() || !projectId) return
-    setTesting(true); setSupabaseError(null)
-    try {
-      const testRes = await fetch(`${url.replace(/\/$/, '')}/rest/v1/`, { headers: supabaseRestHeaders(anonKey) })
-      if (!testRes.ok) { setSupabaseError(t('connectionFailedError')); setTesting(false); return }
-      await fetch('/api/connectors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, service: 'supabase', apiKey: anonKey, config: { url } }) })
-      setConnected(true)
-      window.dispatchEvent(new CustomEvent('wyber-connectors-changed'))
-    } catch { setSupabaseError(t('networkError')) }
-    setTesting(false)
-  }
-
-  const firstDb = cloudDbs[0]
-
+// Read-only: nothing saves a hand edit made here, so an editable box would lose it on reload.
+function CodeView() {
+  const files = useEditorStore(s => s.files)
+  const activeFile = useEditorStore(s => s.activeFile)
+  const setActiveFile = useEditorStore(s => s.setActiveFile)
+  const paths = Object.keys(files).sort()
+  if (!paths.length) return <div style={{ padding: 16, fontSize: 12, color: '#8797ab' }}>No code yet. Describe your app in the chat to build it.</div>
   return (
-    <div style={{ flex: 1, overflow: 'auto', padding: 16 }}>
-      {/* WyberCloud — primary */}
-      <div style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" stroke="#0EA5E9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#e8eef7' }}>WyberCloud</span>
-          <span style={{ fontSize: 12, fontWeight: 700, background: 'rgba(14,165,233,0.12)', color: '#38bdf8', border: '1px solid rgba(14,165,233,0.25)', borderRadius: 4, padding: '1px 5px', letterSpacing: '0.05em' }}>FREE · 2 YRS</span>
-        </div>
-        <div style={{ fontSize: 12, color: '#8797ab', marginBottom: 12, lineHeight: 1.5 }}>
-          Managed Postgres, on us — no setup needed.
-        </div>
-
-        {cloudLoading ? (
-          <div style={{ fontSize: 12, color: '#8797ab' }}>Checking…</div>
-        ) : firstDb ? (
-          <div style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 10, padding: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-              <span style={{ width: 7, height: 7, borderRadius: '50%', background: firstDb.status === 'ready' ? '#22c55e' : firstDb.status === 'provisioning' ? '#f59e0b' : '#ef4444', flexShrink: 0 }} />
-              <span style={{ fontSize: 12, fontWeight: 700, color: firstDb.status === 'ready' ? '#22c55e' : '#f59e0b' }}>
-                {firstDb.status === 'ready' ? 'Connected' : firstDb.status === 'provisioning' ? 'Setting up…' : 'Failed'}
-              </span>
-            </div>
-            <div style={{ fontSize: 12, color: '#8797ab' }}>{firstDb.name || firstDb.db_name}</div>
-          </div>
-        ) : (
-          <>
-            {cloudError && <div style={{ fontSize: 12, color: '#ef4444', marginBottom: 8 }}>{cloudError}</div>}
-            <button onClick={provisionCloud} disabled={provisioning}
-              style={{ width: '100%', padding: '10px 0', borderRadius: 8, background: provisioning ? '#14202e' : '#0EA5E9', color: '#fff', fontSize: 13, fontWeight: 700, border: 'none', cursor: provisioning ? 'not-allowed' : 'pointer' }}>
-              {provisioning ? 'Provisioning…' : '🎁 Get Free Database'}
-            </button>
-          </>
-        )}
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '8px 10px', flexShrink: 0 }}>
+        <select aria-label="File" value={activeFile && files[activeFile] ? activeFile : ''} onChange={e => setActiveFile(e.target.value)}
+          style={{ flex: 1, minWidth: 0, padding: '7px 8px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: '#111118', color: '#e8eef7', fontSize: 12 }}>
+          <option value="" disabled>Choose a file</option>
+          {paths.map(path => <option key={path} value={path}>{path}</option>)}
+        </select>
+        <span style={{ fontSize: 12, color: '#8797ab', flexShrink: 0 }}>Read only</span>
       </div>
-
-      {/* Supabase — secondary / advanced */}
-      <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 14 }}>
-        <button onClick={() => setShowSupabase(v => !v)}
-          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 5, marginBottom: showSupabase ? 12 : 0 }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Advanced: connect Supabase</span>
-          <span style={{ fontSize: 12, color: '#8797ab' }}>{showSupabase ? '▲' : '▼'}</span>
-        </button>
-
-        {showSupabase && (
-          connected ? (
-            <div style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 10, padding: 12 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#22c55e', marginBottom: 4 }}>{t('connectedLabel')}</div>
-              <div style={{ fontSize: 12, color: '#8797ab', wordBreak: 'break-all' }}>{url}</div>
-              <button onClick={() => { setConnected(false); setUrl(''); setAnonKey('') }} style={{ marginTop: 8, background: 'none', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 6, color: '#8797ab', cursor: 'pointer', padding: '3px 8px', fontSize: 12 }}>{t('disconnectBtn')}</button>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-              <div>
-                <div style={{ fontSize: 12, fontWeight: 600, color: '#8797ab', marginBottom: 3 }}>{t('projectUrlLabel')}</div>
-                <input value={url} onChange={e => setUrl(e.target.value)} placeholder="https://xxxxx.supabase.co"
-                  style={{ width: '100%', padding: '7px 10px', background: '#111118', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 7, color: '#e8eef7', fontSize: 12, outline: 'none', fontFamily: 'monospace', boxSizing: 'border-box' }} />
-              </div>
-              <div>
-                <div style={{ fontSize: 12, fontWeight: 600, color: '#8797ab', marginBottom: 3 }}>{t('anonKeyLabel')}</div>
-                <input value={anonKey} onChange={e => setAnonKey(e.target.value)} placeholder="eyJhbGciOi..."
-                  style={{ width: '100%', padding: '7px 10px', background: '#111118', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 7, color: '#e8eef7', fontSize: 12, outline: 'none', fontFamily: 'monospace', boxSizing: 'border-box' }} />
-              </div>
-              {supabaseError && <div style={{ fontSize: 12, color: '#ef4444' }}>{supabaseError}</div>}
-              <button onClick={handleConnect} disabled={testing || !url.trim() || !anonKey.trim()}
-                style={{ padding: '8px 0', borderRadius: 8, background: testing ? '#14202e' : 'rgba(255,255,255,0.06)', color: '#9aa8bb', fontSize: 12, fontWeight: 700, border: '1px solid rgba(255,255,255,0.08)', cursor: testing ? 'not-allowed' : 'pointer' }}>
-                {testing ? t('testingConnectionBtn') : t('connectSupabaseTitle')}
-              </button>
-            </div>
-          )
-        )}
-      </div>
+      <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}><CodeEditor readOnly /></div>
     </div>
   )
 }
 
-export function MobileRightPanel({ projectId, projectName }: Props) {
+interface Props {
+  projectId?: string
+  projectName?: string
+  userId?: string
+  githubRepo?: string | null
+  lastCommitSha?: string | null
+}
+
+export function MobileRightPanel({ projectId, projectName, userId, githubRepo, lastCommitSha }: Props) {
   const t = useT(EDITOR_MOBILE_STRINGS)
-  const [tab, setTab] = useState<'database' | 'store' | 'publish'>('database')
+  const ts = useT(EDITOR_SHELL_STRINGS)
+  const { view } = useViewMode()
+  // null: the first tool of the current view. A developer tool that something on screen opened stays listed while open.
+  const [chosen, setActive] = useState<Tab | null>(null)
+  const active: Tab = chosen ?? (view === 'developer' ? 'database' : 'knowledge')
+  useEffect(() => { setActive(current => (current && view === 'simple' && MOBILE_TOOLS[current] === 'developer' ? null : current)) }, [view])
+  const wyberCloudConnected = useEditorStore(s => s.connectors?.some(c => c.service === 'cloud-database'))
+
+  const everyTool: { id: Tab; label: string; desc: string }[] = [
+    // As in the web editor: the translated database description promises a free database, which is paused.
+    ...SHARED_TABS.map(d => ({ id: d.id, label: ts(d.labelKey), desc: d.id === 'database' && wyberCloudCreationPaused() ? 'WyberCloud — your existing databases' : ts(d.descKey) })),
+    { id: 'code', label: 'Code', desc: 'Read the source files of your app' },
+    { id: 'store', label: t('tabStoreListing'), desc: 'App Store and Play Store text, written from your app' },
+    { id: 'publish', label: t('tabPublishGuide'), desc: 'How to build and submit your app' },
+  ]
+  const business = { label: ts('rpTabBusinessLabel'), desc: ts('rpTabBusinessDesc') }
+  const tabs = view === 'developer' ? everyTool : [
+    ...(['history', 'blocks', 'knowledge', 'store', 'publish'] as Tab[]).map(id => ({ ...everyTool.find(tab => tab.id === id)!, ...(id === 'knowledge' ? business : {}) })),
+    ...everyTool.filter(tab => tab.id === active && !isShown(MOBILE_TOOLS[tab.id], view)).map(tab => (tab.id === 'security' && !wyberCloudConnected ? { ...tab, desc: PLAIN_SECURITY_HEADING } : tab)),
+  ]
+  const current = tabs.find(tab => tab.id === active) ?? tabs[0]
+
+  useEffect(() => {
+    const openTab = (e: Event) => {
+      const tab = (e as CustomEvent).detail
+      if (typeof tab === 'string' && TAB_IDS.includes(tab)) setActive(tab as Tab)
+    }
+    window.addEventListener('wyber-open-panel-tab', openTab)
+    return () => window.removeEventListener('wyber-open-panel-tab', openTab)
+  }, [])
+
+  // Coming back from GitHub's consent screen: open the tab the user left from.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('github') === 'connected') setActive('github')
+  }, [])
+
+  const scroll = { flex: 1, minHeight: 0, overflowY: 'auto' as const }
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#10121a' }}>
-      {/* Tab bar */}
-      <div style={{ display: 'flex', borderBottom: '1px solid rgba(255,255,255,0.06)', flexShrink: 0 }}>
-        {(['database', 'store', 'publish'] as const).map(tabKey => (
-          <button key={tabKey} onClick={() => setTab(tabKey)}
-            style={{ flex: 1, padding: '10px 0', background: 'none', border: 'none', borderBottom: `2px solid ${tab === tabKey ? '#0EA5E9' : 'transparent'}`, color: tab === tabKey ? '#0EA5E9' : '#8797ab', fontSize: 12, fontWeight: 700, cursor: 'pointer', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-            {tabKey === 'database' ? t('tabDatabase') : tabKey === 'store' ? t('tabStoreListing') : t('tabPublishGuide')}
+    // data-theme="dark": the mobile editor is always dark, so the shared panels must resolve dark colours too.
+    <div data-theme="dark" style={{ height: '100%', display: 'flex', background: '#10121a', color: '#e8eef7' }}>
+      <div role="navigation" aria-label="Panels" style={{ width: 44, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '8px 0', borderRight: '1px solid rgba(255,255,255,0.06)', overflowY: 'auto' }}>
+        {tabs.map(tab => (
+          <button key={tab.id} type="button" aria-label={tab.label} aria-current={active === tab.id ? 'true' : undefined} title={`${tab.label} — ${tab.desc}`} onClick={() => setActive(tab.id)}
+            style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 9, border: 'none', outline: active === tab.id ? '1px solid rgba(14,165,233,0.25)' : 'none', background: active === tab.id ? 'rgba(14,165,233,0.12)' : 'transparent', color: active === tab.id ? '#0EA5E9' : '#8797ab', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {iconFor(tab.id)}
           </button>
         ))}
       </div>
 
-      {tab === 'database'
-        ? <DatabaseTab projectId={projectId} />
-        : tab === 'store'
-        ? <StoreListing projectId={projectId} projectName={projectName} />
-        : <PublishGuide />
-      }
+      <div role="region" aria-label={current.label} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <PanelHeader icon={iconFor(active)} title={current.label} desc={current.desc} />
+        {/* Each tab has its own error boundary: a crash in one must never take down the editor or the preview. */}
+        <div key={active} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <ErrorBoundary fallbackMessage={`${ts('rpPanelErrorPrefix')} ${current.label} ${ts('rpPanelErrorSuffix')}`.trim()}>
+            {active === 'blocks' && <div style={scroll}><DesignBlocks /></div>}
+            {active === 'database' && <div style={scroll}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><CloudTab projectId={projectId || ''} /></div>}
+            {active === 'cloud' && <div style={scroll}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><SupabasePanel projectId={projectId || ''} /></div>}
+            {active === 'github' && <div style={scroll}><GitHubPanel projectId={projectId || ''} userId={userId} githubRepo={githubRepo} lastCommitSha={lastCommitSha} /></div>}
+            {active === 'security' && <div style={scroll}>{wyberCloudConnected ? <WyberCloudScanPanel projectId={projectId || ''} />
+              : view === 'simple' ? <PlainSecurity projectId={projectId || ''} details={<RlsScanPanel projectId={projectId || ''} publishBadge={false} />} />
+              : <><div style={{ padding: '12px 16px 0' }}><LaunchKitCard /></div><RlsScanPanel projectId={projectId || ''} publishBadge={false} /></>}</div>}
+            {active === 'knowledge' && <KnowledgePanel projectId={projectId} />}
+            {active === 'history' && <div style={scroll}><VersionHistory projectId={projectId || ''} canPreview={false} /></div>}
+            {active === 'code' && <CodeView />}
+            {active === 'store' && <StoreListing projectId={projectId} projectName={projectName} />}
+            {active === 'publish' && <><div style={{ flexShrink: 0, padding: '12px 14px 0' }}><PhoneWebPublish projectId={projectId || ''} /></div><div style={{ flexShrink: 0, padding: '12px 14px 0' }}><CrashReportsCard projectId={projectId || ''} mobile /></div><PublishGuide /></>}
+          </ErrorBoundary>
+        </div>
+      </div>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   )

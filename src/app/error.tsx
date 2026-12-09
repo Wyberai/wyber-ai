@@ -1,9 +1,10 @@
 'use client'
 import { useEffect } from 'react'
 import Link from 'next/link'
+import { reportCrash } from '@/lib/report-crash'
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  useEffect(() => { console.error(error) }, [error])
+  useEffect(() => { console.error(error); reportCrash(error) }, [error])
 
   return (
     <div style={{ minHeight: '100vh', background: '#05080d', color: '#fafafa', fontFamily: 'var(--font-display)', display: 'flex', flexDirection: 'column' }}>

@@ -1,3 +1,4 @@
+import { overAiAllowance } from '@/lib/ai-allowance'
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { runSmokeTest } from '@/lib/smoke-test';
@@ -8,6 +9,8 @@ export async function POST(req: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const tooMany = await overAiAllowance(user.id)
+  if (tooMany) return tooMany
 
   const { url } = await req.json();
   if (!url) return NextResponse.json({ error: 'URL required' }, { status: 400 });

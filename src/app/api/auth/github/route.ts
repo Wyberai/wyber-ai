@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 
 // This route is opened as a direct browser navigation (a popup, or same-tab
 // fallback when the popup is blocked — see TopBar's handleGitHubPush), never
@@ -31,4 +32,19 @@ export async function GET(req: NextRequest) {
   })
 
   return NextResponse.redirect(`https://github.com/login/oauth/authorize?${params}`)
+}
+
+// "Disconnect" in Settings: forget the caller's own GitHub connection, stored access token included.
+export async function DELETE() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  const admin = await createAdminClient()
+  const { error } = await admin.from('github_connections').delete().eq('user_id', user.id)
+  if (error) {
+    console.error('[auth/github] disconnect failed', error)
+    return NextResponse.json({ error: 'Could not disconnect GitHub. Try again.' }, { status: 500 })
+  }
+  return NextResponse.json({ ok: true })
 }

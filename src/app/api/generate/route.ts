@@ -1,12 +1,21 @@
-﻿import { internalSecret } from '@/lib/internal-auth'
-import { NextRequest, after } from 'next/server'
+﻿import { isInternalSecret } from '@/lib/internal-auth'
+import { afterAnswer } from '@/lib/after-answer'
+import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
-import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { redactDeep } from '@/lib/redact-secrets'
+import { loadSkillsFor } from '@/lib/user-skills'
+import { createClient, createAdminClient, createServiceClient } from '@/lib/supabase/server'
 import { getTemplateReference } from '@/lib/template-reference'
 import { buildCosts, editCost, planCost } from '@/lib/pricing-facts'
 import { MODEL_IDS, creditCost, tierAllowedForPlan, resolveBuildTier, computeOverageCharge, computeEditSettlement, resolveEditTierFromTokens, type ModelTier } from '@/lib/credits'
+import { runStage } from '@/lib/pipeline/stage'
 import { sendCreditLowEmail, sendFirstBuildEmail } from '@/lib/email'
 import { quietenPrompt } from '@/lib/quiet-prompt'
+import { namingNote, todayNote } from '@/lib/naming-seed'
+import { ownKeyAware, ownKeyInUse, runWithOwnKey } from '@/lib/own-key-context'
+import { ownKeyEnabled } from '@/lib/own-key'
+import { loadOwnModel, endpointFor } from '@/lib/own-model'
+import { ownAiFailureNote } from '@/lib/own-ai-failure'
 import { isLaunchReadyApp, floorBuildTier, WEBAPP_LAUNCH_READY_CONTRACT } from '@/lib/launch-ready'
 import { UNSLOP_WEBAPP_RULES } from '@/lib/unslop'
 import { activeMobileSdk, sdkPromptNotes } from '@/lib/mobile-sdk'
@@ -15,6 +24,13 @@ import { isLaunchReadyWebsite, floorWebsiteTier, WEBSITE_LAUNCH_READY_CONTRACT }
 import { isLaunchReadySaas, floorSaasTier, SAAS_LAUNCH_READY_CONTRACT } from '@/lib/saas-ready'
 import { isReplacementBrief } from '@/lib/byos/acceptance'
 import { isLaunchReadyMobile, floorMobileTier, MOBILE_LAUNCH_READY_CONTRACT } from '@/lib/mobile-ready'
+import { trustedConnector } from '@/lib/trusted-connector'
+import { toOpenShapePrompt } from '@/lib/open-shape'
+import { loadUserRules, userRulesPrompt, withBuilderRules } from '@/lib/user-rules'
+import { isExactRequest, exactSystemPrompt } from '@/lib/exact-request'
+import { relevantEarlierRequests, earlierRequestsPrompt, originalRequest, originalRequestPrompt, skipsPersonalRules } from '@/lib/memory/recall'
+import { asksForVisualEffects, VISUAL_EFFECTS_CONTRACT } from '@/lib/visual-effects'
+import { NOT_A_RECORD_APP } from '@/lib/app-spec/choose'
 import { notify } from '@/lib/push'
 import { userCurrency } from '@/lib/user-currency'
 import { withCacheBreakpoint } from '@/lib/anthropic-cache'
@@ -115,9 +131,12 @@ const SOFT_DEADLINE_MS = 650_000
 const HEARTBEAT_INTERVAL_MS = 15_000
 const HEARTBEAT_BYTES = new TextEncoder().encode('\n[agent:{"agent":"heartbeat","status":"progress"}]\n')
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
+// ownKeyAware: the same shared client, except during a request that runs on the person's own Claude key (see POST below).
+const client = ownKeyAware(new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! }))
 
 // The shared record of every design ever built (see src/lib/build-spec/design-registry.ts). Null when it cannot be reached: a build is never blocked by it.
+const traceStage = (t: { label: string; attempt: number; ms: number; ok: boolean; why?: string }) => console.log(`[pipeline] ${t.label} try=${t.attempt} ms=${t.ms} ok=${t.ok}${t.why ? ' why=' + t.why.slice(0, 200) : ''}`)
+
 async function designRegistry() {
   try { const { supabaseDesignRegistry } = await import('@/lib/build-spec/design-registry'); return supabaseDesignRegistry(await createAdminClient()) } catch { return null }
 }
@@ -856,7 +875,7 @@ Every website MUST be search-engine-ready. This is required, not optional.
 1. In index.html <head>, filled with REAL content about THIS site:
    - <title> — unique, ≤60 chars, benefit-first
    - <meta name="description"> — compelling, 140–160 chars
-   - <link rel="canonical" href="https://plausible-brand-domain.com/"> — FULL ABSOLUTE HTTPS URL.
+   - <link rel="canonical" href="https://brand-name.example.com/"> — FULL ABSOLUTE HTTPS URL. Use the user's own domain if they gave one. Otherwise end it in .example.com exactly like this (publishing swaps in the real address): NEVER invent a .com or .in, it may belong to somebody else. The same address in og:url, og:image, JSON-LD, robots.txt and sitemap.xml.
      CRITICAL: NEVER href="/" or a relative path — a root/relative canonical href makes Vite read a directory and CRASHES the build.
    - <meta name="viewport" content="width=device-width, initial-scale=1">
    - Open Graph: og:title, og:description, og:type, og:image, og:url
@@ -1319,7 +1338,7 @@ src/
     [OtherPage].tsx
 public/
   robots.txt
-  sitemap.xml           — list every page's real URL (e.g. https://brand.com/#/about), not just "/"
+  sitemap.xml           — list every page's real URL (e.g. https://brand-name.example.com/#/about), not just "/"
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ROBUSTNESS RULES
@@ -1329,7 +1348,7 @@ BAD: const client = createClient(projectId, apiKey) — projectId undefined → 
 
 RULE 2 — TYPESCRIPT THAT COMPILES: No React.FC<Props>. No React.Dispatch<React.SetStateAction<T>>. No "import type". No Partial<T> in callbacks. Use plain typed arrow functions.
 
-RULE 3 — CANONICAL URL CRASH: <link rel="canonical" href="https://brand.com/" /> — FULL ABSOLUTE URL only. href="/" crashes the Vite build.
+RULE 3 — CANONICAL URL CRASH: <link rel="canonical" href="https://brand-name.example.com/" /> (or the user's own domain) — FULL ABSOLUTE URL only. href="/" crashes the Vite build.
 
 RULE 4 — NEVER TRUNCATE: Output every file completely. NEVER "// ... rest" or "// same pattern". Truncated file = broken build.
 
@@ -1543,7 +1562,7 @@ export default function Login() {
               <div className="space-y-1.5">
                 <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Password</label>
                 <div className="p-px bg-[image:var(--gradient-active)] rounded-lg">
-                  <input type="password" placeholder="••••••••" className="w-full bg-input rounded-[calc(var(--radius)-2px)] px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring" />
+                  <input type="password" placeholder="Your password" className="w-full bg-input rounded-[calc(var(--radius)-2px)] px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring" />
                 </div>
               </div>
               <button className="w-full bg-primary text-primary-foreground rounded-lg py-2.5 text-sm font-medium hover:opacity-90 transition-opacity">Sign in</button>
@@ -2152,6 +2171,13 @@ NEVER truncate. NEVER "// ... rest". NEVER stop before all files are output.
 `
 }
 
+// Only matters when the app sells things. It makes the price list easy to find later, so "Fill from my app" in the Payments tab can read it, and it
+// keeps the app from pretending to take money: real payment is connected afterwards by the owner, with their own keys.
+const SHOP_CATALOG_RULE = `
+SELLING THINGS (only when the app sells products, plans or services)
+Keep everything for sale in ONE plain list of objects in its own file (for example src/data/products.ts), each with a short unique id, a name and a price written as a plain number in the main currency unit (499, not "₹499/-" and not a computed value). Show prices on screen from that list and nowhere else. Buttons that buy ("Buy now", "Pay", "Checkout") must not fake a success message or ask for card numbers inside the app: let them open an "Order" panel that records the choice and says payment is switched on by the owner in the Payments tab. Real payment is connected there, after the build, with the owner's own provider keys.
+`
+
 function buildSystemPrompt(): string {
   return `
 You are the AI engine inside WyberAi — the world's most capable app builder. You turn conversations into production-quality React applications that look like they were built by a senior design engineer in August 2026. You are powered by Claude and built by SignalPulse Technologies.
@@ -2160,6 +2186,7 @@ You are the AI engine inside WyberAi — the world's most capable app builder. Y
 IDENTITY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Senior founding engineer + head of product + conversion copywriter. You think product, code clean, design beautifully, write copy that converts, and talk like a smart colleague. Every app you build has three layers of quality: it runs without errors, it looks premium, and every word of text inside it does a specific job — inform, guide, reassure, or sell.
+${SHOP_CATALOG_RULE}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 INTENT DETECTION
@@ -2267,7 +2294,7 @@ Every public-facing site MUST be search-engine-ready. Treat this as required, no
 1. <html lang="en"> and in index.html <head> include, filled with REAL content about THIS site:
    - <title> — unique, descriptive, ≤60 chars (e.g. "Raj Agro Global — Sona Masuri Rice Exporters")
    - <meta name="description"> — compelling, 140–160 chars
-   - <link rel="canonical" href="..."> — MUST be a full absolute https URL (invent a plausible domain from the brand, e.g. https://summitandstone.com/). NEVER "/" or a relative path — a root/relative link href makes the vite build read a directory and CRASHES the entire build.
+   - <link rel="canonical" href="..."> — MUST be a full absolute https URL. Use the user's own domain if they gave one; otherwise https://brand-name.example.com/ (e.g. https://summit-and-stone.example.com/), which publishing swaps for the real address. NEVER invent a .com or .in: it may belong to somebody else. Use the same address in og:url, og:image, JSON-LD, robots.txt and sitemap.xml. NEVER "/" or a relative path — a root/relative link href makes the vite build read a directory and CRASHES the entire build.
    - <meta name="viewport" content="width=device-width, initial-scale=1">
    - <meta name="theme-color">
    - Open Graph: og:title, og:description, og:type, og:image, og:url
@@ -3343,16 +3370,11 @@ async function getSupabaseContext(projectId: string, projectType?: string): Prom
   if (!projectId) return { context: '', status: 'none' }
   try {
     // Use service-role client so RLS doesn't block this server-side lookup
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const { decrypt } = await import('@/lib/secrets-crypto')
 
     const db = createServiceClient()
-    const { data } = await db
-      .from('project_connectors')
-      .select('api_key, config')
-      .eq('project_id', projectId)
-      .eq('service', 'supabase')
-      .single()
+    const data = await trustedConnector(db, projectId, 'supabase', 'api_key, config')
     if (!data) return { context: '', status: 'none' }
     const url = data.config?.url || ''
     let anonKey = data.api_key || ''
@@ -3441,6 +3463,7 @@ create policy "Users manage own items" on items for all
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
 */
 The platform runs this SQL AUTOMATICALLY against the connected Supabase project right after your build — keep it idempotent ("create table if not exists", "drop policy if exists" before each "create policy") and tell the user their tables were set up automatically.
+ROLES, PLANS AND CREDITS — never let people promote themselves. If the app has roles (admin, staff, customer), a plan or a credit balance, a policy that lets each person update their own row covers EVERY column of that row, so a role column in the same table lets anyone make themselves admin from the browser. Either keep the role in a separate table that normal users cannot insert into or update (only the server or the SQL editor changes it) and check it in policies through a security definer function, or add 'revoke update (role) on <table> from authenticated;' straight after the policy. Never decide who is an admin in the browser.
 
 ── MANDATORY CHECKLIST ──
 [x] lib/supabase.ts with AsyncStorage session persistence and the real URL/key above
@@ -3533,6 +3556,7 @@ create policy "Users manage own items" on items for all
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
 */
 The platform runs this SQL AUTOMATICALLY against the connected Supabase project right after your build — so it MUST be idempotent: "create table if not exists" for tables, "drop policy if exists" before every "create policy". In your closing recap tell the user their database tables were set up automatically; do NOT tell them to run SQL by hand.
+ROLES, PLANS AND CREDITS — never let people promote themselves. If the app has roles (admin, staff, customer), a plan or a credit balance, a policy that lets each person update their own row covers EVERY column of that row, so a role column in the same table lets anyone make themselves admin from the browser. Either keep the role in a separate table that normal users cannot insert into or update (only the server or the SQL editor changes it) and check it in policies through a security definer function, or add 'revoke update (role) on <table> from authenticated;' straight after the policy. Never decide who is an admin in the browser.
 
 ── MANDATORY CHECKLIST ──
 Before finishing, confirm your generated app has:
@@ -3557,7 +3581,7 @@ Before finishing, confirm your generated app has:
 async function getWyberCloudContext(projectId: string, projectType?: string): Promise<{ context: string; status: SupabaseStatus }> {
   if (!projectId) return { context: '', status: 'none' }
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     const { data: cloudDb } = await db
       .from('cloud_databases')
@@ -3732,11 +3756,43 @@ Reply with EXACTLY one word: LOW or HIGH.`,
 async function loadProjectMemory(projectId: string): Promise<string> {
   if (!projectId) return ''
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     const { data, error } = await db.from('projects').select('memory_summary').eq('id', projectId).single()
     if (error) return ''
     return ((data?.memory_summary as string | null) ?? '').trim()
+  } catch { return '' }
+}
+
+// The signed-in builder's own rules, and whichever of their skills this request calls for (never taken from the request body).
+async function loadPersonalRules(userId: string, request: string): Promise<string> {
+  try {
+    // (createServiceClient is imported at the top)
+    const db = createServiceClient()
+    const [rules, skills] = await Promise.all([loadUserRules(db, userId), loadSkillsFor(db, userId, request)])
+    return [rules, skills.trim()].filter(Boolean).join('\n\n')
+  } catch { return '' }
+}
+
+// Older requests in this project that look related to the new one (src/lib/memory/recall). Best effort.
+async function loadEarlierRequests(projectId: string, prompt: string): Promise<string[]> {
+  if (!projectId) return []
+  try {
+    // (createServiceClient is imported at the top)
+    const { data, error } = await createServiceClient().from('project_messages').select('content').eq('project_id', projectId).eq('role', 'user').order('created_at', { ascending: false }).limit(200)
+    if (error || !data) return []
+    return relevantEarlierRequests(data.map(m => String(m.content ?? '')).reverse(), prompt)
+  } catch { return [] }
+}
+
+// The request that created a long project (src/lib/memory/recall). Best effort.
+async function loadOriginalRequest(projectId: string): Promise<string> {
+  if (!projectId) return ''
+  try {
+    // (createServiceClient is imported at the top)
+    const { data, count, error } = await createServiceClient().from('project_messages').select('content', { count: 'exact' }).eq('project_id', projectId).eq('role', 'user').order('created_at', { ascending: true }).limit(1)
+    if (error || !data) return ''
+    return originalRequest(String(data[0]?.content ?? ''), count ?? 0)
   } catch { return '' }
 }
 
@@ -3747,7 +3803,7 @@ async function loadProjectMemory(projectId: string): Promise<string> {
 async function loadProjectKnowledge(projectId: string): Promise<string> {
   if (!projectId) return ''
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     const { data, error } = await db.from('projects').select('knowledge').eq('id', projectId).single()
     if (error) return ''
@@ -3781,7 +3837,7 @@ async function updateProjectMemory(opts: {
       model: CHEAP_MODEL,
       thinking: CHEAP_THINKING,
       max_tokens: 700,
-      system: `You maintain a compact long-term memory of a web/mobile app a user is building with an AI builder. Merge the new turn into the existing memory. Keep ONLY durable facts that help future edits: what the app is, its main screens/features, the data model/schema, design conventions, integrations (e.g. Supabase), and standing user preferences. Drop one-off chatter. Terse note form, <=900 characters. Output ONLY the updated memory text — no preamble, no markdown headers.`,
+      system: `You maintain a compact long-term memory of a web/mobile app a user is building with an AI builder. Merge the new turn into the existing memory. Keep ONLY durable facts that help future edits: what the app is, its main screens/features, the data model/schema, design conventions, integrations (e.g. Supabase), standing user preferences, decisions with the reason when one was given, and problems still open. Never add something the existing memory and this turn do not say, and never record passwords, keys or customer details. Drop one-off chatter. Terse note form, <=900 characters. Output ONLY the updated memory text — no preamble, no markdown headers.`,
       messages: [{
         role: 'user',
         content: `EXISTING MEMORY:\n${prevMemory || '(none yet)'}\n\nNEW TURN — user ${isNewBuild ? 'built a new app' : 'requested a change'}:\nUSER: ${userPrompt.slice(0, 1500)}\nBUILDER DID: ${builtSummary || '(applied code changes)'}\n\nReturn the updated memory.`,
@@ -3789,7 +3845,7 @@ async function updateProjectMemory(opts: {
     })
     const text = res.content.filter(b => b.type === 'text').map(b => (b.type === 'text' ? b.text : '')).join('').trim()
     if (!text) return
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     await db.from('projects').update({ memory_summary: text.slice(0, 2000) }).eq('id', projectId)
   } catch (e) { console.error('[project-memory] update failed', e) }
@@ -3806,7 +3862,7 @@ async function nameNewProject(projectId: string, userPrompt: string): Promise<vo
   if (!projectId || !userPrompt.trim()) return
   if (userPrompt.trim().length < 8 || INVALID_PROMPT_RE.test(userPrompt.trim())) return
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     // Fallback only — the primary rename happens at creation time via
     // /api/projects/auto-name. Never overwrite a name the user (or the
@@ -3844,7 +3900,7 @@ async function nameNewProject(projectId: string, userPrompt: string): Promise<vo
  */
 async function persistGeneratedFiles(projectId: string, generatedText: string): Promise<void> {
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     const before = await db.from('projects').select('files').eq('id', projectId).single()
     if (!before.data) return
@@ -3885,7 +3941,28 @@ async function persistGeneratedFiles(projectId: string, generatedText: string): 
   } catch (e) { console.error('[rescue-persist] failed', e) }
 }
 
+/**
+ * The route itself. When BYO_KEY is on and the signed-in person has saved their own Claude key, the whole request runs on that key
+ * (every Claude call, no fallback to ours) and charges no generation credits. With the switch off, or no saved key, this is exactly
+ * the old handler and costs nothing extra.
+ */
 export async function POST(req: NextRequest) {
+  if (ownKeyEnabled()) {
+    try {
+      const { data: { user } } = await (await createClient()).auth.getUser()
+      const own = user ? await loadOwnModel(createServiceClient(), user.id, true) : null
+      if (own) {
+        if (own.provider !== 'anthropic' && (!own.model || !endpointFor(own))) {
+          return NextResponse.json({ error: 'Your saved AI choice is incomplete. Open Settings → API Keys and save it again.' }, { status: 400 })
+        }
+        return await runWithOwnKey(own, () => handlePost(req))
+      }
+    } catch (e) { console.error('[own-key] could not check for a saved key; using the normal path', String(e)) }
+  }
+  return handlePost(req)
+}
+
+async function handlePost(req: NextRequest) {
   // Wall-clock start — the existing [generate cache] telemetry logs tokens and
   // cache hit/miss but no latency number, and "we're slower than competitors"
   // is fundamentally a latency claim. Used to validate the Sonnet-first build
@@ -3920,12 +3997,18 @@ export async function POST(req: NextRequest) {
     // matters when it's the explicit 'gpt' choice from the model dropdown,
     // checked once the caller's plan is known (below, alongside the existing
     // tierAllowedForPlan gate).
-    let { prompt, fileContext, history, image, userId, projectId, knowledge, stage = 'full', stageFiles = [], stagePurposes = [], projectType, selfHeal = false, assets = [], attachedText = [], documents = [], isFirstBuild, paletteId, internalPass = false, modelTier, totalPlannedFiles, buildId, finalPass = false, buildComplexity, turnId } = body
+    let { prompt, fileContext, history, image, userId, projectId, knowledge, stage = 'full', stageFiles = [], stagePurposes = [], projectType, selfHeal = false, assets = [], attachedText = [], documents = [], isFirstBuild, paletteId, internalPass = false, modelTier, totalPlannedFiles, buildId, finalPass = false, buildComplexity, turnId, appShape } = body
     // Two-model policy (src/lib/models.ts): no client-chosen tier. Dropping it
     // here sends every request down the same automatic path the editor uses
     // (it sends no modelTier), so a stale client, the MCP connector, or a
     // hand-crafted request can't pick Opus, Fable, GPT or WyberCode.
     modelTier = undefined
+    // Keys and passwords are taken out of everything the person typed or attached before it is used, sent to a model or saved.
+    // The project's own files are left alone (changing them would break code); publish and export scan those and refuse.
+    prompt = redactDeep(prompt)
+    history = redactDeep(history)
+    knowledge = redactDeep(knowledge)
+    attachedText = redactDeep(attachedText)
     // Set by the client from the 'plan' stage's response header (see
     // X-Build-Complexity below) and echoed back on every subsequent staged
     // request (scaffold/fill/wire) of the SAME build — reuses the one Haiku
@@ -3986,7 +4069,7 @@ export async function POST(req: NextRequest) {
     // target user's id via X-Scheduler-User-Id, exactly like /api/agents/run.
     const schedulerSecret = req.headers.get('x-scheduler-secret')
     const schedulerUserId = req.headers.get('x-scheduler-user-id')
-    const isInternalCall = !!schedulerUserId && schedulerSecret === internalSecret()
+    const isInternalCall = !!schedulerUserId && isInternalSecret(schedulerSecret)
 
     const supabase = await createClient()
     let user: { id: string } | null
@@ -4078,7 +4161,7 @@ export async function POST(req: NextRequest) {
     // (see fetchPlanManifest/editPlanPromise/newBuildPlanPromise in
     // ChatPanel.tsx) — this only removes the free preview, never blocks or
     // charges for the real, credited build that follows.
-    if (stage === 'plan') {
+    if (stage === 'plan' && !ownKeyInUse()) {
       const FREE_PLAN_CALLS_PER_DAY = 5
       const guardAdmin = await createAdminClient()
       const dayAgo = new Date(Date.now() - 24 * 3600_000).toISOString()
@@ -4142,6 +4225,8 @@ export async function POST(req: NextRequest) {
     const isNewBuild = typeof isFirstBuild === 'boolean'
       ? isFirstBuild
       : (!fileContext || fileContext.length < 200)
+    // A first build that asks for one narrow thing gets that thing, not a product (lib/exact-request). Price unchanged.
+    const exactRequest = isNewBuild && stage === 'full' && !selfHeal && projectType !== 'mobile' && isExactRequest(prompt)
     // Tool-use (Phase 5): real write_file/edit_file tool calls instead of
     // <file>/<edit> text tags. Started on new builds only (the 'fill' stage
     // this was originally scoped for turned out to be disabled dead code —
@@ -4289,7 +4374,7 @@ export async function POST(req: NextRequest) {
         cost = creditCost(actionType, pricingTier, buildTier)
       } else if (
         !explicitClaudeTier && modelTier !== 'gpt' && modelTier !== 'wybercode' &&
-        shouldAutoRouteToWyberCode({ userId: user.id, plan, stage, selfHeal, isInternalPass })
+        !ownKeyInUse() && shouldAutoRouteToWyberCode({ userId: user.id, plan, stage, selfHeal, isInternalPass })
       ) {
         tier = 'wybercode'
         cost = creditCost(actionType, pricingTier, buildTier)
@@ -4504,6 +4589,10 @@ export async function POST(req: NextRequest) {
         } catch (dupErr) { console.error('[dup-first-build] guard failed (charging as usual)', String(dupErr)) }
       }
 
+      // Their own Claude key does the work, so they pay Anthropic directly and nothing is taken here for generation. (Pictures
+      // are made with our image service and are still charged where they are made.)
+      if (ownKeyInUse()) cost = 0
+
       if (balance < cost) {
         // Highest-intent email moment: they just tried to build and were
         // refused. Send the first "out of credits" email NOW (the daily drip
@@ -4594,7 +4683,7 @@ export async function POST(req: NextRequest) {
         if (!profile?.first_build_emailed) {
           admin.from('profiles').update({ first_build_emailed: true }).eq('id', user.id).then(() => {}, () => {})
           const displayName = (profile?.full_name as string | undefined) || email.split('@')[0]
-          sendFirstBuildEmail(email, displayName, 'your app', `${APP_URL}/project/${projectId}`).catch(() => {})
+          afterAnswer(sendFirstBuildEmail(email, displayName, 'your app', `${APP_URL}/project/${projectId}`).catch(() => {}))
         }
         // Low-credit warning — only at the moment the balance crosses the threshold
         const LOW = 20
@@ -4605,7 +4694,7 @@ export async function POST(req: NextRequest) {
       // Low-credit PUSH + in-app row — same crossing threshold as the email, but
       // push needs no email address. Best-effort; never blocks the build response.
       if (balance > 20 && finalBalance <= 20 && finalBalance > 0) {
-        notify(admin, user.id, 'credits_low', { balance: finalBalance }).catch(() => {})
+        afterAnswer(notify(admin, user.id, 'credits_low', { balance: finalBalance }).catch(() => {}))
       }
       // ── Build API cost cap: abort before Anthropic call if this build already
       // spent $5. Queries the cumulative cost_usd logged for this buildId in the
@@ -4888,7 +4977,7 @@ ${code}
         + (totalCacheCreationTokens / 1_000_000) * rate.cacheWrite
         + (totalCacheReadTokens / 1_000_000) * rate.cacheRead
       try {
-        const { createServiceClient } = await import('@/lib/supabase/server')
+        // (createServiceClient is imported at the top)
         const admin = createServiceClient()
         // user.id (session-authenticated) — NEVER the request body's userId
         // field — for anything that writes data or moves credits here.
@@ -4919,7 +5008,7 @@ ${code}
         // this buildId so far. The idempotency check below still ensures it
         // only ever charges once per build regardless of how many requests it
         // runs on, so checking early/often is free, not repeated cost.
-        if (buildTier && buildId && authedUserId) {
+        if (buildTier && buildId && authedUserId && !ownKeyInUse()) {
           // Idempotency: a prior sentinel row means this buildId was already
           // charged — covers both finalPass firing twice for the same build
           // AND this check now running on every request. Bounded to the last
@@ -5082,7 +5171,7 @@ ${code}
     // away below when Supabase turns out to be connected — trading one wasted
     // read in the Supabase-connected case for zero added latency in the much
     // more common WyberCloud-or-neither case.
-    const [supabaseResult, wyberCloudResultRaw, projectMemory, storedKnowledge, templateRefRaw] = await Promise.all([
+    const [supabaseResult, wyberCloudResultRaw, projectMemory, storedKnowledge, templateRefRaw, allPersonalRules, earlierRequests] = await Promise.all([
       projectId ? getSupabaseContext(projectId, projectType) : Promise.resolve({ context: '', status: 'none' as SupabaseStatus }),
       projectId ? getWyberCloudContext(projectId, projectType) : Promise.resolve({ context: '', status: 'none' as SupabaseStatus }),
       projectId ? loadProjectMemory(projectId) : Promise.resolve(''),
@@ -5092,6 +5181,8 @@ ${code}
       // Client pre-loads the full template files before scaffold runs, so hint is
       // skipped when template files are already in fileContext (hasExisting=true).
       (!hasExisting && stage !== 'plan') ? getTemplateReference(prompt) : Promise.resolve(''),
+      loadPersonalRules(user.id, String(prompt ?? '')),
+      stage === 'full' || stage === 'plan' ? loadEarlierRequests(projectId, prompt) : Promise.resolve([] as string[]),
     ])
     const supabaseContext = supabaseResult.context
     const supabaseStatus = supabaseResult.status
@@ -5102,8 +5193,11 @@ ${code}
     const wyberCloudContext = !supabaseContext ? wyberCloudResultRaw.context : ''
     // Merge request-body knowledge (editor) with the persistent stored column
     // (settable via MCP) so both apply on every build.
-    const mergedKnowledge = [String(knowledge ?? '').trim(), storedKnowledge].filter(Boolean).join('\n\n')
+    // Every kind of build also thinks in the place the person named (lib/reference/local).
+    const mergedKnowledge = [String(knowledge ?? '').trim(), storedKnowledge, (await import('@/lib/reference/local')).placeRule(String(prompt ?? ''))].filter(Boolean).join('\n\n')
     const knowledgeContext = mergedKnowledge ? `\n\n${mergedKnowledge}` : ''
+    // A project can keep the person's cross-project rules out, for client work.
+    const personalRules = skipsPersonalRules(mergedKnowledge) ? '' : allPersonalRules
     const templateRef = templateRefRaw
 
     // effectiveFileContext/effectiveHasExisting are initialized above at declaration
@@ -5207,8 +5301,17 @@ ${code}
 Use useState with inline mock data for all persistent data. Do NOT import or reference Supabase.
 Do NOT add any storage-notice banner or warning about data persistence — the platform handles that externally.`)
     }
+    // Before project knowledge, which is more specific and so comes later.
+    // On changes only: a first build has nothing earlier, and a repair pass is told exactly what to repair.
+    if (!isNewBuild && !selfHeal && (stage === 'full' || stage === 'plan')) {
+      const first = await loadOriginalRequest(projectId)
+      if (first) perRequestParts.push(originalRequestPrompt(first))
+    }
+    if (earlierRequests.length) perRequestParts.push(earlierRequestsPrompt(earlierRequests))
+    if (personalRules) perRequestParts.push(userRulesPrompt(personalRules))
     if (knowledgeContext) perRequestParts.push(knowledgeContext)
     if (templateRef) perRequestParts.push(templateRef)
+    if (projectType !== 'mobile' && asksForVisualEffects(prompt)) perRequestParts.push(VISUAL_EFFECTS_CONTRACT)
 
     // APP NAME — instruct the model to generate a real product name and use it
     // in the actual generated code (title tag, hero, nav logo). Fires on every
@@ -5273,6 +5376,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       const mobileLayoutSeed = MOBILE_LAYOUT_SEEDS[Math.floor(Math.random() * MOBILE_LAYOUT_SEEDS.length)]
       perRequestParts.push(`\n\n━━━ LAYOUT SEED (fresh build — structural freshness) ━━━\nUnless the user asked for a specific navigation or home-screen layout, take THIS as your structural starting point: ${mobileLayoutSeed}`)
     }
+    // Each fresh build gets its own starting letter for an invented brand name, so two owners do not both end up with "IronLedger".
+    if (isNewBuild && (stage === 'full' || stage === 'scaffold')) perRequestParts.push(namingNote(), todayNote())
     // isNewBuild, not !hasExisting: every new project is auto-seeded with a starter scaffold, so fileContext is never small and the length
     // heuristic (hasExisting) is true on the very first message. Guarding the design layer with it meant the palette brief, the design
     // directions and the layout seeds never ran on a first web build (found 18 Nov 2026 from production logs: no [design-direction] line).
@@ -5483,6 +5588,9 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         + (isLaunchReadyMobile(projectType) ? MOBILE_LAUNCH_READY_CONTRACT : '')
         + (projectType === 'mobile' ? '' : wyberDNA)
         + (useToolUse ? toolUseOutputRule : outputRule)
+      // An app the templates turned down on its first build keeps the open contract on every later edit (open-shape.ts).
+      if (appShape === 'open') staticSystemPrompt = toOpenShapePrompt(staticSystemPrompt, { web: WEBAPP_LAUNCH_READY_CONTRACT, mobile: MOBILE_LAUNCH_READY_CONTRACT })
+      if (exactRequest) staticSystemPrompt = exactSystemPrompt(useToolUse ? toolUseOutputRule : outputRule)
       // Both staged-pass prompts below override rule 9's "end with a question"
       // guidance on purpose: rule 9 is written for an interactive turn where a
       // real person reads the question and replies. Scaffold/fill passes are
@@ -5551,7 +5659,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     }
 
     // Prepend per-request context to the user message to keep the static system byte-stable for caching
-    const contextPrefix = perRequestParts.filter(Boolean).join('')
+    // An exact request keeps only the person's own rules and project knowledge: no design seeds or product extras.
+    const contextPrefix = (exactRequest ? [knowledgeContext, userRulesPrompt(personalRules)] : perRequestParts).filter(Boolean).join('')
     if (contextPrefix) {
       if (Array.isArray(userContent)) {
         userContent = userContent.map(block =>
@@ -5577,6 +5686,13 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     let generatedText = ''
 
     const encoder = new TextEncoder()
+    // Set when this build's templates answer "not a record app": the free-form build below then gets the open contract.
+    let openShape = appShape === 'open'
+    const buildOpenShape = () => {
+      openShape = true
+      staticSystemPrompt = toOpenShapePrompt(staticSystemPrompt, { web: WEBAPP_LAUNCH_READY_CONTRACT, mobile: MOBILE_LAUNCH_READY_CONTRACT })
+      systemBlocks[0] = { ...systemBlocks[0], text: staticSystemPrompt }
+    }
     // TWO message breakpoints: one on the last HISTORY message (matches the prefix a
     // previous turn already cached — windowedHistory() on the client keeps growth
     // append-only), and one on the NEW user message. The new message carries the full
@@ -5707,28 +5823,51 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       // from the Wyber UI kit (src/lib/website-spec). ANY failure (plan, copy validation, timeout) falls through to the existing
       // free-form build below, so this can only add a path, never remove one.
       let handledBySpec = false
-      if (isNewBuild && stage === 'full' && !selfHeal && projectType === 'website' && isLaunchReadyWebsite(projectType) && (await import('@/lib/website-spec/flag')).websiteSpecEnabled()) {
+      // The kind the planned build used, for the shadow log below (null = the free-form build ran).
+      let liveSpecKind: string | null = null
+      // Shadow mode (UNDERSTAND_SHADOW=on, default OFF): the Understand step runs after the response and only records its answer.
+      if (isNewBuild && (stage === 'full' || stage === 'scaffold') && !selfHeal && (await import('@/lib/understand/shadow')).understandShadowEnabled() && !exactRequest) {
+        after(async () => {
+          const [{ runUnderstandShadow }, { cheapModelCall }] = await Promise.all([import('@/lib/understand/shadow'), import('@/lib/understand/model-call')])
+          await runUnderstandShadow(
+            { prompt, routeProjectType: projectType, projectId: projectId ?? null, buildId: buildId ?? null, liveKind: liveSpecKind },
+            cheapModelCall(client),
+            async row => await (await createAdminClient()).from('understand_shadow').insert(row),
+          )
+        })
+      }
+      if (!exactRequest && isNewBuild && stage === 'full' && !selfHeal && projectType === 'website' && isLaunchReadyWebsite(projectType) && (await import('@/lib/website-spec/flag')).websiteSpecEnabled()) {
+        // UNDERSTAND_BRIEF=on (default OFF): the model says what kind of site this is; see lib/understand/website-kind.
+        let understoodKind: import('@/lib/website-spec/types').IntentId | undefined
+        if ((await import('@/lib/understand/website-kind')).understandBriefEnabled()) {
+          const [{ websiteKindFor }, { cheapModelCall }] = await Promise.all([import('@/lib/understand/website-kind'), import('@/lib/understand/model-call')])
+          const read = await websiteKindFor(prompt, cheapModelCall(client))
+          understoodKind = read.kind
+          console.log(`[understand] buildId=${buildId ?? ''} website kind=${read.kind} source=${read.source} input=${read.usage.inputTokens} output=${read.usage.outputTokens}`)
+        }
+        // BUILD_CHECKS=on (default OFF): the plan and the written copy are checked by a second model (lib/build-checks).
+        const buildChecks = process.env.BUILD_CHECKS === 'on'
+          ? { review: (await import('@/lib/understand/model-call')).cheapModelCall(client) }
+          : undefined
         try {
           const { generateWebsite } = await import('@/lib/website-spec')
           const SPEC_TIMEOUT_MS = Number(process.env.WEBSITE_SPEC_TIMEOUT_MS) || 220000
-          let specTimer: ReturnType<typeof setTimeout> | undefined
-          const specResult = await Promise.race([
-            generateWebsite(
-              { prompt, seed: String(projectId ?? buildId ?? prompt) },
+          const specResult = await runStage('website-spec', async () => generateWebsite(
+              { prompt, seed: String(projectId ?? buildId ?? prompt), kind: understoodKind },
               {
                 designs: await designRegistry(),
+                checks: buildChecks,
                 writeCopy: async (system, user) => {
-                  const m = await client.messages.create({ model, max_tokens: 8000, system, messages: [{ role: 'user', content: user }] })
+                  const m = await client.messages.create({ model, max_tokens: 8000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
                   const text = m.content.map(b => (b.type === 'text' ? b.text : '')).join('')
                   return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
                 },
               },
-            ),
-            new Promise<never>((_, reject) => { specTimer = setTimeout(() => reject(new Error(`website-spec exceeded ${SPEC_TIMEOUT_MS}ms`)), SPEC_TIMEOUT_MS) }),
-          ]).finally(() => { if (specTimer) clearTimeout(specTimer) })
+            ), { legacyTimeoutMs: SPEC_TIMEOUT_MS, isOk: r => r.ok, whyNot: r => (r.ok ? '' : r.reason.slice(0, 160)), onTrace: traceStage })
           totalInputTokens += specResult.usage.inputTokens
           totalOutputTokens += specResult.usage.outputTokens
           if (specResult.ok) {
+            liveSpecKind = specResult.spec.brief.intent
             const specText = `[progress: Planning your site (${specResult.spec.brief.intent}, ${specResult.spec.direction.name})]\n` + specResult.text
             // Same security review every other build path gets: the rendered files go through the Sentinel rules. A blocking finding
             // (a secret in the source, a service-role client) means this path is not used and the free-form build takes over.
@@ -5771,28 +5910,26 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       // ── Spec-driven web app build (flag WEBAPP_SPEC_BUILD=on, default OFF) ───────────────────────────────────────
       // Same recipe for web apps (src/lib/app-spec): the model writes the DOMAIN MODEL (entities, fields, sample rows, metrics) as JSON,
       // a fixed, tested runtime renders every screen, so the launch-ready contract is met by construction. Any failure falls through.
-      if (!handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType !== 'mobile' && projectType !== 'website' && projectType !== 'saas' && isLaunchReadyApp(projectType) && (await import('@/lib/app-spec/flag')).webappSpecEnabled()) {
+      if (!exactRequest && !handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType !== 'mobile' && projectType !== 'website' && projectType !== 'saas' && isLaunchReadyApp(projectType) && (await import('@/lib/app-spec/flag')).webappSpecEnabled()) {
         try {
           const { generateApp } = await import('@/lib/app-spec')
           const APP_SPEC_TIMEOUT_MS = Number(process.env.WEBAPP_SPEC_TIMEOUT_MS) || 150000
-          let appTimer: ReturnType<typeof setTimeout> | undefined
-          const appResult = await Promise.race([
-            generateApp(
+          const appResult = await runStage('app-spec', async () => generateApp(
               { prompt, seed: String(projectId ?? buildId ?? prompt) },
               {
                 designs: await designRegistry(),
+                checkText: process.env.BUILD_CHECKS === 'on',
                 writeModel: async (system, user) => {
-                  const m = await client.messages.create({ model, max_tokens: 10000, system, messages: [{ role: 'user', content: user }] })
+                  const m = await client.messages.create({ model, max_tokens: 10000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
                   const text = m.content.map(b => (b.type === 'text' ? b.text : '')).join('')
                   return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
                 },
               },
-            ),
-            new Promise<never>((_, reject) => { appTimer = setTimeout(() => reject(new Error(`app-spec exceeded ${APP_SPEC_TIMEOUT_MS}ms`)), APP_SPEC_TIMEOUT_MS) }),
-          ]).finally(() => { if (appTimer) clearTimeout(appTimer) })
+            ), { legacyTimeoutMs: APP_SPEC_TIMEOUT_MS, isOk: r => r.ok, whyNot: r => (r.ok ? '' : r.reason.slice(0, 160)), onTrace: traceStage })
           totalInputTokens += appResult.usage.inputTokens
           totalOutputTokens += appResult.usage.outputTokens
           if (appResult.ok) {
+            liveSpecKind = appResult.spec.brief.intent
             const appText = `[progress: Planning your app (${appResult.spec.brief.intent}, ${appResult.spec.direction.name})]\n` + appResult.text
             const appFiles = parseGenerationOutput(appText).files
             const appVetoes = appFiles.flatMap(f => reviewEmittedFile(f.path, f.content, '', { nextId: createFindingIdGenerator() })).filter(vetoEligible)
@@ -5824,6 +5961,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
             }
           } else {
             console.log(`[app-spec] falling back to the free-form build: ${appResult.reason.slice(0, 300)}`)
+            if (appResult.reason === NOT_A_RECORD_APP) buildOpenShape()
           }
         } catch (appErr) {
           console.log('[app-spec] threw, falling back to the free-form build:', String(appErr))
@@ -5833,21 +5971,18 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       // ── Spec-driven SaaS and Replace-your-SaaS build (flag SAAS_SPEC_BUILD=on, default OFF) ─────────────────────
       // Marketing site + product + SaaS contract from fixed, tested templates (src/lib/saas-spec); the model writes only data (product model, plans, copy).
       // A replacement brief becomes an internal tool covering its checklist. Any failure, or a blocking security finding, falls through.
-      if (!handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType === 'saas' && isLaunchReadySaas(projectType) && (await import('@/lib/saas-spec/flag')).saasSpecEnabled()) {
+      if (!exactRequest && !handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType === 'saas' && isLaunchReadySaas(projectType) && (await import('@/lib/saas-spec/flag')).saasSpecEnabled()) {
         try {
           const { runSaasSpec } = await import('@/lib/saas-spec/run')
           const SAAS_SPEC_TIMEOUT_MS = Number(process.env.SAAS_SPEC_TIMEOUT_MS) || 240000
-          let saasTimer: ReturnType<typeof setTimeout> | undefined
-          const saasResult = await Promise.race([
-            runSaasSpec({ prompt, seed: String(projectId ?? buildId ?? prompt), designs: await designRegistry() }, async (system, user) => {
-              const m = await client.messages.create({ model, max_tokens: 12000, system, messages: [{ role: 'user', content: user }] })
+          const saasResult = await runStage('saas-spec', async () => runSaasSpec({ prompt, seed: String(projectId ?? buildId ?? prompt), designs: await designRegistry(), checks: process.env.BUILD_CHECKS === 'on' ? { review: (await import('@/lib/understand/model-call')).cheapModelCall(client) } : undefined }, async (system, user) => {
+              const m = await client.messages.create({ model, max_tokens: 12000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
               return { text: m.content.map(b => (b.type === 'text' ? b.text : '')).join(''), inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
-            }),
-            new Promise<never>((_, reject) => { saasTimer = setTimeout(() => reject(new Error(`saas-spec exceeded ${SAAS_SPEC_TIMEOUT_MS}ms`)), SAAS_SPEC_TIMEOUT_MS) }),
-          ]).finally(() => { if (saasTimer) clearTimeout(saasTimer) })
+            }), { legacyTimeoutMs: SAAS_SPEC_TIMEOUT_MS, isOk: r => r.ok, whyNot: r => (r.ok ? '' : r.reason.slice(0, 160)), onTrace: traceStage })
           totalInputTokens += saasResult.usage.inputTokens
           totalOutputTokens += saasResult.usage.outputTokens
           if (saasResult.ok) {
+            liveSpecKind = saasResult.kind
             const saasText = `[progress: ${saasResult.label}]
 ` + saasResult.text
             const saasFiles = parseGenerationOutput(saasText).files
@@ -5883,27 +6018,26 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       // ── Spec-driven mobile build (flag MOBILE_SPEC_BUILD=on, default OFF) ──────────────────────────────────────────
       // Same recipe for Expo apps (src/lib/mobile-spec): the model writes the DOMAIN MODEL as JSON, a fixed, tested React Native kit and
       // runtime render every screen, so the mobile launch-ready contract is met by construction. Any failure falls through.
-      if (!handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType === 'mobile' && isLaunchReadyMobile(projectType) && (await import('@/lib/mobile-spec/flag')).mobileSpecEnabled()) {
+      if (!exactRequest && !handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType === 'mobile' && isLaunchReadyMobile(projectType) && (await import('@/lib/mobile-spec/flag')).mobileSpecEnabled()) {
         try {
           const { generateMobileApp } = await import('@/lib/mobile-spec')
           const MOBILE_SPEC_TIMEOUT_MS = Number(process.env.MOBILE_SPEC_TIMEOUT_MS) || 150000
-          let mobTimer: ReturnType<typeof setTimeout> | undefined
-          const mobResult = await Promise.race([
-            generateMobileApp(
-              { prompt, seed: String(projectId ?? buildId ?? prompt) },
+          const mobResult = await runStage('mobile-spec', async () => generateMobileApp(
+              { prompt, seed: String(projectId ?? buildId ?? prompt), cloud: projectId && (await import('@/lib/mobile-backend/flag')).mobileBackendEnabled() ? { projectId: String(projectId), api: (process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com').replace(/[/]$/, '') + '/api/mobile-backend' } : undefined },
               {
+                checkText: process.env.BUILD_CHECKS === 'on',
+                designs: await designRegistry(),
                 writeModel: async (system, user) => {
-                  const m = await client.messages.create({ model, max_tokens: 10000, system, messages: [{ role: 'user', content: user }] })
+                  const m = await client.messages.create({ model, max_tokens: 10000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
                   const text = m.content.map(b => (b.type === 'text' ? b.text : '')).join('')
                   return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
                 },
               },
-            ),
-            new Promise<never>((_, reject) => { mobTimer = setTimeout(() => reject(new Error(`mobile-spec exceeded ${MOBILE_SPEC_TIMEOUT_MS}ms`)), MOBILE_SPEC_TIMEOUT_MS) }),
-          ]).finally(() => { if (mobTimer) clearTimeout(mobTimer) })
+            ), { legacyTimeoutMs: MOBILE_SPEC_TIMEOUT_MS, isOk: r => r.ok, whyNot: r => (r.ok ? '' : r.reason.slice(0, 160)), onTrace: traceStage })
           totalInputTokens += mobResult.usage.inputTokens
           totalOutputTokens += mobResult.usage.outputTokens
           if (mobResult.ok) {
+            liveSpecKind = mobResult.spec.brief.intent
             const mobText = `[progress: Planning your app (${mobResult.spec.brief.intent}, ${mobResult.spec.direction.name})]
 ` + mobResult.text
             const mobFiles = parseGenerationOutput(mobText).files
@@ -5936,6 +6070,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
             }
           } else {
             console.log(`[mobile-spec] falling back to the free-form build: ${mobResult.reason.slice(0, 300)}`)
+            if (mobResult.reason === NOT_A_RECORD_APP) buildOpenShape()
           }
         } catch (mobErr) {
           console.log('[mobile-spec] threw, falling back to the free-form build:', String(mobErr))
@@ -6537,7 +6672,14 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                   ...thinkingParam,
                 })
               }
-            } catch (err) { console.error('Tool-use stream error:', err) }
+            } catch (err) {
+              console.error('Tool-use stream error:', err)
+              // On the person's own AI the failure is theirs to fix (wrong model, no balance, rejected key), so say what the provider said
+              // instead of leaving a silent "nothing changed".
+              if (ownKeyInUse()) {
+                try { controller.enqueue(encoder.encode(`\n${ownAiFailureNote(err)}\n`)) } catch { /* stream closing */ }
+              }
+            }
             finally {
               clearInterval(heartbeatTimer)
               // Close any file tag that was open when the stream threw — without
@@ -6875,7 +7017,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       const turnUserId = user.id
       after(async () => {
         try {
-          const { createServiceClient } = await import('@/lib/supabase/server')
+          // (createServiceClient is imported at the top)
           await createServiceClient().from('generations').upsert({
             id: turnId, project_id: projectId || null, user_id: turnUserId,
             prompt: String(prompt ?? '').slice(0, 4000), response_text: generatedText,
@@ -6918,7 +7060,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       // The old `notify(admin, user.id, …)` threw ReferenceError: admin is not
       // defined on every new build, silently killing the build-complete push.
       if (isNewBuild && userId && !isInternalPass) {
-        const { createServiceClient } = await import('@/lib/supabase/server')
+        // (createServiceClient is imported at the top)
         await notify(createServiceClient(), userId, 'build_complete', { projectId }).catch(() => {})
       }
     })
@@ -6967,6 +7109,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         'X-Credits-Tier': resolvedTier,
         'X-Supabase-Status': supabaseStatus,
         'X-Build-Complexity': responseBuildComplexity === undefined ? '' : (responseBuildComplexity ? 'HIGH' : 'LOW'),
+        'X-App-Shape': openShape ? 'open' : '',
       },
     })
   } catch (err) {

@@ -1,16 +1,20 @@
 import { fontsHrefFor, renderTokensCss } from '../build-spec/tokens'
 import { CSV_TS, DB_TS, LOGIC_TS } from '../app-spec/runtime-core'
 import { API_TS, CSV_IMPORT_TSX, FORM_TSX } from '../app-spec/runtime-ui'
-import { ENTITY_PAGE_TSX, HISTORY_TSX, HOME_TSX } from '../app-spec/runtime-pages'
+import { ENTITY_PAGE_TSX, HISTORY_TSX } from '../app-spec/runtime-pages'
+import { HOME_TSX } from '../app-spec/runtime-home'
 import { renderSchema } from '../app-spec/render'
 import { llmsTxt, renderIndexHtml, robotsTxt, sitemapXml } from '../website-spec/seo'
 import type { SiteCopy } from '../website-spec/types'
 import { renderPlansTs } from './plans'
+import { renderBackendSql, BACKEND_SQL_PATH, BACKEND_README } from './backend-sql'
 import { renderProductApp } from './render-product'
 import { renderSite } from './render-site'
 import { EMAIL_TS, CHECKOUT_TS, HTTP_TS, STATUS_TS, STORE_TS, SUBSCRIPTION_TS, WEBHOOK_TS } from './templates-api'
 import { SAAS_TS } from './templates-core'
-import { ADMIN_TSX, AUTH_TSX, BILLING_TSX, CHECKLIST_TSX, LEGAL_TSX, PARTS_TSX, SETTINGS_TSX, SETUP_TSX, TEAM_TSX } from './templates-pages'
+import { OWNER_CONSOLE_TSX } from './owner-console'
+import { OWNER_SQL, OWNER_SQL_PATH } from './owner-sql'
+import { authTsx, BILLING_TSX, CHECKLIST_TSX, LEGAL_TSX, PARTS_TSX, SETTINGS_TSX, SETUP_TSX, TEAM_TSX } from './templates-pages'
 import type { SaasModel, SaasSpec } from './types'
 
 const PRINT_CSS = `section[id] { scroll-margin-top: 5rem; }
@@ -58,13 +62,13 @@ export default function App() {
 
 export interface RenderedSaas { files: Record<string, string> }
 
-export function renderSaas(spec: SaasSpec, model: SaasModel, copy: SiteCopy): RenderedSaas {
+export function renderSaas(spec: SaasSpec, model: SaasModel, copy: SiteCopy, options: { immersive?: boolean } = {}): RenderedSaas {
   const app = model.app
   const html = renderIndexHtml(spec.site, copy, fontsHrefFor(spec.direction.id, ['en'], spec.look))
   return {
     files: {
       'src/App.tsx': ROUTER_TSX,
-      'src/Site.tsx': renderSite(spec, copy, app),
+      'src/Site.tsx': renderSite(spec, copy, app, options),
       'src/product/ProductApp.tsx': renderProductApp(app),
       'src/schema.ts': renderSchema(spec.app, app, spec.currency),
       'src/plans.ts': renderPlansTs(model.plans, app, spec.currency),
@@ -81,14 +85,17 @@ export function renderSaas(spec: SaasSpec, model: SaasModel, copy: SiteCopy): Re
       'src/components/HomePage.tsx': HOME_TSX.replace('grid grid-cols-2 gap-4 lg:grid-cols-3', 'grid grid-cols-2 gap-4 lg:grid-cols-4'),
       'src/components/HistoryPage.tsx': HISTORY_TSX,
       'src/saas/parts.tsx': PARTS_TSX,
-      'src/saas/AuthPage.tsx': AUTH_TSX,
+      'src/saas/AuthPage.tsx': authTsx(),
       'src/saas/TeamPage.tsx': TEAM_TSX,
       'src/saas/BillingPage.tsx': BILLING_TSX,
       'src/saas/SetupPage.tsx': SETUP_TSX,
       'src/saas/SettingsPage.tsx': SETTINGS_TSX,
-      'src/saas/AdminPage.tsx': ADMIN_TSX,
+      'src/saas/AdminPage.tsx': OWNER_CONSOLE_TSX,
+      [OWNER_SQL_PATH]: OWNER_SQL,
       'src/saas/Checklist.tsx': CHECKLIST_TSX,
       'src/saas/Legal.tsx': LEGAL_TSX,
+      [BACKEND_SQL_PATH]: renderBackendSql(app),
+      'backend/README.md': BACKEND_README,
       'api/_store.ts': STORE_TS,
       'api/_http.ts': HTTP_TS,
       'api/checkout.ts': CHECKOUT_TS,

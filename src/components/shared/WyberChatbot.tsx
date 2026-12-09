@@ -1,4 +1,5 @@
 'use client'
+import { redactText } from '@/lib/redact-secrets'
 import { useState, useRef, useEffect } from 'react'
 import { HumanSupportForm, SUPPORT_CHAT_ROUTES } from '@/components/shared/SupportChat'
 
@@ -109,7 +110,8 @@ export function WyberChatbot() {
   }, [open, hasGreeted])
 
   const send = async (text?: string, spokenInput = false) => {
-    const content = (text || input).trim()
+    // A pasted key is hidden before it is even shown back.
+    const content = redactText((text || input).trim())
     if (!content || loading) return
     const userMsg: Message = { role: 'user', content }
     const newMessages = [...messages, userMsg]

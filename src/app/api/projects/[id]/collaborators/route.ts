@@ -1,7 +1,9 @@
-import { internalSecret } from '@/lib/internal-auth'
+import { afterAnswer } from '@/lib/after-answer'
+import { isInternalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { sendTeamInviteEmail as sendCollaboratorInviteEmail } from '@/lib/email'
+import { invitePath } from '@/lib/collaborator-invites'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -34,7 +36,7 @@ export async function POST(req: NextRequest, { params }: Params) {
   // session — same X-Scheduler-Secret/X-Scheduler-User-Id bypass as /api/publish.
   const schedulerSecret = req.headers.get('x-scheduler-secret')
   const schedulerUserId = req.headers.get('x-scheduler-user-id')
-  const isInternalCall = !!schedulerUserId && schedulerSecret === internalSecret()
+  const isInternalCall = !!schedulerUserId && isInternalSecret(schedulerSecret)
 
   let user: { id: string; email?: string }
   if (isInternalCall) {
@@ -61,34 +63,43 @@ export async function POST(req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: 'You cannot invite yourself' }, { status: 400 })
   }
 
-  // Check if this user exists in auth.users
-  const { data: existingUser } = await db
-    .from('profiles')
-    .select('id, email')
-    .eq('email', email)
-    .maybeSingle()
-
-  const { data: inserted, error } = await db
+  // Someone who already accepted keeps their access: sending again only changes the role.
+  const { data: existing } = await db
     .from('project_collaborators')
-    .upsert({
-      project_id: id,
-      owner_id: user.id,
-      collaborator_email: email,
-      collaborator_id: existingUser?.id ?? null,
-      role,
-      status: 'pending',
-    }, { onConflict: 'project_id,collaborator_email', ignoreDuplicates: false })
-    .select('id')
-    .single()
+    .select('id, status, owner_id')
+    .eq('project_id', id)
+    .eq('collaborator_email', email)
+    .maybeSingle()
+  const alreadyIn = existing?.status === 'accepted' && existing.owner_id === user.id
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  const invitedAt = new Date().toISOString()
+  const { data: saved, error } = alreadyIn
+    ? await db.from('project_collaborators').update({ role }).eq('id', existing.id).select('id, invited_at').single()
+    : await db
+      .from('project_collaborators')
+      .upsert({
+        project_id: id,
+        owner_id: user.id,
+        collaborator_email: email,
+        // Set when the invite is accepted, from the account that proves it owns this address.
+        collaborator_id: null,
+        role,
+        status: 'pending',
+        invited_at: invitedAt,
+        accepted_at: null,
+      }, { onConflict: 'project_id,collaborator_email', ignoreDuplicates: false })
+      .select('id, invited_at')
+      .single()
+
+  if (error || !saved) return NextResponse.json({ error: error?.message ?? 'Could not save the invite' }, { status: 500 })
 
   // Fire invite email (best-effort)
   const senderName = user.email ?? 'A teammate'
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com'
-  sendCollaboratorInviteEmail(email, senderName, project.name, `${appUrl}/project/${id}`).catch(() => {})
+  const link = alreadyIn ? `/project/${id}` : invitePath(saved.id, saved.invited_at)
+  afterAnswer(sendCollaboratorInviteEmail(email, senderName, project.name, `${appUrl}${link}`).catch(() => {}))
 
-  return NextResponse.json({ collaborator: inserted, invited: true })
+  return NextResponse.json({ collaborator: { id: saved.id }, invited: true })
 }
 
 // DELETE — remove a collaborator

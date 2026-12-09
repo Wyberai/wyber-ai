@@ -1,5 +1,10 @@
 ﻿'use client';
 import { useEffect } from 'react';
+import { OwnKeySwitch, OWN_KEY_EVENT } from '@/components/OwnKeySwitch';
+import { redactText } from '@/lib/redact-secrets';
+import { mentionedProject } from '@/lib/companion';
+import { companionConfirm, makeCompanion } from '@/lib/make-companion';
+import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { useState, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -28,6 +33,7 @@ import { DASHBOARD_STRINGS } from '@/lib/i18n/dict/dashboard';
 import { isLocale, LOCALE_SPEECH_CODE } from '@/lib/i18n/locales';
 import { WebsiteCreditGate } from '@/components/websites/WebsiteCreditGate';
 import { websiteLaunchEstimate } from '@/lib/credits';
+import { firstBuildPriceRange, firstBuildPriceText, FIRST_BUILD_PRICE_NOTE } from '@/lib/first-build-price';
 import { PLAN_FACTS, LARGE_PLAN_CREDITS } from '@/lib/plans';
 
 // Deterministic, timezone/locale-independent date label. toLocaleDateString()
@@ -68,7 +74,6 @@ const IconChevronDown = ({ rotated }: { rotated?: boolean }) => <svg width="12" 
 const IconDot = () => <div style={{ width: 6, height: 6, borderRadius: 2, background: '#0EA5E9', flexShrink: 0 }} />;
 const IconTrash = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>;
 const IconCopy = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>;
-const IconPlaceholder = () => <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8797ab" strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>;
 const IconEmpty = () => <svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#8797ab" strokeWidth="1.5" strokeLinecap="round"><rect x="6" y="10" width="36" height="28" rx="4"/><path d="M16 10V6M32 10V6M6 18h36"/></svg>;
 const IconDocs = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>;
 const IconLearn = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>;
@@ -147,6 +152,8 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
   const { locale, setLocale } = useLocale();
   const t = useT(DASHBOARD_STRINGS);
   const tc = useT(COMMON_STRINGS);
+  const { developer } = useViewMode();
+  useViewFromAccount();
   const [projects, setProjects] = useState(initialProjects);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -162,6 +169,22 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
   const [factsGate, setFactsGate] = useState<{ prompt: string; nameOverride?: string } | null>(null);
   const [promptInput, setPromptInput] = useState('');
   const [buildMode, setBuildMode] = useState<'app' | 'mobile' | 'website' | 'saas'>('app');
+  // On their own AI key, building takes no credits, so the price label says that instead of a range. (The route answers 404 while the feature is off.)
+  // null until the check has answered, so a price range is never shown first and then swapped for "0 cr".
+  const [onOwnKey, setOnOwnKey] = useState<boolean | null>(null);
+  useEffect(() => {
+    let live = true;
+    const check = () => fetch('/api/own-key')
+      .then(async r => { if (live) setOnOwnKey(r.ok ? await r.json().then((j: { saved?: boolean; paused?: boolean }) => !!j.saved && !j.paused) : false); })
+      .catch(() => { if (live) setOnOwnKey(false); });
+    void check();
+    const changed = (e: Event) => {
+      const now = (e as CustomEvent<{ onOwnKey?: boolean }>).detail?.onOwnKey;
+      if (typeof now === 'boolean') setOnOwnKey(now); else void check();
+    };
+    window.addEventListener(OWN_KEY_EVENT, changed);
+    return () => { live = false; window.removeEventListener(OWN_KEY_EVENT, changed); };
+  }, []);
   // True when the type chip came from a confirmed voice brief: the chip then wins over keyword guessing, so the type shown is the type built.
   const [voiceLockedType, setVoiceLockedType] = useState(false);
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
@@ -402,10 +425,19 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
   const submitPrompt = () => {
     const p = promptInput.trim();
     if (!p) { openChooser(); return; }
-    startProject(p, detectType(p));
+    // "A mobile app for Rane Traders", where Rane Traders is already a project: offer to start from what that project knows.
+    const type = detectType(p);
+    const known = mentionedProject(p, projects.flatMap(x => (x.id ? [{ id: x.id, name: x.name ?? null }] : [])));
+    if (known && (type === 'mobile' || type === 'app' || type === 'website') && window.confirm(companionConfirm(known.name || 'that app', type))) {
+      void makeCompanion(known.id, known.name || 'that app', type, redactText(p)).then(problem => { if (problem) setCreateError(problem); });
+      return;
+    }
+    startProject(p, type);
   };
-  const startProject = async (prompt?: string, type: ProjectType = 'app', nameOverride?: string, skipFacts = false) => {
+  const startProject = async (typed?: string, type: ProjectType = 'app', nameOverride?: string, skipFacts = false) => {
     if (!profile?.id || creating) return;
+    // A key typed into the build box is taken out here, before the project is named or saved with it.
+    const prompt = typed === undefined ? undefined : redactText(typed);
     // A typed website brief with no business facts in it: ask once for the four that matter (optional, both buttons build).
     if (!skipFacts && shouldAskWebsiteFacts(prompt, type)) { setFactsGate({ prompt: prompt as string, nameOverride }); return; }
     setCreating(true);
@@ -560,7 +592,8 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
 
         {/* Nav */}
         <nav style={{ padding: '8px', flex: 1, overflow: 'auto' }}>
-          {NAV.map((n: any) => {
+          {/* Unfinished products are listed only in Developer mode. */}
+          {NAV.filter((n: any) => developer || !n.soon).map((n: any) => {
             const isActive = n.view !== undefined && n.view === view;
             const rowStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 9, padding: '8px 10px', borderRadius: 8, color: isActive ? TEXT : MUTED, fontSize: 13, fontWeight: isActive ? 600 : 400, textDecoration: 'none', marginBottom: 1, opacity: n.soon ? 0.6 : 1, width: '100%', border: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' };
             // View-switcher items (Home / Web Apps / Mobile Apps) filter the grid in-place.
@@ -581,7 +614,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
             );
           })}
 
-          {COMING_SOON.length > 0 && (
+          {developer && COMING_SOON.length > 0 && (
             <div style={{ marginTop: 8, paddingTop: 8, borderTop: `1px solid ${BORDER}` }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.08em', padding: '4px 10px 5px' }}>{tc('comingSoon')}</div>
               {COMING_SOON.map((n: any) => (
@@ -678,14 +711,14 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
               <textarea ref={textareaRef} value={promptInput} aria-label={t('promptPlaceholder')} onChange={e => setPromptInput(e.target.value)} onKeyDown={handleKeyDown}
                 placeholder={t('promptPlaceholder')} rows={3}
                 style={{ width: '100%', padding: '16px 18px 12px', border: 'none', background: 'transparent', color: TEXT, fontSize: 15, fontFamily: 'inherit', resize: 'none', outline: 'none', lineHeight: 1.55 }} />
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: isMobile ? 'wrap' : 'nowrap', padding: '10px 14px 14px', gap: 10, borderTop: `1px solid ${BORDER}` }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', padding: '10px 14px 14px', gap: 10, borderTop: `1px solid ${BORDER}` }}>
                 {/* On mobile this card clips overflow (see the wrapping div above),
                     and this whole toolbar row is wider than a phone screen — with
                     justify-content:flex-end + marginRight:auto pushing this picker
                     left, IT was the thing getting clipped off, taking Web App and
                     Mobile with it and leaving no way to scroll back to them. Full
                     width + its own scroll box on mobile keeps every option reachable. */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: '3px 4px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: `1px solid ${BORDER}`, marginRight: isMobile ? undefined : 'auto', width: isMobile ? '100%' : undefined, flexWrap: isMobile ? 'wrap' : undefined }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: '3px 4px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: `1px solid ${BORDER}`, marginRight: isMobile ? undefined : 'auto', width: isMobile ? '100%' : undefined, flexWrap: isMobile ? 'wrap' : undefined, flexShrink: 0 }}>
                   {([
                     { mode: 'app' as const, label: t('webAppLabel'), color: '#0EA5E9', icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg> },
                     { mode: 'mobile' as const, label: t('mobileAppLabel'), color: '#f97316', icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> },
@@ -700,7 +733,10 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                   ))}
                 </div>
                 <span style={{ fontSize: 12, color: credits <= 10 ? '#ef4444' : '#8797ab', fontWeight: credits <= 10 ? 600 : 400 }}>{credits} {t('creditsWord')}</span>
-                <span style={{ fontSize: 12, color: '#8797ab' }}>{t('enterToBuild')}</span>
+                {onOwnKey === false && credits < firstBuildPriceRange(buildMode).low
+                  ? <Link href="/pricing" title={FIRST_BUILD_PRICE_NOTE} data-testid="build-short-of-credits" style={{ fontSize: 12, fontWeight: 600, color: '#fbbf24' }}>A first build takes {firstBuildPriceText(buildMode)}. Add credits</Link>
+                  : <span title={FIRST_BUILD_PRICE_NOTE} style={{ fontSize: 12, color: '#8797ab', whiteSpace: 'nowrap' }}>{onOwnKey === null ? '' : onOwnKey ? 'On your own key: 0 cr' : firstBuildPriceText(buildMode)} {onOwnKey === null ? '' : '·'} {t('enterToBuild')}</span>}
+                <OwnKeySwitch />
                 <VoiceBuildButton size={26} surface="dashboard" disabled={creating}
                   onConfirm={({ prompt, type }) => { setPromptInput(prev => (prev.trim() ? prev.trim() + ' ' + prompt : prompt)); setBuildMode(type); setVoiceLockedType(true); textareaRef.current?.focus(); track('dashboard_voice_used', { length: prompt.length, type }); }} />
                 <button type="button" aria-label="Start building" onClick={submitPrompt} disabled={creating}
@@ -778,7 +814,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                         {(p as any).thumbnail_url
                           ? <img src={(p as any).thumbnail_url} alt={p.name || ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.6 }}>
-                              <IconPlaceholder />
+                              <span aria-hidden style={{ fontSize: 40, fontWeight: 800, color: accentFor(p.name) }}>{(p.name || '?').trim().charAt(0).toUpperCase()}</span>
                             </div>
                         }
                       </div>
@@ -794,7 +830,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                           <TypeBadge type={(p as any).project_type} />
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <span style={{ fontSize: 12, color: DIM, flex: 1 }}>{p.framework || 'react'} · {fmtDate(p.updated_at)}</span>
+                          <span style={{ fontSize: 12, color: DIM, flex: 1 }}>{developer ? `${p.framework || 'react'} · ` : ''}{fmtDate(p.updated_at)}</span>
                           {p.id && <ProjectSecurityBadge info={securityByProject[p.id]} />}
                         </div>
                       </div>

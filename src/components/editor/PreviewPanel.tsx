@@ -1,5 +1,7 @@
 'use client'
 import { AnimatedMark } from '@/components/shared/WyberLoader'
+import { useViewMode } from '@/lib/view-mode'
+import { PREVIEW_BAR, isShown } from '@/lib/view-features'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useEditorStore } from '@/store/editor'
 import { Confetti } from '@/components/shared/Confetti'
@@ -7,6 +9,7 @@ import { sanitizeFiles } from '@/lib/sanitize-files'
 import { repairStringSeams } from '@/lib/string-seam'
 import { isPlaceholderApp } from '@/lib/starter-templates'
 import { extractImageDirectives, replaceTokenInFiles } from '@/lib/image-directives'
+import { missingPictures, pictureNote, MAKING_PICTURES_LABEL, type PictureReason } from '@/lib/picture-status'
 import { applyTextEdit, applyClassEdit, stepClass, setColorClass, type StepFamily } from '@/lib/visual-edit-apply'
 import { creditCost } from '@/lib/credits'
 import { persistProjectFiles } from '@/lib/persist-project'
@@ -64,12 +67,16 @@ function hashStr(s: string): number {
 export function PreviewPanel() {
   const { files, isGenerating, generationTurnSeq, project, hydrated, connectors, setPreviewError, setPreviewHealFailed, selectionConsumer, setSelectionConsumer } = useEditorStore()
   const t = useT(EDITOR_PREVIEW_STRINGS)
+  const { view } = useViewMode()
   const tc = useT(COMMON_STRINGS)
   const messages = MESSAGE_KEYS.map(k => t(k))
   const iframeRef = useRef<HTMLIFrameElement>(null)
   usePreviewStorageBridge(() => iframeRef.current, project?.id)
   const [html, setHtml] = useState<string | null>(null)
   const [building, setBuilding] = useState(false)
+  // While the image service makes the app's pictures, and what to say if some could not be made (placeholders then show).
+  const [makingPictures, setMakingPictures] = useState(false)
+  const [pictureNoteText, setPictureNoteText] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   // While auto self-heal is still attempting, we hide the raw error behind a
   // calm "finishing touches" state. Only flip true once all heal attempts fail.
@@ -112,12 +119,14 @@ export function PreviewPanel() {
   useEffect(() => { setPreviewError(error) }, [error, setPreviewError])
   useEffect(() => { setPreviewHealFailed(healFailed) }, [healFailed, setPreviewHealFailed])
 
-  const appFile = (files['src/App.tsx'] || files['src/App.jsx']) as any
+  const appFile = (files['src/App.tsx'] || files['src/App.jsx'] || files['src/App.js'] || files['src/main.jsx']) as any
   // "A real App exists" — not the starter placeholder. The old `length > 200`
   // check passed for the ~460-char starter placeholder, so a build that never
   // wrote App.tsx still "previewed": it built the placeholder page with every
   // generated component unmounted, which users read as a blank/broken preview.
-  const hasApp = Object.keys(files).length >= 2 && !isPlaceholderApp(appFile?.content)
+  // Our starter is always App.tsx, so a JavaScript start file is the person's own, however short it is.
+  const ownScript = !files['src/App.tsx'] && Boolean(appFile?.content?.trim())
+  const hasApp = Object.keys(files).length >= 2 && (ownScript || !isPlaceholderApp(appFile?.content))
 
   // Set when a build request arrives while another build is in flight. Without
   // this, that request was silently DROPPED (build() early-returns on
@@ -163,19 +172,28 @@ export function PreviewPanel() {
       let buildFiles = files as Record<string, { content?: string; language?: string }>
       const directives = extractImageDirectives(buildFiles)
       if (directives.length > 0 && project?.id) {
+        setMakingPictures(true)
+        let urls: Record<string, unknown> | null = null
+        let reason: PictureReason | null = null
         try {
           const imgRes = await fetch('/api/images/resolve-directives', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ projectId: project.id, directives }),
           })
-          const { urls } = await imgRes.json()
-          if (urls && typeof urls === 'object') {
+          const data = await imgRes.json()
+          urls = data?.urls && typeof data.urls === 'object' ? data.urls : null
+          reason = data?.reason === 'not-configured' || data?.reason === 'busy' ? data.reason : (imgRes.ok ? null : 'failed')
+          if (urls) {
             for (const [token, url] of Object.entries(urls)) {
               if (typeof url === 'string' && url) buildFiles = replaceTokenInFiles(buildFiles, token, url)
             }
           }
-        } catch { /* gradients remain — never block the build on imagery */ }
+        } catch { reason = 'failed' /* gradients remain — never block the build on imagery */ }
+        setPictureNoteText(pictureNote(directives.length, missingPictures(directives.map(d => d.token), urls), reason))
+        setMakingPictures(false)
+      } else {
+        setPictureNoteText(null)
       }
 
       let builtHtml: string | null = null
@@ -230,6 +248,7 @@ export function PreviewPanel() {
       setError('Build error: ' + (e.message || String(e)))
     } finally {
       setBuilding(false)
+      setMakingPictures(false)
     }
   }, [files, hasApp, building, project, html, t, betaBundler])
 
@@ -769,13 +788,13 @@ Change requested: ${editInstruction.trim()}`
         <span style={{ flex: 1, fontSize: 12, color: 'var(--ide-text3, #8797ab)', fontFamily: 'var(--brand-mono, monospace)' }}>
           {/* Auto-fix is presented as a normal build step — never surfaced as "self-healing"
               or a build error unless it genuinely can't recover (healFailed). */}
-          {isGenerating ? t('writingLabel') : building ? `${messages[msgIdx]} (${seconds}s)` : (fixing || (error && !healFailed)) ? messages[msgIdx] : healFailed ? t('buildFailedFallback') : elapsed ? `${t('builtInPrefix')}${elapsed}s` : hasApp ? t('readyLabel') : t('describeToBuildLabel')}
+          {isGenerating ? t('writingLabel') : building && makingPictures ? `${MAKING_PICTURES_LABEL} (${seconds}s)` : building ? `${messages[msgIdx]} (${seconds}s)` : (fixing || (error && !healFailed)) ? messages[msgIdx] : healFailed ? t('buildFailedFallback') : elapsed ? (isShown(PREVIEW_BAR.buildTime, view) ? `${t('builtInPrefix')}${elapsed}s` : t('previewReady')) : hasApp ? t('readyLabel') : t('describeToBuildLabel')}
         </span>
         {html && !building && !error && (
           <button onClick={toggleEditMode} title={t('selectElementTitle')}
             style={{ background: editMode ? 'rgba(14,165,233,0.15)' : 'none', border: `1px solid ${editMode ? 'rgba(14,165,233,0.4)' : 'rgba(255,255,255,0.08)'}`, borderRadius: 5, color: editMode ? '#0EA5E9' : '#8797ab', cursor: 'pointer', padding: '2px 10px', fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>
-            {editMode ? t('selectingLabel') : t('selectLabel')}
+            {editMode ? t('selectingLabel') : view === 'developer' ? t('selectLabel') : t('clickToChange')}
           </button>
         )}
         {html && !building && (
@@ -783,10 +802,12 @@ Change requested: ${editInstruction.trim()}`
             style={{ background: 'none', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 5, color: '#8797ab', cursor: 'pointer', padding: '2px 8px', fontSize: 12 }}>&#8634;</button>
         )}
         {/* Bundler toggle — server-side is default; WASM is the fallback */}
-        <button onClick={toggleBeta} title={betaBundler ? 'Using server bundler — click to switch to in-browser WASM' : 'Using WASM bundler — click to switch back to server'}
-          style={{ background: !betaBundler ? 'rgba(245,158,11,0.1)' : 'none', border: `1px solid ${!betaBundler ? 'rgba(245,158,11,0.35)' : 'rgba(255,255,255,0.07)'}`, borderRadius: 5, color: !betaBundler ? '#fbbf24' : '#8797ab', cursor: 'pointer', padding: '2px 8px', fontSize: 12, fontWeight: 700, letterSpacing: '0.03em' }}>
-          {!betaBundler ? '⚠ WASM' : '⚡'}
-        </button>
+        {isShown(PREVIEW_BAR.bundler, view) && (
+          <button onClick={toggleBeta} title={betaBundler ? 'Using server bundler — click to switch to in-browser WASM' : 'Using WASM bundler — click to switch back to server'}
+            style={{ background: !betaBundler ? 'rgba(245,158,11,0.1)' : 'none', border: `1px solid ${!betaBundler ? 'rgba(245,158,11,0.35)' : 'rgba(255,255,255,0.07)'}`, borderRadius: 5, color: !betaBundler ? '#fbbf24' : '#8797ab', cursor: 'pointer', padding: '2px 8px', fontSize: 12, fontWeight: 700, letterSpacing: '0.03em' }}>
+            {!betaBundler ? '⚠ WASM' : '⚡'}
+          </button>
+        )}
         {/* Real <a>, not window.open: mobile browsers' popup blockers silently
             swallow window.open, which is why "open in new tab" never worked. */}
         {html && !building && !error && (
@@ -821,6 +842,14 @@ Change requested: ${editInstruction.trim()}`
           </button>
         )}
       </div>
+
+      {/* Pictures that could not be made: placeholders are showing, and this says so instead of leaving it a mystery. */}
+      {pictureNoteText && !building && (
+        <div role="status" style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '6px 12px', background: 'rgba(120,53,15,0.55)', borderBottom: '1px solid rgba(251,191,36,0.2)', fontSize: 12, color: '#fde68a' }}>
+          <span>{pictureNoteText}</span>
+          <button onClick={() => setPictureNoteText(null)} aria-label="Dismiss" style={{ background: 'none', border: 'none', color: '#fde68a', cursor: 'pointer', fontSize: 14, lineHeight: 1, padding: 0 }}>&times;</button>
+        </div>
+      )}
 
       {/* Paused-database banner — Supabase free projects pause after ~1 week
           of inactivity; without this the app just silently stops persisting. */}

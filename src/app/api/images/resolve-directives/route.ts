@@ -1,7 +1,7 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
-import { generateAndPersistImage, billBuildImage, buildImageQuality } from '@/lib/generate-image-persist'
-import { rateLimit } from '@/lib/rate-limit'
+import { generateAndPersistImage, cachedImageUrl, billBuildImage, buildImageQuality } from '@/lib/generate-image-persist'
 
 // Resolve {{wyber-image}} directives into REAL persisted image URLs for the
 // live preview. Without this, previews showed gradient placeholders and users
@@ -30,10 +30,10 @@ export async function POST(req: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    const limited = rateLimit(`img-resolve:${user.id}`, 30, 10 * 60 * 1000)
-    if (!limited.allowed) return NextResponse.json({ error: 'Too many image requests — try again in a few minutes.' }, { status: 429 })
+    const limited = await rateLimitDb(`img-resolve:${user.id}`, 30, 10 * 60 * 1000)
+    if (!limited.allowed) return NextResponse.json({ error: 'Too many image requests — try again in a few minutes.', reason: 'busy' }, { status: 429 })
 
-    const { projectId, directives } = await req.json()
+    const { projectId, directives, cachedOnly } = await req.json()
     if (!projectId || !Array.isArray(directives) || directives.length === 0) {
       return NextResponse.json({ urls: {} })
     }
@@ -41,7 +41,15 @@ export async function POST(req: NextRequest) {
     const { data: project } = await supabase.from('projects').select('id').eq('id', projectId).single()
     if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
 
-    if (!process.env.OPENAI_API_KEY) return NextResponse.json({ urls: {} })
+    // Only look up pictures already made: nothing is generated and nothing is billed.
+    if (cachedOnly === true) {
+      const found = await Promise.all((directives.slice(0, MAX_DIRECTIVES) as { token: string; prompt: string; ratio: string }[])
+        .map(async d => (d?.token && d?.prompt ? [d.token, await cachedImageUrl(createServiceClient(), d.prompt, d.ratio, projectId)] as const : null)))
+      return NextResponse.json({ urls: Object.fromEntries(found.filter((f): f is readonly [string, string] => Boolean(f?.[1]))) })
+    }
+
+    // Said out loud, so the preview can tell the person why placeholders are showing instead of failing silently.
+    if (!process.env.OPENAI_API_KEY) return NextResponse.json({ urls: {}, reason: 'not-configured' })
 
     const admin = createServiceClient()
     // Paying customers get top-of-the-line ('high') image quality; free-tier

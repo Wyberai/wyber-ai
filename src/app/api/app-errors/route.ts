@@ -1,3 +1,4 @@
+import { validCrashKey } from '@/lib/crash-reports'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { rateLimit } from '@/lib/rate-limit'
@@ -66,10 +67,12 @@ export async function POST(req: NextRequest) {
     const admin = await createAdminClient()
     const { data: project } = await admin
       .from('projects')
-      .select('id, name, user_id, subdomain, is_public')
+      .select('id, name, user_id, subdomain, is_public, project_type')
       .eq('id', projectId)
       .single()
-    if (!project?.is_public || !project.user_id) return done()
+    // A web app must be published. A phone app is installed rather than published, so it proves itself with the key made for it.
+    const phone = project?.project_type === 'mobile' && validCrashKey(projectId, String(body?.key ?? ''))
+    if (!(project?.is_public || phone) || !project?.user_id) return done()
 
     const fp = fingerprint(message)
     const since = new Date(Date.now() - DAY_MS).toISOString()

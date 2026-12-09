@@ -1,6 +1,8 @@
 'use client';
 import { useEditorStore } from '@/store/editor';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { persistProjectFiles } from '@/lib/persist-project';
+import { unsavedPaths, forSaving, savedPaths } from '@/lib/hand-edits';
 import dynamic from 'next/dynamic';
 import { useT } from '@/lib/i18n/useT';
 import { EDITOR_CORE_UI_STRINGS } from '@/lib/i18n/dict/editor-core-ui';
@@ -32,7 +34,7 @@ const MONACO_OPTIONS = {
   guides: { bracketPairs: true, indentation: true },
 };
 
-export function CodeEditor() {
+export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
   const { files, activeFile, setFile, markFileDirty } = useEditorStore();
   const t = useT(EDITOR_CORE_UI_STRINGS);
   const file = activeFile ? files[activeFile] : null;
@@ -42,6 +44,36 @@ export function CodeEditor() {
     setFile(activeFile, value);
     markFileDirty(activeFile, true);
   }, [activeFile, setFile, markFileDirty]);
+
+  // Typing changes only what is on screen; saving writes the project, as chat changes do.
+  const isGenerating = useEditorStore(s => s.isGenerating);
+  const unsaved = readOnly ? 0 : unsavedPaths(files).length;
+  const [saving, setSaving] = useState(false);
+  const save = useCallback(async () => {
+    const state = useEditorStore.getState();
+    const dirty = unsavedPaths(state.files);
+    const projectId = state.project?.id;
+    // A running build writes the same files and saves them itself.
+    if (readOnly || !dirty.length || !projectId || state.isGenerating) return;
+    setSaving(true);
+    const sent = forSaving(state.files);
+    const ok = await persistProjectFiles(projectId, sent, state.project?.userId);
+    if (ok) for (const path of savedPaths(sent, useEditorStore.getState().files, dirty)) useEditorStore.getState().markFileDirty(path, false);
+    setSaving(false);
+  }, [readOnly]);
+  const saveRef = useRef(save);
+  saveRef.current = save;
+
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    const keys = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void saveRef.current(); }
+    };
+    window.addEventListener('beforeunload', warn);
+    window.addEventListener('keydown', keys);
+    return () => { window.removeEventListener('beforeunload', warn); window.removeEventListener('keydown', keys); };
+  }, [unsaved]);
 
   if (!file) {
     return (
@@ -60,13 +92,24 @@ export function CodeEditor() {
   }
 
   return (
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    {unsaved > 0 && (
+      <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '5px 10px', background: '#14202e', color: '#e8eef7', fontSize: 12 }}>
+        <span role="status">Unsaved edits in {unsaved} file{unsaved === 1 ? '' : 's'}</span>
+        <button type="button" onClick={() => void save()} disabled={saving || isGenerating} title="Save (Ctrl+S)"
+          style={{ padding: '3px 12px', borderRadius: 6, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 12, fontWeight: 700, cursor: saving || isGenerating ? 'default' : 'pointer', opacity: saving || isGenerating ? 0.6 : 1 }}>
+          {saving ? 'Saving…' : isGenerating ? 'Wait for the build' : 'Save'}
+        </button>
+      </div>
+    )}
+    <div style={{ flex: 1, minHeight: 0 }}>
     <MonacoEditor
       key={activeFile}
       height="100%"
       language={file.language}
       value={file.content}
       theme="vs-dark"
-      options={MONACO_OPTIONS}
+      options={readOnly ? { ...MONACO_OPTIONS, readOnly: true, domReadOnly: true } : MONACO_OPTIONS}
       onChange={handleChange}
       beforeMount={(monaco) => {
         // Override theme to match our dark IDE
@@ -99,5 +142,7 @@ export function CodeEditor() {
         monaco.editor.setTheme('forge-dark');
       }}
     />
+    </div>
+    </div>
   );
 }

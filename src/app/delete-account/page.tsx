@@ -64,7 +64,7 @@ export default function DeleteAccountPage() {
         <>
           <p className="mt-4 text-sm text-neutral-600">
             This permanently deletes your account, every app you&apos;ve built, and all associated
-            data (projects, credits, and profile). <strong>This cannot be undone.</strong>
+            data (projects, credits, and profile). <strong>This cannot be undone.</strong> It does not cancel a paid plan: if you have one, email hello@wyberai.com to cancel it first.
           </p>
 
           <label className="mt-6 flex items-start gap-3 text-sm">

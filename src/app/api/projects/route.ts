@@ -1,14 +1,21 @@
+import { readJsonBody } from '@/lib/compressed-body-server';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { isAdminEmail } from '@/lib/admin';
 import { getOrgRole, canEditOrgProject } from '@/lib/org-access';
+import { projectRole } from '@/lib/project-access';
+import { tearDownCloudDatabases } from '@/lib/cloud-teardown';
+import { GENERATED_IMAGES_BUCKET } from '@/lib/import/pictures-store';
 
 export async function PATCH(req: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const { projectId, files, expectedUpdatedAt } = await req.json();
+  // A large project arrives compressed (lib/compressed-body).
+  const body = await readJsonBody<{ projectId?: string; files?: unknown; expectedUpdatedAt?: string }>(req);
+  if (!body) return NextResponse.json({ error: 'The project could not be read' }, { status: 400 });
+  const { projectId, files, expectedUpdatedAt } = body;
   if (!projectId) return NextResponse.json({ error: 'Missing projectId' }, { status: 400 });
 
   // Multi-tab conflict guard (optimistic concurrency): the client sends the
@@ -21,10 +28,8 @@ export async function PATCH(req: NextRequest) {
   // change to the endpoint's contract.
   const nowIso = new Date().toISOString()
 
-  // Support mode: allowlisted admins save to any project (remote-fixing a
-  // stuck customer). Everyone else stays strictly ownership-scoped.
-  if (isAdminEmail(user.email)) {
-    const admin = await createAdminClient();
+  // Write with the service client, for callers row-level security would refuse: call only after checking access.
+  const saveAsService = async (admin: Awaited<ReturnType<typeof createAdminClient>>, extra: Record<string, unknown> = {}) => {
     let query = admin.from('projects').update({ files, updated_at: nowIso }).eq('id', projectId)
     if (expectedUpdatedAt) query = query.eq('updated_at', expectedUpdatedAt)
     const { data, error } = await query.select('id, updated_at')
@@ -33,21 +38,28 @@ export async function PATCH(req: NextRequest) {
       const { data: current } = await admin.from('projects').select('updated_at').eq('id', projectId).maybeSingle()
       return NextResponse.json({ error: 'Conflict: this project was modified elsewhere', conflict: true, currentUpdatedAt: current?.updated_at }, { status: 409 })
     }
-    return NextResponse.json({ ok: true, supportMode: true, updatedAt: nowIso });
+    return NextResponse.json({ ok: true, ...extra, updatedAt: nowIso });
+  }
+
+  // Support mode: allowlisted admins save to any project (remote-fixing a
+  // stuck customer). Everyone else stays strictly ownership-scoped.
+  if (isAdminEmail(user.email)) {
+    return saveAsService(await createAdminClient(), { supportMode: true });
   }
 
   // Access check, done BEFORE any write. RLS (042_org_scoped_rls.sql) already
   // lets an org member's session client read an org-scoped project, so a
   // stranger's project resolves to null here exactly as it always has.
   const { data: projectRow } = await supabase.from('projects').select('id, user_id, org_id').eq('id', projectId).maybeSingle()
-  if (!projectRow) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-
   let orgEditAllowed = false
-  if (projectRow.org_id && projectRow.user_id !== user.id) {
+  if (projectRow?.org_id && projectRow.user_id !== user.id) {
     const admin = await createAdminClient()
     orgEditAllowed = canEditOrgProject(await getOrgRole(admin, projectRow.org_id, user.id))
   }
-  if (projectRow.user_id !== user.id && !orgEditAllowed) {
+  if (!projectRow || (projectRow.user_id !== user.id && !orgEditAllowed)) {
+    // An invited editor. Viewers, pending invites and strangers all get the same "Not found".
+    const admin = await createAdminClient()
+    if ((await projectRole(admin, user.id, projectId)).role === 'collab-editor') return saveAsService(admin)
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 
@@ -90,30 +102,35 @@ export async function DELETE(req: NextRequest) {
     // deleted project leaves a real, billed, still-populated-with-customer-
     // data Postgres instance running forever. Tear it down first.
     const admin = await createAdminClient();
-    const { data: cloudDb } = await admin
-      .from('cloud_databases')
-      .select('gcp_instance_name')
-      .eq('wyber_project_id', projectId)
-      .eq('user_id', user.id)
-      .maybeSingle();
-
-    if (cloudDb?.gcp_instance_name) {
-      try {
-        const { deleteCloudSQLInstance } = await import('@/lib/google-cloud-sql');
-        await deleteCloudSQLInstance(cloudDb.gcp_instance_name);
-      } catch (gcpErr) {
-        console.error('[projects/DELETE] Failed to delete Cloud SQL instance:', gcpErr);
-        return NextResponse.json({
-          error: 'Failed to delete the project\'s WyberCloud database — project was not deleted so this can be retried.',
-          details: String(gcpErr),
-        }, { status: 502 });
-      }
+    const stillRunning = await tearDownCloudDatabases(admin, { userId: user.id, projectId });
+    if (stillRunning.size) {
+      return NextResponse.json({
+        error: 'Failed to delete the project\'s WyberCloud database — project was not deleted so this can be retried.',
+      }, { status: 502 });
     }
+
+    // Only the owner's own project may have its pictures removed; the folder is named after the project's id.
+    // A failed lookup must never stop the delete, so it only means the pictures are left alone.
+    let owned = false;
+    try {
+      const { data } = await supabase.from('projects').select('id').eq('id', projectId).eq('user_id', user.id).maybeSingle();
+      owned = !!data;
+    } catch { /* leave the pictures alone */ }
 
     const { error } = await supabase.from('projects').delete()
       .eq('id', projectId)
       .eq('user_id', user.id);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+    // Pictures brought in by an import live in picture storage. Removing them is best effort: the project is already gone.
+    if (owned) {
+      try {
+        const bucket = admin.storage.from(GENERATED_IMAGES_BUCKET);
+        const { data: listed } = await bucket.list(String(projectId), { limit: 200 });
+        const imported = (listed ?? []).filter(f => f.name.startsWith('imported-')).map(f => `${projectId}/${f.name}`);
+        if (imported.length) await bucket.remove(imported);
+      } catch { /* leftover pictures are harmless; nothing to tell the person */ }
+    }
     return NextResponse.json({ success: true });
   } catch (err) { return NextResponse.json({ error: String(err) }, { status: 500 }); }
 }

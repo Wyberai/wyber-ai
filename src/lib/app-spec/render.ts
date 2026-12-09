@@ -1,7 +1,9 @@
 import { fontsHrefFor, renderTokensCss } from '../build-spec/tokens'
 import { API_TS, CSV_IMPORT_TSX, FORM_TSX } from './runtime-ui'
 import { CSV_TS, DB_TS, LOGIC_TS } from './runtime-core'
-import { ENTITY_PAGE_TSX, HISTORY_TSX, HOME_TSX, PRIVACY_TSX } from './runtime-pages'
+import { ENTITY_PAGE_TSX, HISTORY_TSX, PRIVACY_TSX } from './runtime-pages'
+import { HOME_TSX } from './runtime-home'
+import { workFor } from './work'
 import type { AppModel, AppSpec } from './types'
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app'
@@ -18,8 +20,8 @@ const iconFor = (label: string) => ICONS.find(([re]) => re.test(label.toLowerCas
 export function renderSchema(spec: AppSpec, model: AppModel, currency: string): string {
   const app = {
     id: slug(model.appName), intent: spec.brief.intent, name: model.appName, tagline: model.tagline, homeIntro: model.homeIntro, currency,
-    layout: { list: spec.layout.list, density: spec.layout.density, home: spec.layout.home },
-    entities: model.entities, metrics: model.metrics,
+    layout: { list: spec.layout.list, density: spec.layout.density, home: spec.layout.home, ...(model.billRun ? { work: 'round' as const, focus: model.billRun.source } : workFor(spec.brief.intent, model.entities)) },
+    entities: model.entities, metrics: model.metrics, ...(model.billRun ? { billRun: model.billRun } : {}),
   }
   return `// The shape of this app, as data. The screens in src/components read it.
 export type FieldType = 'text' | 'longtext' | 'number' | 'money' | 'date' | 'phone' | 'select' | 'ref' | 'checkbox'
@@ -41,8 +43,9 @@ export type Draft = Record<string, any>
 
 export const APP: {
   id: string; intent: string; name: string; tagline: string; homeIntro: string; currency: string
-  layout: { list: 'table' | 'cards'; density: 'compact' | 'roomy'; home: 'metrics-first' | 'shortcuts-first' }
+  layout: { list: 'table' | 'cards'; density: 'compact' | 'roomy'; home: 'metrics-first' | 'shortcuts-first'; work: 'board' | 'agenda' | 'ledger' | 'log' | 'directory' | 'round'; focus: string }
   entities: Entity[]; metrics: Metric[]
+  billRun?: { party: string; rate: string; source: string; sourceParty: string; sourceDate: string; quantity?: string; bills: string; billParty: string; billDate: string; billAmount: string }
 } = ${JSON.stringify(app, null, 2)}
 `
 }
@@ -50,7 +53,7 @@ export const APP: {
 /** A fixed page a pillar adds to the shell (for example the Replace-your-SaaS coverage page). It receives the same `api` as every screen. `file` is the path under src/ without an extension. */
 export interface ExtraPage { id: string; label: string; icon: string; file: string; component: string }
 
-export function renderAppTsx(model: AppModel, extra: ExtraPage[] = []): string {
+export function renderAppTsx(model: AppModel, extra: ExtraPage[] = [], menu: 'side' | 'top' = 'side'): string {
   const nav = [
     { id: 'home', label: 'Home', icon: 'Home' },
     // a child entity (points at another entity, has no status or due date of its own) gets the plain list icon, so it never shares one with its parent
@@ -61,9 +64,35 @@ export function renderAppTsx(model: AppModel, extra: ExtraPage[] = []): string {
   ]
   const icons = [...new Set([...nav.map(n => n.icon), 'Menu'])].sort()
   const navJs = nav.map(n => `  { id: ${JSON.stringify(n.id)}, label: ${JSON.stringify(n.label)}, icon: <${n.icon} size={18} aria-hidden="true" /> }`).join(',\n')
+  const brand = `<span aria-hidden="true" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary font-display text-base font-semibold text-primary-foreground">{(store.settings.businessName || APP.name).trim().charAt(0).toUpperCase()}</span>
+            <p className="min-w-0 truncate font-display text-lg font-semibold text-foreground">{store.settings.businessName || APP.name}</p>`
+  // The menu at the side, or a bar across the top that leaves the full width for the work. Phones use the bottom bar either way.
+  const sideMenu = menu === 'top' ? '' : `      <aside className="hidden border-r border-border bg-card lg:block lg:w-64 lg:shrink-0" data-noprint>
+        <div className="sticky top-0 flex h-screen flex-col">
+          <div className="flex items-center gap-3 px-5 pb-4 pt-6">
+            ${brand}
+          </div>
+          <div className="min-h-0 flex-1 overflow-auto px-1">
+            <SidebarNav items={NAV} active={view} onChange={api.go} className="border-0 bg-transparent" />
+          </div>
+        </div>
+      </aside>
+`
+  const topMenu = menu !== 'top' ? '' : `        <div className="sticky top-0 z-30 hidden border-b border-border bg-card lg:block" data-noprint>
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-8 py-3">
+            <div className="flex min-w-0 items-center gap-3">
+            ${brand}
+            </div>
+            <nav aria-label="Sections" className="min-w-0 overflow-x-auto">
+              <Tabs tabs={NAV.map(n => ({ id: n.id, label: n.label }))} active={view} onChange={api.go} />
+            </nav>
+          </div>
+        </div>
+`
+  const icons2 = menu === 'top' ? ['BottomTabBar', 'Button', 'Dialog', 'Drawer', 'Input', 'Tabs'] : ['BottomTabBar', 'Button', 'Dialog', 'Drawer', 'Input', 'SidebarNav']
   return `import { useEffect, useRef, useState } from 'react'
 import { ${icons.join(', ')} } from 'lucide-react'
-import { BottomTabBar, Button, Dialog, Drawer, Input, SidebarNav } from './wyber-ui'
+import { ${icons2.join(', ')} } from './wyber-ui'
 import { APP, type Row } from './schema'
 import { create, load, logChange, remove, restore, save, update, wipe, type Store } from './lib/db'
 import { entityOf, titleOf, withSample, withoutSample } from './lib/logic'
@@ -147,19 +176,8 @@ ${extra.map(x => "    : view === '" + x.id + "' ? <" + x.component + ' api={api}
   return (
     <div className="min-h-screen bg-muted/50 text-foreground lg:flex">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2">Skip to content</a>
-      <aside className="hidden border-r border-border bg-card lg:block lg:w-64 lg:shrink-0" data-noprint>
-        <div className="sticky top-0 flex h-screen flex-col">
-          <div className="flex items-center gap-3 px-5 pb-4 pt-6">
-            <span aria-hidden="true" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary font-display text-base font-semibold text-primary-foreground">{(store.settings.businessName || APP.name).trim().charAt(0).toUpperCase()}</span>
-            <p className="min-w-0 truncate font-display text-lg font-semibold text-foreground">{store.settings.businessName || APP.name}</p>
-          </div>
-          <div className="min-h-0 flex-1 overflow-auto px-1">
-            <SidebarNav items={NAV} active={view} onChange={api.go} className="border-0 bg-transparent" />
-          </div>
-        </div>
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-8" data-noprint>
+${sideMenu}      <div className="flex min-w-0 flex-1 flex-col">
+${topMenu}        <header className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-8" data-noprint>
           <p className="font-display text-base font-semibold text-foreground lg:invisible">{store.settings.businessName || APP.name}</p>
           <p className="text-xs text-muted-foreground" role="status">
             Saved in this browser only{saved ? '' : ' (this browser is blocking storage, so changes will be lost when you close the page)'}
@@ -221,7 +239,7 @@ export function renderApp(spec: AppSpec, model: AppModel, currency = '₹', extr
   return {
     files: {
       'src/schema.ts': renderSchema(spec, model, currency),
-      'src/App.tsx': renderAppTsx(model, extra),
+      'src/App.tsx': renderAppTsx(model, extra, spec.layout.nav ?? 'side'),
       'src/lib/db.ts': DB_TS,
       'src/lib/csv.ts': CSV_TS,
       'src/lib/logic.ts': LOGIC_TS,

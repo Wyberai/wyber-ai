@@ -1,10 +1,11 @@
-import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 
 export const dynamic = 'force-dynamic'
 
 export default async function CommunityPage() {
-  const supabase = await createClient()
+  // Read by the server, naming only what the cards show. Visitors have no direct database access to other people's projects.
+  const supabase = createServiceClient()
 
   const { data: apps } = await supabase
     .from('projects')

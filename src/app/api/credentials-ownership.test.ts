@@ -11,6 +11,11 @@ const ownerCalls: string[] = []
 vi.mock('@/lib/project-access', () => ({
   mayActOnProject: async (_db: unknown, userId: string, projectId: string) => { ownerCalls.push(`${userId}:${projectId}`); return allowed },
 }))
+// Freeing a slot held by an untrusted row has its own tests (lib/trusted-connector.test.ts); here only when it runs matters.
+const cleared: string[] = []
+vi.mock('@/lib/trusted-connector', () => ({
+  clearUntrustedConnector: async (_db: unknown, projectId: string, service: string, callerId: string) => { cleared.push(`${callerId}:${projectId}:${service}`); return false },
+}))
 vi.mock('@/lib/supabase/server', () => {
   const db = { from: (table: string) => ({ upsert: (row: Record<string, unknown>) => { upserts.push({ table, row }); return { error: null, select: () => ({ single: async () => ({ data: row, error: null }) }) } } }) }
   return {
@@ -23,7 +28,7 @@ const post = (path: string, body: unknown) => new NextRequest(`https://x.test${p
 
 describe('saving a credential on a project', () => {
   beforeEach(() => {
-    upserts.length = 0; ownerCalls.length = 0; allowed = true
+    upserts.length = 0; ownerCalls.length = 0; cleared.length = 0; allowed = true
     process.env.CREDENTIAL_ENCRYPTION_KEY = 'k'.repeat(40)
     process.env.SECRETS_ENCRYPTION_KEY = 'ab'.repeat(32)
   })
@@ -60,6 +65,7 @@ describe('saving a credential on a project', () => {
     const res = await POST(post('/api/connectors', { projectId: 'victims-project', service: 'resend', apiKey: 'sk-1234567890' }))
     expect(res.status).toBe(404)
     expect(upserts).toHaveLength(0)
+    expect(cleared).toEqual([]) // a refused caller removes nothing either
   })
 
   it('/api/connectors still saves on an allowed project, encrypted, and rejects a malformed request', async () => {

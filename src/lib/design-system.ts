@@ -87,6 +87,9 @@ export const BASE_LAYER_CSS = `* { border-color: hsl(var(--border)); }
 body { background-color: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font-sans, 'Switzer', ui-sans-serif, system-ui, sans-serif); -webkit-font-smoothing: antialiased; }`
 
 // Full default block injected into index.css as a fallback when tokens are absent.
+const INDIC = ['hi', 'mr', 'bn', 'gu', 'kn', 'ml', 'pa', 'ta', 'te']
+export const INDIC_TEXT_CSS = `${INDIC.map(l => `html[lang="${l}"] :is(h1,h2,h3)`).join(', ')} { line-height: 1.35 !important; letter-spacing: 0 !important; }`
+
 export const DEFAULT_TOKENS_CSS = `${TOKEN_VARS_CSS}\n${BASE_LAYER_CSS}`
 
 // The theme.extend object — the SINGLE source of truth shared by the preview

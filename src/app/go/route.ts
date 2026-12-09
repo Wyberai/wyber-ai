@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
+import { safeReturnPath } from '@/lib/safe-path'
 
 // Short trackable link for distribution posts: /go?s=<channel>.
 // Logs the source server-side (fire-and-forget), then redirects to the homepage
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
   // dest must be a same-origin path — never an absolute/protocol-relative
   // URL, which would turn this into an open redirect.
   const rawDest = req.nextUrl.searchParams.get('dest') || '/'
-  const destPath = rawDest.startsWith('/') && !rawDest.startsWith('//') ? rawDest : '/'
+  const destPath = safeReturnPath(rawDest, '/')
 
   try {
     const admin = createServiceClient()

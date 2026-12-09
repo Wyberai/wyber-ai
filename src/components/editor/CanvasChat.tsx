@@ -1,4 +1,5 @@
 'use client'
+import { redactText } from '@/lib/redact-secrets'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useAgentStore } from '@/store/agentStore'
 import { detectDeps } from '@/lib/detect-deps'
@@ -250,7 +251,7 @@ export function CanvasChat({ projectId, canvasType }: Props) {
   }, [canvasType, projectId])
 
   const send = useCallback(async (text?: string) => {
-    const content = (text || input).trim()
+    const content = redactText((text || input).trim())
     if (!content || loading) return
 
     const userMsg: Message = { role: 'user', content }

@@ -1,19 +1,30 @@
 'use client'
 export const dynamic = 'force-dynamic';
 import { useState, useEffect } from 'react';
+import { DeveloperModeSetting } from '@/components/editor/ViewChoice';
+import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
+import { SETTINGS_TABS, isShown } from '@/lib/view-features';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
+import { buildRowPriceRange } from '@/lib/first-build-price';
+import { creditChange, friendlyCreditReason } from '@/lib/credit-reason';
+
+const CHANGE_COLOUR = { spent: '#ef4444', back: '#22c55e', free: '#8797ab' } as const;
 import { MODEL_META, MODEL_MULTIPLIERS, estimateCost, tierAllowedForPlan, type ModelTier } from '@/lib/credits';
 import { WyberLogo } from '@/components/shared/WyberLogo';
 import { PLAN_FACTS, creditsLine } from '@/lib/plans';
 import { TwoFactorPanel } from '@/components/settings/TwoFactorPanel';
 import { APIKeysPanel } from '@/components/settings/APIKeysPanel';
+import { OwnAiKeyPanel } from '@/components/settings/OwnAiKeyPanel';
+import { OwnHostingPanel } from '@/components/settings/OwnHostingPanel';
+import { OwnNetlifyPanel } from '@/components/settings/OwnNetlifyPanel';
 import { useT } from '@/lib/i18n/useT';
 import { useLocale } from '@/lib/i18n/LocaleProvider';
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common';
 import { SETTINGS_STRINGS } from '@/lib/i18n/dict/settings';
 import { LOCALES, LOCALE_LABEL, I18N_ENABLED, isLocale, type Locale } from '@/lib/i18n/locales';
 import { AutoTranslateNotice } from '@/components/shared/AutoTranslateNotice';
+import { DeleteAllProjects, DeleteAccount, DisconnectGitHub, hasPaidPlan } from './account-actions';
 
 type Tab = 'profile' | 'billing' | 'models' | 'api-keys' | 'secrets' | 'integrations' | 'github' | 'notifications' | 'security' | 'danger';
 
@@ -102,10 +113,10 @@ function CreditHistory() {
           {history.slice(0, 20).map((h, i) => (
             <div key={h.id || i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: '#0d141e', borderRadius: 8, fontSize: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span>{reasonLabels[h.reason] || h.reason}</span>
+                <span>{reasonLabels[h.reason] || friendlyCreditReason(h.reason)}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ color: '#ef4444', fontWeight: 600 }}>-{h.amount}</span>
+                <span style={{ color: CHANGE_COLOUR[creditChange(h.amount).tone], fontWeight: 600 }}>{creditChange(h.amount).text}</span>
                 <span style={{ color: '#8797ab', fontSize: 11 }}>{new Date(h.created_at).toLocaleDateString()}</span>
               </div>
             </div>
@@ -303,6 +314,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
   const { locale, setLocale } = useLocale();
   const t = useT(SETTINGS_STRINGS);
   const tc = useT(COMMON_STRINGS);
+  const { view } = useViewMode();
+  useViewFromAccount();
   const [tab, setTab] = useState<Tab>(() => {
     if (typeof window !== 'undefined') {
       const p = new URLSearchParams(window.location.search).get('tab') as Tab | null
@@ -317,7 +330,6 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
   const [name, setName] = useState('');
   const [githubConnected, setGithubConnected] = useState(false);
   const [notifications, setNotifications] = useState({ email: true, credits: true, deploy: false });
-  const [deleteConfirm, setDeleteConfirm] = useState('');
   // Secrets vault state
   const [secrets, setSecrets] = useState<{ id: string; name: string; preview: string; created_at: string }[]>([]);
   const [secretsLoaded, setSecretsLoaded] = useState(false);
@@ -329,7 +341,10 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
   const [recentSpend, setRecentSpend] = useState<{ reason: string; amount: number; created_at: string }[]>([]);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
+    // The saved sign-in is read from this browser, with no round trip, so the page does not sit on "Loading" while the sign-in server answers.
+    // It only decides which rows to ask for: the database and the server routes still check the sign-in on every request.
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      const user = session?.user;
       if (!user) { router.push('/login'); return; }
       supabase.from('profiles').select('*').eq('id', user.id).single().then(({ data }) => {
         setProfile({ ...data, email: user.email });
@@ -417,7 +432,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           <WyberLogo markSize={24} wordmarkSize={14} />
         </a>
         <div style={{ fontSize: 11, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8, padding: '0 12px' }}>{tc('settings')}</div>
-        {TAB_META.map(tm => (
+        {/* General lists the everyday sections. One that was opened by a direct link stays listed while open. */}
+        {TAB_META.filter(tm => tm.id === tab || isShown(SETTINGS_TABS[tm.id], view)).map(tm => (
           <button key={tm.id} onClick={() => setTab(tm.id)} style={{ ...S.tabBtn(tab === tm.id), color: tm.id === 'danger' ? (tab === tm.id ? '#ef4444' : '#8797ab') : undefined }}>
             <span style={{ fontSize: 14 }}>{tm.icon}</span>{t(tm.labelKey)}
           </button>
@@ -476,6 +492,10 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                 <span style={{ padding: '5px 12px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.08)', color: '#fafafa', fontSize: 12, fontFamily: 'inherit' }}>{t('appearanceDarkPill')}</span>
               </div>
             </div>
+          </div>
+
+          <div style={S.card}>
+            <DeveloperModeSetting />
           </div>
 
           {/* Language — gated to India/INR users, same signal the homepage toggle uses.
@@ -550,13 +570,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           </div>
 
           <div style={S.card}>
-            <div style={{ ...S.row }}>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 2 }}>{t('paymentMethodTitle')}</div>
-                <div style={{ fontSize: 12, color: '#8797ab' }}>{t('paymentMethodDesc')}</div>
-              </div>
-              <button style={S.ghost}>{t('manageBillingBtn')}</button>
-            </div>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 2 }}>{t('paymentMethodTitle')}</div>
+            <div style={{ fontSize: 12, color: '#8797ab' }}>{t('billingHelpDesc')} <a href="mailto:hello@wyberai.com" style={{ color: '#0EA5E9' }}>hello@wyberai.com</a></div>
           </div>
 
           <a href="/credits" style={{ fontSize: 13, color: '#0EA5E9', display: 'inline-block', marginTop: 4, marginBottom: 20 }}>{t('viewFullCreditsLink')}</a>
@@ -600,10 +615,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                   ? <div style={{ fontSize: 12, color: '#8797ab' }}>{t('noRecentActivity')}</div>
                   : recentSpend.map((row, i) => (
                     <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#9aa8bb', marginBottom: 3 }}>
-                      <span style={{ textTransform: 'capitalize' }}>{row.reason.replace(/-/g, ' ')}</span>
-                      {row.amount < 0
-                        ? <span style={{ color: '#22c55e', fontWeight: 600 }}>+{Math.abs(row.amount)} cr</span>
-                        : <span style={{ color: '#ef4444', fontWeight: 600 }}>−{row.amount} cr</span>}
+                      <span>{friendlyCreditReason(row.reason)}</span>
+                      <span style={{ color: CHANGE_COLOUR[creditChange(row.amount).tone], fontWeight: 600 }}>{creditChange(row.amount).text}</span>
                     </div>
                   ))
                 }
@@ -660,7 +673,9 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                   <div style={{ color: '#9aa8bb' }}>{t(row.labelKey)}</div>
                   {tiers.map(tier => (
                     <div key={tier} style={{ textAlign: 'center', color: tierAllowedForPlan(tier, plan) ? '#fafafa' : '#8797ab', fontWeight: 500 }}>
-                      {estimateCost(tier, row.hint)} cr
+                      {row.hint === 'build' || row.hint === 'mobile'
+                        ? (() => { const r = buildRowPriceRange(row.hint === 'build' ? 'app' : 'mobile', tier); return `${r.low}–${r.high}` })()
+                        : estimateCost(tier, row.hint)} cr
                     </div>
                   ))}
                 </div>
@@ -680,6 +695,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           <p style={S.sub}>{t('apiKeysSub')}</p>
           {/* data-theme="dark": the panel is built on the site's theme colours, and this page paints its own dark surfaces. */}
           <div data-theme="dark" style={S.card}><APIKeysPanel /></div>
+          <div data-theme="dark"><OwnAiKeyPanel /></div>
+          <div data-theme="dark"><OwnHostingPanel /><OwnNetlifyPanel /></div>
         </>}
 
         {/* GITHUB */}
@@ -699,7 +716,7 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                 </div>
               </div>
               {githubConnected
-                ? <button style={{ ...S.ghost, color: '#ef4444', borderColor: 'rgba(239,68,68,0.3)', fontSize: 12 }}>{t('disconnectBtn')}</button>
+                ? <DisconnectGitHub label={t('disconnectBtn')} onDone={() => setGithubConnected(false)} />
                 : <a href="/api/auth/github" style={{ padding: '9px 20px', borderRadius: 8, border: 'none', background: '#fafafa', color: '#000', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>{t('connectGithubBtn')}</a>
               }
             </div>
@@ -830,7 +847,7 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           </div>
 
           <div style={{ padding: '12px 14px', borderRadius: 8, background: 'rgba(14,165,233,0.04)', border: '1px solid rgba(14,165,233,0.12)', fontSize: 12, color: '#8797ab', lineHeight: 1.6 }}>
-            <span style={{ color: '#0EA5E9', fontWeight: 700 }}>{t('secretsHowItWorksLabel')}</span> {t('secretsHowItWorksDesc')} <code style={{ fontFamily: 'monospace', color: '#9aa8bb' }}>getDecryptedSecret(userId, name)</code>.
+            <span style={{ color: '#0EA5E9', fontWeight: 700 }}>{t('secretsHowItWorksLabel')}</span> {t('secretsHowItWorksDesc')}
           </div>
         </>}
 
@@ -848,22 +865,13 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           <div style={{ ...S.card, border: '1px solid rgba(239,68,68,0.2)', background: 'rgba(239,68,68,0.03)' }}>
             <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>{t('deleteAllProjectsTitle')}</div>
             <div style={{ fontSize: 13, color: '#8797ab', marginBottom: 14 }}>{t('deleteAllProjectsDesc')}</div>
-            <button style={{ ...S.btn('#ef4444'), fontSize: 12 }}>{t('deleteAllProjectsBtn')}</button>
+            <DeleteAllProjects label={t('deleteAllProjectsBtn')} />
           </div>
 
           <div style={{ ...S.card, border: '1px solid rgba(239,68,68,0.2)', background: 'rgba(239,68,68,0.03)' }}>
             <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>{t('deleteAccountTitle')}</div>
             <div style={{ fontSize: 13, color: '#8797ab', marginBottom: 14 }}>{t('deleteAccountDesc')}</div>
-            <label style={S.label}>{t('typeEmailToConfirm')}</label>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <input value={deleteConfirm} onChange={e => setDeleteConfirm(e.target.value)} placeholder={profile?.email || 'your@email.com'} style={{ ...S.input, flex: 1 }} />
-              <button
-                disabled={deleteConfirm !== profile?.email}
-                style={{ ...S.btn('#ef4444'), opacity: deleteConfirm !== profile?.email ? 0.4 : 1, cursor: deleteConfirm !== profile?.email ? 'not-allowed' : 'pointer' }}
-              >
-                {t('deleteAccountBtn')}
-              </button>
-            </div>
+            <DeleteAccount email={profile?.email ?? ''} paidPlan={hasPaidPlan(profile)} label={t('deleteAccountBtn')} confirmLabel={t('typeEmailToConfirm')} />
           </div>
         </>}
       </div>

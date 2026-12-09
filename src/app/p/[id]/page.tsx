@@ -46,7 +46,8 @@ export default async function PublicProjectPage({ params }: Props) {
 
   if (!project) notFound()
 
-  const previewUrl = project.deployed_url || project.published_url || null
+  // Only a secure web address is ever framed: these values are saved on the project.
+  const previewUrl = [project.deployed_url, project.published_url].find(u => typeof u === 'string' && u.startsWith('https://')) ?? null
 
   return (
     <div style={{ minHeight: '100vh', background: '#05080d', color: '#fafafa', fontFamily: 'var(--font-display)' }}>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { sdkVersions, snackSdkVersion } from '@/lib/mobile-sdk'
+import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan'
 
 // Authoritative dependency versions come from src/lib/mobile-sdk.ts (SDK 54 by default, SDK 58 when MOBILE_SDK_VERSION=58).
 const SDK_VERSIONS: Record<string, string> = sdkVersions()
@@ -60,6 +61,10 @@ export async function POST(req: NextRequest) {
       name?: string
       description?: string
     }
+
+    // A saved Snack can be opened by anyone with its link.
+    const secrets = scanForExposedSecrets(files ?? {})
+    if (!secrets.ok) return NextResponse.json({ error: secretBlockedMessage('Preview on Expo', secrets.findings) }, { status: 400 })
 
     // Web-scaffold files that the Expo/RN runtime can't handle. Filtering these
     // out prevents bad dependencies (vite, react-dom) from being auto-detected

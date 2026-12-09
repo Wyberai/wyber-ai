@@ -31,7 +31,15 @@ async function assertPublicHost(url: URL): Promise<void> {
   if (!addrs.length || addrs.some(a => isPrivateIp(a.address))) throw new Error('That address is not public.')
 }
 
-export async function fetchPublicPage(raw: string): Promise<{ url: string; html: string }> {
+/** Refuses an address that is not a public website: use before any server request to an address a person (or a model) chose. Do not follow redirects. */
+export async function assertPublicUrl(raw: string): Promise<URL> {
+  const url = new URL(raw)
+  await assertPublicHost(url)
+  return url
+}
+
+/** A public address, read with the same guards at every redirect. `type` is what the answer must call itself. */
+export async function fetchPublic(raw: string, type: RegExp, accept: string, maxBytes = MAX_BYTES): Promise<{ url: string; bytes: Buffer; type: string; whole: boolean }> {
   let url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`)
   for (let hop = 0; hop < 4; hop++) {
     await assertPublicHost(url)
@@ -42,7 +50,7 @@ export async function fetchPublicPage(raw: string): Promise<{ url: string; html:
       res = await fetch(url, {
         redirect: 'manual',
         signal: ctrl.signal,
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; WyberAiSiteReader/1.0; +https://wyberai.com/websites)', Accept: 'text/html' },
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; WyberAiSiteReader/1.0; +https://wyberai.com/websites)', Accept: accept },
       })
     } finally {
       clearTimeout(timer)
@@ -52,22 +60,28 @@ export async function fetchPublicPage(raw: string): Promise<{ url: string; html:
       continue
     }
     if (!res.ok) throw new Error(`That site answered with an error (${res.status}).`)
-    if (!/text\/html|application\/xhtml/i.test(res.headers.get('content-type') || '')) throw new Error('That link is not a web page.')
+    const said = res.headers.get('content-type') || ''
+    if (!type.test(said)) throw new Error('That link did not return what was expected.')
     const reader = res.body?.getReader()
     if (!reader) throw new Error('Could not read that page.')
     const chunks: Uint8Array[] = []
     let total = 0
+    let whole = true
     while (true) {
       const { done, value } = await reader.read()
       if (done) break
       total += value.byteLength
-      if (total > MAX_BYTES) { await reader.cancel(); break }
+      if (total > maxBytes) { await reader.cancel(); whole = false; break }
       chunks.push(value)
     }
-    const html = new TextDecoder().decode(Buffer.concat(chunks.map(c => Buffer.from(c))))
-    return { url: url.toString(), html }
+    return { url: url.toString(), bytes: Buffer.concat(chunks.map(c => Buffer.from(c))), type: said, whole }
   }
   throw new Error('That link redirects too many times.')
+}
+
+export async function fetchPublicPage(raw: string): Promise<{ url: string; html: string }> {
+  const got = await fetchPublic(raw, /text\/html|application\/xhtml/i, 'text/html')
+  return { url: got.url, html: new TextDecoder().decode(got.bytes) }
 }
 
 // Rebuilding someone else's site is how phishing kits are made. We only use a

@@ -10,6 +10,7 @@
 // launch-readiness.ts and seo/scan/route.ts.
 
 import { scanForExposedSecrets } from './security-scan'
+import { hasSql, tablesWithoutRls, openWritePolicies, serviceKeyRoutesWithoutAuth, privateServiceCallsInApp } from './security-data-access'
 
 export type CheckStatus = 'pass' | 'warn' | 'fail'
 export type CheckSeverity = 'critical' | 'high' | 'medium' | 'low'
@@ -57,6 +58,10 @@ export const SECURITY_BEAST_CHECKLIST: { id: string; label: string }[] = [
   { id: 'webhook-signature', label: 'Webhooks verify their signature' },
   { id: 'debug-artifacts', label: 'No debug leftovers (stray logs, debugger statements)' },
   { id: 'file-upload', label: 'File uploads validate type & size' },
+  { id: 'table-rls', label: 'Database tables have row-level security (in project SQL)' },
+  { id: 'open-write-policy', label: "No rule lets anyone change or delete any row (in project SQL)" },
+  { id: 'service-key-auth', label: 'Routes using the all-access database key check the caller' },
+  { id: 'private-service-call', label: 'Paid and private services are called from a server, not from the app' },
 ]
 
 // Only for the checks the scan does NOT already fix mechanically (security-
@@ -65,6 +70,10 @@ export const SECURITY_BEAST_CHECKLIST: { id: string; label: string }[] = [
 // needs code judgment specific to the flagged file(s), so "Fix with AI" (and
 // "Apply all fixes") sends the model there instead of a blind template edit.
 export const SECURITY_FIX_PROMPTS: Record<string, string> = {
+  'private-service-call': 'The flagged files call a paid or private service straight from the app, so its key would be visible to anyone using it. Move each call into a server route that keeps the key in a server environment variable, check who is calling and limit how often, and have the app call that route. If this project cannot run server code where it is hosted, say so plainly instead of leaving a key in the app.',
+  'table-rls': 'For every table the security scan flagged, add SQL that enables row-level security, with policies so each signed-in user can only read and change their own rows. Keep anything meant to be public (such as a menu or a contact form) limited to exactly that.',
+  'open-write-policy': 'Replace each policy the security scan flagged, which lets anyone change or delete any row, with one limited to the row owner (or to the staff role this app uses). Do not remove public reading or public form submissions the app needs.',
+  'service-key-auth': 'The flagged server routes use the all-access database key without checking who is calling. Verify the signed-in user (or the webhook signature) first, and only read or change rows that caller is allowed to.',
   secrets: 'Remove the hardcoded API keys/secrets flagged by the security scan — move each one to an environment variable (never NEXT_PUBLIC_-prefixed) and update every place that used the hardcoded value to read from process.env instead.',
   'env-file': 'A committed .env file has real-looking secret values. Move those values out of the repo — replace them with placeholders in .env.example and make sure the real values are only ever set as actual environment variables, never committed.',
   'client-env-leak': 'A server-only environment variable is being read from client-side code. Move that logic into a server-only file or API route, and have the client call that route instead of reading the env var directly.',
@@ -166,7 +175,11 @@ export function runSecurityBeastScan(files: Record<string, FileVal>): BeastScanR
   const envFiles = entries.filter(([p]) => /(^|\/)\.env(\.\w+)?$/.test(p))
   const envWithSecrets = envFiles.filter(([, v]) => {
     const c = fileContent(v)
-    return /=\s*[^\s"'`]{8,}/.test(c) && !/^.*=\s*(your[_-]?\w*|xxx+|changeme|placeholder|example)\s*$/im.test(c)
+    // One line at a time: an empty value must never borrow the next line's name and look like a secret.
+    return c.split('\n').some(line => {
+      const value = line.match(/^\s*(?:export\s+)?[A-Za-z_]\w*[ \t]*=[ \t]*["'`]?([^\s"'`#]{8,})/)?.[1]
+      return Boolean(value) && !/^(your[_-]?|xxx|changeme|placeholder|example|<)/i.test(value!)
+    })
   })
   checks.push(envWithSecrets.length === 0
     ? mk('env-file', 'pass', 'critical', 'No .env file with real-looking values is committed to the project.')
@@ -304,6 +317,26 @@ export function runSecurityBeastScan(files: Record<string, FileVal>): BeastScanR
     : unvalidatedUploads.length === 0
       ? mk('file-upload', 'pass', 'medium', `All ${uploadFiles.length} file-upload route(s) validate type/size.`)
       : mk('file-upload', 'warn', 'medium', `File-upload route(s) with no visible type/size validation: ${unvalidatedUploads.map(([p]) => p).slice(0, 3).join(', ')}.`))
+
+  // 17-19. Who can reach whose data.
+  const noSql = 'No SQL files in the project, so rules held only in the database were not checked here.'
+  const exposedTables = tablesWithoutRls(files)
+  checks.push(exposedTables.length === 0
+    ? mk('table-rls', 'pass', 'critical', hasSql(files) ? 'Every table created in the project SQL has row-level security switched on.' : noSql)
+    : mk('table-rls', 'fail', 'critical', `No row-level security in the project SQL for: ${exposedTables.slice(0, 5).join(', ')}${exposedTables.length > 5 ? `, +${exposedTables.length - 5} more` : ''}. With Supabase, anyone holding the public key may be able to read and change these.`))
+  const openPolicies = openWritePolicies(files)
+  checks.push(openPolicies.length === 0
+    ? mk('open-write-policy', 'pass', 'critical', hasSql(files) ? 'No policy in the project SQL lets anyone change or delete any row.' : noSql)
+    : mk('open-write-policy', 'fail', 'critical', `These rules let anyone change or delete any row: ${openPolicies.slice(0, 3).join('; ')}${openPolicies.length > 3 ? `, +${openPolicies.length - 3} more` : ''}.`))
+  const openRoutes = serviceKeyRoutesWithoutAuth(files)
+  checks.push(openRoutes.length === 0
+    ? mk('service-key-auth', 'pass', 'high', 'No server route was found using the all-access database key without a caller check.')
+    : mk('service-key-auth', 'warn', 'high', `${openRoutes.slice(0, 3).join(', ')} uses the all-access database key with no visible check of who is calling. This key ignores row-level security.`))
+
+  const appCalls = privateServiceCallsInApp(files)
+  checks.push(appCalls.length === 0
+    ? mk('private-service-call', 'pass', 'critical', 'No direct calls from the app to the payment, AI, email or messaging services this check knows were found.')
+    : mk('private-service-call', 'fail', 'critical', `${appCalls.slice(0, 3).map(c => `${c.file} calls ${c.service}`).join('; ')}${appCalls.length > 3 ? `; +${appCalls.length - 3} more` : ''}. A key used from the app can be read by anyone who opens it.`))
 
   let score = 100
   for (const c of checks) if (c.status !== 'pass') score -= SEVERITY_WEIGHT[c.severity]

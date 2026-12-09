@@ -11,13 +11,15 @@ export async function GET() {
   const user = await requireUser()
   if (!user) return unauthorized()
   const admin = await createAdminClient()
-  const [{ data: domains }, { data: workspaces }, { data: orders }, { data: projects }] = await Promise.all([
+  const [{ data: domains, error: domainsFailed }, { data: workspaces }, { data: orders, error: ordersFailed }, { data: projects }] = await Promise.all([
     admin.from('managed_domains').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
     admin.from('workspace_subscriptions').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
     admin.from('commerce_orders').select('id,kind,domain,status,total_cents,error,created_at').eq('user_id', user.id).in('status', ['awaiting_payment', 'registering', 'needs_attention']).order('created_at', { ascending: false }).limit(20),
     // The person's own sites, so a bought domain can be pointed at one of them.
     admin.from('projects').select('id,name').eq('user_id', user.id).order('updated_at', { ascending: false }).limit(50),
   ])
+  // Someone who has paid for a domain must never be told they have none.
+  if (domainsFailed || ordersFailed) return NextResponse.json({ error: 'Your domains could not be loaded just now. Try again.' }, { status: 502 })
   // The owner details to start from: the last order's, else the account's own name and email.
   const { data: last } = await admin.from('commerce_orders').select('contact').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1)
   const { data: prof } = await admin.from('profiles').select('full_name,email').eq('id', user.id).maybeSingle()

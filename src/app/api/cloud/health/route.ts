@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { decrypt } from '@/lib/secrets-crypto'
 import { Pool } from 'pg'
+import { trustedConnector } from '@/lib/trusted-connector'
 
 export async function GET(req: NextRequest) {
   let pool: Pool | null = null
@@ -30,12 +31,7 @@ export async function GET(req: NextRequest) {
     if (!project) return NextResponse.json({ ok: false }, { status: 403 })
 
     // Get connector
-    const { data: connector } = await admin
-      .from('project_connectors')
-      .select('config')
-      .eq('project_id', projectId)
-      .eq('service', 'cloud-database')
-      .single()
+    const connector = await trustedConnector(admin, projectId, 'cloud-database', 'config')
 
     if (!connector?.config?.url) {
       return NextResponse.json({ ok: false }, { status: 200 })

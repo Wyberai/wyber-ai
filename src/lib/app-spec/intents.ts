@@ -62,6 +62,12 @@ export interface AppIntentBrief { intent: AppIntentId; confidence: number; indus
 
 const INDUSTRY = /\b(gym|clinic|dental|physio\w*|salon|spa|school|tuition|coaching|pharmacy|kirana|shop|store|restaurant|cafe|garage|workshop|laundry|tiffin|hostel|pg|rental|society|ngo|farm|dairy|transport|logistics)\b/
 
+/** False when not one record-keeping word appears in the brief. */
+export function matchesAnyShape(prompt: string): boolean {
+  const p = (prompt || '').toLowerCase()
+  return RULES.some(r => r.w.some(([re]) => re.test(p)))
+}
+
 export function classifyAppIntent(prompt: string, facts: OwnerFacts = {}): AppIntentBrief {
   const p = (prompt || '').toLowerCase()
   const scores = RULES.map(r => ({ id: r.id, s: r.w.reduce((n, [re, w]) => n + (re.test(p) ? w : 0), 0) })).sort((a, b) => b.s - a.s)
@@ -84,14 +90,21 @@ export const APP_LIMITS = [
   'photo or file uploads, barcode scanning, maps or live tracking',
 ]
 
-export interface AppIntentChoice { primary: AppIntentId; secondary?: AppIntentId | null; notBuilt: string[] }
+/** 'other' = none of the shapes: the app's main screen is not records, so the fixed templates would build the wrong product. */
+export interface AppIntentChoice { primary: AppIntentId | 'other'; secondary?: AppIntentId | null; notBuilt: string[] }
 
-export function buildIntentPrompt(prompt: string, limits: string[] = APP_LIMITS): { system: string; user: string } {
+const OTHER_SHAPE = [
+  'Every shape above is the same kind of app: lists of records with a form to add and edit them. Choose "other" when that is NOT the main thing the person will use, for example a calculator or converter, a game or quiz, a timer or other single-purpose tool, flashcards or lessons, a chat or social feed, content to read, watch or listen to, a menu or catalogue with a cart for customers, or a screen built around charts or a visual canvas.',
+  'A wrong template is much worse than "other". When the brief really is about a business keeping and following up records, choose that shape.',
+].join(' ')
+
+export function buildIntentPrompt(prompt: string, limits: string[] = APP_LIMITS, allowOther = false): { system: string; user: string } {
   const shapes = (Object.values(APP_BLUEPRINTS)).map(b => `- ${b.id}: ${b.guidance}`).join('\n')
   return {
     system: [
       'You choose the shape of a small business web app from the owner\'s brief. Reply with one JSON object and nothing else.',
       `The available shapes:\n${shapes}`,
+      ...(allowOther ? [OTHER_SHAPE] : []),
       '"primary" is the shape of the daily work the staff touch all day. A job that moves through stages (job cards, orders, cases) is "pipeline" even when invoices are also asked for: the invoice is the secondary part.',
       '"secondary" is one other shape the brief clearly also needs, or null.',
       `"notBuilt" lists, in the owner's own words and at most 5 short phrases, the parts of the brief this app cannot do. It cannot do: ${limits.join('; ')}. Leave it empty when the brief asks for none of these.`,
@@ -101,10 +114,11 @@ export function buildIntentPrompt(prompt: string, limits: string[] = APP_LIMITS)
   }
 }
 
-export function validateIntentChoice(v: unknown): string[] {
+export function validateIntentChoice(v: unknown, allowOther = false): string[] {
   const o = v as Partial<AppIntentChoice> | null
   if (!o || typeof o !== 'object') return ['reply is not an object']
   const ids = Object.keys(APP_BLUEPRINTS)
+  if (allowOther && o.primary === 'other') return []
   const out: string[] = []
   if (!o.primary || !ids.includes(o.primary)) out.push('primary must be one of ' + ids.join(', '))
   if (o.secondary != null && (!ids.includes(o.secondary) || o.secondary === o.primary)) out.push('secondary must be null or a different shape')

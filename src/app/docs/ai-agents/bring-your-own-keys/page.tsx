@@ -1,55 +1,27 @@
-import { DocsPage, DocSection, Steps, Step, ScreenshotPlaceholder, Note } from '@/components/docs/DocsPage'
+import { DocsPage, DocSection, Steps, Step, Note } from '@/components/docs/DocsPage'
 import Link from 'next/link'
 
-export const metadata = { title: 'Bring Your Own Keys — Docs', description: "By default Wyber uses its own API keys for Claude and Composio. Power users can provide their own keys to use higher rate limits, specific model…" }
+export const metadata = { title: 'Bring Your Own Keys — Docs', description: 'Run builds and edits on your own account with an AI company, and spend no credits on them.' }
+
+const text = { fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }
 
 export default function Page() {
   return (
     <DocsPage
       section="AI Agents"
       title="Bring your own keys"
-      intro="By default Wyber uses its own API keys for Claude and Composio. Power users can provide their own keys to use higher rate limits, specific model versions, or their own Composio account."
+      intro="Builds and edits normally use your WyberAi credits. If you would rather pay an AI company directly, add your own key and they take no credits here."
     >
-      <DocSection title="Supported keys">
-        <ul style={{ paddingLeft: 20, fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 2 }}>
-          <li><strong>Anthropic API key</strong> — use any Claude model (including Fable) at your own rate limits</li>
-          <li><strong>Composio API key</strong> — use your own Composio account for tool connections</li>
-        </ul>
-      </DocSection>
-
-      <DocSection title="Adding your Anthropic key">
+      <DocSection title="Adding your key">
         <Steps>
-          <Step n={1} title="Get your Anthropic API key">
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
-              Go to <strong>console.anthropic.com</strong>, sign in, and create an API key under API Keys.
-            </p>
+          <Step n={1} title="Create a key with your provider">
+            <p style={text}>Sign in to the AI company you want to use and create an API key there.</p>
           </Step>
-          <Step n={2} title="Add it in Wyber settings">
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
-              In Wyber, go to <strong>Settings → AI Models</strong>. Paste your Anthropic API key into the input field and click Save. Your key is encrypted with AES-256-GCM before storage.
-            </p>
-            <ScreenshotPlaceholder label="API key settings" />
+          <Step n={2} title="Add it in WyberAi">
+            <p style={text}>Turn on <strong>Developer mode</strong>, then open <strong>Settings → API Keys → Use your own AI</strong>. Choose the company, paste the key and press <strong>Check key</strong>. The key is encrypted before it is stored, and only its last four characters are shown again.</p>
           </Step>
-          <Step n={3} title="Select your model">
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
-              Once your key is saved, the model selector unlocks all Claude tiers — including Premium (Opus) and Fable. Select the model you want to use for new generations.
-            </p>
-          </Step>
-        </Steps>
-      </DocSection>
-
-      <DocSection title="Adding your Composio key">
-        <Steps>
-          <Step n={1} title="Get your Composio API key">
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
-              Go to <strong>app.composio.dev</strong>, sign in, and copy your API key from Settings.
-            </p>
-          </Step>
-          <Step n={2} title="Add it in Wyber settings">
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
-              Go to <strong>Settings → Integrations</strong> and paste your Composio API key. Wyber will use your Composio account for all OAuth tool connections going forward.
-            </p>
-            <ScreenshotPlaceholder label="Composio key input" />
+          <Step n={3} title="Choose the model and save">
+            <p style={text}>The list comes from your provider. Pictures are still made with our image service and still use credits. If your key runs out or is rejected, the build stops and says so.</p>
           </Step>
         </Steps>
       </DocSection>

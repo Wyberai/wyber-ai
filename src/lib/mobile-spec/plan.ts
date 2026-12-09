@@ -22,11 +22,13 @@ export interface MobileSpec {
   blueprint: AppIntentId
 }
 
-export interface MobilePlanOptions { seed: string; facts?: OwnerFacts; directionId?: string | null }
+export interface MobilePlanOptions { seed: string; facts?: OwnerFacts; directionId?: string | null
+  /** The art director's pick. Unlike directionId it is only a preference, so the unique-design draw still varies the layout around it. */
+  suggestedDirectionId?: string | null }
 
 /** The direction by feel: an explicit id wins, then the best keyword fit, then a seeded generalist. */
 export function pickMobileAppDirection(prompt: string, o: MobilePlanOptions): MobileDirection {
-  return getMobileDirectionById(o.directionId) ?? pickMobileDirection(prompt, seededRandom(o.seed + ':direction'))
+  return getMobileDirectionById(o.directionId) ?? getMobileDirectionById(o.suggestedDirectionId) ?? pickMobileDirection(prompt, seededRandom(o.seed + ':direction'))
 }
 
 /** Close cousins of each structure. A seeded roll keeps the direction's own structure most of the time and sometimes swaps to a neighbour. */

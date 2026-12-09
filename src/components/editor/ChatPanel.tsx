@@ -1,14 +1,27 @@
 'use client'
+import { hasSignIn } from '@/lib/has-sign-in';
+import { codeText } from '@/lib/data-mode';
 import { notBuiltSentence } from '@/lib/not-built-note';
+import { compactProgress } from '@/lib/progress-lines';
+import { useViewMode } from '@/lib/view-mode';
+import { PLAIN_CHAT_KEYS } from '@/lib/plain-words';
 import { explainableNoChange } from '@/lib/no-change-reply';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
+import { useLeaveWarning } from '@/lib/use-leave-warning';
+import { isRepeatSend, type LastSend } from '@/lib/repeat-send';
+import { isPlanLimitResponse, PLAN_LIMIT_NOTE } from '@/lib/plan-limit-note';
 import { findHeroImage, heroPrompt } from '@/lib/hero-upsell';
 import { replaceTokenInFiles } from '@/lib/image-directives';
 import { persistProjectFiles } from '@/lib/persist-project';
 import { track } from '@/lib/track';
 import { useEditorStore } from '@/store/editor';
 import { useRef, useEffect, useState, useCallback, memo, useMemo, type ReactNode } from 'react';
+import { shouldOfferDatabase } from '@/lib/data-mode';
+import { AutoCheckBanner } from './AutoCheckBanner';
+import { redactSecrets, isSecretFileName, HIDDEN_KEY_NOTICE } from '@/lib/redact-secrets';
+import { riskMessage, sqlRisks, type SqlRisk } from '@/lib/sql-safety';
+import { mergeSchemaFile, SCHEMA_PATH } from '@/lib/schema-file';
 import { parseGenerationOutput, parseEditBlocks, cleanStreamingDisplay, extractProgressLines, extractReasoning } from '@/lib/file-parser';
 import { applyEdits } from '@/lib/patch-applier';
 import { STARTER_TEMPLATES, isPlaceholderApp } from '@/lib/starter-templates';
@@ -22,6 +35,7 @@ import { extractAgentEvents, deriveAgentLanes, stripAgentEvents, type AgentEvent
 const AGENT_TEAM_ENABLED = false;
 import { LoopGuard } from '@/lib/agents/loop-guard';
 import { runQaChecks } from '@/lib/agents/qa-checks';
+import { isOpenShape, openShapeFile, openShapeMarker } from '@/lib/open-shape';
 import { parsePlanManifest, buildStagedPlan, capPlannedFiles, pickRouterFile, forgeLine, diffPlannedAgainstWritten, wireLooksApplied, type PlannedFile, EDIT_COMPLETENESS_MIN_FILES, FILL_BATCH_SIZE } from '@/lib/staged-plan';
 import { isImportedButMissing } from '@/lib/stub-missing-imports';
 import { withTimeout, isBuildStuck } from '@/lib/stuck-build';
@@ -30,6 +44,7 @@ import { scrubCopy } from '@/lib/customer-copy-rules';
 import { deterministicWire } from '@/lib/deterministic-wire';
 import { resolveBuildTier, largestAffordableSmallerBuild } from '@/lib/credits';
 import { isLaunchReadyApp, floorBuildTier, launchReadyCostText, checkLaunchReady, launchReadySummary } from '@/lib/launch-ready';
+import { isBooksRequest, BOOKS_WARNING } from '@/lib/books-warning';
 import { isLaunchReadyWebsite, floorWebsiteTier, websiteLaunchReadyCostText, checkWebsiteReady, websiteReadySummary, contactNudge } from '@/lib/website-ready';
 import { isLaunchReadySaas, floorSaasTier, saasLaunchReadyCostText, checkSaasReady, saasReadySummary } from '@/lib/saas-ready';
 import { checkReplacement, replacementSummary, hasReplacementChecklist } from '@/lib/byos/acceptance';
@@ -38,7 +53,10 @@ import { useAgentTurnStore } from '@/store/agent-turn';
 import type { ChatMessage } from '@/store/editor';
 import { AgentTeamFeed, AgentFeedBoundary } from './agent-team/AgentTeamFeed';
 import { LiveErrorsBanner } from './LiveErrorsBanner';
+import { jsonRequestBody } from '@/lib/compressed-body';
+import { isExactRequest } from '@/lib/exact-request';
 import { WebsiteLaunchChecklist } from './WebsiteLaunchChecklist';
+import { PluginTray } from './PluginTray';
 import { TurnReceipt } from './agent-team/TurnReceipt';
 import { SecurityReportCard } from './agent-team/SecurityReportCard';
 import { LoopStopCard } from './agent-team/LoopStopCard';
@@ -70,6 +88,7 @@ import sqlLang from 'react-syntax-highlighter/dist/esm/languages/prism/sql';
 import pythonLang from 'react-syntax-highlighter/dist/esm/languages/prism/python';
 import yamlLang from 'react-syntax-highlighter/dist/esm/languages/prism/yaml';
 import markdownLang from 'react-syntax-highlighter/dist/esm/languages/prism/markdown';
+import { wyberCloudCreationPaused } from '@/lib/wybercloud-pause'
 
 // Register only the languages this app actually generates/discusses — keeps the
 // async-light bundle small instead of shipping every Prism grammar.
@@ -411,12 +430,13 @@ const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 // Next-step prompts for the latest finished build. The first one is shown as the single recommended step and runs on one
 // click (owner decision, 18 Nov 2026: one line, one button). The list is the same for everyone of that project type, so
 // nothing here claims to know the user's project.
-function nextStepsFor(projectType?: string): string[] {
+function nextStepsFor(projectType?: string, signedIn = false, hasForm = false): string[] {
   switch (projectType) {
-    case 'website': return ['Add a contact form', 'Add a pricing section', 'Improve it for search (SEO)'];
+    // A site that already has a form (hidden until a number or email is given) must not be sold another.
+    case 'website': return [...(hasForm ? [] : ['Add a contact form']), 'Add a pricing section', 'Improve it for search (SEO)'];
     case 'mobile': return ['Add a profile screen', 'Add an empty state for each list', 'Make the buttons bigger and easier to tap'];
     case 'saas': return ['Add a billing page', 'Add team members and roles', 'Add a first-time setup checklist'];
-    default: return ['Add sign-in and user accounts', 'Make it work well on a phone', 'Add a settings page'];
+    default: return [...(signedIn ? [] : ['Add sign-in and user accounts']), 'Make it work well on a phone', 'Add a settings page'];
   }
 }
 
@@ -437,11 +457,14 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     setFiles, files, framework, consumeCredit, credits, hasGeneratedFiles, setHasGeneratedFiles,
     project, setProject, hydrated, knowledge, pushCheckpoint, restoreCheckpoint, checkpoints, initialPrompt,
   } = useEditorStore();
+  // A build is driven from this page; leaving it part-way loses the build after it was charged, so the browser asks first.
+  useLeaveWarning(isGenerating);
 
   const projectType = projectTypeProp ?? project?.project_type;
   const resolvedProjectId = projectId || project?.id;
   const resolvedUserId = userId || project?.userId;
   const t = useT(EDITOR_CHATPANEL_STRINGS);
+  const { developer: developerView } = useViewMode();
   const tc = useT(COMMON_STRINGS);
   const { locale } = useLocale();
 
@@ -449,6 +472,8 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   // A message typed while a build/edit is running; sent once it finishes.
   const [queuedMsg, setQueuedMsg] = useState<string | null>(null);
   const autoSendQueuedRef = useRef<string | null>(null);
+  // The last message the box sent, so an identical one cannot go out twice within a few seconds.
+  const lastSendRef = useRef<LastSend | null>(null);
   // Agency mode "Fix with AI": the Clients page leaves a drafted prompt for this project. It fills the box so you can
   // read and edit it, and is never sent for you (every build and edit costs credits).
   useEffect(() => {
@@ -694,6 +719,8 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   const connectors = useEditorStore(s => s.connectors);
   const supabaseConnected = connectors.some(c => c.service === 'supabase');
   const wyberCloudConnected = connectors.some(c => c.service === 'cloud-database');
+  // After a build: an app with sign-in or business records whose data would be lost on reload gets a plain offer to connect a database.
+  const databaseOffer = useMemo(() => (hasGeneratedFiles ? shouldOfferDatabase(files as Record<string, { content?: string }>, supabaseConnected).offer : false), [files, hasGeneratedFiles, supabaseConnected]);
   const [pendingRegulated, setPendingRegulated] = useState<{ prompt: string; img: AttachedImage | null; domains: RegulatedDomain[] } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -901,10 +928,9 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
           // new build (live: a dark-mode toggle charged web-build, Oct 28).
           setHasGeneratedFiles(true);
           if (Object.keys(merged).length > Object.keys(saved).length) {
-            fetch('/api/projects', {
-              method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ projectId: resolvedProjectId, files: merged, userId: resolvedUserId || 'auto' }),
-            }).catch(() => {});
+            void (async () => fetch('/api/projects', {
+              method: 'PATCH', ...(await jsonRequestBody({ projectId: resolvedProjectId, files: merged, userId: resolvedUserId || 'auto' })),
+            }))().catch(() => {});
           }
           return Object.keys(saved).filter(p => snapshot({ [p]: saved[p] }) !== snapshot({ [p]: storeFiles[p] }));
         }
@@ -1258,11 +1284,19 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     } else if (kind === 'text') {
       const tr = new FileReader();
       tr.onload = (e) => {
-        const text = (e.target?.result as string || '').slice(0, 20000);
-        setAttachedFiles(prev => [...prev, { localId, name: file.name, mimeType: file.type || 'text/plain', kind, size: file.size, text, uploading: true }]);
-        uploadAsset(file, localId);
+        const raw = (e.target?.result as string || '');
+        const clean = redactSecrets(raw);
+        const text = clean.text.slice(0, 20000);
+        // Uploaded files get a public link, so a file that holds keys is read (with the keys hidden) but never uploaded.
+        const hasSecrets = clean.found.length > 0 || isSecretFileName(file.name);
+        setAttachedFiles(prev => [...prev, { localId, name: file.name, mimeType: file.type || 'text/plain', kind, size: file.size, text, uploading: !hasSecrets }]);
+        if (hasSecrets) addMessage({ id: uid(), role: 'assistant', content: HIDDEN_KEY_NOTICE, timestamp: Date.now(), status: 'done' });
+        else uploadAsset(file, localId);
       };
       tr.readAsText(file);
+    } else if (isSecretFileName(file.name)) {
+      // A key or certificate file is refused outright: uploading would give it a public link.
+      addMessage({ id: uid(), role: 'assistant', content: HIDDEN_KEY_NOTICE, timestamp: Date.now(), status: 'done' });
     } else {
       setAttachedFiles(prev => [...prev, { localId, name: file.name, mimeType: file.type, kind, size: file.size, uploading: true }]);
       uploadAsset(file, localId);
@@ -1343,8 +1377,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
       if (!toSave) return 'ok';
       try {
         const res = await fetch('/api/projects', {
-          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ projectId: resolvedProjectId, files: toSave, userId: resolvedUserId || 'auto' }),
+          method: 'PATCH', ...(await jsonRequestBody({ projectId: resolvedProjectId, files: toSave, userId: resolvedUserId || 'auto' })),
         });
         if (res.status === 409) return 'conflict';
         if (!res.ok) return 'fail';
@@ -1767,6 +1800,8 @@ const storeProjectId = useEditorStore.getState().project?.id;
           framework, fileContext, history, knowledge: knowledgeStr,
           userId: resolvedUserId, projectId: resolvedProjectId,
           projectType, selfHeal: freeSelfHeal,
+          // An app that is not about records keeps its own rules on later edits (lib/open-shape.ts).
+          appShape: isOpenShape(useEditorStore.getState().files) ? 'open' : undefined,
           // The server can't infer "first build" from fileContext — the
           // auto-seeded starter scaffold makes it non-empty on the very first
           // message, so its length heuristic classified EVERY build as an
@@ -1924,10 +1959,9 @@ const storeProjectId = useEditorStore.getState().project?.id;
           // model to announce >5-file builds, but this guarantees the user is told
           // regardless — pinned as the first progress line for the whole stream.
           const fileTagCount = (full.match(/<file path="/g) || []).length;
-          const batchNotice = fileTagCount > 5
-            ? [t('bigBuildNoticeMsg').replace('{count}', String(fileTagCount))]
-            : [];
-          if (steps.length > 0 || batchNotice.length > 0) setProgressSteps([...batchNotice, ...steps]);
+          // Big builds show one counter line (see lib/progress-lines), not a line for every file written.
+          const shown = compactProgress(steps, fileTagCount, n => t('bigBuildNoticeMsg').replace('{count}', String(n)));
+          if (shown.length > 0) setProgressSteps(shown);
 
           // Live extended-thinking text (opt-in, new-build full generation only)
           const reasoningSoFar = extractReasoning(full);
@@ -2070,6 +2104,11 @@ const storeProjectId = useEditorStore.getState().project?.id;
       }
       // 4. Persist if anything changed
       if (newFiles.length > 0 || editBlocks.length > 0) {
+        // Remember an open-shape build in the project itself, so the checks below and later edits do not ask it for record-app features.
+        if (res.headers.get('X-App-Shape') === 'open' && !isOpenShape(updatedFiles)) {
+          const marker = openShapeFile(projectType)
+          updatedFiles[marker] = { path: marker, content: openShapeMarker(), language: 'json' }
+        }
         setFiles(updatedFiles);
         setHasGeneratedFiles(true);
         // Record paths changed this turn — the NEXT runGeneration call will
@@ -2137,7 +2176,9 @@ const storeProjectId = useEditorStore.getState().project?.id;
       // changes only what was asked: running the check there started an unrequested pass (found 16 Nov). `hasGeneratedFiles` is the value
       // from before this pass; the final staged fill pass is part of the first build.
       const qaFirstBuild = !hasGeneratedFiles || (opts?.stage === 'fill' && !!opts?.finalPass)
-      if ((AGENT_TEAM_ENABLED || (launchQaOn && qaFirstBuild)) && qaEligible && !fileCut && !editCut
+      // The launch-ready check would "fix" an exact request into a website by adding the sections it lacks.
+      const exactBuild = !hasGeneratedFiles && projectType !== 'mobile' && isExactRequest(userMsg)
+      if ((AGENT_TEAM_ENABLED || (launchQaOn && qaFirstBuild)) && qaEligible && !exactBuild && !fileCut && !editCut
           && (!opts?.stage || opts?.finalPass)
           && (newFiles.length > 0 || editBlocks.length > 0)) {
         const say = (text: string) => {
@@ -2188,6 +2229,18 @@ const storeProjectId = useEditorStore.getState().project?.id;
           }, 700)
         } else if (!replacement && !isLaunchReadyApp(projectType) && !isLaunchReadyWebsite(projectType) && !isLaunchReadySaas(projectType) && !isLaunchReadyMobile(projectType)) {
           pushAgentEvents({ agent: 'qa', status: 'done', detail: t('qaPassedMsg') })
+        }
+      }
+
+      // 4b-2. After the first build of an app that keeps books, say once that its figures are unchecked.
+      // Said even when a fix pass follows: that pass never reaches here again.
+      if (qaFirstBuild && qaEligible && !fileCut && !editCut && (!opts?.stage || opts?.finalPass)
+          && (newFiles.length > 0 || editBlocks.length > 0)) {
+        const messages = useEditorStore.getState().messages
+        const firstRequest = messages.find(m => m.role === 'user')?.content ?? userMsg
+        if (isBooksRequest(firstRequest, projectType) && !messages.some(m => m.content === BOOKS_WARNING)) {
+          useEditorStore.getState().addMessage({ id: uid(), role: 'assistant', content: BOOKS_WARNING, timestamp: Date.now(), status: 'done' })
+          persistMessage('assistant', BOOKS_WARNING)
         }
       }
 
@@ -2278,7 +2331,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
       // assessDesignFreshness's own gate) — never mobile (no Tailwind CSS
       // tokens there) and never a repair pass itself, so a failed attempt
       // can't loop.
-      if (!isSelfHeal && !hasGeneratedFiles && projectType !== 'mobile'
+      if (!isSelfHeal && !hasGeneratedFiles && projectType !== 'mobile' && !exactBuild
           && !fileCut && !editCut && !placeholderRetryFired && !qaRetryFired && !completenessRetryFired
           && (newFiles.length > 0 || editBlocks.length > 0)) {
         const cssEntry = updatedFiles['src/index.css'] as { content?: string } | string | undefined
@@ -2371,6 +2424,18 @@ const storeProjectId = useEditorStore.getState().project?.id;
       const schemaSql = (sqlMatch?.[1] ?? sqlFileThisTurn?.content ?? '')
         .replace(/```[\w-]*/g, '')
         .trim()
+      // Keep the schema inside the project (supabase/schema.sql) so an export has its tables and the database can be rebuilt.
+      // SQL that the safety guard would hold back is not recorded as part of the schema.
+      if (schemaSql && !sqlFileThisTurn && sqlRisks(schemaSql).length === 0) {
+        const cur = useEditorStore.getState().files ?? {};
+        const existing = cur[SCHEMA_PATH] as { content?: string } | string | undefined;
+        const merged = mergeSchemaFile(typeof existing === 'string' ? existing : existing?.content, schemaSql, new Date().toISOString().slice(0, 10));
+        if (merged) {
+          const next = { ...cur, [SCHEMA_PATH]: { path: SCHEMA_PATH, content: merged, language: 'sql' } };
+          setFiles(next as typeof cur);
+          void saveProject(next as typeof cur);
+        }
+      }
       if (schemaSql && resolvedProjectId && wyberCloudConnected && !supabaseConnected) {
         // WyberCloud-connected project: same schema-comment-block convention,
         // different backend — apply-schema here always has real credentials
@@ -2380,8 +2445,10 @@ const storeProjectId = useEditorStore.getState().project?.id;
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ projectId: resolvedProjectId, sql: schemaSql }),
-        }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string }) => {
-          if (d.applied) {
+        }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string; risks?: SqlRisk[] }) => {
+          if (d.reason === 'needs-confirmation' && d.risks?.length) {
+            addMessage({ id: uid(), role: 'assistant', content: riskMessage(d.risks) + '\n\n```sql\n' + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
+          } else if (d.applied) {
             addMessage({ id: uid(), role: 'assistant', content: t('dbSetupAutoMsgCloud'), timestamp: Date.now(), status: 'done' });
           } else if (d.reason === 'no-cloud-database' || d.reason === 'no-credentials') {
             addMessage({ id: uid(), role: 'assistant', content: t('dbCloudNotReadyMsg') + '\n\n```sql\n' + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
@@ -2394,8 +2461,10 @@ const storeProjectId = useEditorStore.getState().project?.id;
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ projectId: resolvedProjectId, sql: schemaSql }),
-        }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string }) => {
-          if (d.applied) {
+        }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string; risks?: SqlRisk[] }) => {
+          if (d.reason === 'needs-confirmation' && d.risks?.length) {
+            addMessage({ id: uid(), role: 'assistant', content: riskMessage(d.risks) + '\n\n```sql\n' + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
+          } else if (d.applied) {
             addMessage({ id: uid(), role: 'assistant', content: t('dbSetupAutoMsg'), timestamp: Date.now(), status: 'done' });
           } else if (d.reason === 'oauth-expired') {
             addMessage({ id: uid(), role: 'assistant', content: t('dbOauthExpiredMsg') + '\n\n```sql\n' + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
@@ -2779,6 +2848,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
     // scaffold/fill/wire reuse this one classification instead of each
     // paying for a fresh Haiku call against the identical prompt.
     let buildComplexity: 'HIGH' | 'LOW' | undefined;
+    let planLimitHit = false;
     const fetchPlanManifest = async (): Promise<PlannedFile[]> => {
       try {
         const res = await fetch('/api/generate', {
@@ -2792,7 +2862,11 @@ const storeProjectId = useEditorStore.getState().project?.id;
           }),
           signal: AbortSignal.timeout(90_000),
         });
-        if (!res.ok) return [];
+        if (!res.ok) {
+          // The free plan's daily plan previews are used up. Said once in the chat below, instead of a silent fallback.
+          if (isPlanLimitResponse(res.status, await res.clone().json().catch(() => null))) planLimitHit = true;
+          return [];
+        }
         const header = res.headers.get('X-Build-Complexity');
         if (header === 'HIGH' || header === 'LOW') buildComplexity = header;
         return parsePlanManifest(await res.text());
@@ -2805,9 +2879,11 @@ const storeProjectId = useEditorStore.getState().project?.id;
     // mode) → fewer staged passes → ~50% faster build. The client pre-loads the seed
     // files here so subsequent scaffold/fill/wire calls see a non-empty fileContext
     // and generate <edit> blocks (small diff output) rather than full files.
+    // One narrow thing is built in one go: planning it into screens, or seeding a template, is how it grew into a website.
+    const exactBuild = !hasGeneratedFiles && projectType !== 'mobile' && !opts?.maxFiles && isExactRequest(userMsg);
     const [firstManifest, seedData] = await Promise.all([
-      fetchPlanManifest(),
-      (projectType !== 'mobile'
+      exactBuild ? Promise.resolve([] as PlannedFile[]) : fetchPlanManifest(),
+      (projectType !== 'mobile' && !exactBuild
         ? fetch('/api/template-seed', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -2839,9 +2915,12 @@ const storeProjectId = useEditorStore.getState().project?.id;
     }
 
     let manifest = firstManifest;
-    if (!manifest.length) {
+    if (!manifest.length && !exactBuild) {
       await new Promise(r => setTimeout(r, 800));
       manifest = await fetchPlanManifest();
+    }
+    if (planLimitHit && !manifest.length) {
+      useEditorStore.getState().addMessage({ id: uid(), role: 'assistant', content: PLAN_LIMIT_NOTE, timestamp: Date.now(), status: 'done' });
     }
     // Simple-version backstop: the server already asked the planner for at
     // most maxFiles; if it overshoots, cap it (entry files always kept).
@@ -3474,7 +3553,11 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
   const dispatchTurn = useCallback(async (content: string, img: AttachedImage | null, hasAttachments = false, paletteId?: string | null) => {
     const isNewBuild = Object.keys(files ?? {}).length === 0;
     if (!img && !hasAttachments) {
-      const intent = classifyIntent(content, !isNewBuild);
+      // A new project already holds starter files. Until a real app replaces them, the first brief is a build, not a comment.
+      const st = useEditorStore.getState();
+      const entry = (st.files?.['src/App.tsx'] || st.files?.['App.tsx'] || st.files?.['src/App.jsx']) as { content?: string } | undefined;
+      const nothingBuilt = isNewBuild || !st.hasGeneratedFiles || isPlaceholderApp(entry?.content);
+      const intent = classifyIntent(content, !nothingBuilt);
       if (intent === 'CHAT' || intent === 'AMBIGUOUS') {
         await handleConversational(content, img, intent === 'CHAT');
         return;
@@ -3562,9 +3645,14 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
     // stays usable at 0 credits. The build/edit path is blocked separately in
     // executeGeneration with a clear "out of credits" message.
     if ((!input.trim() && !attachedImage && attachedFiles.length === 0) || isGenerating || imageReading || sendingRef.current) return;
+    if (isRepeatSend(lastSendRef.current, input, Date.now())) return;
+    lastSendRef.current = { text: input.trim(), at: Date.now() };
     sendingRef.current = true;
     try {
-      const userMsg = input.trim();
+      // Keys are taken out before the message is shown, sent or saved.
+      const typed = redactSecrets(input.trim());
+      const userMsg = typed.text;
+      if (typed.found.length) addMessage({ id: uid(), role: 'assistant', content: HIDDEN_KEY_NOTICE, timestamp: Date.now(), status: 'done' });
       const img = attachedImage;
       const hasAttachments = attachedFiles.length > 0;
       setInput('');
@@ -3921,7 +4009,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             <div>
               <div style={{ fontSize:12, fontWeight:700, color:'var(--ide-text)', letterSpacing:'-0.01em' }}>{t('depGateTitle')}</div>
               <div style={{ fontSize: 12, color:'var(--ide-text3)', marginTop:1 }}>
-                {t('depGateDesc')}
+                {developerView ? t('depGateDesc') : PLAIN_CHAT_KEYS.why}
               </div>
             </div>
           </div>
@@ -4009,7 +4097,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               disabled={secretSaving}
               style={{ flex:1, padding:'7px 0', borderRadius:7, border:'none', background:'var(--accent)', color:'#03111c', fontSize:12, fontWeight:700, cursor:'pointer', opacity: secretSaving ? 0.7 : 1 }}
             >
-              {secretSaving ? tc('saving') : t('saveKeysAndBuildButton')}
+              {secretSaving ? tc('saving') : developerView ? t('saveKeysAndBuildButton') : PLAIN_CHAT_KEYS.save}
             </button>
             <button
               onClick={() => {
@@ -4020,7 +4108,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               }}
               style={{ padding:'7px 14px', borderRadius:7, border:'1px solid var(--ide-border)', background:'transparent', color:'var(--ide-text2)', fontSize:12, fontWeight:600, cursor:'pointer' }}
             >
-              {t('buildWithoutBackendButton')}
+              {developerView ? t('buildWithoutBackendButton') : PLAIN_CHAT_KEYS.skip}
             </button>
           </div>
         </div>
@@ -4037,6 +4125,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       {resolvedProjectId && (
         <AgentFeedBoundary>
           <LiveErrorsBanner projectId={resolvedProjectId} />
+          <AutoCheckBanner projectId={resolvedProjectId} />
         </AgentFeedBoundary>
       )}
       <div style={{ flex:1, minHeight:0, position:'relative', display:'flex', flexDirection:'column' }}>
@@ -4289,9 +4378,11 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                     <div style={{ marginTop:8, display:'flex', flexWrap:'wrap', gap:6, alignItems:'center' }} role="group" aria-label="Suggested next steps">
                       <span style={{ fontSize:12, color:'var(--ide-text3)' }}>Recommended next:</span>
                       {/* One recommended step, one click: it sends straight away. The edit price is shown before it runs, as for any change. */}
-                      {nextStepsFor(projectType).slice(0, 1).map(label => (
+                      {nextStepsFor(projectType, hasSignIn(useEditorStore.getState().files as Record<string, { content?: string }>), /<form\b/.test(codeText(useEditorStore.getState().files as Record<string, { content?: string }>))).slice(0, 1).map(label => (
                         <button key={label} type="button" onClick={() => {
                             track('chat_next_step_picked', { label, projectType: projectType || 'unknown' });
+                            // Sign-in is a free, tested button once a database is connected: no AI request for it.
+                            if (label === 'Add sign-in and user accounts') { window.dispatchEvent(new CustomEvent('wyber-open-supabase')); return; }
                             setInput(label);
                             setDismissedNext(true);
                             setTimeout(() => (document.querySelector('[data-send-button]') as HTMLButtonElement | null)?.click(), 120);
@@ -4304,6 +4395,15 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                           style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'1px solid #0EA5E9', background: heroStage === 'confirm' ? '#0EA5E9' : 'transparent', color: heroStage === 'confirm' ? '#03111c' : '#0EA5E9', cursor: heroStage === 'busy' ? 'wait' : 'pointer', fontFamily:'var(--font-sans)' }}>
                           {heroStage === 'busy' ? 'Creating your hero…' : heroStage === 'confirm' ? `Confirm: spend ${heroCost} credits` : `✨ Premium hero image · ${heroCost} credits`}
                         </button>
+                      )}
+                      {databaseOffer && (
+                        <button type="button" title="Right now this app forgets what people enter when the page reloads, and other people cannot see it. A database fixes that."
+                          onClick={() => { track('database_offer_clicked', { projectType: projectType || 'unknown' }); window.dispatchEvent(new CustomEvent('wyber-open-supabase')); }}
+                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'1px solid #f59e0b', background:'transparent', color:'#f59e0b', cursor:'pointer', fontFamily:'var(--font-sans)' }}>Save your data: connect a database</button>
+                      )}
+                      {developerView && (
+                        <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'actions' }))}
+                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'1px solid var(--ide-border)', background:'transparent', color:'var(--ide-text2)', cursor:'pointer', fontFamily:'var(--font-sans)' }}>Run checks</button>
                       )}
                       {heroNote && <span role="status" style={{ fontSize:12, color:'var(--ide-text3)' }}>{heroNote}</span>}
                       <button type="button" className="wy-tap" aria-label="Hide suggestions" onClick={() => setDismissedNext(true)}
@@ -4467,6 +4567,9 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
 
       {/* Input */}
       <div style={{ padding:'8px 10px', borderTop:'1px solid var(--ide-border)', background:'var(--bg-base)', flexShrink:0 }}>
+        <AgentFeedBoundary>
+          <PluginTray phone={projectType === 'mobile'} projectId={resolvedProjectId} onAsk={request => { setInput(request); textareaRef.current?.focus(); }} />
+        </AgentFeedBoundary>
         <div style={{ background:'var(--bg-elevated)', borderRadius:10, border:`1px solid ${input.trim() ? 'var(--ide-border-light)' : 'var(--ide-border)'}`, overflow:'visible', position:'relative', transition:'border-color 0.15s', display:'flex', flexDirection:'column' }}>{mentionQuery !== null && (
             <FileMentionDropdown
               query={mentionQuery}
@@ -4490,11 +4593,12 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             <div style={{ display: 'flex', gap: 4, padding: '6px 10px 0', flexWrap: 'wrap' }}>
               {(Object.keys(files).length > 2 || hasGeneratedFiles
                 ? [
-                    ...(wyberCloudConnected ? [] : [{ label: t('quickActionAddWyberCloud'), action: 'openCloud' as const }]),
+                    ...(wyberCloudConnected || wyberCloudCreationPaused() ? [] : [{ label: t('quickActionAddWyberCloud'), action: 'openCloud' as const }]),
                     { label: t('quickActionDarkMode'), prompt: 'Add a dark/light mode toggle with persistent theme. Use CSS variables for all colors.' },
-                    ...(supabaseConnected ? [] : [{ label: t('quickActionConnectSupabase'), prompt: 'Connect Supabase for real auth and database. Replace all mock data with live queries.' }]),
+                    ...(supabaseConnected ? [] : [{ label: t('quickActionConnectSupabase'), action: 'openSupabase' as const }]),
                     { label: t('quickActionAddSettings'), prompt: 'Add a Settings page with profile info, notification preferences, and theme toggle.' },
-                    { label: t('quickActionMakeResponsive'), prompt: 'Make the entire app fully responsive. Mobile-first layout, collapsible sidebar, stacked cards on small screens.' },
+                    // A phone app has one screen size to fit; "make responsive" means nothing there.
+                    ...(projectType === 'mobile' ? [] : [{ label: t('quickActionMakeResponsive'), prompt: 'Make the entire app fully responsive. Mobile-first layout, collapsible sidebar, stacked cards on small screens.' }]),
                   ]
                 : [
                     { label: t('quickActionCrmDashboard'), prompt: 'Build a CRM dashboard with leads table, pipeline columns, and KPI cards.' },
@@ -4510,6 +4614,8 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                   onClick={() => {
                     if (isWyberCloud) {
                       window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'database' })); // 'database' is WyberCloud (free); 'cloud' is the bring-your-own Supabase form
+                    } else if ('action' in s && s.action === 'openSupabase') {
+                      window.dispatchEvent(new CustomEvent('wyber-open-supabase'));
                     } else if ('prompt' in s) {
                       setInput(s.prompt);
                       textareaRef.current?.focus();
@@ -4549,7 +4655,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             }}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
-            placeholder={credits <= 0 ? t('noCreditsPlaceholder') : planMode ? t('planModePlaceholder') : pendingGenArgs ? t('pendingKeysPlaceholder') : isGenerating ? 'Type your next change — it runs as soon as this one finishes' : t('defaultPlaceholder')}
+            placeholder={credits <= 0 ? t('noCreditsPlaceholder') : planMode ? t('planModePlaceholder') : pendingGenArgs ? (developerView ? t('pendingKeysPlaceholder') : PLAIN_CHAT_KEYS.placeholder) : isGenerating ? 'Type your next change — it runs as soon as this one finishes' : t('defaultPlaceholder')}
             disabled={!!pendingPlan || !!pendingGenArgs || !!pendingPlanOffer}
             rows={1}
             style={{ width:'100%', border:'none', outline:'none', background:'transparent', resize:'none', padding:'10px 12px 6px', fontFamily:'var(--font-sans)', fontSize:13, color:'var(--ide-text)', lineHeight:1.55, minHeight:44, maxHeight:160, overflowY:'auto', letterSpacing:'-0.01em' }}

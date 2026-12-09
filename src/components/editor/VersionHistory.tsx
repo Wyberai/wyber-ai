@@ -1,7 +1,8 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { useEditorStore } from '@/store/editor'
-import { persistProjectFiles } from '@/lib/persist-project'
+import { restoreVersion } from '@/lib/restore-version'
+import { PreviousPublish } from './PreviousPublish'
 import { SkeletonList, EmptyState } from './ui'
 import { VersionPreviewModal } from './VersionPreviewModal'
 import { useT } from '@/lib/i18n/useT'
@@ -35,7 +36,8 @@ function countChanged(a: Record<string, { content?: string }>, b: Record<string,
   return changed
 }
 
-export function VersionHistory({ projectId }: { projectId: string }) {
+// canPreview: the snapshot preview builds a web app, so it cannot render a mobile one.
+export function VersionHistory({ projectId, canPreview = true }: { projectId: string; canPreview?: boolean }) {
   const t = useT(EDITOR_SHELL_STRINGS)
   const tc = useT(COMMON_STRINGS)
   const [versions, setVersions] = useState<Version[]>([])
@@ -45,7 +47,7 @@ export function VersionHistory({ projectId }: { projectId: string }) {
   const [naming, setNaming] = useState(false)
   const [labelInput, setLabelInput] = useState('')
   const [previewing, setPreviewing] = useState<Version | null>(null)
-  const { files, setFiles, setHasGeneratedFiles, project } = useEditorStore()
+  const { files, project } = useEditorStore()
 
   useEffect(() => { loadVersions() }, [projectId])
 
@@ -114,11 +116,7 @@ export function VersionHistory({ projectId }: { projectId: string }) {
     setRestoring(v.id)
     const full = await withFiles(v)
     if (!full?.files) { setRestoring(null); return }
-    // Update the store (triggers preview auto-rebuild)
-    setFiles(full.files)
-    setHasGeneratedFiles(true)
-    // Persist the restore to Supabase so it survives refresh
-    await persistProjectFiles(projectId, full.files, project?.userId)
+    await restoreVersion(projectId, full.files)
     setTimeout(() => setRestoring(null), 1200)
   }
 
@@ -133,6 +131,8 @@ export function VersionHistory({ projectId }: { projectId: string }) {
           </button>
         )}
       </div>
+
+      <PreviousPublish projectId={projectId} />
 
       {/* Name input row */}
       {naming && (
@@ -171,10 +171,12 @@ export function VersionHistory({ projectId }: { projectId: string }) {
               {changed > 0 && <> · {changed} different from current</>}
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
+              {canPreview && (
               <button onClick={() => openPreview(v)}
                 style={{ flex: 1, padding: '5px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--text-secondary)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
                 Preview
               </button>
+              )}
               <button onClick={() => restore(v)} disabled={restoring === v.id}
                 style={{ flex: 1, padding: '5px', borderRadius: 6, border: '1px solid var(--ide-border)', background: restoring === v.id ? 'rgba(14,165,233,0.1)' : 'transparent', color: restoring === v.id ? '#0EA5E9' : 'var(--text-secondary)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
                 {restoring === v.id ? t('vhRestoredLabel') : t('vhRestoreBtn')}

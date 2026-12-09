@@ -41,7 +41,7 @@ export function previewOf(app: AppModel): { entity: AppEntity; cols: { id: strin
   return { entity, cols, rows, stats }
 }
 
-export function renderSite(spec: SaasSpec, copy: SiteCopy, app: AppModel): string {
+export function renderSite(spec: SaasSpec, copy: SiteCopy, app: AppModel, options: { immersive?: boolean } = {}): string {
   const site = spec.site
   const lay = spec.layout
   const mo = site.motion
@@ -95,7 +95,14 @@ export function renderSite(spec: SaasSpec, copy: SiteCopy, app: AppModel): strin
   const reveal = mo.reveal ? ' reveal' : ''
   const sec = new Set<string>()
   const S = (n: string): string => (sec.add(n), n)
-  if (lay.heroPhoto) {
+  // Asked for motion: a first screen of moving light over the same words, with the product preview underneath.
+  const motion = new Set<string>()
+  if (options.immersive) {
+    motion.add('AmbientHero')
+    hero = `<AmbientHero headline={COPY.hero.headline} sub={COPY.hero.sub} cta={{ label: COPY.hero.cta, onClick: openApp }} secondary={{ label: COPY.hero.secondary, href: '#features' }} />
+        <p className="mx-auto max-w-[1320px] px-5 pt-6 text-xs text-muted-foreground sm:px-8 lg:px-12">Demo mode: nothing is charged, sent or stored on a server.</p>
+        <section className="mx-auto max-w-5xl px-6 py-16">${preview}</section>`
+  } else if (lay.heroPhoto) {
     hero = `<HeroFullBleed eyebrow={COPY.hero.eyebrow} headline={COPY.hero.headline} sub={COPY.hero.sub} cta={COPY.hero.cta} onCta={() => openApp()} secondaryLabel={COPY.hero.secondary} secondaryHref="#features" media={<img src="${heroPhotoSrc}" alt={COPY.hero.imageAlt || BRAND} loading="eager" decoding="async" />}${reveal} />
         <p className="mx-auto max-w-[1320px] px-5 pt-6 text-xs text-muted-foreground sm:px-8 lg:px-12">Demo mode: nothing is charged, sent or stored on a server.</p>
         <section className="mx-auto max-w-5xl px-6 py-16">${preview}</section>`
@@ -235,7 +242,7 @@ export function renderSite(spec: SaasSpec, copy: SiteCopy, app: AppModel): strin
   const imports = [...used].sort()
   return `${lay.pricing === 'cards' ? "import { Check } from 'lucide-react'\n" : ''}import { ${imports.join(', ')} } from './wyber-ui'
 import { ${[...sec].sort().join(', ')} } from './wyber-sections'
-import { OWNER } from './owner-details'
+${motion.size ? "import { " + [...motion].join(', ') + " } from './wyber-immersive'\n" : ''}import { OWNER } from './owner-details'
 import { CURRENCY, PLANS, RECORD_NOUN, priceLabel } from './plans'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -253,7 +260,7 @@ ${hlCode}export default function Site() {
       ${mo.progress ? '<ScrollProgress />' : ''}
       <AnchorMorph />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2">Skip to content</a>
-      <${headerName} brand={BRAND} links={links}${lay.heroPhoto ? ' over' : ''} cta={<Button size="sm" onClick={() => openApp()}>{COPY.hero.cta}</Button>} />
+      <${headerName} brand={BRAND} links={links}${lay.heroPhoto ? ' over' : ''} cta={<span className="flex items-center gap-3"><a href="#/app/login" className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">Log in</a><Button size="sm" onClick={() => openApp()}>{COPY.hero.cta}</Button></span>} />
       <main id="main">
         ${hero}
         ${body}
@@ -264,7 +271,7 @@ ${hlCode}export default function Site() {
         brand={BRAND}
         description={COPY.seo.description}
         columns={[
-          { title: 'Product', links: [...links, { label: 'Open the demo', href: '#/app' }] },
+          { title: 'Product', links: [...links, { label: 'Open the demo', href: '#/app' }, { label: 'Log in', href: '#/app/login' }] },
           { title: 'Legal', links: [{ label: 'Terms', href: '#/terms' }, { label: 'Privacy policy', href: '#/privacy' }] },
         ]}
         note={'\\u00a9 ' + new Date().getFullYear() + ' ' + (OWNER.name || BRAND)}

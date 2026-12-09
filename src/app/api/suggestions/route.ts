@@ -1,3 +1,4 @@
+import { overAiAllowance } from '@/lib/ai-allowance'
 import { NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
@@ -54,6 +55,8 @@ export async function GET() {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const tooMany = await overAiAllowance(user.id)
+    if (tooMany) return tooMany
     userId = user.id
   } catch {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

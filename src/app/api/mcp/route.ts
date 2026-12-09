@@ -1,9 +1,11 @@
+import { detachCrashReports } from '@/lib/crash-reports'
 import { createMcpHandler, withMcpAuth } from 'mcp-handler'
 import { z } from 'zod'
 import { headers } from 'next/headers'
 import { createServiceClient } from '@/lib/supabase/server'
 import { verifyToken, userIdFromAuth } from '@/lib/mcp/auth'
 import { guardTools } from '@/lib/mcp/guard'
+import { buildProjectReport } from '@/lib/mcp/project-report'
 import { getProjectSupabase } from '@/lib/mcp/project-db'
 import { runSql } from '@/lib/supabase-management'
 import { runProjectRlsScan } from '@/lib/rls-scan-project'
@@ -17,6 +19,10 @@ import { Composio } from '@composio/core'
 import type { AuthInfo } from '@modelcontextprotocol/sdk/server/auth/types.js'
 import { sendAdminMcpProjectAlert } from '@/lib/email'
 import { internalSecret, signParams } from '@/lib/internal-auth'
+import { ACTIONS } from '@/lib/dev-actions/registry'
+import { detachPayments } from '@/lib/app-functions/client-file'
+import { executeAction } from '@/lib/dev-actions/execute'
+import { rateLimit } from '@/lib/rate-limit'
 
 // The MCP route itself only does fast DB work (create/list/get/queue) — the
 // heavy builds run in /api/cron/mcp-consumer, so a short ceiling is fine.
@@ -768,7 +774,7 @@ const handler = createMcpHandler(
 
     server.tool(
       'list_files',
-      'List the file paths in a project (the app source tree).',
+      'List the file paths in a project: the app source tree, plus the project files every first build comes with (docs/wyber/, BUILD_SCORE.md, LAUNCH_CHECKLIST.md, SECURITY.md and the privacy and terms drafts in docs/legal/).',
       { project_id: z.string().describe('Project ID') },
       { title: 'List project files', readOnlyHint: true, openWorldHint: false },
       async (args, extra) => {
@@ -789,7 +795,7 @@ const handler = createMcpHandler(
 
     server.tool(
       'read_file',
-      'Read the source of one file from the project\'s own generated codebase (stored in WyberAi, not an external API). Use list_files first to see available paths.',
+      'Read one file from the project (stored in WyberAi, not an external API): app source or a project file such as docs/wyber/HANDOVER.md or LAUNCH_CHECKLIST.md. Use list_files first to see available paths.',
       {
         project_id: z.string().describe('Project ID'),
         path: z.string().describe('File path, e.g. src/App.tsx'),
@@ -810,6 +816,26 @@ const handler = createMcpHandler(
         const file = files[args.path]
         if (!file) return errorResult(`File not found: ${args.path}. Call list_files to see available paths.`)
         return jsonResult({ path: args.path, content: file.content ?? '' })
+      },
+    )
+
+    server.tool(
+      'get_project_report',
+      'One call that answers: did this project get its 23 project files, what is its build score, and what do its launch checklist and security notes say. Returns which files exist, the score out of 100, and the counts (checked, problems, for you to do, not applicable). Read from the files in the project. The checks read the code only and are not a security certificate.',
+      { project_id: z.string().describe('Project ID') },
+      { title: 'Project files, score and launch report', readOnlyHint: true, openWorldHint: false },
+      async (args, extra) => {
+        const userId = userIdFromAuth(extra.authInfo as AuthInfo | undefined)
+        if (!userId) return errorResult('Unauthorized')
+        const db = createServiceClient()
+        const { data, error } = await db
+          .from('projects')
+          .select('files')
+          .eq('id', args.project_id)
+          .eq('user_id', userId)
+          .single()
+        if (error || !data) return errorResult(error && error.code !== 'PGRST116' ? `Could not read the project: ${error.message}` : 'Project not found')
+        return jsonResult(buildProjectReport((data.files as Record<string, { content?: string }>) ?? {}))
       },
     )
 
@@ -963,7 +989,7 @@ const handler = createMcpHandler(
           name: `${original.name} (copy)`,
           description: original.description,
           framework: original.framework,
-          files: original.files,
+          files: detachCrashReports(detachPayments((original.files ?? {}) as Record<string, unknown>)),
           is_public: false,
         }).select('id, name').single()
         if (error) return errorResult(error.message)
@@ -1104,6 +1130,41 @@ const handler = createMcpHandler(
     )
 
     server.tool(
+      'list_actions',
+      'List the developer checks you can run on a project (secrets sweep, dependency audit, attack my app, release notes and more), with what each costs in credits. Free to call.',
+      {},
+      { title: 'List developer actions', readOnlyHint: true, openWorldHint: false },
+      async (_args, extra) => {
+        const userId = userIdFromAuth(extra.authInfo as AuthInfo | undefined)
+        if (!userId) return errorResult('Unauthorized')
+        return jsonResult({
+          actions: ACTIONS.filter(a => !a.opens && a.id !== 'restore-point').map(a => ({ id: a.id, group: a.group, label: a.label, what_it_does: a.blurb, credits: a.credits, needs_published_app: !!a.needsPublished, uses_ai: !!a.ai })),
+          note: 'Use run_security_scan for the 16-check database scan. Run an action with run_action. Credits are charged only after a result is produced.',
+        })
+      },
+    )
+
+    server.tool(
+      'run_action',
+      'Run one developer check on a project and get the report back: findings, what was fine, and what was NOT checked. Costs credits (see list_actions), charged only after a result is produced. Actions that write files (tests, launch kit, sample data, release notes) return the files in the result; nothing is saved to the project. These are outside-in and code checks, not a penetration test.',
+      {
+        project_id: z.string().describe('Project ID'),
+        action_id: z.string().describe('An id from list_actions, for example secrets-sweep'),
+      },
+      { title: 'Run a developer action', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      async (args, extra) => {
+        const userId = userIdFromAuth(extra.authInfo as AuthInfo | undefined)
+        if (!userId) return errorResult('Unauthorized')
+        if (args.action_id === 'restore-point') return errorResult('Saving a restore point is done in the editor. Use save_snapshot instead.')
+        if (!rateLimit(`dev-action:${userId}`, 30, 60 * 60 * 1000).allowed) return errorResult('That is a lot of checks in an hour. Try again in a little while.')
+        const out = await executeAction(createServiceClient(), userId, args.project_id, args.action_id)
+        if (!out.ok) return errorResult(String(out.body.error ?? 'The check could not run.'))
+        const r = out.result
+        return jsonResult({ action: r.actionId, summary: r.summary, score: r.score, findings: r.findings, checked_and_fine: r.passed, not_checked: r.notChecked, files_to_add: r.files ?? {}, credits_charged: out.cost, credits_remaining: out.creditsRemaining })
+      },
+    )
+
+    server.tool(
       'connect_supabase',
       'Connect a Supabase database to the project (URL + anon key). Enables real data instead of mocks. Note: SQL execution and security scans additionally require connecting Supabase via OAuth in the WyberAi editor — this tool alone does not enable execute_sql/run_security_scan.',
       {
@@ -1180,7 +1241,7 @@ const handler = createMcpHandler(
         // limiting today, not something to expose to an MCP tool call
         // without deliberately deciding to. Refuse honestly instead of
         // faking success.
-        return errorResult('Connecting WyberCloud isn\'t available via the connector yet. Open the project in the WyberAi editor and use "Connect WyberCloud" there.')
+        return errorResult('Connecting WyberCloud isn\'t available via the connector. New WyberCloud databases are paused for now; you can connect your own Supabase account in the WyberAi editor.')
       },
     )
 
@@ -1224,7 +1285,7 @@ const handler = createMcpHandler(
 
     server.tool(
       'export_code',
-      'Download your entire project as a ZIP file. Free.',
+      'Download your entire project as a ZIP file, project files included. Free.',
       { project_id: z.string().describe('Project ID') },
       { title: 'Export code', readOnlyHint: true, openWorldHint: false },
       async (args, extra) => {
@@ -1242,7 +1303,7 @@ const handler = createMcpHandler(
 
     server.tool(
       'push_to_github',
-      'Push your code to GitHub. Requires GitHub connection.',
+      'Push your code to GitHub, with the project files (docs/wyber/) included. A repository created this way is private. Requires a GitHub connection.',
       { project_id: z.string().describe('Project ID') },
       { title: 'Push to GitHub', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
       async (args, extra) => {
@@ -1252,7 +1313,7 @@ const handler = createMcpHandler(
 
         const { data: project } = await db
           .from('projects')
-          .select('name, files')
+          .select('name, files, project_type')
           .eq('id', args.project_id)
           .eq('user_id', userId)
           .single()
@@ -1269,7 +1330,7 @@ const handler = createMcpHandler(
               'X-Scheduler-User-Id': userId,
               'X-Scheduler-Secret': internalSecret(),
             },
-            body: JSON.stringify({ files: project.files, projectName: project.name }),
+            body: JSON.stringify({ files: project.files, projectName: project.name, projectType: project.project_type }),
           })
           const data = await res.json()
           if (!res.ok) {

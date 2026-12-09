@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { checkInstanceOperation } from '@/lib/google-cloud-sql'
 import { decrypt, encrypt } from '@/lib/secrets-crypto'
+import { trustedConnector } from '@/lib/trusted-connector'
 
 // Polled by the editor UI every ~10s while a database is 'provisioning'.
 // Finalizes the row (host/port, connector credentials) once Cloud SQL
@@ -56,12 +57,7 @@ export async function GET(req: NextRequest) {
     // since nothing would ever retry it. Keeping the row 'provisioning'
     // until the connector is actually usable makes that failure self-heal
     // on the next poll instead.
-    const { data: connector } = await admin
-      .from('project_connectors')
-      .select('api_key, config')
-      .eq('project_id', db.wyber_project_id)
-      .eq('service', 'cloud-database')
-      .single()
+    const connector = await trustedConnector(admin, db.wyber_project_id, 'cloud-database', 'api_key, config')
 
     if (!connector?.api_key) {
       // Connector row not visible yet (created alongside cloud_databases in

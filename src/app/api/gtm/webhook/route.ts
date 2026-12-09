@@ -1,16 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServiceClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { internalSecret, signParams, verifyParams } from '@/lib/internal-auth'
 
 // Handles inbound webhooks from Smartlead, Instantly, JustCall, Aircall.
-// Each provider sends to: /api/gtm/webhook?provider=instantly&user=<user_id>
+// Each provider sends to: /api/gtm/webhook?provider=instantly&user=<user_id>&sig=<signature>
+// The signature is made by the server for that user and provider (GET below, signed in). Without it, anyone who knew a user id could write
+// events, mark leads replied or bounced, and add addresses to that user's do-not-contact list.
 // NOTE: must use the service client — webhook requests carry no auth session,
 // so the cookie-based client would be silently blocked by RLS.
+const PROVIDERS = ['smartlead', 'instantly', 'justcall', 'aircall']
+
+/** The signed-in person's own webhook addresses, to paste into each provider. */
+export async function GET(req: NextRequest) {
+  const { data: { user } } = await (await createClient()).auth.getUser()
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!internalSecret()) return NextResponse.json({ error: 'Webhooks are not configured.' }, { status: 503 })
+  const base = (process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin).replace(/\/$/, '')
+  const urls = Object.fromEntries(PROVIDERS.map(provider => [provider, `${base}/api/gtm/webhook?${new URLSearchParams({ provider, user: user.id, sig: signParams({ provider, user: user.id, hook: 'gtm' }) })}`]))
+  return NextResponse.json({ urls })
+}
+
 export async function POST(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const provider = searchParams.get('provider')
   const userId = searchParams.get('user')
 
   if (!provider || !userId) return NextResponse.json({ error: 'Missing params' }, { status: 400 })
+  if (!internalSecret() || !verifyParams({ provider, user: userId, hook: 'gtm' }, searchParams.get('sig') ?? '')) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
 
   const supabase = createServiceClient()
 

@@ -1,6 +1,8 @@
+import { detachCrashReports } from '@/lib/crash-reports'
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { templateFilesToProjectFiles } from '@/lib/template-to-project';
+import { detachPayments } from '@/lib/app-functions/client-file';
 
 // POST /api/projects/from-template
 // Creates a new project pre-loaded with a prebuilt template's files,
@@ -65,7 +67,7 @@ export async function POST(req: NextRequest) {
         framework: isMobile ? 'react-native' : 'react-vite',
         user_id: user.id,
         project_type: projectType,
-        files: normalized,
+        files: detachCrashReports(detachPayments(normalized as Record<string, unknown>)) as typeof normalized,
         initial_prompt: '',
       })
       .select('id')

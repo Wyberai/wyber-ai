@@ -53,6 +53,7 @@ const ALL_ITEMS = RESOURCES.flatMap(g => g.items as unknown as { label: string; 
 // as shipped — matching the dashboard, which already groups them under Coming Soon.
 const NAV_LINKS: [label: string, href: string, soon?: boolean][] = [
   ['Free Apps', '/gallery'],
+  ['Designs', '/components'],
   ['Mobile', '/use-cases/build-mobile-app-with-ai'],
   ['MCP', '/mcp'],
   ['Pricing', '/pricing'],

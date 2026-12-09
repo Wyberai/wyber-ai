@@ -1,5 +1,8 @@
 import { bundleRnApp } from '@/app/api/rn-web-bundle/route'
 import { buildPreviewHtml } from '@/lib/rnw-preview/shell'
+import { scanForExposedSecrets } from '@/lib/security-scan'
+// The app is the customer's own code: it runs in an isolated frame, so it cannot touch a visitor's WyberAi sign-in.
+import { PUBLISHED_APP_SANDBOX, injectStorageShim } from '@/lib/published-app-sandbox'
 
 // The phone-framed page for a generated mobile app, shared by every link that shows one: /m/<projectId> (the
 // long-standing share link) and /preview/<token> (a per-client preview an agency can switch off). One render, so the
@@ -22,7 +25,7 @@ export function framePage(opts: { name?: string; inner?: string; message?: strin
   const title = opts.name ? `${escText(opts.name)} — WyberAi` : 'Preview — WyberAi'
   const label = opts.name ? escText(opts.name) : 'Mobile preview'
   const screen = opts.inner
-    ? `<iframe title="app" srcdoc="${esc(opts.inner)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"></iframe>`
+    ? `<iframe title="app" sandbox="${PUBLISHED_APP_SANDBOX}" srcdoc="${esc(injectStorageShim(opts.inner, {}))}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"></iframe>`
     : `<div class="msg"><div class="msg-t">${escText(opts.name || 'Preview')}</div><div class="msg-s">${escText(opts.message || 'Nothing to preview yet.')}</div></div>`
   return `<!DOCTYPE html>
 <html lang="en">
@@ -72,6 +75,10 @@ export async function mobileSharePage(data: { name?: string | null; files?: unkn
   const name = data.name ?? undefined
   const files = (data.files ?? {}) as Record<string, unknown>
   if (Object.keys(files).length === 0) return { status: 200, html: framePage({ name, message: 'Nothing has been built here yet.' }) }
+  // This page is public, and the bundle carries the whole source. Visitors are not told what was found.
+  if (!scanForExposedSecrets(files as Record<string, { content?: string }>).ok) {
+    return { status: 200, html: framePage({ name, message: 'This preview is paused. If this is your app, open it in WyberAi to fix it.' }) }
+  }
   try {
     const r = await bundleRnApp(files)
     if (!r.ok) {

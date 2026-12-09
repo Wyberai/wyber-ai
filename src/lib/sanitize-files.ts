@@ -4,15 +4,21 @@
 // causes vite to fail with "EISDIR: illegal operation on a directory, read
 // index.html". This normalizes paths and resolves file-vs-directory collisions.
 
+import { restoreTeamGate } from './team-kit/screens'
+import { restoreLoginGate } from './login-kit/gate'
+import { repairDoubledHeadline } from './hero-replace'
 import { collectMissingStubs } from './stub-missing-imports'
-import { TAILWIND_CONFIG_FILE, DEFAULT_TOKENS_CSS, GOOGLE_FONTS_LINKS } from './design-system'
+import { restoreBookingGate } from './backend-kit/gate'
+import { TAILWIND_CONFIG_FILE, DEFAULT_TOKENS_CSS, GOOGLE_FONTS_LINKS, INDIC_TEXT_CSS } from './design-system'
 import { extraFontLinks } from './direction-fonts'
 import { WYBER_UI_KIT_FILES } from './wyber-ui-kit'
 import { WYBER_SECTIONS_FILES } from './wyber-sections'
+import { WYBER_IMMERSIVE_FILES } from './wyber-immersive'
 import { WYBER_STORE_FILES } from './wyber-store'
 import { CONNECTOR_INFRA_FILES } from './connector-infra'
 import { DATA_TABLE_FILES } from './data-table-infra'
 import { resolveDirectivesForPreview } from './image-directives'
+import { upgradeViteDeps } from './vite-upgrade'
 import { synthesizeAppTsx } from './synthesize-app'
 import { repairStringSeams } from './string-seam'
 import { repairBlankBrandPanel } from './auth-brand-panel'
@@ -74,7 +80,7 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
   const fileContent = (v: FileVal | undefined): string =>
     v == null ? '' : typeof v === 'string' ? v : (v.content ?? '')
 
-  let appExt = 'src/App.tsx' in out ? 'tsx' : 'src/App.jsx' in out ? 'jsx' : null
+  let appExt = 'src/App.tsx' in out ? 'tsx' : 'src/App.jsx' in out ? 'jsx' : 'src/App.js' in out ? 'js' : null
 
   // If no App.tsx exists but component files do, synthesize a stateful entry
   // point. The smart synthesizer parses each component's Props interface and
@@ -128,7 +134,7 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
     //    config: transient, never persisted, user files win. Vite tree-shakes
     //    it entirely when the app doesn't import it. Must land before the
     //    stub pass so a kit import is never stubbed as "missing".
-    for (const [kitPath, kitContent] of Object.entries({ ...WYBER_UI_KIT_FILES, ...WYBER_SECTIONS_FILES })) {
+    for (const [kitPath, kitContent] of Object.entries({ ...WYBER_UI_KIT_FILES, ...WYBER_SECTIONS_FILES, ...WYBER_IMMERSIVE_FILES })) {
       if (!(kitPath in out)) out[kitPath] = { content: kitContent, language: 'typescript' }
     }
 
@@ -166,6 +172,7 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
     let nextCss = css
     if (!nextCss.includes('@tailwind')) nextCss = `${TW_DIRECTIVES}\n${nextCss}`
     if (!/--background\s*:/.test(nextCss)) nextCss = `${nextCss.trimEnd()}\n\n${DEFAULT_TOKENS_CSS}`
+    if (!nextCss.includes(INDIC_TEXT_CSS)) nextCss = `${nextCss.trimEnd()}\n\n${INDIC_TEXT_CSS}`
     if (nextCss !== css) {
       out['src/index.css'] = { content: nextCss.trim() + '\n', language: 'css' }
     }
@@ -210,7 +217,8 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
     pkg.type = 'module'
     pkg.scripts = { dev: 'vite', build: 'vite build', preview: 'vite preview', ...(pkg.scripts as object || {}) }
     pkg.dependencies = { ...REQUIRED_DEPS, ...(pkg.dependencies as object || {}) }
-    pkg.devDependencies = { ...REQUIRED_DEV, ...(pkg.devDependencies as object || {}) }
+    // Off unless VITE_UPGRADE=on is set on the server (see src/lib/vite-upgrade.ts); then Vite 5 pins move to Vite 6.
+    pkg.devDependencies = upgradeViteDeps({ ...REQUIRED_DEV, ...(pkg.devDependencies as Record<string, string> || {}) })
 
     // 2c. Imports outside the guaranteed set fail the remote build with
     // "Cannot find module 'X'" and burn a self-heal loop (or worse: the model
@@ -478,5 +486,13 @@ ReactDOM.createRoot(document.getElementById('root')${tsBang}).render(
     }
   }
 
-  return out as T
+  // Last, once the start file is settled: an app with booking screens keeps its link to them.
+  for (const [path, value] of Object.entries(out)) {
+    if (!/\.(tsx|jsx)$/.test(path)) continue
+    const source = typeof value === 'string' ? value : (value as { content?: string }).content
+    if (!source?.includes('.filter(Boolean).join(')) continue
+    const next = repairDoubledHeadline(source)
+    if (next !== source) (out as Record<string, unknown>)[path] = typeof value === 'string' ? next : { ...(value as object), content: next }
+  }
+  return restoreLoginGate(restoreTeamGate(restoreBookingGate(out))) as T
 }

@@ -1,0 +1,37 @@
+name: journeys
+
+# After each production release: the parts of the four customer journeys that need no sign-in (see scripts/journeys.mjs).
+# Publish: a published app draws inside its sealed frame and has the browser lock. Sign-in: the app shows its sign-in form.
+# The signed-in, payment and AI-build parts need the owner's own test account and keys, so they are run by hand: docs/journeys.md.
+# It sends no form entry and costs no AI credits. A failed run asks the site to send the founder's alert email.
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: journeys
+  cancel-in-progress: true
+
+jobs:
+  journeys:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - if: github.event_name == 'deployment_status'
+        run: sleep 60
+      - run: npm install --no-save --no-audit --no-fund puppeteer-core
+      - run: node scripts/journeys.mjs https://wyberai.com
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - if: failure()
+        run: >
+          curl -sS --max-time 30 -X POST https://wyberai.com/api/client-error -H 'Content-Type: application/json'
+          -d '{"message":"A customer journey check failed. Open GitHub, Actions, journeys.","path":"journeys"}'

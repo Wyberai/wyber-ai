@@ -74,6 +74,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // NOTE: gated app pages (/gtm/*, /dashboard, /project) and thin auth pages
     // (/login, /signup) are intentionally excluded — they redirect crawlers to
     // login and get marked "not indexed", which drags down sitemap quality.
+    { url: `${base}/press`, lastModified: new Date('2026-12-09'), changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${base}/press/prompt-to-business`, lastModified: new Date('2026-12-09'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/blog`, lastModified: UPDATED, changeFrequency: 'weekly', priority: 0.7 },
     // One list drives the index, the pages and this sitemap, so a new post cannot be left out.
     ...SIGNAL_POSTS.map(p => ({ url: `${base}/blog/${p.slug}`, lastModified: new Date(p.modified ?? p.iso), changeFrequency: 'monthly' as const, priority: 0.7 })),

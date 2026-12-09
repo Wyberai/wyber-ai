@@ -77,6 +77,7 @@ export async function proxy(request: NextRequest) {
     path.startsWith('/pricing') ||
     path.startsWith('/websites') ||
     path.startsWith('/gallery') ||
+    path.startsWith('/components') ||
     path.startsWith('/agents') ||
     path.startsWith('/flows') ||
     path.startsWith('/templates') ||
@@ -129,6 +130,9 @@ export async function proxy(request: NextRequest) {
     path.startsWith('/brief/') ||
     // A client's private preview of a project (/preview/<unguessable token>): clients are not signed in.
     path.startsWith('/preview/') ||
+    path.startsWith('/try/') ||
+    // A sign-up email from a customer's app lands here: that person has no account with us.
+    path === '/email-confirmed' ||
     // Inventory intelligence demo — live under /app/inventory, public for customer demos.
     path.startsWith('/app/inventory') ||
     path.startsWith('/complexity-guide') ||

@@ -8,7 +8,7 @@ import { formatMoney, recurrenceSuffix } from '@/lib/agency/quote'
 import { PrintButton } from './PrintButton'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Quote', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Quote' }, robots: { index: false, follow: false } }
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '')
 

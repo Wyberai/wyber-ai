@@ -119,7 +119,7 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     projectChangedConflictMsg: "⚠ **This project changed in another tab or session since you loaded it.** To avoid overwriting that work, this change wasn't saved — reload the page to see the latest version before continuing.",
     cantReachServerMsg: "⚠ **I can't reach the server to save your latest changes.** Your work is safe in this tab and I'll keep retrying — just don't close it until you see the saved confirmation.",
     outOfCreditsMsg: "You're out of credits, so I can't build or edit right now — but questions are still free. Top up to keep building.",
-    bigBuildNoticeMsg: '📦 Big build — {count} files so far, generating in batches. The preview loads automatically when the last one lands.',
+    bigBuildNoticeMsg: 'Building… {count} files so far. The preview loads when the last one lands.',
     revertedToMsg: '↩ Reverted to "{label}"',
     dbSetupAutoMsg: '🗄 **Database tables set up automatically** in your connected Supabase project — your data now persists for real.',
     dbOauthExpiredMsg: '🗄 **Your Supabase connection expired**, so I couldn\'t create the database tables automatically. Click the Supabase button in the top bar and reconnect, then ask me to "set up my database tables" and I\'ll finish the job. (Or run the SQL below in Supabase → SQL Editor yourself.)',
@@ -234,7 +234,7 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     pendingKeysPlaceholder: 'ऊपर अपनी keys डालें, या "बिना बैकएंड के बनाएं" पर क्लिक करें',
     defaultPlaceholder: 'कुछ भी पूछें या बताएं आप क्या बनाना चाहते हैं...',
     stopGeneratingTooltip: 'जनरेट करना रोकें',
-    modelPickerTooltip: 'यह मैसेज कौन-सा मॉडल चलाएगा, चुनें — Sonnet तेज़ और सस्ता है, Opus और Fable ज़्यादा शक्तिशाली हैं (और महंगे भी), GPT इस मैसेज के लिए Claude की जगह OpenAI इस्तेमाल करता है।',
+    modelPickerTooltip: 'यह मैसेज WyberCode 1.0 का कौन-सा इंजन चलाए, चुनें — स्टैंडर्ड तेज़ और सस्ता है, Max और Ultra ज़्यादा शक्तिशाली हैं (और महंगे भी)।',
     costEstimateTooltip: 'इस मैसेज के लिए अनुमानित क्रेडिट लागत, फिलहाल चुने गए मॉडल के लिए।',
 
     editRegenerateTooltip: 'यहां से एडिट करके फिर से जनरेट करें',
@@ -373,7 +373,7 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     pendingKeysPlaceholder: 'ಮೇಲೆ ನಿಮ್ಮ keys ಸೇರಿಸಿ, ಅಥವಾ "ಬ್ಯಾಕೆಂಡ್ ಇಲ್ಲದೆ ಬಿಲ್ಡ್ ಮಾಡಿ" ಕ್ಲಿಕ್ ಮಾಡಿ',
     defaultPlaceholder: 'ಏನಾದರೂ ಕೇಳಿ ಅಥವಾ ನೀವು ಏನು ಬಿಲ್ಡ್ ಮಾಡಬೇಕು ಎಂದು ವಿವರಿಸಿ...',
     stopGeneratingTooltip: 'ಜನರೇಟ್ ಮಾಡುವುದನ್ನು ನಿಲ್ಲಿಸಿ',
-    modelPickerTooltip: 'ಈ ಸಂದೇಶವನ್ನು ಯಾವ ಮಾಡೆಲ್ ಚಲಾಯಿಸುತ್ತದೆ ಎಂಬುದನ್ನು ಆಯ್ಕೆಮಾಡಿ — Sonnet ವೇಗ ಮತ್ತು ಅಗ್ಗ, Opus ಮತ್ತು Fable ಹೆಚ್ಚು ಶಕ್ತಿಶಾಲಿ (ಮತ್ತು ಹೆಚ್ಚು ವೆಚ್ಚ), GPT Claude ಬದಲು OpenAI ಬಳಸುತ್ತದೆ.',
+    modelPickerTooltip: 'ಈ ಸಂದೇಶವನ್ನು WyberCode 1.0 ನ ಯಾವ ಎಂಜಿನ್ ಚಲಾಯಿಸಬೇಕು ಎಂದು ಆಯ್ಕೆಮಾಡಿ — ಸ್ಟ್ಯಾಂಡರ್ಡ್ ವೇಗ ಮತ್ತು ಅಗ್ಗ, Max ಮತ್ತು Ultra ಹೆಚ್ಚು ಶಕ್ತಿಶಾಲಿ (ಮತ್ತು ಹೆಚ್ಚು ವೆಚ್ಚ).',
     costEstimateTooltip: 'ಪ್ರಸ್ತುತ ಆಯ್ಕೆ ಮಾಡಿದ ಮಾಡೆಲ್‌ಗಾಗಿ ಈ ಸಂದೇಶದ ಅಂದಾಜು ಕ್ರೆಡಿಟ್ ವೆಚ್ಚ.',
 
     editRegenerateTooltip: 'ಇಲ್ಲಿಂದ ಎಡಿಟ್ ಮಾಡಿ ಮತ್ತೆ ಜನರೇಟ್ ಮಾಡಿ',
@@ -512,7 +512,7 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     pendingKeysPlaceholder: 'పైన మీ keys జోడించండి, లేదా "బ్యాకెండ్ లేకుండా బిల్డ్ చేయండి" క్లిక్ చేయండి',
     defaultPlaceholder: 'ఏదైనా అడగండి లేదా మీరు ఏమి బిల్డ్ చేయాలనుకుంటున్నారో వివరించండి...',
     stopGeneratingTooltip: 'జనరేట్ చేయడం ఆపండి',
-    modelPickerTooltip: 'ఈ మెసేజ్‌ను ఏ మోడల్ రన్ చేస్తుందో ఎంచుకోండి — Sonnet వేగవంతమైనది మరియు చౌక, Opus మరియు Fable మరింత శక్తివంతమైనవి (మరియు ఖరీదైనవి), GPT Claude బదులు OpenAI ఉపయోగిస్తుంది.',
+    modelPickerTooltip: 'ఈ మెసేజ్‌ను WyberCode 1.0లో ఏ ఇంజిన్ రన్ చేయాలో ఎంచుకోండి — స్టాండర్డ్ వేగవంతమైనది మరియు చౌక, Max మరియు Ultra మరింత శక్తివంతమైనవి (మరియు ఖరీదైనవి).',
     costEstimateTooltip: 'ప్రస్తుతం ఎంచుకున్న మోడల్ కోసం ఈ మెసేజ్‌కి అంచనా క్రెడిట్ ఖర్చు.',
 
     editRegenerateTooltip: 'ఇక్కడి నుండి ఎడిట్ చేసి మళ్ళీ జనరేట్ చేయండి',
@@ -651,7 +651,7 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     pendingKeysPlaceholder: 'மேலே உங்கள் keys-ஐ சேர்க்கவும், அல்லது "பேக்எண்ட் இல்லாமல் கட்டமையுங்கள்" என்பதை கிளிக் செய்யவும்',
     defaultPlaceholder: 'எதையும் கேளுங்கள் அல்லது நீங்கள் என்ன கட்டமைக்க விரும்புகிறீர்கள் என விவரிக்கவும்...',
     stopGeneratingTooltip: 'ஜெனரேட் செய்வதை நிறுத்து',
-    modelPickerTooltip: 'இந்த மெசேஜை எந்த மாடல் இயக்கும் என்பதைத் தேர்ந்தெடுக்கவும் — Sonnet வேகமானது மற்றும் மலிவானது, Opus மற்றும் Fable சக்திவாய்ந்தவை (அதிக செலவு), GPT Claude-க்கு பதிலாக OpenAI-ஐ பயன்படுத்துகிறது.',
+    modelPickerTooltip: 'இந்த மெசேஜை WyberCode 1.0-இன் எந்த இன்ஜின் இயக்க வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும் — ஸ்டாண்டர்ட் வேகமானது மற்றும் மலிவானது, Max மற்றும் Ultra சக்திவாய்ந்தவை (அதிக செலவு).',
     costEstimateTooltip: 'தற்போது தேர்ந்தெடுக்கப்பட்ட மாடலுக்கான இந்த மெசேஜுக்கான மதிப்பிடப்பட்ட கிரெடிட் செலவு.',
 
     editRegenerateTooltip: 'இங்கிருந்து எடிட் செய்து மீண்டும் ஜெனரேட் செய்யுங்கள்',

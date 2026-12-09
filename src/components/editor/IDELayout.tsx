@@ -1,12 +1,16 @@
 'use client';
 import { useEditorStore } from '@/store/editor';
+import { ProtectedFilesGuard } from './ProtectedFilesGuard'
+import { LaunchPackEnsurer } from './LaunchPackEnsurer'
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { AutoFix } from './AutoFix';
 import { Wyberman } from './Wyberman';
-import { useCallback, useEffect, useState, Suspense } from 'react';
+import { useCallback, useEffect, useRef, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { detectDepsInFiles } from '@/lib/detect-deps';
 import { TopBar } from './TopBar';
 import { FileTree } from './FileTree';
+import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { TabBar } from './TabBar';
 import { CodeEditor } from './CodeEditor';
 import { PreviewPanel } from './PreviewPanel';
@@ -33,8 +37,18 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
     hydrateProject, setHydrated, setCredits, setConnectors, setRecommendedConnectorIds, resetForProject, setProject,
   } = useEditorStore();
   const searchParams = useSearchParams();
-  const [showCode, setShowCode] = useState(false);
-  const [showFileTree, setShowFileTree] = useState(false);
+  const [codeOpen, setShowCode] = useState(false);
+  // Code is a developer tool. Leaving Developer view hides it; nothing in it is lost.
+  const { developer } = useViewMode();
+  useViewFromAccount();
+  const showCode = codeOpen && developer;
+  // How much of the column the code takes, in percent. It was a fixed 40, about seven lines on a laptop.
+  const [codeShare, setCodeShare] = useState(62);
+  const workColumn = useRef<HTMLDivElement>(null);
+  const resizeCode = useCallback((delta: number) => {
+    const height = workColumn.current?.clientHeight;
+    if (height) setCodeShare(share => Math.min(85, Math.max(20, share + (delta / height) * 100)));
+  }, []);
   const [rightCollapsed, setRightCollapsed] = useState(false);
 
   // Narrow-screen (phone/tablet) handling: the desktop layout puts preview and
@@ -189,14 +203,15 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
 
   return (
     <div className="ide-root" style={{ flexDirection: "column" }}>
+      {/* Its own error boundary, in a box that takes no layout space, so it can never break the editor. */}
+      <div style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10000 }}><ErrorBoundary fallbackMessage="The protected files check stopped"><ProtectedFilesGuard /></ErrorBoundary><ErrorBoundary fallbackMessage="The launch pack check stopped"><LaunchPackEnsurer /></ErrorBoundary></div>
       <Suspense fallback={<div style={{ height: 48, background: 'var(--bg-base)', borderBottom: '1px solid var(--ide-border)' }} />}>
         <TopBar
           initialProfile={initialProfile}
           projectId={initialProject?.id}
+          initialPublishedUrl={initialProject?.is_public ? initialProject.published_url : null}
           showCode={showCode}
-          showFileTree={showFileTree}
-          onToggleCode={() => setShowCode(v => !v)}
-          onToggleFileTree={() => setShowFileTree(v => !v)}
+          onToggleCode={developer ? () => setShowCode(v => !v) : undefined}
         />
       </Suspense>
       {isNarrow ? (
@@ -232,13 +247,19 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
         </div>
       ) : (
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0 }}>
-        <div style={{ flex: 1, minWidth: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <div ref={workColumn} style={{ flex: 1, minWidth: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           {showCode && (
-            <div style={{ height: '40%', borderBottom: '1px solid var(--ide-border)', display: 'flex', flexDirection: 'column' }}>
-              <TabBar />
-              <div style={{ flex: 1, overflow: 'hidden' }}><CodeEditor /></div>
+            <div style={{ height: `${codeShare}%`, flexShrink: 0, borderBottom: '1px solid var(--ide-border)', display: 'flex' }}>
+              <nav aria-label="Project files" style={{ width: 'min(210px, 35%)', flexShrink: 0, overflow: 'hidden', borderRight: '1px solid var(--ide-border)', background: 'var(--bg-base)' }}>
+                <FileTree />
+              </nav>
+              <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                <TabBar />
+                <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}><CodeEditor /></div>
+              </div>
             </div>
           )}
+          {showCode && <ResizableDivider direction="vertical" onResize={resizeCode} />}
           <div role="main" aria-label="Preview" style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
             <PreviewPanel />
           </div>

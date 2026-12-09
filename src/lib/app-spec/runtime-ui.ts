@@ -18,8 +18,8 @@ export interface Api {
 
 export const FORM_TSX = String.raw`import { useEffect, useState } from 'react'
 import { Button, Dialog, Input } from '../wyber-ui'
-import type { Draft, Entity, Field, Row } from '../schema'
-import { list, type Store } from '../lib/db'
+import { APP, type Draft, type Entity, type Field, type Row } from '../schema'
+import { list, today, type Store } from '../lib/db'
 import { computedValue, entityOf, formatMoney, titleOf } from '../lib/logic'
 
 const control = 'h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -31,7 +31,21 @@ function defaults(entity: Entity): Draft {
     else if (f.type === 'checkbox') v[f.id] = false
     else v[f.id] = ''
   }
+  const run = APP.billRun
+  if (run && run.source === entity.id) {
+    v[run.sourceDate] = today()
+    if (run.quantity) v[run.quantity] = 1
+  }
   return v
+}
+
+/** A daily record is named from who and when, so nobody has to type a name for it. */
+function named(store: Store, entity: Entity, values: Draft): Draft {
+  const run = APP.billRun
+  if (!run || run.source !== entity.id || values[entity.title]) return values
+  const party = entityOf(run.party)
+  const person = party ? list(store, party.id).find(r => r.id === values[run.sourceParty]) : undefined
+  return { ...values, [entity.title]: [party && person ? titleOf(party, person) : '', values[run.sourceDate]].filter(Boolean).join(', ') }
 }
 
 function check(entity: Entity, values: Draft): Record<string, string> {
@@ -61,10 +75,13 @@ export default function FormDialog(props: { entity: Entity; store: Store; row: R
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    const found = check(entity, values)
+    const ready = named(store, entity, values)
+    const found = check(entity, ready)
+    const run = APP.billRun
+    if (run && run.source === entity.id && !ready[run.sourceParty]) found[run.sourceParty] = 'Choose who this is for.'
     setErrors(found)
     if (Object.keys(found).length === 0) {
-      const clean: Draft = { ...values }
+      const clean: Draft = { ...ready }
       for (const f of entity.fields) if ((f.type === 'number' || f.type === 'money') && clean[f.id] !== '') clean[f.id] = Number(clean[f.id])
       onSave(clean)
     }
@@ -100,7 +117,7 @@ export default function FormDialog(props: { entity: Entity; store: Store; row: R
     <Dialog open={open} onClose={onClose} title={(row ? 'Edit ' : 'Add ') + entity.singular.toLowerCase()}>
       <form onSubmit={submit} noValidate className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          {entity.fields.map(f => (
+          {entity.fields.filter(f => !(APP.billRun && APP.billRun.source === entity.id && f.id === entity.title)).map(f => (
             <div key={f.id} className={f.type === 'longtext' ? 'sm:col-span-2' : ''}>
               <label htmlFor={'f-' + entity.id + '-' + f.id} className="mb-1.5 block text-sm font-medium text-foreground">
                 {f.label}{f.required || f.id === entity.title ? ' (required)' : ''}

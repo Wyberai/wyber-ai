@@ -84,3 +84,25 @@ describe('image-directives — gradient fallback', () => {
     expect(resolveDirectivesForPreview('no tokens')).toBe('no tokens')
   })
 })
+
+describe('placeholder picture does not fight the page', () => {
+  const svgOf = (prompt: string, ratio = '1792x1024') => decodeURIComponent(gradientDataUri(prompt, ratio).replace('data:image/svg+xml,', ''))
+
+  it('puts its label in the bottom-right corner, not behind a centred headline', () => {
+    const svg = svgOf('coffee roaster hero')
+    expect(svg).toContain('text-anchor="end"')
+    expect(svg).not.toMatch(/<text x="896"/) // half of 1792, the old centred position
+  })
+  it('never picks a violet hue, and gives the same colour for the same prompt', () => {
+    for (const p of ['a', 'bb', 'coffee', 'dental clinic', 'hardware shop', 'yoga studio', 'gym', 'bakery', 'rice export', 'x'.repeat(40)]) {
+      const hue = Number((svgOf(p).match(/hsl\((\d+) /) ?? [])[1])
+      expect(hue < 250 || hue > 310).toBe(true)
+      expect(svgOf(p)).toBe(svgOf(p))
+    }
+    // Sweep many prompts so the band is really covered, not just a few lucky ones.
+    for (let i = 0; i < 400; i++) {
+      const hue = Number((svgOf(`prompt ${i}`).match(/hsl\((\d+) /) ?? [])[1])
+      expect(hue < 250 || hue > 310).toBe(true)
+    }
+  })
+})

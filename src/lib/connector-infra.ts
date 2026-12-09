@@ -106,8 +106,8 @@ type ConnectorStatus = 'connected' | 'disconnected' | 'error' | 'syncing' | 'val
 // ─── useConnector.ts ─────────────────────────────────────────────────────────
 export const USE_CONNECTOR_SOURCE = String.raw`// Connector infrastructure — auto-injected by WyberAI. Do not edit; overwritten on every build.
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { ConnectorStore } from '../lib/connectors/store'
-import { ConnectionState } from '../lib/connectors/types'
+import { ConnectorStore } from '../connectors/store'
+import { ConnectionState } from '../connectors/types'
 
 interface ConnectorState<T> {
   data: T | null

@@ -1,9 +1,18 @@
 'use client'
 import { useEffect, useState, useRef, Suspense } from 'react'
 import { useEditorStore } from '@/store/editor'
+import { ProtectedFilesGuard } from './ProtectedFilesGuard'
+import { LaunchPackEnsurer } from './LaunchPackEnsurer'
+import { MoreMenu } from './MoreMenu'
+import { SecurityAlert } from './SecurityAlert'
+import { useViewFromAccount, useViewMode } from '@/lib/view-mode'
+import { EDITOR_TOPBAR_STRINGS } from '@/lib/i18n/dict/editor-topbar'
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { ChatPanel } from './ChatPanel'
 import { MobilePreviewPanel } from './MobilePreviewPanel'
 import { MobileRightPanel } from './MobileRightPanel'
+import { SupabaseConnector } from './SupabaseConnector'
+import { TAB_ICONS } from './RightPanel'
 import { Wyberman } from './Wyberman'
 import { WyberLogo } from '@/components/shared/WyberLogo'
 import { useT } from '@/lib/i18n/useT'
@@ -11,13 +20,17 @@ import { EDITOR_MOBILE_STRINGS } from '@/lib/i18n/dict/editor-mobile'
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common'
 
 interface Props {
-  initialProject?: { id: string; name: string; files?: any; project_type?: string; user_id?: string }
+  initialProject?: { id: string; name: string; files?: any; project_type?: string; user_id?: string; github_repo?: string | null; last_commit_sha?: string | null }
   initialProfile?: { credits: number; plan: string; email: string; id?: string }
 }
 
 export function MobileLayout({ initialProject, initialProfile }: Props) {
   const t = useT(EDITOR_MOBILE_STRINGS)
   const tc = useT(COMMON_STRINGS)
+  const tb = useT(EDITOR_TOPBAR_STRINGS)
+  const { view, developer } = useViewMode()
+  useViewFromAccount()
+  const projectFiles = useEditorStore(s => s.files)
   const { hydrateProject, resetForProject, setCredits, setConnectors, setProject } = useEditorStore()
   const liveCredits = useEditorStore(s => s.credits)
   const generating = useEditorStore(s => s.isGenerating)
@@ -25,6 +38,7 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
   const [nameInput, setNameInput] = useState('')
   const [displayName, setDisplayName] = useState(initialProject?.name || t('defaultMobileAppName'))
   const [exporting, setExporting] = useState(false)
+  const [showSupabase, setShowSupabase] = useState(false)
 
   // Download the full Expo/React Native source as a ZIP — the "own your code"
   // path. Reuses /api/export (format:'zip'), which sanitizes + secret-scans
@@ -84,6 +98,27 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
     }
     wasGenerating.current = isGenerating
   }, [isGenerating, isNarrow])
+
+  // The same editor events the web layout answers. Without these, "Open database" in the chat and the panels' "Connect
+  // Supabase" and "send to chat" buttons did nothing in the mobile editor.
+  useEffect(() => {
+    const openSupabase = () => setShowSupabase(true)
+    const openTab = (e: Event) => setMobileView((e as CustomEvent).detail === 'chat' ? 'chat' : 'store')
+    const toChat = () => setMobileView('chat')
+    const toView = (e: Event) => {
+      const view = (e as CustomEvent).detail
+      if (view === 'chat' || view === 'preview') setMobileView(view)
+    }
+    const listeners: [string, (e: Event) => void][] = [
+      ['wyber-open-supabase', openSupabase], ['wyber-open-panel-tab', openTab],
+      ['wyber-request-mobile-view', toView], ['wyber:chat-prompt', toChat],
+    ]
+    listeners.forEach(([name, fn]) => window.addEventListener(name, fn))
+    // Back from GitHub's consent screen: show the tools, where the GitHub tab is already open.
+    if (new URLSearchParams(window.location.search).get('github') === 'connected') setMobileView('store')
+    return () => listeners.forEach(([name, fn]) => window.removeEventListener(name, fn))
+  }, [])
+  const openGitHub = () => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'github' }))
 
   const saveRename = async () => {
     const newName = nameInput.trim()
@@ -179,6 +214,8 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh', paddingBottom: 'env(safe-area-inset-bottom, 0px)', background: '#05080d', overflow: 'hidden' }}>
+      {/* Its own error boundary, in a box that takes no layout space, so it can never break the editor. */}
+      <div style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10000 }}><ErrorBoundary fallbackMessage="The protected files check stopped"><ProtectedFilesGuard /></ErrorBoundary><ErrorBoundary fallbackMessage="The launch pack check stopped"><LaunchPackEnsurer /></ErrorBoundary></div>
       {/* Top bar */}
       <div role="banner" style={{ height: 48, display: 'flex', alignItems: 'center', padding: '0 16px', gap: 12, borderBottom: '1px solid rgba(255,255,255,0.06)', background: '#10121a', flexShrink: 0 }}>
         <a href="/dashboard" style={{ textDecoration: 'none' }}>
@@ -204,7 +241,15 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
           >{displayName}</span>
         )}
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-          <button
+          <SecurityAlert projectId={initialProject?.id} files={projectFiles} building={generating} published={null} />
+          {developer && <button
+            onClick={openGitHub} type="button" aria-label="GitHub" title="Connect GitHub and push your code"
+            style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', color: '#d4d4d8', cursor: 'pointer', fontFamily: 'inherit' }}
+          >
+            <span style={{ display: 'flex', width: 14, height: 14, alignItems: 'center', justifyContent: 'center', transform: 'scale(0.75)' }}>{TAB_ICONS.github}</span>
+            {!isNarrow && 'GitHub'}
+          </button>}
+          {developer && <button
             onClick={exportCode} type="button" aria-label="Export code"
             disabled={exporting || !initialProject?.id}
             title="Download the full Expo / React Native source code"
@@ -212,7 +257,10 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
             {!isNarrow && (exporting ? 'Exporting…' : 'Export code')}
-          </button>
+          </button>}
+          <button type="button" onClick={() => setShowSupabase(true)} style={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', color: '#d4d4d8', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>{tb('loginAndData')}</button>
+          {view === 'simple' && <MoreMenu label={tb('moreMenu')} buttonStyle={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', color: '#d4d4d8', cursor: 'pointer', fontFamily: 'inherit' }}
+            items={[{ label: tb('menuHelp'), href: '/docs' }, { label: tb('menuDevMode'), href: '/settings?tab=profile', quiet: true }]} />}
           {!isNarrow && <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: 'rgba(14,165,233,0.12)', color: '#0EA5E9', letterSpacing: '0.04em' }}>MOBILE</span>}
           {initialProfile && (
             <span style={{ fontSize: 12, color: '#8391a7', whiteSpace: 'nowrap' }}>{liveCredits} cr</span>
@@ -231,11 +279,13 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
           <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', flexDirection: 'column', display: mobileView === 'preview' ? 'flex' : 'none' }}>
             <MobilePreviewPanel projectId={initialProject?.id} />
           </div>
-          <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: mobileView === 'store' ? 'block' : 'none' }}>
-            <MobileRightPanel projectId={initialProject?.id} projectName={initialProject?.name} />
+          <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', flexDirection: 'column', display: mobileView === 'store' ? 'flex' : 'none' }}>
+            <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+              <MobileRightPanel projectId={initialProject?.id} projectName={initialProject?.name} userId={initialProfile?.id} githubRepo={initialProject?.github_repo} lastCommitSha={initialProject?.last_commit_sha} />
+            </div>
           </div>
           <div style={{ display: 'flex', flexShrink: 0, borderTop: '1px solid rgba(255,255,255,0.06)', background: '#10121a' }}>
-            {([['chat', 'Chat'], ['preview', 'Preview'], ['store', 'Store']] as const).map(([key, label]) => (
+            {([['chat', 'Chat'], ['preview', 'Preview'], ['store', 'Tools']] as const).map(([key, label]) => (
               <button
                 key={key}
                 onClick={() => setMobileView(key)}
@@ -272,6 +322,9 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
           <MobileRightPanel
             projectId={initialProject?.id}
             projectName={initialProject?.name}
+            userId={initialProfile?.id}
+            githubRepo={initialProject?.github_repo}
+            lastCommitSha={initialProject?.last_commit_sha}
           />
         </div>
       </div>
@@ -279,6 +332,7 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
       {/* Self-isolated (own ErrorBoundary, read-only against preview state) —
           safe to mount here per the preview-isolation rule. */}
       <Wyberman />
+      {showSupabase && <SupabaseConnector onClose={() => setShowSupabase(false)} />}
     </div>
   )
 }

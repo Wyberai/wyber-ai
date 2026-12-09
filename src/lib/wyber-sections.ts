@@ -142,10 +142,10 @@ function Eyebrow({ children, className }: { children?: React.ReactNode; classNam
   )
 }
 
-function Accented({ text, accent }: { text: string; accent?: string }) {
+function Accented({ text, accent, onPhoto }: { text: string; accent?: string; onPhoto?: boolean }) {
   const i = accent ? text.indexOf(accent) : -1
   if (!accent || i < 0) return <>{text}</>
-  return <>{text.slice(0, i)}<em className="not-italic text-primary">{accent}</em>{text.slice(i + accent.length)}</>
+  return <>{text.slice(0, i)}{onPhoto ? <em className="not-italic underline decoration-primary decoration-[0.07em] underline-offset-[0.14em]">{accent}</em> : <em className="not-italic text-primary">{accent}</em>}{text.slice(i + accent.length)}</>
 }
 
 function Shell({ tone = 'plain', className, children }: { tone?: Tone; className?: string; children?: React.ReactNode }) {
@@ -409,7 +409,7 @@ export function HeroFullBleed(p: HeroProps) {
               <span aria-hidden="true" className={cn('h-px w-8', photo ? 'bg-white/60' : 'bg-background/50')} />{p.eyebrow}
             </p>
           )}
-          <h1 className="mt-6 max-w-5xl font-display text-[clamp(2.9rem,8vw,8rem)] leading-[0.94] tracking-[-0.035em]"><Accented text={p.headline} accent={p.accent} /></h1>
+          <h1 className="mt-6 max-w-5xl font-display text-[clamp(2.9rem,8vw,8rem)] leading-[0.94] tracking-[-0.035em]"><Accented text={p.headline} accent={p.accent} onPhoto={photo} /></h1>
           <div className="mt-10 grid gap-8 md:grid-cols-12 md:items-end">
             <p className={cn('max-w-xl text-lg leading-relaxed md:col-span-6 md:text-xl', photo ? 'text-white/85' : 'text-background/75')}>{p.sub}</p>
             <Actions {...p} dark={photo} invert={!photo} className="md:col-span-6 md:justify-end" />
@@ -907,6 +907,141 @@ export function FooterSlim({ brand, description, columns = [], note }: FooterPro
     </footer>
   )
 }
+/* ------------------------------ clinic and booking ------------------------------ */
+// Pieces the strongest clinic sites share (see src/lib/reference/playbooks.ts): a before and after you can drag, a doctor you can meet,
+// what is covered and how to pay, a way to find a treatment by what you want fixed, and a booking bar that stays on a phone screen.
+
+export type ResultPair = { label: string; before: React.ReactNode; after: React.ReactNode }
+
+/** Drag the handle to compare. The keyboard works too (the range input). Sample pictures are marked by the caller, never passed off as patients. */
+export function BeforeAfter({ eyebrow, title, description, pairs, note, tone, reveal }: { eyebrow?: string; title: string; description?: string; pairs: ResultPair[]; note?: string; tone?: Tone; reveal?: boolean }) {
+  const [active, setActive] = useState(0)
+  const [pos, setPos] = useState(50)
+  const pair = pairs[active] ?? pairs[0]
+  if (!pair) return null
+  return (
+    <Shell tone={tone}>
+      <Head eyebrow={eyebrow} title={title} description={description} reveal={reveal} />
+      <div className="mt-12 md:mt-16">
+        <div className="relative mx-auto aspect-[16/10] w-full max-w-4xl overflow-hidden rounded-2xl border border-border bg-muted">
+          <div className="absolute inset-0">{pair.after}</div>
+          <div className="absolute inset-0" style={{ clipPath: 'inset(0 ' + (100 - pos) + '% 0 0)' }}>{pair.before}</div>
+          <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-background" style={{ left: pos + '%' }} />
+          <span className="pointer-events-none absolute left-4 top-4 rounded-md bg-background/90 px-2.5 py-1 text-sm font-medium text-foreground">Before</span>
+          <span className="pointer-events-none absolute right-4 top-4 rounded-md bg-background/90 px-2.5 py-1 text-sm font-medium text-foreground">After</span>
+          <input type="range" min={0} max={100} value={pos} onChange={e => setPos(Number(e.target.value))} aria-label={'Compare before and after, ' + pair.label} className={cn('absolute inset-0 h-full w-full cursor-ew-resize opacity-0', FOCUS)} />
+        </div>
+        {pairs.length > 1 && (
+          <div className="mt-6 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Treatments">
+            {pairs.map((p, i) => (
+              <button key={i} type="button" role="tab" aria-selected={i === active} onClick={() => { setActive(i); setPos(50) }}
+                className={cn('rounded-lg border px-4 py-2 text-sm font-medium transition-colors', FOCUS, i === active ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-foreground hover:bg-muted')}>{p.label}</button>
+            ))}
+          </div>
+        )}
+        {note && <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted-foreground">{note}</p>}
+      </div>
+    </Shell>
+  )
+}
+
+/** The person behind the practice: a face, what they do, how they work, and the qualifications they hold. */
+export function ProfileCard({ eyebrow, title, name, role, bio, credentials, media, tone, reveal }: { eyebrow?: string; title?: string; name: string; role: string; bio: string[]; credentials?: string[]; media?: React.ReactNode; tone?: Tone; reveal?: boolean }) {
+  return (
+    <Shell tone={tone}>
+      <div className="grid items-center gap-12 md:grid-cols-12 md:gap-16">
+        {media && <Rv on={reveal} className="md:col-span-4"><Frame media={media} ratio="4/5" /></Rv>}
+        <div className={media ? 'md:col-span-8' : 'md:col-span-10'}>
+          <Rv on={reveal}>
+            <Eyebrow>{eyebrow}</Eyebrow>
+            {title && <h2 className={cn(DISPLAY, eyebrow && 'mt-5')}>{title}</h2>}
+            <p className="mt-8 font-display text-[clamp(1.6rem,2.6vw,2.4rem)] leading-tight tracking-[-0.015em] text-foreground">{name}</p>
+            <p className="mt-2 text-base text-muted-foreground md:text-lg">{role}</p>
+            <div className="mt-8 space-y-5 text-base leading-relaxed text-muted-foreground md:text-lg">{bio.map((p, i) => <p key={i}>{p}</p>)}</div>
+            {credentials && credentials.length > 0 && (
+              <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-t border-border pt-6 text-sm text-foreground">
+                {credentials.map((c, i) => <li key={i} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-sm bg-primary" aria-hidden="true" />{c}</li>)}
+              </ul>
+            )}
+          </Rv>
+        </div>
+      </div>
+    </Shell>
+  )
+}
+
+export type CoverageGroup = { title: string; items: string[] }
+
+/** Insurance accepted, payment options and how a price is given. People leave when they have to phone to find this out. */
+export function CoverageBlock({ eyebrow, title, description, groups, note, cta, onCta, tone, reveal }: { eyebrow?: string; title: string; description?: string; groups: CoverageGroup[]; note?: string; cta?: string; onCta?: () => void; tone?: Tone; reveal?: boolean }) {
+  return (
+    <Shell tone={tone}>
+      <Head eyebrow={eyebrow} title={title} description={description} reveal={reveal} />
+      <Rv on={reveal} delay={0.08} className="mt-12 md:mt-16">
+        <div className="grid gap-6 md:grid-cols-3">
+          {groups.map((g, i) => (
+            <div key={i} className="rounded-xl border border-border bg-card p-6 md:p-8">
+              <h3 className="font-display text-xl tracking-[-0.01em] text-foreground">{g.title}</h3>
+              <ul className="mt-5 space-y-3 text-base text-muted-foreground">
+                {g.items.map((it, j) => <li key={j} className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-sm bg-primary" aria-hidden="true" />{it}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+        {(note || (cta && onCta)) && (
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+            {note && <p className="max-w-2xl text-sm text-muted-foreground">{note}</p>}
+            {cta && onCta && <Cta label={cta} onClick={onCta} />}
+          </div>
+        )}
+      </Rv>
+    </Shell>
+  )
+}
+
+export type Need = { need: string; title: string; text: string; meta?: string }
+
+/** Treatments found by what the person wants fixed, not by a clinical name. Picking a need shows the answer beside it. */
+export function TreatmentFinder({ eyebrow, title, description, needs, cta, onCta, tone, reveal }: { eyebrow?: string; title: string; description?: string; needs: Need[]; cta?: string; onCta?: () => void; tone?: Tone; reveal?: boolean }) {
+  const [i, setI] = useState(0)
+  const cur = needs[i] ?? needs[0]
+  if (!cur) return null
+  return (
+    <Shell tone={tone}>
+      <Head eyebrow={eyebrow} title={title} description={description} reveal={reveal} />
+      <Rv on={reveal} delay={0.08} className="mt-12 grid gap-8 md:mt-16 md:grid-cols-12 md:gap-12">
+        <div className="flex flex-col gap-2 md:col-span-5" role="tablist" aria-label="What would you like help with">
+          {needs.map((n, k) => (
+            <button key={k} type="button" role="tab" aria-selected={k === i} onClick={() => setI(k)}
+              className={cn('rounded-xl border px-5 py-4 text-left text-base font-medium transition-colors', FOCUS, k === i ? 'border-primary bg-primary/5 text-foreground' : 'border-border text-muted-foreground hover:bg-muted')}>{n.need}</button>
+          ))}
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-8 md:col-span-7 md:p-10" role="tabpanel">
+          <h3 className="font-display text-2xl tracking-[-0.015em] text-foreground md:text-3xl">{cur.title}</h3>
+          <p className="mt-5 text-base leading-relaxed text-muted-foreground md:text-lg">{cur.text}</p>
+          {cur.meta && <p className="mt-6 border-t border-border pt-5 text-sm font-medium text-foreground">{cur.meta}</p>}
+          {cta && onCta && <div className="mt-8"><Cta label={cta} onClick={onCta} /></div>}
+        </div>
+      </Rv>
+    </Shell>
+  )
+}
+
+/** A booking bar fixed to the bottom of a phone screen, with a call link beside it. It never covers the page on a computer. */
+export function BookingBar({ label, cta, onCta, phone, phoneLabel }: { label?: string; cta?: string; onCta?: () => void; phone?: string; phoneLabel?: string }) {
+  const canBook = Boolean(cta && onCta)
+  if (!canBook && !phone) return null
+  const call = phone ? 'tel:' + phone.replace(/[^0-9+]/g, '') : undefined
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background p-3 md:hidden" role="region" aria-label="Book a visit">
+      <div className="mx-auto flex max-w-xl items-center gap-3">
+        {label && <p className="hidden min-w-0 flex-1 truncate text-sm text-muted-foreground min-[380px]:block">{label}</p>}
+        {call && <a href={call} className={cn('inline-flex h-12 items-center justify-center rounded-xl border px-4 text-base font-medium', FOCUS, canBook ? 'shrink-0 border-border text-foreground' : 'flex-1 border-primary bg-primary text-primary-foreground')}>{phoneLabel ?? 'Call'}</a>}
+        {canBook && <button type="button" onClick={onCta} className={cn('inline-flex h-12 flex-1 items-center justify-center rounded-xl border border-primary bg-primary px-5 text-base font-medium text-primary-foreground', FOCUS)}>{cta}</button>}
+      </div>
+    </div>
+  )
+}
 `
 
 // Map merged into the same places as WYBER_UI_KIT_FILES (user files always win).
@@ -922,4 +1057,5 @@ export const WYBER_SECTION_NAMES = [
   'StepsColumns', 'StepsTimeline', 'AboutSplit', 'AboutBand', 'FaqSplit', 'FaqBoxed',
   'CtaBand', 'CtaSplit', 'CtaPhoto', 'PhotoBand', 'ContactSplit', 'ContactCentered', 'VisitList', 'FooterGiant', 'FooterSlim',
   'FactTicker', 'AnchorMorph', 'withViewTransition',
+  'BeforeAfter', 'ProfileCard', 'CoverageBlock', 'TreatmentFinder', 'BookingBar',
 ] as const

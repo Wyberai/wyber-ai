@@ -1,3 +1,4 @@
+import { overAiAllowance } from '@/lib/ai-allowance'
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models';
@@ -7,6 +8,8 @@ export async function POST(req: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const tooMany = await overAiAllowance(user.id)
+  if (tooMany) return tooMany
 
   const { prompt } = await req.json();
 

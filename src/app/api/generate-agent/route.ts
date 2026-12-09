@@ -1,3 +1,5 @@
+import { overAiAllowance } from '@/lib/ai-allowance'
+import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
@@ -84,8 +86,10 @@ export async function POST(req: NextRequest) {
     const auth = await createClient()
     const { data: { user } } = await auth.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const tooMany = await overAiAllowance(user.id)
+    if (tooMany) return tooMany
 
-    const { prompt } = await req.json()
+    const { prompt } = redactDeep(await req.json())
     if (!prompt) return NextResponse.json({ error: 'Prompt required' }, { status: 400 })
 
     const msg = await anthropic.messages.create({

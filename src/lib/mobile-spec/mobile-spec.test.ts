@@ -297,6 +297,24 @@ describe('generateMobileApp (model injected)', () => {
     expect(bad.ok).toBe(false)
     expect(asked).toHaveLength(2)
   })
+  it('never builds a design somebody already has: a second app gets a free one, a retry keeps its own', async () => {
+    const { MemoryDesignRegistry, designKey } = await import('../build-spec/design-registry')
+    const { mobileLayoutKey } = await import('./generate')
+    const registry = new MemoryDesignRegistry()
+    const write = async (sys: string) => (/^You choose the shape/.test(sys) ? { text: JSON.stringify({ primary: 'billing', secondary: null, notBuilt: [] }), inputTokens: 0, outputTokens: 0 } : reply(d.model))
+    const keyOf = (r: Awaited<ReturnType<typeof generateMobileApp>>) => { if (!r.ok) throw new Error(r.reason); return designKey({ directionId: r.spec.direction.id, layout: mobileLayoutKey(r.spec) }) }
+    const first = await generateMobileApp({ prompt: d.prompt, seed: 'owner-1' }, { writeModel: write, designs: registry })
+    const retry = await generateMobileApp({ prompt: d.prompt, seed: 'owner-1' }, { writeModel: write, designs: registry })
+    expect(keyOf(retry)).toBe(keyOf(first))
+    const keys = new Set([keyOf(first)])
+    for (let i = 2; i <= 12; i++) keys.add(keyOf(await generateMobileApp({ prompt: d.prompt, seed: 'owner-' + i }, { writeModel: write, designs: registry })))
+    expect(keys.size).toBe(12)
+    expect(registry.size).toBe(12)
+    // Asking for the same design on purpose skips the registry.
+    const same = await generateMobileApp({ prompt: d.prompt + ' Use the same design as my last app.', seed: 'owner-1' }, { writeModel: write, designs: registry })
+    expect(same.ok).toBe(true)
+    expect(registry.size).toBe(12)
+  })
   it('never calls a model that is not the injected one, and the theme comes from the direction', () => {
     const dir = getMobileDirectionById('m-ledger-calm')!
     expect(renderTheme(dir)).toContain(dir.theme.accent)

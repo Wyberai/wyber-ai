@@ -22,11 +22,12 @@ const empty = (): Store => {
 }
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)
-export const today = () => new Date().toISOString().slice(0, 10)
+const localDate = (d: Date) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+export const today = () => localDate(new Date())
 export const addDays = (iso: string, n: number) => {
   const d = new Date(iso + 'T00:00:00')
   d.setDate(d.getDate() + n)
-  return d.toISOString().slice(0, 10)
+  return localDate(d)
 }
 
 export function load(): Store {
@@ -286,6 +287,32 @@ export function dueLabel(days: number): string {
 }
 
 /** Entities that hold a ref field pointing at this one (a bill's lines, a member's payments). */
+/** One bill for each person for the month (YYYY-MM): what they took, times their price. Someone already billed for it is left alone. */
+export function billsFor(store: Store, month: string): { bills: Record<string, unknown>[]; noPrice: string[]; already: number } {
+  const run = APP.billRun
+  const party = run ? entityOf(run.party) : undefined
+  const bills = run ? entityOf(run.bills) : undefined
+  const out: { bills: Record<string, unknown>[]; noPrice: string[]; already: number } = { bills: [], noPrice: [], already: 0 }
+  if (!run || !party || !bills || !/^\d{4}-\d{2}$/.test(month)) return out
+  const lastDay = month + '-' + String(new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate()).padStart(2, '0')
+  const date = today().startsWith(month) ? today() : lastDay
+  for (const person of list(store, party.id)) {
+    const taken = list(store, run.source).filter(r => r[run.sourceParty] === person.id && String(r[run.sourceDate] || '').startsWith(month))
+    const units = taken.reduce((n, r) => n + (run.quantity && r[run.quantity] !== '' && r[run.quantity] != null ? Number(r[run.quantity]) || 0 : 1), 0)
+    if (!units) continue
+    if (list(store, bills.id).some(r => r[run.billParty] === person.id && String(r[run.billDate] || '').startsWith(month))) { out.already += 1; continue }
+    const rate = Number(person[run.rate])
+    if (!(rate > 0)) { out.noPrice.push(titleOf(party, person)); continue }
+    const bill: Record<string, unknown> = { [bills.title]: titleOf(party, person) + ', ' + month, [run.billParty]: person.id, [run.billDate]: date, [run.billAmount]: Math.round(units * rate * 100) / 100 }
+    const state = bills.fields.find(f => f.id === bills.status)
+    if (state && state.options) bill[state.id] = state.options[0]
+    if (bills.due) bill[bills.due] = addDays(date, 7)
+    if (bills.contact && party.contact) bill[bills.contact] = person[party.contact] || ''
+    out.bills.push(bill)
+  }
+  return out
+}
+
 export function childrenOf(entity: Entity): { entity: Entity; ref: Field }[] {
   const out: { entity: Entity; ref: Field }[] = []
   for (const e of APP.entities) for (const f of e.fields) if (f.type === 'ref' && f.ref === entity.id) out.push({ entity: e, ref: f })

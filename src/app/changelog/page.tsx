@@ -3,6 +3,29 @@ import { Footer } from '@/components/shared/FooterClient';
 import type { Metadata } from 'next';
 export const metadata: Metadata = { title: 'WyberAi changelog: every feature and fix', description: 'Every feature, fix and improvement to WyberAi, logged as we ship. See what is new in the AI app builder, from builds to deploys and security.', alternates: { canonical: 'https://wyberai.com/changelog' } };
 const RELEASES = [
+  { date:'December 7, 2026', version:'v1.5', tag:'Actions in Developer mode', color:'#0EA5E9', items:[
+    { type:'new', text:'Actions — a new panel in Developer mode with one-click checks and drafts, grouped as Security, Ship, Quality, Marketing and Data. Each shows what it does and its price before it runs, and a failed run costs nothing' },
+    { type:'new', text:'Attack my app — looks at your published address from the outside: security headers, files that should not be public, keys inside the code every visitor downloads, cross-site rules, cookies and error pages. It never signs in and sends no heavy traffic. It is not a penetration test' },
+    { type:'new', text:'Secrets sweep, dependency audit, and a sign-in and access review of your routes and pages' },
+    { type:'new', text:'Can it take a crowd? — reads your code for what fails first under load and measures your live address with a few ordinary requests. It is not a load test' },
+    { type:'new', text:'Environment doctor, running cost estimate, named restore points, accessibility, links and forms, and phone and tablet fit checks' },
+    { type:'new', text:'AI drafts: tests with a CI workflow, a launch kit (Product Hunt, LinkedIn, X, press release draft) and realistic sample data. They are saved to your project only when you choose' },
+    { type:'new', text:'Release notes — compares your project with its last saved version and drafts a dated CHANGELOG.md entry in plain words. Named restore points now also save to History, so they survive a refresh' },
+    { type:'new', text:'MCP: two new tools, list_actions and run_action, so Claude, Cursor and Claude Code can run the same checks on your project. Same prices, charged only after a result, and a read-only key cannot run them. The server now has 37 tools' },
+    { type:'improved', text:'Published apps that many people open at once are now loaded once and shared for a few seconds, so a popular app puts less load on the platform. A republish or an unpublish can take up to 10 seconds to reach every visitor' },
+  ] },
+  { date:'December 6, 2026', version:'v1.4', tag:'For developers and everyone', color:'#0EA5E9', items:[
+    { type:'new', text:'Developer mode — one switch in Settings. Off, you get the General view: plain screens, plain words. On, it adds the code editor, GitHub, databases, connected services, keys and the technology card. It only changes what is shown, not your projects, and your choice is saved to your account' },
+    { type:'new', text:'23 project files in every first build — plan, flows, design, architecture, decisions, handover and more — plus a build score, security notes, a launch checklist, and privacy and terms drafts. They are written from what is in your project and say plainly what was checked and what is left for you' },
+    { type:'new', text:'Two-way GitHub — push a project to a private repository and pull changes back, with the project files included' },
+    { type:'new', text:'Use your own AI — save your own key and choose the model; app and website builds then cost 0 credits. Claude is fully tested. OpenAI, Gemini, DeepSeek, Mistral, xAI, Groq, OpenRouter, Amazon Bedrock and any OpenAI-compatible address are supported but still early' },
+    { type:'new', text:'Phone apps on the web — publish a mobile app to its own address as an installable web app. Features that only exist on a phone, like the camera and push notifications, do nothing in a browser' },
+    { type:'new', text:'Connect MCP servers to your projects; tools that are not marked read-only are hidden until you allow them' },
+    { type:'new', text:'Memory — each project remembers decisions across chats, and personal rules apply to all your projects' },
+    { type:'new', text:'Download a project as one HTML file, or as a ZIP with the project files' },
+    { type:'improved', text:'The price range of a first build now shows next to the send button, before you spend anything' },
+    { type:'improved', text:'Fixing a broken build is free, and so is updating a site that is already live' },
+  ] },
   { date:'November 10, 2026', version:'v1.3', tag:'WyberCode 1.0', color:'#0EA5E9', items:[
     { type:'new', text:'WyberCode 1.0 — our new coding engine now builds every app, with faster, more consistent output' },
     { type:'improved', text:'3x the credits on every paid plan at the same price: Spark 150, Starter 450, Builder 1,500, Pro 4,500 a month' },

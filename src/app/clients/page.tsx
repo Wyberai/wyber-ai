@@ -19,9 +19,9 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
 
   // Projects you can attach: yours, plus those that belong to a workspace you are in.
   const orgIds = workspaces.map(w => w.id)
-  const { data: own } = await admin.from('projects').select('id, name, thumbnail_url, org_id, project_type').eq('user_id', user.id).order('updated_at', { ascending: false })
+  const { data: own } = await admin.from('projects').select('id, name, thumbnail_url, org_id, project_type, updated_at').eq('user_id', user.id).order('updated_at', { ascending: false })
   const { data: shared } = orgIds.length
-    ? await admin.from('projects').select('id, name, thumbnail_url, org_id, project_type').in('org_id', orgIds).order('updated_at', { ascending: false })
+    ? await admin.from('projects').select('id, name, thumbnail_url, org_id, project_type, updated_at').in('org_id', orgIds).order('updated_at', { ascending: false })
     : { data: [] as Array<{ id: string; name: string; thumbnail_url: string | null; org_id: string | null; project_type: string | null }> }
   const seen = new Set<string>()
   const projects = [...(own ?? []), ...(shared ?? [])].filter(p => (seen.has(p.id) ? false : (seen.add(p.id), true)))

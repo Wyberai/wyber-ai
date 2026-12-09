@@ -1,3 +1,4 @@
+import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse } from 'next/server';
 import { sendWelcomeEmail, sendAdminSignupAlert } from '@/lib/email';
 
@@ -25,7 +26,7 @@ export async function POST(req: NextRequest) {
       // Don't throw — email failure shouldn't break signup
     }
     // Notify the owner of every new signup
-    sendAdminSignupAlert(record.email, provider).catch(err => console.error('Signup alert failed:', err));
+    afterAnswer(sendAdminSignupAlert(record.email, provider).catch(err => console.error('Signup alert failed:', err)));
   }
 
   return NextResponse.json({ ok: true });

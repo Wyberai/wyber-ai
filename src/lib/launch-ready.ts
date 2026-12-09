@@ -1,5 +1,6 @@
 import { readyMessage } from './ready-message'
 import { kitImportCount } from './kit-imports'
+import { isOpenShape } from './open-shape'
 // Launch-ready web apps: the contract the model must follow, the price shown and charged, and a static check of what was built.
 //
 // Everything here is OFF unless NEXT_PUBLIC_WEBAPP_LAUNCH_READY=true (read on both the client and the server, same pattern as the
@@ -81,6 +82,8 @@ LR12 DEFINITION OF DONE (confirm silently before the "Built:" line): empty first
 LR13 SAMPLE PEOPLE: sample data covers people on the owner's side too (doctors, physios, stylists, staff, drivers), not only customers. Mark every sample person as demo in the app (for example "Demo: Dr A. Sample") and load them only with the sample data button; the default state has no invented names. Do not invent real-sounding professionals.
 
 LR14 THE LAST INSTRUCTION COUNTS: if the brief asks for a closing statement (for example which items could not be completed, or what the owner must still do), write exactly that in the "Built:" summary, item by item, and say plainly when an item is only partly done. A generic "all items present" line never replaces a statement the brief asked for.
+
+WORKED-OUT AMOUNTS: if people are charged for what they take or use (meals, litres, jars, classes, hours), keep each person’s price, record what they took, and work every bill out from those records with one button. Never ask the owner to type a total the app can calculate, and never bill the same person twice for one period.
 `
 
 // ── The check ────────────────────────────────────────────────────────────────
@@ -162,13 +165,20 @@ const CHECKS: Check[] = [
     test: c => /(screen lock|casual|not (a )?security|not secure|only a lock|this device)/i.test(c) },
 ]
 
+// What still applies to an app that is not about records (see open-shape.ts). Everything else describes a record app.
+const OPEN_SHAPE_CHECKS = new Set(['honest-storage', 'no-fake-sync', 'focus', 'title', 'no-invented-claims', 'pin-honest'])
+
 export function checkLaunchReady(files: Record<string, FileVal>): LaunchReadyResult {
+  const open = isOpenShape(files)
   const code = Object.entries(files || {})
     .filter(([p]) => /\.(tsx?|jsx?|css|html)$/.test(p))
     .map(([p, v]) => `// FILE ${p}\n${contentOf(v)}`)
     .join('\n')
   const items: LaunchReadyItem[] = []
   for (const c of CHECKS) {
+    if (open && !OPEN_SHAPE_CHECKS.has(c.id)) continue
+    // A calculator or game that saves nothing has no storage to be honest about.
+    if (open && c.id === 'honest-storage' && !/localStorage/.test(code)) continue
     if (c.applies && !c.applies(code)) continue
     items.push({ id: c.id, label: c.label, ok: c.test(code), fix: c.fix })
   }

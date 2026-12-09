@@ -49,7 +49,7 @@ export function PublishButton({ projectId, publishedUrl, onPublish, onUnpublish 
     navigator.clipboard.writeText(inviteLink).then(() => { setInvCopied(true); setTimeout(() => setInvCopied(false), 2000); });
   };
 
-  const publish = async (override = false) => {
+  const publish = async (override = false, confirmExtraSite = false): Promise<void> => {
     setLoading(true); setError(''); setBlock(null);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 150_000);
@@ -57,12 +57,19 @@ export function PublishButton({ projectId, publishedUrl, onPublish, onUnpublish 
       const res = await fetch('/api/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId, override }),
+        body: JSON.stringify({ projectId, override, confirmExtraSite }),
         signal: controller.signal,
       });
       clearTimeout(timeout);
       const data = await res.json();
-      if (res.status === 409 && data.blocked) {
+      if (res.status === 402 && data.error === 'live_site_limit') {
+        // Past the plan's live-site limit the server asks first and names the price. Only a yes publishes (and charges).
+        if (data.needsConfirmation && window.confirm(`${data.message}\n\nPut this site live for ${data.credits} credits?`)) {
+          setLoading(false);
+          return publish(override, true);
+        }
+        setError(data.message);
+      } else if (res.status === 409 && data.blocked) {
         // Security gate tripped. Surface the leaking tables + an override path.
         const tables: string[] = (data.report?.findings ?? [])
           .filter((f: { severity: string }) => f.severity === 'critical')

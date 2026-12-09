@@ -9,7 +9,9 @@ const nextConfig = {
   // @sparticuz/chromium and puppeteer-core must stay external: the package ships a compressed browser in its own bin
   // folder, and bundling it leaves that folder out of the function, so executablePath() fails. The publish-time
   // crawler snapshot (src/lib/seo/static-snapshot.ts) and screenshots need it. Four live websites had no snapshot.
-  serverExternalPackages: ['esbuild', 'googleapis', 'google-auth-library', '@sparticuz/chromium', 'puppeteer-core'],
+  // esbuild-wasm is only ever run in the browser (the instant preview). It is listed so the server build does not try to bundle its Node entry,
+  // which starts a program by a path worked out at run time and fails the build from Next 16.5.
+  serverExternalPackages: ['esbuild', 'esbuild-wasm', 'googleapis', 'google-auth-library', '@sparticuz/chromium', 'puppeteer-core'],
   // Next streams <title>, meta and canonical into the BODY for any user agent it does not recognise as a limited bot, so
   // crawlers and AI readers that do not run JavaScript (GPTBot, ClaudeBot, PerplexityBot, SEO scanners, curl) saw a head with
   // no title or description (live, 18 Nov: our own /tools scanner scored a published site 36/100). Keep Next's own list
@@ -32,6 +34,8 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      // Contact card + brochure page that the printed QR points to (public/card).
+      { source: '/card', destination: '/card/index.html' },
       // OAuth discovery documents must live at these well-known paths. Next
       // App Router doesn't route dotfolders reliably, so serve them from API
       // route handlers and map the canonical URLs here.
@@ -92,6 +96,9 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+          // Enforced (not report-only): the two rules nothing here depends on. They stop an injected tag from redirecting every relative link
+          // and script to another site, and plugin content from loading at all. Script rules stay report-only below until its reports are clean.
+          { key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'" },
           // microphone=(self): voice prompting (Web Speech API) needs the page's
           // own mic; still denied to all embedded third-party frames.
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=(), interest-cohort=()' },
@@ -107,7 +114,7 @@ const nextConfig = {
               "font-src 'self' data: https://fonts.gstatic.com",
               "img-src 'self' data: blob: https:",
               "connect-src 'self' https: wss:",
-              "frame-src 'self' https:",
+              "frame-src 'self' https: blob:",
               "frame-ancestors 'self'",
               "base-uri 'self'",
               "object-src 'none'",

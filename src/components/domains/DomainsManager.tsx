@@ -96,6 +96,7 @@ export default function DomainsManager({ projectId = null, initialContact = null
   const loadMine = useCallback(async () => {
     const r = await fetch('/api/domains/mine')
     if (r.ok) setMine(await r.json())
+    else if (r.status === 502) setMsg('Your domains could not be loaded just now. Reload to try again.')
   }, [])
   useEffect(() => { loadMine() }, [loadMine])
 
@@ -392,6 +393,7 @@ export default function DomainsManager({ projectId = null, initialContact = null
             <select className={s.select} aria-label="Years" value={years} onChange={e => setYears(Number(e.target.value))}>{[1, 2, 3, 5].map(y => <option key={y} value={y}>{y} year{y > 1 ? 's' : ''}</option>)}</select>
             <button className={`${s.btn} ${s.btnSearch}`} disabled={busy || q.trim().length < 2} onClick={() => search()}>{busy && !pick ? 'Searching' : 'Search'}</button>
           </div>
+          {busy && !pick && <p role="status" style={{ fontSize: 13, opacity: 0.75 }}>Checking with the registry. The first search can take up to half a minute.</p>}
 
           {available && !pick && (
             <ul className={s.results}>

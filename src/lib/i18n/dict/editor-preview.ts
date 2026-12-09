@@ -9,6 +9,7 @@ import type { Locale } from '../locales';
 // stay wrapped in a <strong> tag around the translated fragment.
 export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
   en: {
+    previewReady: 'Preview ready', clickToChange: 'Click to change',
     // Build status "cooking" messages, cycled while a build is in flight
     buildMsg1: 'Cooking up your components...',
     buildMsg2: 'Wiring the buttons...',
@@ -92,6 +93,7 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     retryBuildBtn: 'Retry build',
   },
   hi: {
+    previewReady: 'प्रीव्यू तैयार है', clickToChange: 'बदलने के लिए क्लिक करें',
     buildMsg1: 'आपके कॉम्पोनेंट्स बन रहे हैं...',
     buildMsg2: 'बटन्स को वायर किया जा रहा है...',
     buildMsg3: 'पिक्सल्स को उनकी जगह सिखाई जा रही है...',
@@ -163,6 +165,7 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     retryBuildBtn: 'बिल्ड फिर से करें',
   },
   kn: {
+    previewReady: 'ಪ್ರಿವ್ಯೂ ಸಿದ್ಧವಾಗಿದೆ', clickToChange: 'ಬದಲಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ',
     buildMsg1: 'ನಿಮ್ಮ ಕಾಂಪೊನೆಂಟ್‌ಗಳನ್ನು ತಯಾರಿಸಲಾಗುತ್ತಿದೆ...',
     buildMsg2: 'ಬಟನ್‌ಗಳನ್ನು ವೈರ್ ಮಾಡಲಾಗುತ್ತಿದೆ...',
     buildMsg3: 'ಪಿಕ್ಸೆಲ್‌ಗಳಿಗೆ ಎಲ್ಲಿ ಕೂರಬೇಕೆಂದು ಕಲಿಸಲಾಗುತ್ತಿದೆ...',
@@ -234,6 +237,7 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     retryBuildBtn: 'ಬಿಲ್ಡ್ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
   },
   te: {
+    previewReady: 'ప్రివ్యూ సిద్ధంగా ఉంది', clickToChange: 'మార్చడానికి క్లిక్ చేయండి',
     buildMsg1: 'మీ కాంపొనెంట్‌లు తయారవుతున్నాయి...',
     buildMsg2: 'బటన్‌లను వైర్ చేస్తున్నాం...',
     buildMsg3: 'పిక్సెల్స్‌కు ఎక్కడ కూర్చోవాలో నేర్పిస్తున్నాం...',
@@ -305,6 +309,7 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     retryBuildBtn: 'బిల్డ్ మళ్ళీ ప్రయత్నించండి',
   },
   ta: {
+    previewReady: 'முன்னோட்டம் தயார்', clickToChange: 'மாற்ற கிளிக் செய்யவும்',
     buildMsg1: 'உங்கள் காம்போனென்ட்கள் தயாராகின்றன...',
     buildMsg2: 'பட்டன்களை வயரிங் செய்கிறோம்...',
     buildMsg3: 'பிக்சல்களுக்கு எங்கே உட்காரணும்னு சொல்லிக்கொடுக்கிறோம்...',

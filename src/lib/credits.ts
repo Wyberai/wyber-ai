@@ -515,6 +515,14 @@ export function creditCost(action: ActionType, tier: ModelTier = 'default', buil
 }
 
 /**
+ * What a build costs across its size tiers, smallest to largest, for the price table in Settings. Builds are charged by size, so one
+ * flat figure would be wrong; this reads the same tier table the server charges from.
+ */
+export function buildPriceRange(action: 'web-build' | 'mobile-build', tier: ModelTier): { low: number; high: number } {
+  return { low: creditCost(action, tier, 'small'), high: creditCost(action, tier, 'xl') }
+}
+
+/**
  * UI-facing cost estimate — same logic, just renamed for clarity.
  * Pass sizeHint 'small' | 'medium' | 'large' to pick the right action bucket.
  */

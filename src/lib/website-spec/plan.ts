@@ -12,6 +12,7 @@ import type {
 export { seededRandom, languagesFor }
 
 const SCHEMA_BY_INDUSTRY: [RegExp, string][] = [
+  [/kirana|grocery|general store|provision store|supermarket/, 'GroceryStore'],
   [/homestay|guest ?house|hotel|resort|haveli|villa|hostel/, 'LodgingBusiness'],
   [/dental|dentist/, 'Dentist'], [/physio|clinic|doctor|vet/, 'MedicalBusiness'], [/bakery/, 'Bakery'], [/cafe|café|coffee/, 'CafeOrCoffeeShop'],
   [/restaurant|kitchen|dhaba|tiffin|bistro/, 'Restaurant'], [/salon|spa/, 'HealthAndBeautyBusiness'], [/gym|studio/, 'SportsActivityLocation'],
@@ -47,6 +48,10 @@ export interface PlanOptions {
   avoid?: string[]
   /** The art director's skin (see build-spec/look). */
   look?: import('../build-spec/look').Look
+  /** The kind chosen by the Understand step, when it is switched on. */
+  kind?: import('./types').IntentId
+  /** The category playbook is a clinic: use the treatment finder and the phone booking bar. */
+  clinicParts?: boolean
 }
 
 export { feelScore }
@@ -132,7 +137,7 @@ export function layoutFor(d: Direction, seed: string): LayoutPlan {
 
 export function planWebsite(prompt: string, o: PlanOptions): BuildSpec {
   const facts = o.facts ?? {}
-  const brief: IntentBrief = classifyIntent(prompt, facts)
+  const brief: IntentBrief = classifyIntent(prompt, facts, o.kind)
   const bp = BLUEPRINTS[brief.intent]
   const d = pickWebsiteDirection(prompt, o)
   const layout = layoutFor(d, o.seed)
@@ -149,7 +154,8 @@ export function planWebsite(prompt: string, o: PlanOptions): BuildSpec {
         : s.kind === 'steps' ? { min: 3, max: 4 }
         : s.kind === 'faq' ? { min: 4, max: 6 }
         : { min: 0, max: 0 }
-      return { ...s, variant: s.kind === 'services' ? sv : undefined, count }
+      const finder = Boolean(o.clinicParts) && s.kind === 'services'
+      return { ...s, variant: finder ? 'finder' as const : s.kind === 'services' ? sv : undefined, count: finder ? { min: 3, max: 6 } : count }
     })
 
   const images: ImageSlot[] = []
@@ -170,6 +176,7 @@ export function planWebsite(prompt: string, o: PlanOptions): BuildSpec {
 
   return {
     version: 1,
+    ...(o.clinicParts ? { clinicParts: true } : {}),
     look: o.look,
     layout,
     languages: languagesFor(prompt, facts),

@@ -1,8 +1,12 @@
+import { overAiAllowance } from '@/lib/ai-allowance'
+import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
+import { canEditProject } from '@/lib/project-access'
+import { ASSISTANT_FACTS } from '@/lib/assistant-facts'
 
 // 120s: a full-length streamed answer (4k tokens) over a large cached context
 // can brush past 60s — getting killed mid-stream reads as another truncation.
@@ -38,7 +42,7 @@ export async function POST(req: NextRequest) {
       return new Response(JSON.stringify({ error: 'API not configured' }), { status: 500 })
     }
 
-    const body = await req.json()
+    const body = redactDeep(await req.json())
     const {
       prompt,
       fileContext = '',
@@ -65,6 +69,8 @@ export async function POST(req: NextRequest) {
     if (!user) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })
     }
+    const tooMany = await overAiAllowance(user.id)
+    if (tooMany) return tooMany
 
     // ── Step 1: classify (only when the client wasn't sure) ──────────────
     if (!forceChat) {
@@ -87,9 +93,10 @@ export async function POST(req: NextRequest) {
         const admin = await createAdminClient()
         const { data } = await admin
           .from('project_connectors')
-          .select('service')
+          .select('service, user_id')
           .eq('project_id', projectId)
-        connectedServices = (data ?? []).map(r => r.service)
+        // Only connections saved by someone who may change the project (see lib/trusted-connector.ts).
+        for (const r of data ?? []) if (await canEditProject(admin, r.user_id, projectId)) connectedServices.push(r.service)
       } catch { /* best-effort context only */ }
     }
 
@@ -242,6 +249,9 @@ You are in CONVERSATION mode, not build mode. Rules:
 - If they ask "is it done?", "does it work?", or similar — answer from the files and history: if the work genuinely landed, say so; if it never happened, either say plainly that it hasn't run yet and ask if they want it done, or (if they're clearly chasing it) hand off with \`<<BUILD>>\` per the rule above. Never fabricate an explanation for why something "didn't go through".
 - Propose-and-wait ("I'll do X — say go and I'll do it") is ONLY for genuinely ambiguous requests where it's unclear the user wants changes made at all. When you do propose, phrase it as something you WILL do, never as already done — "I've wired that up" would be false in this mode.
 - Be warm, plain-spoken, and direct. No preamble like "Great question!".
+
+${ASSISTANT_FACTS}
+
 ${connectedServices.length ? `\nAlready connected for this project: ${connectedServices.join(', ')}. Treat these as live — never say they're not connected, and never ask the user to paste credentials for a service already in this list (point them to the Connectors/Database tab instead of chat if a key needs to change).` : ''}
 - If the user needs to connect Supabase (or any service) and it's NOT already in the connected list above, do NOT ask them to paste the URL/API key into chat — that panel already has a clear "Find these in Project Settings → API" walkthrough and stores the key securely. Tell them to open the Database (or Connectors) tab in the left sidebar and either auto-provision or paste their own project URL + anon key there.
 - You have the COMPLETE project below: a full path manifest, every file's contents (only the very largest projects fall back to signature outlines for the overflow). You built these files — checking them is YOUR job, done silently from what's below. NEVER ask the user to paste, share, copy, open, or "mention" a file, and never imply you can't see the code; most users never open the code view and cannot do any of that. If a file appears only as an <outline>, answer from its signatures and the files that import it. If they ask for an audit/review, do it directly and report findings.

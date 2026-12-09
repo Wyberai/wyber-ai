@@ -233,7 +233,7 @@ function McpConsole() {
       <div style={{ color: 'var(--brand-accent-hot)', fontSize: 11, marginBottom: 8, paddingLeft: 12, wordBreak: 'break-all' }}>
         https://wyberai.com/api/mcp --header &quot;x-api-key: wyb_•••&quot;
       </div>
-      <div style={{ color: '#22c55e', fontSize: 11, marginBottom: 14 }}>✓ connected · 34 tools available</div>
+      <div style={{ color: '#22c55e', fontSize: 11, marginBottom: 14 }}>✓ connected · 37 tools available</div>
       <div style={{ color: 'var(--brand-text-dim)', fontSize: 11, marginBottom: 8 }}>&gt; &quot;spin up a waitlist app and publish it&quot;</div>
       {[
         { t: 'create_project',  d: 'waitlist-app · react-vite' },

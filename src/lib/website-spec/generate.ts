@@ -1,3 +1,5 @@
+import { checkCopy } from '../build-checks/copy-check'
+import { checkPlan } from '../build-checks/plan-check'
 import { scrubClaims } from '../build-spec/claims'
 import { askForJson } from '../build-spec/ask'
 import { parseFactsFromPrompt, stripFactsSuffix } from '../build-spec/facts'
@@ -5,10 +7,14 @@ import { buildLanguagePrompt, languagesFromReply, validateLanguageReply } from '
 import type { ModelCall, ModelReply } from '../build-spec/types'
 import { buildCopyPrompt, normalizeCopy, validateCopy } from './copy'
 import { askLookBrief, drawLook } from '../build-spec/look'
+import { slopGate, slopGateEnabled } from '../pipeline/slop-gate'
+import { withLaunchPack, summaryFromWebsite } from '../launch-pack'
+import { copyGuidance, lookGuidance, resolvePlaybook, type CategoryPlaybook } from '../reference/playbooks'
 import { claimUnique, designKey, wantsSameDesign, rotateBriefColour, type DesignRegistry } from '../build-spec/design-registry'
 import { repairLengths } from '../build-spec/trim'
 import { planWebsite } from './plan'
 import { renderWebsite, type Translations } from './render'
+import { makeImmersive } from '../immersive-build'
 import { buildTranslatePrompt, completeTranslation, translatable, validateTranslation } from './translate'
 import type { BuildSpec, LangId, OwnerFacts, SiteCopy } from './types'
 
@@ -22,6 +28,8 @@ export interface GenerateDeps {
   writeCopy: ModelCall
   /** Shared record of every design ever built: a build must claim a design nobody has, unless the user asked for the same one. */
   designs?: DesignRegistry | null
+  /** Plan and copy checks (lib/build-checks). Left out, nothing is checked beyond the copy rules. */
+  checks?: { review: ModelCall; onReviewUsage?: (reply: ModelReply) => void }
 }
 export interface GenerateInput {
   prompt: string
@@ -30,6 +38,8 @@ export interface GenerateInput {
   facts?: OwnerFacts
   directionId?: string | null
   avoid?: string[]
+  /** The kind chosen by the Understand step, when it is switched on. */
+  kind?: import('./types').IntentId
 }
 export type GenerateResult =
   | { ok: true; text: string; spec: BuildSpec; usage: { inputTokens: number; outputTokens: number }; notes: string[]; paths: string[] }
@@ -45,6 +55,8 @@ export function websiteLayoutKey(s: BuildSpec): string {
 const TRANSLATE_TIMEOUT_MS = 70000
 /** A little under the route's 220 s spec timeout (WEBSITE_SPEC_TIMEOUT_MS), leaving room to render. */
 const TOTAL_BUDGET_MS = 200000
+/** Past this point there is no time to check the copy and still finish. */
+const CHECK_COPY_BEFORE_MS = 110000
 
 export async function generateWebsite(input: GenerateInput, deps: GenerateDeps): Promise<GenerateResult> {
   const t0 = Date.now()
@@ -52,10 +64,22 @@ export async function generateWebsite(input: GenerateInput, deps: GenerateDeps):
   const onUsage = (r: ModelReply) => { usage.inputTokens += r.inputTokens; usage.outputTokens += r.outputTokens }
   const notes: string[] = []
   let spec: BuildSpec
+  // REFERENCE_PLAYBOOK=on (default off): what the strongest sites in this category do guides the look and the words.
+  let playbook: CategoryPlaybook | null = null
   try {
     // The art director decides how this business should look; a direction the owner chose in Plan Mode is never overridden.
     const facts = input.facts ?? parseFactsFromPrompt(input.prompt)
-    const brief = input.directionId ? null : await askLookBrief(stripFactsSuffix(input.prompt), 'website', deps.writeCopy, onUsage)
+    // Checked before anything is written or a design is claimed, so a rejected plan is never built.
+    let kind = input.kind
+    if (deps.checks) {
+      const checked = await checkPlan(input.prompt, k => planWebsite(input.prompt, { seed: input.seed, facts, kind: k }), kind, deps.checks.review, deps.checks.onReviewUsage)
+      notes.push(...checked.notes)
+      if (!checked.ok) return { ok: false, reason: checked.reason, usage }
+      kind = checked.kind
+    }
+    playbook = await resolvePlaybook(stripFactsSuffix(input.prompt), deps.writeCopy, onUsage)
+    if (playbook) notes.push(`reference: ${playbook.id} playbook (${playbook.id === 'drafted' ? 'drafted, not researched' : playbook.basis.startsWith('Researched') ? 'researched' : 'written from general knowledge'})`)
+    const brief = input.directionId ? null : await askLookBrief(stripFactsSuffix(input.prompt) + (playbook ? `${'\n'}${'\n'}` + lookGuidance(playbook) : ''), 'website', deps.writeCopy, onUsage)
     if (!brief && !input.directionId) notes.push('look: kept the keyword choice')
     // THE RULE: a design that exists is never built again unless the user asked for exactly that. Draw with new seeds until one is free.
     const sameOnPurpose = Boolean(input.directionId) || wantsSameDesign(input.prompt)
@@ -65,7 +89,7 @@ export async function generateWebsite(input: GenerateInput, deps: GenerateDeps):
       seed: input.seed, registry: sameOnPurpose ? null : deps.designs, owner: input.seed, industry: rotatedBrief?.industry, family: rotatedBrief?.palette,
       build: seed => {
         const art = rotatedBrief ? drawLook(rotatedBrief, seed, 'website', { named: !!facts.name, avoid: input.avoid }) : null
-        return planWebsite(input.prompt, { seed, facts, directionId: art?.directionId ?? input.directionId, avoid: input.avoid, look: art?.look })
+        return planWebsite(input.prompt, { seed, facts, directionId: art?.directionId ?? input.directionId, avoid: input.avoid, look: art?.look, kind, clinicParts: playbook?.id === 'dental' })
       },
       keyOf: s => designKey({ directionId: s.direction.id, look: s.look, layout: websiteLayoutKey(s) }),
       directionOf: s => s.direction.id,
@@ -86,13 +110,26 @@ export async function generateWebsite(input: GenerateInput, deps: GenerateDeps):
     langPromise = askForJson<{ languages: string[] }>({ call: deps.writeCopy, system: lp.system, user: lp.user, onUsage, timeoutMs: 20000, attempts: 1, validate: validateLanguageReply })
   }
 
-  const { system, user } = buildCopyPrompt(spec, stripFactsSuffix(input.prompt))
+  const { system, user } = buildCopyPrompt(spec, stripFactsSuffix(input.prompt), playbook ? copyGuidance(playbook) : undefined)
   const written = await askForJson<SiteCopy>({ scrub: scrubClaims, prepare: v => repairLengths(v, validateCopy(spec, v as SiteCopy)),
     call: deps.writeCopy, system, user, onUsage,
     validate: v => validateCopy(spec, v as SiteCopy).map(i => `${i.path}: ${i.message}`),
   })
   if (!written.ok) return { ok: false, reason: 'copy: ' + written.problems.slice(0, 12).map(p => '- ' + p).join('\n'), usage }
-  const copy = normalizeCopy(spec, written.value)
+  let copy = normalizeCopy(spec, written.value)
+  if (deps.checks && Date.now() - t0 > CHECK_COPY_BEFORE_MS) notes.push('copy check: skipped, not enough time left')
+  else if (deps.checks) {
+    const checked = await checkCopy(spec, copy, input.prompt, { write: deps.writeCopy, review: deps.checks.review, onWriteUsage: onUsage, onReviewUsage: deps.checks.onReviewUsage })
+    notes.push(...checked.notes)
+    if (!checked.ok) return { ok: false, reason: checked.reason, usage }
+    copy = checked.copy
+  }
+  // SLOP_GATE=on: every visible string is read for stock phrases, invented proof, dashes and the like; cheap tells are fixed in code and the
+  // rest is sent back once. The result is kept only if it still passes the same length and shape checks as the original copy.
+  if (slopGateEnabled()) {
+    const gated = await slopGate(copy, { call: deps.writeCopy, brief: stripFactsSuffix(input.prompt), onUsage })
+    if (validateCopy(spec, gated.value).length === 0) { copy = gated.value; notes.push(...gated.report.notes) } else notes.push('anti-slop: the cleaned copy broke a length rule, so the original was kept')
+  }
   const chosen = langPromise ? await langPromise : null
   if (chosen?.ok) spec.languages = languagesFromReply(chosen.value)
   else if (chosen) notes.push('languages: kept the rule-based choice')
@@ -119,7 +156,9 @@ export async function generateWebsite(input: GenerateInput, deps: GenerateDeps):
   }
 
   let files: Record<string, string>
-  try { files = renderWebsite(spec, copy, translations).files } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
+  try { files = makeImmersive(renderWebsite(spec, copy, translations).files, input.prompt, 'website') } catch (e) { return { ok: false, reason: 'render: ' + String(e), usage } }
+  // LAUNCH_PACK=on: the 23 project files, the security and launch checklists and a draft privacy policy and terms ship with the first build.
+  files = withLaunchPack('website', files, { name: copy.brand || spec.brief.facts.name || '', prompt: input.prompt, email: spec.brief.facts.email, phone: spec.brief.facts.phone, city: spec.brief.facts.city, plan: summaryFromWebsite(spec, copy, input.prompt) })
 
   // Entry file last, like the sequential path, so a cut-off never loses it.
   const order = Object.keys(files).sort((a, b) => (a === 'src/App.tsx' ? 1 : 0) - (b === 'src/App.tsx' ? 1 : 0))

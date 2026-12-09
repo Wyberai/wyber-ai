@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { FORMS_SERVICE } from '@/lib/app-connect/destinations';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { mayActOnProject } from '@/lib/project-access';
 import { encrypt, decrypt } from '@/lib/secrets-crypto';
+import { clearUntrustedConnector } from '@/lib/trusted-connector'
+import { publicConnector, isPrivateSupabaseKey } from '@/lib/public-connector'
 
 function safeDecrypt(val: string): string | null {
   if (!val) return val
@@ -39,10 +42,8 @@ export async function GET(req: NextRequest) {
     .eq('project_id', projectId)
     .eq('user_id', user.id);
 
-  const connectors = (data || []).map(c => ({
-    ...c,
-    api_key: safeDecrypt(c.api_key),
-  }))
+  // Saved keys stay on the server: see lib/public-connector.ts for the one public exception.
+  const connectors = (data || []).map(c => publicConnector(c, () => safeDecrypt(c.api_key)))
 
   return NextResponse.json({ connectors });
 }
@@ -56,9 +57,16 @@ export async function POST(req: NextRequest) {
   if (typeof projectId !== 'string' || !projectId || typeof service !== 'string' || !service || typeof apiKey !== 'string' || !apiKey.trim()) {
     return NextResponse.json({ error: 'projectId, service and apiKey are required' }, { status: 400 });
   }
+  // Where form entries go is the owner's choice alone and has its own checked address (/api/project-forms).
+  if (service === FORMS_SERVICE) return NextResponse.json({ error: 'Use Business plugins to set this up.' }, { status: 400 });
+  // This key is written into the app's own code, so a private one would be published to the world.
+  if (service === 'supabase' && isPrivateSupabaseKey(apiKey.trim())) {
+    return NextResponse.json({ error: 'That is your Supabase secret (service role) key. Use the anon or publishable key here, and replace the secret key in Supabase if you have shared it.' }, { status: 400 });
+  }
   // Only on a project the caller may change. Otherwise a row could be planted on someone else's project, which then
   // blocks the owner from connecting that service.
   if (!(await mayActOnProject(await createAdminClient(), user.id, projectId))) return NextResponse.json({ error: 'Project not found' }, { status: 404 });
+  await clearUntrustedConnector(await createAdminClient(), projectId, service, user.id);
 
   const { data, error } = await supabase
     .from('project_connectors')
@@ -74,7 +82,7 @@ export async function POST(req: NextRequest) {
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ connector: data });
+  return NextResponse.json({ connector: publicConnector(data, () => apiKey) });
 }
 
 export async function DELETE(req: NextRequest) {
@@ -83,6 +91,12 @@ export async function DELETE(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const { projectId, service } = await req.json();
-  await supabase.from('project_connectors').delete().eq('project_id', projectId).eq('service', service).eq('user_id', user.id);
+  // Disconnecting Supabase also forgets the setup access given with it. Leaving that behind would let WyberAi go on
+  // changing a project the owner believes is disconnected.
+  const services = service === 'supabase' ? ['supabase', 'supabase-oauth'] : [service];
+  for (const name of services) {
+    const { error } = await supabase.from('project_connectors').delete().eq('project_id', projectId).eq('service', name).eq('user_id', user.id);
+    if (error) return NextResponse.json({ error: 'Could not disconnect. Please try again.' }, { status: 500 });
+  }
   return NextResponse.json({ success: true });
 }

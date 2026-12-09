@@ -47,6 +47,7 @@ export const SDK_54_VERSIONS: Record<string, string> = {
   'expo-camera': '~16.1.6',
   'expo-location': '~18.1.5',
   'expo-haptics': '~14.1.4',
+  'expo-notifications': '~0.32.12',
   'expo-clipboard': '~7.1.4',
   'expo-sharing': '~13.1.4',
   'expo-file-system': '~18.1.8',

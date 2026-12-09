@@ -30,8 +30,10 @@ export function decrypt(stored: string): string {
   return Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8')
 }
 
-// Returns "sk-...4f2a" style masked preview — never the full value
+// Returns a masked preview, never the full value, and never most of it: a short secret shows nothing, a medium one only its last
+// four characters, and only a long one (a real API key) also shows the start, like "sk-...4f2a".
 export function mask(plaintext: string): string {
-  if (plaintext.length <= 8) return '••••••••'
+  if (plaintext.length < 12) return '••••••••'
+  if (plaintext.length < 24) return '••••••••' + plaintext.slice(-4)
   return plaintext.slice(0, 3) + '...' + plaintext.slice(-4)
 }

@@ -33,7 +33,7 @@ interface DeliverableRow {
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Your project',
+  title: { absolute: 'Your project' },
   robots: { index: false, follow: false },
 }
 
