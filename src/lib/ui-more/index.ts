@@ -1,5 +1,8 @@
 // The extra component library: small pieces and sections added to the UI kit. Each batch file exports an array of pieces; this file joins them.
 import type { Piece, PieceMeta } from './define'
+import { PLANNING, COMMERCE } from './appbiz'
+import { WEB_NAV, COMPARE, INTEGRATIONS_MORE, TIMELINES, VISIT } from './web3'
+import { BLOG, GALLERIES, NEWSLETTER } from './web2'
 import { TEAM, LISTINGS, BANNERS } from './web1'
 import { ONBOARDING, SETTINGS, MESSAGING } from './appflows'
 import { APP_NAV, FEEDBACK } from './appnav'
@@ -40,6 +43,16 @@ export const ALL_PIECES: Piece[] = [
   ...TEAM,
   ...LISTINGS,
   ...BANNERS,
+  ...BLOG,
+  ...GALLERIES,
+  ...NEWSLETTER,
+  ...WEB_NAV,
+  ...COMPARE,
+  ...INTEGRATIONS_MORE,
+  ...TIMELINES,
+  ...VISIT,
+  ...PLANNING,
+  ...COMMERCE,
 ]
 
 export const MORE_META: PieceMeta[] = ALL_PIECES.map(p => p.meta)
