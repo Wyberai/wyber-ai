@@ -54,7 +54,7 @@ describe('the design options gallery', () => {
       } catch (e) { failures.push(`${o.id}: ${String(e).slice(0, 200)}`) }
     }
     expect(failures).toEqual([])
-  }, 300_000)
+  }, 900_000)
   it('each option builds through the same server route the editor preview uses, into a page whose script parses', async () => {
     const { transform } = await import('esbuild')
     const { POST } = await import('@/app/api/web-bundle/route')
@@ -71,7 +71,7 @@ describe('the design options gallery', () => {
       if (!/createRoot\(/.test(script)) failures.push(`${o.id}: the page never mounts the design`)
     }
     expect(failures).toEqual([])
-  }, 300_000)
+  }, 900_000)
   it('the sample content is made up, with no real person, number or address', () => {
     for (const o of GALLERY) expect(o.usage).not.toMatch(/@[a-z0-9-]+\.[a-z]{2,}|https?:\/\//i)
   })

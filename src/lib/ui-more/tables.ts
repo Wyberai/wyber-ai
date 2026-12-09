@@ -53,8 +53,8 @@ export function TablePeopleStatus({ rows = [] }: { rows?: TbRow[] }) {
     </div>
   )
 }`),
-  t('TableDetailsList', 'name and value pairs', 'The details of one thing as rows of a name and its value, for a side panel or a profile.', `<TableDetailsList title="Order #1042" rows={[{ label: 'Customer', value: 'Meera Iyer' }, { label: 'Placed', value: '12 March, 4:10 pm' }, { label: 'Total', value: 'Rs 1,850' }, { label: 'Payment', value: 'UPI, paid' }, { label: 'Delivery', value: 'Home, Baner' }]} />`, String.raw`
-export function TableDetailsList({ title = 'Order #1042', rows = [] }: { title?: string; rows?: { label: string; value: React.ReactNode }[] }) {
+  t('TableDetailsList', 'name and value pairs', 'The details of one thing as rows of a name and its value, for a side panel or a profile.', `<TableDetailsList title="Order 1042" rows={[{ label: 'Customer', value: 'Meera Iyer' }, { label: 'Placed', value: '12 March, 4:10 pm' }, { label: 'Total', value: 'Rs 1,850' }, { label: 'Payment', value: 'UPI, paid' }, { label: 'Delivery', value: 'Home, Baner' }]} />`, String.raw`
+export function TableDetailsList({ title = 'Order 1042', rows = [] }: { title?: string; rows?: { label: string; value: React.ReactNode }[] }) {
   return (
     <section className="max-w-md rounded-2xl border border-border bg-card">
       <h3 className="border-b border-border px-5 py-4 text-sm font-medium text-foreground">{title}</h3>
@@ -78,7 +78,7 @@ export function ListRowActions({ items = [], onEdit, onDelete }: { items?: { tit
     </ul>
   )
 }`, 5),
-  t('ListGroupedByDay', 'grouped under day headings', 'Entries grouped under Today, Yesterday and older days, each heading sticking as you scroll.', `<ListGroupedByDay groups={[{ day: 'Today', items: [{ text: 'Invoice #1042 paid', time: '4:10 pm' }, { text: 'New booking added', time: '11:32 am' }] }, { day: 'Yesterday', items: [{ text: 'Stock order sent', time: '6:45 pm' }, { text: 'Customer note added', time: '2:05 pm' }] }, { day: '10 March', items: [{ text: 'Price list updated', time: '9:30 am' }] }]} />`, String.raw`
+  t('ListGroupedByDay', 'grouped under day headings', 'Entries grouped under Today, Yesterday and older days, each heading sticking as you scroll.', `<ListGroupedByDay groups={[{ day: 'Today', items: [{ text: 'Invoice 1042 paid', time: '4:10 pm' }, { text: 'New booking added', time: '11:32 am' }] }, { day: 'Yesterday', items: [{ text: 'Stock order sent', time: '6:45 pm' }, { text: 'Customer note added', time: '2:05 pm' }] }, { day: '10 March', items: [{ text: 'Price list updated', time: '9:30 am' }] }]} />`, String.raw`
 export function ListGroupedByDay({ groups = [] }: { groups?: { day: string; items: { text: string; time?: string }[] }[] }) {
   return (
     <div className="max-h-96 overflow-y-auto rounded-2xl border border-border bg-card">
@@ -106,7 +106,7 @@ export function ListReorder({ items = [], onChange }: { items?: string[]; onChan
     </ol>
   )
 }`, 5),
-  t('TableOpenRows', 'rows that open for more', 'Each row opens to show more detail underneath, one at a time.', `<TableOpenRows rows={[{ title: 'Order #1042', right: 'Rs 1,850', more: 'Full service and a new chain. Collected on Saturday by Meera.' }, { title: 'Order #1041', right: 'Rs 640', more: 'Puncture repair, both wheels.' }, { title: 'Order #1040', right: 'Rs 2,200', more: 'Brake pads, gear cable and a tune.' }]} />`, String.raw`
+  t('TableOpenRows', 'rows that open for more', 'Each row opens to show more detail underneath, one at a time.', `<TableOpenRows rows={[{ title: 'Order 1042', right: 'Rs 1,850', more: 'Full service and a new chain. Collected on Saturday by Meera.' }, { title: 'Order 1041', right: 'Rs 640', more: 'Puncture repair, both wheels.' }, { title: 'Order 1040', right: 'Rs 2,200', more: 'Brake pads, gear cable and a tune.' }]} />`, String.raw`
 export function TableOpenRows({ rows = [] }: { rows?: { title: string; right?: string; more: string }[] }) {
   const [open, setOpen] = useState<number | null>(0)
   return (

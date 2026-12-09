@@ -129,7 +129,7 @@ export function NavOnThisPage({ items = [], title = 'On this page' }: { items?: 
     <nav aria-label={title} className="w-56 text-sm"><p className="mb-3 font-medium text-foreground">{title}</p><ul className="space-y-1 border-l border-border">{items.map(i => <li key={i.id}><a href={'#' + i.id} onClick={() => setOn(i.id)} aria-current={on === i.id ? 'true' : undefined} className={cn('-ml-px block border-l-2 py-1.5 pl-4 transition-colors FOCUS', on === i.id ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>{i.label}</a></li>)}</ul></nav>
   )
 }`, 4),
-  n('NavClosableTabs', 'open items as closable tabs', 'Tabs for the things you have open, each with a small close button, and one that adds another.', '<NavClosableTabs tabs={["Order #1042", "Anita Deshmukh", "Price list"]} />', String.raw`
+  n('NavClosableTabs', 'open items as closable tabs', 'Tabs for the things you have open, each with a small close button, and one that adds another.', '<NavClosableTabs tabs={["Order 1042", "Anita Deshmukh", "Price list"]} />', String.raw`
 export function NavClosableTabs({ tabs = [], onClose }: { tabs?: string[]; onClose?: (t: string) => void }) {
   const [list, setList] = useState(tabs)
   const [on, setOn] = useState(tabs[0] ?? '')

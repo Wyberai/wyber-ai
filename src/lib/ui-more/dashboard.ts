@@ -54,7 +54,7 @@ export function DashWelcomeToday({ name = 'Asha', summary = 'You have 6 bookings
     </div>
   )
 }`, 5),
-  d('DashActivityFeed', 'who did what, newest first', 'A feed of what happened, with a small icon, the line, and how long ago.', '<DashActivityFeed items={[{ text: "Meera paid invoice #1042", when: "2 min ago", kind: "money" }, { text: "New booking for Saturday, 4 pm", when: "18 min ago", kind: "calendar" }, { text: "Kabir left a 5 star review", when: "1 hour ago", kind: "star" }, { text: "Stock of chain oil is low", when: "3 hours ago", kind: "alert" }]} />', String.raw`
+  d('DashActivityFeed', 'who did what, newest first', 'A feed of what happened, with a small icon, the line, and how long ago.', '<DashActivityFeed items={[{ text: "Meera paid invoice 1042", when: "2 min ago", kind: "money" }, { text: "New booking for Saturday, 4 pm", when: "18 min ago", kind: "calendar" }, { text: "Kabir left a 5 star review", when: "1 hour ago", kind: "star" }, { text: "Stock of chain oil is low", when: "3 hours ago", kind: "alert" }]} />', String.raw`
 export function DashActivityFeed({ title = 'Recent activity', items = [] }: { title?: string; items?: { text: string; when: string; kind?: string }[] }) {
   const icons: Record<string, React.ComponentType<{ className?: string }>> = { money: IcWallet, calendar: IcCalendar, star: IcStar, alert: IcAlertTriangle, user: IcUser, mail: IcMail }
   return (
