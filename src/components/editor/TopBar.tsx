@@ -317,7 +317,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
         // Say plainly what a visitor will meet when the app looks finished and is not (a shop that takes no money, records that are not kept).
         const live = useEditorStore.getState();
         const notes = publishNotices(project?.name ?? '', live.files as Record<string, { content?: string }>, live.connectors.some(c => c.service === 'supabase' || c.service === 'cloud-database'));
-        if (data.signInWarning) notes.unshift({ id: 'sign-in-address', text: String(data.signInWarning) });
+        if (data.signInWarning) notes.unshift({ id: 'sign-in-address', text: String(data.signInWarning), fixIn: 'database' });
         setPublishNotes(notes);
         if (notes.length) setShowShareModal(true);
         fetch('/api/security/rls-scan', {
@@ -686,8 +686,8 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
                       <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
                         {publishNotes.map(n => (
                           <li key={n.id}>{n.text}{' '}
-                            <button type="button" onClick={() => { setShowShareModal(false); window.dispatchEvent(new CustomEvent(n.fixIn === 'database' ? 'wyber-open-supabase' : 'wyber-open-panel-tab', { detail: 'payments' })); }}
-                              style={{ background: 'none', border: 'none', padding: 0, color: '#fbbf24', textDecoration: 'underline', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' }}>{n.fixIn === 'database' ? 'Connect a database' : 'Open Payments'}</button>
+                            {n.fixIn && <button type="button" onClick={() => { setShowShareModal(false); window.dispatchEvent(new CustomEvent(n.fixIn === 'database' ? 'wyber-open-supabase' : 'wyber-open-panel-tab', { detail: 'payments' })); }}
+                              style={{ background: 'none', border: 'none', padding: 0, color: '#fbbf24', textDecoration: 'underline', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' }}>{n.id === 'sign-in-address' ? 'Open Login & data' : n.fixIn === 'database' ? 'Connect a database' : 'Open Payments'}</button>}
                           </li>
                         ))}
                       </ul>

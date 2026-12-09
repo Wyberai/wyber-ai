@@ -36,3 +36,11 @@ describe('what is left before real people can sign up', () => {
     expect(readFileSync('src/app/api/publish/route.ts', 'utf8')).toContain('setupWarning(')
   })
 })
+
+describe('the box after publishing links to the right place', () => {
+  it('sends a sign-in warning to Login & data, and shows no payment link for other notes', () => {
+    const bar = readFileSync('src/components/editor/TopBar.tsx', 'utf8')
+    expect(bar).toContain("'Open Login & data'")
+    expect(bar).toContain('{n.fixIn && <button')
+  })
+})

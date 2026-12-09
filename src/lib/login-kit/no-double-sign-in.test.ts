@@ -25,3 +25,9 @@ describe('one sign-in, never two', () => {
     expect(chat).not.toContain('Connect Supabase for real auth and database')
   })
 })
+
+describe('a form that is already there is not sold again', () => {
+  it('drops the contact form suggestion for a site that has one', () => {
+    expect(readFileSync('src/components/editor/ChatPanel.tsx', 'utf8')).toContain("...(hasForm ? [] : ['Add a contact form'])")
+  })
+})

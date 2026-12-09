@@ -151,6 +151,9 @@ export function CloudTab({ projectId }: { projectId: string }) {
     }, 10000)
   }
 
+  // New ones are switched off, so someone with none is shown nothing here: the login above is the way to keep data.
+  if (wyberCloudCreationPaused() && databases.length === 0 && !error) return null
+
   return (
     <div className="wy-journey w-full h-full flex flex-col bg-slate-900 text-white overflow-hidden">
       {/* Header */}
