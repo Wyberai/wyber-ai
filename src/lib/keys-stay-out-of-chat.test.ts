@@ -23,6 +23,9 @@ describe('keys never travel on from a typed message', () => {
     expect(existsSync(file)).toBe(true)
     expect(readFileSync(file, 'utf8')).toMatch(/redactDeep\(/)
   })
+  it.each(['shared/WyberChatbot', 'shared/SupportChat', 'editor/CanvasChat'])('%s hides a key before showing it back', box => {
+    expect(readFileSync(`src/components/${box}.tsx`, 'utf8')).toContain('redactText(')
+  })
   it('never cleans the places where a key is meant to be entered', () => {
     for (const route of ['secrets', 'own-key', 'app-functions/payments', 'connectors']) {
       expect(readFileSync(`src/app/api/${route}/route.ts`, 'utf8')).not.toContain('redactDeep')
