@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { requireOrgCapability, type OrgRole } from '@/lib/orgs/rbac'
 import { logAuditEvent } from '@/lib/orgs/audit'
+import { memberChangeRefusal, countOwners } from '@/lib/orgs/guards'
 import { sendTeamInviteEmail } from '@/lib/email'
 
 type Params = { params: Promise<{ orgId: string }> }
@@ -46,6 +47,11 @@ export async function POST(req: NextRequest, { params }: Params) {
     afterAnswer(sendTeamInviteEmail(email, user!.email ?? 'A teammate', org?.name ?? 'your team', `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com'}/dashboard`).catch(() => {}))
     return NextResponse.json({ invited: true, pending: true })
   }
+
+  // Inviting someone who is already in the team changes their role, so the same rules apply as for changing it directly.
+  const { data: current } = await db.from('organization_members').select('role').eq('org_id', orgId).eq('user_id', existingUser.id).maybeSingle()
+  const refused = memberChangeRefusal({ actor: check.role, target: (current?.role as OrgRole | undefined) ?? null, newRole: role, owners: await countOwners(db, orgId) })
+  if (refused) return NextResponse.json({ error: refused.error }, { status: refused.status })
 
   const { data: inserted, error } = await db
     .from('organization_members')
