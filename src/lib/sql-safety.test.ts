@@ -64,3 +64,30 @@ describe('what a build may run on its own', () => {
     expect(m).toMatch(/back up/)
   })
 })
+
+describe('saving a copy before a risky change', () => {
+  const FIXED = new Date('2026-12-09T15:30:00Z')
+  it('names the tables whose records a change could destroy', async () => {
+    const { affectedTables } = await import('./sql-safety')
+    const risks = sqlRisks('drop table orders; delete from customers; alter table items drop column note; update tickets set a = 1; create policy "p" on t for all using (true);')
+    expect(affectedTables(risks).sort()).toEqual(['customers', 'items', 'orders', 'tickets'])
+  })
+  it('writes a script that copies each into the wyber_backup schema first, and skips a table that is not there', async () => {
+    const { backupFirstSql } = await import('./sql-safety')
+    const out = backupFirstSql(sqlRisks('drop table orders;'), FIXED)
+    expect(out).toContain('create schema if not exists wyber_backup;')
+    expect(out).toContain('create table wyber_backup."orders_202612091530" as table public."orders"')
+    expect(out).toContain(`to_regclass('public."orders"') is not null`)
+  })
+  it('has nothing to save for a change that only weakens protection, or names an odd table', async () => {
+    const { backupFirstSql } = await import('./sql-safety')
+    expect(backupFirstSql(sqlRisks('alter table t disable row level security;'))).toBe('')
+    expect(backupFirstSql(sqlRisks(`drop table "we'ird;name";`))).toBe('')
+  })
+  it('tells the person what the copy is and is not', () => {
+    const msg = riskMessage(sqlRisks('drop table orders;'))
+    expect(msg).toMatch(/saving a copy of the affected tables inside your own database/)
+    expect(msg).toMatch(/not a full backup/)
+    expect(riskMessage(sqlRisks('alter table t disable row level security;'))).toMatch(/Back up your data first/)
+  })
+})

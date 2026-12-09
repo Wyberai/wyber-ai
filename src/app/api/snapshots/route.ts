@@ -1,6 +1,7 @@
 import { isInternalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { canEditProject } from '@/lib/project-access'
 
 // Internal callers (the MCP save_snapshot/list_snapshots tools) have no
 // browser session — they authenticate with X-Scheduler-Secret +
@@ -47,6 +48,9 @@ export async function POST(req: NextRequest) {
   const body = await req.json()
   const { project_id, label, files } = body as { project_id: string; label?: string; files: Record<string, unknown> }
   if (!project_id || !files) return NextResponse.json({ error: 'project_id and files required' }, { status: 400 })
+
+  // A snapshot can only be saved into a project this person may change.
+  if (!(await canEditProject(supabase, user.id, project_id))) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
 
   const { data, error } = await supabase
     .from('project_snapshots')

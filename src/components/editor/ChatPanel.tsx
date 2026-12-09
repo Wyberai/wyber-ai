@@ -20,7 +20,7 @@ import { useRef, useEffect, useState, useCallback, memo, useMemo, type ReactNode
 import { shouldOfferDatabase } from '@/lib/data-mode';
 import { AutoCheckBanner } from './AutoCheckBanner';
 import { redactSecrets, isSecretFileName, HIDDEN_KEY_NOTICE } from '@/lib/redact-secrets';
-import { riskMessage, sqlRisks, type SqlRisk } from '@/lib/sql-safety';
+import { riskMessage, sqlRisks, backupFirstSql, type SqlRisk } from '@/lib/sql-safety';
 import { mergeSchemaFile, SCHEMA_PATH } from '@/lib/schema-file';
 import { parseGenerationOutput, parseEditBlocks, cleanStreamingDisplay, extractProgressLines, extractReasoning } from '@/lib/file-parser';
 import { applyEdits } from '@/lib/patch-applier';
@@ -2448,7 +2448,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
           body: JSON.stringify({ projectId: resolvedProjectId, sql: schemaSql }),
         }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string; risks?: SqlRisk[] }) => {
           if (d.reason === 'needs-confirmation' && d.risks?.length) {
-            addMessage({ id: uid(), role: 'assistant', content: riskMessage(d.risks) + '\n\n```sql\n' + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
+            addMessage({ id: uid(), role: 'assistant', content: riskMessage(d.risks) + '\n\n```sql\n' + backupFirstSql(d.risks) + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
           } else if (d.applied) {
             addMessage({ id: uid(), role: 'assistant', content: t('dbSetupAutoMsgCloud'), timestamp: Date.now(), status: 'done' });
           } else if (d.reason === 'no-cloud-database' || d.reason === 'no-credentials') {
@@ -2464,7 +2464,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
           body: JSON.stringify({ projectId: resolvedProjectId, sql: schemaSql }),
         }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string; risks?: SqlRisk[] }) => {
           if (d.reason === 'needs-confirmation' && d.risks?.length) {
-            addMessage({ id: uid(), role: 'assistant', content: riskMessage(d.risks) + '\n\n```sql\n' + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
+            addMessage({ id: uid(), role: 'assistant', content: riskMessage(d.risks) + '\n\n```sql\n' + backupFirstSql(d.risks) + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
           } else if (d.applied) {
             addMessage({ id: uid(), role: 'assistant', content: t('dbSetupAutoMsg'), timestamp: Date.now(), status: 'done' });
           } else if (d.reason === 'oauth-expired') {

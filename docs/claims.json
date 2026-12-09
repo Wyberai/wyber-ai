@@ -1,0 +1,359 @@
+{
+  "about": "Every claim we make in public about prompt to business and Developer mode, and what proves it. A claim marked proven-fakes has passing tests against stand-in services only; proven-live has a dated run on the live site; unproven may be mentioned only in the safe wording; do-not-claim is never said. src/lib/claims.test.ts checks that cited tests and journeys exist, that proven claims have evidence, and that the places listed under surfaces never use a forbidden phrase.",
+  "surfaces": [
+    "src/app/press/prompt-to-business/page.tsx",
+    "docs/day1-post-day100.md",
+    "docs/developer-mode-reel-caption.md"
+  ],
+  "claims": [
+    {
+      "id": "login-and-database",
+      "claim": "Login and a database on your own Supabase",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/lib/login-kit/login-kit.test.ts"
+        },
+        {
+          "type": "test",
+          "file": "src/lib/login-kit/login-kit.live.test.ts"
+        }
+      ],
+      "notProven": "Signing in and seeing a saved record on two devices with a real account (journey 3).",
+      "saySafely": "Login and database, set up on your own Supabase"
+    },
+    {
+      "id": "team-roles",
+      "claim": "Team roles: owner, admin, member, viewer",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/app/api/orgs/orgs-authz.test.ts",
+          "contains": "an admin cannot make themselves an owner"
+        },
+        {
+          "type": "test",
+          "file": "src/lib/orgs/rbac.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "customer-list-and-portal",
+      "claim": "A customer list and a client portal",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/app/api/portal/portal-authz.test.ts"
+        },
+        {
+          "type": "test",
+          "file": "src/app/api/clients/tenant-isolation.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "payments-own-keys",
+      "claim": "Payments with your own Razorpay, Stripe or Dodo keys",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/lib/app-functions/payment-scenarios.live.test.ts"
+        },
+        {
+          "type": "test",
+          "file": "src/lib/integrations/key-matrix.test.ts"
+        },
+        {
+          "type": "test",
+          "file": "src/lib/app-functions/stripe-webhook.test.ts"
+        }
+      ],
+      "notProven": "A real payment accepted by the real provider (journey 4).",
+      "saySafely": "Payments with your own Razorpay, Stripe or Dodo keys",
+      "mustNotSay": [
+        "tested with (live|real) money",
+        "(live|real) payments? (tested|verified|proven)"
+      ]
+    },
+    {
+      "id": "subscriptions-invoices-receipts",
+      "claim": "Subscriptions, invoices and receipts",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/lib/app-functions/subscriptions.test.ts"
+        },
+        {
+          "type": "test",
+          "file": "src/lib/app-functions/invoice.test.ts"
+        },
+        {
+          "type": "test",
+          "file": "src/lib/app-functions/receipts.test.ts"
+        }
+      ],
+      "notProven": "A real renewal, receipt email or invoice arriving."
+    },
+    {
+      "id": "bills-from-daily-records",
+      "claim": "Monthly bills worked out from daily records",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/lib/release-check/release-check.test.ts",
+          "contains": "every business can do its job"
+        }
+      ]
+    },
+    {
+      "id": "sheets",
+      "claim": "Enquiries and records go to your own Google Sheet",
+      "status": "proven-live",
+      "evidence": [
+        {
+          "type": "manual",
+          "date": "2026-12-09",
+          "note": "A row arrived in a real Google Sheet from a published app on the live site."
+        },
+        {
+          "type": "test",
+          "file": "src/lib/app-connect/app-connect.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "keys-encrypted",
+      "claim": "Your keys are stored encrypted and never shown in full",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/lib/secrets-crypto.test.ts"
+        },
+        {
+          "type": "test",
+          "file": "src/lib/exit-package/exit-package.test.ts",
+          "contains": "lists setting names and never values"
+        }
+      ]
+    },
+    {
+      "id": "exit-and-return",
+      "claim": "Leave with your app and records in one file, and come back to it",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/lib/exit-package/exit-package.test.ts",
+          "contains": "round trip"
+        },
+        {
+          "type": "test",
+          "file": "src/lib/exit-package/journey.test.ts"
+        },
+        {
+          "type": "test",
+          "file": "src/lib/exit-package/journey-click.live.test.ts"
+        },
+        {
+          "type": "journey",
+          "ref": "5"
+        }
+      ],
+      "notProven": "A restore into a real Supabase database (run journey 5 and 5b on a test project). Logins and uploaded files are not in the copy.",
+      "saySafely": "Take your app and records with you in one file; coming back only adds records to empty tables",
+      "mustNotSay": [
+        "logins? (are |is )?(included|carried|come back)",
+        "everything (comes|moves) (with|across)"
+      ]
+    },
+    {
+      "id": "safe-database-changes",
+      "claim": "Database changes that could destroy data are held back",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/lib/sql-safety.test.ts"
+        },
+        {
+          "type": "test",
+          "file": "src/lib/apply-sql.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "copy-before-risky-change",
+      "claim": "A change that could destroy records is held back, and comes with a script that saves a copy of those tables first",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/lib/sql-safety.test.ts",
+          "contains": "saving a copy before a risky change"
+        }
+      ],
+      "notProven": "The copy script run against a real Supabase database. It is a script the owner runs, not an automatic backup.",
+      "saySafely": "Risky database changes are held back, with a script that saves a copy of the affected tables first"
+    },
+    {
+      "id": "connectors-explained",
+      "claim": "Every connector says what it is for and when you need it",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/lib/day100/explain.test.ts",
+          "contains": "explains every connector on the panel"
+        }
+      ]
+    },
+    {
+      "id": "day100-path",
+      "claim": "The chat suggests the next step your app needs, with the reason",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/lib/day100/path.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "two-factor",
+      "claim": "Two-factor sign-in with recovery codes",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/app/api/ownership.signed-in.test.ts",
+          "contains": "two-factor settings"
+        }
+      ],
+      "notProven": "Two-factor gates pages only. API routes accept a password-only session, so it protects the screens, not direct API calls.",
+      "saySafely": "Two-factor sign-in for the screens"
+    },
+    {
+      "id": "sealed-published-apps",
+      "claim": "Published apps run in a sealed frame",
+      "status": "proven-live",
+      "evidence": [
+        {
+          "type": "journey",
+          "ref": "2"
+        },
+        {
+          "type": "manual",
+          "date": "2026-12-09",
+          "note": "Journey 2 passed on the live site after promoting."
+        }
+      ]
+    },
+    {
+      "id": "security-scan-rls",
+      "claim": "A check that tries your live database the way a stranger would",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/lib/rls-scan.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "developer-mode-actions",
+      "claim": "Developer mode: one-click checks that find real problems and do not accuse a clean app",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/lib/dev-actions/dev-actions.test.ts"
+        },
+        {
+          "type": "test",
+          "file": "src/lib/dev-actions/every-action.test.ts"
+        }
+      ],
+      "notProven": "Accuracy on other people's real-world code, and AI-backed actions against real model output."
+    },
+    {
+      "id": "github-push",
+      "claim": "Push your app to your own GitHub",
+      "status": "proven-fakes",
+      "evidence": [
+        {
+          "type": "test",
+          "file": "src/lib/github/github-failures.test.ts"
+        }
+      ],
+      "notProven": "A push on a real account.",
+      "saySafely": "Connect your GitHub"
+    },
+    {
+      "id": "crowd",
+      "claim": "Handles a crowd / load",
+      "status": "do-not-claim",
+      "why": "No load test has ever been run.",
+      "mustNotSay": [
+        "handles? (a |any )?(crowd|traffic|load)",
+        "load[- ]tested",
+        "scales? to (millions|thousands)"
+      ]
+    },
+    {
+      "id": "google-signin-in-added-login",
+      "claim": "Google sign-in in the added login",
+      "status": "do-not-claim",
+      "why": "Not built or tested.",
+      "mustNotSay": [
+        "google (sign|log)[- ]?in (in|for|on) (your|the) (app|login)",
+        "sign in with google"
+      ]
+    },
+    {
+      "id": "custom-bill-amount",
+      "claim": "A customer paying any amount or a custom bill",
+      "status": "do-not-claim",
+      "why": "The gateway sells fixed price-list items.",
+      "mustNotSay": [
+        "pay any amount",
+        "custom (bill )?amount"
+      ]
+    },
+    {
+      "id": "generated-saas-real-data",
+      "claim": "A generated SaaS keeps real data without sign-in",
+      "status": "do-not-claim",
+      "why": "It is a demo until sign-in and a database are added.",
+      "mustNotSay": [
+        "saas (that )?keeps real data"
+      ]
+    },
+    {
+      "id": "automatic-backups",
+      "claim": "Automatic backups, or undo for a database change",
+      "status": "do-not-claim",
+      "why": "Not built. There is a download of the rows and no restore of logins or files.",
+      "mustNotSay": [
+        "automatic(ally)? back(s|ed)? ?up",
+        "undo (a |any )?(database|schema) change",
+        "one-click restore of (your )?database"
+      ]
+    },
+    {
+      "id": "payment-reconciliation",
+      "claim": "Payments are reconciled against your records",
+      "status": "do-not-claim",
+      "why": "Not built: nothing compares provider payments with recorded orders.",
+      "mustNotSay": [
+        "reconcil"
+      ]
+    }
+  ]
+}
