@@ -48,13 +48,20 @@ const PRODUCT_IDS_INR: Record<string, string | undefined> = {
 // reports the same revenue to Meta CAPI). `cur` tells the webhook/client which
 // currency the value is in.
 
+/** What the person is told. Never Dodo's own text, and never the names of our settings: those go to the founder. */
+const CANNOT_START = 'We could not start the payment. Nothing was charged. Please try again in a few minutes.'
+const NOT_AVAILABLE = 'Payments are not available right now. Nothing was charged. Please try again later.'
+
 export async function POST(req: NextRequest) {
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    const { planKey, currency } = await req.json() as { planKey: string; currency?: 'USD' | 'INR' }
+    const asked = await req.json().catch(() => ({})) as { planKey?: unknown; currency?: 'USD' | 'INR' }
+    const { currency } = asked
+    if (typeof asked.planKey !== 'string' || !/^[a-z0-9_]{3,40}$/.test(asked.planKey)) return NextResponse.json({ error: 'That plan is not available.' }, { status: 400 })
+    const planKey: string = asked.planKey
 
     // Block a second subscription checkout for a plan the user already has
     // active — confirmed live: nothing here stopped a customer from creating
@@ -90,19 +97,26 @@ export async function POST(req: NextRequest) {
     const wantInr = currency === 'INR' && inrAllowed && !!PRODUCT_IDS_INR[planKey]
     const productId = wantInr ? PRODUCT_IDS_INR[planKey] : PRODUCT_IDS[planKey]
     if (!productId) {
-      return NextResponse.json({ error: `Product not configured: ${planKey}. Add the matching DODO_PRODUCT_* env var.` }, { status: 503 })
+      // An unknown plan is the visitor's mistake; a known plan with no product set up is ours, and the founder needs to hear it.
+      if (!(planKey in PRODUCT_IDS)) return NextResponse.json({ error: 'That plan is not available.' }, { status: 400 })
+      await alertFounder({ source: 'server', message: `Someone tried to buy ${planKey} but its Dodo product is not set up (add the matching DODO_PRODUCT_* setting).`, path: 'POST /api/dodo/checkout' })
+      return NextResponse.json({ error: NOT_AVAILABLE }, { status: 503 })
     }
     const chargeCurrency: 'USD' | 'INR' = wantInr ? 'INR' : 'USD'
     const value = (chargeCurrency === 'INR' ? PLAN_VALUE_INR[planKey] : PLAN_VALUE[planKey]) ?? 0
 
     const apiKey = process.env.DODO_PAYMENTS_API_KEY || ''
-    if (!apiKey) return NextResponse.json({ error: 'DODO_PAYMENTS_API_KEY not set' }, { status: 503 })
+    if (!apiKey) {
+      await alertFounder({ source: 'server', message: 'Someone tried to pay but DODO_PAYMENTS_API_KEY is not set.', path: 'POST /api/dodo/checkout' })
+      return NextResponse.json({ error: NOT_AVAILABLE }, { status: 503 })
+    }
 
     const origin = req.headers.get('origin') || 'https://wyberai.com'
     const isTopup = planKey.startsWith('topup_')
 
     const res = await fetch('https://live.dodopayments.com/checkouts', {
       method: 'POST',
+      signal: AbortSignal.timeout(20_000),
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
@@ -115,10 +129,19 @@ export async function POST(req: NextRequest) {
       }),
     })
 
-    const data = await res.json() as { checkout_url?: string; url?: string; payment_link?: string; [k: string]: unknown }
-    if (!res.ok) return NextResponse.json({ error: `Dodo: ${JSON.stringify(data)}` }, { status: 500 })
+    const raw = await res.text().catch(() => '')
+    let data: { checkout_url?: string; url?: string; payment_link?: string; [k: string]: unknown } = {}
+    try { const parsed = JSON.parse(raw); if (parsed && typeof parsed === 'object') data = parsed } catch { /* a web page or nothing: handled below */ }
+    if (!res.ok) {
+      await alertFounder({ source: 'server', message: `Dodo refused to start a payment for ${planKey} (HTTP ${res.status}): ${raw.slice(0, 300)}`, path: 'POST /api/dodo/checkout' })
+      return NextResponse.json({ error: CANNOT_START }, { status: res.status >= 500 ? 502 : 400 })
+    }
 
     const url = data.checkout_url || data.url || data.payment_link
+    if (!url || typeof url !== 'string') {
+      await alertFounder({ source: 'server', message: `Dodo said yes for ${planKey} but sent no checkout address: ${raw.slice(0, 300)}`, path: 'POST /api/dodo/checkout' })
+      return NextResponse.json({ error: CANNOT_START }, { status: 502 })
+    }
 
     // Log the attempt for cart-abandonment recovery (email-drip cron nudges
     // anyone unconverted 1-24h later). checkout_attempts has RLS with no
@@ -132,6 +155,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ url })
   } catch (err) {
     await alertFounder({ source: 'server', message: `Someone could not start paying: ${String(err)}`, path: 'POST /api/dodo/checkout' })
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    return NextResponse.json({ error: CANNOT_START }, { status: 502 })
   }
 }

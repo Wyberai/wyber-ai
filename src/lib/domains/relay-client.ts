@@ -23,6 +23,8 @@ export interface RelayClientOptions {
   secret: string
   currency?: 'USD' | 'INR'
   fetchImpl?: Fetch
+  /** How long one call may take before it is given up on. Default 30 seconds. */
+  timeoutMs?: number
   now?: () => number
   env?: Record<string, string | undefined>
 }
@@ -76,6 +78,7 @@ export class RelayDomainsClient implements DomainsProvider {
           'x-relay-signature': signRelayBody(this.opts.secret, ts, body),
         },
         body,
+        signal: AbortSignal.timeout(this.opts.timeoutMs ?? 30_000),
       })
     } catch (e) {
       throw new ProviderError(`Domain service unreachable: ${e instanceof Error ? e.message : String(e)}`, true)

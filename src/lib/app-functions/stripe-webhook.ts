@@ -15,6 +15,8 @@ export async function createStripeWebhook(secretKey: string, address: string, ht
   try {
     const list = await http(`${API}?limit=100`, { method: 'GET', headers })
     if (list.status >= 300) return null
+    // Read the list before anything is made: an endpoint made and then not handed over cannot be undone and would send every event twice.
+    const old = (JSON.parse(list.text) as { data?: { id: string; url: string }[] }).data ?? []
     const body = new URLSearchParams({ url: address })
     STRIPE_EVENTS.forEach((event, i) => body.append(`enabled_events[${i}]`, event))
     const made = await http(API, { method: 'POST', headers, body: body.toString() })
@@ -22,7 +24,6 @@ export async function createStripeWebhook(secretKey: string, address: string, ht
     const created = JSON.parse(made.text) as { id?: string; secret?: string }
     if (!created.secret) return null
     // Stripe shows a secret only once, so an older endpoint at the same address is of no use and would send everything twice.
-    const old = (JSON.parse(list.text) as { data?: { id: string; url: string }[] }).data ?? []
     for (const e of old) if (e.url === address && e.id !== created.id) await http(`${API}/${encodeURIComponent(e.id)}`, { method: 'DELETE', headers }).catch(() => undefined)
     return created.secret
   } catch {
