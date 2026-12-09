@@ -30,7 +30,9 @@ export async function POST(req: NextRequest) {
     const { allowed } = await rateLimitDb(rateLimitKey, user ? 30 : 12, 60000)
     if (!allowed) return NextResponse.json({ error: 'Too many requests. Please wait a minute.' }, { status: 429 })
 
-    const formData = await req.formData()
+    // Anything that is not an upload (an empty body, the wrong content type) is the caller's mistake, not a crash.
+    const formData = await req.formData().catch(() => null)
+    if (!formData) return NextResponse.json({ error: 'No audio provided' }, { status: 400 })
     const audio = formData.get('audio')
     if (!(audio instanceof Blob)) {
       return NextResponse.json({ error: 'No audio provided' }, { status: 400 })

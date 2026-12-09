@@ -7,13 +7,15 @@ const URL = 'https://wyberai.com/press/prompt-to-business'
 const TITLE = 'WyberAi moves from prompt to code to prompt to business'
 const SUMMARY = 'Say what your business does and WyberAi builds the whole thing: the screens and everything behind them, from sign-in and customer records to bills and payments.'
 const PUBLISHED = '2026-12-09'
+// A page that sets its own openGraph replaces the site's default card, so it must bring its own picture or shares show a bare link.
+const SHARE_IMAGE = 'https://wyberai.com/api/og?title=Prompt%20to%20business&sub=Describe%20your%20business.%20Get%20one%20that%20works%20like%20day%20100.'
 
 export const metadata: Metadata = {
   title: { absolute: 'WyberAi moves from prompt to code to prompt to business' },
   description: SUMMARY,
   alternates: { canonical: URL },
-  openGraph: { type: 'article', url: URL, title: TITLE, description: SUMMARY, publishedTime: PUBLISHED },
-  twitter: { card: 'summary_large_image', title: TITLE, description: SUMMARY },
+  openGraph: { type: 'article', url: URL, title: TITLE, description: SUMMARY, publishedTime: PUBLISHED, images: [{ url: SHARE_IMAGE, width: 1200, height: 630, alt: 'WyberAi: prompt to business' }] },
+  twitter: { card: 'summary_large_image', title: TITLE, description: SUMMARY, images: [SHARE_IMAGE] },
 }
 
 const jsonLd = {
