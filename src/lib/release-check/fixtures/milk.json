@@ -1,8 +1,8 @@
 {
  "spec": {
   "look": {
-   "hue": 145.1,
-   "family": "forest",
+   "hue": 201.5,
+   "family": "sky",
    "type": "humanist",
    "fonts": {
     "display": "Fredoka",
@@ -11,7 +11,7 @@
     "displayTracking": "0em"
    },
    "radius": "1.5rem",
-   "why": "A dairy owner in Nashik will tap in litres each morning and print monthly bills, so it needs a clear, low-clutter working tool with a friendly, fresh green feel that suits dairy and farming rather than a cold finance look."
+   "why": "A dairy owner logging litres each morning on a phone needs a fast, legible, low-clutter working tool with a friendly, fresh milk-white and soft-blue feel, not a warm earthy look or a cold finance dashboard."
   },
   "version": 1,
   "brief": {
@@ -40,21 +40,21 @@
   "blueprint": "tracker"
  },
  "model": {
-  "appName": "Doodh Hisab",
+  "appName": "Milk Round",
   "tagline": "Daily litres for every house, and a monthly bill for each one.",
-  "homeIntro": "Add each house with its rate per litre. Note the litres you gave every morning. At the end of the month, make the bills from those litres and mark them paid as the money comes in.",
+  "homeIntro": "Add each house with its rate per litre. Note the litres given every morning. At the end of the month, make each house its bill from the litres you logged and mark it paid as the money comes in.",
   "entities": [
    {
     "id": "houses",
     "label": "Houses",
     "singular": "House",
     "title": "name",
-    "blurb": "Each house you deliver to, with its own rate per litre.",
+    "blurb": "Every house you deliver to, with its own rate per litre.",
     "contact": "phone",
     "fields": [
      {
       "id": "name",
-      "label": "House name",
+      "label": "House",
       "type": "text",
       "required": true
      },
@@ -65,7 +65,7 @@
      },
      {
       "id": "address",
-      "label": "Lane or address",
+      "label": "Address or lane",
       "type": "text"
      },
      {
@@ -75,6 +75,11 @@
       "required": true
      },
      {
+      "id": "usual",
+      "label": "Usual litres per day",
+      "type": "number"
+     },
+     {
       "id": "note",
       "label": "Note",
       "type": "longtext"
@@ -82,32 +87,33 @@
     ],
     "sample": [
      {
-      "name": "Joshi",
-      "phone": "90000 00001",
-      "address": "Gangapur Road, flat 4",
-      "rate": 56,
-      "note": "Leave the packet at the door"
-     },
-     {
       "name": "Kulkarni",
-      "phone": "90000 00002",
-      "address": "College Road, bungalow 2",
-      "rate": 60,
-      "note": ""
+      "phone": "90000 00001",
+      "address": "Gangapur Road",
+      "rate": 62,
+      "usual": 1.5,
+      "note": "Bell at the gate"
      },
      {
       "name": "Patil",
-      "phone": "90000 00003",
-      "address": "Panchavati, near the temple",
-      "rate": 52,
-      "note": ""
+      "phone": "90000 00002",
+      "address": "College Road",
+      "rate": 60,
+      "usual": 1
      },
      {
       "name": "Deshmukh",
+      "phone": "90000 00003",
+      "address": "Panchavati",
+      "rate": 64,
+      "usual": 2
+     },
+     {
+      "name": "Joshi",
       "phone": "90000 00004",
-      "address": "Indira Nagar, house 17",
-      "rate": 58,
-      "note": "Pays at the start of the month"
+      "address": "Indira Nagar",
+      "rate": 60,
+      "usual": 0.5
      }
     ]
    },
@@ -115,12 +121,12 @@
     "id": "deliveries",
     "label": "Deliveries",
     "singular": "Delivery",
-    "title": "what",
+    "title": "delivery",
     "blurb": "Litres given to a house on a day.",
     "fields": [
      {
-      "id": "what",
-      "label": "Entry",
+      "id": "delivery",
+      "label": "Delivery",
       "type": "text",
       "required": true
      },
@@ -146,44 +152,40 @@
      {
       "id": "note",
       "label": "Note",
-      "type": "text"
+      "type": "longtext"
      }
     ],
     "sample": [
      {
-      "what": "Joshi morning",
-      "house": "Joshi",
-      "date": "today",
-      "litres": 1,
-      "note": ""
-     },
-     {
-      "what": "Kulkarni morning",
+      "delivery": "Kulkarni morning",
       "house": "Kulkarni",
       "date": "today",
-      "litres": 2,
-      "note": "Guests at home"
+      "litres": 1.5
      },
      {
-      "what": "Patil morning",
+      "delivery": "Patil morning",
       "house": "Patil",
-      "date": "-1d",
-      "litres": 1.5,
-      "note": ""
+      "date": "today",
+      "litres": 1
      },
      {
-      "what": "Deshmukh morning",
+      "delivery": "Deshmukh morning",
       "house": "Deshmukh",
       "date": "-1d",
-      "litres": 1,
-      "note": ""
+      "litres": 2.5,
+      "note": "Guests at home, extra half litre"
      },
      {
-      "what": "Joshi morning",
+      "delivery": "Joshi morning",
       "house": "Joshi",
+      "date": "-1d",
+      "litres": 0.5
+     },
+     {
+      "delivery": "Kulkarni morning",
+      "house": "Kulkarni",
       "date": "-2d",
-      "litres": 1,
-      "note": ""
+      "litres": 1.5
      }
     ]
    },
@@ -195,7 +197,7 @@
     "blurb": "Monthly bill for each house, with its due date and status.",
     "status": "status",
     "due": "due",
-    "amount": "total",
+    "amount": "amount",
     "finalStatuses": [
      "Paid"
     ],
@@ -216,8 +218,7 @@
      {
       "id": "date",
       "label": "Bill date",
-      "type": "date",
-      "required": true
+      "type": "date"
      },
      {
       "id": "due",
@@ -236,44 +237,50 @@
       "required": true
      },
      {
-      "id": "total",
-      "label": "Total",
+      "id": "amount",
+      "label": "Amount",
       "type": "money",
       "required": true
+     },
+     {
+      "id": "note",
+      "label": "Note",
+      "type": "longtext"
      }
     ],
     "sample": [
      {
-      "title": "Joshi - last month",
-      "house": "Joshi",
-      "date": "-20d",
-      "due": "-5d",
-      "status": "Unpaid",
-      "total": 1736
-     },
-     {
-      "title": "Kulkarni - last month",
+      "title": "Kulkarni, previous month",
       "house": "Kulkarni",
       "date": "-20d",
       "due": "-5d",
-      "status": "Paid",
-      "total": 1860
-     },
-     {
-      "title": "Patil - last month",
-      "house": "Patil",
-      "date": "-3d",
-      "due": "+7d",
       "status": "Unpaid",
-      "total": 1612
+      "amount": 2790
      },
      {
-      "title": "Deshmukh - last month",
+      "title": "Patil, previous month",
+      "house": "Patil",
+      "date": "-20d",
+      "due": "-5d",
+      "status": "Paid",
+      "amount": 1860
+     },
+     {
+      "title": "Deshmukh, previous month",
       "house": "Deshmukh",
-      "date": "-12d",
-      "due": "+2d",
+      "date": "-20d",
+      "due": "+5d",
       "status": "Part paid",
-      "total": 1798
+      "amount": 3968,
+      "note": "Part amount received in cash"
+     },
+     {
+      "title": "Joshi, previous month",
+      "house": "Joshi",
+      "date": "-20d",
+      "due": "+5d",
+      "status": "Unpaid",
+      "amount": 930
      }
     ]
    }
@@ -284,12 +291,24 @@
     "label": "Unpaid amount",
     "kind": "sumWhere",
     "entity": "bills",
-    "field": "total",
+    "field": "amount",
     "money": true,
     "where": {
      "field": "status",
-     "op": "eq",
-     "value": "Unpaid"
+     "op": "neq",
+     "value": "Paid"
+    }
+   },
+   {
+    "id": "overdueAmount",
+    "label": "Overdue amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "amount",
+    "money": true,
+    "where": {
+     "field": "due",
+     "op": "overdue"
     }
    },
    {
@@ -303,20 +322,8 @@
     }
    },
    {
-    "id": "overdueAmount",
-    "label": "Overdue amount",
-    "kind": "sumWhere",
-    "entity": "bills",
-    "field": "total",
-    "money": true,
-    "where": {
-     "field": "due",
-     "op": "overdue"
-    }
-   },
-   {
     "id": "litresLogged",
-    "label": "Litres delivered",
+    "label": "Litres logged",
     "kind": "sum",
     "entity": "deliveries",
     "field": "litres"
@@ -332,7 +339,7 @@
    "bills": "bills",
    "billParty": "house",
    "billDate": "date",
-   "billAmount": "total"
+   "billAmount": "amount"
   }
  }
 }

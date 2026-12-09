@@ -3,15 +3,15 @@
   "look": {
    "hue": 201.3,
    "family": "sky",
-   "type": "grotesk",
+   "type": "geometric",
    "fonts": {
-    "display": "Clash Grotesk",
+    "display": "Clash Display",
     "body": "Satoshi",
     "displayWeight": 500,
-    "displayTracking": "-0.02em"
+    "displayTracking": "-0.01em"
    },
    "radius": "1rem",
-   "why": "A small water-delivery operator needs a fast, precise daily-entry and billing tool, so a clean light interface with fresh sky-blue accents suggests water and trust while a neutral grotesque keeps numbers and tables easy to read."
+   "why": "A water-jar supplier's daily delivery log and monthly billing is a quick, repetitive working tool, so it needs a clean, precise, light interface with a fresh water-like blue that signals reliability without feeling corporate or cold."
   },
   "version": 1,
   "brief": {
@@ -40,16 +40,16 @@
   "blueprint": "tracker"
  },
  "model": {
-  "appName": "Jar Ledger",
-  "tagline": "Daily water jar deliveries and monthly bills for each office",
-  "homeIntro": "Add each office with its price per jar, note the jars you deliver every day, then make the monthly bills from those deliveries. Unpaid and overdue amounts are worked out from the bills you have saved.",
+  "appName": "Jar Book",
+  "tagline": "Daily jar deliveries and monthly bills for each office",
+  "homeIntro": "Log the jars you drop at each office every day. Each office has its own price per jar, and the monthly bill is worked out from the deliveries. Check which bills are still unpaid or past their due date.",
   "entities": [
    {
     "id": "offices",
     "label": "Offices",
     "singular": "Office",
     "title": "name",
-    "blurb": "Offices you supply, each with its own price per jar.",
+    "blurb": "The offices you supply, with the price each one pays per jar.",
     "contact": "phone",
     "fields": [
      {
@@ -59,64 +59,64 @@
       "required": true
      },
      {
-      "id": "phone",
-      "label": "Phone",
-      "type": "phone"
-     },
-     {
-      "id": "price",
-      "label": "Price per jar",
-      "type": "money",
-      "required": true
-     },
-     {
-      "id": "person",
-      "label": "Contact person",
-      "type": "text"
-     },
-     {
       "id": "area",
       "label": "Area",
       "type": "text"
      },
      {
+      "id": "contactPerson",
+      "label": "Contact person",
+      "type": "text"
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "rate",
+      "label": "Price per jar",
+      "type": "money",
+      "required": true
+     },
+     {
       "id": "note",
-      "label": "Note",
+      "label": "Delivery note",
       "type": "longtext"
      }
     ],
     "sample": [
      {
-      "name": "Rao and Sons Associates",
-      "phone": "90000 00001",
-      "price": 30,
-      "person": "Mr. Rao",
-      "area": "Banjara Hills",
-      "note": "Deliver before 10 in the morning"
-     },
-     {
-      "name": "Mehta Software Works",
-      "phone": "90000 00002",
-      "price": 28,
-      "person": "Accounts desk",
+      "name": "Sai Tech Solutions",
       "area": "Madhapur",
-      "note": ""
+      "contactPerson": "Ramesh",
+      "phone": "90000 00001",
+      "rate": 40,
+      "note": "Deliver before 10 am, third floor pantry"
      },
      {
-      "name": "Sai Krishna Clinic",
+      "name": "Banjara Law Chambers",
+      "area": "Banjara Hills",
+      "contactPerson": "Fatima",
+      "phone": "90000 00002",
+      "rate": 45,
+      "note": "Ask for reception"
+     },
+     {
+      "name": "Green Leaf Clinic",
+      "area": "Kondapur",
+      "contactPerson": "Dr. Anil",
       "phone": "90000 00003",
-      "price": 35,
-      "person": "Reception",
-      "area": "Kukatpally",
-      "note": "Leave jars at the front desk"
+      "rate": 35,
+      "note": ""
      },
      {
-      "name": "Greenleaf Exports",
+      "name": "Charminar Traders",
+      "area": "Abids",
+      "contactPerson": "Imran",
       "phone": "90000 00004",
-      "price": 32,
-      "person": "Office manager",
-      "area": "Gachibowli",
-      "note": ""
+      "rate": 38,
+      "note": "Collect empty jars at each visit"
      }
     ]
    },
@@ -125,11 +125,11 @@
     "label": "Deliveries",
     "singular": "Delivery",
     "title": "slip",
-    "blurb": "Jars delivered to each office, day by day.",
+    "blurb": "One row for each drop of jars at an office.",
     "fields": [
      {
       "id": "slip",
-      "label": "Delivery note",
+      "label": "Delivery slip",
       "type": "text",
       "required": true
      },
@@ -153,6 +153,11 @@
       "required": true
      },
      {
+      "id": "empties",
+      "label": "Empty jars taken back",
+      "type": "number"
+     },
+     {
       "id": "note",
       "label": "Note",
       "type": "longtext"
@@ -160,38 +165,43 @@
     ],
     "sample": [
      {
-      "slip": "Note 101",
-      "office": "Rao and Sons Associates",
-      "date": "today",
-      "jars": 4,
+      "slip": "Slip 101",
+      "office": "Sai Tech Solutions",
+      "date": "-4d",
+      "jars": 12,
+      "empties": 10,
       "note": ""
      },
      {
-      "slip": "Note 102",
-      "office": "Mehta Software Works",
-      "date": "today",
-      "jars": 10,
-      "note": ""
-     },
-     {
-      "slip": "Note 103",
-      "office": "Sai Krishna Clinic",
-      "date": "-1d",
-      "jars": 3,
-      "note": "Left at front desk"
-     },
-     {
-      "slip": "Note 104",
-      "office": "Greenleaf Exports",
-      "date": "-2d",
-      "jars": 6,
-      "note": ""
-     },
-     {
-      "slip": "Note 105",
-      "office": "Rao and Sons Associates",
+      "slip": "Slip 102",
+      "office": "Banjara Law Chambers",
       "date": "-3d",
-      "jars": 4,
+      "jars": 6,
+      "empties": 6,
+      "note": ""
+     },
+     {
+      "slip": "Slip 103",
+      "office": "Green Leaf Clinic",
+      "date": "-2d",
+      "jars": 8,
+      "empties": 5,
+      "note": "3 empties still at the clinic"
+     },
+     {
+      "slip": "Slip 104",
+      "office": "Charminar Traders",
+      "date": "-1d",
+      "jars": 10,
+      "empties": 10,
+      "note": ""
+     },
+     {
+      "slip": "Slip 105",
+      "office": "Sai Tech Solutions",
+      "date": "today",
+      "jars": 12,
+      "empties": 12,
       "note": ""
      }
     ]
@@ -200,8 +210,8 @@
     "id": "bills",
     "label": "Bills",
     "singular": "Bill",
-    "title": "title",
-    "blurb": "Monthly bills made from the jars delivered to each office.",
+    "title": "billName",
+    "blurb": "The monthly bill for each office, with due date and payment status.",
     "status": "status",
     "due": "due",
     "amount": "total",
@@ -210,7 +220,7 @@
     ],
     "fields": [
      {
-      "id": "title",
+      "id": "billName",
       "label": "Bill",
       "type": "text",
       "required": true
@@ -246,51 +256,67 @@
      },
      {
       "id": "total",
-      "label": "Amount owed",
+      "label": "Bill total",
       "type": "money",
       "required": true
+     },
+     {
+      "id": "received",
+      "label": "Received so far",
+      "type": "money"
      }
     ],
     "sample": [
      {
-      "title": "Rao and Sons Associates - last month",
-      "office": "Rao and Sons Associates",
+      "billName": "Sai Tech Solutions - last month",
+      "office": "Sai Tech Solutions",
       "date": "-20d",
       "due": "-5d",
       "status": "Unpaid",
-      "total": 3600
+      "total": 10400,
+      "received": 0
      },
      {
-      "title": "Mehta Software Works - last month",
-      "office": "Mehta Software Works",
-      "date": "-20d",
-      "due": "+10d",
-      "status": "Part paid",
-      "total": 5040
-     },
-     {
-      "title": "Sai Krishna Clinic - last month",
-      "office": "Sai Krishna Clinic",
-      "date": "-20d",
-      "due": "+10d",
-      "status": "Unpaid",
-      "total": 2800
-     },
-     {
-      "title": "Greenleaf Exports - last month",
-      "office": "Greenleaf Exports",
+      "billName": "Banjara Law Chambers - last month",
+      "office": "Banjara Law Chambers",
       "date": "-20d",
       "due": "-2d",
+      "status": "Part paid",
+      "total": 5400,
+      "received": 3000
+     },
+     {
+      "billName": "Green Leaf Clinic - last month",
+      "office": "Green Leaf Clinic",
+      "date": "-20d",
+      "due": "+8d",
+      "status": "Unpaid",
+      "total": 4200,
+      "received": 0
+     },
+     {
+      "billName": "Charminar Traders - last month",
+      "office": "Charminar Traders",
+      "date": "-20d",
+      "due": "-5d",
       "status": "Paid",
-      "total": 3840
+      "total": 6840,
+      "received": 6840
      }
     ]
    }
   ],
   "metrics": [
    {
-    "id": "unpaidAmount",
-    "label": "Amount still to collect",
+    "id": "jarsDelivered",
+    "label": "Jars delivered (all logged)",
+    "kind": "sum",
+    "entity": "deliveries",
+    "field": "jars"
+   },
+   {
+    "id": "notPaid",
+    "label": "Billed, not yet marked Paid",
     "kind": "sumWhere",
     "entity": "bills",
     "field": "total",
@@ -302,8 +328,18 @@
     }
    },
    {
+    "id": "overdueBills",
+    "label": "Bills past due date",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
     "id": "overdueAmount",
-    "label": "Overdue amount",
+    "label": "Amount on bills past due date",
     "kind": "sumWhere",
     "entity": "bills",
     "field": "total",
@@ -312,32 +348,11 @@
      "field": "due",
      "op": "overdue"
     }
-   },
-   {
-    "id": "overdueBills",
-    "label": "Overdue bills",
-    "kind": "countWhere",
-    "entity": "bills",
-    "where": {
-     "field": "due",
-     "op": "overdue"
-    }
-   },
-   {
-    "id": "partPaidBills",
-    "label": "Part paid bills",
-    "kind": "countWhere",
-    "entity": "bills",
-    "where": {
-     "field": "status",
-     "op": "eq",
-     "value": "Part paid"
-    }
    }
   ],
   "billRun": {
    "party": "offices",
-   "rate": "price",
+   "rate": "rate",
    "source": "deliveries",
    "sourceParty": "office",
    "sourceDate": "date",

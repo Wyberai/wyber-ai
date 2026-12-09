@@ -12,7 +12,7 @@
      "displayTracking": "-0.035em"
     },
     "radius": "0.125rem",
-    "why": "Independent gym owners in India need a fast, no-nonsense tool for fees and check-ins, so a bright, precise interface with confident colour blocks and a modern grotesque conveys energy and reliability without feeling like heavy enterprise software."
+    "why": "Gym owners in India need a fast, no-nonsense tool for fees and check-ins, so a light, clear, dashboard-led look with confident grotesk type and a focused indigo accent signals reliability and control without feeling like a corporate or fitness-cliché brand."
    },
    "version": 1,
    "kind": "saas",
@@ -144,21 +144,21 @@
    },
    "currency": "₹",
    "notBuilt": [
-    "monthly plans for the gym owners (collecting subscription payments)"
+    "monthly paid plans for gym owners (collecting subscription payments)"
    ]
   },
   {
    "app": {
     "appName": "Gym Desk",
     "tagline": "Members, fees and daily check-ins for your gym",
-    "homeIntro": "Keep your member list, see whose fees have run out, record who walked in today and track what each member still owes.",
+    "homeIntro": "Keep every member, their plan and the date their fee runs out in one place. Note who came in today, and see which bills are still unpaid.",
     "entities": [
      {
       "id": "members",
       "label": "Members",
       "singular": "Member",
       "title": "name",
-      "blurb": "Everyone who has joined your gym, with plan and fee expiry date.",
+      "blurb": "Everyone who has joined the gym, with plan, batch and the date their fee is paid till.",
       "status": "status",
       "due": "validTill",
       "contact": "phone",
@@ -168,7 +168,7 @@
       "fields": [
        {
         "id": "name",
-        "label": "Name",
+        "label": "Member name",
         "type": "text",
         "required": true
        },
@@ -189,6 +189,31 @@
         ]
        },
        {
+        "id": "batch",
+        "label": "Batch",
+        "type": "select",
+        "options": [
+         "Morning",
+         "Afternoon",
+         "Evening"
+        ]
+       },
+       {
+        "id": "joined",
+        "label": "Joined on",
+        "type": "date"
+       },
+       {
+        "id": "validTill",
+        "label": "Fee paid till",
+        "type": "date"
+       },
+       {
+        "id": "fee",
+        "label": "Plan fee",
+        "type": "money"
+       },
+       {
         "id": "status",
         "label": "Status",
         "type": "select",
@@ -199,26 +224,6 @@
         ]
        },
        {
-        "id": "joined",
-        "label": "Joined on",
-        "type": "date"
-       },
-       {
-        "id": "validTill",
-        "label": "Fees valid till",
-        "type": "date"
-       },
-       {
-        "id": "slot",
-        "label": "Usual slot",
-        "type": "select",
-        "options": [
-         "Morning",
-         "Afternoon",
-         "Evening"
-        ]
-       },
-       {
         "id": "notes",
         "label": "Notes",
         "type": "longtext"
@@ -226,54 +231,59 @@
       ],
       "sample": [
        {
-        "name": "Rohit Sharma",
+        "name": "Rohan Mehta",
         "phone": "90000 00001",
         "plan": "Monthly",
+        "batch": "Morning",
+        "joined": "-60d",
+        "validTill": "-3d",
+        "fee": 1500,
         "status": "Active",
-        "joined": "-120d",
-        "validTill": "-5d",
-        "slot": "Morning",
-        "notes": "Fees pending for this month"
+        "notes": "Fee reminder pending"
        },
        {
         "name": "Priya Nair",
         "phone": "90000 00002",
         "plan": "Quarterly",
+        "batch": "Evening",
+        "joined": "-40d",
+        "validTill": "+50d",
+        "fee": 4000,
         "status": "Active",
-        "joined": "-60d",
-        "validTill": "+30d",
-        "slot": "Evening",
         "notes": ""
        },
        {
-        "name": "Imran Qureshi",
+        "name": "Imran Sheikh",
         "phone": "90000 00003",
         "plan": "Monthly",
+        "batch": "Morning",
+        "joined": "-90d",
+        "validTill": "+20d",
+        "fee": 1500,
         "status": "Active",
-        "joined": "-200d",
-        "validTill": "+12d",
-        "slot": "Morning",
-        "notes": "Knee injury, avoid heavy squats"
+        "notes": ""
        },
        {
-        "name": "Sneha Kulkarni",
+        "name": "Kavita Joshi",
         "phone": "90000 00004",
-        "plan": "Yearly",
+        "plan": "Monthly",
+        "batch": "Afternoon",
+        "joined": "-2d",
+        "validTill": "+28d",
+        "fee": 1500,
         "status": "Active",
-        "joined": "-10d",
-        "validTill": "+355d",
-        "slot": "Afternoon",
-        "notes": ""
+        "notes": "New joiner"
        },
        {
         "name": "Arjun Reddy",
         "phone": "90000 00005",
         "plan": "Half-yearly",
-        "status": "Left",
-        "joined": "-300d",
-        "validTill": "-45d",
-        "slot": "Evening",
-        "notes": "Moved to another city"
+        "batch": "Evening",
+        "joined": "-200d",
+        "validTill": "-8d",
+        "fee": 8000,
+        "status": "On hold",
+        "notes": "Travelling for work"
        }
       ]
      },
@@ -291,31 +301,21 @@
         "required": true
        },
        {
+        "id": "member",
+        "label": "Member record",
+        "type": "ref",
+        "ref": "members"
+       },
+       {
         "id": "date",
         "label": "Date",
         "type": "date",
         "required": true
        },
        {
-        "id": "slot",
-        "label": "Slot",
-        "type": "select",
-        "options": [
-         "Morning",
-         "Afternoon",
-         "Evening"
-        ]
-       },
-       {
-        "id": "workout",
-        "label": "Workout",
-        "type": "select",
-        "options": [
-         "Weights",
-         "Cardio",
-         "Classes",
-         "Trainer session"
-        ]
+        "id": "timeIn",
+        "label": "Time in",
+        "type": "text"
        },
        {
         "id": "notes",
@@ -325,31 +325,38 @@
       ],
       "sample": [
        {
-        "name": "Rohit Sharma",
+        "name": "Rohan Mehta",
+        "member": "Rohan Mehta",
         "date": "today",
-        "slot": "Morning",
-        "workout": "Weights",
+        "timeIn": "06:15",
+        "notes": ""
+       },
+       {
+        "name": "Imran Sheikh",
+        "member": "Imran Sheikh",
+        "date": "today",
+        "timeIn": "06:40",
         "notes": ""
        },
        {
         "name": "Priya Nair",
+        "member": "Priya Nair",
         "date": "today",
-        "slot": "Evening",
-        "workout": "Classes",
+        "timeIn": "18:30",
         "notes": ""
        },
        {
-        "name": "Imran Qureshi",
+        "name": "Kavita Joshi",
+        "member": "Kavita Joshi",
         "date": "-1d",
-        "slot": "Morning",
-        "workout": "Cardio",
-        "notes": "Short session"
+        "timeIn": "15:10",
+        "notes": "First week"
        },
        {
-        "name": "Sneha Kulkarni",
+        "name": "Imran Sheikh",
+        "member": "Imran Sheikh",
         "date": "-1d",
-        "slot": "Afternoon",
-        "workout": "Trainer session",
+        "timeIn": "06:35",
         "notes": ""
        }
       ]
@@ -359,10 +366,10 @@
       "label": "Bills",
       "singular": "Bill",
       "title": "customer",
-      "blurb": "Fees billed to members and what is still owed.",
+      "blurb": "Fees and charges owed by members, with a due date and status.",
       "status": "status",
       "due": "due",
-      "amount": "amountOwed",
+      "amount": "owed",
       "contact": "phone",
       "finalStatuses": [
        "Paid"
@@ -387,7 +394,7 @@
        },
        {
         "id": "date",
-        "label": "Date",
+        "label": "Bill date",
         "type": "date"
        },
        {
@@ -403,10 +410,11 @@
          "Unpaid",
          "Part paid",
          "Paid"
-        ]
+        ],
+        "required": true
        },
        {
-        "id": "amountOwed",
+        "id": "owed",
         "label": "Amount owed",
         "type": "money"
        }
@@ -423,40 +431,49 @@
       ],
       "sample": [
        {
-        "customer": "Rohit Sharma",
-        "member": "Rohit Sharma",
+        "customer": "Rohan Mehta",
+        "member": "Rohan Mehta",
         "phone": "90000 00001",
-        "date": "-40d",
-        "due": "-10d",
+        "date": "-12d",
+        "due": "-5d",
         "status": "Unpaid",
-        "amountOwed": 3500
+        "owed": 1500
        },
        {
         "customer": "Priya Nair",
         "member": "Priya Nair",
         "phone": "90000 00002",
-        "date": "-20d",
-        "due": "+5d",
+        "date": "-6d",
+        "due": "+4d",
         "status": "Part paid",
-        "amountOwed": 4000
+        "owed": 2000
        },
        {
-        "customer": "Imran Qureshi",
-        "member": "Imran Qureshi",
+        "customer": "Imran Sheikh",
+        "member": "Imran Sheikh",
         "phone": "90000 00003",
-        "date": "-30d",
-        "due": "-15d",
+        "date": "-20d",
+        "due": "-10d",
         "status": "Paid",
-        "amountOwed": 0
+        "owed": 0
        },
        {
-        "customer": "Sneha Kulkarni",
-        "member": "Sneha Kulkarni",
+        "customer": "Kavita Joshi",
+        "member": "Kavita Joshi",
         "phone": "90000 00004",
-        "date": "today",
-        "due": "+7d",
+        "date": "-2d",
+        "due": "+6d",
         "status": "Unpaid",
-        "amountOwed": 2500
+        "owed": 1000
+       },
+       {
+        "customer": "Arjun Reddy",
+        "member": "Arjun Reddy",
+        "phone": "90000 00005",
+        "date": "-25d",
+        "due": "-12d",
+        "status": "Unpaid",
+        "owed": 6000
        }
       ]
      },
@@ -465,7 +482,7 @@
       "label": "Bill lines",
       "singular": "Line",
       "title": "item",
-      "blurb": "Items on each bill, such as plan fee or admission fee.",
+      "blurb": "What each bill is made of: plan fee, admission, training sessions.",
       "fields": [
        {
         "id": "bill",
@@ -498,39 +515,39 @@
       ],
       "sample": [
        {
-        "bill": "Rohit Sharma",
-        "item": "Monthly fee",
+        "bill": "Rohan Mehta",
+        "item": "Monthly membership",
         "quantity": 1,
-        "rate": 2500,
-        "amount": 2500
+        "rate": 1500,
+        "amount": 1500
        },
        {
-        "bill": "Rohit Sharma",
+        "bill": "Priya Nair",
+        "item": "Quarterly membership",
+        "quantity": 1,
+        "rate": 4000,
+        "amount": 4000
+       },
+       {
+        "bill": "Imran Sheikh",
+        "item": "Monthly membership",
+        "quantity": 1,
+        "rate": 1500,
+        "amount": 1500
+       },
+       {
+        "bill": "Kavita Joshi",
         "item": "Admission fee",
         "quantity": 1,
         "rate": 1000,
         "amount": 1000
        },
        {
-        "bill": "Priya Nair",
-        "item": "Quarterly fee",
-        "quantity": 1,
-        "rate": 7500,
-        "amount": 7500
-       },
-       {
-        "bill": "Imran Qureshi",
-        "item": "Monthly fee",
-        "quantity": 1,
-        "rate": 2500,
-        "amount": 2500
-       },
-       {
-        "bill": "Sneha Kulkarni",
-        "item": "Monthly fee",
-        "quantity": 1,
-        "rate": 2500,
-        "amount": 2500
+        "bill": "Arjun Reddy",
+        "item": "Personal training session",
+        "quantity": 12,
+        "rate": 500,
+        "amount": 6000
        }
       ]
      }
@@ -538,10 +555,10 @@
     "metrics": [
      {
       "id": "unpaidAmount",
-      "label": "Unpaid amount",
+      "label": "Amount still owed",
       "kind": "sumWhere",
       "entity": "bills",
-      "field": "amountOwed",
+      "field": "owed",
       "money": true,
       "where": {
        "field": "status",
@@ -560,8 +577,8 @@
       }
      },
      {
-      "id": "expiredFees",
-      "label": "Members with fees expired",
+      "id": "feeExpired",
+      "label": "Members past their fee date",
       "kind": "countWhere",
       "entity": "members",
       "where": {
@@ -592,13 +609,13 @@
       "period": "month",
       "blurb": "For a small gym getting its member list in order.",
       "features": [
-       "Member list with fee expiry dates",
+       "Member list with plan and batch",
        "Daily check-in record",
        "Bills with lines and due dates",
-       "CSV import with preview and export"
+       "CSV import with preview and CSV export"
       ],
       "limits": {
-       "records": 50,
+       "records": 100,
        "seats": 1
       }
      },
@@ -607,15 +624,16 @@
       "name": "Team",
       "price": null,
       "period": "month",
-      "blurb": "For a gym with a front desk and trainers.",
+      "blurb": "For a gym where the front desk and trainers share the work.",
       "features": [
        "Everything in Starter",
+       "More members on the list",
        "Unpaid and overdue amounts on the home screen",
-       "Reminders for fees that have run out",
-       "CSV import with preview and export"
+       "Fee expiry counts for follow-up",
+       "Undo for deleted rows"
       ],
       "limits": {
-       "records": 300,
+       "records": 500,
        "seats": 3
       }
      },
@@ -624,12 +642,12 @@
       "name": "Business",
       "price": null,
       "period": "month",
-      "blurb": "For larger gyms with many members.",
+      "blurb": "For larger gyms with no cap on members.",
       "features": [
        "Everything in Team",
-       "No limit on member records",
-       "Room for a bigger team",
-       "CSV import with preview and export"
+       "Unlimited members",
+       "More seats for staff",
+       "CSV import with preview and CSV export"
       ],
       "limits": {
        "records": null,
@@ -642,89 +660,93 @@
   {
    "brand": "Gym Desk",
    "seo": {
-    "title": "Gym member and fee management software | Gym Desk",
-    "description": "Gym Desk helps gym owners in India track members, fee due dates, bills and daily check-ins on one screen, with CSV import and export and undo for deletes."
+    "title": "Gym member, fee and check-in manager | Gym Desk",
+    "description": "Gym Desk helps gym owners in India keep member records, track fees and overdue bills, and log daily check-ins. Try the demo in your browser."
    },
    "hero": {
     "eyebrow": "For gym owners in India",
     "headline": "Members, fees and daily check-ins for your gym",
-    "sub": "Keep every member's plan, fee date and visit in one place. Open the home screen to see unpaid amounts, overdue bills, expired fees and today's check-ins.",
+    "sub": "Keep every member's plan, batch and fee date in one place. See who has not paid and who walked in today, without a register or a spreadsheet.",
     "cta": "Try the demo",
     "secondary": "See the features"
    },
    "sections": {
     "features": {
-     "title": "What Gym Desk does for your gym",
-     "description": "Four jobs a gym owner repeats every day, kept in one tool.",
+     "title": "What Gym Desk does",
+     "description": "Four jobs a gym owner does every day, kept on one screen.",
      "items": [
       {
        "title": "Member records",
-       "text": "Store name, phone, plan, status, joined date, fees valid till, usual slot and notes for each member."
+       "text": "Store each member's name, phone, plan, batch, joined-on date, plan fee, status and notes."
+      },
+      {
+       "title": "Fee dates and bills",
+       "text": "Note the date each member's fee is paid till, raise bills with a due date, and see Amount still owed, Overdue bills and Members past their fee date on the home screen."
       },
       {
        "title": "Daily check-ins",
-       "text": "Log the member, date, slot, workout and notes each time someone walks in."
+       "text": "Log the date and time in for each member, add a note if needed, and see Check-ins today at a glance."
       },
       {
-       "title": "Bills with due dates",
-       "text": "Make a bill with item, quantity and rate lines, set a due date and see the amount owed and its status."
-      },
-      {
-       "title": "Home screen numbers",
-       "text": "See the unpaid amount, overdue bills, members with fees expired and check-ins today as soon as you open the app."
+       "title": "CSV, history and undo",
+       "text": "Import your member list from CSV, export your records to CSV, read the change history, and undo a delete."
       }
      ]
     },
     "how": {
      "title": "How it works",
-     "description": "From a blank screen to a working gym desk in four steps.",
+     "description": "Start with the members you already have.",
      "items": [
       {
        "title": "Add your members",
-       "text": "Type members in one by one, or import your existing list from a CSV file."
+       "text": "Type them in one by one or import a CSV file with names, phones, plans and batches."
       },
       {
        "title": "Record check-ins",
-       "text": "Note each visit with the date, slot and workout, so you know who comes and when."
+       "text": "When a member arrives, add a check-in against their record with the time in."
       },
       {
-       "title": "Raise bills",
-       "text": "Create a bill for a member, add the lines and the due date, and keep track of what is still owed."
+       "title": "Raise bills and update fee dates",
+       "text": "Create a bill with its lines, set a due date, and update the fee paid-till date when money comes in."
       },
       {
        "title": "Check the home screen",
-       "text": "Start the day with unpaid amount, overdue bills, expired fees and check-ins today in front of you."
+       "text": "Open it each day to see what is still owed, which bills are overdue, and who is past their fee date."
       }
      ]
     },
     "faq": {
-     "title": "Questions gym owners ask",
+     "title": "Questions before you get in touch",
      "faq": [
       {
        "question": "Can I bring in my existing member list?",
-       "answer": "Yes, Gym Desk can import members from a CSV file. You can also export your records to CSV whenever you need a copy."
+       "answer": "Yes, Gym Desk can import members from a CSV file. If your list is in a spreadsheet, save it as CSV and import it, then check the records on the Members screen."
       },
       {
-       "question": "Where is my gym data kept?",
-       "answer": "Your data is kept in your own browser until you connect storage. Gym Desk does not promise backups, so export to CSV regularly if the records matter to you."
+       "question": "Where is my data kept?",
+       "answer": "Your data is kept in your own browser until you connect storage. Until then it lives only on that device and browser, so backups and access from other devices are not promised."
       },
       {
-       "question": "What if I delete a record by mistake?",
-       "answer": "You can undo a delete. Gym Desk also keeps a change history so you can look back at what was changed."
+       "question": "What happens if I delete a member by mistake?",
+       "answer": "You can undo a delete. Gym Desk also keeps a change history, so you can see what was changed."
       },
       {
-       "question": "How do I know whose fees have run out?",
-       "answer": "Each member has a Fees valid till date, and the home screen shows how many members have fees expired. Bills also carry a due date and status, and overdue bills are counted separately."
+       "question": "Can I take my records out of Gym Desk?",
+       "answer": "Yes, you can export your records to CSV and open them in any spreadsheet tool. Exporting from time to time is a sensible way to keep your own copy."
       },
       {
-       "question": "How is Gym Desk priced?",
-       "answer": "Gym Desk is offered as monthly plans for gym owners, named Starter, Team and Business. The pricing section on this page shows the details."
+       "question": "Does it track which members have not paid?",
+       "answer": "Yes, it shows Members past their fee date, Overdue bills and Amount still owed on the home screen. These come from the fee dates and bills you enter."
+      },
+      {
+       "question": "What plans does Gym Desk have?",
+       "answer": "Gym Desk has three monthly plans for gym owners: Starter, Team and Business. The pricing section on this page shows them."
       }
      ]
     },
     "cta": {
-     "title": "See your gym's day on one screen",
-     "description": "Open the demo to look at members, check-ins and bills, and see how the home screen numbers work.",
+     "title": "See your gym in Gym Desk",
+     "description": "Open the demo and look at the Members, Check-ins and Bills screens.",
      "button": "Try the demo"
     }
    }
