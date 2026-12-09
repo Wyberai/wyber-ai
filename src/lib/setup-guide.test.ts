@@ -44,3 +44,12 @@ describe('the box after publishing links to the right place', () => {
     expect(bar).toContain('{n.fixIn && <button')
   })
 })
+
+describe('the charge for a second live site is asked in the page', () => {
+  it('never depends on a browser pop-up, which some browsers do not show', () => {
+    const bar = readFileSync('src/components/editor/TopBar.tsx', 'utf8')
+    expect(bar).not.toContain('Put this site live for')
+    expect(bar).toContain('setChargeAsk({ message: data.message, credits: data.credits })')
+    expect(bar).toContain('Put it live for')
+  })
+})

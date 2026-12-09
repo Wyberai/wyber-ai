@@ -61,6 +61,8 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
   const [showSupabase, setShowSupabase] = useState(false);
   const [showCreditPopover, setShowCreditPopover] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  // The price of putting a second site live, asked in the page. A browser pop-up was used before and some browsers never show it.
+  const [chargeAsk, setChargeAsk] = useState<{ message: string; credits: number } | null>(null);
   // Flips true when a deploy finishes for an app that was ALREADY live — the
   // share modal stays open and shows "done" instead of silently reopening
   // with the same content (which read as "it looped back to the same popup").
@@ -278,7 +280,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
     } catch {}
   };
 
-  const handleDeploy = async () => {
+  const handleDeploy = async (confirmExtraSite = false) => {
     if (!projectId || deploying) return;
     const wasLive = !!deployUrl;
     setDeploying(true);
@@ -291,18 +293,15 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
     const ctrl = new AbortController();
     const killer = setTimeout(() => ctrl.abort(), 180000);
     try {
-      let res = await fetch('/api/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId }), signal: ctrl.signal });
+      let res = await fetch('/api/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(confirmExtraSite ? { projectId, confirmExtraSite: true } : { projectId }), signal: ctrl.signal });
       let data = await res.json();
       // Past the plan's live-site limit the server asks first and names the price. Only a yes publishes (and charges).
       if (res.status === 402 && data.error === 'live_site_limit') {
-        if (data.needsConfirmation && window.confirm(`${data.message}\n\nPut this site live for ${data.credits} credits?`)) {
-          res = await fetch('/api/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, confirmExtraSite: true }), signal: ctrl.signal });
-          data = await res.json();
-          if (res.status === 402 && data.message) data = { error: data.message };
-        } else {
-          // Declining a charge is a choice, not a failure.
-          data = { error: data.message, declined: true };
+        if (data.needsConfirmation) {
+          setChargeAsk({ message: data.message, credits: data.credits });
+          return;
         }
+        data = { error: data.message };
       }
       const url = data.publishedUrl || data.url;
       if (url) {
@@ -635,6 +634,18 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
         </div>
       )}
 
+      {chargeAsk && (
+        <div role="dialog" aria-modal="true" aria-label="Put a second site live" style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div style={{ background: 'var(--bg-surface, #12121a)', border: '1px solid var(--ide-border)', borderRadius: 14, padding: 24, maxWidth: 420, width: '100%', color: 'var(--ide-text)' }}>
+            <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>Put a second site live?</div>
+            <p style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--ide-text2)', margin: '0 0 18px' }}>{chargeAsk.message}</p>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+              <button type="button" onClick={() => setChargeAsk(null)} style={{ background: 'none', border: '1px solid var(--ide-border)', color: 'var(--ide-text2)', borderRadius: 8, padding: '9px 16px', fontSize: 13, cursor: 'pointer' }}>Not now</button>
+              <button type="button" onClick={() => { setChargeAsk(null); void handleDeploy(true); }} style={{ background: '#0EA5E9', border: 'none', color: '#03111c', borderRadius: 8, padding: '9px 16px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>{`Put it live for ${chargeAsk.credits} credits`}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {showShareModal && (
         <div onClick={closeShareModal} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div onClick={e => e.stopPropagation()} style={{ background: 'var(--bg-base)', border: '1px solid var(--ide-border)', borderRadius: 16, padding: 28, width: 460, maxHeight: '85vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
