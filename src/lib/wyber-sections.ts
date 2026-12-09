@@ -19,7 +19,7 @@ export const WYBER_SECTIONS_SOURCE = String.raw`// Wyber Sections — page secti
 import React, { useState, useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { motion, AnimatePresence, useReducedMotion, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import { ArrowUpRight, Plus, Minus, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Check, Plus, Minus, Menu, X } from 'lucide-react'
 import { cn } from './wyber-ui'
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
@@ -1042,6 +1042,539 @@ export function BookingBar({ label, cta, onCta, phone, phoneLabel }: { label?: s
     </div>
   )
 }
+/* ------------------------- more designs, for variety ------------------------- */
+// Added so the structural parts of a page (header, first screen, features, steps, about, questions, contact, footer) are not two or three
+// shapes each. They take the same props as their neighbours, so one can stand in for another, and each copes with an optional prop being absent.
+
+export function HeaderTwoTier({ brand, links = [], cta, over, notes = [] }: { brand: string; links?: SectionLink[]; cta?: React.ReactNode; over?: boolean; notes?: string[] }) {
+  const { scrolled, open, setOpen } = useHeader()
+  return (
+    <header className={cn(headerBase, headerSkin(over, scrolled, open), scrolled || open ? 'border-b border-border' : 'border-b border-transparent')}>
+      {notes.length > 0 && (
+        <div className="hidden border-b border-border/70 md:block">
+          <div className={cn(WRAP, 'flex h-9 items-center justify-between gap-6 text-xs text-muted-foreground')}>
+            {notes.map((n, i) => <span key={i}>{n}</span>)}
+          </div>
+        </div>
+      )}
+      <nav className={cn(WRAP, 'flex h-[68px] items-center justify-between gap-6')}>
+        <a href="#main" className={cn('font-display text-xl text-foreground', FOCUS)}>{brand}</a>
+        <div className="hidden items-center gap-8 md:flex">
+          {links.map(l => <a key={l.href} href={l.href} className={cn('text-sm text-muted-foreground transition-colors hover:text-foreground', FOCUS)}>{l.label}</a>)}
+        </div>
+        <div className="flex items-center gap-3"><div className="hidden md:block">{cta}</div><MenuButton open={open} setOpen={setOpen} /></div>
+      </nav>
+      <MobileMenu open={open} setOpen={setOpen} links={links} cta={cta} />
+    </header>
+  )
+}
+
+export function HeaderMenuOnly({ brand, links = [], cta, over }: { brand: string; links?: SectionLink[]; cta?: React.ReactNode; over?: boolean }) {
+  const { scrolled, open, setOpen } = useHeader()
+  return (
+    <header className={cn(headerBase, headerSkin(over, scrolled, open), scrolled || open ? 'border-b border-border' : 'border-b border-transparent')}>
+      <nav className={cn(WRAP, 'flex h-[72px] items-center justify-between gap-6')}>
+        <a href="#main" className={cn('font-display text-xl text-foreground', FOCUS)}>{brand}</a>
+        <div className="flex items-center gap-4">
+          <div className="hidden md:block">{cta}</div>
+          <button type="button" aria-expanded={open} aria-label={open ? 'Close menu' : 'Menu'} onClick={() => setOpen(!open)} className={cn('inline-flex h-11 items-center gap-3 rounded-lg border border-border px-4 text-sm text-foreground', FOCUS)}>
+            {open ? 'Close' : 'Menu'}
+            {open ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+          </button>
+        </div>
+      </nav>
+      <AnimatePresence>
+        {open && (
+          <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2, ease: EASE }} className="border-t border-border bg-background">
+            <div className={cn(WRAP, 'grid gap-x-12 pb-8 pt-2 md:grid-cols-2')}>
+              {links.map((l, i) => (
+                <a key={l.href} href={l.href} onClick={() => setOpen(false)} className={cn('flex items-baseline gap-5 border-b border-border py-5 font-display text-3xl text-foreground md:text-4xl', FOCUS)}>
+                  <span className="font-mono text-xs text-muted-foreground">{pad(i + 1)}</span>{l.label}
+                </a>
+              ))}
+            </div>
+            {cta && <div className={cn(WRAP, 'pb-8 md:hidden')}>{cta}</div>}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  )
+}
+
+export function HeroStats(p: HeroProps) {
+  const facts = p.facts ?? []
+  return (
+    <div className={cn(WRAP, 'pb-16 pt-32 md:pb-28 md:pt-44')}>
+      <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <Rv load on={p.reveal} className={facts.length ? 'lg:col-span-7' : 'lg:col-span-10'}>
+          <Eyebrow>{p.eyebrow}</Eyebrow>
+          <h1 className="mt-6 font-display text-[clamp(2.6rem,5.8vw,5.5rem)] leading-[0.99] tracking-[-0.03em] text-foreground"><Accented text={p.headline} accent={p.accent} /></h1>
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">{p.sub}</p>
+          <Actions {...p} className="mt-10" />
+        </Rv>
+        {facts.length > 0 && (
+          <Rv load on={p.reveal} delay={0.12} className="lg:col-span-5">
+            <dl className="divide-y divide-border border-y border-border">
+              {facts.map((f, i) => (
+                <div key={i} className="flex items-baseline justify-between gap-6 py-6">
+                  <dt className="font-mono text-xs text-muted-foreground">{f.label}</dt>
+                  <dd className="text-right font-display text-3xl leading-tight tracking-[-0.02em] text-foreground md:text-4xl">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </Rv>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export function HeroLead(p: HeroProps & { children?: React.ReactNode; formTitle?: string }) {
+  const side = p.children ?? (p.media ? <Frame lean media={p.media} ratio="4/5" /> : null)
+  return (
+    <div className={cn(WRAP, 'pb-16 pt-32 md:pb-28 md:pt-44')}>
+      <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+        <Rv load on={p.reveal} className={side ? 'lg:col-span-7' : 'lg:col-span-10'}>
+          <Eyebrow>{p.eyebrow}</Eyebrow>
+          <h1 className="mt-6 font-display text-[clamp(2.6rem,5.6vw,5.25rem)] leading-[1] tracking-[-0.03em] text-foreground"><Accented text={p.headline} accent={p.accent} /></h1>
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">{p.sub}</p>
+          <Actions {...p} className="mt-10" />
+        </Rv>
+        {side && (
+          <Rv load on={p.reveal} delay={0.12} className="lg:col-span-5">
+            {p.children ? (
+              <div className="rounded-2xl border border-foreground bg-card p-6 md:p-8">
+                {p.formTitle && <p className="mb-5 font-display text-2xl leading-tight text-foreground">{p.formTitle}</p>}
+                {side}
+              </div>
+            ) : side}
+          </Rv>
+        )}
+      </div>
+      <FactRow facts={p.facts} className="mt-16 md:mt-24" />
+    </div>
+  )
+}
+
+export function HeroMosaic(p: HeroProps & { gallery?: React.ReactNode[] }) {
+  const g = p.gallery ?? []
+  const big = p.media ?? g[0]
+  const small = (p.media ? g : g.slice(1)).slice(0, 2)
+  return (
+    <div className={cn(WRAP, 'pb-16 pt-32 md:pb-28 md:pt-44')}>
+      <Rv load on={p.reveal} className="grid gap-8 md:grid-cols-12 md:items-end md:gap-12">
+        <div className="md:col-span-8">
+          <Eyebrow>{p.eyebrow}</Eyebrow>
+          <h1 className="mt-6 font-display text-[clamp(2.6rem,6vw,5.75rem)] leading-[0.98] tracking-[-0.03em] text-foreground"><Accented text={p.headline} accent={p.accent} /></h1>
+        </div>
+        <div className="md:col-span-4">
+          <p className="text-lg leading-relaxed text-muted-foreground">{p.sub}</p>
+          <Actions {...p} className="mt-8" />
+        </div>
+      </Rv>
+      <Rv load on={p.reveal} delay={0.12} className="mt-14 grid gap-4 md:mt-20 md:grid-cols-12 md:gap-5">
+        <Frame media={big} className="aspect-[4/3] md:col-span-7 md:aspect-auto md:h-[28rem]" />
+        <div className="grid grid-cols-2 gap-4 md:col-span-5 md:grid-cols-1 md:gap-5">
+          <Frame media={small[0]} className="aspect-[4/3] md:aspect-auto md:h-[13.4rem]" />
+          <Frame media={small[1]} className="aspect-[4/3] md:aspect-auto md:h-[13.4rem]" />
+        </div>
+      </Rv>
+      <FactRow facts={p.facts} className="mt-14 md:mt-20" />
+    </div>
+  )
+}
+
+export function FeaturesZigzag({ eyebrow, title, description, items, tone, reveal, media }: ListProps & { media?: React.ReactNode[] }) {
+  return (
+    <Shell tone={tone}>
+      <Head eyebrow={eyebrow} title={title} description={description} reveal={reveal} className="max-w-3xl" />
+      <div className="mt-12 md:mt-20">
+        {items.map((it, i) => (
+          <Rv key={i} on={reveal} y={14}>
+            <div className="grid items-center gap-8 border-t border-border py-12 md:grid-cols-12 md:gap-14 md:py-16">
+              <div className={cn('md:col-span-5 md:row-start-1', i % 2 === 1 ? 'md:col-start-8' : 'md:col-start-1')}>
+                <Frame media={media?.[i]} ratio="4/3" />
+              </div>
+              <div className={cn('md:col-span-6 md:row-start-1', i % 2 === 1 ? 'md:col-start-1' : 'md:col-start-7')}>
+                <p className="font-mono text-xs text-muted-foreground">{pad(i + 1)}{it.meta ? ' / ' + it.meta : ''}</p>
+                <h3 className="mt-4 font-display text-3xl leading-tight tracking-[-0.02em] text-foreground md:text-4xl">{it.title}</h3>
+                <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground md:text-lg">{it.text}</p>
+              </div>
+            </div>
+          </Rv>
+        ))}
+      </div>
+    </Shell>
+  )
+}
+
+export function FeaturesTabs({ eyebrow, title, description, items, tone, reveal }: ListProps) {
+  const [on, setOn] = useState(0)
+  const uid = React.useId()
+  const cur = items[Math.min(on, items.length - 1)]
+  return (
+    <Shell tone={tone}>
+      <Head eyebrow={eyebrow} title={title} description={description} reveal={reveal} className="max-w-3xl" />
+      <div className="mt-12 grid gap-10 md:mt-20 md:grid-cols-12 md:gap-16">
+        <div role="tablist" aria-label={title} className="border-b border-border md:col-span-5">
+          {items.map((it, i) => (
+            <button key={i} type="button" role="tab" id={uid + 'tab' + i} aria-selected={i === on} aria-controls={uid + 'panel'} onClick={() => setOn(i)} className={cn('flex w-full items-baseline gap-5 border-t border-border py-5 text-left transition-colors', FOCUS, i === on ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+              <span className="font-mono text-xs">{pad(i + 1)}</span>
+              <span className="font-display text-2xl leading-tight tracking-[-0.015em]">{it.title}</span>
+            </button>
+          ))}
+        </div>
+        <div id={uid + 'panel'} role="tabpanel" aria-labelledby={uid + 'tab' + on} className="md:col-span-7">
+          {cur && (
+            <div className="rounded-2xl border border-border bg-card p-8 md:p-12">
+              {cur.meta && <p className="font-mono text-xs text-muted-foreground">{cur.meta}</p>}
+              <h3 className="mt-3 font-display text-3xl leading-tight tracking-[-0.02em] text-foreground md:text-4xl">{cur.title}</h3>
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg">{cur.text}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </Shell>
+  )
+}
+
+export function FeaturesChecklist({ eyebrow, title, description, items, tone, reveal }: ListProps) {
+  return (
+    <Shell tone={tone}>
+      <div className="grid gap-12 md:grid-cols-12 md:gap-16">
+        <Head eyebrow={eyebrow} title={title} description={description} reveal={reveal} className="md:col-span-5" />
+        <ul className="grid gap-x-10 gap-y-9 sm:grid-cols-2 md:col-span-7">
+          {items.map((it, i) => (
+            <li key={i}>
+              <Rv on={reveal} delay={i * 0.05} y={12} className="flex gap-4">
+                <span aria-hidden="true" className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground"><Check className="h-4 w-4" /></span>
+                <div>
+                  <h3 className="font-display text-xl leading-snug tracking-[-0.01em] text-foreground">{it.title}</h3>
+                  <p className="mt-2 text-base leading-relaxed text-muted-foreground">{it.text}</p>
+                </div>
+              </Rv>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Shell>
+  )
+}
+
+export function StepsRail({ eyebrow, title, description, items, tone, reveal }: ListProps) {
+  const cols = items.length >= 4 ? 'md:grid-cols-4' : 'md:grid-cols-3'
+  return (
+    <Shell tone={tone}>
+      <Head eyebrow={eyebrow} title={title} description={description} reveal={reveal} className="max-w-3xl" />
+      <ol className={cn('mt-14 grid gap-12 md:mt-24 md:gap-8', cols)}>
+        {items.map((it, i) => (
+          <li key={i} className="relative">
+            {i < items.length - 1 && <span aria-hidden="true" className="absolute left-14 right-0 top-5 hidden h-px bg-border md:block" />}
+            <span aria-hidden="true" className="relative z-10 flex h-10 w-10 items-center justify-center rounded-lg border border-foreground bg-background font-mono text-sm text-foreground">{pad(i + 1)}</span>
+            <Rv on={reveal} delay={i * 0.07} y={12}>
+              <h3 className="mt-6 font-display text-2xl leading-tight tracking-[-0.015em] text-foreground">{it.title}</h3>
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground">{it.text}</p>
+            </Rv>
+          </li>
+        ))}
+      </ol>
+    </Shell>
+  )
+}
+
+export function StepsRows({ eyebrow, title, description, items, tone, reveal }: ListProps) {
+  return (
+    <Shell tone={tone}>
+      <Head eyebrow={eyebrow} title={title} description={description} reveal={reveal} className="max-w-3xl" />
+      <ol className="mt-12 border-b border-border md:mt-20">
+        {items.map((it, i) => (
+          <li key={i}>
+            <Rv on={reveal} y={12}>
+              <div className="grid gap-3 border-t border-border py-10 md:grid-cols-12 md:items-baseline md:gap-10 md:py-14">
+                <span className="font-display text-[clamp(3rem,6vw,5.5rem)] leading-none tracking-[-0.04em] text-primary md:col-span-3">{pad(i + 1)}</span>
+                <h3 className="font-display text-2xl leading-tight tracking-[-0.015em] text-foreground md:col-span-4 md:text-3xl">{it.title}</h3>
+                <p className="text-base leading-relaxed text-muted-foreground md:col-span-5 md:text-lg">{it.text}</p>
+              </div>
+            </Rv>
+          </li>
+        ))}
+      </ol>
+    </Shell>
+  )
+}
+
+export function AboutFacts({ eyebrow, title, paragraphs, media, tone, reveal, facts }: AboutProps & { facts?: SectionFact[] }) {
+  const [lead, ...rest] = paragraphs
+  return (
+    <Shell tone={tone}>
+      <div className="grid items-start gap-12 md:grid-cols-12 md:gap-16">
+        <div className={facts?.length || media ? 'md:col-span-7' : 'md:col-span-10'}>
+          <Head eyebrow={eyebrow} title={title} reveal={reveal} />
+          <Rv on={reveal} delay={0.08}>
+            <p className="mt-10 font-display text-[clamp(1.35rem,2.2vw,1.9rem)] leading-[1.32] tracking-[-0.01em] text-foreground">{lead}</p>
+            <div className="mt-8 space-y-5 text-base leading-relaxed text-muted-foreground md:text-lg">{rest.map((p, i) => <p key={i}>{p}</p>)}</div>
+          </Rv>
+        </div>
+        {(facts?.length || media) ? (
+          <Rv on={reveal} delay={0.12} className="md:col-span-5">
+            {facts?.length ? (
+              <dl className="divide-y divide-border rounded-2xl border border-border bg-card">
+                {facts.map((f, i) => (
+                  <div key={i} className="px-6 py-6 md:px-8">
+                    <dt className="font-mono text-xs text-muted-foreground">{f.label}</dt>
+                    <dd className="mt-2 font-display text-3xl leading-tight tracking-[-0.02em] text-foreground">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : <Frame media={media} ratio="4/5" />}
+          </Rv>
+        ) : null}
+      </div>
+    </Shell>
+  )
+}
+
+export function AboutValues({ eyebrow, title, paragraphs, tone, reveal, values }: AboutProps & { values?: SectionItem[] }) {
+  const [lead, ...rest] = paragraphs
+  const cols: SectionItem[] = values?.length ? values : rest.map((p, i) => ({ title: pad(i + 1), text: p }))
+  return (
+    <Shell tone={tone}>
+      <Head eyebrow={eyebrow} title={title} reveal={reveal} className="max-w-3xl" />
+      <Rv on={reveal} delay={0.08}>
+        <p className="mt-10 max-w-3xl font-display text-[clamp(1.35rem,2.2vw,1.9rem)] leading-[1.32] tracking-[-0.01em] text-foreground">{lead}</p>
+      </Rv>
+      {cols.length > 0 && (
+        <div className={cn('mt-14 grid gap-x-10 gap-y-10 border-t border-border pt-10 md:mt-20', cols.length === 2 ? 'md:grid-cols-2' : cols.length >= 4 ? 'md:grid-cols-4' : 'md:grid-cols-3')}>
+          {cols.map((v, i) => (
+            <Rv key={i} on={reveal} delay={i * 0.06} y={12}>
+              <h3 className="font-display text-xl leading-snug tracking-[-0.01em] text-foreground">{v.title}</h3>
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground">{v.text}</p>
+            </Rv>
+          ))}
+        </div>
+      )}
+    </Shell>
+  )
+}
+
+export function AboutQuote({ eyebrow, title, paragraphs, tone, reveal, quote, author }: AboutProps & { quote?: string; author?: string }) {
+  const [lead, ...rest] = paragraphs
+  const said = quote ?? lead
+  const body = quote ? paragraphs : rest
+  return (
+    <Shell tone={tone}>
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <Rv on={reveal}>
+        <h2 className="mt-5 max-w-3xl font-display text-[clamp(1.6rem,3vw,2.5rem)] leading-tight tracking-[-0.02em] text-muted-foreground">{title}</h2>
+        <blockquote className="mt-10 border-l-2 border-primary pl-6 md:mt-14 md:pl-10">
+          <p className="max-w-4xl font-display text-[clamp(1.9rem,4.4vw,3.9rem)] leading-[1.08] tracking-[-0.025em] text-foreground">{said}</p>
+          {author && <footer className="mt-6 font-mono text-xs text-muted-foreground">{author}</footer>}
+        </blockquote>
+      </Rv>
+      {body.length > 0 && (
+        <Rv on={reveal} delay={0.08} className="mt-14 grid gap-6 text-base leading-relaxed text-muted-foreground md:mt-20 md:grid-cols-2 md:gap-14 md:text-lg">
+          {body.map((p, i) => <p key={i}>{p}</p>)}
+        </Rv>
+      )}
+    </Shell>
+  )
+}
+
+export function FaqColumns({ eyebrow, title, description, faq, tone, reveal }: FaqProps) {
+  return (
+    <Shell tone={tone}>
+      <Head eyebrow={eyebrow} title={title} description={description} reveal={reveal} className="max-w-3xl" />
+      <dl className="mt-12 grid gap-x-16 gap-y-12 md:mt-20 md:grid-cols-2">
+        {faq.map((f, i) => (
+          <Rv key={i} on={reveal} delay={(i % 2) * 0.06} y={12}>
+            <div className="border-t border-border pt-6">
+              <dt className="font-display text-xl leading-snug tracking-[-0.01em] text-foreground md:text-2xl">{f.question}</dt>
+              <dd className="mt-3 text-base leading-relaxed text-muted-foreground md:text-lg">{f.answer}</dd>
+            </div>
+          </Rv>
+        ))}
+      </dl>
+    </Shell>
+  )
+}
+
+export function FaqSearch({ eyebrow, title, description, faq, tone, reveal }: FaqProps) {
+  const [term, setTerm] = useState('')
+  const [open, setOpen] = useState<number | null>(null)
+  const t = term.trim().toLowerCase()
+  const shown = faq.map((f, i) => ({ f, i })).filter(({ f }) => !t || (f.question + ' ' + f.answer).toLowerCase().includes(t))
+  return (
+    <Shell tone={tone}>
+      <div className="mx-auto max-w-3xl">
+        <Head eyebrow={eyebrow} title={title} description={description} reveal={reveal} />
+        <label className="mt-10 block">
+          <span className="sr-only">Search the questions</span>
+          <input type="search" value={term} onChange={e => setTerm(e.target.value)} placeholder="Search the questions" className={cn('h-14 w-full rounded-xl border border-border bg-background px-5 text-base text-foreground placeholder:text-muted-foreground', FOCUS)} />
+        </label>
+        <div className="mt-8 border-t border-border" aria-live="polite">
+          {shown.length > 0
+            ? shown.map(({ f, i }) => <FaqRow key={i} q={f.question} a={f.answer} open={open === i} onToggle={() => setOpen(open === i ? null : i)} />)
+            : <p className="py-10 text-base text-muted-foreground">Nothing matches that. Try another word, or ask us directly.</p>}
+        </div>
+      </div>
+    </Shell>
+  )
+}
+
+export function ContactCards({ eyebrow, title, description, facts, children, tone, reveal }: ContactProps) {
+  return (
+    <Shell tone={tone}>
+      <Head eyebrow={eyebrow} title={title} description={description} reveal={reveal} className="max-w-3xl" />
+      {facts && facts.length > 0 && (
+        <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-3 md:gap-5">
+          {facts.map((f, i) => (
+            <Rv key={i} on={reveal} delay={i * 0.06} y={12}>
+              <div className="h-full rounded-2xl border border-border bg-card p-6 md:p-8">
+                <p className="font-mono text-xs text-muted-foreground">{f.label}</p>
+                <p className="mt-4 font-display text-2xl leading-snug tracking-[-0.01em] text-foreground md:text-3xl">{f.value}</p>
+              </div>
+            </Rv>
+          ))}
+        </div>
+      )}
+      {children && <Rv on={reveal} delay={0.1} className="mt-10 max-w-3xl md:mt-14">{children}</Rv>}
+    </Shell>
+  )
+}
+
+export function ContactBand({ eyebrow, title, description, facts, children, reveal }: ContactProps) {
+  return (
+    <div className="bg-foreground text-background">
+      <div className={cn(WRAP, 'py-20 md:py-32')}>
+        <Rv on={reveal}>
+          {eyebrow && <p className="font-mono text-xs text-background/70">{eyebrow}</p>}
+          <h2 className="mt-5 max-w-4xl font-display text-[clamp(2.1rem,5vw,4.5rem)] leading-[1.02] tracking-[-0.03em]">{title}</h2>
+          {description && <p className="mt-6 max-w-xl text-base leading-relaxed text-background/80 md:text-lg">{description}</p>}
+        </Rv>
+        {facts && facts.length > 0 && (
+          <dl className="mt-12 grid gap-x-8 gap-y-6 border-t border-background/30 pt-8 md:mt-16" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))' }}>
+            {facts.map((f, i) => (
+              <div key={i}>
+                <dt className="font-mono text-xs text-background/70">{f.label}</dt>
+                <dd className="mt-2 text-lg text-background">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {children && <Rv on={reveal} delay={0.1} className="mt-12 rounded-2xl bg-background p-6 text-foreground md:mt-16 md:max-w-3xl md:p-10">{children}</Rv>}
+      </div>
+    </div>
+  )
+}
+
+export function CtaStrip(p: CtaProps) {
+  return (
+    <div className="border-y border-border">
+      <div className={cn(WRAP, 'flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between md:gap-10 md:py-12')}>
+        <Rv on={p.reveal} className="max-w-2xl">
+          <h2 className="font-display text-2xl leading-tight tracking-[-0.02em] text-foreground md:text-4xl">{p.title}</h2>
+          {p.description && <p className="mt-3 text-base leading-relaxed text-muted-foreground">{p.description}</p>}
+        </Rv>
+        <Actions cta={p.cta} onCta={p.onCta} secondaryLabel={p.secondaryLabel} secondaryHref={p.secondaryHref} className="shrink-0" />
+      </div>
+    </div>
+  )
+}
+
+export function CtaChecklist(p: CtaProps & { items?: string[] }) {
+  const items = p.items ?? []
+  return (
+    <div className={cn(WRAP, 'py-16 md:py-28')}>
+      <Rv on={p.reveal}>
+        <div className="grid gap-10 rounded-3xl border border-border bg-card p-8 md:grid-cols-12 md:gap-14 md:p-14">
+          <div className={items.length ? 'md:col-span-7' : 'md:col-span-12'}>
+            <h2 className="font-display text-[clamp(2rem,4.2vw,3.5rem)] leading-[1.04] tracking-[-0.025em] text-foreground">{p.title}</h2>
+            {p.description && <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg">{p.description}</p>}
+            <Actions cta={p.cta} onCta={p.onCta} secondaryLabel={p.secondaryLabel} secondaryHref={p.secondaryHref} className="mt-9" />
+          </div>
+          {items.length > 0 && (
+            <ul className="space-y-4 md:col-span-5">
+              {items.map((it, i) => (
+                <li key={i} className="flex items-start gap-3 text-base text-foreground md:text-lg">
+                  <span aria-hidden="true" className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground"><Check className="h-4 w-4" /></span>
+                  {it}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Rv>
+    </div>
+  )
+}
+
+export function FooterColumns({ brand, description, columns = [], note }: FooterProps) {
+  return (
+    <footer className="border-t border-border bg-background">
+      <div className={cn(WRAP, 'py-14 md:py-20')}>
+        <div className="grid gap-12 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <p className="font-display text-2xl text-foreground">{brand}</p>
+            {description && <p className="mt-4 max-w-xs text-base leading-relaxed text-muted-foreground">{description}</p>}
+          </div>
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-8 md:justify-items-end">
+            {columns.map(c => (
+              <div key={c.title}>
+                <p className="font-mono text-xs text-muted-foreground">{c.title}</p>
+                <ul className="mt-4 space-y-3">
+                  {c.links.map(l => <li key={l.href + l.label}><a href={l.href} className={cn('text-base text-foreground transition-colors hover:text-primary', FOCUS)}>{l.label}</a></li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+        {note && <p className="mt-14 border-t border-border pt-6 text-sm text-muted-foreground">{note}</p>}
+      </div>
+    </footer>
+  )
+}
+
+export function FooterCentered({ brand, description, columns = [], note }: FooterProps) {
+  const links = columns.flatMap(c => c.links)
+  return (
+    <footer className="border-t border-border bg-card">
+      <div className={cn(WRAP, 'py-16 text-center md:py-24')}>
+        <p className="font-display text-3xl text-foreground md:text-4xl">{brand}</p>
+        {description && <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-muted-foreground">{description}</p>}
+        <ul className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3">
+          {links.map(l => <li key={l.href + l.label}><a href={l.href} className={cn('text-base text-foreground transition-colors hover:text-primary', FOCUS)}>{l.label}</a></li>)}
+        </ul>
+        {note && <p className="mt-12 text-sm text-muted-foreground">{note}</p>}
+      </div>
+    </footer>
+  )
+}
+
+export function FooterSignup({ brand, description, columns = [], note, children, signupTitle }: FooterProps & { children?: React.ReactNode; signupTitle?: string }) {
+  const links = columns.flatMap(c => c.links)
+  return (
+    <footer className="border-t border-border bg-background">
+      <div className={cn(WRAP, 'py-14 md:py-20')}>
+        <div className="grid gap-12 md:grid-cols-12 md:gap-16">
+          <div className={children ? 'md:col-span-6' : 'md:col-span-12'}>
+            <p className="font-display text-3xl text-foreground">{brand}</p>
+            {description && <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">{description}</p>}
+            <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+              {links.map(l => <li key={l.href + l.label}><a href={l.href} className={cn('text-base text-foreground transition-colors hover:text-primary', FOCUS)}>{l.label}</a></li>)}
+            </ul>
+          </div>
+          {children && (
+            <div className="md:col-span-5 md:col-start-8">
+              {signupTitle && <p className="font-display text-2xl leading-tight text-foreground">{signupTitle}</p>}
+              <div className={signupTitle ? 'mt-5' : ''}>{children}</div>
+            </div>
+          )}
+        </div>
+        {note && <p className="mt-12 border-t border-border pt-6 text-sm text-muted-foreground">{note}</p>}
+      </div>
+    </footer>
+  )
+}
 `
 
 // Map merged into the same places as WYBER_UI_KIT_FILES (user files always win).
@@ -1058,4 +1591,7 @@ export const WYBER_SECTION_NAMES = [
   'CtaBand', 'CtaSplit', 'CtaPhoto', 'PhotoBand', 'ContactSplit', 'ContactCentered', 'VisitList', 'FooterGiant', 'FooterSlim',
   'FactTicker', 'AnchorMorph', 'withViewTransition',
   'BeforeAfter', 'ProfileCard', 'CoverageBlock', 'TreatmentFinder', 'BookingBar',
+  'HeaderTwoTier', 'HeaderMenuOnly', 'HeroStats', 'HeroLead', 'HeroMosaic', 'FeaturesZigzag', 'FeaturesTabs', 'FeaturesChecklist',
+  'StepsRail', 'StepsRows', 'AboutFacts', 'AboutValues', 'AboutQuote', 'FaqColumns', 'FaqSearch', 'ContactCards', 'ContactBand',
+  'CtaStrip', 'CtaChecklist', 'FooterColumns', 'FooterCentered', 'FooterSignup',
 ] as const

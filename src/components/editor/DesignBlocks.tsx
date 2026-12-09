@@ -5,14 +5,12 @@ import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useEditorStore } from '@/store/editor'
 import { isPhoneProject } from '@/lib/is-phone-project'
-import { GALLERY, GALLERY_CATEGORIES, previewFilesFor, requestFor, type GalleryCategory, type GalleryOption } from '@/lib/component-gallery'
+import { GALLERY, GALLERY_CATEGORIES, kindsOf, previewFilesFor, requestFor, type GalleryCategory, type GalleryOption } from '@/lib/component-gallery'
+import type { WebKind } from '@/lib/ui-more'
 import { sectionsOnPage, type Files } from '@/lib/design-blocks'
 import { blockPrice } from '@/lib/block-price'
 import { NATIVE_BLOCKS, NATIVE_PRICE } from '@/lib/native-blocks'
 import { TAKES_VIDEO } from '@/lib/hero-replace'
-
-/** Made for selling software: out of place on a shop's or a clinic's page. */
-const SOFTWARE_ONLY = new Set(['PricingSwitch', 'PlanComparisonMatrix', 'ComparisonTable', 'ChangelogTimeline', 'TerminalFrame', 'CodeBlock', 'ProductStageHero', 'ThinkingOrbs', 'AIPlanCard', 'AIAssistantPanel', 'ReasoningTrace', 'AppStoreBadgeRow', 'BrowserFrame'])
 
 const DesignPreview = dynamic(() => import('@/components/gallery/DesignPreview'), { ssr: false })
 
@@ -30,6 +28,9 @@ export function DesignBlocks() {
   const setCredits = useEditorStore(s => s.setCredits)
   const phone = isPhoneProject(project, files)
   const software = project?.project_type === 'saas' || Boolean(files['src/Site.tsx'])
+  // Only what suits this kind of project is listed: a website sees website pieces, a web app sees app screens, software sees both.
+  const kind: WebKind = software ? 'saas' : project?.project_type === 'website' ? 'website' : 'app'
+  const visible = useCallback((o: GalleryOption) => kindsOf(o).includes(kind) && (software || o.category !== 'AI features'), [kind, software])
   const [category, setCategory] = useState<GalleryCategory>('Video and motion heroes')
   const [owned, setOwned] = useState<string[]>([])
   // Kept while the browser tab is open, so changing panels does not lose it.
@@ -38,6 +39,9 @@ export function DesignBlocks() {
   const [message, setMessage] = useState<Message | null>(null)
   const [look, setLook] = useState<Look>(null)
   const placed = useMemo(() => (phone ? [] : sectionsOnPage(files)), [files, phone])
+  // Header and Footer are swapped on the page, not added; a kind with nothing to offer in the chosen group falls back to the first that has something.
+  const categories = useMemo(() => GALLERY_CATEGORIES.filter(c => c !== 'Header' && c !== 'Footer' && GALLERY.some(o => o.category === c && visible(o))), [visible])
+  const shownCategory = categories.includes(category) ? category : (categories[0] ?? category)
   const built = phone ? Boolean(files['App.tsx']) : Boolean(files['src/App.tsx'] ?? files['src/App.jsx'])
   const projectId = project?.id
   useEffect(() => { try { if (projectId) sessionStorage.setItem(`wyber-video-${projectId}`, video) } catch { /* private mode */ } }, [video, projectId])
@@ -105,7 +109,7 @@ export function DesignBlocks() {
     <div style={{ padding: 14, fontSize: 13, color: 'var(--ide-text)' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
         <strong style={{ fontSize: 14 }}>Components</strong>
-        <span style={{ fontSize: 12, color: 'var(--ide-text3)' }}>{phone ? NATIVE_BLOCKS.length : software ? GALLERY.length : GALLERY.filter(o => !SOFTWARE_ONLY.has(o.id)).length} to choose from</span>
+        <span style={{ fontSize: 12, color: 'var(--ide-text3)' }}>{phone ? NATIVE_BLOCKS.length : GALLERY.filter(visible).length} to choose from</span>
         {!phone && <a href="/components" target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--accent)', marginLeft: 'auto' }}>Full gallery</a>}
       </div>
       <p style={{ margin: '0 0 10px', fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.5 }}>New pieces are written for your business; no prices or reviews are made up. You pay once per component in this project. Undo from History is free.</p>
@@ -143,23 +147,23 @@ export function DesignBlocks() {
                 {TAKES_VIDEO.has(p.option.id) && video.trim() && (
                   <button type="button" style={{ ...small, borderColor: 'var(--accent)' }} disabled={building || !!busy} onClick={() => apply(p.option.id, { file: p.file, from: p.option.id })}>Use this video here <span style={{ color: 'var(--ide-text3)', fontWeight: 500 }}>Free</span></button>
                 )}
-                {p.others.map(o => button(o.id, o.label.split(': ')[1] ?? o.label, blockPrice(o.category), () => apply(o.id, { file: p.file, from: p.option.id }, requestFor(o)), o.blurb))}
+                {p.others.map(o => button(o.id, o.label.split(': ')[1] ?? o.label, blockPrice(o.category, o.id),() => apply(o.id, { file: p.file, from: p.option.id }, requestFor(o)), o.blurb))}
               </div>
             </div>
           ))}
         </>)}
 
         <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ide-text2)', margin: '14px 0 6px' }}>Add to your page</div>
-        <select aria-label="Kind of component" value={category} onChange={e => { setCategory(e.target.value as GalleryCategory); setLook(null) }} style={{ ...field, marginBottom: 8 }}>
-          {GALLERY_CATEGORIES.filter(c => c !== 'Header' && c !== 'Footer' && (software || c !== 'AI features')).map(c => <option key={c} value={c}>{c} ({GALLERY.filter(o => o.category === c && (software || !SOFTWARE_ONLY.has(o.id))).length})</option>)}
+        <select aria-label="Kind of component" value={shownCategory} onChange={e => { setCategory(e.target.value as GalleryCategory); setLook(null) }} style={{ ...field, marginBottom: 8 }}>
+          {categories.map(c => <option key={c} value={c}>{c} ({GALLERY.filter(o => o.category === c && visible(o)).length})</option>)}
         </select>
-        {GALLERY.filter(o => o.category === category && (software || !SOFTWARE_ONLY.has(o.id))).map(o => (
+        {GALLERY.filter(o => o.category === shownCategory && visible(o)).map(o => (
           <div key={o.id} style={box}>
             <div style={{ fontWeight: 600 }}>{o.label}</div>
             <div style={{ fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.45, marginBottom: 8 }}>{o.blurb}{video.trim() && TAKES_VIDEO.has(o.id) ? ' Will use your video.' : ''}</div>
             <div style={{ display: 'flex', gap: 6 }}>
               <button type="button" style={small} aria-expanded={look?.id === o.id} onClick={() => setLook(look?.id === o.id ? null : o)}>{look?.id === o.id ? 'Hide' : 'See it'}</button>
-              {button(o.id, 'Add', blockPrice(o.category), () => apply(o.id, undefined, requestFor(o)))}
+              {button(o.id, 'Add', blockPrice(o.category, o.id), () => apply(o.id, undefined, requestFor(o)))}
             </div>
             {look?.id === o.id && <div style={{ height: 260, marginTop: 8, borderRadius: 8, overflow: 'hidden', border: '1px solid var(--ide-border)' }}><DesignPreview id={o.id} files={previewFilesFor(o)} /></div>}
           </div>

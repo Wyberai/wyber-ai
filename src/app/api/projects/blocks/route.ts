@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
 
   const reason = blockReason(projectId, id)
   const { data: bought } = await admin.from('credit_usage').select('reason').eq('user_id', user.id).eq('reason', reason).limit(1)
-  const cost = bought?.length || ownVideo ? 0 : native ? NATIVE_PRICE : blockPrice(option!.category)
+  const cost = bought?.length || ownVideo ? 0 : native ? NATIVE_PRICE : blockPrice(option!.category, option!.id)
   if (cost) {
     const { data: profile } = await admin.from('profiles').select('credits').eq('id', user.id).single()
     if ((profile?.credits ?? 0) < cost) return refuse(402, `Not enough credits. This costs ${cost}.`, { gate: 'upgrade', cost })

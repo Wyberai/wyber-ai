@@ -8,8 +8,9 @@ import { WYBER_SECTION_NAMES } from './wyber-sections'
 import { WYBER_UI_KIT_SOURCE } from './wyber-ui-kit'
 import { WYBER_IMMERSIVE_SOURCE } from './wyber-immersive'
 import { CATALOG } from './component-catalog'
+import { MORE_META, WEB_CATEGORIES, type PieceCategory, type WebKind } from './ui-more'
 
-export type GalleryCategory = 'Header' | 'Hero' | 'Features' | 'Steps' | 'About' | 'FAQ' | 'Call to action' | 'Contact' | 'Footer' | 'Extras' | 'Building blocks' | 'Clinic and booking' | 'Video and motion heroes' | 'Scroll stories' | 'Media' | 'Selling and proof' | 'Text effects' | 'Cards' | 'Product showcase' | 'App and data' | 'Forms' | 'AI features'
+export type GalleryCategory = 'Header' | 'Hero' | 'Features' | 'Steps' | 'About' | 'FAQ' | 'Call to action' | 'Contact' | 'Footer' | 'Extras' | 'Building blocks' | 'Clinic and booking' | 'Video and motion heroes' | 'Scroll stories' | 'Media' | 'Selling and proof' | 'Text effects' | 'Cards' | 'Product showcase' | 'App and data' | 'Forms' | 'AI features' | PieceCategory
 
 export interface GalleryOption {
   /** The exported name in the sections library, for example HeroEditorial. */
@@ -22,7 +23,17 @@ export interface GalleryOption {
   usage: string
   /** Where it is imported from in the preview page. Page sections by default; small pieces come from the UI kit. */
   from?: LibraryName
+  /** Which kinds of web project it suits. Absent means every kind (see kindsOf). */
+  kinds?: WebKind[]
+  /** What applying it costs, 2 to 10. Absent means the price of its category (lib/block-price). */
+  credits?: number
 }
+
+/** Made for selling or running software: out of place on a shop's or a clinic's page. */
+export const SOFTWARE_ONLY = new Set(['PricingSwitch', 'PlanComparisonMatrix', 'ComparisonTable', 'ChangelogTimeline', 'TerminalFrame', 'CodeBlock', 'ProductStageHero', 'ThinkingOrbs', 'AIPlanCard', 'AIAssistantPanel', 'ReasoningTrace', 'AppStoreBadgeRow', 'BrowserFrame'])
+
+/** The kinds of web project an option suits: what it says, else every kind, else only software for the software-only ones. */
+export const kindsOf = (o: GalleryOption): WebKind[] => o.kinds ?? (SOFTWARE_ONLY.has(o.id) ? ['saas'] : ['website', 'app', 'saas'])
 
 export type LibraryName = 'wyber-sections' | 'wyber-ui' | 'wyber-immersive'
 
@@ -48,37 +59,59 @@ const RAW: Raw[] = [
   { id: 'HeaderBar', label: 'Header: bar', category: 'Header', blurb: 'Brand on the left, links in the middle, one button on the right.', usage: `<HeaderBar brand="Spoke and Chain" links={${LINKS}} cta={<span>Book now</span>} />` },
   { id: 'HeaderCentered', label: 'Header: centred', category: 'Header', blurb: 'The brand sits in the middle with links on both sides.', usage: `<HeaderCentered brand="Spoke and Chain" links={${LINKS}} cta={<span>Book now</span>} />` },
   { id: 'HeaderIndex', label: 'Header: index', category: 'Header', blurb: 'Numbered links like the contents of a book.', usage: `<HeaderIndex brand="Spoke and Chain" links={${LINKS}} cta={<span>Book now</span>} />` },
+  { id: 'HeaderTwoTier', label: 'Header: two tier', category: 'Header', blurb: 'A thin strip for hours and phone above the main bar.', usage: `<HeaderTwoTier brand="Spoke and Chain" links={${LINKS}} cta={<span>Book now</span>} notes={['Mon to Sat, 9am to 7pm', '+91 90000 00000']} />` },
+  { id: 'HeaderMenuOnly', label: 'Header: menu only', category: 'Header', blurb: 'Just the name and a Menu button that opens large links.', usage: `<HeaderMenuOnly brand="Spoke and Chain" links={${LINKS}} cta={<span>Book now</span>} />` },
 
   { id: 'HeroSplitPhoto', label: 'Hero: split with photo', category: 'Hero', blurb: 'Big headline on one side and a photo on the other.', usage: `<HeroSplitPhoto ${HERO_COMMON} media={${MEDIA}} />` },
   { id: 'HeroEditorial', label: 'Hero: editorial', category: 'Hero', blurb: 'Oversized type with thin rules, like a magazine opening.', usage: `<HeroEditorial ${HERO_COMMON} />` },
   { id: 'HeroCentered', label: 'Hero: centred', category: 'Hero', blurb: 'Everything centred and calm, one clear action.', usage: `<HeroCentered ${HERO_COMMON} />` },
   { id: 'HeroFullBleed', label: 'Hero: full photo', category: 'Hero', blurb: 'The photo fills the first screen with the headline over it.', usage: `<HeroFullBleed ${HERO_COMMON} media={${MEDIA}} />` },
   { id: 'HeroMinimal', label: 'Hero: minimal', category: 'Hero', blurb: 'Only words and space. For people who need no decoration.', usage: `<HeroMinimal ${HERO_COMMON} />` },
+  { id: 'HeroStats', label: 'Hero: with figures', category: 'Hero', blurb: 'Headline on one side and three big figures on the other, no photo needed.', usage: `<HeroStats ${HERO_COMMON} facts={[{ label: 'Years open', value: '12' }, { label: 'Bicycles fixed', value: '9,000+' }, { label: 'Ready in', value: 'Same day' }]} />` },
+  { id: 'HeroLead', label: 'Hero: with enquiry form', category: 'Hero', blurb: 'The headline beside a short form, so the first screen already asks.', usage: `<HeroLead ${HERO_COMMON} formTitle="Get a price"><form className="grid gap-3"><input aria-label="Your name" placeholder="Your name" className="h-12 rounded-lg border border-border bg-background px-4 text-foreground" /><input aria-label="Phone" placeholder="Phone" className="h-12 rounded-lg border border-border bg-background px-4 text-foreground" /><button type="button" className="h-12 rounded-lg bg-primary px-4 font-medium text-primary-foreground">Call me back</button></form></HeroLead>` },
+  { id: 'HeroMosaic', label: 'Hero: photo mosaic', category: 'Hero', blurb: 'Words on top and three pictures of different sizes below.', usage: `<HeroMosaic ${HERO_COMMON} media={${MEDIA}} gallery={[${MEDIA}, ${MEDIA}]} />` },
 
   { id: 'FeaturesIndex', label: 'Features: index list', category: 'Features', blurb: 'A numbered list with hairline rules.', usage: `<FeaturesIndex eyebrow="Services" title="What we do" description="Everything a bicycle needs." items={${ITEMS}} />` },
   { id: 'FeaturesCards', label: 'Features: cards', category: 'Features', blurb: 'Even cards in a grid, easy to scan.', usage: `<FeaturesCards eyebrow="Services" title="What we do" description="Everything a bicycle needs." items={${ITEMS}} />` },
   { id: 'FeaturesBento', label: 'Features: bento', category: 'Features', blurb: 'Tiles of different sizes so one idea leads.', usage: `<FeaturesBento eyebrow="Services" title="What we do" description="Everything a bicycle needs." items={${ITEMS}} />` },
   { id: 'FeaturesGrid', label: 'Features: plain grid', category: 'Features', blurb: 'Quiet columns with no boxes.', usage: `<FeaturesGrid eyebrow="Services" title="What we do" description="Everything a bicycle needs." items={${ITEMS}} />` },
+  { id: 'FeaturesZigzag', label: 'Features: zigzag', category: 'Features', blurb: 'One row each, a picture and words, switching sides down the page.', usage: `<FeaturesZigzag eyebrow="Services" title="What we do" description="Everything a bicycle needs." items={${ITEMS}.slice(0, 3)} />` },
+  { id: 'FeaturesTabs', label: 'Features: tabs', category: 'Features', blurb: 'A list on the left; pick one and its details open on the right.', usage: `<FeaturesTabs eyebrow="Services" title="What we do" description="Everything a bicycle needs." items={${ITEMS}} />` },
+  { id: 'FeaturesChecklist', label: 'Features: checklist', category: 'Features', blurb: 'Short ticked points in two columns, for many small promises.', usage: `<FeaturesChecklist eyebrow="Services" title="What you get" description="Everything a bicycle needs." items={${ITEMS}} />` },
 
   { id: 'StepsColumns', label: 'Steps: columns', category: 'Steps', blurb: 'Three or four steps side by side.', usage: `<StepsColumns eyebrow="How it works" title="Three simple steps" items={${ITEMS}.slice(0, 3)} />` },
   { id: 'StepsTimeline', label: 'Steps: timeline', category: 'Steps', blurb: 'Steps down a line, good for longer processes.', usage: `<StepsTimeline eyebrow="How it works" title="Three simple steps" items={${ITEMS}.slice(0, 3)} />` },
+  { id: 'StepsRail', label: 'Steps: rail', category: 'Steps', blurb: 'Numbered stops along one line, left to right.', usage: `<StepsRail eyebrow="How it works" title="Three simple steps" items={${ITEMS}.slice(0, 3)} />` },
+  { id: 'StepsRows', label: 'Steps: big rows', category: 'Steps', blurb: 'A huge number, a title and a sentence on each ruled row.', usage: `<StepsRows eyebrow="How it works" title="Three simple steps" items={${ITEMS}.slice(0, 3)} />` },
 
   { id: 'AboutSplit', label: 'About: split', category: 'About', blurb: 'Words on one side, a picture on the other.', usage: `<AboutSplit eyebrow="About" title="A small shop that cares" paragraphs={['We started with one stand and a toolbox.', 'Today we look after bicycles from all over the city.']} media={${MEDIA}} />` },
   { id: 'AboutBand', label: 'About: band', category: 'About', blurb: 'A wide band with a short story and a strip of facts.', usage: `<AboutBand eyebrow="About" title="A small shop that cares" paragraphs={['We started with one stand and a toolbox.', 'Today we look after bicycles from all over the city.']} media={${MEDIA}} />` },
+  { id: 'AboutFacts', label: 'About: with facts', category: 'About', blurb: 'The story on one side and a panel of key figures on the other.', usage: `<AboutFacts eyebrow="About" title="A small shop that cares" paragraphs={['We started with one stand and a toolbox.', 'Today we look after bicycles from all over the city.']} facts={[{ label: 'Open since', value: '2012' }, { label: 'Bicycles fixed', value: '9,000+' }, { label: 'Mechanics', value: '4' }]} />` },
+  { id: 'AboutValues', label: 'About: values', category: 'About', blurb: 'A short story, then three things you stand for.', usage: `<AboutValues eyebrow="About" title="A small shop that cares" paragraphs={['We started with one stand and a toolbox, and we still fix every bicycle the way we would want ours fixed.']} values={[{ title: 'Fixed prices', text: 'You hear the price before we start.' }, { title: 'Written notes', text: 'Every job comes back with what we changed.' }, { title: 'Honest advice', text: 'If it is not worth fixing, we say so.' }]} />` },
+  { id: 'AboutQuote', label: 'About: quote', category: 'About', blurb: 'One line from the founder set very large, then the story.', usage: `<AboutQuote eyebrow="About" title="Why we started" quote="A bicycle should be fixed once and fixed well." author="Rahul, founder" paragraphs={['We started with one stand and a toolbox.', 'Today we look after bicycles from all over the city.']} />` },
 
   { id: 'FaqSplit', label: 'FAQ: split', category: 'FAQ', blurb: 'Heading on the left, questions on the right.', usage: `<FaqSplit eyebrow="Questions" title="Before you visit" faq={${FAQ}} />` },
   { id: 'FaqBoxed', label: 'FAQ: boxed', category: 'FAQ', blurb: 'Each question in its own box.', usage: `<FaqBoxed eyebrow="Questions" title="Before you visit" faq={${FAQ}} />` },
+  { id: 'FaqColumns', label: 'FAQ: two columns', category: 'FAQ', blurb: 'Every answer visible at once, in two columns.', usage: `<FaqColumns eyebrow="Questions" title="Before you visit" faq={${FAQ}} />` },
+  { id: 'FaqSearch', label: 'FAQ: with search', category: 'FAQ', blurb: 'A search box above the questions, for a long list.', usage: `<FaqSearch eyebrow="Questions" title="Before you visit" faq={${FAQ}} />` },
 
   { id: 'CtaBand', label: 'Call to action: band', category: 'Call to action', blurb: 'One strong line and one button across the page.', usage: `<CtaBand title="Ready for a smoother ride?" description="Bring it in or book a pickup." cta="Book a service" secondaryLabel="Call us" secondaryHref="#contact" />` },
   { id: 'CtaSplit', label: 'Call to action: split', category: 'Call to action', blurb: 'The line on the left, the buttons on the right.', usage: `<CtaSplit title="Ready for a smoother ride?" description="Bring it in or book a pickup." cta="Book a service" secondaryLabel="Call us" secondaryHref="#contact" />` },
   { id: 'CtaPhoto', label: 'Call to action: photo', category: 'Call to action', blurb: 'The ask sits over a full photo.', usage: `<CtaPhoto title="Ready for a smoother ride?" description="Bring it in or book a pickup." cta="Book a service" media={${MEDIA}} />` },
+  { id: 'CtaStrip', label: 'Call to action: slim strip', category: 'Call to action', blurb: 'A thin ruled strip with one line and one button.', usage: `<CtaStrip title="Ready for a smoother ride?" description="Bring it in or book a pickup." cta="Book a service" secondaryLabel="Call us" secondaryHref="#contact" />` },
+  { id: 'CtaChecklist', label: 'Call to action: with checklist', category: 'Call to action', blurb: 'A card with the ask on one side and what they get on the other.', usage: `<CtaChecklist title="Book your service" description="Pick a day and we will confirm it." cta="Book a service" items={['Fixed price before we start', 'A written note of the work', 'Free pickup nearby']} />` },
 
   { id: 'ContactSplit', label: 'Contact: split', category: 'Contact', blurb: 'Details on one side, the form on the other.', usage: `<ContactSplit eyebrow="Visit us" title="Come by the shop" description="No appointment needed." facts={${FACTS}}><div className="rounded-md border border-border p-6 text-sm text-muted-foreground">Your enquiry form goes here.</div></ContactSplit>` },
   { id: 'ContactCentered', label: 'Contact: centred', category: 'Contact', blurb: 'Everything centred under one heading.', usage: `<ContactCentered eyebrow="Visit us" title="Come by the shop" description="No appointment needed." facts={${FACTS}}><div className="rounded-md border border-border p-6 text-sm text-muted-foreground">Your enquiry form goes here.</div></ContactCentered>` },
   { id: 'VisitList', label: 'Contact: visit list', category: 'Contact', blurb: 'Address, hours and phone as a clean list.', usage: `<VisitList eyebrow="Visit us" title="Come by the shop" description="No appointment needed." facts={${FACTS}} />` },
+  { id: 'ContactCards', label: 'Contact: cards', category: 'Contact', blurb: 'Address, hours and phone each on their own card.', usage: `<ContactCards eyebrow="Visit us" title="Come by the shop" description="No appointment needed." facts={${FACTS}} />` },
+  { id: 'ContactBand', label: 'Contact: dark band', category: 'Contact', blurb: 'A dark band with the details and a light card for the form.', usage: `<ContactBand eyebrow="Visit us" title="Come by the shop" description="No appointment needed." facts={${FACTS}}><div className="text-sm text-muted-foreground">Your enquiry form goes here.</div></ContactBand>` },
 
   { id: 'FooterGiant', label: 'Footer: giant name', category: 'Footer', blurb: 'The brand name set huge across the bottom.', usage: `<FooterGiant brand="Spoke and Chain" description="Bicycle repairs in Pune." columns={[{ title: 'Pages', links: ${LINKS} }]} note="Made with care in Pune" />` },
   { id: 'FooterSlim', label: 'Footer: slim', category: 'Footer', blurb: 'One quiet line of links and a note.', usage: `<FooterSlim brand="Spoke and Chain" description="Bicycle repairs in Pune." columns={[{ title: 'Pages', links: ${LINKS} }]} note="Made with care in Pune" />` },
+  { id: 'FooterColumns', label: 'Footer: columns', category: 'Footer', blurb: 'The classic: the name on the left, link columns on the right.', usage: `<FooterColumns brand="Spoke and Chain" description="Bicycle repairs in Pune." columns={[{ title: 'Pages', links: ${LINKS} }, { title: 'Visit', links: [{ label: 'Directions', href: '#contact' }, { label: 'Hours', href: '#contact' }] }]} note="Made with care in Pune" />` },
+  { id: 'FooterCentered', label: 'Footer: centred', category: 'Footer', blurb: 'Everything centred: name, links and a small note.', usage: `<FooterCentered brand="Spoke and Chain" description="Bicycle repairs in Pune." columns={[{ title: 'Pages', links: ${LINKS} }]} note="Made with care in Pune" />` },
+  { id: 'FooterSignup', label: 'Footer: with sign-up', category: 'Footer', blurb: 'Links on one side and an email sign-up on the other.', usage: `<FooterSignup brand="Spoke and Chain" description="Bicycle repairs in Pune." columns={[{ title: 'Pages', links: ${LINKS} }]} signupTitle="Service reminders" note="Made with care in Pune"><form className="flex gap-2"><input aria-label="Email" placeholder="Your email" className="h-12 min-w-0 flex-1 rounded-lg border border-border bg-background px-4 text-foreground" /><button type="button" className="h-12 rounded-lg bg-primary px-5 font-medium text-primary-foreground">Sign up</button></form></FooterSignup>` },
 
   { id: 'BeforeAfter', label: 'Before and after', category: 'Clinic and booking', blurb: 'Drag to compare results, one tab per treatment. Shown as sample until real results with consent are added.', usage: `<BeforeAfter eyebrow="Results" title="See the difference" description="Real results from our patients, shared with their consent." pairs={[{ label: 'Whitening', before: <div className="h-full w-full bg-muted" />, after: <div className="h-full w-full bg-secondary" /> }, { label: 'Alignment', before: <div className="h-full w-full bg-muted" />, after: <div className="h-full w-full bg-accent" /> }]} note="Sample pictures. Replace them with your own results." />` },
   { id: 'ProfileCard', label: 'Meet the dentist', category: 'Clinic and booking', blurb: 'A face, a role, how they work and their qualifications. What turns a nervous visitor into a booking.', usage: `<ProfileCard eyebrow="Your dentist" title="Someone who explains first" name="Dr Asha Kulkarni" role="Dentist and clinic owner" bio={['I explain every step before I start and stop whenever you ask.', 'Many of my patients come to me nervous. That is fine.']} credentials={['Fifteen years in practice', 'Member of the dental association']} media={${MEDIA}} />` },
@@ -111,9 +144,12 @@ RAW.push(
 
 RAW.push(...CATALOG)
 
+// The extra library (src/lib/ui-more): written with its own kinds and credits.
+RAW.push(...MORE_META.map(m => ({ id: m.id, label: m.label, category: m.category, blurb: m.blurb, usage: m.usage, from: 'wyber-ui' as const, kinds: m.kinds, credits: m.credits })))
+
 export const GALLERY: GalleryOption[] = RAW
 
-export const GALLERY_CATEGORIES: GalleryCategory[] = ['Video and motion heroes', 'Scroll stories', 'Media', 'Selling and proof', 'Text effects', 'Cards', 'Product showcase', 'App and data', 'Forms', 'AI features', 'Header', 'Hero', 'Features', 'Steps', 'About', 'FAQ', 'Call to action', 'Contact', 'Footer', 'Extras', 'Clinic and booking', 'Building blocks']
+export const GALLERY_CATEGORIES: GalleryCategory[] = ['Video and motion heroes', 'Scroll stories', 'Media', 'Selling and proof', 'Text effects', 'Cards', 'Product showcase', 'App and data', 'Forms', 'AI features', 'Header', 'Hero', 'Features', 'Steps', 'About', 'FAQ', 'Call to action', 'Contact', 'Footer', 'Extras', 'Clinic and booking', 'Building blocks', ...WEB_CATEGORIES].filter(c => RAW.some(o => o.category === c))
 
 const LIBRARIES: Record<LibraryName, string> = { 'wyber-sections': '', 'wyber-ui': WYBER_UI_KIT_SOURCE, 'wyber-immersive': WYBER_IMMERSIVE_SOURCE }
 

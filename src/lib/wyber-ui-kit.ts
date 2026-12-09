@@ -27,9 +27,11 @@
 //   - animate-marquee / animate-aurora / animate-gradient-spin keyframes are
 //     provided by THEME_EXTEND in design-system.ts (shared by both engines).
 
+import { WYBER_UI_MORE_SOURCE } from './ui-more'
+
 export const WYBER_UI_KIT_PATH = 'src/wyber-ui.tsx'
 
-export const WYBER_UI_KIT_SOURCE = String.raw`// Wyber UI Kit — premium primitives provided by the platform. Auto-injected;
+const WYBER_UI_KIT_BASE = String.raw`// Wyber UI Kit — premium primitives provided by the platform. Auto-injected;
 // edits here are overwritten on every build. Compose these instead of
 // hand-rolling cards/buttons/heroes. All colors come from the app's design
 // tokens (src/index.css), so everything below matches this app's palette.
@@ -6881,6 +6883,9 @@ export function FloatingAssistantWidget({ open, onOpenChange, title = 'Assistant
   )
 }
 `
+
+// The kit plus the extra pieces (src/lib/ui-more), as the one file projects import from.
+export const WYBER_UI_KIT_SOURCE = WYBER_UI_KIT_BASE + WYBER_UI_MORE_SOURCE
 
 // Map merged into both build pipelines (user files always win).
 export const WYBER_UI_KIT_FILES: Record<string, string> = {
