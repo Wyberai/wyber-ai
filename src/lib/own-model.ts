@@ -123,7 +123,9 @@ export async function loadOwnModel(db: Db, userId: string, enabled: boolean, inc
   return m && m.paused && !includePaused ? null : m
 }
 
-export interface ModelList { status: 'yes' | 'no' | 'unknown'; models: string[] }
+import { judgeRefusal } from './key-judge'
+
+export interface ModelList { status: 'yes' | 'no' | 'limited' | 'unknown'; models: string[] }
 
 /** Asks the provider for its models with the person's key. This also proves the key works, and costs nothing. */
 export async function listModels(m: Pick<OwnModel, 'provider' | 'key' | 'baseUrl'>, fetchImpl: typeof fetch = fetch): Promise<ModelList> {
@@ -136,13 +138,11 @@ export async function listModels(m: Pick<OwnModel, 'provider' | 'key' | 'baseUrl
     // OpenRouter lists its models to anyone, so the list proves nothing about a key. Its key address does.
     if (m.provider === 'openrouter') {
       const own = await fetchImpl(`${base}/key`, { headers, signal: AbortSignal.timeout(10_000), redirect: 'error' })
-      if (own.status === 401 || own.status === 403) return { status: 'no', models: [] }
-      if (!own.ok) return { status: 'unknown', models: [] }
+      if (!own.ok) return { status: judgeRefusal(own.status, await own.text().catch(() => '')), models: [] }
     }
     const res = await fetchImpl(url, { headers, signal: AbortSignal.timeout(10_000), redirect: 'error' })
-    // Google answers a wrong key with 400 ("API key not valid"), not 401.
-    if (res.status === 401 || res.status === 403 || (res.status === 400 && !isClaude)) return { status: 'no', models: [] }
-    if (!res.ok) return { status: 'unknown', models: [] }
+    // Google answers a wrong key with 400 ("API key not valid"), not 401. A restricted key that may not list models is 'limited': it is saved, and the model is typed in.
+    if (!res.ok) return { status: judgeRefusal(res.status, await res.text().catch(() => '')), models: [] }
     const j = await res.json().catch(() => ({}))
     const rows: Array<{ id?: unknown; name?: unknown }> = Array.isArray(j?.data) ? j.data : Array.isArray(j?.models) ? j.models : []
     const ids = rows.map(r => String(r.id ?? r.name ?? '').replace(/^models\//, '')).filter(looksLikeModelId)

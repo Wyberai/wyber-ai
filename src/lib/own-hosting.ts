@@ -2,6 +2,7 @@
 // and a deploy uses it instead of ours. Nothing is hosted by us, nothing is charged, and the token only ever leaves the server to go to
 // Vercel itself. Server only. Everything that talks to Vercel takes `fetchImpl` so it can be tested without a real account.
 
+import { judgeRefusal } from './key-judge'
 import { decrypt, encrypt } from './secrets-crypto'
 
 export type HostId = 'vercel' | 'netlify'
@@ -53,15 +54,14 @@ export async function loadHosting(db: Db, userId: string, host: HostId): Promise
   return data?.token_encrypted ? decodeCredential(data.token_encrypted) : null
 }
 
-export interface VercelAccount { status: 'yes' | 'no' | 'unknown'; username?: string; teams: Array<{ id: string; name: string }> }
+export interface VercelAccount { status: 'yes' | 'no' | 'limited' | 'unknown'; username?: string; teams: Array<{ id: string; name: string }> }
 
 /** Asks Vercel who the token belongs to (and which teams it can reach). Costs nothing and changes nothing. */
 export async function checkVercel(token: string, teamId = '', fetchImpl: typeof fetch = fetch): Promise<VercelAccount> {
   const headers = { Authorization: `Bearer ${token}` }
   try {
     const me = await fetchImpl('https://api.vercel.com/v2/user', { headers, signal: AbortSignal.timeout(10_000), redirect: 'error' })
-    if (me.status === 401 || me.status === 403) return { status: 'no', teams: [] }
-    if (!me.ok) return { status: 'unknown', teams: [] }
+    if (!me.ok) return { status: judgeRefusal(me.status, await me.text().catch(() => '')), teams: [] }
     const user = await me.json().catch(() => ({}))
     let teams: Array<{ id: string; name: string }> = []
     try {
@@ -113,13 +113,12 @@ export async function deployToVercel(i: VercelDeployInput, fetchImpl: typeof fet
 // A Netlify deploy uploads a finished static site, so it is the same single page the editor preview builds (no server functions, no build step
 // on their side). Their site is created once, by a name made from the project, and later deploys go to the same site.
 
-export interface NetlifyAccount { status: 'yes' | 'no' | 'unknown'; name?: string }
+export interface NetlifyAccount { status: 'yes' | 'no' | 'limited' | 'unknown'; name?: string }
 
 export async function checkNetlify(token: string, fetchImpl: typeof fetch = fetch): Promise<NetlifyAccount> {
   try {
     const me = await fetchImpl('https://api.netlify.com/api/v1/user', { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10_000), redirect: 'error' })
-    if (me.status === 401 || me.status === 403) return { status: 'no' }
-    if (!me.ok) return { status: 'unknown' }
+    if (!me.ok) return { status: judgeRefusal(me.status, await me.text().catch(() => '')) }
     const j = await me.json().catch(() => ({}))
     return { status: 'yes', name: j?.full_name || j?.email ? String(j.full_name || j.email) : undefined }
   } catch { return { status: 'unknown' } }

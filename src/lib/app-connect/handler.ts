@@ -16,6 +16,8 @@ export interface Ctx {
   run: (ownerId: string, job: Job) => Promise<void>
   /** A destination stopped accepting: tell the owner, so it can be reconnected. */
   broken: (ownerId: string, projectId: string, id: DestinationId, why: string) => Promise<void>
+  /** How long one destination may take before it is given up on and treated as broken. Default 20 seconds. */
+  timeoutMs?: number
 }
 export interface Reply { status: number; body: { ok: boolean; error?: string } }
 
@@ -44,7 +46,9 @@ export async function handleFormEntry(input: unknown, ctx: Ctx): Promise<Reply> 
     const job = destination(id)?.job(entry, choice, owner)
     if (!job) return
     try {
-      await ctx.run(project.user_id, job)
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const gaveUp = new Promise<never>((_r, rej) => { timer = setTimeout(() => rej(new Error('It took too long to answer.')), ctx.timeoutMs ?? 20_000) })
+      try { await Promise.race([ctx.run(project.user_id, job), gaveUp]) } finally { clearTimeout(timer) }
     } catch (e) {
       await ctx.broken(project.user_id, projectId, id, e instanceof Error ? e.message : String(e)).catch(() => {})
     }

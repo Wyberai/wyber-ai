@@ -1,7 +1,7 @@
 import { useToken } from '@/lib/github/token';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
-import { pushFilesToGitHub, listUserRepos, createRepo, getPushableRepo, isPrivateRepo } from '@/lib/github/client';
+import { githubMessage, pushFilesToGitHub, listUserRepos, createRepo, getPushableRepo, isPrivateRepo } from '@/lib/github/client';
 import { buildExpoProject, expoRunGuide } from '@/lib/expo-project';
 import { changesSince, getBranchHead } from '@/lib/github/pull';
 import { openPullRequest } from '@/lib/github/pull-request';
@@ -213,8 +213,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     if (err instanceof BranchError || err instanceof ShipError) return NextResponse.json({ error: err.message }, { status: 400 });
     console.error('GitHub request failed:', action, err);
-    const reason = err instanceof Error ? err.message.split(' - ')[0].slice(0, 200) : 'unknown error';
-    return NextResponse.json({ error: `GitHub request failed: ${reason}` }, { status: 502 });
+    return NextResponse.json({ error: githubMessage(err) }, { status: 502 });
   }
 
   return NextResponse.json({ error: 'Unknown action' }, { status: 400 });

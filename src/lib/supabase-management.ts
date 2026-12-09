@@ -93,16 +93,39 @@ export async function refreshTokens(refreshToken: string): Promise<OAuthTokens> 
   return res.json()
 }
 
+/** A Supabase call that did not succeed. status is 0 when Supabase could not be reached or took too long. */
+export class SupabaseApiError extends Error {
+  constructor(message: string, public status: number) { super(message) }
+}
+
+/** What to tell the person, in plain words, without the service's own text or anything about the key. */
+export function supabaseMessage(e: unknown): string {
+  const status = e instanceof SupabaseApiError ? e.status : -1
+  if (status === 401 || status === 403) return 'Supabase did not accept the connection. It may have expired: press Connect with Supabase again.'
+  if (status === 404) return 'Supabase could not find that project. It may have been deleted or paused: check your Supabase dashboard.'
+  if (status === 429) return 'Supabase is busy right now. Wait a minute and try again.'
+  if (status === 0 || status >= 500) return 'Supabase is not answering right now. Nothing was changed. Try again in a few minutes.'
+  return 'Supabase did not accept that request. Nothing was changed.'
+}
+
+const MGMT_TIMEOUT_MS = 25_000
+
 async function mgmt<T>(token: string, path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${MGMT_BASE}${path}`, {
-    ...init,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-      ...(init?.headers || {}),
-    },
-  })
-  if (!res.ok) throw new Error(`Supabase Management API ${path} failed: ${res.status} ${await res.text()}`)
+  let res: Response
+  try {
+    res = await fetch(`${MGMT_BASE}${path}`, {
+      signal: AbortSignal.timeout(MGMT_TIMEOUT_MS),
+      ...init,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        ...(init?.headers || {}),
+      },
+    })
+  } catch {
+    throw new SupabaseApiError(`Supabase Management API ${path} could not be reached`, 0)
+  }
+  if (!res.ok) throw new SupabaseApiError(`Supabase Management API ${path} failed: ${res.status} ${(await res.text().catch(() => '')).slice(0, 500)}`, res.status)
   return res.status === 204 ? (undefined as T) : res.json()
 }
 

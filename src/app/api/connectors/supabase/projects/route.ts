@@ -8,6 +8,7 @@ import { syncSupabaseAuthUrl } from '@/lib/sync-supabase-auth-url'
 import {
   listOrganizations, listProjects, getApiKeys, createProject, projectUrl,
   refreshTokens, getProject, listTablesWithoutRls,
+  supabaseMessage,
 } from '@/lib/supabase-management'
 
 /**
@@ -95,7 +96,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ orgs, projects: safe })
   } catch (e) {
     console.error('[supabase/projects GET] failed:', String(e))
-    return NextResponse.json({ error: String(e) }, { status: 400 })
+    return NextResponse.json({ error: supabaseMessage(e) }, { status: 400 })
   }
 }
 

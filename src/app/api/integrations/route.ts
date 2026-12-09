@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
   const check = await testService(service, values)
   if (check.status === 'no') return refuse(400, service.kind === 'webhook' ? `That is not a ${service.name} address.` : `${service.name} did not accept that key.`)
   if (check.status === 'unknown') return refuse(502, `Could not check the key with ${service.name}. Try again.`)
-  if (b.check) return NextResponse.json({ ok: true, checked: check.status === 'yes', models: check.models ?? [] })
+  if (b.check) return NextResponse.json({ ok: true, checked: check.status === 'yes', limited: check.status === 'limited', models: check.models ?? [] })
 
   let model = ''
   if (service.kind === 'ai') {

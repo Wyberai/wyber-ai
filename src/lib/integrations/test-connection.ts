@@ -2,9 +2,10 @@
 // stored. For services with nothing safe to read (a webhook, an API with no test path) the answer is "untested", and we say so.
 
 import { listModels } from '../own-model'
+import { judgeRefusal } from '../key-judge'
 import type { Service } from './catalog'
 
-export type Check = { status: 'yes' | 'no' | 'unknown' | 'untested'; models?: string[] }
+export type Check = { status: 'yes' | 'no' | 'limited' | 'unknown' | 'untested'; models?: string[] }
 
 const chatLike = (id: string) => !/embed|whisper|tts|dall-?e|image|moderation|audio|realtime|transcri|rerank|guard/i.test(id)
 
@@ -36,9 +37,7 @@ export async function testService(s: Service, secrets: Record<string, string>, f
   try {
     const res = await fetchImpl(url, { headers, signal: AbortSignal.timeout(10_000), redirect: 'error' })
     if (res.ok) return { status: 'yes' }
-    if (res.status === 401 || res.status === 403) return { status: 'no' }
-    // Resend answers a wrong key with 400 "API key is invalid": that is a refusal, not a service we could not reach.
-    if (res.status === 400 && /api key is invalid|invalid api key/i.test(await res.text().catch(() => ''))) return { status: 'no' }
-    return { status: 'unknown' }
+    // A wrong key, a real key that may not make this one read (a send-only or restricted key), or a service that did not answer: see key-judge.ts.
+    return { status: judgeRefusal(res.status, await res.text().catch(() => '')) }
   } catch { return { status: 'unknown' } }
 }

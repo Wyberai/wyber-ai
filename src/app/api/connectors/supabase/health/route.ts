@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { platformRef } from '@/lib/platform-ref'
 import { createClient } from '@/lib/supabase/server'
 import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
-import { getProject, restoreProject } from '@/lib/supabase-management'
+import { getProject, restoreProject, supabaseMessage } from '@/lib/supabase-management'
 import { supabaseRestHeaders } from '@/lib/supabase/keys'
 
 /**
@@ -87,6 +87,6 @@ export async function POST(req: NextRequest) {
     await restoreProject(token, conn.ref)
     return NextResponse.json({ restored: true })
   } catch (e) {
-    return NextResponse.json({ restored: false, reason: 'api-error', error: String(e).slice(0, 300) })
+    return NextResponse.json({ restored: false, reason: 'api-error', error: supabaseMessage(e) })
   }
 }

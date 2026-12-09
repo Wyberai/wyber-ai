@@ -1,5 +1,6 @@
 // Talking to the payment providers, and checking that a message really came from them. No secrets are ever returned or logged from here.
 import { createHmac, timingSafeEqual } from 'crypto'
+import { judgeRefusal } from '../key-judge'
 
 export interface HttpResult { status: number; text: string }
 export type Fetcher = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<HttpResult>
@@ -116,14 +117,14 @@ export async function createDodoCheckout(apiKey: string, mode: 'test' | 'live', 
 }
 
 /** One harmless read that proves a key is accepted. 'unknown' when the provider could not be reached or answered oddly. */
-export async function checkKeys(provider: 'razorpay' | 'stripe' | 'dodo', secrets: Record<string, string>, http: Fetcher = realFetch, mode: 'test' | 'live' = 'live'): Promise<'yes' | 'no' | 'unknown'> {
+export async function checkKeys(provider: 'razorpay' | 'stripe' | 'dodo', secrets: Record<string, string>, http: Fetcher = realFetch, mode: 'test' | 'live' = 'live'): Promise<'yes' | 'no' | 'limited' | 'unknown'> {
   try {
     const r = provider === 'dodo'
       ? await http(`${dodoBase(mode)}/products?page_size=1`, { method: 'GET', headers: { Authorization: 'Bearer ' + secrets.PAY_DODO_API_KEY } })
       : provider === 'stripe'
       ? await http('https://api.stripe.com/v1/balance', { method: 'GET', headers: { Authorization: 'Bearer ' + secrets.PAY_STRIPE_SECRET_KEY } })
       : await http('https://api.razorpay.com/v1/orders?count=1', { method: 'GET', headers: { Authorization: basic(secrets.PAY_RAZORPAY_KEY_ID, secrets.PAY_RAZORPAY_KEY_SECRET) } })
-    if (r.status === 401 || r.status === 403) return 'no'
-    return r.status < 300 ? 'yes' : 'unknown'
+    // A restricted Stripe key without balance access is 403: a real key that cannot make this read, not a wrong key.
+    return r.status < 300 ? 'yes' : judgeRefusal(r.status, r.text)
   } catch { return 'unknown' }
 }
