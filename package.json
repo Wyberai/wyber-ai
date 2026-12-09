@@ -11,7 +11,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "score:briefs": "node scripts/score-briefs.mjs"
+    "score:briefs": "node scripts/score-briefs.mjs",
+    "journeys": "node scripts/journeys.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.78",
