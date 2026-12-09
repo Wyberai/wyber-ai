@@ -2,6 +2,7 @@
 // the person chooses what to bring in.
 
 import { getOctokit } from './client'
+import { GitHubNotice } from './notice'
 
 export const MAX_PULL_FILES = 100
 const MAX_FILE_BYTES = 300_000
@@ -38,7 +39,7 @@ export async function changesSince(token: string, owner: string, repo: string, b
   const { data } = await octokit.repos.compareCommitsWithBasehead({ owner, repo, basehead: `${baseSha}...${headSha}` })
   const files = data.files ?? []
   // A partial list would look complete and let a later push overwrite the rest.
-  if (files.length > MAX_PULL_FILES) throw new Error(`More than ${MAX_PULL_FILES} files changed on GitHub, which is too many to bring in here`)
+  if (files.length > MAX_PULL_FILES) throw new GitHubNotice(`More than ${MAX_PULL_FILES} files changed on GitHub, which is too many to bring in here`)
 
   const read = async (path: string, ref: string): Promise<{ content: string } | { reason: string }> => {
     const { data: file } = await octokit.repos.getContent({ owner, repo, path, ref })

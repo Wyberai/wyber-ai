@@ -1,7 +1,8 @@
 import { useToken } from '@/lib/github/token';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
-import { githubMessage, pushFilesToGitHub, listUserRepos, createRepo, getPushableRepo, isPrivateRepo } from '@/lib/github/client';
+import { githubMessage } from '@/lib/github/notice';
+import { pushFilesToGitHub, listUserRepos, createRepo, getPushableRepo, isPrivateRepo } from '@/lib/github/client';
 import { buildExpoProject, expoRunGuide } from '@/lib/expo-project';
 import { changesSince, getBranchHead } from '@/lib/github/pull';
 import { openPullRequest } from '@/lib/github/pull-request';

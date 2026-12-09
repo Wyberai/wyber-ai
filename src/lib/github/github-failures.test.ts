@@ -1,7 +1,8 @@
 // A fake GitHub, so we can see what happens to a push when the token is wrong, the rate limit is hit, the repository is missing or empty,
 // or GitHub is down halfway. Nobody's token is used.
 import { describe, it, expect } from 'vitest'
-import { githubMessage, pushFilesToGitHub } from './client'
+import { pushFilesToGitHub } from './client'
+import { GitHubNotice, githubMessage } from './notice'
 
 const TOKEN = 'GHTOKENVALUE-abcdef123456'
 type Fail = { match: RegExp; status: number; body?: unknown; headers?: Record<string, string> } | { match: RegExp; crash: true }
@@ -36,6 +37,15 @@ function fakeGitHub(opts: { empty?: boolean; fail?: Fail[] } = {}) {
 
 const files = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`src/file${i}.ts`, { content: `export const n = ${i}` }]))
 const push = (gh: ReturnType<typeof fakeGitHub>, n = 3) => pushFilesToGitHub({ token: TOKEN, owner: 'sam', repo: 'shop', branch: 'main', files: files(n), message: 'Update', fetch: gh.fetchImpl })
+
+describe('what the person is told', () => {
+  it('keeps a sentence we wrote, and does not turn it into "could not be reached"', () => {
+    expect(githubMessage(new GitHubNotice('More than 100 files changed on GitHub, which is too many to bring in here'))).toBe('More than 100 files changed on GitHub, which is too many to bring in here')
+  })
+  it('does not show a programming error from our own code', () => {
+    expect(githubMessage(new TypeError("Cannot read properties of undefined (reading 'x')"))).not.toMatch(/Cannot read|undefined/)
+  })
+})
 
 describe('pushing to GitHub', () => {
   it('works on a repository with history, as one commit', async () => {
