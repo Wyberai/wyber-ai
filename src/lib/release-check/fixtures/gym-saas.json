@@ -1,0 +1,736 @@
+{
+ "site": [
+  {
+   "look": {
+    "hue": 250.9,
+    "family": "indigo",
+    "type": "grotesk",
+    "fonts": {
+     "display": "Inter Tight",
+     "body": "Inter Tight",
+     "displayWeight": 600,
+     "displayTracking": "-0.035em"
+    },
+    "radius": "0.125rem",
+    "why": "Independent gym owners in India need a fast, no-nonsense tool for fees and check-ins, so a bright, precise interface with confident colour blocks and a modern grotesque conveys energy and reliability without feeling like heavy enterprise software."
+   },
+   "version": 1,
+   "kind": "saas",
+   "site": {
+    "version": 1,
+    "languages": [
+     "en"
+    ],
+    "brief": {
+     "intent": "product",
+     "confidence": 1,
+     "industry": "gym owners",
+     "goalAction": "try or sign up",
+     "modules": [],
+     "facts": {
+      "city": "India"
+     },
+     "unsupported": []
+    },
+    "direction": {
+     "id": "b2b-acid-mono",
+     "name": "Acid mono B2B",
+     "group": "light-tech",
+     "mode": "light",
+     "heroMedia": "product-ui"
+    },
+    "header": "navbar",
+    "hero": "stacked",
+    "motion": {
+     "reveal": false,
+     "stagger": false,
+     "progress": false,
+     "highlight": false,
+     "dropCap": false,
+     "stickyCta": false,
+     "backToTop": true
+    },
+    "sections": [
+     {
+      "id": "features",
+      "kind": "services",
+      "purpose": "What the product does, one benefit each",
+      "nav": "Features",
+      "variant": "bento",
+      "count": {
+       "min": 4,
+       "max": 4
+      }
+     },
+     {
+      "id": "how",
+      "kind": "steps",
+      "purpose": "How it works in three or four steps",
+      "nav": "How it works",
+      "count": {
+       "min": 3,
+       "max": 4
+      }
+     },
+     {
+      "id": "faq",
+      "kind": "faq",
+      "purpose": "Questions people really ask before getting in touch, answered first-sentence-direct, generally, with no guarantees",
+      "nav": "Questions",
+      "count": {
+       "min": 4,
+       "max": 6
+      }
+     },
+     {
+      "id": "cta",
+      "kind": "cta",
+      "purpose": "One closing call to action",
+      "count": {
+       "min": 0,
+       "max": 0
+      }
+     }
+    ],
+    "images": [],
+    "seo": {
+     "schemaType": "SoftwareApplication",
+     "slug": "gym-owners-app",
+     "titleMax": 60,
+     "descMin": 110,
+     "descMax": 158,
+     "faqSchema": true
+    }
+   },
+   "app": {
+    "version": 1,
+    "brief": {
+     "intent": "booking",
+     "confidence": 0.33,
+     "industry": "gym",
+     "facts": {
+      "city": "India"
+     },
+     "note": "The job was not clear, so this starts as a simple register you can extend."
+    },
+    "direction": {
+     "id": "b2b-acid-mono",
+     "name": "Acid mono B2B",
+     "group": "light-tech",
+     "mode": "light"
+    },
+    "layout": {
+     "list": "table",
+     "density": "compact",
+     "home": "shortcuts-first",
+     "sidebar": "full"
+    },
+    "blueprint": "booking"
+   },
+   "direction": {
+    "id": "b2b-acid-mono",
+    "name": "Acid mono B2B",
+    "group": "light-tech",
+    "mode": "light"
+   },
+   "layout": {
+    "heroPreview": "below",
+    "heroPhoto": false,
+    "header": "bar",
+    "steps": "timeline",
+    "pricing": "cards",
+    "faq": "split",
+    "rhythm": "bands"
+   },
+   "currency": "₹",
+   "notBuilt": [
+    "monthly plans for the gym owners (collecting subscription payments)"
+   ]
+  },
+  {
+   "app": {
+    "appName": "Gym Desk",
+    "tagline": "Members, fees and daily check-ins for your gym",
+    "homeIntro": "Keep your member list, see whose fees have run out, record who walked in today and track what each member still owes.",
+    "entities": [
+     {
+      "id": "members",
+      "label": "Members",
+      "singular": "Member",
+      "title": "name",
+      "blurb": "Everyone who has joined your gym, with plan and fee expiry date.",
+      "status": "status",
+      "due": "validTill",
+      "contact": "phone",
+      "finalStatuses": [
+       "Left"
+      ],
+      "fields": [
+       {
+        "id": "name",
+        "label": "Name",
+        "type": "text",
+        "required": true
+       },
+       {
+        "id": "phone",
+        "label": "Phone",
+        "type": "phone"
+       },
+       {
+        "id": "plan",
+        "label": "Plan",
+        "type": "select",
+        "options": [
+         "Monthly",
+         "Quarterly",
+         "Half-yearly",
+         "Yearly"
+        ]
+       },
+       {
+        "id": "status",
+        "label": "Status",
+        "type": "select",
+        "options": [
+         "Active",
+         "On hold",
+         "Left"
+        ]
+       },
+       {
+        "id": "joined",
+        "label": "Joined on",
+        "type": "date"
+       },
+       {
+        "id": "validTill",
+        "label": "Fees valid till",
+        "type": "date"
+       },
+       {
+        "id": "slot",
+        "label": "Usual slot",
+        "type": "select",
+        "options": [
+         "Morning",
+         "Afternoon",
+         "Evening"
+        ]
+       },
+       {
+        "id": "notes",
+        "label": "Notes",
+        "type": "longtext"
+       }
+      ],
+      "sample": [
+       {
+        "name": "Rohit Sharma",
+        "phone": "90000 00001",
+        "plan": "Monthly",
+        "status": "Active",
+        "joined": "-120d",
+        "validTill": "-5d",
+        "slot": "Morning",
+        "notes": "Fees pending for this month"
+       },
+       {
+        "name": "Priya Nair",
+        "phone": "90000 00002",
+        "plan": "Quarterly",
+        "status": "Active",
+        "joined": "-60d",
+        "validTill": "+30d",
+        "slot": "Evening",
+        "notes": ""
+       },
+       {
+        "name": "Imran Qureshi",
+        "phone": "90000 00003",
+        "plan": "Monthly",
+        "status": "Active",
+        "joined": "-200d",
+        "validTill": "+12d",
+        "slot": "Morning",
+        "notes": "Knee injury, avoid heavy squats"
+       },
+       {
+        "name": "Sneha Kulkarni",
+        "phone": "90000 00004",
+        "plan": "Yearly",
+        "status": "Active",
+        "joined": "-10d",
+        "validTill": "+355d",
+        "slot": "Afternoon",
+        "notes": ""
+       },
+       {
+        "name": "Arjun Reddy",
+        "phone": "90000 00005",
+        "plan": "Half-yearly",
+        "status": "Left",
+        "joined": "-300d",
+        "validTill": "-45d",
+        "slot": "Evening",
+        "notes": "Moved to another city"
+       }
+      ]
+     },
+     {
+      "id": "checkins",
+      "label": "Check-ins",
+      "singular": "Check-in",
+      "title": "name",
+      "blurb": "Daily record of who came in and when.",
+      "fields": [
+       {
+        "id": "name",
+        "label": "Member name",
+        "type": "text",
+        "required": true
+       },
+       {
+        "id": "date",
+        "label": "Date",
+        "type": "date",
+        "required": true
+       },
+       {
+        "id": "slot",
+        "label": "Slot",
+        "type": "select",
+        "options": [
+         "Morning",
+         "Afternoon",
+         "Evening"
+        ]
+       },
+       {
+        "id": "workout",
+        "label": "Workout",
+        "type": "select",
+        "options": [
+         "Weights",
+         "Cardio",
+         "Classes",
+         "Trainer session"
+        ]
+       },
+       {
+        "id": "notes",
+        "label": "Notes",
+        "type": "longtext"
+       }
+      ],
+      "sample": [
+       {
+        "name": "Rohit Sharma",
+        "date": "today",
+        "slot": "Morning",
+        "workout": "Weights",
+        "notes": ""
+       },
+       {
+        "name": "Priya Nair",
+        "date": "today",
+        "slot": "Evening",
+        "workout": "Classes",
+        "notes": ""
+       },
+       {
+        "name": "Imran Qureshi",
+        "date": "-1d",
+        "slot": "Morning",
+        "workout": "Cardio",
+        "notes": "Short session"
+       },
+       {
+        "name": "Sneha Kulkarni",
+        "date": "-1d",
+        "slot": "Afternoon",
+        "workout": "Trainer session",
+        "notes": ""
+       }
+      ]
+     },
+     {
+      "id": "bills",
+      "label": "Bills",
+      "singular": "Bill",
+      "title": "customer",
+      "blurb": "Fees billed to members and what is still owed.",
+      "status": "status",
+      "due": "due",
+      "amount": "amountOwed",
+      "contact": "phone",
+      "finalStatuses": [
+       "Paid"
+      ],
+      "fields": [
+       {
+        "id": "customer",
+        "label": "Member name",
+        "type": "text",
+        "required": true
+       },
+       {
+        "id": "member",
+        "label": "Member record",
+        "type": "ref",
+        "ref": "members"
+       },
+       {
+        "id": "phone",
+        "label": "Phone",
+        "type": "phone"
+       },
+       {
+        "id": "date",
+        "label": "Date",
+        "type": "date"
+       },
+       {
+        "id": "due",
+        "label": "Due date",
+        "type": "date"
+       },
+       {
+        "id": "status",
+        "label": "Status",
+        "type": "select",
+        "options": [
+         "Unpaid",
+         "Part paid",
+         "Paid"
+        ]
+       },
+       {
+        "id": "amountOwed",
+        "label": "Amount owed",
+        "type": "money"
+       }
+      ],
+      "computed": [
+       {
+        "id": "total",
+        "label": "Total",
+        "kind": "sumChild",
+        "entity": "billLines",
+        "field": "amount",
+        "ref": "bill"
+       }
+      ],
+      "sample": [
+       {
+        "customer": "Rohit Sharma",
+        "member": "Rohit Sharma",
+        "phone": "90000 00001",
+        "date": "-40d",
+        "due": "-10d",
+        "status": "Unpaid",
+        "amountOwed": 3500
+       },
+       {
+        "customer": "Priya Nair",
+        "member": "Priya Nair",
+        "phone": "90000 00002",
+        "date": "-20d",
+        "due": "+5d",
+        "status": "Part paid",
+        "amountOwed": 4000
+       },
+       {
+        "customer": "Imran Qureshi",
+        "member": "Imran Qureshi",
+        "phone": "90000 00003",
+        "date": "-30d",
+        "due": "-15d",
+        "status": "Paid",
+        "amountOwed": 0
+       },
+       {
+        "customer": "Sneha Kulkarni",
+        "member": "Sneha Kulkarni",
+        "phone": "90000 00004",
+        "date": "today",
+        "due": "+7d",
+        "status": "Unpaid",
+        "amountOwed": 2500
+       }
+      ]
+     },
+     {
+      "id": "billLines",
+      "label": "Bill lines",
+      "singular": "Line",
+      "title": "item",
+      "blurb": "Items on each bill, such as plan fee or admission fee.",
+      "fields": [
+       {
+        "id": "bill",
+        "label": "Bill",
+        "type": "ref",
+        "ref": "bills",
+        "required": true
+       },
+       {
+        "id": "item",
+        "label": "Item",
+        "type": "text",
+        "required": true
+       },
+       {
+        "id": "quantity",
+        "label": "Quantity",
+        "type": "number"
+       },
+       {
+        "id": "rate",
+        "label": "Rate",
+        "type": "money"
+       },
+       {
+        "id": "amount",
+        "label": "Amount",
+        "type": "money"
+       }
+      ],
+      "sample": [
+       {
+        "bill": "Rohit Sharma",
+        "item": "Monthly fee",
+        "quantity": 1,
+        "rate": 2500,
+        "amount": 2500
+       },
+       {
+        "bill": "Rohit Sharma",
+        "item": "Admission fee",
+        "quantity": 1,
+        "rate": 1000,
+        "amount": 1000
+       },
+       {
+        "bill": "Priya Nair",
+        "item": "Quarterly fee",
+        "quantity": 1,
+        "rate": 7500,
+        "amount": 7500
+       },
+       {
+        "bill": "Imran Qureshi",
+        "item": "Monthly fee",
+        "quantity": 1,
+        "rate": 2500,
+        "amount": 2500
+       },
+       {
+        "bill": "Sneha Kulkarni",
+        "item": "Monthly fee",
+        "quantity": 1,
+        "rate": 2500,
+        "amount": 2500
+       }
+      ]
+     }
+    ],
+    "metrics": [
+     {
+      "id": "unpaidAmount",
+      "label": "Unpaid amount",
+      "kind": "sumWhere",
+      "entity": "bills",
+      "field": "amountOwed",
+      "money": true,
+      "where": {
+       "field": "status",
+       "op": "neq",
+       "value": "Paid"
+      }
+     },
+     {
+      "id": "overdueBills",
+      "label": "Overdue bills",
+      "kind": "countWhere",
+      "entity": "bills",
+      "where": {
+       "field": "due",
+       "op": "overdue"
+      }
+     },
+     {
+      "id": "expiredFees",
+      "label": "Members with fees expired",
+      "kind": "countWhere",
+      "entity": "members",
+      "where": {
+       "field": "validTill",
+       "op": "overdue"
+      }
+     },
+     {
+      "id": "checkinsToday",
+      "label": "Check-ins today",
+      "kind": "countWhere",
+      "entity": "checkins",
+      "where": {
+       "field": "date",
+       "op": "eq",
+       "value": "today"
+      }
+     }
+    ]
+   },
+   "plans": {
+    "limitEntity": "members",
+    "plans": [
+     {
+      "id": "starter",
+      "name": "Starter",
+      "price": null,
+      "period": "month",
+      "blurb": "For a small gym getting its member list in order.",
+      "features": [
+       "Member list with fee expiry dates",
+       "Daily check-in record",
+       "Bills with lines and due dates",
+       "CSV import with preview and export"
+      ],
+      "limits": {
+       "records": 50,
+       "seats": 1
+      }
+     },
+     {
+      "id": "team",
+      "name": "Team",
+      "price": null,
+      "period": "month",
+      "blurb": "For a gym with a front desk and trainers.",
+      "features": [
+       "Everything in Starter",
+       "Unpaid and overdue amounts on the home screen",
+       "Reminders for fees that have run out",
+       "CSV import with preview and export"
+      ],
+      "limits": {
+       "records": 300,
+       "seats": 3
+      }
+     },
+     {
+      "id": "business",
+      "name": "Business",
+      "price": null,
+      "period": "month",
+      "blurb": "For larger gyms with many members.",
+      "features": [
+       "Everything in Team",
+       "No limit on member records",
+       "Room for a bigger team",
+       "CSV import with preview and export"
+      ],
+      "limits": {
+       "records": null,
+       "seats": 10
+      }
+     }
+    ]
+   }
+  },
+  {
+   "brand": "Gym Desk",
+   "seo": {
+    "title": "Gym member and fee management software | Gym Desk",
+    "description": "Gym Desk helps gym owners in India track members, fee due dates, bills and daily check-ins on one screen, with CSV import and export and undo for deletes."
+   },
+   "hero": {
+    "eyebrow": "For gym owners in India",
+    "headline": "Members, fees and daily check-ins for your gym",
+    "sub": "Keep every member's plan, fee date and visit in one place. Open the home screen to see unpaid amounts, overdue bills, expired fees and today's check-ins.",
+    "cta": "Try the demo",
+    "secondary": "See the features"
+   },
+   "sections": {
+    "features": {
+     "title": "What Gym Desk does for your gym",
+     "description": "Four jobs a gym owner repeats every day, kept in one tool.",
+     "items": [
+      {
+       "title": "Member records",
+       "text": "Store name, phone, plan, status, joined date, fees valid till, usual slot and notes for each member."
+      },
+      {
+       "title": "Daily check-ins",
+       "text": "Log the member, date, slot, workout and notes each time someone walks in."
+      },
+      {
+       "title": "Bills with due dates",
+       "text": "Make a bill with item, quantity and rate lines, set a due date and see the amount owed and its status."
+      },
+      {
+       "title": "Home screen numbers",
+       "text": "See the unpaid amount, overdue bills, members with fees expired and check-ins today as soon as you open the app."
+      }
+     ]
+    },
+    "how": {
+     "title": "How it works",
+     "description": "From a blank screen to a working gym desk in four steps.",
+     "items": [
+      {
+       "title": "Add your members",
+       "text": "Type members in one by one, or import your existing list from a CSV file."
+      },
+      {
+       "title": "Record check-ins",
+       "text": "Note each visit with the date, slot and workout, so you know who comes and when."
+      },
+      {
+       "title": "Raise bills",
+       "text": "Create a bill for a member, add the lines and the due date, and keep track of what is still owed."
+      },
+      {
+       "title": "Check the home screen",
+       "text": "Start the day with unpaid amount, overdue bills, expired fees and check-ins today in front of you."
+      }
+     ]
+    },
+    "faq": {
+     "title": "Questions gym owners ask",
+     "faq": [
+      {
+       "question": "Can I bring in my existing member list?",
+       "answer": "Yes, Gym Desk can import members from a CSV file. You can also export your records to CSV whenever you need a copy."
+      },
+      {
+       "question": "Where is my gym data kept?",
+       "answer": "Your data is kept in your own browser until you connect storage. Gym Desk does not promise backups, so export to CSV regularly if the records matter to you."
+      },
+      {
+       "question": "What if I delete a record by mistake?",
+       "answer": "You can undo a delete. Gym Desk also keeps a change history so you can look back at what was changed."
+      },
+      {
+       "question": "How do I know whose fees have run out?",
+       "answer": "Each member has a Fees valid till date, and the home screen shows how many members have fees expired. Bills also carry a due date and status, and overdue bills are counted separately."
+      },
+      {
+       "question": "How is Gym Desk priced?",
+       "answer": "Gym Desk is offered as monthly plans for gym owners, named Starter, Team and Business. The pricing section on this page shows the details."
+      }
+     ]
+    },
+    "cta": {
+     "title": "See your gym's day on one screen",
+     "description": "Open the demo to look at members, check-ins and bills, and see how the home screen numbers work.",
+     "button": "Try the demo"
+    }
+   }
+  },
+  {
+   "immersive": false
+  }
+ ]
+}

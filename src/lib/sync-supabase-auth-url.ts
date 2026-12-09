@@ -17,32 +17,32 @@
  */
 import { createAdminClient } from '@/lib/supabase/server'
 import { decrypt, encrypt } from '@/lib/secrets-crypto'
-import { updateAuthConfig, refreshTokens } from '@/lib/supabase-management'
+import { getAuthConfig, updateAuthConfig, refreshTokens } from '@/lib/supabase-management'
+import { authAddressChange } from '@/lib/auth-address'
+import { trustedConnector } from '@/lib/trusted-connector'
 
 const SUPABASE_MGMT_TOKEN = process.env.SUPABASE_MANAGEMENT_TOKEN
 
-export async function syncSupabaseAuthUrl(projectId: string, liveUrl: string): Promise<void> {
-  if (!projectId || !liveUrl) return
+/** 'none': no database. 'manual': connected by pasting keys, so only the owner can change it. */
+export type AuthAddressResult = 'set' | 'none' | 'manual' | 'failed'
+
+/** `liveUrl` is null when the app is not published yet. Never throws. */
+export async function syncSupabaseAuthUrl(projectId: string, liveUrl: string | null): Promise<AuthAddressResult> {
+  if (!projectId) return 'none'
+  const save = async (token: string, ref: string): Promise<AuthAddressResult> => {
+    await updateAuthConfig(token, ref, authAddressChange(await getAuthConfig(token, ref), liveUrl))
+    return 'set'
+  }
   try {
     const db = await createAdminClient()
 
-    const { data: connector } = await db
-      .from('project_connectors')
-      .select('config')
-      .eq('project_id', projectId)
-      .eq('service', 'supabase')
-      .maybeSingle()
+    const connector = await trustedConnector(db, projectId, 'supabase', 'config')
     const cfg = (connector?.config ?? {}) as { ref?: string; via?: string }
-    if (!cfg.ref) return // not connected, or connected without a resolvable ref
+    if (!cfg.ref) return connector ? 'manual' : 'none'
 
     if (cfg.via === 'oauth') {
-      const { data: oauth } = await db
-        .from('project_connectors')
-        .select('id, api_key, config')
-        .eq('project_id', projectId)
-        .eq('service', 'supabase-oauth')
-        .maybeSingle()
-      if (!oauth) return
+      const oauth = await trustedConnector(db, projectId, 'supabase-oauth', 'id, api_key, config')
+      if (!oauth) return 'manual'
       const oauthCfg = (oauth.config ?? {}) as { refresh_token?: string; expires_at?: number }
       let accessToken = decrypt(oauth.api_key)
       if (oauthCfg.expires_at && Date.now() > oauthCfg.expires_at - 60_000 && oauthCfg.refresh_token) {
@@ -53,21 +53,21 @@ export async function syncSupabaseAuthUrl(projectId: string, liveUrl: string): P
           config: { refresh_token: encrypt(fresh.refresh_token), expires_at: Date.now() + fresh.expires_in * 1000 },
         }).eq('id', oauth.id)
       }
-      await updateAuthConfig(accessToken, cfg.ref, { siteUrl: liveUrl })
-      return
+      return await save(accessToken, cfg.ref)
     }
 
     // Auto-provisioned (or a manual paste that happens to match a provisioned
     // project) — manageable with wyberai's own org token if this ref is ours.
-    if (!SUPABASE_MGMT_TOKEN) return
+    if (!SUPABASE_MGMT_TOKEN) return 'manual'
     const { data: provisioned } = await db
       .from('supabase_projects')
       .select('supabase_project_id')
       .eq('wyber_project_id', projectId)
       .maybeSingle()
-    if (provisioned?.supabase_project_id !== cfg.ref) return // not ours to manage
-    await updateAuthConfig(SUPABASE_MGMT_TOKEN, cfg.ref, { siteUrl: liveUrl })
+    if (provisioned?.supabase_project_id !== cfg.ref) return 'manual' // not ours to manage
+    return await save(SUPABASE_MGMT_TOKEN, cfg.ref)
   } catch (e) {
     console.error('[sync-supabase-auth-url] failed (non-fatal):', e)
+    return 'failed'
   }
 }

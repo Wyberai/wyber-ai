@@ -1,0 +1,351 @@
+{
+ "spec": {
+  "look": {
+   "hue": 201.3,
+   "family": "sky",
+   "type": "grotesk",
+   "fonts": {
+    "display": "Clash Grotesk",
+    "body": "Satoshi",
+    "displayWeight": 500,
+    "displayTracking": "-0.02em"
+   },
+   "radius": "1rem",
+   "why": "A small water-delivery operator needs a fast, precise daily-entry and billing tool, so a clean light interface with fresh sky-blue accents suggests water and trust while a neutral grotesque keeps numbers and tables easy to read."
+  },
+  "version": 1,
+  "brief": {
+   "intent": "tracker",
+   "confidence": 0.46,
+   "industry": "billing",
+   "facts": {
+    "city": "Hyderabad"
+   },
+   "secondary": "billing",
+   "notBuilt": []
+  },
+  "direction": {
+   "id": "app-owned-tool",
+   "name": "Owned-personality tool",
+   "group": "tool",
+   "mode": "light"
+  },
+  "layout": {
+   "list": "table",
+   "density": "compact",
+   "home": "shortcuts-first",
+   "sidebar": "icons",
+   "nav": "side"
+  },
+  "blueprint": "tracker"
+ },
+ "model": {
+  "appName": "Jar Ledger",
+  "tagline": "Daily water jar deliveries and monthly bills for each office",
+  "homeIntro": "Add each office with its price per jar, note the jars you deliver every day, then make the monthly bills from those deliveries. Unpaid and overdue amounts are worked out from the bills you have saved.",
+  "entities": [
+   {
+    "id": "offices",
+    "label": "Offices",
+    "singular": "Office",
+    "title": "name",
+    "blurb": "Offices you supply, each with its own price per jar.",
+    "contact": "phone",
+    "fields": [
+     {
+      "id": "name",
+      "label": "Office name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "price",
+      "label": "Price per jar",
+      "type": "money",
+      "required": true
+     },
+     {
+      "id": "person",
+      "label": "Contact person",
+      "type": "text"
+     },
+     {
+      "id": "area",
+      "label": "Area",
+      "type": "text"
+     },
+     {
+      "id": "note",
+      "label": "Note",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "name": "Rao and Sons Associates",
+      "phone": "90000 00001",
+      "price": 30,
+      "person": "Mr. Rao",
+      "area": "Banjara Hills",
+      "note": "Deliver before 10 in the morning"
+     },
+     {
+      "name": "Mehta Software Works",
+      "phone": "90000 00002",
+      "price": 28,
+      "person": "Accounts desk",
+      "area": "Madhapur",
+      "note": ""
+     },
+     {
+      "name": "Sai Krishna Clinic",
+      "phone": "90000 00003",
+      "price": 35,
+      "person": "Reception",
+      "area": "Kukatpally",
+      "note": "Leave jars at the front desk"
+     },
+     {
+      "name": "Greenleaf Exports",
+      "phone": "90000 00004",
+      "price": 32,
+      "person": "Office manager",
+      "area": "Gachibowli",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "id": "deliveries",
+    "label": "Deliveries",
+    "singular": "Delivery",
+    "title": "slip",
+    "blurb": "Jars delivered to each office, day by day.",
+    "fields": [
+     {
+      "id": "slip",
+      "label": "Delivery note",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "office",
+      "label": "Office",
+      "type": "ref",
+      "ref": "offices",
+      "required": true
+     },
+     {
+      "id": "date",
+      "label": "Date",
+      "type": "date",
+      "required": true
+     },
+     {
+      "id": "jars",
+      "label": "Jars delivered",
+      "type": "number",
+      "required": true
+     },
+     {
+      "id": "note",
+      "label": "Note",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "slip": "Note 101",
+      "office": "Rao and Sons Associates",
+      "date": "today",
+      "jars": 4,
+      "note": ""
+     },
+     {
+      "slip": "Note 102",
+      "office": "Mehta Software Works",
+      "date": "today",
+      "jars": 10,
+      "note": ""
+     },
+     {
+      "slip": "Note 103",
+      "office": "Sai Krishna Clinic",
+      "date": "-1d",
+      "jars": 3,
+      "note": "Left at front desk"
+     },
+     {
+      "slip": "Note 104",
+      "office": "Greenleaf Exports",
+      "date": "-2d",
+      "jars": 6,
+      "note": ""
+     },
+     {
+      "slip": "Note 105",
+      "office": "Rao and Sons Associates",
+      "date": "-3d",
+      "jars": 4,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "id": "bills",
+    "label": "Bills",
+    "singular": "Bill",
+    "title": "title",
+    "blurb": "Monthly bills made from the jars delivered to each office.",
+    "status": "status",
+    "due": "due",
+    "amount": "total",
+    "finalStatuses": [
+     "Paid"
+    ],
+    "fields": [
+     {
+      "id": "title",
+      "label": "Bill",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "office",
+      "label": "Office",
+      "type": "ref",
+      "ref": "offices",
+      "required": true
+     },
+     {
+      "id": "date",
+      "label": "Bill date",
+      "type": "date",
+      "required": true
+     },
+     {
+      "id": "due",
+      "label": "Due date",
+      "type": "date"
+     },
+     {
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Unpaid",
+       "Part paid",
+       "Paid"
+      ],
+      "required": true
+     },
+     {
+      "id": "total",
+      "label": "Amount owed",
+      "type": "money",
+      "required": true
+     }
+    ],
+    "sample": [
+     {
+      "title": "Rao and Sons Associates - last month",
+      "office": "Rao and Sons Associates",
+      "date": "-20d",
+      "due": "-5d",
+      "status": "Unpaid",
+      "total": 3600
+     },
+     {
+      "title": "Mehta Software Works - last month",
+      "office": "Mehta Software Works",
+      "date": "-20d",
+      "due": "+10d",
+      "status": "Part paid",
+      "total": 5040
+     },
+     {
+      "title": "Sai Krishna Clinic - last month",
+      "office": "Sai Krishna Clinic",
+      "date": "-20d",
+      "due": "+10d",
+      "status": "Unpaid",
+      "total": 2800
+     },
+     {
+      "title": "Greenleaf Exports - last month",
+      "office": "Greenleaf Exports",
+      "date": "-20d",
+      "due": "-2d",
+      "status": "Paid",
+      "total": 3840
+     }
+    ]
+   }
+  ],
+  "metrics": [
+   {
+    "id": "unpaidAmount",
+    "label": "Amount still to collect",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "total",
+    "money": true,
+    "where": {
+     "field": "status",
+     "op": "neq",
+     "value": "Paid"
+    }
+   },
+   {
+    "id": "overdueAmount",
+    "label": "Overdue amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "total",
+    "money": true,
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "overdueBills",
+    "label": "Overdue bills",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "partPaidBills",
+    "label": "Part paid bills",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "status",
+     "op": "eq",
+     "value": "Part paid"
+    }
+   }
+  ],
+  "billRun": {
+   "party": "offices",
+   "rate": "price",
+   "source": "deliveries",
+   "sourceParty": "office",
+   "sourceDate": "date",
+   "quantity": "jars",
+   "bills": "bills",
+   "billParty": "office",
+   "billDate": "date",
+   "billAmount": "total"
+  }
+ }
+}

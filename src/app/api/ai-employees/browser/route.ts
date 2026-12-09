@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { createAnthropic } from '@/lib/ai-usage'
+import { isInternalRequest } from '@/lib/internal-auth'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
+const anthropic = createAnthropic('app/api/ai-employees/browser', { apiKey: process.env.ANTHROPIC_API_KEY! })
 
-// Internal-only endpoint called by the AI Employee run engine
-// Auth: verified via X-Internal-User-Id header (set only by the run engine)
-function getInternalUserId(req: NextRequest): string | null {
-  return req.headers.get('X-Internal-User-Id')
-}
+// Internal-only endpoint called by the AI Employee run engine. It spends money, so the caller must prove it is our own
+// server with the internal secret. A user id in a header proves nothing: anyone can send one.
 
 // Jina now requires an API key on s.jina.ai (search) and increasingly on
 // r.jina.ai (read). Attach it when present so search/read stop 401-ing.
@@ -35,8 +34,7 @@ async function jinaSearch(query: string): Promise<string> {
 }
 
 export async function POST(req: NextRequest) {
-  const userId = getInternalUserId(req)
-  if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!isInternalRequest(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json() as {
     action: 'navigate' | 'search_web' | 'extract_structured' | 'fill_form' | 'click' | 'screenshot'

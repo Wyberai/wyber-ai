@@ -1,8 +1,8 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { sendAdminExpoLeadAlert } from '@/lib/email'
 import { createAdminClient } from '@/lib/supabase/server'
 import { normalizePhone, resolveLeadSource } from '@/lib/expo-leads'
-import { rateLimit } from '@/lib/rate-limit'
 import { deliverExpoEmail, expoSequenceDisabled } from '@/lib/expo-sequence-send'
 import { syncIncoming } from '@/lib/crm/db'
 import { expoLeadToIncoming } from '@/lib/crm/sources'
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
 
   // Light abuse bound per IP (the booth wifi shares one IP, so keep it generous).
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  if (!rateLimit(`expo-lead:${ip}`, 30, 10 * 60_000).allowed) {
+  if (!(await rateLimitDb(`expo-lead:${ip}`, 30, 10 * 60_000)).allowed) {
     return NextResponse.json({ ok: false, error: 'Too many requests. Please try again in a few minutes.' }, { status: 429 })
   }
 
@@ -38,8 +38,9 @@ export async function POST(req: NextRequest) {
   const audience = AUDIENCES[clean(body.audience, 20)] ?? 'Not given'
   const { source, utmSource, utmCampaign } = resolveLeadSource(clean(body.source, 80), req.cookies.get('wyber_attr')?.value)
 
-  if (!name || painPoint.length < 5) {
-    return NextResponse.json({ ok: false, error: 'Please add your name and your pain point.' }, { status: 400 })
+  // The pain point is optional (a shorter form converts better); everything downstream copes with an empty one.
+  if (!name) {
+    return NextResponse.json({ ok: false, error: 'Please add your name.' }, { status: 400 })
   }
   if (whatsapp.replace(/\D/g, '').length < 10) {
     return NextResponse.json({ ok: false, error: 'Please enter a valid WhatsApp number.' }, { status: 400 })

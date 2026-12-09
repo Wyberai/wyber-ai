@@ -1,0 +1,273 @@
+{
+ "spec": {
+  "look": {
+   "hue": 185.6,
+   "family": "teal",
+   "type": "humanist",
+   "fonts": {
+    "display": "Baloo 2",
+    "body": "Nunito",
+    "displayWeight": 700,
+    "displayTracking": "0em"
+   },
+   "radius": "1.5rem",
+   "why": "A physiotherapy clinic's appointment book is a daily working tool for staff and a recovery-focused space for patients, so it needs a clean, calm teal and light look with friendly rounded type, while keeping the layout orderly and easy to scan for patient records and visit notes."
+  },
+  "version": 1,
+  "brief": {
+   "intent": "booking",
+   "confidence": 0.75,
+   "industry": "physiotherapy",
+   "facts": {
+    "city": "Indore"
+   },
+   "notBuilt": []
+  },
+  "direction": {
+   "id": "app-calm-ledger",
+   "name": "Calm ledger",
+   "group": "tool",
+   "mode": "light"
+  },
+  "layout": {
+   "list": "cards",
+   "density": "compact",
+   "home": "metrics-first",
+   "sidebar": "full",
+   "nav": "side"
+  },
+  "blueprint": "booking"
+ },
+ "model": {
+  "appName": "Physio Appointment Book",
+  "tagline": "Patients, appointments and what each visit was for",
+  "homeIntro": "Book patients into time slots, send a WhatsApp reminder for upcoming visits, and mark each visit Done or Cancelled. Visits whose date has passed while still Booked show as overdue.",
+  "entities": [
+   {
+    "id": "appointments",
+    "label": "Appointments",
+    "singular": "Appointment",
+    "title": "patient",
+    "blurb": "Each booked visit with its date, time, service and status.",
+    "status": "status",
+    "due": "date",
+    "contact": "phone",
+    "finalStatuses": [
+     "Done",
+     "Cancelled"
+    ],
+    "fields": [
+     {
+      "id": "patient",
+      "label": "Patient",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "date",
+      "label": "Date",
+      "type": "date",
+      "required": true
+     },
+     {
+      "id": "time",
+      "label": "Time",
+      "type": "text"
+     },
+     {
+      "id": "service",
+      "label": "Service",
+      "type": "select",
+      "options": [
+       "Assessment",
+       "Follow-up",
+       "Manual therapy",
+       "Exercise session",
+       "Electrotherapy",
+       "Post-surgery rehab"
+      ]
+     },
+     {
+      "id": "visitFor",
+      "label": "What the visit was for",
+      "type": "longtext"
+     },
+     {
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Booked",
+       "Done",
+       "Cancelled"
+      ],
+      "required": true
+     }
+    ],
+    "sample": [
+     {
+      "patient": "Meena Joshi",
+      "phone": "90000 00001",
+      "date": "-2d",
+      "time": "10:30 AM",
+      "service": "Follow-up",
+      "visitFor": "Knee pain after fall, third session",
+      "status": "Booked"
+     },
+     {
+      "patient": "Rakesh Verma",
+      "phone": "90000 00002",
+      "date": "-5d",
+      "time": "5:00 PM",
+      "service": "Assessment",
+      "visitFor": "Lower back pain, first assessment",
+      "status": "Done"
+     },
+     {
+      "patient": "Sunita Patel",
+      "phone": "90000 00003",
+      "date": "today",
+      "time": "11:00 AM",
+      "service": "Manual therapy",
+      "visitFor": "Stiff neck and shoulder",
+      "status": "Booked"
+     },
+     {
+      "patient": "Arjun Sharma",
+      "phone": "90000 00004",
+      "date": "+2d",
+      "time": "6:30 PM",
+      "service": "Post-surgery rehab",
+      "visitFor": "Ligament surgery recovery, range of motion work",
+      "status": "Booked"
+     },
+     {
+      "patient": "Kavita Singh",
+      "phone": "90000 00005",
+      "date": "+1d",
+      "time": "9:00 AM",
+      "service": "Exercise session",
+      "visitFor": "Posture correction exercises",
+      "status": "Cancelled"
+     }
+    ]
+   },
+   {
+    "id": "patients",
+    "label": "Patients",
+    "singular": "Patient",
+    "title": "name",
+    "blurb": "People who visit the clinic, with their phone and notes.",
+    "contact": "phone",
+    "fields": [
+     {
+      "id": "name",
+      "label": "Name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "age",
+      "label": "Age",
+      "type": "number"
+     },
+     {
+      "id": "complaint",
+      "label": "Main complaint",
+      "type": "text"
+     },
+     {
+      "id": "notes",
+      "label": "Notes",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "name": "Meena Joshi",
+      "phone": "90000 00001",
+      "age": 54,
+      "complaint": "Knee pain",
+      "notes": "Pain on climbing stairs. Advised to avoid sitting cross-legged."
+     },
+     {
+      "name": "Rakesh Verma",
+      "phone": "90000 00002",
+      "age": 41,
+      "complaint": "Lower back pain",
+      "notes": "Desk job. Home exercise sheet given at first visit."
+     },
+     {
+      "name": "Sunita Patel",
+      "phone": "90000 00003",
+      "age": 36,
+      "complaint": "Neck and shoulder stiffness",
+      "notes": "Prefers morning slots."
+     },
+     {
+      "name": "Arjun Sharma",
+      "phone": "90000 00004",
+      "age": 29,
+      "complaint": "Ligament surgery recovery",
+      "notes": "Surgeon report kept in file."
+     }
+    ]
+   }
+  ],
+  "metrics": [
+   {
+    "id": "booked",
+    "label": "Booked",
+    "kind": "countWhere",
+    "entity": "appointments",
+    "where": {
+     "field": "status",
+     "op": "eq",
+     "value": "Booked"
+    }
+   },
+   {
+    "id": "overdue",
+    "label": "Past date, still Booked",
+    "kind": "countWhere",
+    "entity": "appointments",
+    "where": {
+     "field": "date",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "done",
+    "label": "Done",
+    "kind": "countWhere",
+    "entity": "appointments",
+    "where": {
+     "field": "status",
+     "op": "eq",
+     "value": "Done"
+    }
+   },
+   {
+    "id": "cancelled",
+    "label": "Cancelled",
+    "kind": "countWhere",
+    "entity": "appointments",
+    "where": {
+     "field": "status",
+     "op": "eq",
+     "value": "Cancelled"
+    }
+   }
+  ]
+ }
+}

@@ -17,6 +17,8 @@
 // Deliberately advisory, never a publish gate: unlike a proven RLS leak, a
 // placeholder-content match is a heuristic with real false-positive risk.
 
+import { findDeadControls } from './dead-controls'
+
 export type ReadinessSeverity = 'critical' | 'high' | 'medium' | 'good'
 
 export interface ReadinessCheck {
@@ -176,6 +178,20 @@ export function findBrokenInternalLinks(files: Record<string, FileVal>): Readine
   return { id: 'nav', label: 'Internal navigation', severity: 'good', detail: 'All internal links resolve to a defined route.' }
 }
 
+export function checkDeadControls(files: Record<string, FileVal>): ReadinessCheck {
+  const dead = findDeadControls(files)
+  if (dead.length === 0) {
+    return { id: 'dead-controls', label: 'Buttons and links', severity: 'good', detail: 'No link to nowhere or empty click was found in the code. This does not prove every button works, so try them yourself.' }
+  }
+  return {
+    id: 'dead-controls',
+    label: 'Buttons and links',
+    severity: dead.length > 5 ? 'high' : 'medium',
+    detail: `${dead.length} control(s) do nothing: ${dead.slice(0, 4).map(d => `${d.what} in ${d.file} line ${d.line}`).join('; ')}${dead.length > 4 ? '; and more' : ''}.`,
+    fix: 'Make each one do something real, or remove it.',
+  }
+}
+
 /** Bundles the already-computed RLS score into one line item — only shown when a scan actually exists, so apps with no backend aren't nagged. */
 export function checkSecurityScore(score: number | undefined): ReadinessCheck | null {
   if (score === undefined) return null
@@ -227,6 +243,7 @@ export function scanLaunchReadiness(
     checkContactMethod(allText),
     ...checkPlaceholderContent(allText),
     findBrokenInternalLinks(files),
+    checkDeadControls(files),
   ]
   const sec = checkSecurityScore(opts.securityScore)
   if (sec) checks.push(sec)

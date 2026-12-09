@@ -1,6 +1,8 @@
-import { internalSecret } from '@/lib/internal-auth'
+import { buildFilesUrl } from '@/lib/build-files-link'
+import { isInternalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan'
 
 const BUILD_COST = 50
 
@@ -54,7 +56,7 @@ export async function POST(req: NextRequest) {
     // session — same X-Scheduler-Secret/X-Scheduler-User-Id bypass as /api/publish.
     const schedulerSecret = req.headers.get('x-scheduler-secret')
     const schedulerUserId = req.headers.get('x-scheduler-user-id')
-    const isInternalCall = !!schedulerUserId && schedulerSecret === internalSecret()
+    const isInternalCall = !!schedulerUserId && isInternalSecret(schedulerSecret)
 
     let user: { id: string }
     if (isInternalCall) {
@@ -81,6 +83,10 @@ export async function POST(req: NextRequest) {
       .eq('user_id', user.id)
       .single()
     if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
+
+    // A key compiled into an app can be read out of it. Checked before any credits are taken.
+    const secrets = scanForExposedSecrets((project.files ?? {}) as Record<string, { content?: string }>)
+    if (!secrets.ok) return NextResponse.json({ error: secretBlockedMessage('Build', secrets.findings) }, { status: 400 })
 
     // Get user profile with credits
     const { data: profile } = await admin
@@ -147,7 +153,7 @@ export async function POST(req: NextRequest) {
       .then(() => {}, () => {})
 
     // Dispatch the real build to GitHub Actions
-    const filesUrl    = `${APP_URL}/api/appetize/files?projectId=${projectId}&secret=${encodeURIComponent(process.env.APPETIZE_BUILD_SECRET || '')}`
+    const filesUrl    = buildFilesUrl(APP_URL, projectId)
     const callbackUrl = `${APP_URL}/api/mobile/build-webhook`
 
     try {

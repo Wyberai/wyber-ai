@@ -1,9 +1,12 @@
+import { overAiAllowance } from '@/lib/ai-allowance'
+import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { createAnthropic } from '@/lib/ai-usage'
 import { createClient } from '@/lib/supabase/server'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
+const anthropic = createAnthropic('app/api/generate-canvas', { apiKey: process.env.ANTHROPIC_API_KEY! })
 
 const SYSTEM = `You are a no-code agent builder. Given a plain English description, generate a visual automation agent as JSON nodes and edges.
 
@@ -87,8 +90,10 @@ export async function POST(req: NextRequest) {
     const auth = await createClient()
     const { data: { user } } = await auth.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const tooMany = await overAiAllowance(user.id)
+    if (tooMany) return tooMany
 
-    const { prompt } = await req.json()
+    const { prompt } = redactDeep(await req.json())
     if (!prompt?.trim()) return NextResponse.json({ error: 'prompt required' }, { status: 400 })
 
     const msg = await anthropic.messages.create({

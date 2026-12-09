@@ -284,7 +284,7 @@ export default function Login() {
             </div>
             <div>
               <label className="block text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1.5">Password</label>
-              <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••"
+              <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password"
                 className="w-full px-3 py-2.5 rounded-lg bg-card border border-input text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition" />
             </div>
             {error && <p className="text-xs text-red-400">{error}</p>}

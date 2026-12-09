@@ -1,3 +1,4 @@
+import { appUrl } from '@/lib/app-url'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { nextRunAt } from '@/app/api/cron/agent-scheduler/route'
@@ -17,7 +18,7 @@ function getAdmin() {
 
 export async function GET(req: NextRequest) {
   const auth = req.headers.get('authorization')
-  if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -69,7 +70,7 @@ export async function GET(req: NextRequest) {
     }).eq('id', emp.id)
 
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+      const baseUrl = appUrl()
       await fetch(`${baseUrl}/api/ai-employees/${emp.id}/run`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...internalCallHeaders(emp.user_id) },

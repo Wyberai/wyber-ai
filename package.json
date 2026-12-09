@@ -10,7 +10,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "score:briefs": "node scripts/score-briefs.mjs",
+    "journeys": "node scripts/journeys.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.78",
@@ -57,7 +59,7 @@
     "lucide-react": "^1.16.0",
     "mcp-handler": "^1.1.0",
     "nanoid": "^5.1.11",
-    "next": "16.2.6",
+    "next": "16.5.0",
     "pg": "^8.22.0",
     "puppeteer-core": "^25.0.4",
     "qrcode": "^1.5.4",
@@ -68,9 +70,8 @@
     "remark-gfm": "^4.0.1",
     "resend": "^6.12.3",
     "semver": "^7.8.5",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "socket.io": "^4.8.3",
-    "socket.io-client": "^4.8.3",
     "stripe": "^22.1.1",
     "svix": "^1.95.1",
     "tailwind-merge": "^3.6.0",
@@ -81,6 +82,7 @@
     "zustand": "^5.0.13"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/pg": "^8.20.0",
@@ -91,7 +93,7 @@
     "@types/semver": "^7.7.1",
     "@types/ws": "^8.18.1",
     "eslint": "^9",
-    "eslint-config-next": "16.2.6",
+    "eslint-config-next": "16.5.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^2.1.9"

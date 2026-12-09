@@ -1,0 +1,57 @@
+// The whole of what a published app may ask: "a visitor filled in a form". Which app, who owns it and where the entry
+// goes are all read on the server. Nothing is ever read back to the caller.
+import { cleanEntry } from './entry'
+import { destination, type Choices, type DestinationId, type Job } from './destinations'
+
+export interface FormsStore {
+  project(id: string): Promise<{ id: string; user_id: string; name: string | null; is_public: boolean | null; published_url: string | null } | null>
+  /** The owner's own saved choices; a row saved by anyone else is not returned. */
+  choices(projectId: string, ownerId: string): Promise<Choices>
+  ownerEmail(ownerId: string): Promise<string>
+}
+export interface Ctx {
+  store: FormsStore
+  ip: string
+  allow: (key: string, max: number, windowMs: number) => Promise<boolean>
+  run: (ownerId: string, job: Job) => Promise<void>
+  /** A destination stopped accepting: tell the owner, so it can be reconnected. */
+  broken: (ownerId: string, projectId: string, id: DestinationId, why: string) => Promise<void>
+  /** How long one destination may take before it is given up on and treated as broken. Default 20 seconds. */
+  timeoutMs?: number
+}
+export interface Reply { status: number; body: { ok: boolean; error?: string } }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const ok: Reply = { status: 200, body: { ok: true } }
+const fail = (status: number, error: string): Reply => ({ status, body: { ok: false, error } })
+
+export async function handleFormEntry(input: unknown, ctx: Ctx): Promise<Reply> {
+  const body = (input && typeof input === 'object' ? input : {}) as { projectId?: unknown; fields?: unknown; trap?: unknown }
+  const projectId = String(body.projectId ?? '')
+  if (!UUID.test(projectId)) return fail(400, 'Missing project.')
+  if (!(await ctx.allow(`forms:ip:${projectId}:${ctx.ip}`, 5, 60_000))) return fail(429, 'Too many entries. Try again shortly.')
+  const project = await ctx.store.project(projectId)
+  if (!project || !project.is_public || !project.published_url) return fail(404, 'Not available.')
+  // A filled trap field is a robot; it is told all is well and nothing is sent.
+  if (String(body.trap ?? '').trim()) return ok
+  const entry = cleanEntry(body.fields)
+  if (!entry) return ok
+  const choices = await ctx.store.choices(projectId, project.user_id)
+  const wanted = Object.entries(choices).filter(([, c]) => c?.on) as [DestinationId, NonNullable<Choices[DestinationId]>][]
+  if (!wanted.length) return ok
+  if (!(await ctx.allow(`forms:day:${projectId}`, 200, 24 * 60 * 60_000))) return fail(429, 'This app has reached today’s limit.')
+
+  const owner = { email: await ctx.store.ownerEmail(project.user_id), app: project.name || 'your app' }
+  await Promise.all(wanted.map(async ([id, choice]) => {
+    const job = destination(id)?.job(entry, choice, owner)
+    if (!job) return
+    try {
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const gaveUp = new Promise<never>((_r, rej) => { timer = setTimeout(() => rej(new Error('It took too long to answer.')), ctx.timeoutMs ?? 20_000) })
+      try { await Promise.race([ctx.run(project.user_id, job), gaveUp]) } finally { clearTimeout(timer) }
+    } catch (e) {
+      await ctx.broken(project.user_id, projectId, id, e instanceof Error ? e.message : String(e)).catch(() => {})
+    }
+  }))
+  return ok
+}

@@ -26,6 +26,12 @@ function fileName(path: string) {
   return path.split('/').pop() ?? path;
 }
 
+const ROW = {
+  display: 'flex', alignItems: 'center', width: '100%', textAlign: 'left',
+  borderWidth: 0, fontFamily: 'inherit',
+} as const;
+const NAME = { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
+
 interface TreeNode {
   name: string;
   path: string;
@@ -86,20 +92,22 @@ function TreeItem({ node, depth = 0 }: { node: TreeNode; depth?: number }) {
   if (node.type === 'dir') {
     return (
       <div>
-        <div
+        <button
+          type="button"
+          aria-expanded={open}
           onClick={() => setOpen(o => !o)}
           style={{
-            display: 'flex', alignItems: 'center', gap: 5,
+            ...ROW, background: 'transparent', gap: 5,
             padding: `3px 8px 3px ${16 + depth * 12}px`,
             cursor: 'pointer', color: 'var(--text-secondary)',
             fontSize: 12, userSelect: 'none',
           }}
           className="file-tree-row"
         >
-          <span style={{ fontSize: 9, opacity: 0.6, width: 10 }}>{open ? '▼' : '▶'}</span>
-          <span style={{ fontSize: 10, opacity: 0.5 }}>📁</span>
-          <span>{node.name}</span>
-        </div>
+          <span style={{ fontSize: 12, opacity: 0.6, width: 10 }}>{open ? '▼' : '▶'}</span>
+          <span style={{ fontSize: 12, opacity: 0.5 }}>📁</span>
+          <span style={NAME}>{node.name}</span>
+        </button>
         {open && node.children?.map(child => (
           <TreeItem key={child.path} node={child} depth={depth + 1} />
         ))}
@@ -110,27 +118,30 @@ function TreeItem({ node, depth = 0 }: { node: TreeNode; depth?: number }) {
   const { icon, color } = getFileIcon(node.path);
 
   return (
-    <div
+    <button
+      type="button"
+      title={node.path}
+      aria-current={isActive ? 'true' : undefined}
       onClick={() => openFile(node.path)}
       style={{
-        display: 'flex', alignItems: 'center', gap: 6,
+        ...ROW, gap: 6,
         padding: `3px 8px 3px ${22 + depth * 12}px`,
         cursor: 'pointer', fontSize: 12,
         background: isActive ? 'var(--bg-overlay)' : 'transparent',
         color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
-        borderLeft: isActive ? '2px solid var(--accent)' : '2px solid transparent',
+        borderLeftStyle: 'solid', borderLeftWidth: 2, borderLeftColor: isActive ? 'var(--accent)' : 'transparent',
         userSelect: 'none',
       }}
       className="file-tree-row"
     >
-      <span style={{ fontSize: 9, fontWeight: 700, color, minWidth: 16, textAlign: 'center', fontFamily: 'monospace' }}>
+      <span style={{ fontSize: 12, fontWeight: 700, color, minWidth: 16, textAlign: 'center', fontFamily: 'monospace' }}>
         {icon}
       </span>
-      <span style={{ flex: 1 }}>{node.name}</span>
+      <span style={{ ...NAME, flex: 1 }}>{node.name}</span>
       {isDirty && (
         <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)', flexShrink: 0 }} />
       )}
-    </div>
+    </button>
   );
 }
 
@@ -144,13 +155,11 @@ export function FileTree() {
     <div style={{ height: '100%', overflow: 'auto', paddingTop: 4 }}>
       {/* Project name header */}
       <div style={{
-        padding: '8px 12px', fontSize: 11, fontWeight: 600,
+        padding: '8px 12px', fontSize: 12, fontWeight: 600,
         color: 'var(--text-muted)', textTransform: 'uppercase',
-        letterSpacing: '0.08em', display: 'flex', alignItems: 'center',
-        justifyContent: 'space-between',
+        letterSpacing: '0.08em',
       }}>
-        <span>{project?.name ?? t('fileTreeDefaultProjectName')}</span>
-        <span style={{ color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14 }}>+</span>
+        <div style={NAME}>{project?.name ?? t('fileTreeDefaultProjectName')}</div>
       </div>
       {tree.length === 0 ? (
         <div style={{ padding: '24px 16px', color: 'var(--text-muted)', fontSize: 12, textAlign: 'center' }}>

@@ -1,4 +1,4 @@
-import { internalSecret } from '@/lib/internal-auth'
+import { isInternalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 
@@ -8,7 +8,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   // same X-Scheduler-Secret/X-Scheduler-User-Id bypass as /api/publish.
   const schedulerSecret = req.headers.get('x-scheduler-secret')
   const schedulerUserId = req.headers.get('x-scheduler-user-id')
-  const isInternalCall = !!schedulerUserId && schedulerSecret === internalSecret()
+  const isInternalCall = !!schedulerUserId && isInternalSecret(schedulerSecret)
 
   let userId: string
   let supabase: ReturnType<typeof createServiceClient>

@@ -1,0 +1,265 @@
+{
+ "spec": {
+  "look": {
+   "hue": 147,
+   "family": "forest",
+   "type": "humanist",
+   "fonts": {
+    "display": "Rubik",
+    "body": "Nunito",
+    "displayWeight": 500,
+    "displayTracking": "-0.01em"
+   },
+   "radius": "1.25rem",
+   "why": "A kirana owner in Surat needs a fast, easy-to-read ledger of who owes what, so a light, dense-but-friendly tool look with a green, money-and-growth palette and rounded approachable type keeps it trustworthy without feeling like corporate accounting software, and avoids the warm earthy defaults."
+  },
+  "version": 1,
+  "brief": {
+   "intent": "billing",
+   "confidence": 0.58,
+   "industry": "kirana",
+   "facts": {
+    "city": "Surat"
+   },
+   "notBuilt": []
+  },
+  "direction": {
+   "id": "mk-photo-grid",
+   "name": "Photo-grid marketplace",
+   "group": "tool",
+   "mode": "light"
+  },
+  "layout": {
+   "list": "cards",
+   "density": "compact",
+   "home": "metrics-first",
+   "sidebar": "full",
+   "nav": "top"
+  },
+  "blueprint": "billing"
+ },
+ "model": {
+  "appName": "Udhaar Book",
+  "tagline": "Who took on credit, how much they owe, and who to remind",
+  "homeIntro": "Write each udhaar bill with the items taken and a due date. The tiles show what is unpaid and what is late. Open a late bill to send a WhatsApp reminder.",
+  "entities": [
+   {
+    "id": "bills",
+    "label": "Udhaar bills",
+    "singular": "Bill",
+    "title": "customer",
+    "blurb": "Each bill given on credit, with its due date and what is still owed.",
+    "status": "status",
+    "due": "due",
+    "amount": "owed",
+    "contact": "phone",
+    "finalStatuses": [
+     "Paid"
+    ],
+    "fields": [
+     {
+      "id": "customer",
+      "label": "Customer",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "date",
+      "label": "Date",
+      "type": "date"
+     },
+     {
+      "id": "due",
+      "label": "Due date",
+      "type": "date"
+     },
+     {
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Unpaid",
+       "Part paid",
+       "Paid"
+      ]
+     },
+     {
+      "id": "owed",
+      "label": "Amount owed",
+      "type": "money"
+     },
+     {
+      "id": "note",
+      "label": "Note",
+      "type": "longtext"
+     }
+    ],
+    "computed": [
+     {
+      "id": "total",
+      "label": "Bill total",
+      "kind": "sumChild",
+      "entity": "lines",
+      "field": "amount",
+      "ref": "bill"
+     }
+    ],
+    "sample": [
+     {
+      "customer": "Ramesh Patel",
+      "phone": "90000 00001",
+      "date": "-30d",
+      "due": "-10d",
+      "status": "Unpaid",
+      "owed": 580,
+      "note": "Said he will pay after salary day."
+     },
+     {
+      "customer": "Kavita Shah",
+      "phone": "90000 00002",
+      "date": "-8d",
+      "due": "+7d",
+      "status": "Part paid",
+      "owed": 220,
+      "note": "Paid 200 in cash."
+     },
+     {
+      "customer": "Mahesh Desai",
+      "phone": "90000 00003",
+      "date": "-20d",
+      "due": "-5d",
+      "status": "Paid",
+      "owed": 0,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "id": "lines",
+    "label": "Bill lines",
+    "singular": "Line",
+    "title": "item",
+    "blurb": "Items taken on a bill, with quantity and rate.",
+    "fields": [
+     {
+      "id": "bill",
+      "label": "Bill",
+      "type": "ref",
+      "ref": "bills"
+     },
+     {
+      "id": "item",
+      "label": "Item",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "quantity",
+      "label": "Quantity",
+      "type": "number"
+     },
+     {
+      "id": "rate",
+      "label": "Rate",
+      "type": "money"
+     },
+     {
+      "id": "amount",
+      "label": "Amount",
+      "type": "money"
+     }
+    ],
+    "sample": [
+     {
+      "bill": "Ramesh Patel",
+      "item": "Toor dal (kg)",
+      "quantity": 2,
+      "rate": 150,
+      "amount": 300
+     },
+     {
+      "bill": "Ramesh Patel",
+      "item": "Sunflower oil (litre)",
+      "quantity": 2,
+      "rate": 140,
+      "amount": 280
+     },
+     {
+      "bill": "Kavita Shah",
+      "item": "Atta (kg)",
+      "quantity": 10,
+      "rate": 42,
+      "amount": 420
+     },
+     {
+      "bill": "Mahesh Desai",
+      "item": "Sugar (kg)",
+      "quantity": 5,
+      "rate": 44,
+      "amount": 220
+     },
+     {
+      "bill": "Mahesh Desai",
+      "item": "Tea (packet)",
+      "quantity": 2,
+      "rate": 110,
+      "amount": 220
+     }
+    ]
+   }
+  ],
+  "metrics": [
+   {
+    "id": "unpaidAmount",
+    "label": "Unpaid amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "owed",
+    "money": true,
+    "where": {
+     "field": "status",
+     "op": "neq",
+     "value": "Paid"
+    }
+   },
+   {
+    "id": "overdueAmount",
+    "label": "Overdue amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "owed",
+    "money": true,
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "overdueBills",
+    "label": "Late bills to remind",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "partPaid",
+    "label": "Part paid bills",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "status",
+     "op": "eq",
+     "value": "Part paid"
+    }
+   }
+  ]
+ }
+}

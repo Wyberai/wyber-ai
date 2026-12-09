@@ -290,7 +290,7 @@ input, textarea, select { font-family: var(--font-sans); }
   padding: 11px 24px;
   border-radius: var(--r);
   background: var(--sky);
-  color: #fff;
+  color: #03111c;
   font-size: 14px;
   font-weight: 700;
   font-family: var(--font-sans);
@@ -655,7 +655,7 @@ input, textarea, select { font-family: var(--font-sans); }
   padding: 13px 28px;
   border-radius: 980px;
   background: var(--brand-accent);
-  color: #fff;
+  color: #03111c;
   font-size: 15px;
   font-weight: 600;
   font-family: var(--font-display);
@@ -748,7 +748,29 @@ input, textarea, select { font-family: var(--font-sans); }
   padding: 24px;
   color: var(--ide-text);
   outline: none;
+  /* The box is centred and fixed, so without a limit of its own a tall one runs off both ends of the screen with no way
+     to reach its buttons. dvh follows a phone's address bar; vh is for browsers that don't know it. */
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
+/* Open files in the code view. */
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 0 8px 0 12px;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--ide-text2);
+  border-right: 1px solid var(--ide-border);
+  border-bottom: 2px solid transparent;
+}
+.tab.active { color: var(--ide-text); background: var(--bg-elevated); border-bottom-color: var(--accent); }
+
 .dialog-title { font-size: 17px; font-weight: 700; color: var(--ide-text); margin-bottom: 6px; }
 .dialog-desc { font-size: 13px; color: var(--ide-text2); line-height: 1.6; margin-bottom: 20px; }
 .dialog-actions { display: flex; gap: 10px; justify-content: flex-end; }

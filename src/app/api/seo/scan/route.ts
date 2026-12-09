@@ -99,11 +99,12 @@ export async function POST(req: NextRequest) {
     })
 
     const hasCanonical = /rel=["']canonical["']/i.test(html)
+    const madeUp = /rel=["']canonical["'][^>]*href=["']https?:\/\/[^"']*example\.(com|org|net)/i.test(html)
     checks.push({
       id: 'canonical',
       label: 'Canonical URL tag',
-      status: hasCanonical ? 'pass' : 'warn',
-      detail: hasCanonical ? 'A canonical <link> tag is present.' : 'No canonical URL tag — without one, search engines may treat query-string variants of the same page as duplicates.',
+      status: hasCanonical && !madeUp ? 'pass' : 'warn',
+      detail: madeUp ? 'The canonical tag points at a made-up example address. Publishing here replaces it; set your own before hosting elsewhere.' : hasCanonical ? 'A canonical <link> tag is present.' : 'No canonical URL tag — without one, search engines may treat query-string variants of the same page as duplicates.',
     })
 
     const hasViewport = /name=["']viewport["']/i.test(html)
@@ -207,7 +208,7 @@ export async function POST(req: NextRequest) {
       id: 'robots',
       label: 'robots.txt present',
       status: hasRobots ? 'pass' : 'fail',
-      detail: hasRobots ? 'robots.txt exists and points crawlers to your sitemap.' : 'No robots.txt — crawlers have no explicit guidance and may miss your sitemap link.',
+      detail: hasRobots ? 'robots.txt is in your project. Search engines read it only at the root of a domain, so it takes effect on your own domain; on a wyberai.com/app/ address it is not served.' : 'No robots.txt — crawlers have no explicit guidance and may miss your sitemap link.',
     })
 
     const hasSitemap = !!files['public/sitemap.xml']?.content

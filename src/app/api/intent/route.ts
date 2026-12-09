@@ -1,8 +1,9 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { createAnthropic } from '@/lib/ai-usage'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 import { createAdminClient } from '@/lib/supabase/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { intentAvailable, clientIp, ANON_ID_RE } from '@/lib/intent/server'
 import { SYSTEM_PROMPT, buildUserMessage, parseIntent, sanitizeVisitorText, isClassifiable, noIntent } from '@/lib/intent/classify'
 import { detectScriptLang, isIntentLang } from '@/lib/intent/lang'
@@ -10,7 +11,7 @@ import { DOORS, type Door } from '@/lib/intent/types'
 import { suggestPages } from '@/lib/intent/suggest'
 import { BUILD_PAGES } from '@/app/build/data'
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeholder' })
+const client = createAnthropic('app/api/intent', { apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeholder' })
 
 // Reads what an Indian visitor typed on the homepage and returns a validated
 // "intent" the page can adapt to. Flag-gated (NEXT_PUBLIC_INTENT_EXPERIMENT=1)
@@ -20,7 +21,7 @@ const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeho
 export async function POST(req: NextRequest) {
   if (!(await intentAvailable(req))) return new NextResponse(null, { status: 404 })
 
-  if (!rateLimit(`intent:${clientIp(req)}`, 20, 60_000).allowed) {
+  if (!(await rateLimitDb(`intent:${clientIp(req)}`, 20, 60_000)).allowed) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
   }
 

@@ -1,0 +1,371 @@
+{
+ "spec": {
+  "look": {
+   "hue": 251.5,
+   "family": "indigo",
+   "type": "humanist",
+   "fonts": {
+    "display": "Rubik",
+    "body": "Nunito",
+    "displayWeight": 500,
+    "displayTracking": "-0.01em"
+   },
+   "radius": "0.75rem",
+   "why": "A solo tutor in Jaipur needs a simple, quick-to-scan register of students and monthly fees, so a light, tidy, tool-like layout with friendly rounded type and a focused indigo accent keeps paid and unpaid status clear without feeling like cold accounting software."
+  },
+  "version": 1,
+  "brief": {
+   "intent": "register",
+   "confidence": 0.46,
+   "industry": "tuition",
+   "facts": {
+    "city": "Jaipur"
+   },
+   "secondary": "billing",
+   "notBuilt": []
+  },
+  "direction": {
+   "id": "app-calm-ledger",
+   "name": "Calm ledger",
+   "group": "tool",
+   "mode": "light"
+  },
+  "layout": {
+   "list": "cards",
+   "density": "compact",
+   "home": "metrics-first",
+   "sidebar": "full",
+   "nav": "side"
+  },
+  "blueprint": "register"
+ },
+ "model": {
+  "appName": "Tuition Register",
+  "tagline": "Students, monthly fees and who has paid this month",
+  "homeIntro": "Keep each student with their class and monthly fee, then make a bill for the month and mark it Paid when the fee comes in. The tiles show what is unpaid and what is overdue today.",
+  "entities": [
+   {
+    "id": "students",
+    "label": "Students",
+    "singular": "Student",
+    "title": "name",
+    "blurb": "Everyone who attends your classes, with class, subjects and monthly fee.",
+    "contact": "phone",
+    "fields": [
+     {
+      "id": "name",
+      "label": "Student name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Parent phone",
+      "type": "phone"
+     },
+     {
+      "id": "grade",
+      "label": "Class",
+      "type": "select",
+      "options": [
+       "Class 6",
+       "Class 7",
+       "Class 8",
+       "Class 9",
+       "Class 10",
+       "Class 11",
+       "Class 12"
+      ]
+     },
+     {
+      "id": "subjects",
+      "label": "Subjects",
+      "type": "text"
+     },
+     {
+      "id": "monthlyFee",
+      "label": "Monthly fee",
+      "type": "money"
+     },
+     {
+      "id": "joined",
+      "label": "Joined on",
+      "type": "date"
+     },
+     {
+      "id": "notes",
+      "label": "Notes",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "name": "Aarav Sharma",
+      "phone": "90000 00001",
+      "grade": "Class 10",
+      "subjects": "Maths, Science",
+      "monthlyFee": 2200,
+      "joined": "-200d",
+      "notes": "Board exam batch."
+     },
+     {
+      "name": "Diya Meena",
+      "phone": "90000 00002",
+      "grade": "Class 8",
+      "subjects": "All subjects",
+      "monthlyFee": 1800,
+      "joined": "-120d",
+      "notes": ""
+     },
+     {
+      "name": "Kabir Jain",
+      "phone": "90000 00003",
+      "grade": "Class 9",
+      "subjects": "Maths",
+      "monthlyFee": 1500,
+      "joined": "-60d",
+      "notes": "Pays by UPI."
+     },
+     {
+      "name": "Riya Saini",
+      "phone": "90000 00004",
+      "grade": "Class 11",
+      "subjects": "Physics, Chemistry",
+      "monthlyFee": 1800,
+      "joined": "-30d",
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "id": "bills",
+    "label": "Bills",
+    "singular": "Bill",
+    "title": "bill",
+    "blurb": "The fee bill for one student for one month.",
+    "status": "status",
+    "due": "due",
+    "amount": "amountOwed",
+    "contact": "phone",
+    "finalStatuses": [
+     "Paid"
+    ],
+    "fields": [
+     {
+      "id": "bill",
+      "label": "Bill",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "student",
+      "label": "Student",
+      "type": "ref",
+      "ref": "students"
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "date",
+      "label": "Bill date",
+      "type": "date"
+     },
+     {
+      "id": "due",
+      "label": "Due date",
+      "type": "date"
+     },
+     {
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Unpaid",
+       "Part paid",
+       "Paid"
+      ],
+      "required": true
+     },
+     {
+      "id": "amountOwed",
+      "label": "Amount owed",
+      "type": "money"
+     }
+    ],
+    "computed": [
+     {
+      "id": "total",
+      "label": "Total of lines",
+      "kind": "sumChild",
+      "entity": "billLines",
+      "field": "amount",
+      "ref": "bill"
+     }
+    ],
+    "sample": [
+     {
+      "bill": "Aarav Sharma, March",
+      "student": "Aarav Sharma",
+      "phone": "90000 00001",
+      "date": "-20d",
+      "due": "-5d",
+      "status": "Unpaid",
+      "amountOwed": 2200
+     },
+     {
+      "bill": "Diya Meena, March",
+      "student": "Diya Meena",
+      "phone": "90000 00002",
+      "date": "-20d",
+      "due": "-5d",
+      "status": "Part paid",
+      "amountOwed": 800
+     },
+     {
+      "bill": "Kabir Jain, March",
+      "student": "Kabir Jain",
+      "phone": "90000 00003",
+      "date": "-20d",
+      "due": "-5d",
+      "status": "Paid",
+      "amountOwed": 0
+     },
+     {
+      "bill": "Riya Saini, April",
+      "student": "Riya Saini",
+      "phone": "90000 00004",
+      "date": "-2d",
+      "due": "+5d",
+      "status": "Unpaid",
+      "amountOwed": 1800
+     }
+    ]
+   },
+   {
+    "id": "billLines",
+    "label": "Bill lines",
+    "singular": "Line",
+    "title": "item",
+    "blurb": "One fee item on a bill.",
+    "fields": [
+     {
+      "id": "bill",
+      "label": "Bill",
+      "type": "ref",
+      "ref": "bills",
+      "required": true
+     },
+     {
+      "id": "item",
+      "label": "Item",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "quantity",
+      "label": "Quantity",
+      "type": "number"
+     },
+     {
+      "id": "rate",
+      "label": "Rate",
+      "type": "money"
+     },
+     {
+      "id": "amount",
+      "label": "Amount",
+      "type": "money"
+     }
+    ],
+    "sample": [
+     {
+      "bill": "Aarav Sharma, March",
+      "item": "Maths fee",
+      "quantity": 1,
+      "rate": 1500,
+      "amount": 1500
+     },
+     {
+      "bill": "Aarav Sharma, March",
+      "item": "Science fee",
+      "quantity": 1,
+      "rate": 700,
+      "amount": 700
+     },
+     {
+      "bill": "Diya Meena, March",
+      "item": "All subjects fee",
+      "quantity": 1,
+      "rate": 1800,
+      "amount": 1800
+     },
+     {
+      "bill": "Kabir Jain, March",
+      "item": "Maths fee",
+      "quantity": 1,
+      "rate": 1500,
+      "amount": 1500
+     },
+     {
+      "bill": "Riya Saini, April",
+      "item": "Physics and Chemistry fee",
+      "quantity": 1,
+      "rate": 1800,
+      "amount": 1800
+     }
+    ]
+   }
+  ],
+  "metrics": [
+   {
+    "id": "unpaidAmount",
+    "label": "Fees still to collect",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "amountOwed",
+    "money": true,
+    "where": {
+     "field": "status",
+     "op": "neq",
+     "value": "Paid"
+    }
+   },
+   {
+    "id": "overdueAmount",
+    "label": "Overdue amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "amountOwed",
+    "money": true,
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "overdueBills",
+    "label": "Overdue bills",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "partPaid",
+    "label": "Part paid bills",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "status",
+     "op": "eq",
+     "value": "Part paid"
+    }
+   }
+  ]
+ }
+}

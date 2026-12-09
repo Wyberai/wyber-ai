@@ -4,13 +4,24 @@
 // causes vite to fail with "EISDIR: illegal operation on a directory, read
 // index.html". This normalizes paths and resolves file-vs-directory collisions.
 
+import { restoreTeamGate } from './team-kit/screens'
+import { restoreLoginGate } from './login-kit/gate'
+import { repairDoubledHeadline } from './hero-replace'
 import { collectMissingStubs } from './stub-missing-imports'
-import { TAILWIND_CONFIG_FILE, DEFAULT_TOKENS_CSS, GOOGLE_FONTS_LINKS } from './design-system'
+import { restoreBookingGate } from './backend-kit/gate'
+import { TAILWIND_CONFIG_FILE, DEFAULT_TOKENS_CSS, GOOGLE_FONTS_LINKS, INDIC_TEXT_CSS } from './design-system'
+import { extraFontLinks } from './direction-fonts'
 import { WYBER_UI_KIT_FILES } from './wyber-ui-kit'
+import { WYBER_SECTIONS_FILES } from './wyber-sections'
+import { WYBER_IMMERSIVE_FILES } from './wyber-immersive'
 import { WYBER_STORE_FILES } from './wyber-store'
 import { CONNECTOR_INFRA_FILES } from './connector-infra'
+import { DATA_TABLE_FILES } from './data-table-infra'
 import { resolveDirectivesForPreview } from './image-directives'
+import { upgradeViteDeps } from './vite-upgrade'
 import { synthesizeAppTsx } from './synthesize-app'
+import { repairStringSeams } from './string-seam'
+import { repairBlankBrandPanel } from './auth-brand-panel'
 
 type FileVal = { content?: string; language?: string } | string
 
@@ -25,6 +36,16 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
     const p = String(rawPath).trim().replace(/^\.?\/+/, '').replace(/\/+$/, '')
     // Drop empty, parent-traversal, or paths with empty segments ("a//b")
     if (!p || p.includes('..') || p.split('/').some(seg => seg.trim() === '')) continue
+    // A string split by a newline at a token-limit seam never compiles; rejoin it (see string-seam.ts). Heals files saved
+    // before this repair existed, at every preview build, publish and export.
+    const text = typeof val === 'string' ? val : val?.content
+    if (typeof text === 'string' && /\.(tsx?|jsx?)$/i.test(p)) {
+      const fixed = repairStringSeams(p, text)
+      // A sign-in screen whose brand panel lost its picture gets one back (see auth-brand-panel.ts).
+      const panel = repairBlankBrandPanel(p, fixed.content)
+      out[p] = fixed.repaired === 0 && panel.repaired === 0 ? val : (typeof val === 'string' ? panel.content : { ...val, content: panel.content })
+      continue
+    }
     out[p] = val
   }
 
@@ -59,7 +80,7 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
   const fileContent = (v: FileVal | undefined): string =>
     v == null ? '' : typeof v === 'string' ? v : (v.content ?? '')
 
-  let appExt = 'src/App.tsx' in out ? 'tsx' : 'src/App.jsx' in out ? 'jsx' : null
+  let appExt = 'src/App.tsx' in out ? 'tsx' : 'src/App.jsx' in out ? 'jsx' : 'src/App.js' in out ? 'js' : null
 
   // If no App.tsx exists but component files do, synthesize a stateful entry
   // point. The smart synthesizer parses each component's Props interface and
@@ -113,7 +134,7 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
     //    config: transient, never persisted, user files win. Vite tree-shakes
     //    it entirely when the app doesn't import it. Must land before the
     //    stub pass so a kit import is never stubbed as "missing".
-    for (const [kitPath, kitContent] of Object.entries(WYBER_UI_KIT_FILES)) {
+    for (const [kitPath, kitContent] of Object.entries({ ...WYBER_UI_KIT_FILES, ...WYBER_SECTIONS_FILES, ...WYBER_IMMERSIVE_FILES })) {
       if (!(kitPath in out)) out[kitPath] = { content: kitContent, language: 'typescript' }
     }
 
@@ -132,6 +153,14 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
       if (!(infPath in out)) out[infPath] = { content: infContent, language: 'typescript' }
     }
 
+    // 0d. Data table — pre-built sort/search/paginate/select/export-CSV table.
+    //     Same rules: transient, user files win, tree-shaken when unused. LLM
+    //     imports and configures it rather than hand-writing table logic and
+    //     CSV-export boilerplate on every build.
+    for (const { path: dtPath, content: dtContent } of DATA_TABLE_FILES) {
+      if (!(dtPath in out)) out[dtPath] = { content: dtContent, language: 'typescript' }
+    }
+
     // 1. index.css must carry the @tailwind directives AND the design-system
     //    tokens. Apps style themselves with semantic classes (bg-primary,
     //    text-foreground, …) whose values come from per-app HSL tokens; if the
@@ -143,6 +172,7 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
     let nextCss = css
     if (!nextCss.includes('@tailwind')) nextCss = `${TW_DIRECTIVES}\n${nextCss}`
     if (!/--background\s*:/.test(nextCss)) nextCss = `${nextCss.trimEnd()}\n\n${DEFAULT_TOKENS_CSS}`
+    if (!nextCss.includes(INDIC_TEXT_CSS)) nextCss = `${nextCss.trimEnd()}\n\n${INDIC_TEXT_CSS}`
     if (nextCss !== css) {
       out['src/index.css'] = { content: nextCss.trim() + '\n', language: 'css' }
     }
@@ -187,7 +217,8 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
     pkg.type = 'module'
     pkg.scripts = { dev: 'vite', build: 'vite build', preview: 'vite preview', ...(pkg.scripts as object || {}) }
     pkg.dependencies = { ...REQUIRED_DEPS, ...(pkg.dependencies as object || {}) }
-    pkg.devDependencies = { ...REQUIRED_DEV, ...(pkg.devDependencies as object || {}) }
+    // Off unless VITE_UPGRADE=on is set on the server (see src/lib/vite-upgrade.ts); then Vite 5 pins move to Vite 6.
+    pkg.devDependencies = upgradeViteDeps({ ...REQUIRED_DEV, ...(pkg.devDependencies as Record<string, string> || {}) })
 
     // 2c. Imports outside the guaranteed set fail the remote build with
     // "Cannot find module 'X'" and burn a self-heal loop (or worse: the model
@@ -399,6 +430,17 @@ ReactDOM.createRoot(document.getElementById('root')${tsBang}).render(
         ? nextIdx.replace('<head>', `<head>\n    ${APP_ID_TAG}`)
         : `${APP_ID_TAG}\n${nextIdx}`
     }
+    // Design-direction fonts (direction-fonts.ts): load ONLY the families this build's index.css actually
+    // names. extraFontLinks returns '' for every build without a direction, so this is a strict no-op there.
+    {
+      const cssKey = Object.keys(out).find(k => /(^|\/)index\.css$/.test(k))
+      const dirFonts = cssKey ? extraFontLinks(fileContent(out[cssKey])) : ''
+      if (dirFonts && !nextIdx.includes(dirFonts)) {
+        nextIdx = nextIdx.includes('</head>')
+          ? nextIdx.replace('</head>', `    ${dirFonts}\n  </head>`)
+          : `${dirFonts}\n${nextIdx}`
+      }
+    }
     // Security badge — opt-in per project (opts.securityBadge is only ever
     // passed by the publish route when the owner enabled it AND the latest
     // scan came back clean). Links to the public verify page, never exposes
@@ -444,5 +486,13 @@ ReactDOM.createRoot(document.getElementById('root')${tsBang}).render(
     }
   }
 
-  return out as T
+  // Last, once the start file is settled: an app with booking screens keeps its link to them.
+  for (const [path, value] of Object.entries(out)) {
+    if (!/\.(tsx|jsx)$/.test(path)) continue
+    const source = typeof value === 'string' ? value : (value as { content?: string }).content
+    if (!source?.includes('.filter(Boolean).join(')) continue
+    const next = repairDoubledHeadline(source)
+    if (next !== source) (out as Record<string, unknown>)[path] = typeof value === 'string' ? next : { ...(value as object), content: next }
+  }
+  return restoreLoginGate(restoreTeamGate(restoreBookingGate(out))) as T
 }

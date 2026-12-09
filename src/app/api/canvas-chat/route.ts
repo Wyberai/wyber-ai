@@ -1,9 +1,13 @@
+import { overAiAllowance } from '@/lib/ai-allowance'
+import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { createAnthropic } from '@/lib/ai-usage'
 import { createClient } from '@supabase/supabase-js'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
+import { MODEL_ANSWER } from '@/lib/assistant-facts'
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+const client = createAnthropic('app/api/canvas-chat', { apiKey: process.env.ANTHROPIC_API_KEY })
 
 function getAdmin() {
   return createClient(
@@ -88,8 +92,10 @@ export async function POST(req: NextRequest) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return new Response('Unauthorized', { status: 401 })
+    const tooMany = await overAiAllowance(user.id)
+    if (tooMany) return tooMany
 
-    const { messages, canvasType, projectId } = await req.json()
+    const { messages, canvasType, projectId } = redactDeep(await req.json())
 
     // Get the last user message to search agents
     const lastUserMsg = [...messages].reverse().find((m: any) => m.role === 'user')?.content || ''
@@ -105,7 +111,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const systemWithContext = SYSTEM + agentContext + `\n\nCANVAS TYPE: ${canvasType} (agent or workflow)`
+    const systemWithContext = SYSTEM + agentContext + `\n\nCANVAS TYPE: ${canvasType} (agent or workflow)\n\n${MODEL_ANSWER}`
 
     const encoder = new TextEncoder()
     const stream = new ReadableStream({

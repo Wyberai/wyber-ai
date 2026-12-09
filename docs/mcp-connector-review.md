@@ -24,10 +24,10 @@ Two supported paths:
 
 ## Tools & how to exercise them
 
-The server registers 34 tools. Read-only tools return immediately: `list_projects`, `get_project`,
+The server registers 37 tools. Read-only tools return immediately: `list_projects`, `get_project`,
 `select_project_type`, `get_palette_options`, `get_build_cost`, `list_files`, `read_file`,
 `get_account`, `get_project_knowledge`, `get_database_status`, `list_versions`, `list_snapshots`,
-`search_domains`, `export_code`, `list_connectors`, `run_security_scan`.
+`search_domains`, `export_code`, `list_connectors`, `run_security_scan`, `list_actions`. `run_action` runs a developer check and spends credits (same prices as the editor, charged only after a result), so a read-only key is refused.
 
 **Building is asynchronous** — this is the one flow that isn't a single synchronous call:
 

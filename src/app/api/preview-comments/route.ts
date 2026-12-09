@@ -1,3 +1,4 @@
+import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { checkRateLimit } from '@/lib/cloud/rate-limit'
@@ -23,7 +24,7 @@ export async function OPTIONS() {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json().catch(() => null)
+    const body = redactDeep(await req.json().catch(() => null))
     const projectId = body?.projectId
     const commentBody = typeof body?.body === 'string' ? body.body.trim() : ''
     const pagePath = typeof body?.pagePath === 'string' ? body.pagePath.slice(0, 200) : '/'

@@ -2,9 +2,14 @@ export const runtime = 'nodejs'
 export const maxDuration = 30
 
 import { NextRequest, NextResponse } from 'next/server'
-import { GOOGLE_FONTS_LINKS, PREVIEW_TAILWIND_CONFIG, TOKEN_VARS_CSS } from '@/lib/design-system'
+import { GOOGLE_FONTS_LINKS, PREVIEW_TAILWIND_CONFIG, TOKEN_VARS_CSS, INDIC_TEXT_CSS } from '@/lib/design-system'
+import { extraFontLinks } from '@/lib/direction-fonts'
+import { findAppEntry } from '@/lib/app-entry'
 import { WYBER_BRIDGE_SCRIPT, injectWyberLoc } from '@/lib/wyber-preview/bridge'
 import { WYBER_UI_KIT_FILES } from '@/lib/wyber-ui-kit'
+import { bootSource } from '@/lib/boot-source'
+import { WYBER_SECTIONS_FILES } from '@/lib/wyber-sections'
+import { WYBER_IMMERSIVE_FILES } from '@/lib/wyber-immersive'
 import { WYBER_STORE_FILES } from '@/lib/wyber-store'
 import { resolveDirectivesForPreview } from '@/lib/image-directives'
 
@@ -58,12 +63,21 @@ function resolveImport(from: string, to: string): string {
   return normalise(out.join('/'))
 }
 
-function getLoader(p: string): 'tsx' | 'ts' | 'css' | 'json' | 'js' {
+function getLoader(p: string): 'tsx' | 'ts' | 'css' | 'json' | 'jsx' {
   if (p.endsWith('.css')) return 'css'
   if (p.endsWith('.json')) return 'json'
   if (p.endsWith('.ts')) return 'ts'
-  if (p.endsWith('.js')) return 'js'
+  // Older JavaScript projects write screens in .js files; the jsx reader takes plain JavaScript too.
+  if (p.endsWith('.js') || p.endsWith('.jsx')) return 'jsx'
   return 'tsx'
+}
+
+const ASSET = /\.(svg|png|jpe?g|gif|webp|avif|ico|mp4|webm|woff2?|ttf)$/i
+
+/** A text picture (SVG) is carried inside the page; for the rest, the path it would have in a built app. */
+function assetUrl(files: Record<string, string>, path: string): string {
+  const svg = path.endsWith('.svg') ? files[path] ?? files['/public' + path] : undefined
+  return svg ? `data:image/svg+xml;utf8,${encodeURIComponent(svg)}` : path
 }
 
 async function bundleAndHtml(
@@ -80,17 +94,17 @@ async function bundleAndHtml(
     files[normalise(path)] = resolveDirectivesForPreview(content)
   }
 
+  // Find the app's start file before our own files are added, so one of ours is never picked.
+  const appEntry = findAppEntry(files)
+
   // Inject UI kit + store
-  for (const [p, c] of Object.entries(WYBER_UI_KIT_FILES)) {
+  for (const [p, c] of Object.entries({ ...WYBER_UI_KIT_FILES, ...WYBER_SECTIONS_FILES, ...WYBER_IMMERSIVE_FILES })) {
     const n = normalise(p); if (!files[n]) files[n] = c
   }
   for (const [p, c] of Object.entries(WYBER_STORE_FILES)) {
     const n = normalise(p); if (!files[n]) files[n] = c
   }
 
-  // Find app entry
-  const candidates = ['/src/App.tsx', '/App.tsx', '/src/index.tsx', '/index.tsx', '/src/main.tsx']
-  const appEntry = candidates.find(c => files[c]) || Object.keys(files).find(k => k.endsWith('.tsx')) || ''
   if (!appEntry) return { html: errorHtml('No App entry point found', projectId), error: 'No App entry point found' }
 
   // Boot module: imports App and mounts it to #root.
@@ -99,13 +113,7 @@ async function bundleAndHtml(
   // which is valid inside a <script type="module">. We do NOT wrap them in
   // try/catch (that's a SyntaxError for static import declarations).
   const BOOT = '/__wyber_boot.tsx'
-  files[BOOT] = `
-import { createElement } from 'react'
-import { createRoot } from 'react-dom/client'
-import App from '${appEntry}'
-const el = document.getElementById('root')
-if (el) createRoot(el).render(createElement(App))
-`
+  files[BOOT] = bootSource(files, appEntry)
 
   let collectedCSS = ''
 
@@ -142,10 +150,14 @@ if (el) createRoot(el).render(createElement(App))
               } else {
                 resolved = '/' + args.path
               }
-              const tries = [resolved, resolved + '.tsx', resolved + '.ts', resolved + '.js', resolved + '/index.tsx', resolved + '/index.ts']
+              const tries = [resolved, resolved + '.tsx', resolved + '.ts', resolved + '.jsx', resolved + '.js', resolved + '/index.tsx', resolved + '/index.ts', resolved + '/index.jsx', resolved + '/index.js']
+              // A picture or font imported from the project: hand over its address, never a trip to the package CDN.
+              const asset = args.path.split('?')[0]
+              if (/^(\.|\/|@\/)/.test(asset) && ASSET.test(asset)) return { path: normalise(resolved.split('?')[0]), namespace: 'wyber-asset' }
               for (const p of tries) { if (files[p]) return { path: p, namespace: 'wyber' } }
               return { path: `https://esm.sh/${args.path}`, external: true }
             })
+            build.onLoad({ filter: /.*/, namespace: 'wyber-asset' }, args => ({ contents: `export default ${JSON.stringify(assetUrl(files, args.path))}`, loader: 'js' }))
             build.onLoad({ filter: /.*/, namespace: 'wyber' }, args => {
               const content = files[args.path]
               if (!content) return { errors: [{ text: `File not found: ${args.path}` }] }
@@ -190,6 +202,7 @@ function generateHtml(js: string, css: string, projectId: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wyber Preview</title>
   ${GOOGLE_FONTS_LINKS}
+  ${extraFontLinks(css)}
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = ${PREVIEW_TAILWIND_CONFIG};</script>
   <script type="importmap">${importmap}</script>
@@ -198,6 +211,7 @@ function generateHtml(js: string, css: string, projectId: string): string {
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body, #root { height: 100%; width: 100%; }
     body { background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font-sans, 'Inter', ui-sans-serif, system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
+    ${INDIC_TEXT_CSS}
     @keyframes wSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     @keyframes wFadeIn  { from { opacity: 0; }                 to { opacity: 1; }              }
   </style>

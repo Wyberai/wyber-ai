@@ -8,10 +8,12 @@ export const COMPANY_LINKS = [
   { href: '/admin/ask', label: 'Ask' },
   { href: '/admin/today', label: 'Schedule' },
   { href: '/admin/growth', label: 'Growth' },
+  { href: '/admin/dropoff', label: 'Drop-off' },
   { href: '/admin/crm', label: 'CRM' },
   { href: '/admin/quotes', label: 'Quotes' },
   { href: '/admin/agents', label: 'Agents' },
   { href: '/admin/booth', label: 'Booth' },
+  { href: '/admin/announce', label: 'Announce' },
   { href: '/admin', label: 'Admin home' },
 ] as const
 

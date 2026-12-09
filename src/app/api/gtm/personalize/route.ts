@@ -1,9 +1,11 @@
+import { overAiAllowance } from '@/lib/ai-allowance'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { createAnthropic } from '@/lib/ai-usage'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
+const anthropic = createAnthropic('app/api/gtm/personalize', { apiKey: process.env.ANTHROPIC_API_KEY! })
 
 // AI personalization at scale
 // Fetches LinkedIn profile + company news via Jina, then generates hyper-personalized email/message
@@ -12,6 +14,8 @@ export async function POST(req: NextRequest) {
   const auth = await createClient()
   const { data: { user } } = await auth.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const tooMany = await overAiAllowance(user.id)
+  if (tooMany) return tooMany
 
   const body = await req.json() as {
     lead_ids?: string[]

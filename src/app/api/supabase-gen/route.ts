@@ -1,11 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
+import { createAnthropic } from '@/lib/ai-usage'
+import { createClient } from '@/lib/supabase/server'
+import { rateLimit } from '@/lib/rate-limit'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models';
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeholder' });
+const client = createAnthropic('app/api/supabase-gen', { apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeholder' });
 
 export async function POST(req: NextRequest) {
-  const { projectDescription, files, framework } = await req.json();
+  // This calls a paid AI service, so it is for signed-in users only, a few times at a time.
+  const auth = await createClient();
+  const { data: { user } } = await auth.auth.getUser();
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!rateLimit(`supabase-gen:${user.id}`, 5, 600_000).allowed) return NextResponse.json({ error: 'Too many requests. Wait a few minutes.' }, { status: 429 });
+
+  const { projectDescription, files, framework } = await req.json().catch(() => ({}));
+  if (!files || typeof files !== 'object') return NextResponse.json({ error: 'files are required' }, { status: 400 });
 
   const fileContext = Object.entries(files as Record<string, { content: string }>)
     .slice(0, 15)

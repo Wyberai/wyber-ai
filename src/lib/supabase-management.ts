@@ -1,3 +1,4 @@
+import { appUrl } from '@/lib/app-url'
 /**
  * Supabase OAuth + Management API wrapper.
  *
@@ -33,9 +34,6 @@ export interface SupabaseOrg {
   name: string
 }
 
-function appUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '')
-}
 
 export function redirectUri(): string {
   return `${appUrl()}/api/connectors/supabase/callback`
@@ -95,16 +93,39 @@ export async function refreshTokens(refreshToken: string): Promise<OAuthTokens> 
   return res.json()
 }
 
+/** A Supabase call that did not succeed. status is 0 when Supabase could not be reached or took too long. */
+export class SupabaseApiError extends Error {
+  constructor(message: string, public status: number) { super(message) }
+}
+
+/** What to tell the person, in plain words, without the service's own text or anything about the key. */
+export function supabaseMessage(e: unknown): string {
+  const status = e instanceof SupabaseApiError ? e.status : -1
+  if (status === 401 || status === 403) return 'Supabase did not accept the connection. It may have expired: press Connect with Supabase again.'
+  if (status === 404) return 'Supabase could not find that project. It may have been deleted or paused: check your Supabase dashboard.'
+  if (status === 429) return 'Supabase is busy right now. Wait a minute and try again.'
+  if (status === 0 || status >= 500) return 'Supabase is not answering right now. Nothing was changed. Try again in a few minutes.'
+  return 'Supabase did not accept that request. Nothing was changed.'
+}
+
+const MGMT_TIMEOUT_MS = 25_000
+
 async function mgmt<T>(token: string, path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${MGMT_BASE}${path}`, {
-    ...init,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-      ...(init?.headers || {}),
-    },
-  })
-  if (!res.ok) throw new Error(`Supabase Management API ${path} failed: ${res.status} ${await res.text()}`)
+  let res: Response
+  try {
+    res = await fetch(`${MGMT_BASE}${path}`, {
+      signal: AbortSignal.timeout(MGMT_TIMEOUT_MS),
+      ...init,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        ...(init?.headers || {}),
+      },
+    })
+  } catch {
+    throw new SupabaseApiError(`Supabase Management API ${path} could not be reached`, 0)
+  }
+  if (!res.ok) throw new SupabaseApiError(`Supabase Management API ${path} failed: ${res.status} ${(await res.text().catch(() => '')).slice(0, 500)}`, res.status)
   return res.status === 204 ? (undefined as T) : res.json()
 }
 
@@ -149,15 +170,15 @@ export function projectUrl(ref: string): string {
  * for real users. Call this whenever a project gets a real live URL
  * (Vercel deploy, wyberai.com publish, custom domain).
  */
-export function updateAuthConfig(token: string, ref: string, opts: { siteUrl: string; extraRedirectUrls?: string[] }): Promise<unknown> {
-  const redirects = [opts.siteUrl, `${opts.siteUrl}/**`, ...(opts.extraRedirectUrls ?? [])]
+export function updateAuthConfig(token: string, ref: string, opts: { siteUrl: string; allowList: string[] }): Promise<unknown> {
   return mgmt(token, `/projects/${ref}/config/auth`, {
     method: 'PATCH',
-    body: JSON.stringify({
-      site_url: opts.siteUrl,
-      uri_allow_list: redirects.join(','),
-    }),
+    body: JSON.stringify({ site_url: opts.siteUrl, uri_allow_list: opts.allowList.join(',') }),
   })
+}
+
+export function getAuthConfig(token: string, ref: string): Promise<{ site_url?: string; uri_allow_list?: string }> {
+  return mgmt(token, `/projects/${ref}/config/auth`)
 }
 
 /**
@@ -209,4 +230,24 @@ export async function listAnonWritableTables(token: string, ref: string): Promis
        and coalesce(btrim(p.qual, '()'), 'true') in ('true','');`
   ) as { tablename: string }[]
   return Array.isArray(rows) ? rows.map(r => r.tablename) : []
+}
+
+/** Saves private values the project's server functions can read. Needs the "Secrets: write" permission. */
+export async function setProjectSecrets(token: string, ref: string, secrets: { name: string; value: string }[]): Promise<void> {
+  if (secrets.some(x => x.name.startsWith('SUPABASE_'))) throw new Error('Secret names cannot start with SUPABASE_')
+  const res = await fetch(`${MGMT_BASE}/projects/${ref}/secrets`, {
+    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(secrets),
+  })
+  // The response body is not included: an error might repeat what was sent.
+  if (!res.ok) throw new Error(`Supabase did not accept the secrets (${res.status})`)
+}
+
+/** Creates or replaces one server function from a single source file. Needs the "Edge Functions: write" permission. */
+export async function deployEdgeFunction(token: string, ref: string, fn: { slug: string; source: string; verifyJwt: boolean }): Promise<void> {
+  const form = new FormData()
+  form.append('metadata', JSON.stringify({ name: fn.slug, entrypoint_path: 'index.ts', verify_jwt: fn.verifyJwt }))
+  form.append('file', new Blob([fn.source], { type: 'application/typescript' }), 'index.ts')
+  // No Content-Type header: fetch sets the multipart boundary itself.
+  const res = await fetch(`${MGMT_BASE}/projects/${ref}/functions/deploy?slug=${encodeURIComponent(fn.slug)}`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form })
+  if (!res.ok) throw new Error(`Supabase could not install the function ${fn.slug} (${res.status})`)
 }

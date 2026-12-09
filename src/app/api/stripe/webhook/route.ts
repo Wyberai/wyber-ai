@@ -22,8 +22,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Webhook signature verification failed' }, { status: 401 });
     }
   } else {
-    try { event = JSON.parse(body); }
-    catch { return NextResponse.json({ error: 'Invalid payload' }, { status: 400 }); }
+    // Without the signing secret nothing proves a message came from Stripe, so none is acted on.
+    return NextResponse.json({ error: 'Not configured' }, { status: 503 });
   }
 
   if (event.type === 'checkout.session.completed') {

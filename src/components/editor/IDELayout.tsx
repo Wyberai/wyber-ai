@@ -1,12 +1,16 @@
 'use client';
 import { useEditorStore } from '@/store/editor';
+import { ProtectedFilesGuard } from './ProtectedFilesGuard'
+import { LaunchPackEnsurer } from './LaunchPackEnsurer'
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { AutoFix } from './AutoFix';
 import { Wyberman } from './Wyberman';
-import { useCallback, useEffect, useState, Suspense } from 'react';
+import { useCallback, useEffect, useRef, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { detectDepsInFiles } from '@/lib/detect-deps';
 import { TopBar } from './TopBar';
 import { FileTree } from './FileTree';
+import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { TabBar } from './TabBar';
 import { CodeEditor } from './CodeEditor';
 import { PreviewPanel } from './PreviewPanel';
@@ -33,8 +37,18 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
     hydrateProject, setHydrated, setCredits, setConnectors, setRecommendedConnectorIds, resetForProject, setProject,
   } = useEditorStore();
   const searchParams = useSearchParams();
-  const [showCode, setShowCode] = useState(false);
-  const [showFileTree, setShowFileTree] = useState(false);
+  const [codeOpen, setShowCode] = useState(false);
+  // Code is a developer tool. Leaving Developer view hides it; nothing in it is lost.
+  const { developer } = useViewMode();
+  useViewFromAccount();
+  const showCode = codeOpen && developer;
+  // How much of the column the code takes, in percent. It was a fixed 40, about seven lines on a laptop.
+  const [codeShare, setCodeShare] = useState(62);
+  const workColumn = useRef<HTMLDivElement>(null);
+  const resizeCode = useCallback((delta: number) => {
+    const height = workColumn.current?.clientHeight;
+    if (height) setCodeShare(share => Math.min(85, Math.max(20, share + (delta / height) * 100)));
+  }, []);
   const [rightCollapsed, setRightCollapsed] = useState(false);
 
   // Narrow-screen (phone/tablet) handling: the desktop layout puts preview and
@@ -44,6 +58,21 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
   const [isNarrow, setIsNarrow] = useState(false);
   const [mobileView, setMobileView] = useState<'preview' | 'chat'>('chat');
   const { isGenerating, hasGeneratedFiles } = useEditorStore();
+  // The balance is read once when the page loads, so a second open tab kept showing the old number after credits were spent or added elsewhere.
+  // Re-read it whenever the tab becomes visible again (the same endpoint the chat panel uses after a build).
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      fetch('/api/credits/deduct', { method: 'GET' })
+        .then(r => r.json())
+        .then(d => { if (typeof d?.credits === 'number') setCredits(d.credits); })
+        .catch(() => {});
+    };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => { document.removeEventListener('visibilitychange', refresh); window.removeEventListener('focus', refresh); };
+  }, [setCredits]);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(max-width: 820px)');
@@ -174,20 +203,21 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
 
   return (
     <div className="ide-root" style={{ flexDirection: "column" }}>
+      {/* Its own error boundary, in a box that takes no layout space, so it can never break the editor. */}
+      <div style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10000 }}><ErrorBoundary fallbackMessage="The protected files check stopped"><ProtectedFilesGuard /></ErrorBoundary><ErrorBoundary fallbackMessage="The launch pack check stopped"><LaunchPackEnsurer /></ErrorBoundary></div>
       <Suspense fallback={<div style={{ height: 48, background: 'var(--bg-base)', borderBottom: '1px solid var(--ide-border)' }} />}>
         <TopBar
           initialProfile={initialProfile}
           projectId={initialProject?.id}
+          initialPublishedUrl={initialProject?.is_public ? initialProject.published_url : null}
           showCode={showCode}
-          showFileTree={showFileTree}
-          onToggleCode={() => setShowCode(v => !v)}
-          onToggleFileTree={() => setShowFileTree(v => !v)}
+          onToggleCode={developer ? () => setShowCode(v => !v) : undefined}
         />
       </Suspense>
       {isNarrow ? (
         // Narrow: one panel at a time + bottom tab bar (preview is always reachable).
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}>
-          <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: mobileView === 'preview' ? 'flex' : 'none', flexDirection: 'column' }}>
+          <div role="main" aria-label="Preview" style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: mobileView === 'preview' ? 'flex' : 'none', flexDirection: 'column' }}>
             <PreviewPanel />
           </div>
           <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: mobileView === 'chat' ? 'flex' : 'none', flexDirection: 'column' }}>
@@ -203,12 +233,12 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
           <div style={{ display: 'flex', flexShrink: 0, borderTop: '1px solid var(--ide-border)', background: 'var(--bg-base)' }}>
             {([['chat', t('ideTabChat')], ['preview', tc('preview')]] as const).map(([key, label]) => (
               <button
-                key={key}
+                key={key} type="button" aria-pressed={mobileView === key}
                 onClick={() => setMobileView(key)}
                 style={{
                   flex: 1, padding: '12px 0', fontSize: 13, fontWeight: 600, border: 'none', cursor: 'pointer',
                   background: mobileView === key ? 'var(--bg-elevated, rgba(255,255,255,0.06))' : 'transparent',
-                  color: mobileView === key ? 'var(--accent, #0EA5E9)' : 'var(--text-muted, #71717a)',
+                  color: mobileView === key ? 'var(--accent, #0EA5E9)' : 'var(--text-muted, #8797ab)',
                   borderTop: mobileView === key ? '2px solid var(--accent, #0EA5E9)' : '2px solid transparent',
                 }}
               >{label}</button>
@@ -217,19 +247,25 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
         </div>
       ) : (
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0 }}>
-        <div style={{ flex: 1, minWidth: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <div ref={workColumn} style={{ flex: 1, minWidth: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           {showCode && (
-            <div style={{ height: '40%', borderBottom: '1px solid var(--ide-border)', display: 'flex', flexDirection: 'column' }}>
-              <TabBar />
-              <div style={{ flex: 1, overflow: 'hidden' }}><CodeEditor /></div>
+            <div style={{ height: `${codeShare}%`, flexShrink: 0, borderBottom: '1px solid var(--ide-border)', display: 'flex' }}>
+              <nav aria-label="Project files" style={{ width: 'min(210px, 35%)', flexShrink: 0, overflow: 'hidden', borderRight: '1px solid var(--ide-border)', background: 'var(--bg-base)' }}>
+                <FileTree />
+              </nav>
+              <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                <TabBar />
+                <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}><CodeEditor /></div>
+              </div>
             </div>
           )}
-          <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          {showCode && <ResizableDivider direction="vertical" onResize={resizeCode} />}
+          <div role="main" aria-label="Preview" style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
             <PreviewPanel />
           </div>
         </div>
         <ResizableDivider onResize={resizeRight} />
-        <div style={{ width: rightPanelWidth, flexShrink: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', borderLeft: '1px solid var(--ide-border)' }}>
+        <div role="complementary" aria-label="Assistant and tools" style={{ width: rightPanelWidth, flexShrink: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', borderLeft: '1px solid var(--ide-border)' }}>
           <RightPanel
             projectId={initialProject?.id}
             userId={initialProfile?.id}

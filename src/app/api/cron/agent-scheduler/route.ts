@@ -1,3 +1,4 @@
+import { appUrl } from '@/lib/app-url'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { creditCost } from '@/lib/credits'
@@ -21,7 +22,7 @@ function getAdmin() {
 export async function GET(req: NextRequest) {
   // Verify this is a legitimate Vercel Cron call
   const auth = req.headers.get('authorization')
-  if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -114,7 +115,7 @@ export async function GET(req: NextRequest) {
             agent_id: schedule.agent_id,
             credits_balance: profile.credits,
             credits_needed: MAX_RUN_COST,
-            upgrade_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing`,
+            upgrade_url: `${appUrl()}/pricing`,
           },
         }),
         // Advance next_run_at so the row doesn't block the queue permanently
@@ -127,7 +128,7 @@ export async function GET(req: NextRequest) {
       // Best-effort push to the companion app (never blocks the queue).
       await notifyPush(admin, schedule.user_id, 'scheduled_agent_skipped', {
         agent_id: schedule.agent_id,
-        upgrade_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing`,
+        upgrade_url: `${appUrl()}/pricing`,
       })
 
       results.push({ agent_id: schedule.agent_id, user_id: schedule.user_id, action: 'skipped', reason: 'low_credits' })
@@ -147,7 +148,7 @@ export async function GET(req: NextRequest) {
     //   flow:<uuid>  → canvas flow  → /api/canvas/run
     //   WYBER-xxx    → gallery agent → /api/agents/run
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+      const baseUrl = appUrl()
       const isFlow = schedule.agent_id.startsWith('flow:')
       const flowId = isFlow ? schedule.agent_id.slice(5) : null
       const endpoint = isFlow ? `${baseUrl}/api/canvas/run` : `${baseUrl}/api/agents/run`

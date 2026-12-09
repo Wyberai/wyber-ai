@@ -26,6 +26,53 @@ export function storagePrefix(slug: string): string {
   return `wyber-app:${slug}:`
 }
 
+// In-page links. The app runs in a srcdoc frame whose base URL is the page that hosts it (the editor or /app/<slug>), so a plain
+// <a href="#services"> resolves to "<host page>#services": a different document from about:srcdoc, which makes the browser load
+// the WHOLE WyberAi page inside the frame (it opens a sign-in screen for a second, then crashes with "Application error").
+// Found 16 Nov: clicking "Treatments" on a generated website, in the editor and on the published page. This handler takes over
+// hash-only links: it scrolls to the element, or for #/route links sets the hash so a hash router sees the change. It runs after
+// the app's own click handlers and stands down if one already called preventDefault, or for modified clicks and target=_blank.
+export const ANCHOR_NAV_JS = `try{
+document.addEventListener('click',function(e){
+  if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
+  if(!a)return;
+  var h=a.getAttribute('href');
+  if(!h||h.charAt(0)!=='#')return;
+  if(a.target&&a.target!=='_self')return;
+  e.preventDefault();
+  var id=h.slice(1);
+  try{id=decodeURIComponent(id)}catch(x){}
+  if(id.charAt(0)==='/'){try{location.hash=h}catch(x){}return}
+  var el=id?(document.getElementById(id)||document.getElementsByName(id)[0]):null;
+  if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'});
+  else if(!id||id==='top')window.scrollTo({top:0,behavior:'smooth'});
+},false);
+}catch(e){}`
+
+// The browser refuses its Locks API to a frame with no origin of its own, and Supabase's library asks for it before every
+// read: published apps failed with "Access to the Locks API is denied" (found 8 Dec 2026). One page, one copy of the
+// app, so a simple queue inside the page does the same job.
+export const FRAME_LOCKS_JS = `try{
+if(String(window.origin)==='null'){
+  var tails={},held={};
+  var locks={
+    request:function(name,options,run){
+      if(typeof options==='function'){run=options;options={}}
+      var mode=(options&&options.mode)||'exclusive';
+      if(options&&options.ifAvailable&&held[name])return Promise.resolve().then(function(){return run(null)});
+      held[name]=(held[name]||0)+1;
+      var result=(tails[name]||Promise.resolve()).then(function(){return run({name:name,mode:mode})});
+      var done=function(){held[name]--};
+      tails[name]=result.then(done,done);
+      return result;
+    },
+    query:function(){return Promise.resolve({held:[],pending:[]})}
+  };
+  Object.defineProperty(navigator,'locks',{value:locks,configurable:true});
+}
+}catch(e){}`
+
 export function buildStorageShim(seed: Record<string, string>): string {
   // JSON.stringify + "<" escaping so seed data can't close the script tag.
   const seedJson = JSON.stringify(seed).replace(/</g, '\\u003c')
@@ -55,6 +102,7 @@ try{document.cookie}catch(e){
     get:function(){return Object.keys(jar).map(function(k){return k+'='+jar[k]}).join('; ')},
     set:function(v){var p=String(v).split(';')[0];var i=p.indexOf('=');if(i>0)jar[p.slice(0,i).trim()]=p.slice(i+1).trim()}})}catch(e2){}
 }
+${FRAME_LOCKS_JS}
 try{
   var sb=navigator.sendBeacon&&navigator.sendBeacon.bind(navigator);
   if(sb)navigator.sendBeacon=function(url,data){
@@ -62,6 +110,7 @@ try{
       data=new Blob([data],{type:'text/plain;charset=UTF-8'})}
     return sb(url,data)};
 }catch(e){}
+${ANCHOR_NAV_JS}
 })();</script>`
 }
 

@@ -7,6 +7,8 @@
 // wyber-apply-theme <style> upsert, then a normal setFiles rebuild + project
 // save. Publish parity is automatic — index.css is the publish source.
 import { useMemo, useState } from 'react';
+import { useViewMode } from '@/lib/view-mode'
+import { PLAIN_APPEARANCE } from '@/lib/plain-words'
 import { useTheme } from '@/lib/theme';
 import { useEditorStore } from '@/store/editor';
 import { PALETTES, type Palette } from '@/lib/design-palettes';
@@ -21,6 +23,7 @@ import { previewTheme, applyThemeToProject } from '@/lib/theme-apply';
 const sw = (channels: string | undefined): string => channels ? `hsl(${channels})` : 'transparent';
 
 export function ThemePanel() {
+  const { developer } = useViewMode()
   const { theme: ideTheme, toggle: toggleIde } = useTheme();
   const { files } = useEditorStore();
 
@@ -89,11 +92,15 @@ export function ThemePanel() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--bg-base)' }}>
+      {/* The live gallery of page designs (headers, heroes, features and more). Browsing is free. */}
+      <a href="/components" target="_blank" rel="noreferrer" style={{ padding: '8px 12px', borderBottom: '1px solid var(--ide-border)', fontSize: 12, color: '#0EA5E9', textDecoration: 'none', flexShrink: 0 }}>
+        Browse page design options ↗
+      </a>
       {/* IDE appearance (unchanged behavior) */}
       <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--ide-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
         <div>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ide-text)' }}>IDE Appearance</div>
-          <MicroLabel>Editor chrome only</MicroLabel>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ide-text)' }}>{developer ? 'IDE Appearance' : PLAIN_APPEARANCE.title}</div>
+          <MicroLabel>{developer ? 'Editor chrome only' : PLAIN_APPEARANCE.note}</MicroLabel>
         </div>
         <button
           onClick={toggleIde}
@@ -147,7 +154,7 @@ export function ThemePanel() {
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
-                    <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ide-text)', letterSpacing: '-0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ide-text)', letterSpacing: '-0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {busy ? 'Applying…' : done ? '✓ Applied' : pal.label}
                     </span>
                     <MicroLabel style={{ flexShrink: 0 }}>{pal.mode}</MicroLabel>
@@ -163,11 +170,11 @@ export function ThemePanel() {
               <MicroLabel>Custom</MicroLabel>
               <div style={{ display: 'flex', gap: 5 }}>
                 <button onClick={() => updateDraft({ tokens: { ...DARK_SCAFFOLD } })}
-                  style={{ fontSize: 10, padding: '3px 9px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text3)', cursor: 'pointer', fontWeight: 600 }}>
+                  style={{ fontSize: 12, padding: '3px 9px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text3)', cursor: 'pointer', fontWeight: 600 }}>
                   ◑ Dark base
                 </button>
                 <button onClick={() => updateDraft({ tokens: { ...LIGHT_SCAFFOLD } })}
-                  style={{ fontSize: 10, padding: '3px 9px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text3)', cursor: 'pointer', fontWeight: 600 }}>
+                  style={{ fontSize: 12, padding: '3px 9px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text3)', cursor: 'pointer', fontWeight: 600 }}>
                   ☀ Light base
                 </button>
               </div>
@@ -183,7 +190,7 @@ export function ThemePanel() {
                     onChange={e => setDraftColor(token, e.target.value)}
                     style={{ width: 22, height: 22, border: 'none', background: 'transparent', padding: 0, cursor: 'pointer' }}
                   />
-                  <span style={{ fontSize: 11, color: 'var(--ide-text2)', fontWeight: 600 }}>{label}</span>
+                  <span style={{ fontSize: 12, color: 'var(--ide-text2)', fontWeight: 600 }}>{label}</span>
                 </label>
               ))}
             </div>

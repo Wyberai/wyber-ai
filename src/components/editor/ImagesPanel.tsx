@@ -8,7 +8,7 @@
 // idempotent cache can never return the old picture) and PINS the new
 // permanent URL into the source — preview and publish both ship it.
 // Uploads are free; regens charge credits (server-priced).
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, useEffect } from 'react';
 import { useEditorStore } from '@/store/editor';
 import { extractImageDirectives, replaceTokenInFiles, gradientDataUri } from '@/lib/image-directives';
 import { persistProjectFiles } from '@/lib/persist-project';
@@ -32,10 +32,23 @@ export function ImagesPanel({ projectId }: { projectId?: string }) {
   const { files, setFiles, project, setCredits, credits } = useEditorStore();
   const resolvedProjectId = projectId || project?.id;
 
+  // Pictures already made for the placeholders in the code, so the list shows what the preview shows.
+  const [made, setMade] = useState<Record<string, string>>({});
+  const tokens = useMemo(() => JSON.stringify(extractImageDirectives(files).map(d => ({ token: d.token, prompt: d.prompt, ratio: d.ratio }))), [files]);
+  useEffect(() => {
+    if (!resolvedProjectId || tokens === '[]') return;
+    let stale = false;
+    fetch('/api/images/resolve-directives', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: resolvedProjectId, directives: JSON.parse(tokens), cachedOnly: true }) })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => { if (!stale && data?.urls) setMade(data.urls); })
+      .catch(() => {});
+    return () => { stale = true; };
+  }, [resolvedProjectId, tokens]);
+
   const entries = useMemo<ImageEntry[]>(() => {
     const out: ImageEntry[] = [];
     for (const d of extractImageDirectives(files)) {
-      out.push({ key: d.token, kind: 'directive', prompt: d.prompt, ratio: d.ratio, thumb: gradientDataUri(d.prompt, d.ratio) });
+      out.push({ key: d.token, kind: 'directive', prompt: d.prompt, ratio: d.ratio, thumb: made[d.token] ?? gradientDataUri(d.prompt, d.ratio) });
     }
     const seen = new Set<string>();
     for (const val of Object.values(files)) {
@@ -47,7 +60,7 @@ export function ImagesPanel({ projectId }: { projectId?: string }) {
       }
     }
     return out;
-  }, [files]);
+  }, [files, made]);
 
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [transparent, setTransparent] = useState<Record<string, boolean>>({});
@@ -198,12 +211,12 @@ export function ImagesPanel({ projectId }: { projectId?: string }) {
           providers the AI Employees voice feature already uses in prod. */}
       <div style={{ margin: '10px 12px 0', padding: 10, border: '1px solid var(--ide-border)', borderRadius: 10, background: 'var(--bg-surface)', display: 'flex', flexDirection: 'column', gap: 7 }}>
         <MicroLabel>{t('generateVoiceoverHeading')}</MicroLabel>
-        <textarea
+        <textarea aria-label={t('voiceoverPromptPlaceholder')}
           value={audioText}
           onChange={e => setAudioText(e.target.value)}
           placeholder={t('voiceoverPromptPlaceholder')}
           rows={2}
-          style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--ide-border)', borderRadius: 7, color: 'var(--ide-text)', fontSize: 11, lineHeight: 1.5, padding: '6px 9px', outline: 'none', resize: 'vertical', fontFamily: 'var(--font-sans)' }}
+          style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--ide-border)', borderRadius: 7, color: 'var(--ide-text)', fontSize: 12, lineHeight: 1.5, padding: '6px 9px', outline: 'none', resize: 'vertical', fontFamily: 'var(--font-sans)' }}
         />
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
           <GlowButton size="sm" onClick={generateVoiceover} disabled={audioBusy || !audioText.trim()}>
@@ -211,7 +224,7 @@ export function ImagesPanel({ projectId }: { projectId?: string }) {
           </GlowButton>
           {audioUrl && (
             <button onClick={copyAudioUrl}
-              style={{ fontSize: 11, fontWeight: 600, padding: '5px 11px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text2)', cursor: 'pointer' }}>
+              style={{ fontSize: 12, fontWeight: 600, padding: '5px 11px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text2)', cursor: 'pointer' }}>
               {t('copyAudioUrlButton')}
             </button>
           )}
@@ -243,24 +256,24 @@ export function ImagesPanel({ projectId }: { projectId?: string }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={entry.thumb} alt="" style={{ width: '100%', height: 96, objectFit: 'cover', display: 'block', background: 'var(--bg-elevated)' }} />
                 <div style={{ padding: 9, display: 'flex', flexDirection: 'column', gap: 7 }}>
-                  <textarea
+                  <textarea aria-label={entry.kind === 'persisted' ? t('replaceImagePlaceholder') : t('imagePromptPlaceholderShort')}
                     value={drafts[entry.key] ?? entry.prompt}
                     onChange={e => setDrafts(d => ({ ...d, [entry.key]: e.target.value }))}
                     placeholder={entry.kind === 'persisted' ? t('replaceImagePlaceholder') : t('imagePromptPlaceholderShort')}
                     rows={2}
-                    style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--ide-border)', borderRadius: 7, color: 'var(--ide-text)', fontSize: 11, lineHeight: 1.5, padding: '6px 9px', outline: 'none', resize: 'vertical', fontFamily: 'var(--font-sans)' }}
+                    style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--ide-border)', borderRadius: 7, color: 'var(--ide-text)', fontSize: 12, lineHeight: 1.5, padding: '6px 9px', outline: 'none', resize: 'vertical', fontFamily: 'var(--font-sans)' }}
                   />
                   <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
                     <GlowButton size="sm" onClick={() => regenerate(entry)} disabled={isBusy}>
                       {action === 'regen' ? t('regeneratingEllipsis') : hero[entry.key] ? t('regenerateHeroButton') : t('regenerateButton')}
                     </GlowButton>
                     <button onClick={() => startUpload(entry)} disabled={isBusy}
-                      style={{ fontSize: 11, fontWeight: 600, padding: '5px 11px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text2)', cursor: 'pointer' }}>
+                      style={{ fontSize: 12, fontWeight: 600, padding: '5px 11px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text2)', cursor: 'pointer' }}>
                       {action === 'upload' ? t('uploadingEllipsis') : t('uploadButton')}
                     </button>
                     {entry.kind === 'directive' && (
                       <button onClick={() => pin(entry)} disabled={isBusy} title={t('pinTooltip')}
-                        style={{ fontSize: 11, fontWeight: 600, padding: '5px 11px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text2)', cursor: 'pointer' }}>
+                        style={{ fontSize: 12, fontWeight: 600, padding: '5px 11px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text2)', cursor: 'pointer' }}>
                         {action === 'pin' ? t('pinningEllipsis') : t('pinButton')}
                       </button>
                     )}

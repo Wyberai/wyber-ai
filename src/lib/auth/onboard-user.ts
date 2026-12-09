@@ -37,7 +37,8 @@ export async function onboardUser({ user, supabase, ipCountry, refCode, origin, 
 
   // Backstop the handle_new_user trigger: create the row at the base 30 if it
   // didn't run. ignoreDuplicates → never overwrites an existing balance/plan.
-  await supabase.from('profiles').upsert({
+  // Written as the server: a person's own sign-in may not set credits or a plan (migration 20261207120000).
+  await (await createAdminClient()).from('profiles').upsert({
     id: user.id,
     email: user.email ?? '',
     credits: 30,

@@ -5,10 +5,11 @@
 //   <img src="{{wyber-image: serene mountain lake at dawn | 16:9}}" alt="…" />
 //
 // • Stored source keeps the token.
-// • PREVIEW resolves every token to a tasteful, deterministic gradient SVG data
-//   URI (resolveDirectivesForPreview) — always a valid <img src>, never broken,
-//   no network/cost.
-// • PUBLISH resolves tokens to real, PERSISTED images when image generation is
+// • PREVIEW: before each preview build the editor asks /api/images/resolve-directives for REAL persisted images. Each unique image
+//   is made once and cached, so rebuilds and publish reuse it. Any token that comes back without a real address (the image service
+//   is not configured, is busy, or failed) is resolved by resolveDirectivesForPreview to a tasteful, deterministic gradient SVG
+//   data URI — always a valid <img src>, never broken — and the preview says so (src/lib/picture-status.ts).
+// • PUBLISH resolves tokens to real, PERSISTED images the same way when image generation is
 //   configured, else the same gradient fallback (so the live app is never broken).
 //
 // All functions here are pure and dependency-free so they unit-test cleanly.
@@ -76,7 +77,10 @@ export function replaceTokenInFiles<T extends Record<string, { content?: string 
 function hashHue(s: string): number {
   let h = 0
   for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0
-  return Math.abs(h) % 360
+  const hue = Math.abs(h) % 360
+  // The violet band (about 250 to 310) is the generic "AI app" colour, and it looked wrong behind a coffee roaster's hero. Any hue
+  // that lands there is moved a fixed step to a warm or green one, so the same prompt still gives the same colour every time.
+  return hue >= 250 && hue <= 310 ? (hue + 110) % 360 : hue
 }
 
 /** A tasteful gradient SVG as a data URI — always a valid <img src>. */
@@ -91,12 +95,15 @@ export function gradientDataUri(prompt: string, ratio: string): string {
   // broken/cheap while its real image is still resolving (or if the user hasn't
   // swapped their own in). Scaled to the image; hidden on very small tiles where
   // text would be illegible.
-  const fs = Math.max(11, Math.round(Math.min(w, h) * 0.05))
+  // The label sits in the bottom-right corner, small. Centred, it landed behind the headline whenever the picture was used as a
+  // full-width hero, and the two overlapped.
+  const fs = Math.max(11, Math.round(Math.min(w, h) * 0.035))
   const showLabel = Math.min(w, h) >= 90
+  const pad = Math.round(fs * 1.2)
   const label = showLabel
-    ? `<g font-family="system-ui,-apple-system,Segoe UI,sans-serif" text-anchor="middle" fill="#ffffff">` +
-      `<text x="${w / 2}" y="${h / 2 - fs * 0.2}" font-size="${fs}" font-weight="700" opacity="0.92">Placeholder image</text>` +
-      `<text x="${w / 2}" y="${h / 2 + fs * 1.15}" font-size="${Math.round(fs * 0.8)}" opacity="0.72">Tap to upload your own</text>` +
+    ? `<g font-family="system-ui,-apple-system,Segoe UI,sans-serif" text-anchor="end" fill="#ffffff">` +
+      `<text x="${w - pad}" y="${h - pad - fs * 1.3}" font-size="${fs}" font-weight="700" opacity="0.85">Placeholder image</text>` +
+      `<text x="${w - pad}" y="${h - pad}" font-size="${Math.round(fs * 0.85)}" opacity="0.7">Tap to upload your own</text>` +
       `</g>`
     : ''
   const svg =
@@ -112,11 +119,21 @@ export function gradientDataUri(prompt: string, ratio: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
+// A wrapper component that builds the token at runtime, e.g. src={`{{wyber-image: ${prompt} | ${ratio}}}`}, can never be
+// resolved (the text is not in the source). Found on the 15 Nov wedding site: every image was broken. Such a template
+// literal becomes the neutral placeholder so no image is ever a broken box; a real image needs a literal token at the call site.
+const DYNAMIC_DIRECTIVE_RE = /`\s*\{\{\s*wyber-image\s*:[^`]*\$\{[^`]*`/gi
+
+export function neutralizeDynamicDirectives(content: string): string {
+  if (!content || !content.includes('wyber-image')) return content
+  return content.replace(DYNAMIC_DIRECTIVE_RE, () => JSON.stringify(gradientDataUri('image', '4:5')))
+}
+
 /** Resolve every token to its gradient fallback — used for preview and as the
  *  publish-time fallback when real image generation is unavailable. */
 export function resolveDirectivesForPreview(content: string): string {
   if (!content || !content.includes('{{')) return content
-  return content.replace(DIRECTIVE_RE, (_full, prompt: string, ratio?: string) =>
+  return neutralizeDynamicDirectives(content).replace(DIRECTIVE_RE, (_full, prompt: string, ratio?: string) =>
     gradientDataUri((prompt || '').trim(), ratioToSize(ratio)),
   )
 }

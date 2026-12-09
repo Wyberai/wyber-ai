@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Database, Lock, FileText, TrendingUp, Plus, Trash2, Eye, EyeOff } from 'lucide-react'
+import { wyberCloudCreationPaused, WYBERCLOUD_PAUSED_MESSAGE } from '@/lib/wybercloud-pause'
 
 function WyberCloudMark({ className = 'w-5 h-5' }: { className?: string }) {
   return (
@@ -150,16 +151,19 @@ export function CloudTab({ projectId }: { projectId: string }) {
     }, 10000)
   }
 
+  // New ones are switched off, so someone with none is shown nothing here: the login above is the way to keep data.
+  if (wyberCloudCreationPaused() && databases.length === 0 && !error) return null
+
   return (
-    <div className="w-full h-full flex flex-col bg-slate-900 text-white overflow-hidden">
+    <div className="wy-journey w-full h-full flex flex-col bg-slate-900 text-white overflow-hidden">
       {/* Header */}
       <div className="border-b border-slate-700 bg-slate-950 px-6 py-4 flex-shrink-0">
         <div className="flex items-center gap-2 mb-2">
           <WyberCloudMark className="w-5 h-5" />
-          <h1 className="text-xl font-bold tracking-tight">WyberCloud</h1>
-          <span className="ml-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">Free · 2 years</span>
+          <h2 className="text-xl font-bold tracking-tight">WyberCloud</h2>
+          {!wyberCloudCreationPaused() && <span className="ml-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">Free · 2 years</span>}
         </div>
-        <p className="text-xs text-slate-400">Managed Postgres, on us — provision, query & monitor</p>
+        <p className="text-xs text-slate-400">{wyberCloudCreationPaused() ? 'Managed Postgres — query & monitor' : 'Managed Postgres, on us — provision, query & monitor'}</p>
       </div>
 
       {error && (
@@ -172,15 +176,15 @@ export function CloudTab({ projectId }: { projectId: string }) {
       {/* Tabs */}
       <div className="flex flex-wrap gap-1.5 border-b border-slate-700 bg-slate-950 px-4 py-2.5 flex-shrink-0">
         {[
-          { id: 'overview', label: 'Overview', icon: '📊' },
-          { id: 'databases', label: 'Databases', icon: '🗄️' },
-          { id: 'query', label: 'Query', icon: '⚙️' },
-          { id: 'secrets', label: 'Secrets', icon: '🔐' },
-          { id: 'logs', label: 'Logs', icon: '📝' },
-          { id: 'usage', label: 'Usage', icon: '💰' },
+          { id: 'overview', label: 'Overview' },
+          { id: 'databases', label: 'Databases' },
+          { id: 'query', label: 'Query' },
+          { id: 'secrets', label: 'Secrets' },
+          { id: 'logs', label: 'Logs' },
+          { id: 'usage', label: 'Usage' },
         ].map(tab => (
           <button
-            key={tab.id}
+            key={tab.id} type="button" aria-pressed={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id as TabType)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition border ${
               activeTab === tab.id
@@ -188,7 +192,6 @@ export function CloudTab({ projectId }: { projectId: string }) {
                 : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-600 hover:text-slate-200 hover:bg-slate-800'
             }`}
           >
-            <span aria-hidden>{tab.icon}</span>
             {tab.label}
           </button>
         ))}
@@ -214,7 +217,7 @@ export function CloudTab({ projectId }: { projectId: string }) {
         {!loading && activeTab === 'usage' && <UsageTab usage={usage} />}
       </div>
 
-      {showProvisionModal && (
+      {showProvisionModal && !wyberCloudCreationPaused() && (
         <ProvisionModal
           onCancel={() => setShowProvisionModal(false)}
           onCreate={provisionDatabase}
@@ -316,6 +319,22 @@ function ProvisionModal({ onCancel, onCreate, submitting }: { onCancel: () => vo
   )
 }
 
+// The button opens the editor's own-Supabase tab (the 'cloud' tab).
+function PausedNotice() {
+  return (
+    <div className="px-4">
+      <p className="text-slate-300 text-sm mb-3">{WYBERCLOUD_PAUSED_MESSAGE}</p>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'cloud' }))}
+        className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm"
+      >
+        Connect Supabase
+      </button>
+    </div>
+  )
+}
+
 function OverviewTab({ databases, usage, onProvision }: any) {
   return (
     <div className="p-6 space-y-6">
@@ -332,6 +351,7 @@ function OverviewTab({ databases, usage, onProvision }: any) {
         <div className="text-center py-12 bg-slate-950 rounded border border-slate-700">
           <WyberCloudMark className="w-12 h-12 mx-auto mb-3 opacity-60" />
           <h3 className="text-lg font-semibold mb-2">No Databases</h3>
+          {wyberCloudCreationPaused() ? <PausedNotice /> : (<>
           <p className="text-slate-400 text-sm mb-4">Provision your first database</p>
           <button
             onClick={onProvision}
@@ -340,6 +360,7 @@ function OverviewTab({ databases, usage, onProvision }: any) {
             <Plus className="w-4 h-4" />
             Provision Database
           </button>
+          </>)}
         </div>
       ) : (
         <div>
@@ -393,6 +414,7 @@ function DatabasesTab({ databases, selectedDatabase, onSelect, onProvision, proj
     <div className="p-6 space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-semibold">Databases</h3>
+        {!wyberCloudCreationPaused() && (
         <button
           onClick={onProvision}
           className="inline-flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm"
@@ -400,7 +422,9 @@ function DatabasesTab({ databases, selectedDatabase, onSelect, onProvision, proj
           <Plus className="w-4 h-4" />
           Provision
         </button>
+        )}
       </div>
+      {wyberCloudCreationPaused() && databases.length === 0 && <PausedNotice />}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {databases.map((db: any) => (

@@ -27,6 +27,15 @@ export interface ImageGenOpts {
 /** Stable storage key so re-publishing the same prompt reuses one object.
  *  `variant` folds regen nonces / transparency into the hash — REGENERATE MUST
  *  VARY IT or the idempotent cache returns the old image. */
+/**
+ * Quality for a build's images. Paying plans get 'high'; free-plan builds stay 'medium' (cheaper) unless IMAGE_QUALITY_ALL=high is set on the
+ * server (event weeks, demos), which makes every build's photographs high quality. Roughly the same image cache either way: the key includes quality.
+ */
+export function buildImageQuality(plan: string | null | undefined): 'medium' | 'high' {
+  if (process.env.IMAGE_QUALITY_ALL === 'high') return 'high'
+  return plan && plan !== 'free' ? 'high' : 'medium'
+}
+
 export function imageKey(scope: string, prompt: string, ratio: string, variant = ''): string {
   let h = 0
   const s = `${prompt}|${ratio}${variant ? `|${variant}` : ''}`
@@ -141,6 +150,17 @@ export interface GenerateAndPersistResult {
   wasGenerated: boolean
 }
 
+/** The picture already made for this prompt, if any. Never generates, so it never costs anything. */
+export async function cachedImageUrl(admin: SupabaseClient, prompt: string, size: string, scope: string, variant = ''): Promise<string | null> {
+  try {
+    const { data } = admin.storage.from(GENERATED_IMAGES_BUCKET).getPublicUrl(imageKey(scope, prompt, size, variant))
+    if (!data?.publicUrl) return null
+    return (await fetch(data.publicUrl, { method: 'HEAD' })).ok ? data.publicUrl : null
+  } catch {
+    return null
+  }
+}
+
 /** Generate + persist in one step. Returns a permanent URL (or null on any
  * failure) plus whether a real generation happened.
  *
@@ -162,13 +182,8 @@ export async function generateAndPersistImage(
   // skips this — combined with a fresh variant nonce it guarantees a NEW image
   // at a NEW URL instead of the cached original.
   if (!opts?.force) {
-    try {
-      const { data } = admin.storage.from(GENERATED_IMAGES_BUCKET).getPublicUrl(key)
-      if (data?.publicUrl) {
-        const head = await fetch(data.publicUrl, { method: 'HEAD' })
-        if (head.ok) return { url: data.publicUrl, wasGenerated: false }
-      }
-    } catch { /* fall through to generation */ }
+    const cached = await cachedImageUrl(admin, prompt, size, scope, variant)
+    if (cached) return { url: cached, wasGenerated: false }
   }
 
   const b64 = await generateImageB64(prompt, size, opts)

@@ -1,3 +1,4 @@
+import { afterAnswer } from '@/lib/after-answer'
 import crypto from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
@@ -138,9 +139,9 @@ export async function POST(req: NextRequest) {
       }, { onConflict: 'cal_booking_uid' })
       if (error) throw error
 
-      sendConsultationConfirmEmail(attendee.email, attendee.name || null, p.startTime, p.metadata?.videoCallUrl).catch(() => {})
-      sendFounderBriefingEmail(attendee.name || null, attendee.email, p.startTime, intakeAnswers).catch(() => {})
-      sendAdminPaymentAlert(attendee.email, 'Free scoping call booked').catch(() => {})
+      afterAnswer(sendConsultationConfirmEmail(attendee.email, attendee.name || null, p.startTime, p.metadata?.videoCallUrl).catch(() => {}))
+      afterAnswer(sendFounderBriefingEmail(attendee.name || null, attendee.email, p.startTime, intakeAnswers).catch(() => {}))
+      afterAnswer(sendAdminPaymentAlert(attendee.email, 'Free scoping call booked').catch(() => {}))
 
       // Brief generation is fire-and-forget — Cal.com gets its 200 immediately.
       // The brief generates in the background; if it doesn't complete before the
@@ -180,7 +181,7 @@ export async function POST(req: NextRequest) {
       const { data: meeting } = await admin.from('consultation_meetings').select('attendee_email, attendee_name, thankyou_sent_at').eq('cal_booking_uid', uid).single()
       await admin.from('consultation_meetings').update({ status: 'completed', updated_at: new Date().toISOString() }).eq('cal_booking_uid', uid)
       if (meeting?.attendee_email && !meeting.thankyou_sent_at) {
-        sendConsultationThankYouEmail(meeting.attendee_email, meeting.attendee_name || null).catch(() => {})
+        afterAnswer(sendConsultationThankYouEmail(meeting.attendee_email, meeting.attendee_name || null).catch(() => {}))
         await admin.from('consultation_meetings').update({ thankyou_sent_at: new Date().toISOString() }).eq('cal_booking_uid', uid)
       }
       return NextResponse.json({ received: true })

@@ -9,6 +9,7 @@ import type { Locale } from '../locales';
 // preview/untitled/etc.) instead of duplicating those atoms.
 export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
   en: {
+    custVisitors: 'Visitors', custGoogle: 'Google search', custComments: 'Comments',
     // IDELayout — mobile bottom tab bar
     ideTabChat: 'Chat', ideTabCode: 'Code',
 
@@ -19,9 +20,10 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabKnowledgeLabel: 'Knowledge', rpTabKnowledgeDesc: 'Your project brain — sent with every prompt',
     rpTabDatabaseLabel: 'Database', rpTabDatabaseDesc: 'WyberCloud — free managed Postgres, 2 years free',
     rpTabSecurityLabel: 'Security', rpTabSecurityDesc: 'Real RLS scan — proves nobody can read your users’ data',
+    rpTabActionsLabel: 'Actions', rpTabActionsDesc: 'One-click checks and drafts: attack your app, secrets, crowd test, launch kit',
     rpTabThemesLabel: 'Themes', rpTabThemesDesc: 'Retheme your app instantly — colors, fonts, radius. Free',
     rpTabDesignLabel: 'Design', rpTabDesignDesc: 'Swap hero, button, card & nav styles — priced in credits',
-    rpTabSuggestionsLabel: 'Suggestions', rpTabSuggestionsDesc: 'Ambient palette ideas for your app — hover to preview, click to keep. Free',
+    rpTabToolsLabel: 'Business tools', rpTabToolsDesc: 'Login, payments, WhatsApp button and more', rpTabBlocksLabel: 'Components', rpTabBlocksDesc: 'Swap or add page sections in one click', rpTabSuggestionsLabel: 'Suggestions', rpTabSuggestionsDesc: 'Ambient palette ideas for your app — hover to preview, click to keep. Free',
     rpTabImagesLabel: 'Images', rpTabImagesDesc: 'Every image in your app — regenerate, upload, transparency',
     rpTabConnectorsLabel: 'Connectors', rpTabConnectorsDesc: 'Stripe, Resend & more',
     rpTabPaymentsLabel: 'Payments', rpTabPaymentsDesc: 'Accept payments — Stripe, Razorpay & more',
@@ -32,6 +34,9 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabHistoryLabel: 'History', rpTabHistoryDesc: 'Save & restore versions',
     rpTabGithubLabel: 'GitHub', rpTabGithubDesc: 'Push to GitHub — commit & sync your code',
     rpTabCloudLabel: 'Supabase', rpTabCloudDesc: 'Connect your Supabase project',
+    rpTabStyleLabel: 'Colours and style', rpTabStyleDesc: 'Colours, fonts and ideas',
+    rpTabBusinessLabel: 'About my business', rpTabBusinessDesc: 'What the AI should know about you',
+    rpTabCustomersLabel: 'Get customers', rpTabCustomersDesc: 'Visitors, Google search and feedback',
     rpClosePanelTitle: 'Close panel',
     rpPanelErrorPrefix: 'The', rpPanelErrorSuffix: 'panel hit an error — your app and preview are unaffected',
 
@@ -54,14 +59,15 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     pbPublishTimeoutMsg: 'Publish timed out — please try again',
 
     // VersionHistory
-    vhSnapshotPlaceholder: 'Name this snapshot (e.g. Before adding auth)',
-    vhEmptyTitle: 'No snapshots yet',
-    vhEmptyHint: 'Save a snapshot before big changes so you can always roll back.',
+    vhSnapshotPlaceholder: 'Name this version (e.g. Before changing the prices)',
+    vhEmptyTitle: 'No saved versions yet',
+    vhEmptyHint: 'Save a version before a big change, so you can always go back.',
     vhRestoredLabel: '✓ Restored', vhRestoreBtn: '↩ Restore this version',
-    vhSnapshotDefaultLabelPrefix: 'Snapshot', vhFilesWord: 'files',
-    vhSaveSnapshotBtn: '+ Save snapshot',
+    vhSnapshotDefaultLabelPrefix: 'Version', vhFilesWord: 'files',
+    vhSaveSnapshotBtn: '+ Save this version',
   },
   hi: {
+    custVisitors: 'विज़िटर', custGoogle: 'Google सर्च', custComments: 'टिप्पणियाँ',
     ideTabChat: 'चैट', ideTabCode: 'कोड',
 
     rpTabChatLabel: 'चैट', rpTabChatDesc: 'AI से बनाएं और एडिट करें',
@@ -70,9 +76,10 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabKnowledgeLabel: 'नॉलेज', rpTabKnowledgeDesc: 'आपका प्रोजेक्ट ब्रेन — हर प्रॉम्प्ट के साथ भेजा जाता है',
     rpTabDatabaseLabel: 'डेटाबेस', rpTabDatabaseDesc: 'WyberCloud — फ्री मैनेज्ड Postgres, 2 साल फ्री',
     rpTabSecurityLabel: 'सिक्योरिटी', rpTabSecurityDesc: 'असली RLS स्कैन — साबित करता है कि आपके यूज़र्स का डेटा कोई नहीं पढ़ सकता',
+    rpTabActionsLabel: 'एक्शन्स', rpTabActionsDesc: 'एक-क्लिक जाँच और ड्राफ्ट: अपने ऐप पर हमला जाँच, सीक्रेट, भीड़ जाँच, लॉन्च किट',
     rpTabThemesLabel: 'थीम्स', rpTabThemesDesc: 'अपने ऐप को तुरंत रीथीम करें — कलर्स, फॉन्ट्स, रेडियस। फ्री',
     rpTabDesignLabel: 'डिज़ाइन', rpTabDesignDesc: 'हीरो, बटन, कार्ड्स और नेव के लिए अलग स्टाइल चुनें — क्रेडिट्स में',
-    rpTabSuggestionsLabel: 'सुझाव', rpTabSuggestionsDesc: 'आपके ऐप के लिए अंबिएंट पैलेट आइडियाज़ — प्रीव्यू के लिए होवर करें, रखने के लिए क्लिक करें। फ्री',
+    rpTabToolsLabel: 'बिज़नेस टूल', rpTabToolsDesc: 'लॉगिन, पेमेंट, WhatsApp बटन और बहुत कुछ', rpTabBlocksLabel: 'कंपोनेंट', rpTabBlocksDesc: 'एक क्लिक में सेक्शन बदलें या जोड़ें', rpTabSuggestionsLabel: 'सुझाव', rpTabSuggestionsDesc: 'आपके ऐप के लिए अंबिएंट पैलेट आइडियाज़ — प्रीव्यू के लिए होवर करें, रखने के लिए क्लिक करें। फ्री',
     rpTabImagesLabel: 'इमेजेस', rpTabImagesDesc: 'आपके ऐप की हर इमेज — रीजनरेट करें, अपलोड करें, ट्रांसपेरेंसी',
     rpTabConnectorsLabel: 'कनेक्टर्स', rpTabConnectorsDesc: 'Stripe, Resend और भी बहुत कुछ',
     rpTabPaymentsLabel: 'पेमेंट्स', rpTabPaymentsDesc: 'पेमेंट स्वीकार करें — Stripe, Razorpay और भी बहुत कुछ',
@@ -83,6 +90,9 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabHistoryLabel: 'हिस्ट्री', rpTabHistoryDesc: 'वर्जन सेव और रिस्टोर करें',
     rpTabGithubLabel: 'GitHub', rpTabGithubDesc: 'GitHub पर पुश करें — कमिट और सिंक करें',
     rpTabCloudLabel: 'Supabase', rpTabCloudDesc: 'अपना Supabase प्रोजेक्ट कनेक्ट करें',
+    rpTabStyleLabel: 'रंग और स्टाइल', rpTabStyleDesc: 'रंग, फ़ॉन्ट और आइडिया',
+    rpTabBusinessLabel: 'मेरे बिज़नेस के बारे में', rpTabBusinessDesc: 'AI को आपके बारे में क्या पता होना चाहिए',
+    rpTabCustomersLabel: 'ग्राहक पाएं', rpTabCustomersDesc: 'विज़िटर, Google सर्च और फ़ीडबैक',
     rpClosePanelTitle: 'पैनल बंद करें',
     rpPanelErrorPrefix: '', rpPanelErrorSuffix: 'पैनल में एरर आया — आपके ऐप और प्रीव्यू पर कोई असर नहीं पड़ा',
 
@@ -111,6 +121,7 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     vhSaveSnapshotBtn: '+ स्नैपशॉट सेव करें',
   },
   kn: {
+    custVisitors: 'ಭೇಟಿ ನೀಡುವವರು', custGoogle: 'Google ಹುಡುಕಾಟ', custComments: 'ಕಾಮೆಂಟ್‌ಗಳು',
     ideTabChat: 'ಚಾಟ್', ideTabCode: 'ಕೋಡ್',
 
     rpTabChatLabel: 'ಚಾಟ್', rpTabChatDesc: 'AI ಮೂಲಕ ಬಿಲ್ಡ್ ಮಾಡಿ ಮತ್ತು ಎಡಿಟ್ ಮಾಡಿ',
@@ -119,9 +130,10 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabKnowledgeLabel: 'ನಾಲೆಡ್ಜ್', rpTabKnowledgeDesc: 'ನಿಮ್ಮ ಪ್ರಾಜೆಕ್ಟ್ ಬ್ರೇನ್ — ಪ್ರತಿ ಪ್ರಾಂಪ್ಟ್‌ನೊಂದಿಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ',
     rpTabDatabaseLabel: 'ಡೇಟಾಬೇಸ್', rpTabDatabaseDesc: 'WyberCloud — ಉಚಿತ ಮ್ಯಾನೇಜ್ಡ್ Postgres, 2 ವರ್ಷ ಉಚಿತ',
     rpTabSecurityLabel: 'ಸೆಕ್ಯುರಿಟಿ', rpTabSecurityDesc: 'ನಿಜವಾದ RLS ಸ್ಕ್ಯಾನ್ — ನಿಮ್ಮ ಬಳಕೆದಾರರ ಡೇಟಾವನ್ನು ಯಾರೂ ಓದಲಾಗುವುದಿಲ್ಲ ಎಂದು ಸಾಬೀತುಪಡಿಸುತ್ತದೆ',
+    rpTabActionsLabel: 'ಕ್ರಿಯೆಗಳು', rpTabActionsDesc: 'ಒಂದು ಕ್ಲಿಕ್ ಪರಿಶೀಲನೆ ಮತ್ತು ಡ್ರಾಫ್ಟ್: ನಿಮ್ಮ ಆ್ಯಪ್ ಮೇಲೆ ದಾಳಿ ಪರೀಕ್ಷೆ, ಸೀಕ್ರೆಟ್‌ಗಳು, ಜನಸಂದಣಿ ಪರೀಕ್ಷೆ, ಲಾಂಚ್ ಕಿಟ್',
     rpTabThemesLabel: 'ಥೀಮ್‌ಗಳು', rpTabThemesDesc: 'ನಿಮ್ಮ ಆ್ಯಪ್ ಅನ್ನು ತಕ್ಷಣ ರೀಥೀಮ್ ಮಾಡಿ — ಕಲರ್ಸ್, ಫಾಂಟ್ಸ್, ರೇಡಿಯಸ್. ಉಚಿತ',
     rpTabDesignLabel: 'ವಿನ್ಯಾಸ', rpTabDesignDesc: 'ಹೀರೋ, ಬಟನ್, ಕಾರ್ಡ್ ಮತ್ತು ನ್ಯಾವ್ ಶೈಲಿಗಳನ್ನು ಬದಲಿಸಿ — ಕ್ರೆಡಿಟ್‌ಗಳಲ್ಲಿ',
-    rpTabSuggestionsLabel: 'ಸಲಹೆಗಳು', rpTabSuggestionsDesc: 'ನಿಮ್ಮ ಆ್ಯಪ್‌ಗಾಗಿ ಆ್ಯಂಬಿಯಂಟ್ ಪ್ಯಾಲೆಟ್ ಐಡಿಯಾಗಳು — ಪ್ರಿವ್ಯೂಗೆ ಹೋವರ್ ಮಾಡಿ, ಇಟ್ಟುಕೊಳ್ಳಲು ಕ್ಲಿಕ್ ಮಾಡಿ. ಉಚಿತ',
+    rpTabToolsLabel: 'ಬಿಸಿನೆಸ್ ಟೂಲ್‌ಗಳು', rpTabToolsDesc: 'ಲಾಗಿನ್, ಪಾವತಿ, WhatsApp ಬಟನ್ ಮತ್ತು ಇನ್ನಷ್ಟು', rpTabBlocksLabel: 'ಕಾಂಪೊನೆಂಟ್‌ಗಳು', rpTabBlocksDesc: 'ಒಂದು ಕ್ಲಿಕ್‌ನಲ್ಲಿ ವಿಭಾಗ ಬದಲಿಸಿ ಅಥವಾ ಸೇರಿಸಿ', rpTabSuggestionsLabel: 'ಸಲಹೆಗಳು', rpTabSuggestionsDesc: 'ನಿಮ್ಮ ಆ್ಯಪ್‌ಗಾಗಿ ಆ್ಯಂಬಿಯಂಟ್ ಪ್ಯಾಲೆಟ್ ಐಡಿಯಾಗಳು — ಪ್ರಿವ್ಯೂಗೆ ಹೋವರ್ ಮಾಡಿ, ಇಟ್ಟುಕೊಳ್ಳಲು ಕ್ಲಿಕ್ ಮಾಡಿ. ಉಚಿತ',
     rpTabImagesLabel: 'ಇಮೇಜ್‌ಗಳು', rpTabImagesDesc: 'ನಿಮ್ಮ ಆ್ಯಪ್‌ನಲ್ಲಿರುವ ಪ್ರತಿ ಇಮೇಜ್ — ರೀಜನರೇಟ್ ಮಾಡಿ, ಅಪ್‌ಲೋಡ್ ಮಾಡಿ, ಟ್ರಾನ್ಸ್‌ಪರೆನ್ಸಿ',
     rpTabConnectorsLabel: 'ಕನೆಕ್ಟರ್‌ಗಳು', rpTabConnectorsDesc: 'Stripe, Resend ಮತ್ತು ಇನ್ನಷ್ಟು',
     rpTabPaymentsLabel: 'ಪೇಮೆಂಟ್ಸ್', rpTabPaymentsDesc: 'ಪಾವತಿಗಳನ್ನು ಸ್ವೀಕರಿಸಿ — Stripe, Razorpay ಮತ್ತು ಇನ್ನಷ್ಟು',
@@ -132,6 +144,9 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabHistoryLabel: 'ಹಿಸ್ಟರಿ', rpTabHistoryDesc: 'ವರ್ಷನ್‌ಗಳನ್ನು ಸೇವ್ ಮತ್ತು ರಿಸ್ಟೋರ್ ಮಾಡಿ',
     rpTabGithubLabel: 'GitHub', rpTabGithubDesc: 'GitHub ಗೆ ಪುಶ್ ಮಾಡಿ — ಕಮಿಟ್ ಮತ್ತು ಸಿಂಕ್',
     rpTabCloudLabel: 'Supabase', rpTabCloudDesc: 'ನಿಮ್ಮ Supabase ಪ್ರಾಜೆಕ್ಟ್ ಕನೆಕ್ಟ್ ಮಾಡಿ',
+    rpTabStyleLabel: 'ಬಣ್ಣ ಮತ್ತು ಶೈಲಿ', rpTabStyleDesc: 'ಬಣ್ಣ, ಫಾಂಟ್ ಮತ್ತು ಐಡಿಯಾಗಳು',
+    rpTabBusinessLabel: 'ನನ್ನ ವ್ಯಾಪಾರದ ಬಗ್ಗೆ', rpTabBusinessDesc: 'AI ನಿಮ್ಮ ಬಗ್ಗೆ ಏನು ತಿಳಿದಿರಬೇಕು',
+    rpTabCustomersLabel: 'ಗ್ರಾಹಕರನ್ನು ಪಡೆಯಿರಿ', rpTabCustomersDesc: 'ಭೇಟಿ ನೀಡುವವರು, Google ಹುಡುಕಾಟ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ',
     rpClosePanelTitle: 'ಪ್ಯಾನೆಲ್ ಮುಚ್ಚಿ',
     rpPanelErrorPrefix: '', rpPanelErrorSuffix: 'ಪ್ಯಾನೆಲ್‌ನಲ್ಲಿ ದೋಷ ಉಂಟಾಗಿದೆ — ನಿಮ್ಮ ಆ್ಯಪ್ ಮತ್ತು ಪ್ರಿವ್ಯೂಗೆ ಯಾವುದೇ ಪರಿಣಾಮ ಇಲ್ಲ',
 
@@ -160,6 +175,7 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     vhSaveSnapshotBtn: '+ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ ಸೇವ್ ಮಾಡಿ',
   },
   te: {
+    custVisitors: 'సందర్శకులు', custGoogle: 'Google సెర్చ్', custComments: 'వ్యాఖ్యలు',
     ideTabChat: 'చాట్', ideTabCode: 'కోడ్',
 
     rpTabChatLabel: 'చాట్', rpTabChatDesc: 'AIతో బిల్డ్ చేయండి మరియు ఎడిట్ చేయండి',
@@ -168,9 +184,10 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabKnowledgeLabel: 'నాలెడ్జ్', rpTabKnowledgeDesc: 'మీ ప్రాజెక్ట్ బ్రెయిన్ — ప్రతి ప్రాంప్ట్‌తో పంపబడుతుంది',
     rpTabDatabaseLabel: 'డేటాబేస్', rpTabDatabaseDesc: 'WyberCloud — ఉచిత మేనేజ్డ్ Postgres, 2 సంవత్సరాలు ఉచితం',
     rpTabSecurityLabel: 'సెక్యూరిటీ', rpTabSecurityDesc: 'నిజమైన RLS స్కాన్ — మీ యూజర్ల డేటాను ఎవరూ చదవలేరని రుజువు చేస్తుంది',
+    rpTabActionsLabel: 'చర్యలు', rpTabActionsDesc: 'ఒక్క క్లిక్ తనిఖీలు, డ్రాఫ్ట్‌లు: మీ యాప్‌పై దాడి పరీక్ష, సీక్రెట్లు, జనసమూహ పరీక్ష, లాంచ్ కిట్',
     rpTabThemesLabel: 'థీమ్స్', rpTabThemesDesc: 'మీ యాప్‌ను తక్షణమే రీథీమ్ చేయండి — కలర్స్, ఫాంట్స్, రేడియస్. ఉచితం',
     rpTabDesignLabel: 'డిజైన్', rpTabDesignDesc: 'హీరో, బటన్, కార్డ్ మరియు నావ్ స్టైల్స్ మార్చండి — క్రెడిట్లలో',
-    rpTabSuggestionsLabel: 'సూచనలు', rpTabSuggestionsDesc: 'మీ యాప్ కోసం ఆంబియంట్ పాలెట్ ఆలోచనలు — ప్రివ్యూ కోసం హోవర్ చేయండి, ఉంచడానికి క్లిక్ చేయండి. ఉచితం',
+    rpTabToolsLabel: 'వ్యాపార సాధనాలు', rpTabToolsDesc: 'లాగిన్, చెల్లింపులు, WhatsApp బటన్ మరియు మరిన్ని', rpTabBlocksLabel: 'కాంపోనెంట్లు', rpTabBlocksDesc: 'ఒక్క క్లిక్‌తో విభాగం మార్చండి లేదా జోడించండి', rpTabSuggestionsLabel: 'సూచనలు', rpTabSuggestionsDesc: 'మీ యాప్ కోసం ఆంబియంట్ పాలెట్ ఆలోచనలు — ప్రివ్యూ కోసం హోవర్ చేయండి, ఉంచడానికి క్లిక్ చేయండి. ఉచితం',
     rpTabImagesLabel: 'ఇమేజెస్', rpTabImagesDesc: 'మీ యాప్‌లోని ప్రతి ఇమేజ్ — రీజనరేట్ చేయండి, అప్‌లోడ్ చేయండి, ట్రాన్స్‌పరెన్సీ',
     rpTabConnectorsLabel: 'కనెక్టర్స్', rpTabConnectorsDesc: 'Stripe, Resend మరియు మరిన్ని',
     rpTabPaymentsLabel: 'పేమెంట్స్', rpTabPaymentsDesc: 'పేమెంట్‌లను స్వీకరించండి — Stripe, Razorpay మరియు మరిన్ని',
@@ -181,6 +198,9 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabHistoryLabel: 'హిస్టరీ', rpTabHistoryDesc: 'వెర్షన్‌లను సేవ్ మరియు రీస్టోర్ చేయండి',
     rpTabGithubLabel: 'GitHub', rpTabGithubDesc: 'GitHub కి పుష్ చేయండి — కమిట్ మరియు సింక్',
     rpTabCloudLabel: 'Supabase', rpTabCloudDesc: 'మీ Supabase ప్రాజెక్ట్ కనెక్ట్ చేయండి',
+    rpTabStyleLabel: 'రంగులు మరియు శైలి', rpTabStyleDesc: 'రంగులు, ఫాంట్‌లు మరియు ఐడియాలు',
+    rpTabBusinessLabel: 'నా వ్యాపారం గురించి', rpTabBusinessDesc: 'AI మీ గురించి ఏమి తెలుసుకోవాలి',
+    rpTabCustomersLabel: 'కస్టమర్లను పొందండి', rpTabCustomersDesc: 'సందర్శకులు, Google సెర్చ్ మరియు అభిప్రాయాలు',
     rpClosePanelTitle: 'ప్యానెల్ మూసివేయండి',
     rpPanelErrorPrefix: '', rpPanelErrorSuffix: 'ప్యానెల్‌లో ఎర్రర్ వచ్చింది — మీ యాప్ మరియు ప్రివ్యూకి ఎలాంటి ప్రభావం లేదు',
 
@@ -209,6 +229,7 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     vhSaveSnapshotBtn: '+ స్నాప్‌షాట్ సేవ్ చేయండి',
   },
   ta: {
+    custVisitors: 'பார்வையாளர்கள்', custGoogle: 'Google தேடல்', custComments: 'கருத்துகள்',
     ideTabChat: 'சாட்', ideTabCode: 'கோட்',
 
     rpTabChatLabel: 'சாட்', rpTabChatDesc: 'AI மூலம் உருவாக்கி எடிட் செய்யுங்கள்',
@@ -217,9 +238,10 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabKnowledgeLabel: 'நாலெட்ஜ்', rpTabKnowledgeDesc: 'உங்கள் ப்ராஜெக்ட் ப்ரெயின் — ஒவ்வொரு ப்ராம்ப்டுடனும் அனுப்பப்படும்',
     rpTabDatabaseLabel: 'டேட்டாபேஸ்', rpTabDatabaseDesc: 'WyberCloud — இலவச Postgres, 2 ஆண்டுகள் இலவசம்',
     rpTabSecurityLabel: 'செக்யூரிட்டி', rpTabSecurityDesc: 'உண்மையான RLS ஸ்கேன் — உங்கள் யூசர்களின் டேட்டாவை யாராலும் படிக்க முடியாது என நிரூபிக்கிறது',
+    rpTabActionsLabel: 'செயல்கள்', rpTabActionsDesc: 'ஒரு கிளிக் சோதனைகள், வரைவுகள்: உங்கள் ஆப் மீது தாக்குதல் சோதனை, ரகசியங்கள், கூட்ட சோதனை, லாஞ்ச் கிட்',
     rpTabThemesLabel: 'தீம்ஸ்', rpTabThemesDesc: 'உங்கள் ஆப்பை உடனடியாக ரீதீம் செய்யுங்கள் — கலர்ஸ், ஃபாண்ட்ஸ், ரேடியஸ். இலவசம்',
     rpTabDesignLabel: 'டிசைன்', rpTabDesignDesc: 'ஹீரோ, பட்டன், கார்டு மற்றும் நேவ் ஸ்டைல்களை மாற்றுங்கள் — கிரெடிட்களில்',
-    rpTabSuggestionsLabel: 'பரிந்துரைகள்', rpTabSuggestionsDesc: 'உங்கள் ஆப்பிற்கான ஆம்பியன்ட் பேலட் ஐடியாக்கள் — ப்ரிவியூவிற்கு ஹோவர் செய்யுங்கள், வைத்திருக்க கிளிக் செய்யுங்கள். இலவசம்',
+    rpTabToolsLabel: 'வணிகக் கருவிகள்', rpTabToolsDesc: 'உள்நுழைவு, கட்டணம், WhatsApp பொத்தான் மற்றும் பல', rpTabBlocksLabel: 'கூறுகள்', rpTabBlocksDesc: 'ஒரே கிளிக்கில் பகுதியை மாற்றலாம் அல்லது சேர்க்கலாம்', rpTabSuggestionsLabel: 'பரிந்துரைகள்', rpTabSuggestionsDesc: 'உங்கள் ஆப்பிற்கான ஆம்பியன்ட் பேலட் ஐடியாக்கள் — ப்ரிவியூவிற்கு ஹோவர் செய்யுங்கள், வைத்திருக்க கிளிக் செய்யுங்கள். இலவசம்',
     rpTabImagesLabel: 'இமேஜ்கள்', rpTabImagesDesc: 'உங்கள் ஆப்பில் உள்ள ஒவ்வொரு இமேஜும் — ரீஜெனரேட் செய்யுங்கள், அப்லோட் செய்யுங்கள், ட்ரான்ஸ்பரன்சி',
     rpTabConnectorsLabel: 'கனெக்டர்கள்', rpTabConnectorsDesc: 'Stripe, Resend மற்றும் இன்னும் பல',
     rpTabHistoryLabel: 'ஹிஸ்டரி', rpTabHistoryDesc: 'வெர்ஷன்களை சேவ் மற்றும் ரிஸ்டோர் செய்யுங்கள்',
@@ -230,6 +252,9 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabAnalyticsLabel: 'அனலிட்டிக்ஸ்', rpTabAnalyticsDesc: 'உங்கள் வெளியிடப்பட்ட ஆப்பின் உண்மையான விசிட்டர் டேட்டா',
     rpTabFeedbackLabel: 'பீட்பேக்', rpTabFeedbackDesc: 'உங்கள் வெளியிடப்பட்ட ப்ரிவ்யூவில் கமெண்ட்களைப் பெறுங்கள்',
     rpTabCloudLabel: 'Supabase', rpTabCloudDesc: 'உங்கள் Supabase ப்ராஜெக்டை இணைக்கவும்',
+    rpTabStyleLabel: 'நிறம் மற்றும் பாணி', rpTabStyleDesc: 'நிறங்கள், எழுத்துருக்கள், யோசனைகள்',
+    rpTabBusinessLabel: 'என் வணிகத்தைப் பற்றி', rpTabBusinessDesc: 'உங்களைப் பற்றி AI என்ன தெரிந்திருக்க வேண்டும்',
+    rpTabCustomersLabel: 'வாடிக்கையாளர்களைப் பெறுங்கள்', rpTabCustomersDesc: 'பார்வையாளர்கள், Google தேடல், கருத்துகள்',
     rpClosePanelTitle: 'பேனலை மூடு',
     rpPanelErrorPrefix: '', rpPanelErrorSuffix: 'பேனலில் பிழை ஏற்பட்டது — உங்கள் ஆப் மற்றும் ப்ரிவியூவில் எந்த பாதிப்பும் இல்லை',
 

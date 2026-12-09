@@ -1,0 +1,599 @@
+{
+ "site": [
+  {
+   "version": 1,
+   "look": {
+    "hue": 14.9,
+    "family": "terracotta",
+    "type": "serif-warm",
+    "fonts": {
+     "display": "Boska",
+     "body": "Satoshi",
+     "displayWeight": 400,
+     "displayTracking": "-0.02em"
+    },
+    "radius": "0.5rem",
+    "why": "A neighbourhood bakery in Pune should feel like fresh bread and a friendly counter, so close-up photography of the baked goods, toasted terracotta tones and a warm serif with a soft sans make people hungry and let them order on WhatsApp straight away."
+   },
+   "layout": {
+    "sx": {
+     "header": "centered",
+     "hero": "full",
+     "features": "bento",
+     "steps": "columns",
+     "about": "split",
+     "faq": "boxed",
+     "cta": "band",
+     "contact": "split",
+     "footer": "giant"
+    },
+    "heroFlip": true,
+    "heroMediaFirst": false,
+    "rhythm": "plain",
+    "steps": "columns",
+    "faq": "centered",
+    "contactFlip": false,
+    "aboutFlip": true
+   },
+   "languages": [
+    "en",
+    "mr",
+    "hi"
+   ],
+   "brief": {
+    "intent": "food",
+    "confidence": 0.75,
+    "industry": "bakery",
+    "goalAction": "order, reserve or visit",
+    "modules": [
+     "enquiry",
+     "whatsapp",
+     "map",
+     "catalogue"
+    ],
+    "unsupported": [],
+    "facts": {
+     "whatsapp": "919000000001",
+     "name": "Sweet Crumb",
+     "city": "Pune"
+    }
+   },
+   "direction": {
+    "id": "re-line-drawing",
+    "name": "Architectural line drawing",
+    "group": "physical",
+    "mode": "light",
+    "heroMedia": "line-art"
+   },
+   "header": "condensing",
+   "hero": "stacked",
+   "motion": {
+    "reveal": true,
+    "stagger": true,
+    "progress": false,
+    "highlight": true,
+    "dropCap": false,
+    "stickyCta": false,
+    "backToTop": true
+   },
+   "sections": [
+    {
+     "id": "menu",
+     "kind": "rows",
+     "purpose": "What is made here, one line each, no prices unless given",
+     "nav": "Menu",
+     "count": {
+      "min": 3,
+      "max": 8
+     }
+    },
+    {
+     "id": "how",
+     "kind": "steps",
+     "purpose": "How ordering or reserving works",
+     "nav": "How it works",
+     "count": {
+      "min": 3,
+      "max": 4
+     }
+    },
+    {
+     "id": "about",
+     "kind": "about",
+     "purpose": "The kitchen and the people, without invented history",
+     "count": {
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "id": "faq",
+     "kind": "faq",
+     "purpose": "Questions people really ask before getting in touch, answered first-sentence-direct, generally, with no guarantees",
+     "nav": "Questions",
+     "count": {
+      "min": 4,
+      "max": 6
+     }
+    },
+    {
+     "id": "visit",
+     "kind": "visit",
+     "purpose": "Where and when",
+     "nav": "Visit",
+     "count": {
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "id": "contact",
+     "kind": "contact",
+     "purpose": "A short enquiry form and the quickest way to reach the owner",
+     "nav": "Contact",
+     "needs": [
+      "email"
+     ],
+     "count": {
+      "min": 0,
+      "max": 0
+     }
+    }
+   ],
+   "images": [
+    {
+     "id": "hero",
+     "brief": "Architectural line drawings, elevations, then warm daylight interiors; no CGI gloss.",
+     "eager": true,
+     "altFrom": "hero",
+     "ratio": "16/9"
+    },
+    {
+     "id": "about",
+     "brief": "Architectural line drawings, elevations, then warm daylight interiors; no CGI gloss.",
+     "ratio": "4/5",
+     "eager": false,
+     "altFrom": "about"
+    }
+   ],
+   "seo": {
+    "schemaType": "Bakery",
+    "slug": "bakery-pune",
+    "titleMax": 60,
+    "descMin": 110,
+    "descMax": 158,
+    "faqSchema": true
+   }
+  },
+  {
+   "brand": "Sweet Crumb",
+   "seo": {
+    "title": "Neighbourhood bakery in Pune | Biscuits, cakes, bread",
+    "description": "Sweet Crumb is a neighbourhood bakery in Pune making biscuits, khari, cakes, buns and bread. Order or reserve on WhatsApp and collect."
+   },
+   "hero": {
+    "eyebrow": "Neighbourhood bakery, Pune",
+    "headline": "Biscuits, cakes and bread, made close to home in Pune",
+    "accent": "close to home",
+    "sub": "Sweet Crumb bakes the things a Pune household reaches for every week: tea-time biscuits, khari, pav, sponge cakes and sweet buns. Send your order on WhatsApp and collect it when it is ready.",
+    "cta": "Order on WhatsApp",
+    "secondary": "See what is made here",
+    "imageAlt": "A wooden bakery counter with trays of biscuits, loaves of bread and a sponge cake under soft morning window light.",
+    "imageBrief": "A wooden bakery counter in soft morning window light, with cooling racks of golden biscuits, a few loaves of bread, pav in a tray and a round sponge cake on a stand. Clean lines, flour dusted on the surface."
+   },
+   "sections": {
+    "menu": {
+     "title": "What is made here",
+     "description": "The everyday range of an Indian neighbourhood bakery. Biscuits and khari are sold by weight, cakes and rolls by the piece. Ask on WhatsApp for today's prices and what is available.",
+     "items": [
+      {
+       "title": "Shrewsbury and butter biscuits",
+       "text": "Crisp, buttery biscuits for the tea tray, including elaichi and jeera, with coconut and ginger biscuits alongside.",
+       "meta": "By weight: 200 g, 500 g, 1 kg"
+      },
+      {
+       "title": "Nankhatai",
+       "text": "Short, crumbly rounds that suit a cup of chai and keep well in a tin.",
+       "meta": "By weight"
+      },
+      {
+       "title": "Khari, masala khari and cheese papdi",
+       "text": "Flaky, layered savoury pastry for dunking in tea or eating by the handful.",
+       "meta": "By weight"
+      },
+      {
+       "title": "Cream rolls and mawa cakes",
+       "text": "Small bakery treats for an evening snack or a box to carry to a relative's house.",
+       "meta": "By the piece"
+      },
+      {
+       "title": "Plum and tutti-frutti cake",
+       "text": "Dense, fruited cakes that slice cleanly and travel without fuss.",
+       "meta": "By the piece"
+      },
+      {
+       "title": "Eggless sponge cakes",
+       "text": "Pineapple, butterscotch and mawa sponge cakes for birthdays and small celebrations at home.",
+       "meta": "By the piece. Message to reserve"
+      },
+      {
+       "title": "Sweet buns and bun maska",
+       "text": "Soft buns that are good with butter and a glass of hot tea.",
+       "meta": "By the piece"
+      },
+      {
+       "title": "Bread, pav, toast and rusk",
+       "text": "Brown, white and milk bread, pav for the evening, and toast and rusk for slower mornings.",
+       "meta": "Loaf or pack"
+      }
+     ]
+    },
+    "how": {
+     "title": "How ordering works",
+     "description": "Four plain steps, all on WhatsApp. No app and no account.",
+     "items": [
+      {
+       "title": "Message the bakery",
+       "text": "Write to Sweet Crumb on WhatsApp and say what you would like, in grams, kilograms or pieces."
+      },
+      {
+       "title": "Confirm the details",
+       "text": "You will hear back on availability and price. For a cake, mention the flavour and the day you need it."
+      },
+      {
+       "title": "Choose a pickup time",
+       "text": "Agree a time that suits you so your order is packed and waiting."
+      },
+      {
+       "title": "Collect your order",
+       "text": "Come to the bakery, check your order and settle up there."
+      }
+     ]
+    },
+    "about": {
+     "title": "The kitchen and the people",
+     "paragraphs": [
+      "Sweet Crumb is a neighbourhood bakery in Pune. It is a small, working place built around ovens, trays and a counter where neighbours come in for bread, biscuits and cake.",
+      "The range follows what people in Pune buy and eat: biscuits by weight, khari for tea, pav and bread for the table, and sponge cakes for family occasions. Orders are handled directly on WhatsApp, so questions about flavours, quantities and timing go straight to the bakery."
+     ],
+     "imageAlt": "Bakery trays of biscuits and khari on a worn wooden table beside a rolling pin and a bowl of flour.",
+     "imageBrief": "Interior of a small neighbourhood bakery kitchen: baking trays of biscuits and khari on a worn wooden table, a rolling pin, a bowl of flour and a tall rack of loaves in warm, even light from a side window."
+    },
+    "faq": {
+     "title": "Questions before you get in touch",
+     "faq": [
+      {
+       "question": "How do I place an order?",
+       "answer": "Send a message on WhatsApp to 9000000001 with what you want and when you want it. The bakery will reply to confirm availability, price and a pickup time."
+      },
+      {
+       "question": "Are prices listed on this website?",
+       "answer": "No, prices are not listed here because they can change with the item and the quantity. Ask on WhatsApp and you can know the price before you decide."
+      },
+      {
+       "question": "Can I reserve a cake for a birthday?",
+       "answer": "Yes, you can ask to reserve a cake by messaging a few days ahead if you can. Tell the bakery the flavour, such as pineapple, butterscotch or mawa, and the date, and they will confirm whether it can be made."
+      },
+      {
+       "question": "How are biscuits and khari sold?",
+       "answer": "Biscuits and khari are sold by weight, commonly 200 g, 500 g or 1 kg. Cakes, cream rolls and buns are sold by the piece."
+      },
+      {
+       "question": "Do you deliver?",
+       "answer": "Delivery is not listed on this page, so please ask on WhatsApp before you plan around it. Collecting from the bakery is the way this site is set up for orders."
+      }
+     ]
+    },
+    "visit": {
+     "title": "Where and when",
+     "description": "Sweet Crumb is a neighbourhood bakery in Pune.",
+     "paragraphs": [
+      "Message on WhatsApp to get the exact location and today's opening hours before you set out.",
+      "If you want a particular cake or a larger quantity of biscuits, send your order first so it is ready when you arrive."
+     ],
+     "button": "Ask for directions on WhatsApp"
+    },
+    "contact": {
+     "title": "Send an enquiry",
+     "description": "Fill in the short form or write directly on WhatsApp at 9000000001. WhatsApp is the quickest way to reach the bakery.",
+     "paragraphs": [
+      "Tell us your name, what you would like to order and the day you need it. We will reply with availability and a pickup time."
+     ],
+     "button": "Message on WhatsApp"
+    }
+   }
+  },
+  {
+   "hi": {
+    "brand": "Sweet Crumb",
+    "hero": {
+     "eyebrow": "आपके मोहल्ले की बेकरी, पुणे",
+     "headline": "बिस्किट, केक और ब्रेड, पुणे में घर के पास ही बने",
+     "accent": "घर के पास",
+     "sub": "Sweet Crumb वही चीज़ें बनाती है जो पुणे के घरों में हर हफ़्ते आती हैं: चाय के साथ बिस्किट, खारी, पाव, स्पंज केक और मीठे बन। अपना ऑर्डर WhatsApp पर भेजिए और तैयार होने पर ले जाइए।",
+     "cta": "WhatsApp पर ऑर्डर करें",
+     "secondary": "देखिए यहाँ क्या बनता है",
+     "imageAlt": "लकड़ी का बेकरी काउंटर, जिस पर बिस्किट की ट्रे, ब्रेड के लोफ़ और एक स्पंज केक रखा है, सुबह की नरम खिड़की की रोशनी में।",
+     "imageBrief": "A wooden bakery counter in soft morning window light, with cooling racks of golden biscuits, a few loaves of bread, pav in a tray and a round sponge cake on a stand. Clean lines, flour dusted on the surface."
+    },
+    "sections": {
+     "menu": {
+      "title": "यहाँ क्या बनता है",
+      "description": "मोहल्ले की भारतीय बेकरी की रोज़ की चीज़ें। बिस्किट और खारी वज़न के हिसाब से मिलते हैं, केक और रोल पीस के हिसाब से। आज के दाम और क्या उपलब्ध है, यह WhatsApp पर पूछिए।",
+      "items": [
+       {
+        "title": "श्रूज़बरी और बटर बिस्किट",
+        "text": "चाय की ट्रे के लिए कुरकुरे, बटर वाले बिस्किट, जिनमें इलायची और जीरा शामिल हैं, साथ में नारियल और अदरक के बिस्किट भी।",
+        "meta": "वज़न के हिसाब से: 200 g, 500 g, 1 kg"
+       },
+       {
+        "title": "नानखताई",
+        "text": "छोटे, भुरभुरे गोल बिस्किट जो चाय के साथ अच्छे लगते हैं और डिब्बे में अच्छे से रखे रहते हैं।",
+        "meta": "वज़न के हिसाब से"
+       },
+       {
+        "title": "खारी, मसाला खारी और चीज़ पापड़ी",
+        "text": "परतदार, नमकीन पेस्ट्री, चाय में डुबोकर खाइए या मुट्ठी भरकर।",
+        "meta": "वज़न के हिसाब से"
+       },
+       {
+        "title": "क्रीम रोल और मावा केक",
+        "text": "शाम के नाश्ते के लिए या किसी रिश्तेदार के घर ले जाने के डिब्बे के लिए छोटी बेकरी मिठाइयाँ।",
+        "meta": "पीस के हिसाब से"
+       },
+       {
+        "title": "प्लम और टूटी-फ्रूटी केक",
+        "text": "भारी, फल वाले केक जो साफ़ कटते हैं और आसानी से ले जाए जा सकते हैं।",
+        "meta": "पीस के हिसाब से"
+       },
+       {
+        "title": "एगलेस स्पंज केक",
+        "text": "घर पर जन्मदिन और छोटे जश्न के लिए पाइनएप्पल, बटरस्कॉच और मावा स्पंज केक।",
+        "meta": "पीस के हिसाब से। रिज़र्व करने के लिए मैसेज करें"
+       },
+       {
+        "title": "मीठे बन और बन मस्का",
+        "text": "नरम बन जो मक्खन और एक गिलास गरम चाय के साथ अच्छे लगते हैं।",
+        "meta": "पीस के हिसाब से"
+       },
+       {
+        "title": "ब्रेड, पाव, टोस्ट और रस्क",
+        "text": "ब्राउन, सफ़ेद और मिल्क ब्रेड, शाम के लिए पाव, और आराम की सुबहों के लिए टोस्ट और रस्क।",
+        "meta": "लोफ़ या पैक"
+       }
+      ]
+     },
+     "how": {
+      "title": "ऑर्डर कैसे होता है",
+      "description": "चार आसान कदम, सब WhatsApp पर। न कोई ऐप, न कोई अकाउंट।",
+      "items": [
+       {
+        "title": "बेकरी को मैसेज करें",
+        "text": "WhatsApp पर Sweet Crumb को लिखिए कि आपको क्या चाहिए, ग्राम, किलो या पीस में।"
+       },
+       {
+        "title": "जानकारी पक्की करें",
+        "text": "आपको उपलब्धता और दाम के बारे में जवाब मिलेगा। केक के लिए फ़्लेवर और जिस दिन चाहिए वह दिन बताइए।"
+       },
+       {
+        "title": "लेने का समय चुनिए",
+        "text": "ऐसा समय तय कीजिए जो आपके लिए ठीक हो, ताकि आपका ऑर्डर पैक होकर तैयार मिले।"
+       },
+       {
+        "title": "अपना ऑर्डर ले जाइए",
+        "text": "बेकरी आइए, अपना ऑर्डर देख लीजिए और वहीं भुगतान कर दीजिए।"
+       }
+      ]
+     },
+     "about": {
+      "title": "हमारी रसोई और हमारे लोग",
+      "paragraphs": [
+       "Sweet Crumb पुणे की मोहल्ले की एक बेकरी है। यह एक छोटी, काम करती जगह है जो ओवन, ट्रे और एक काउंटर के आसपास बनी है, जहाँ पड़ोसी ब्रेड, बिस्किट और केक लेने आते हैं।",
+       "हमारी चीज़ें वही हैं जो पुणे के लोग खरीदते और खाते हैं: वज़न से बिस्किट, चाय के लिए खारी, खाने की मेज़ के लिए पाव और ब्रेड, और घर के मौक़ों के लिए स्पंज केक। ऑर्डर सीधे WhatsApp पर लिए जाते हैं, इसलिए फ़्लेवर, मात्रा और समय के सवाल सीधे बेकरी तक पहुँचते हैं।"
+      ],
+      "imageAlt": "घिसी हुई लकड़ी की मेज़ पर बिस्किट और खारी की बेकरी ट्रे, पास में बेलन और आटे का कटोरा।",
+      "imageBrief": "Interior of a small neighbourhood bakery kitchen: baking trays of biscuits and khari on a worn wooden table, a rolling pin, a bowl of flour and a tall rack of loaves in warm, even light from a side window."
+     },
+     "faq": {
+      "title": "संपर्क करने से पहले कुछ सवाल",
+      "faq": [
+       {
+        "question": "ऑर्डर कैसे करूँ?",
+        "answer": "9000000001 पर WhatsApp मैसेज भेजिए कि आपको क्या चाहिए और कब चाहिए। बेकरी जवाब देकर उपलब्धता, दाम और लेने का समय पक्का करेगी।"
+       },
+       {
+        "question": "क्या इस वेबसाइट पर दाम लिखे हैं?",
+        "answer": "नहीं, यहाँ दाम नहीं लिखे हैं क्योंकि वे चीज़ और मात्रा के हिसाब से बदल सकते हैं। WhatsApp पर पूछिए, फ़ैसला करने से पहले आपको दाम पता चल जाएगा।"
+       },
+       {
+        "question": "क्या मैं जन्मदिन के लिए केक रिज़र्व कर सकता/सकती हूँ?",
+        "answer": "हाँ, आप मैसेज करके केक रिज़र्व करने के लिए कह सकते हैं, हो सके तो कुछ दिन पहले। बेकरी को फ़्लेवर बताइए, जैसे पाइनएप्पल, बटरस्कॉच या मावा, और तारीख़ बताइए, वे बता देंगे कि केक बन सकता है या नहीं।"
+       },
+       {
+        "question": "बिस्किट और खारी कैसे बिकते हैं?",
+        "answer": "बिस्किट और खारी वज़न के हिसाब से बिकते हैं, आमतौर पर 200 g, 500 g या 1 kg। केक, क्रीम रोल और बन पीस के हिसाब से बिकते हैं।"
+       },
+       {
+        "question": "क्या आप डिलीवरी करते हैं?",
+        "answer": "इस पेज पर डिलीवरी की जानकारी नहीं है, इसलिए उस पर निर्भर रहने से पहले WhatsApp पर पूछ लीजिए। इस साइट पर ऑर्डर बेकरी से खुद ले जाने के लिए बना है।"
+       }
+      ]
+     },
+     "visit": {
+      "title": "कहाँ और कब",
+      "description": "Sweet Crumb पुणे की मोहल्ले की एक बेकरी है।",
+      "paragraphs": [
+       "निकलने से पहले सही जगह और आज के खुलने के समय के लिए WhatsApp पर मैसेज कीजिए।",
+       "अगर आपको कोई ख़ास केक या ज़्यादा मात्रा में बिस्किट चाहिए, तो पहले अपना ऑर्डर भेज दीजिए ताकि आपके आने तक वह तैयार रहे।"
+      ],
+      "button": "WhatsApp पर रास्ता पूछिए"
+     },
+     "contact": {
+      "title": "अपनी पूछताछ भेजिए",
+      "description": "छोटा फ़ॉर्म भरिए या सीधे 9000000001 पर WhatsApp कीजिए। बेकरी तक पहुँचने का सबसे तेज़ तरीक़ा WhatsApp है।",
+      "paragraphs": [
+       "अपना नाम, क्या ऑर्डर करना है और किस दिन चाहिए, यह बताइए। हम उपलब्धता और लेने के समय के साथ जवाब देंगे।"
+      ],
+      "button": "WhatsApp पर मैसेज करें"
+     }
+    },
+    "nav": {
+     "menu": "मेन्यू",
+     "how": "कैसे होता है",
+     "faq": "सवाल",
+     "visit": "आइए",
+     "contact": "संपर्क"
+    },
+    "seo": {
+     "title": "Neighbourhood bakery in Pune | Biscuits, cakes, bread",
+     "description": "Sweet Crumb is a neighbourhood bakery in Pune making biscuits, khari, cakes, buns and bread. Order or reserve on WhatsApp and collect."
+    }
+   },
+   "mr": {
+    "brand": "Sweet Crumb",
+    "hero": {
+     "eyebrow": "आपल्या परिसरातील बेकरी, पुणे",
+     "headline": "बिस्किटे, केक आणि ब्रेड, पुण्यात घराजवळच बनवलेले",
+     "accent": "घराजवळच",
+     "sub": "Sweet Crumb मध्ये पुण्यातल्या प्रत्येक घरात दर आठवड्याला लागणारे पदार्थ बनतात: चहाबरोबरची बिस्किटे, खारी, पाव, स्पंज केक आणि गोड बन. तुमची ऑर्डर WhatsApp वर पाठवा आणि तयार झाल्यावर घेऊन जा.",
+     "cta": "WhatsApp वर ऑर्डर करा",
+     "secondary": "इथे काय बनते ते पाहा",
+     "imageAlt": "लाकडी बेकरी काउंटरवर बिस्किटांच्या ट्रे, ब्रेडचे लोफ आणि एक स्पंज केक, सकाळच्या खिडकीतल्या मऊ प्रकाशात.",
+     "imageBrief": "A wooden bakery counter in soft morning window light, with cooling racks of golden biscuits, a few loaves of bread, pav in a tray and a round sponge cake on a stand. Clean lines, flour dusted on the surface."
+    },
+    "sections": {
+     "menu": {
+      "title": "इथे काय बनते",
+      "description": "भारतीय बेकरीमध्ये रोज मिळणारे पदार्थ. बिस्किटे आणि खारी वजनावर विकली जातात, केक आणि रोल नगावर. आजचे दर आणि काय उपलब्ध आहे हे WhatsApp वर विचारा.",
+      "items": [
+       {
+        "title": "श्रुजबरी आणि बटर बिस्किटे",
+        "text": "चहाच्या ट्रेसाठी कुरकुरीत, बटरची बिस्किटे, ज्यात वेलची आणि जिरे बिस्किटे आहेत, आणि सोबत नारळ व आले बिस्किटेही.",
+        "meta": "वजनावर: 200 g, 500 g, 1 kg"
+       },
+       {
+        "title": "नानकटाई",
+        "text": "भुसभुशीत, कुरकुरीत गोल नानकटाई चहासोबत छान लागते आणि डब्यात चांगली टिकते.",
+        "meta": "वजनावर"
+       },
+       {
+        "title": "खारी, मसाला खारी आणि चीज पापडी",
+        "text": "चहात बुडवून खाण्यासाठी किंवा मूठभर तोंडात टाकण्यासाठी पदर सुटणारी, खमंग पेस्ट्री.",
+        "meta": "वजनावर"
+       },
+       {
+        "title": "क्रीम रोल आणि मावा केक",
+        "text": "संध्याकाळच्या नाश्त्यासाठी किंवा नातेवाइकांच्या घरी नेण्यासाठी बॉक्समध्ये छोटे बेकरी पदार्थ.",
+        "meta": "नगावर"
+       },
+       {
+        "title": "प्लम आणि टुटी-फ्रुटी केक",
+        "text": "दाट, सुक्या फळांचे केक जे नीट कापले जातात आणि प्रवासात सहज नेता येतात.",
+        "meta": "नगावर"
+       },
+       {
+        "title": "एगलेस स्पंज केक",
+        "text": "वाढदिवस आणि घरच्या छोट्या समारंभांसाठी पाइनॅपल, बटरस्कॉच आणि मावा स्पंज केक.",
+        "meta": "नगावर. राखून ठेवण्यासाठी मेसेज करा"
+       },
+       {
+        "title": "गोड बन आणि बन मस्का",
+        "text": "लोणी आणि गरम चहासोबत छान लागणारे मऊ बन.",
+        "meta": "नगावर"
+       },
+       {
+        "title": "ब्रेड, पाव, टोस्ट आणि रस्क",
+        "text": "ब्राउन, व्हाइट आणि मिल्क ब्रेड, संध्याकाळसाठी पाव, आणि निवांत सकाळसाठी टोस्ट आणि रस्क.",
+        "meta": "लोफ किंवा पॅक"
+       }
+      ]
+     },
+     "how": {
+      "title": "ऑर्डर कशी करायची",
+      "description": "सोप्या चार पायऱ्या, सगळं WhatsApp वर. कोणतेही अ‍ॅप नाही, अकाउंट नाही.",
+      "items": [
+       {
+        "title": "बेकरीला मेसेज करा",
+        "text": "Sweet Crumb ला WhatsApp वर लिहा आणि तुम्हाला काय हवे आहे ते ग्रॅम, किलो किंवा नगांमध्ये सांगा."
+       },
+       {
+        "title": "तपशील पक्के करा",
+        "text": "उपलब्धता आणि किंमत याबद्दल तुम्हाला उत्तर मिळेल. केकसाठी फ्लेवर आणि तो कोणत्या दिवशी हवा आहे ते सांगा."
+       },
+       {
+        "title": "घेऊन जाण्याची वेळ ठरवा",
+        "text": "तुम्हाला सोयीची वेळ ठरवा, म्हणजे तुमची ऑर्डर पॅक करून तयार ठेवलेली असेल."
+       },
+       {
+        "title": "ऑर्डर घेऊन जा",
+        "text": "बेकरीत या, ऑर्डर तपासा आणि तिथेच पैसे द्या."
+       }
+      ]
+     },
+     "about": {
+      "title": "आमचे किचन आणि माणसे",
+      "paragraphs": [
+       "Sweet Crumb ही पुण्यातली आपल्या परिसरातील बेकरी आहे. ओव्हन, ट्रे आणि एक काउंटर यांच्याभोवती उभी असलेली ही छोटी, काम करणारी जागा आहे, जिथे शेजारी ब्रेड, बिस्किटे आणि केकसाठी येतात.",
+       "पुण्यातले लोक जे खरेदी करतात आणि खातात त्यानुसार आमचे पदार्थ आहेत: वजनावर बिस्किटे, चहासाठी खारी, जेवणाच्या टेबलासाठी पाव आणि ब्रेड, आणि घरच्या समारंभांसाठी स्पंज केक. ऑर्डर थेट WhatsApp वर घेतल्या जातात, त्यामुळे फ्लेवर, प्रमाण आणि वेळ याबद्दलचे प्रश्न थेट बेकरीपर्यंत पोहोचतात."
+      ],
+      "imageAlt": "जुन्या लाकडी टेबलावर बिस्किटे आणि खारीचे बेकरी ट्रे, शेजारी लाटणे आणि पिठाची वाटी.",
+      "imageBrief": "Interior of a small neighbourhood bakery kitchen: baking trays of biscuits and khari on a worn wooden table, a rolling pin, a bowl of flour and a tall rack of loaves in warm, even light from a side window."
+     },
+     "faq": {
+      "title": "संपर्क करण्यापूर्वी पडणारे प्रश्न",
+      "faq": [
+       {
+        "question": "ऑर्डर कशी द्यायची?",
+        "answer": "9000000001 वर WhatsApp वर मेसेज पाठवा, तुम्हाला काय हवे आहे आणि कधी हवे आहे ते लिहा. बेकरी उपलब्धता, किंमत आणि घेऊन जाण्याची वेळ पक्की करण्यासाठी उत्तर देईल."
+       },
+       {
+        "question": "या वेबसाइटवर किंमती दिलेल्या आहेत का?",
+        "answer": "नाही, इथे किंमती दिलेल्या नाहीत कारण पदार्थ आणि प्रमाणानुसार त्या बदलू शकतात. WhatsApp वर विचारा, म्हणजे निर्णय घेण्यापूर्वी तुम्हाला किंमत कळेल."
+       },
+       {
+        "question": "वाढदिवसासाठी केक राखून ठेवता येईल का?",
+        "answer": "हो, शक्य असेल तर काही दिवस आधी मेसेज करून केक राखून ठेवण्यास सांगू शकता. पाइनॅपल, बटरस्कॉच किंवा मावा असा फ्लेवर आणि तारीख बेकरीला सांगा, ते केक बनवता येईल का ते कळवतील."
+       },
+       {
+        "question": "बिस्किटे आणि खारी कशी विकली जातात?",
+        "answer": "बिस्किटे आणि खारी वजनावर विकली जातात, साधारणपणे 200 g, 500 g किंवा 1 kg. केक, क्रीम रोल आणि बन नगावर विकले जातात."
+       },
+       {
+        "question": "तुम्ही डिलिव्हरी करता का?",
+        "answer": "या पानावर डिलिव्हरीबद्दल काही दिलेले नाही, म्हणून त्यावर अवलंबून राहण्यापूर्वी WhatsApp वर विचारा. या साइटवर ऑर्डर बेकरीतून घेऊन जाण्यासाठी तयार केलेल्या आहेत."
+       }
+      ]
+     },
+     "visit": {
+      "title": "कुठे आणि कधी",
+      "description": "Sweet Crumb ही पुण्यातली आपल्या परिसरातील बेकरी आहे.",
+      "paragraphs": [
+       "निघण्यापूर्वी नेमका पत्ता आणि आजच्या उघडण्याच्या वेळा जाणून घेण्यासाठी WhatsApp वर मेसेज करा.",
+       "तुम्हाला एखादा विशिष्ट केक किंवा जास्त प्रमाणात बिस्किटे हवी असतील, तर आधी ऑर्डर पाठवा, म्हणजे तुम्ही येताना ती तयार असेल."
+      ],
+      "button": "WhatsApp वर पत्ता विचारा"
+     },
+     "contact": {
+      "title": "चौकशी पाठवा",
+      "description": "छोटा फॉर्म भरा किंवा थेट WhatsApp वर 9000000001 वर लिहा. बेकरीशी संपर्क करण्याचा WhatsApp हा सगळ्यात जलद मार्ग आहे.",
+      "paragraphs": [
+       "तुमचे नाव, काय ऑर्डर करायचे आहे आणि कोणत्या दिवशी हवे आहे ते सांगा. आम्ही उपलब्धता आणि घेऊन जाण्याच्या वेळेसह उत्तर देऊ."
+      ],
+      "button": "WhatsApp वर मेसेज करा"
+     }
+    },
+    "nav": {
+     "menu": "मेनू",
+     "how": "कसे काम करते",
+     "faq": "प्रश्न",
+     "visit": "भेट द्या",
+     "contact": "संपर्क"
+    },
+    "seo": {
+     "title": "Neighbourhood bakery in Pune | Biscuits, cakes, bread",
+     "description": "Sweet Crumb is a neighbourhood bakery in Pune making biscuits, khari, cakes, buns and bread. Order or reserve on WhatsApp and collect."
+    }
+   }
+  }
+ ]
+}

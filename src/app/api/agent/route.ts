@@ -1,10 +1,11 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { createAnthropic } from '@/lib/ai-usage'
 import { createClient } from '@/lib/supabase/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+const client = createAnthropic('app/api/agent', { apiKey: process.env.ANTHROPIC_API_KEY })
 
 const AGENT_SYSTEM = `You are an autonomous full-stack engineer building complete production apps.
 
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    const { allowed } = rateLimit(`agent:${user.id}`, 10, 60000)
+    const { allowed } = await rateLimitDb(`agent:${user.id}`, 10, 60000)
     if (!allowed) return NextResponse.json({ error: 'Too many requests. Please wait a minute.' }, { status: 429 })
 
     const { prompt, fileContext, history } = await req.json()

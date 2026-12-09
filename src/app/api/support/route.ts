@@ -1,9 +1,15 @@
+import { redactDeep } from '@/lib/redact-secrets'
+import { rateLimitDb } from '@/lib/rate-limit-db'
+import { ASSISTANT_FACTS } from '@/lib/assistant-facts'
 import { NextRequest } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
-import { rateLimit } from '@/lib/rate-limit'
+import { createAnthropic } from '@/lib/ai-usage'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
+import { pricingFactsBlock } from '@/lib/pricing-facts'
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+const PRICING_BLOCK = pricingFactsBlock()
+
+const client = createAnthropic('app/api/support', { apiKey: process.env.ANTHROPIC_API_KEY })
 
 const SYSTEM = `You are Wyber, the friendly AI support assistant for WyberAi (wyberai.com) — an AI platform that turns plain English into production-ready web apps, mobile apps, websites, and SaaS products.
 
@@ -14,20 +20,17 @@ You help users with:
 - GitHub sync, Supabase integration, custom domains, deployment
 - Feature questions and best practices
 
-Pricing (all features unlocked on every plan — no feature gates):
-- Starter: $29/month ($23/mo annual) — 150 credits/month
-- Builder: $79/month ($63/mo annual) — 500 credits/month
-- Pro: $199/month ($159/mo annual) — 1,500 credits/month
+Pricing (every plan includes web and mobile apps, deploy and GitHub export; Builder and above add Supabase, custom domains and badge-free publishing).
+${PRICING_BLOCK}
 - Enterprise: custom pricing (SSO, audit logs, org roles)
-- Top-ups: 40cr/$19 · 100cr/$49 · 200cr/$99 — credits never expire
 
-Credit costs: Any build (web app, mobile app, website, or SaaS) = 30cr · Edit/iteration = 2cr · Build plan (Plan Mode) = 5cr · Image = 3cr · Deploy/export/GitHub push = always free. Failed generations are auto-refunded.
+Failed generations are refunded automatically.
 
 Key facts:
 - AI generates fresh code every time
 - Publish with one click; connect your own custom domain
 - Export full source code as ZIP; GitHub sync available
-- Powered by Claude AI (Anthropic)
+- Powered by WyberCode 1.0
 
 Be concise, friendly, and direct. If you don't know something, say so honestly. Never make up features that don't exist. If the user is stuck, frustrated, has a billing problem, or asks for a person, tell them to tap "Talk to a human" at the top of this chat — the team gets it instantly and replies by email.`
 
@@ -35,10 +38,10 @@ export async function POST(req: NextRequest) {
   try {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0] ?? 'unknown'
     // 60_000ms window — this was `60` (a 60ms window, i.e. no limiting at all)
-    const { allowed } = rateLimit(`support:${ip}`, 10, 60_000)
+    const { allowed } = await rateLimitDb(`support:${ip}`, 10, 60_000)
     if (!allowed) return new Response('Too many requests', { status: 429 })
 
-    const { messages } = await req.json()
+    const { messages } = redactDeep(await req.json())
     if (!messages?.length) return new Response('No messages', { status: 400 })
 
     const stream = await client.messages.stream({
@@ -46,7 +49,7 @@ export async function POST(req: NextRequest) {
       thinking: CHEAP_THINKING,
       // 400 cut multi-step troubleshooting answers off mid-sentence.
       max_tokens: 1500,
-      system: SYSTEM,
+      system: `${SYSTEM}\n\n${ASSISTANT_FACTS}`,
       // 500 chars silently amputated anything real a user pasted (an error
       // message, a stack trace) — Wyberman routes through here, so the help
       // agent was answering from the first two sentences of the problem.

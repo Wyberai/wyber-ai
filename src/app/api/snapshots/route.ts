@@ -1,4 +1,4 @@
-import { internalSecret } from '@/lib/internal-auth'
+import { isInternalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 
@@ -9,7 +9,7 @@ import { createClient, createServiceClient } from '@/lib/supabase/server'
 async function resolveUser(req: NextRequest): Promise<{ id: string } | null> {
   const schedulerSecret = req.headers.get('x-scheduler-secret')
   const schedulerUserId = req.headers.get('x-scheduler-user-id')
-  if (schedulerUserId && schedulerSecret === internalSecret()) {
+  if (schedulerUserId && isInternalSecret(schedulerSecret)) {
     return { id: schedulerUserId }
   }
   const supabase = await createClient()

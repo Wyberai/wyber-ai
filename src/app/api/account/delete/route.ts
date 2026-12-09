@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
+import { tearDownCloudDatabases } from '@/lib/cloud-teardown';
 
 // Account deletion — required by both stores (Apple 5.1.1(v), Google Play).
 // Works for the mobile app (Authorization: Bearer via the server-client bridge)
@@ -13,14 +14,25 @@ async function handler() {
 
   const admin = await createAdminClient();
 
-  // 1. Delete the profile → ON DELETE CASCADE removes all associated user data.
+  // 1. Cloud databases first: the cascade below removes our records of them, not the running, billed instances.
+  try {
+    const { data: owned, error: ownedErr } = await admin.from('projects').select('id').eq('user_id', user.id).limit(1000);
+    if (ownedErr) throw new Error(ownedErr.message);
+    const stillRunning = await tearDownCloudDatabases(admin, { userId: user.id, ownedProjectIds: (owned ?? []).map((p: { id: string }) => p.id) });
+    if (stillRunning.size) throw new Error(`${stillRunning.size} cloud database(s) could not be removed`);
+  } catch (err) {
+    console.error('[account/delete] cloud database teardown failed', err);
+    return NextResponse.json({ error: 'Could not remove your cloud database, so your account was not deleted. Try again, or email hello@wyberai.com.' }, { status: 502 });
+  }
+
+  // 2. Delete the profile → ON DELETE CASCADE removes all associated user data.
   const { error: profileErr } = await admin.from('profiles').delete().eq('id', user.id);
   if (profileErr) {
     console.error('[account/delete] profile delete failed', profileErr);
     return NextResponse.json({ error: 'Failed to delete account data' }, { status: 500 });
   }
 
-  // 2. Delete the auth identity so the login can never be used again.
+  // 3. Delete the auth identity so the login can never be used again.
   const { error: authErr } = await admin.auth.admin.deleteUser(user.id);
   if (authErr) {
     // Data is already gone; surface the auth failure but don't pretend success.

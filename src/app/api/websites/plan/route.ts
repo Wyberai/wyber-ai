@@ -1,6 +1,8 @@
+import { redactDeep } from '@/lib/redact-secrets'
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
-import { rateLimit } from '@/lib/rate-limit'
+import { createAnthropic } from '@/lib/ai-usage'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 import { fetchPublicPage, isBlockedTarget } from '@/lib/websites/safe-fetch'
 
@@ -12,7 +14,7 @@ import { fetchPublicPage, isBlockedTarget } from '@/lib/websites/safe-fetch'
 // stashes for after signup. One CHEAP_MODEL call, no credits. The paid build
 // happens later from the dashboard (and needs WEBSITE_LAUNCH credits upfront).
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeholder' })
+const client = createAnthropic('app/api/websites/plan', { apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeholder' })
 
 const SCHEMA = {
   type: 'object',
@@ -110,10 +112,10 @@ function buildPrompt(p: Plan, sourceUrl?: string): string {
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  if (!rateLimit(`websites-plan:${ip}`, 6, 60 * 60 * 1000).allowed) {
+  if (!(await rateLimitDb(`websites-plan:${ip}`, 6, 60 * 60 * 1000)).allowed) {
     return NextResponse.json({ error: 'You’ve made a few plans already — try again in a little while.' }, { status: 429 })
   }
-  const body = await req.json().catch(() => ({}))
+  const body = redactDeep(await req.json().catch(() => ({})))
   let input = ''
   let sourceUrl: string | undefined
   try {

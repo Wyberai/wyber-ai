@@ -1,0 +1,397 @@
+{
+ "spec": {
+  "look": {
+   "hue": 151.5,
+   "family": "forest",
+   "type": "humanist",
+   "fonts": {
+    "display": "Rubik",
+    "body": "Nunito",
+    "displayWeight": 500,
+    "displayTracking": "-0.01em"
+   },
+   "radius": "1.25rem",
+   "why": "A home-style tiffin owner needs a quick, legible daily working tool for attendance and billing, so the design stays light, uncluttered and utilitarian, with a friendly humanist voice and a fresh forest green that suggests food and growth and also reads clearly as 'paid' status, without falling back on the usual orange-on-cream food cliché."
+  },
+  "version": 1,
+  "brief": {
+   "intent": "tracker",
+   "confidence": 0.46,
+   "industry": "tiffin",
+   "facts": {
+    "city": "Pune"
+   },
+   "secondary": "billing",
+   "notBuilt": []
+  },
+  "direction": {
+   "id": "app-warm-counter",
+   "name": "Warm counter",
+   "group": "tool",
+   "mode": "light"
+  },
+  "layout": {
+   "list": "cards",
+   "density": "compact",
+   "home": "shortcuts-first",
+   "sidebar": "full",
+   "nav": "top"
+  },
+  "blueprint": "tracker"
+ },
+ "model": {
+  "appName": "Tiffin Khata",
+  "tagline": "Customers, daily lunch and dinner, and the monthly bill in one place.",
+  "homeIntro": "Add your customers with their price per tiffin, then mark each day who took lunch or dinner. At month end, make the bills from those entries and see which are unpaid or overdue.",
+  "entities": [
+   {
+    "id": "customers",
+    "label": "Customers",
+    "singular": "Customer",
+    "title": "name",
+    "blurb": "People who take your tiffin, with what they take and their price for one.",
+    "contact": "phone",
+    "fields": [
+     {
+      "id": "name",
+      "label": "Name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "address",
+      "label": "Delivery address",
+      "type": "text"
+     },
+     {
+      "id": "meals",
+      "label": "Takes",
+      "type": "select",
+      "options": [
+       "Lunch",
+       "Dinner",
+       "Lunch and dinner"
+      ]
+     },
+     {
+      "id": "rate",
+      "label": "Price per tiffin",
+      "type": "money",
+      "required": true
+     },
+     {
+      "id": "active",
+      "label": "Taking tiffin now",
+      "type": "checkbox"
+     },
+     {
+      "id": "note",
+      "label": "Note",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "name": "Meera Joshi",
+      "phone": "90000 00001",
+      "address": "Flat 4, Kothrud",
+      "meals": "Lunch",
+      "rate": 80,
+      "active": true,
+      "note": "Less spicy"
+     },
+     {
+      "name": "Rahul Deshpande",
+      "phone": "90000 00002",
+      "address": "Room 12, Baner",
+      "meals": "Dinner",
+      "rate": 90,
+      "active": true,
+      "note": ""
+     },
+     {
+      "name": "Sneha Kulkarni",
+      "phone": "90000 00003",
+      "address": "Flat 9, Aundh",
+      "meals": "Lunch and dinner",
+      "rate": 85,
+      "active": true,
+      "note": "No onion, no garlic"
+     },
+     {
+      "name": "Amit Patil",
+      "phone": "90000 00004",
+      "address": "Shop 2, Karve Road",
+      "meals": "Lunch",
+      "rate": 80,
+      "active": true,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "id": "meals",
+    "label": "Daily meals",
+    "singular": "Meal entry",
+    "title": "what",
+    "blurb": "One row for each customer, each day and each meal sent.",
+    "fields": [
+     {
+      "id": "what",
+      "label": "What was sent",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "customer",
+      "label": "Customer",
+      "type": "ref",
+      "ref": "customers",
+      "required": true
+     },
+     {
+      "id": "date",
+      "label": "Date",
+      "type": "date",
+      "required": true
+     },
+     {
+      "id": "meal",
+      "label": "Meal",
+      "type": "select",
+      "options": [
+       "Lunch",
+       "Dinner"
+      ]
+     },
+     {
+      "id": "tiffins",
+      "label": "Tiffins",
+      "type": "number",
+      "required": true
+     },
+     {
+      "id": "note",
+      "label": "Note",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "what": "Roti, sabzi, dal, rice",
+      "customer": "Meera Joshi",
+      "date": "today",
+      "meal": "Lunch",
+      "tiffins": 1,
+      "note": ""
+     },
+     {
+      "what": "Roti, paneer, rice",
+      "customer": "Rahul Deshpande",
+      "date": "today",
+      "meal": "Dinner",
+      "tiffins": 1,
+      "note": ""
+     },
+     {
+      "what": "Roti, sabzi, dal, rice",
+      "customer": "Sneha Kulkarni",
+      "date": "-1d",
+      "meal": "Lunch",
+      "tiffins": 1,
+      "note": ""
+     },
+     {
+      "what": "Roti, usal, rice",
+      "customer": "Sneha Kulkarni",
+      "date": "-1d",
+      "meal": "Dinner",
+      "tiffins": 1,
+      "note": "No garlic"
+     },
+     {
+      "what": "Roti, sabzi, dal, rice",
+      "customer": "Amit Patil",
+      "date": "-1d",
+      "meal": "Lunch",
+      "tiffins": 2,
+      "note": "Guest at the shop"
+     }
+    ]
+   },
+   {
+    "id": "bills",
+    "label": "Bills",
+    "singular": "Bill",
+    "title": "bill",
+    "blurb": "Monthly bill for each customer, with due date and payment status.",
+    "status": "status",
+    "due": "due",
+    "amount": "total",
+    "contact": "phone",
+    "finalStatuses": [
+     "Paid"
+    ],
+    "fields": [
+     {
+      "id": "bill",
+      "label": "Bill",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "customer",
+      "label": "Customer",
+      "type": "ref",
+      "ref": "customers",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "date",
+      "label": "Bill date",
+      "type": "date",
+      "required": true
+     },
+     {
+      "id": "due",
+      "label": "Due date",
+      "type": "date"
+     },
+     {
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Unpaid",
+       "Part paid",
+       "Paid"
+      ]
+     },
+     {
+      "id": "total",
+      "label": "Bill total",
+      "type": "money",
+      "required": true
+     },
+     {
+      "id": "received",
+      "label": "Received so far",
+      "type": "money"
+     }
+    ],
+    "sample": [
+     {
+      "bill": "Meera Joshi, lunch bill",
+      "customer": "Meera Joshi",
+      "phone": "90000 00001",
+      "date": "-45d",
+      "due": "-35d",
+      "status": "Paid",
+      "total": 2080,
+      "received": 2080
+     },
+     {
+      "bill": "Rahul Deshpande, dinner bill",
+      "customer": "Rahul Deshpande",
+      "phone": "90000 00002",
+      "date": "-20d",
+      "due": "-10d",
+      "status": "Unpaid",
+      "total": 2340,
+      "received": 0
+     },
+     {
+      "bill": "Sneha Kulkarni, lunch and dinner bill",
+      "customer": "Sneha Kulkarni",
+      "phone": "90000 00003",
+      "date": "-13d",
+      "due": "-3d",
+      "status": "Part paid",
+      "total": 4420,
+      "received": 2000
+     },
+     {
+      "bill": "Amit Patil, lunch bill",
+      "customer": "Amit Patil",
+      "phone": "90000 00004",
+      "date": "today",
+      "due": "+7d",
+      "status": "Unpaid",
+      "total": 1920,
+      "received": 0
+     }
+    ]
+   }
+  ],
+  "metrics": [
+   {
+    "id": "notPaidAmount",
+    "label": "Billed, not yet marked Paid",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "total",
+    "money": true,
+    "where": {
+     "field": "status",
+     "op": "neq",
+     "value": "Paid"
+    }
+   },
+   {
+    "id": "overdueBills",
+    "label": "Bills past due date",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "overdueAmount",
+    "label": "Amount on bills past due date",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "total",
+    "money": true,
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "partPaidBills",
+    "label": "Part paid bills",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "status",
+     "op": "eq",
+     "value": "Part paid"
+    }
+   }
+  ],
+  "billRun": {
+   "party": "customers",
+   "rate": "rate",
+   "source": "meals",
+   "sourceParty": "customer",
+   "sourceDate": "date",
+   "quantity": "tiffins",
+   "bills": "bills",
+   "billParty": "customer",
+   "billDate": "date",
+   "billAmount": "total"
+  }
+ }
+}

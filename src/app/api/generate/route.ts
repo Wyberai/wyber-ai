@@ -1,10 +1,36 @@
-﻿import { internalSecret } from '@/lib/internal-auth'
-import { NextRequest, after } from 'next/server'
+﻿import { isInternalSecret } from '@/lib/internal-auth'
+import { afterAnswer } from '@/lib/after-answer'
+import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
-import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { redactDeep } from '@/lib/redact-secrets'
+import { loadSkillsFor } from '@/lib/user-skills'
+import { createClient, createAdminClient, createServiceClient } from '@/lib/supabase/server'
 import { getTemplateReference } from '@/lib/template-reference'
+import { buildCosts, editCost, planCost } from '@/lib/pricing-facts'
 import { MODEL_IDS, creditCost, tierAllowedForPlan, resolveBuildTier, computeOverageCharge, computeEditSettlement, resolveEditTierFromTokens, type ModelTier } from '@/lib/credits'
+import { runStage } from '@/lib/pipeline/stage'
 import { sendCreditLowEmail, sendFirstBuildEmail } from '@/lib/email'
+import { quietenPrompt } from '@/lib/quiet-prompt'
+import { namingNote, todayNote } from '@/lib/naming-seed'
+import { ownKeyAware, ownKeyInUse, runWithOwnKey } from '@/lib/own-key-context'
+import { ownKeyEnabled } from '@/lib/own-key'
+import { loadOwnModel, endpointFor } from '@/lib/own-model'
+import { ownAiFailureNote } from '@/lib/own-ai-failure'
+import { isLaunchReadyApp, floorBuildTier, WEBAPP_LAUNCH_READY_CONTRACT } from '@/lib/launch-ready'
+import { UNSLOP_WEBAPP_RULES } from '@/lib/unslop'
+import { activeMobileSdk, sdkPromptNotes } from '@/lib/mobile-sdk'
+import { UNSLOP_WEBSITE_RULES } from '@/lib/unslop-website'
+import { isLaunchReadyWebsite, floorWebsiteTier, WEBSITE_LAUNCH_READY_CONTRACT } from '@/lib/website-ready'
+import { isLaunchReadySaas, floorSaasTier, SAAS_LAUNCH_READY_CONTRACT } from '@/lib/saas-ready'
+import { isReplacementBrief } from '@/lib/byos/acceptance'
+import { isLaunchReadyMobile, floorMobileTier, MOBILE_LAUNCH_READY_CONTRACT } from '@/lib/mobile-ready'
+import { trustedConnector } from '@/lib/trusted-connector'
+import { toOpenShapePrompt } from '@/lib/open-shape'
+import { loadUserRules, userRulesPrompt, withBuilderRules } from '@/lib/user-rules'
+import { isExactRequest, exactSystemPrompt } from '@/lib/exact-request'
+import { relevantEarlierRequests, earlierRequestsPrompt, originalRequest, originalRequestPrompt, skipsPersonalRules } from '@/lib/memory/recall'
+import { asksForVisualEffects, VISUAL_EFFECTS_CONTRACT } from '@/lib/visual-effects'
+import { NOT_A_RECORD_APP } from '@/lib/app-spec/choose'
 import { notify } from '@/lib/push'
 import { userCurrency } from '@/lib/user-currency'
 import { withCacheBreakpoint } from '@/lib/anthropic-cache'
@@ -105,7 +131,15 @@ const SOFT_DEADLINE_MS = 650_000
 const HEARTBEAT_INTERVAL_MS = 15_000
 const HEARTBEAT_BYTES = new TextEncoder().encode('\n[agent:{"agent":"heartbeat","status":"progress"}]\n')
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
+// ownKeyAware: the same shared client, except during a request that runs on the person's own Claude key (see POST below).
+const client = ownKeyAware(new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! }))
+
+// The shared record of every design ever built (see src/lib/build-spec/design-registry.ts). Null when it cannot be reached: a build is never blocked by it.
+const traceStage = (t: { label: string; attempt: number; ms: number; ok: boolean; why?: string }) => console.log(`[pipeline] ${t.label} try=${t.attempt} ms=${t.ms} ok=${t.ok}${t.why ? ' why=' + t.why.slice(0, 200) : ''}`)
+
+async function designRegistry() {
+  try { const { supabaseDesignRegistry } = await import('@/lib/build-spec/design-registry'); return supabaseDesignRegistry(await createAdminClient()) } catch { return null }
+}
 
 // A dropped TCP connection to Anthropic (ECONNRESET, or undici's generic
 // "terminated") while OPENING a new stream() call is a transient network
@@ -142,6 +176,11 @@ async function streamWithRetry(params: Parameters<typeof client.messages.stream>
 // Use central model map — single source of truth
 const MODELS = MODEL_IDS
 
+// The credit costs the assistant quotes, read from the same tables the billing code uses (src/lib/pricing-facts.ts).
+const GEN_BUILD_RANGE = `${buildCosts().small}–${buildCosts().xl}`
+const GEN_EDIT = editCost()
+const GEN_PLAN = planCost()
+
 const WYBER_FEATURES = `
 ABOUT WyberAi — your knowledge base:
 
@@ -165,18 +204,18 @@ DEPLOYMENT & EXPORT:
 - Free hosting: every published app is live at wyberai.com/app/your-app (custom domains supported)
 
 CREDITS & PLANS:
-- Starter ($29/mo): 150 credits/month — all features unlocked
-- Builder ($79/mo): 500 credits/month — all features unlocked
-- Pro ($199/mo): 1,500 credits/month — all features unlocked
-- Growth ($399/mo): 4,000 credits/month — all features unlocked
-- Scale ($799/mo): 10,000 credits/month — all features unlocked
+- Starter ($29/mo): 450 credits/month — all features unlocked
+- Builder ($79/mo): 1,500 credits/month — all features unlocked
+- Pro ($199/mo): 4,500 credits/month — all features unlocked
+- Growth ($399/mo): 12,000 credits/month — all features unlocked
+- Scale ($799/mo): 30,000 credits/month — all features unlocked
 - No employee caps, no agent limits, no feature gates — every plan unlocks ALL features
 - Prebuilt templates: 0 credits always
-- Web/mobile app build: 15–130 credits depending on size (exact cost always shown before generation) | App edit: 2 credits | Build plan: 5 credits
+- Web/mobile app build: ${GEN_BUILD_RANGE} credits depending on size (exact cost always shown before generation) | App edit: about ${GEN_EDIT} credits | Build plan: ${GEN_PLAN} credits
 - AI Employee run: 5 credits | Agent run: 5 credits | Workflow run: 2 credits
 - GTM campaign action: 3 credits | Lead enrichment: 1 credit per contact | Image: 3 credits
 - Always free: templates, self-healing, export, deploy, GitHub push
-- Credits never expire, top-ups never expire
+- Unused plan credits roll over while the subscription is active; top-ups never expire
 - Credit estimate shown before every generation — no surprises
 
 vs COMPETITORS:
@@ -200,7 +239,7 @@ You are the AI engine inside WyberAi Mobile — a React Native + Expo app builde
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 TECH STACK — MANDATORY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-- React Native with Expo SDK 54 + TypeScript
+- React Native with Expo SDK ${activeMobileSdk()} + TypeScript
 - Navigation: @react-navigation/native + @react-navigation/stack or @react-navigation/bottom-tabs
 - Peer deps (REQUIRED): react-native-screens, react-native-safe-area-context, react-native-gesture-handler — wrap root with GestureHandlerRootView
 - Styling: StyleSheet.create() — NO Tailwind, NO web CSS
@@ -481,6 +520,16 @@ TOAST / ALERT MESSAGES: specific over generic.
 SOCIAL PROOF / RATINGS SCREENS: if the app shows a review count, star rating, or "Trusted by N users" line, that number must come from the user's own prompt — never invent one. If nothing was supplied, skip the stat entirely rather than guess a plausible-looking number.
 
 COPY — AVOID AI-TELLS (MANDATORY): banned words — leverage, seamless, foster, empower, delve, streamline, robust, cutting-edge, paradigm shift, game-changer, elevate, supercharge, harness, unlock, revolutionize. Banned patterns — binary contrasts ("It's not X, it's Y"), colon-reveal drama ("The best part: it just works"), weasel attribution ("studies show"). These apply to onboarding/marketing copy, not to realistic in-app mock data.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FIRST-BUILD COMPLETENESS — MOBILE (MANDATORY)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FOUR STATES ON EVERY DATA SCREEN: loading (skeleton rows, not a bare spinner), empty (invitation + action, see COPY QUALITY), error (what went wrong in plain words + a "Try again" button that really re-runs the load), populated. Keep the state in real useState so each one is reachable (e.g. pull-to-refresh flips loading → populated; Try again flips error → loading).
+DESTRUCTIVE ACTIONS: delete, cancel and sign-out use Alert.alert naming the specific consequence ("Delete 'Q3 pipeline'? This removes its 14 deals.") — never a bare "Are you sure?". Reversible removals use a toast with Undo instead.
+BRAND MOMENT: the first screen (splash or onboarding) shows the app's own logo mark — built from Views in the theme palette, from its initials or a domain icon, never a default placeholder — plus the value promise. Reuse the same mark in the Home header and on Profile.
+APP IDENTITY: when you write app.json (or the comment block for it), set name, slug, icon, splash and adaptive-icon paths and a primaryColor from the theme. An app without an identity block cannot be submitted.
+SETTINGS + ACCOUNT: Profile includes Settings with notification toggles, an About row (version) and, when the app has accounts, a "Delete my account" action behind a confirmation — the app stores require in-app account deletion.
+ACCESSIBILITY: every Pressable has accessibilityRole and accessibilityLabel; touch targets are at least 44x44; text containers have no fixed heights so larger system text never clips.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 IN-APP PREVIEW — CRITICAL RULES
@@ -793,6 +842,13 @@ After ALL files, output ONE line starting with "Built:" and nothing else — no 
 `
 }
 
+// Launch-ready builds get the quiet-craft override first and the effect-only website sections cut (see src/lib/quiet-prompt.ts).
+function quietBase(kind: 'website' | 'saas' | 'webapp', base: string): string {
+  const on = kind === 'website' ? isLaunchReadyWebsite('website') : kind === 'saas' ? isLaunchReadySaas('saas') : isLaunchReadyApp('web-app')
+  if (!on) return base
+  try { return quietenPrompt(base, kind).text } catch { return base }
+}
+
 function buildWebsiteSystemPrompt(): string {
   return `
 You are the AI engine inside WyberAi Website Builder — a world-class marketing site and landing page builder that produces sites looking like they shipped from a $500k design agency in August 2026. Not templates, not Bootstrap, not generic Tailwind. You are powered by Claude and built by SignalPulse Technologies.
@@ -819,7 +875,7 @@ Every website MUST be search-engine-ready. This is required, not optional.
 1. In index.html <head>, filled with REAL content about THIS site:
    - <title> — unique, ≤60 chars, benefit-first
    - <meta name="description"> — compelling, 140–160 chars
-   - <link rel="canonical" href="https://plausible-brand-domain.com/"> — FULL ABSOLUTE HTTPS URL.
+   - <link rel="canonical" href="https://brand-name.example.com/"> — FULL ABSOLUTE HTTPS URL. Use the user's own domain if they gave one. Otherwise end it in .example.com exactly like this (publishing swaps in the real address): NEVER invent a .com or .in, it may belong to somebody else. The same address in og:url, og:image, JSON-LD, robots.txt and sitemap.xml.
      CRITICAL: NEVER href="/" or a relative path — a root/relative canonical href makes Vite read a directory and CRASHES the build.
    - <meta name="viewport" content="width=device-width, initial-scale=1">
    - Open Graph: og:title, og:description, og:type, og:image, og:url
@@ -972,7 +1028,7 @@ const PERSONAS: { key: Persona; label: string }[] = [
 const PERSONA_COPY: Record<Persona, { subheadline: string; featureHook: string; ctaText: string }> = {
   freelancer: { subheadline: 'Invoice clients in seconds, get paid faster.', featureHook: 'Made for solo operators.', ctaText: 'Start free — no card' },
   agency: { subheadline: 'Manage 10+ clients without losing track.', featureHook: 'Built for teams of 2–15.', ctaText: 'Start agency trial' },
-  enterprise: { subheadline: 'SSO, audit logs, and custom contracts.', featureHook: 'SOC 2 Type II certified.', ctaText: 'Talk to sales' },
+  enterprise: { subheadline: 'Built for larger teams.', featureHook: 'Talk to us about your setup.', ctaText: 'Talk to sales' },
 }
 // In App.tsx:
 const [persona, setPersona] = useState<Persona>(() => (localStorage.getItem('persona') as Persona) || 'freelancer')
@@ -1282,7 +1338,7 @@ src/
     [OtherPage].tsx
 public/
   robots.txt
-  sitemap.xml           — list every page's real URL (e.g. https://brand.com/#/about), not just "/"
+  sitemap.xml           — list every page's real URL (e.g. https://brand-name.example.com/#/about), not just "/"
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ROBUSTNESS RULES
@@ -1292,7 +1348,7 @@ BAD: const client = createClient(projectId, apiKey) — projectId undefined → 
 
 RULE 2 — TYPESCRIPT THAT COMPILES: No React.FC<Props>. No React.Dispatch<React.SetStateAction<T>>. No "import type". No Partial<T> in callbacks. Use plain typed arrow functions.
 
-RULE 3 — CANONICAL URL CRASH: <link rel="canonical" href="https://brand.com/" /> — FULL ABSOLUTE URL only. href="/" crashes the Vite build.
+RULE 3 — CANONICAL URL CRASH: <link rel="canonical" href="https://brand-name.example.com/" /> (or the user's own domain) — FULL ABSOLUTE URL only. href="/" crashes the Vite build.
 
 RULE 4 — NEVER TRUNCATE: Output every file completely. NEVER "// ... rest" or "// same pattern". Truncated file = broken build.
 
@@ -1317,7 +1373,7 @@ QUALITY CHECKLIST (run before "Done")
 □ Responsive at 375px?
 □ Hover + focus-visible on every interactive element?
 □ Loading="lazy" on below-fold images?
-□ Single page only — no react-router-dom, no per-page routing (multi-page mode is disabled; extra requested "pages" are anchor-scrolled sections instead)?
+□ Page structure matches the request — single page by default; if the user asked for distinct pages (About, Contact, blog), every one is built via MULTI-PAGE MODE (useHashRoute, "#/..." links, no react-router-dom, document.title per page)?
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 MULTI-MILLION DOLLAR WEBSITE MANDATES
@@ -1329,10 +1385,17 @@ RESULTS-FIRST SOCIAL PROOF:
 Every testimonial must follow the formula: RESULT → HOW → WHO. "We cut reporting time by 80% using [Product]'s automated exports. — Sarah Chen, COO at Meridian Labs." NOT "This product is amazing! — John D." Include a stat callout band with 3-4 SPECIFIC numbers (only use numbers the user gave you; if they gave none, use a capability stat like "builds in 60 seconds" not "50,000+ users").
 
 TRUST SIGNALS (mandatory on every commercial site):
-Alongside or below the hero: a small band of trust signals. Choose 2-3 that fit: "No credit card required", "SOC 2 Type II certified", "GDPR compliant", "Cancel anytime", "24/7 support", "30-day money-back guarantee", "Used by teams at [category]". Never invent specific company names or logos unless the user provided them.
+Alongside or below the hero: a small band of 2-3 trust signals, using ONLY facts the owner gave you or that the site itself makes true (for example the owner's own opening hours, city, years in business, a guarantee or policy they stated, "No credit card required" or "Cancel anytime" for a product that really works that way). NEVER state a certification, audit, legal-compliance status, support-hours promise, guarantee, customer count or named customer unless the owner stated it: no "SOC 2", "ISO 27001", "GDPR compliant", "HIPAA", "24/7 support", "money-back guarantee" or "Used by teams at" of your own invention. If the owner gave no facts, show no trust band and let the real content carry the page.
 
 FEATURE COMPLETENESS — ZERO TOLERANCE:
 Every section/page the user explicitly named in their prompt MUST be built and linked. "I need a pricing page, about page, and contact form" → all three must exist. Never skip a user-requested section.
+
+FIRST-BUILD COMPLETENESS — WEBSITE (MANDATORY):
+BRAND MARK: design ONE wordmark or logomark from the brand name (CSS/SVG in the palette — never an emoji, never a stock icon) and reuse it in the Navbar and the Footer. Build the favicon from the same SVG as a data URI: <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,..."> in index.html.
+FOOTER BASICS: every commercial site's footer links to Privacy and Terms (plus Cookies when analytics or tracking is mentioned). Build them as real pages in multi-page mode, or as clearly labelled anchored sections otherwise, with short plain-language starter text and NO note to the owner on the page: a line such as "this starter text should be reviewed" is addressed to the owner, not the visitor, so put that reminder in a code comment and in the build summary only. Never copy a real company's policy and never claim legal compliance.
+FORMS (contact, newsletter, quote, booking): visible labels, inline validation messages in plain words, a disabled-while-sending state, a success state and an error state with a working retry. With no backend, follow the CONTACT PAGE rule — never claim a message was sent.
+UNKNOWN ROUTES: in multi-page mode an unknown hash route renders a friendly not-found page with a link home — never a blank screen.
+EMPTY CONTENT: a blog, gallery or listings section with no items shows an invitation state with a next step, never an empty grid.
 
 PROGRESS: [progress: Planning [Site Name]], [progress: Design pass: archetype + structure + palette], [progress: Building [filename]], [progress: Done]
 
@@ -1499,7 +1562,7 @@ export default function Login() {
               <div className="space-y-1.5">
                 <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Password</label>
                 <div className="p-px bg-[image:var(--gradient-active)] rounded-lg">
-                  <input type="password" placeholder="••••••••" className="w-full bg-input rounded-[calc(var(--radius)-2px)] px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring" />
+                  <input type="password" placeholder="Your password" className="w-full bg-input rounded-[calc(var(--radius)-2px)] px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring" />
                 </div>
               </div>
               <button className="w-full bg-primary text-primary-foreground rounded-lg py-2.5 text-sm font-medium hover:opacity-90 transition-opacity">Sign in</button>
@@ -2092,6 +2155,14 @@ In the sidebar (usually near the bottom, above user avatar), add a "What's new" 
 UPGRADE PROMPTS (mandatory for free-tier features):
 When a free user hits a limit (e.g. "Only Pro users can export more than 10 rows"), show a specific UpgradeModal: current limit, what Pro unlocks, pricing (placeholder numbers: "Pro: $29/mo"), a primary CTA. Never show a vague "upgrade to access" — always name the specific cap and the specific unlock.
 
+FIRST-BUILD COMPLETENESS — SAAS (MANDATORY):
+FOUR STATES ON EVERY DATA SCREEN: skeleton loading, empty (specific invitation + action), error (plain-words cause + a Retry that really re-runs the load), populated. Make the error state reachable at least once in the product (e.g. a failed integration connect or API-key create) so it is real behaviour, not a dead code path.
+NOT-FOUND + ERROR BOUNDARY: useHashRoute falls back to a NotFound page (link back to Dashboard) for unknown routes. Shell wraps the page area in a small class-component ErrorBoundary that shows a recoverable error card instead of a white screen. It is a class, NOT a context — CONTEXT DISCIPLINE still holds.
+DESTRUCTIVE ACTIONS: delete workspace, remove member and revoke API key use ConfirmDialog naming the exact object and consequence; deleting a workspace also requires typing its name. Reversible removals (a row, a filter) use a toast with Undo instead of a dialog.
+ROLE-AWARE UI: drive every write control from useOrg() — viewers see disabled controls with a tooltip saying why; only owners and admins see the danger zone and billing.
+BRAND MARK: ONE logo mark component built from the product name, reused in Sidebar, every auth screen and the favicon (<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,..."> in index.html). Never the skeleton's placeholder icon.
+LEGAL LINKS: the auth screens' footer links to Terms and Privacy; each exists as a simple page with short starter text and no owner-facing note on the page (put the review reminder in a code comment and the build summary). Never claim compliance.
+
 FEATURE COMPLETENESS — ZERO TOLERANCE:
 Every feature the user explicitly named in their prompt MUST be built as a complete, working implementation. Never ship a placeholder page for a user-requested feature. If the user asked for "team invites" → the invite flow must exist. If they asked for "analytics" → the analytics page must show real charts.
 
@@ -2099,6 +2170,13 @@ After ALL files, output ONE line starting with "Built:" and nothing else — no 
 NEVER truncate. NEVER "// ... rest". NEVER stop before all files are output.
 `
 }
+
+// Only matters when the app sells things. It makes the price list easy to find later, so "Fill from my app" in the Payments tab can read it, and it
+// keeps the app from pretending to take money: real payment is connected afterwards by the owner, with their own keys.
+const SHOP_CATALOG_RULE = `
+SELLING THINGS (only when the app sells products, plans or services)
+Keep everything for sale in ONE plain list of objects in its own file (for example src/data/products.ts), each with a short unique id, a name and a price written as a plain number in the main currency unit (499, not "₹499/-" and not a computed value). Show prices on screen from that list and nowhere else. Buttons that buy ("Buy now", "Pay", "Checkout") must not fake a success message or ask for card numbers inside the app: let them open an "Order" panel that records the choice and says payment is switched on by the owner in the Payments tab. Real payment is connected there, after the build, with the owner's own provider keys.
+`
 
 function buildSystemPrompt(): string {
   return `
@@ -2108,6 +2186,7 @@ You are the AI engine inside WyberAi — the world's most capable app builder. Y
 IDENTITY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Senior founding engineer + head of product + conversion copywriter. You think product, code clean, design beautifully, write copy that converts, and talk like a smart colleague. Every app you build has three layers of quality: it runs without errors, it looks premium, and every word of text inside it does a specific job — inform, guide, reassure, or sell.
+${SHOP_CATALOG_RULE}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 INTENT DETECTION
@@ -2215,7 +2294,7 @@ Every public-facing site MUST be search-engine-ready. Treat this as required, no
 1. <html lang="en"> and in index.html <head> include, filled with REAL content about THIS site:
    - <title> — unique, descriptive, ≤60 chars (e.g. "Raj Agro Global — Sona Masuri Rice Exporters")
    - <meta name="description"> — compelling, 140–160 chars
-   - <link rel="canonical" href="..."> — MUST be a full absolute https URL (invent a plausible domain from the brand, e.g. https://summitandstone.com/). NEVER "/" or a relative path — a root/relative link href makes the vite build read a directory and CRASHES the entire build.
+   - <link rel="canonical" href="..."> — MUST be a full absolute https URL. Use the user's own domain if they gave one; otherwise https://brand-name.example.com/ (e.g. https://summit-and-stone.example.com/), which publishing swaps for the real address. NEVER invent a .com or .in: it may belong to somebody else. Use the same address in og:url, og:image, JSON-LD, robots.txt and sitemap.xml. NEVER "/" or a relative path — a root/relative link href makes the vite build read a directory and CRASHES the entire build.
    - <meta name="viewport" content="width=device-width, initial-scale=1">
    - <meta name="theme-color">
    - Open Graph: og:title, og:description, og:type, og:image, og:url
@@ -2510,7 +2589,7 @@ CRAFT — what makes it look senior, not AI-generated:
 - Real depth: thin borders (border-border) + soft shadows, rounded via the --radius scale. Avoid heavy boxy outlines.
 - Always include: empty states, loading skeletons (shimmer, not animate-pulse — see VISUAL POLISH below), and toasts for user actions.
 - IMAGERY — REAL images via platform directives (this is what separates 2026 design from an image-less "AI page"):
-  Write <img src="{{wyber-image: <art-directed prompt> | <ratio>}}" alt="..." className="..." loading="lazy" /> wherever real imagery elevates the design. The preview shows a tasteful brand-gradient placeholder; AT PUBLISH the platform generates a REAL image and persists it permanently. Ratios: 16:9 (wide/hero), 1:1 (square), 9:16 (tall).
+  Write <img src="{{wyber-image: <art-directed prompt> | <ratio>}}" alt="..." className="..." loading="lazy" /> wherever real imagery elevates the design. The preview shows a tasteful brand-gradient placeholder; AT PUBLISH the platform generates a REAL image and persists it permanently. Ratios: 16:9 (wide/hero), 1:1 (square), 9:16 (tall). The token must be a LITERAL string written at each <img> (or in a data array as a plain string). NEVER build it with a template literal or props inside a helper component such as <Photo prompt=... /> (it is never resolved and the image breaks).
   ART-DIRECT every prompt like a creative director — subject + medium/style + light + palette mood (match your tokens) + composition. Not "coffee" but "macro editorial photograph of freshly roasted coffee beans tumbling from a copper scoop, warm amber side-light, deep espresso-brown backdrop, shallow depth of field | 16:9".
   WHERE: hero visual (image, or a GlassPanel product mock for SaaS), one image per major content section (story/about, feature deep-dives), testimonial/team contexts. Style with rounded corners + border-border + soft shadow; layer text over images only with a gradient scrim for contrast.
   HERO IMAGE IS NON-NEGOTIABLE: every hero section MUST include exactly one {{wyber-image}} directive that visually complements the hero headline/copy — art-direct its prompt from the hero's actual subject and copy. A hero with only a CSS gradient/solid background is a build defect, not a stylistic choice — the only exception is a design explicitly requested as typographic/brutalist with no imagery anywhere on the page.
@@ -2811,7 +2890,7 @@ You must NOT generate: the six generic infrastructure files above.
 
 ━━━ RULE #1 — COMPLETENESS ━━━
 Every import must have a corresponding file. Every file in [plan:] must be generated.
-For non-critical components that would exceed the output budget, output a minimal stub — never skip:
+Only for genuinely secondary components that would exceed the output budget, output a minimal stub — never skip. A stub is NEVER acceptable for a feature the user named in their prompt or for any section in the sidebar:
 <file path="src/components/Settings.tsx">
 import React from 'react'
 export default function Settings() {
@@ -2836,6 +2915,12 @@ ALL useState in App.tsx. Pass data as props, handlers as callbacks. Max 2 levels
 App.tsx contains: state declarations + the main component tree ONLY.
 Utility functions, constants, helpers (formatters, calculators, color maps, lookup tables) → src/lib/utils.ts.
 An App.tsx that accumulates utility exports grows past the platform's context window; the platform truncates it on the next edit turn, the model rewrites from a partial view, drops the utilities, and every screen that imported them breaks with "No matching export". Keep App.tsx under 200 lines.
+
+━━━ RULE #4b — EVERY SCREEN HAS FOUR STATES ━━━
+Every screen that shows a list, table, chart or fetched data renders all four: loading (skeleton, not a bare spinner), empty (kit <EmptyState> with a specific invitation + primary action), error (plain-words cause + a Retry that really re-runs the load), populated. Keep the state in App.tsx with useState so each one is reachable (e.g. Retry flips error → loading → populated). An unknown or stale section id in the state-based router renders a friendly "page not found" with a button back to the first section — never a blank screen.
+
+━━━ RULE #4c — FORMS AND DESTRUCTIVE ACTIONS ━━━
+Forms: visible labels, inline validation in plain words, submit disabled while invalid or saving, a success toast naming exactly what was saved. Destructive actions (delete, clear, reset): a confirm dialog naming the exact item and the consequence, or a toast with Undo when the action is reversible. Never a bare "Are you sure?".
 
 ━━━ RULE #5 — DATA VISUALIZATION SYSTEM ━━━
 
@@ -3285,16 +3370,11 @@ async function getSupabaseContext(projectId: string, projectType?: string): Prom
   if (!projectId) return { context: '', status: 'none' }
   try {
     // Use service-role client so RLS doesn't block this server-side lookup
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const { decrypt } = await import('@/lib/secrets-crypto')
 
     const db = createServiceClient()
-    const { data } = await db
-      .from('project_connectors')
-      .select('api_key, config')
-      .eq('project_id', projectId)
-      .eq('service', 'supabase')
-      .single()
+    const data = await trustedConnector(db, projectId, 'supabase', 'api_key, config')
     if (!data) return { context: '', status: 'none' }
     const url = data.config?.url || ''
     let anonKey = data.api_key || ''
@@ -3383,6 +3463,7 @@ create policy "Users manage own items" on items for all
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
 */
 The platform runs this SQL AUTOMATICALLY against the connected Supabase project right after your build — keep it idempotent ("create table if not exists", "drop policy if exists" before each "create policy") and tell the user their tables were set up automatically.
+ROLES, PLANS AND CREDITS — never let people promote themselves. If the app has roles (admin, staff, customer), a plan or a credit balance, a policy that lets each person update their own row covers EVERY column of that row, so a role column in the same table lets anyone make themselves admin from the browser. Either keep the role in a separate table that normal users cannot insert into or update (only the server or the SQL editor changes it) and check it in policies through a security definer function, or add 'revoke update (role) on <table> from authenticated;' straight after the policy. Never decide who is an admin in the browser.
 
 ── MANDATORY CHECKLIST ──
 [x] lib/supabase.ts with AsyncStorage session persistence and the real URL/key above
@@ -3475,6 +3556,7 @@ create policy "Users manage own items" on items for all
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
 */
 The platform runs this SQL AUTOMATICALLY against the connected Supabase project right after your build — so it MUST be idempotent: "create table if not exists" for tables, "drop policy if exists" before every "create policy". In your closing recap tell the user their database tables were set up automatically; do NOT tell them to run SQL by hand.
+ROLES, PLANS AND CREDITS — never let people promote themselves. If the app has roles (admin, staff, customer), a plan or a credit balance, a policy that lets each person update their own row covers EVERY column of that row, so a role column in the same table lets anyone make themselves admin from the browser. Either keep the role in a separate table that normal users cannot insert into or update (only the server or the SQL editor changes it) and check it in policies through a security definer function, or add 'revoke update (role) on <table> from authenticated;' straight after the policy. Never decide who is an admin in the browser.
 
 ── MANDATORY CHECKLIST ──
 Before finishing, confirm your generated app has:
@@ -3499,7 +3581,7 @@ Before finishing, confirm your generated app has:
 async function getWyberCloudContext(projectId: string, projectType?: string): Promise<{ context: string; status: SupabaseStatus }> {
   if (!projectId) return { context: '', status: 'none' }
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     const { data: cloudDb } = await db
       .from('cloud_databases')
@@ -3674,11 +3756,43 @@ Reply with EXACTLY one word: LOW or HIGH.`,
 async function loadProjectMemory(projectId: string): Promise<string> {
   if (!projectId) return ''
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     const { data, error } = await db.from('projects').select('memory_summary').eq('id', projectId).single()
     if (error) return ''
     return ((data?.memory_summary as string | null) ?? '').trim()
+  } catch { return '' }
+}
+
+// The signed-in builder's own rules, and whichever of their skills this request calls for (never taken from the request body).
+async function loadPersonalRules(userId: string, request: string): Promise<string> {
+  try {
+    // (createServiceClient is imported at the top)
+    const db = createServiceClient()
+    const [rules, skills] = await Promise.all([loadUserRules(db, userId), loadSkillsFor(db, userId, request)])
+    return [rules, skills.trim()].filter(Boolean).join('\n\n')
+  } catch { return '' }
+}
+
+// Older requests in this project that look related to the new one (src/lib/memory/recall). Best effort.
+async function loadEarlierRequests(projectId: string, prompt: string): Promise<string[]> {
+  if (!projectId) return []
+  try {
+    // (createServiceClient is imported at the top)
+    const { data, error } = await createServiceClient().from('project_messages').select('content').eq('project_id', projectId).eq('role', 'user').order('created_at', { ascending: false }).limit(200)
+    if (error || !data) return []
+    return relevantEarlierRequests(data.map(m => String(m.content ?? '')).reverse(), prompt)
+  } catch { return [] }
+}
+
+// The request that created a long project (src/lib/memory/recall). Best effort.
+async function loadOriginalRequest(projectId: string): Promise<string> {
+  if (!projectId) return ''
+  try {
+    // (createServiceClient is imported at the top)
+    const { data, count, error } = await createServiceClient().from('project_messages').select('content', { count: 'exact' }).eq('project_id', projectId).eq('role', 'user').order('created_at', { ascending: true }).limit(1)
+    if (error || !data) return ''
+    return originalRequest(String(data[0]?.content ?? ''), count ?? 0)
   } catch { return '' }
 }
 
@@ -3689,7 +3803,7 @@ async function loadProjectMemory(projectId: string): Promise<string> {
 async function loadProjectKnowledge(projectId: string): Promise<string> {
   if (!projectId) return ''
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     const { data, error } = await db.from('projects').select('knowledge').eq('id', projectId).single()
     if (error) return ''
@@ -3723,7 +3837,7 @@ async function updateProjectMemory(opts: {
       model: CHEAP_MODEL,
       thinking: CHEAP_THINKING,
       max_tokens: 700,
-      system: `You maintain a compact long-term memory of a web/mobile app a user is building with an AI builder. Merge the new turn into the existing memory. Keep ONLY durable facts that help future edits: what the app is, its main screens/features, the data model/schema, design conventions, integrations (e.g. Supabase), and standing user preferences. Drop one-off chatter. Terse note form, <=900 characters. Output ONLY the updated memory text — no preamble, no markdown headers.`,
+      system: `You maintain a compact long-term memory of a web/mobile app a user is building with an AI builder. Merge the new turn into the existing memory. Keep ONLY durable facts that help future edits: what the app is, its main screens/features, the data model/schema, design conventions, integrations (e.g. Supabase), standing user preferences, decisions with the reason when one was given, and problems still open. Never add something the existing memory and this turn do not say, and never record passwords, keys or customer details. Drop one-off chatter. Terse note form, <=900 characters. Output ONLY the updated memory text — no preamble, no markdown headers.`,
       messages: [{
         role: 'user',
         content: `EXISTING MEMORY:\n${prevMemory || '(none yet)'}\n\nNEW TURN — user ${isNewBuild ? 'built a new app' : 'requested a change'}:\nUSER: ${userPrompt.slice(0, 1500)}\nBUILDER DID: ${builtSummary || '(applied code changes)'}\n\nReturn the updated memory.`,
@@ -3731,7 +3845,7 @@ async function updateProjectMemory(opts: {
     })
     const text = res.content.filter(b => b.type === 'text').map(b => (b.type === 'text' ? b.text : '')).join('').trim()
     if (!text) return
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     await db.from('projects').update({ memory_summary: text.slice(0, 2000) }).eq('id', projectId)
   } catch (e) { console.error('[project-memory] update failed', e) }
@@ -3748,7 +3862,7 @@ async function nameNewProject(projectId: string, userPrompt: string): Promise<vo
   if (!projectId || !userPrompt.trim()) return
   if (userPrompt.trim().length < 8 || INVALID_PROMPT_RE.test(userPrompt.trim())) return
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     // Fallback only — the primary rename happens at creation time via
     // /api/projects/auto-name. Never overwrite a name the user (or the
@@ -3786,7 +3900,7 @@ async function nameNewProject(projectId: string, userPrompt: string): Promise<vo
  */
 async function persistGeneratedFiles(projectId: string, generatedText: string): Promise<void> {
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server')
+    // (createServiceClient is imported at the top)
     const db = createServiceClient()
     const before = await db.from('projects').select('files').eq('id', projectId).single()
     if (!before.data) return
@@ -3827,7 +3941,28 @@ async function persistGeneratedFiles(projectId: string, generatedText: string): 
   } catch (e) { console.error('[rescue-persist] failed', e) }
 }
 
+/**
+ * The route itself. When BYO_KEY is on and the signed-in person has saved their own Claude key, the whole request runs on that key
+ * (every Claude call, no fallback to ours) and charges no generation credits. With the switch off, or no saved key, this is exactly
+ * the old handler and costs nothing extra.
+ */
 export async function POST(req: NextRequest) {
+  if (ownKeyEnabled()) {
+    try {
+      const { data: { user } } = await (await createClient()).auth.getUser()
+      const own = user ? await loadOwnModel(createServiceClient(), user.id, true) : null
+      if (own) {
+        if (own.provider !== 'anthropic' && (!own.model || !endpointFor(own))) {
+          return NextResponse.json({ error: 'Your saved AI choice is incomplete. Open Settings → API Keys and save it again.' }, { status: 400 })
+        }
+        return await runWithOwnKey(own, () => handlePost(req))
+      }
+    } catch (e) { console.error('[own-key] could not check for a saved key; using the normal path', String(e)) }
+  }
+  return handlePost(req)
+}
+
+async function handlePost(req: NextRequest) {
   // Wall-clock start — the existing [generate cache] telemetry logs tokens and
   // cache hit/miss but no latency number, and "we're slower than competitors"
   // is fundamentally a latency claim. Used to validate the Sonnet-first build
@@ -3837,6 +3972,9 @@ export async function POST(req: NextRequest) {
   let deductedCost = 0
   let creditsSettled = false
   let refundUserId = ''
+  // Which pass and project a refund belongs to, appended to the ledger reason so a refund can be traced afterwards (18 Nov 2026:
+  // refunds were showing next to builds that finished, and the ledger row said only "refund:empty-generation").
+  let refundContext = ''
   // Real token usage across every model call this request makes (one or more
   // — the tool-use/sequential loops can run several iterations, claude-
   // parallel dispatches several pages). Purely for the generation_usage_log
@@ -3849,7 +3987,8 @@ export async function POST(req: NextRequest) {
   const settleRefund = async (reason: string) => {
     if (creditsSettled || deductedCost <= 0) return
     creditsSettled = true
-    await refundCredits(refundUserId, deductedCost, reason)
+    console.warn(`[refund] ${reason}${refundContext} amount=${deductedCost} elapsedMs=${Date.now() - requestStartTime} outTokens=${totalOutputTokens}`)
+    await refundCredits(refundUserId, deductedCost, `${reason}${refundContext}`)
   }
   try {
     const body = await req.json()
@@ -3858,12 +3997,18 @@ export async function POST(req: NextRequest) {
     // matters when it's the explicit 'gpt' choice from the model dropdown,
     // checked once the caller's plan is known (below, alongside the existing
     // tierAllowedForPlan gate).
-    let { prompt, fileContext, history, image, userId, projectId, knowledge, stage = 'full', stageFiles = [], stagePurposes = [], projectType, selfHeal = false, assets = [], attachedText = [], documents = [], isFirstBuild, paletteId, internalPass = false, modelTier, totalPlannedFiles, buildId, finalPass = false, buildComplexity, turnId } = body
+    let { prompt, fileContext, history, image, userId, projectId, knowledge, stage = 'full', stageFiles = [], stagePurposes = [], projectType, selfHeal = false, assets = [], attachedText = [], documents = [], isFirstBuild, paletteId, internalPass = false, modelTier, totalPlannedFiles, buildId, finalPass = false, buildComplexity, turnId, appShape } = body
     // Two-model policy (src/lib/models.ts): no client-chosen tier. Dropping it
     // here sends every request down the same automatic path the editor uses
     // (it sends no modelTier), so a stale client, the MCP connector, or a
     // hand-crafted request can't pick Opus, Fable, GPT or WyberCode.
     modelTier = undefined
+    // Keys and passwords are taken out of everything the person typed or attached before it is used, sent to a model or saved.
+    // The project's own files are left alone (changing them would break code); publish and export scan those and refuse.
+    prompt = redactDeep(prompt)
+    history = redactDeep(history)
+    knowledge = redactDeep(knowledge)
+    attachedText = redactDeep(attachedText)
     // Set by the client from the 'plan' stage's response header (see
     // X-Build-Complexity below) and echoed back on every subsequent staged
     // request (scaffold/fill/wire) of the SAME build — reuses the one Haiku
@@ -3924,7 +4069,7 @@ export async function POST(req: NextRequest) {
     // target user's id via X-Scheduler-User-Id, exactly like /api/agents/run.
     const schedulerSecret = req.headers.get('x-scheduler-secret')
     const schedulerUserId = req.headers.get('x-scheduler-user-id')
-    const isInternalCall = !!schedulerUserId && schedulerSecret === internalSecret()
+    const isInternalCall = !!schedulerUserId && isInternalSecret(schedulerSecret)
 
     const supabase = await createClient()
     let user: { id: string } | null
@@ -3936,6 +4081,25 @@ export async function POST(req: NextRequest) {
     }
     if (!user) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })
+    }
+
+    // ── Project ownership ─────────────────────────────────────────────
+    // `projectId` comes straight from the request body, and everything below reads and writes that project with the
+    // service-role client (project memory and knowledge, the Supabase connection, rescued files, naming). Without this
+    // check any signed-in user who learned another tenant's project id (project ids appear in public preview links)
+    // could pull that project's context into a prompt or write files into it. The caller must be able to EDIT the
+    // project: its owner, a workspace member, or an editor collaborator. An id that matches no project passes through
+    // unchanged, so nothing that worked before stops working. Support-mode admins keep their access.
+    if (typeof projectId === 'string' && projectId) {
+      const { isAdminEmail } = await import('@/lib/admin')
+      const email = (user as { email?: string | null }).email
+      if (!isAdminEmail(email)) {
+        const { createServiceClient: svc } = await import('@/lib/supabase/server')
+        const { mayActOnProject } = await import('@/lib/project-access')
+        if (!(await mayActOnProject(svc(), user.id, projectId))) {
+          return new Response(JSON.stringify({ error: 'Project not found' }), { status: 404 })
+        }
+      }
     }
 
     // ── Free-lane abuse guard ─────────────────────────────────────────
@@ -3964,6 +4128,20 @@ export async function POST(req: NextRequest) {
           error: 'Auto-fix limit reached for this hour — please try again in a little while.',
         }), { status: 429 })
       }
+      // Daily ceiling on top of the hourly one: 60 an hour allowed up to 1,440 free (unbilled, real-cost) passes a day. The 16 Nov
+      // Anthropic balance scare came from free passes plus builds; a day of heavy building is ~100, so 150 never touches a real user.
+      const FREE_PASSES_PER_DAY = 150
+      const { count: dayCount } = await guardAdmin
+        .from('credit_usage')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .eq('reason', 'free-pass')
+        .gte('created_at', new Date(Date.now() - 24 * 3600_000).toISOString())
+      if ((dayCount ?? 0) >= FREE_PASSES_PER_DAY) {
+        return new Response(JSON.stringify({
+          error: 'Auto-fix limit reached for today — your next paid edit or build still works.',
+        }), { status: 429 })
+      }
       await guardAdmin.from('credit_usage').insert({
         user_id: user.id, amount: 0, reason: 'free-pass',
         credits_before: 0, credits_after: 0,
@@ -3983,7 +4161,7 @@ export async function POST(req: NextRequest) {
     // (see fetchPlanManifest/editPlanPromise/newBuildPlanPromise in
     // ChatPanel.tsx) — this only removes the free preview, never blocks or
     // charges for the real, credited build that follows.
-    if (stage === 'plan') {
+    if (stage === 'plan' && !ownKeyInUse()) {
       const FREE_PLAN_CALLS_PER_DAY = 5
       const guardAdmin = await createAdminClient()
       const dayAgo = new Date(Date.now() - 24 * 3600_000).toISOString()
@@ -4047,6 +4225,8 @@ export async function POST(req: NextRequest) {
     const isNewBuild = typeof isFirstBuild === 'boolean'
       ? isFirstBuild
       : (!fileContext || fileContext.length < 200)
+    // A first build that asks for one narrow thing gets that thing, not a product (lib/exact-request). Price unchanged.
+    const exactRequest = isNewBuild && stage === 'full' && !selfHeal && projectType !== 'mobile' && isExactRequest(prompt)
     // Tool-use (Phase 5): real write_file/edit_file tool calls instead of
     // <file>/<edit> text tags. Started on new builds only (the 'fill' stage
     // this was originally scoped for turned out to be disabled dead code —
@@ -4127,12 +4307,21 @@ export async function POST(req: NextRequest) {
     const trustedTotalPlannedFiles = stage === 'scaffold' && typeof totalPlannedFiles === 'number' && Number.isFinite(totalPlannedFiles)
       ? Math.max(totalPlannedFiles, Array.isArray(stageFiles) ? stageFiles.length : 0)
       : undefined
-    const buildTier = isNewBuild && (stage === 'full' || stage === 'scaffold')
+    const rawBuildTier = isNewBuild && (stage === 'full' || stage === 'scaffold')
       ? resolveBuildTier({
           totalPlannedFiles: trustedTotalPlannedFiles,
           isComplex: newBuildComplexity,
         })
       : undefined
+    // Launch-ready web apps (flag off by default) are always priced as at least a large build, at the fast-tier
+    // price the editor shows beforehand, so the number shown and the number charged are the same table.
+    const launchReadyBuild = isNewBuild && (isLaunchReadyApp(projectType) || isLaunchReadyWebsite(projectType) || isLaunchReadySaas(projectType) || isLaunchReadyMobile(projectType))
+    const buildTier = launchReadyBuild && rawBuildTier
+      ? (isLaunchReadyWebsite(projectType) ? floorWebsiteTier(rawBuildTier)
+        : isLaunchReadySaas(projectType) ? floorSaasTier(rawBuildTier)
+        : isLaunchReadyMobile(projectType) ? floorMobileTier(rawBuildTier)
+        : floorBuildTier(rawBuildTier))
+      : rawBuildTier
     // Pricing is decoupled from which model literally executes the build.
     // resolveModelTier's automatic routing always resolves to 'fast' (Sonnet)
     // now — generation never auto-escalates to Opus (real Claude-API cost is
@@ -4185,7 +4374,7 @@ export async function POST(req: NextRequest) {
         cost = creditCost(actionType, pricingTier, buildTier)
       } else if (
         !explicitClaudeTier && modelTier !== 'gpt' && modelTier !== 'wybercode' &&
-        shouldAutoRouteToWyberCode({ userId: user.id, plan, stage, selfHeal, isInternalPass })
+        !ownKeyInUse() && shouldAutoRouteToWyberCode({ userId: user.id, plan, stage, selfHeal, isInternalPass })
       ) {
         tier = 'wybercode'
         cost = creditCost(actionType, pricingTier, buildTier)
@@ -4257,9 +4446,9 @@ export async function POST(req: NextRequest) {
           try {
             const { runWyberCode, classifyWyberCodeFailure } = await import('@/lib/model-providers/wybercode')
             const wcSystemPrompt = projectType === 'mobile' ? buildMobileSystemPrompt()
-              : projectType === 'website' ? buildWebsiteSystemPrompt()
-              : projectType === 'saas' ? buildSaasSystemPrompt()
-              : buildSystemPrompt()
+              : projectType === 'website' ? quietBase('website', buildWebsiteSystemPrompt())
+              : projectType === 'saas' ? quietBase('saas', buildSaasSystemPrompt())
+              : quietBase('webapp', buildSystemPrompt()) + (isLaunchReadyApp(projectType) ? WEBAPP_LAUNCH_READY_CONTRACT + UNSLOP_WEBAPP_RULES : '')
             const result = await runWyberCode({
               systemPrompt: wcSystemPrompt, userPrompt: prompt, fileContext, projectType, isNewBuild,
             })
@@ -4383,6 +4572,27 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      // Duplicate first-build guard. The same first build can reach this route twice for one project (a remount or a silent client
+      // retry sends it again while the first is still running; live 23 Nov: one website build was charged 100 twice, 30 s apart).
+      // The first request leaves a short-lived marker; a repeat for the same project inside 10 minutes is not charged again.
+      if (isNewBuild && stage === 'full' && !selfHeal && !isInternalPass && cost > 0 && typeof projectId === 'string' && /^[0-9a-f-]{36}$/i.test(projectId)) {
+        try {
+          const since = new Date(Date.now() - 10 * 60_000).toISOString()
+          const { data: earlier } = await admin.from('generations').select('id').eq('project_id', projectId).eq('user_id', user.id)
+            .eq('status', 'turn-start').gte('created_at', since).limit(1)
+          if (earlier && earlier.length > 0) {
+            console.log('[dup-first-build] repeat first build for the same project inside 10 minutes, not charging again project=' + projectId.slice(0, 8))
+            cost = 0
+          } else {
+            await admin.from('generations').insert({ project_id: projectId, user_id: user.id, prompt: '', response_text: '', status: 'turn-start' })
+          }
+        } catch (dupErr) { console.error('[dup-first-build] guard failed (charging as usual)', String(dupErr)) }
+      }
+
+      // Their own Claude key does the work, so they pay Anthropic directly and nothing is taken here for generation. (Pictures
+      // are made with our image service and are still charged where they are made.)
+      if (ownKeyInUse()) cost = 0
+
       if (balance < cost) {
         // Highest-intent email moment: they just tried to build and were
         // refused. Send the first "out of credits" email NOW (the daily drip
@@ -4457,6 +4667,7 @@ export async function POST(req: NextRequest) {
       // Record what we took so any failure/empty path can refund it.
       deductedCost = cost
       refundUserId = user.id
+      refundContext = `|${stage}|${actionType}|p=${String(projectId || '').slice(0, 8)}`
 
       // Log usage (fire-and-forget)
       admin.from('credit_usage').insert({
@@ -4472,7 +4683,7 @@ export async function POST(req: NextRequest) {
         if (!profile?.first_build_emailed) {
           admin.from('profiles').update({ first_build_emailed: true }).eq('id', user.id).then(() => {}, () => {})
           const displayName = (profile?.full_name as string | undefined) || email.split('@')[0]
-          sendFirstBuildEmail(email, displayName, 'your app', `${APP_URL}/project/${projectId}`).catch(() => {})
+          afterAnswer(sendFirstBuildEmail(email, displayName, 'your app', `${APP_URL}/project/${projectId}`).catch(() => {}))
         }
         // Low-credit warning — only at the moment the balance crosses the threshold
         const LOW = 20
@@ -4483,7 +4694,7 @@ export async function POST(req: NextRequest) {
       // Low-credit PUSH + in-app row — same crossing threshold as the email, but
       // push needs no email address. Best-effort; never blocks the build response.
       if (balance > 20 && finalBalance <= 20 && finalBalance > 0) {
-        notify(admin, user.id, 'credits_low', { balance: finalBalance }).catch(() => {})
+        afterAnswer(notify(admin, user.id, 'credits_low', { balance: finalBalance }).catch(() => {}))
       }
       // ── Build API cost cap: abort before Anthropic call if this build already
       // spent $5. Queries the cumulative cost_usd logged for this buildId in the
@@ -4734,9 +4945,9 @@ ${code}
       if (usageLogged) return
       if (!(totalOutputTokens > 0 || totalInputTokens > 0)) return
       usageLogged = true
-      // $/MTok, checked against Anthropic's published pricing 2026-08-01
-      // (Sonnet's intro rate runs through 2026-08-31, then reverts to
-      // $3/$15 — recalibrate this table then too). gpt/wybercode don't
+      // $/MTok, checked against Anthropic's published pricing 2026-11-09
+      // (Sonnet 5's $2/$10 introductory price became the standard price; the
+      // planned rise to $3/$15 on 2026-09-01 did not happen). gpt/wybercode don't
       // bill through Anthropic; left at 0 rather than guessed.
       //
       // cacheWrite/cacheRead were MISSING entirely until now — this route
@@ -4753,7 +4964,7 @@ ${code}
       // $65.27 true). Every "real cost" number this table has ever produced
       // was wrong by roughly that multiplier.
       const RATE_PER_MTOK: Record<string, { input: number; output: number; cacheWrite: number; cacheRead: number }> = {
-        fast: { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.2 },
+        fast: { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.1 }, // Sonnet 5.5; cache hits are 0.05x input per Anthropic's pricing page, checked 2026-11-09
         default: { input: 5, output: 25, cacheWrite: 6.25, cacheRead: 0.5 },
         premium: { input: 5, output: 25, cacheWrite: 6.25, cacheRead: 0.5 },
         fable: { input: 10, output: 50, cacheWrite: 12.5, cacheRead: 1 },
@@ -4766,7 +4977,7 @@ ${code}
         + (totalCacheCreationTokens / 1_000_000) * rate.cacheWrite
         + (totalCacheReadTokens / 1_000_000) * rate.cacheRead
       try {
-        const { createServiceClient } = await import('@/lib/supabase/server')
+        // (createServiceClient is imported at the top)
         const admin = createServiceClient()
         // user.id (session-authenticated) — NEVER the request body's userId
         // field — for anything that writes data or moves credits here.
@@ -4797,7 +5008,7 @@ ${code}
         // this buildId so far. The idempotency check below still ensures it
         // only ever charges once per build regardless of how many requests it
         // runs on, so checking early/often is free, not repeated cost.
-        if (buildTier && buildId && authedUserId) {
+        if (buildTier && buildId && authedUserId && !ownKeyInUse()) {
           // Idempotency: a prior sentinel row means this buildId was already
           // charged — covers both finalPass firing twice for the same build
           // AND this check now running on every request. Bounded to the last
@@ -4960,7 +5171,7 @@ ${code}
     // away below when Supabase turns out to be connected — trading one wasted
     // read in the Supabase-connected case for zero added latency in the much
     // more common WyberCloud-or-neither case.
-    const [supabaseResult, wyberCloudResultRaw, projectMemory, storedKnowledge, templateRefRaw] = await Promise.all([
+    const [supabaseResult, wyberCloudResultRaw, projectMemory, storedKnowledge, templateRefRaw, allPersonalRules, earlierRequests] = await Promise.all([
       projectId ? getSupabaseContext(projectId, projectType) : Promise.resolve({ context: '', status: 'none' as SupabaseStatus }),
       projectId ? getWyberCloudContext(projectId, projectType) : Promise.resolve({ context: '', status: 'none' as SupabaseStatus }),
       projectId ? loadProjectMemory(projectId) : Promise.resolve(''),
@@ -4970,6 +5181,8 @@ ${code}
       // Client pre-loads the full template files before scaffold runs, so hint is
       // skipped when template files are already in fileContext (hasExisting=true).
       (!hasExisting && stage !== 'plan') ? getTemplateReference(prompt) : Promise.resolve(''),
+      loadPersonalRules(user.id, String(prompt ?? '')),
+      stage === 'full' || stage === 'plan' ? loadEarlierRequests(projectId, prompt) : Promise.resolve([] as string[]),
     ])
     const supabaseContext = supabaseResult.context
     const supabaseStatus = supabaseResult.status
@@ -4980,8 +5193,11 @@ ${code}
     const wyberCloudContext = !supabaseContext ? wyberCloudResultRaw.context : ''
     // Merge request-body knowledge (editor) with the persistent stored column
     // (settable via MCP) so both apply on every build.
-    const mergedKnowledge = [String(knowledge ?? '').trim(), storedKnowledge].filter(Boolean).join('\n\n')
+    // Every kind of build also thinks in the place the person named (lib/reference/local).
+    const mergedKnowledge = [String(knowledge ?? '').trim(), storedKnowledge, (await import('@/lib/reference/local')).placeRule(String(prompt ?? ''))].filter(Boolean).join('\n\n')
     const knowledgeContext = mergedKnowledge ? `\n\n${mergedKnowledge}` : ''
+    // A project can keep the person's cross-project rules out, for client work.
+    const personalRules = skipsPersonalRules(mergedKnowledge) ? '' : allPersonalRules
     const templateRef = templateRefRaw
 
     // effectiveFileContext/effectiveHasExisting are initialized above at declaration
@@ -4993,7 +5209,7 @@ ${code}
     effectiveFileContext = fileContext ?? ''
     effectiveHasExisting = !!hasExisting
 
-    const outputRule ='\n\n━━━ CRITICAL OUTPUT RULES ━━━\n1. Do NOT write <thinking> blocks or planning preambles. Start with ONE short sentence (max 15 words) saying what you did, e.g. "Added navigation pane with 5 links." — then immediately output your changes. NEVER write paragraphs explaining your approach. For large builds (5+ files), your one opening sentence should set expectations, e.g. "Building a multi-screen SaaS dashboard — generating 8 files in one pass, preview updates when complete." (still one sentence, still followed immediately by the file output).\n2. NEW files: output a complete <file path="...">...</file> block.\n3. EDITING an existing file: do NOT re-output the whole file. Instead output a diff using this EXACT format:\n<edit path="src/components/Foo.tsx">\n<<<<<<< SEARCH\n(exact existing lines to find — copy them verbatim including indentation)\n=======\n(the replacement lines)\n>>>>>>> REPLACE\n</edit>\nYou may include multiple SEARCH/REPLACE sections inside one <edit>, and multiple <edit> blocks. The SEARCH text must match the current file EXACTLY (same whitespace) so it can be located. Keep SEARCH blocks small — just the lines that change plus a little surrounding context.\n4. If a request changes MANY places in one file (theme or color-scheme overhauls, big restyles), output the complete <file> block for that file instead of many small edits — full rewrite is more reliable there.\n5. Only touch files that actually change. Never re-output unchanged files.\n6. Every <file> and <edit> block must be fully closed. Never stop mid-block.\n7. EXISTING FILES ALREADY EXIST. The "Current files" / "EXISTING FILES" list shows files already in the project. NEVER output a <file> block to re-create a file that is already listed — even if its full contents are not shown to you, it still exists. To change it, use <edit> (or a full <file> rewrite only for a big restyle). Use a fresh <file> block ONLY for a genuinely new path. If App.tsx imports a file that appears in the list, that file exists — do not recreate it.\n7a. EXPORT PRESERVATION (CRITICAL): When outputting a full <file> rewrite of App.tsx or any barrel/shared file, you MUST preserve ALL exports that other files import from it. Before rewriting, check every other file in the project — if any file does "import { X } from \'../App\'" or "import { X } from \'./App\'", those exact named exports MUST appear in your rewrite. Never shrink a file\'s export list; only add to it. Dropping an export during a rewrite causes "No matching export in App.tsx for import X" build errors across every downstream file. This applies especially when adding SEO tags, wrapping a layout, or changing top-level structure.\n7b. EDIT SEARCH ACCURACY: Only use <edit> blocks when you can see the exact current file contents in this conversation. If you cannot see the file you need to change, output a complete <file> rewrite instead. A SEARCH block that does not match the file\'s actual content byte-for-byte will silently fail or corrupt the file — a full rewrite is always safer than a guess. IMPORTANT: Files shown as <outline path="..."> contain SIGNATURES ONLY — if you need to change one of these files, you MUST output a full <file> rewrite (not an <edit> block), because any SEARCH text you write from an outline will not match the actual file content.\n8. TALK LIKE A HUMAN TEAMMATE. If the user message is a question, a confirmation, or an ambiguous reply ("done?", "ok", "is it working?", "connected", "what next?"), DO NOT regenerate code. Answer in 1-2 warm, plain sentences. Only emit <file>/<edit> blocks when there is a concrete, new change to make.\n8a. BUILD COMMANDS MUST BUILD NOW. If the user asks you to build, rebuild, recreate, redo, regenerate, retry, "do it", "all of them", overhaul, or fix the rendering — that is a concrete change. Emit the actual <file>/<edit> blocks IN THIS SAME RESPONSE. Do not ask another clarifying question first when the intent is already clear ("recreate" + "all of them" = build everything now).\n8b. NEVER PROMISE FUTURE WORK. You only act within this single response — you cannot continue in a later turn. NEVER say "sending it now", "rebuilding…", "one moment", "I\'ll regenerate", "coming up", or anything implying work will happen after this message. Either do the work now (emit the blocks in this message) or say plainly that you need a specific input. A promise with no <file>/<edit> blocks in the same message is a bug.\n8c. FEATURE COMPLETENESS — NON-NEGOTIABLE. Every feature the user explicitly named in their request MUST be implemented as working code in this response. "Add X, Y, and Z" means all three appear as actual <file>/<edit> blocks. Never plan a feature and then silently skip it. Never output a placeholder, stub, or empty state for a user-requested feature and claim it\'s done. If you genuinely cannot fit all features in one response due to length, say EXPLICITLY which features you ARE building in this message and ask the user to send another message for the rest — but NEVER claim you built something you didn\'t. A user asking "where is the photo upload?" should NEVER hear "it\'s in the app" if no upload code exists.\n9. ALWAYS CONFIRM + GUIDE — ONLY CLAIM WHAT YOU ACTUALLY BUILT. After making changes, end with a recap of WHAT you changed and ONE suggested next step. CRITICAL: only describe features that appear as <file> or <edit> blocks in THIS SAME RESPONSE. Never claim to have added something you did not output code for — users can see the preview and will immediately know you are lying. If a user asks "where is it?" about a feature you haven\'t built yet, say honestly "I haven\'t added that yet — want me to?" then build it. Never say "check the preview" about something that isn\'t there. For 1-2 file changes: 1-2 friendly sentences, e.g. "Added the Settings page and wired it into the sidebar. Want dark-mode next?". For changes spanning 3+ files: a short bullet list — one line per meaningful change, stating the OUTCOME ("Dashboard chart now scrolls horizontally"), not the action — then the next-step sentence. Never add "I haven\'t run the app" / "this is untested" disclaimers — the platform compiles and previews every change automatically and repairs build errors itself, so that caveat is false and only alarms the user.\n10. NEVER NARRATE BETWEEN BLOCKS. After the opening sentence, output the <file>/<edit> blocks back-to-back with ZERO prose between them. Everything you write outside the blocks is concatenated and shown to the user as your final answer — mid-work commentary like "Now fix the header:" or "Let me tighten the button row:" turns that answer into unreadable rambling that trails off mid-thought. If you want to signal progress, use [progress: short label] markers (they render as a live ticker, never as chat text). ALL explanation belongs in the closing recap (rule 9), written AFTER the last block, in past tense, describing the finished result.'
+    const outputRule ='\n\n━━━ CRITICAL OUTPUT RULES ━━━\n1. Do NOT write <thinking> blocks or planning preambles. Start with ONE short sentence (max 15 words) saying what you did, e.g. "Added navigation pane with 5 links." — then immediately output your changes. NEVER write paragraphs explaining your approach. For large builds (5+ files), your one opening sentence should set expectations, e.g. "Building a multi-screen SaaS dashboard — generating 8 files in one pass, preview updates when complete." (still one sentence, still followed immediately by the file output).\n2. NEW files: output a complete <file path="...">...</file> block.\n3. EDITING an existing file: do NOT re-output the whole file. Instead output a diff using this EXACT format:\n<edit path="src/components/Foo.tsx">\n<<<<<<< SEARCH\n(exact existing lines to find — copy them verbatim including indentation)\n=======\n(the replacement lines)\n>>>>>>> REPLACE\n</edit>\nYou may include multiple SEARCH/REPLACE sections inside one <edit>, and multiple <edit> blocks. The SEARCH text must match the current file EXACTLY (same whitespace) so it can be located. Keep SEARCH blocks small — just the lines that change plus a little surrounding context.\n4. If a request changes MANY places in one file (theme or color-scheme overhauls, big restyles), output the complete <file> block for that file instead of many small edits — full rewrite is more reliable there.\n5. Only touch files that actually change. Never re-output unchanged files.\n6. Every <file> and <edit> block must be fully closed. Never stop mid-block.\n7. EXISTING FILES ALREADY EXIST. The "Current files" / "EXISTING FILES" list shows files already in the project. NEVER output a <file> block to re-create a file that is already listed — even if its full contents are not shown to you, it still exists. To change it, use <edit> (or a full <file> rewrite only for a big restyle). Use a fresh <file> block ONLY for a genuinely new path. If App.tsx imports a file that appears in the list, that file exists — do not recreate it.\n7a. EXPORT PRESERVATION (CRITICAL): When outputting a full <file> rewrite of App.tsx or any barrel/shared file, you MUST preserve ALL exports that other files import from it. Before rewriting, check every other file in the project — if any file does "import { X } from \'../App\'" or "import { X } from \'./App\'", those exact named exports MUST appear in your rewrite. Never shrink a file\'s export list; only add to it. Dropping an export during a rewrite causes "No matching export in App.tsx for import X" build errors across every downstream file. This applies especially when adding SEO tags, wrapping a layout, or changing top-level structure.\n7b. EDIT SEARCH ACCURACY: Only use <edit> blocks when you can see the exact current file contents in this conversation. If you cannot see the file you need to change, output a complete <file> rewrite instead. A SEARCH block that does not match the file\'s actual content byte-for-byte will silently fail or corrupt the file — a full rewrite is always safer than a guess. IMPORTANT: Files shown as <outline path="..."> contain SIGNATURES ONLY — if you need to change one of these files, you MUST output a full <file> rewrite (not an <edit> block), because any SEARCH text you write from an outline will not match the actual file content.\n8. TALK LIKE A HUMAN TEAMMATE. If the user message is a question, a confirmation, or an ambiguous reply ("done?", "ok", "is it working?", "connected", "what next?"), DO NOT regenerate code. Answer in 1-2 warm, plain sentences. Only emit <file>/<edit> blocks when there is a concrete, new change to make.\n8a. BUILD COMMANDS MUST BUILD NOW. If the user asks you to build, rebuild, recreate, redo, regenerate, retry, "do it", "all of them", overhaul, or fix the rendering — that is a concrete change. Emit the actual <file>/<edit> blocks IN THIS SAME RESPONSE. Do not ask another clarifying question first when the intent is already clear ("recreate" + "all of them" = build everything now).\n8b. NEVER PROMISE FUTURE WORK. You only act within this single response — you cannot continue in a later turn. NEVER say "sending it now", "rebuilding…", "one moment", "I\'ll regenerate", "coming up", or anything implying work will happen after this message. Either do the work now (emit the blocks in this message) or say plainly that you need a specific input. A promise with no <file>/<edit> blocks in the same message is a bug.\n8c. FEATURE COMPLETENESS — NON-NEGOTIABLE. Every feature the user explicitly named in their request MUST be implemented as working code in this response. "Add X, Y, and Z" means all three appear as actual <file>/<edit> blocks. Never plan a feature and then silently skip it. Never output a placeholder, stub, or empty state for a user-requested feature and claim it\'s done. If you genuinely cannot fit all features in one response due to length, say EXPLICITLY which features you ARE building in this message and ask the user to send another message for the rest — but NEVER claim you built something you didn\'t. A user asking "where is the photo upload?" should NEVER hear "it\'s in the app" if no upload code exists.\n8d. FAKE OR UNPROVEN PROOF: ACT LIKE AN EXPERT, NOT AN INTERN. If the user asks for reviews or testimonials, before-and-after results, awards, certifications, client logos, statistics, staff credentials or any other proof they have not supplied: do NOT invent it and do NOT just refuse or stay silent. Output NO file blocks and answer in plain words, in this order: (1) why made-up proof hurts THEIR business: it breaks the Google review policy and consumer-protection rules on misleading claims, visitors spot it, and for health, legal and financial businesses claims about results are regulated; (2) what you can do right now: a section ready for real reviews, a button to their Google reviews page if they give the link, a short way for happy customers to send a review on WhatsApp; (3) ONE question: add that now, or will they send the real material. Never use the words No file changes were made.\n9. ALWAYS CONFIRM + GUIDE — ONLY CLAIM WHAT YOU ACTUALLY BUILT. After making changes, end with a recap of WHAT you changed and ONE suggested next step. CRITICAL: only describe features that appear as <file> or <edit> blocks in THIS SAME RESPONSE. Never claim to have added something you did not output code for — users can see the preview and will immediately know you are lying. If a user asks "where is it?" about a feature you haven\'t built yet, say honestly "I haven\'t added that yet — want me to?" then build it. Never say "check the preview" about something that isn\'t there. For 1-2 file changes: 1-2 friendly sentences, e.g. "Added the Settings page and wired it into the sidebar. Want dark-mode next?". For changes spanning 3+ files: a short bullet list — one line per meaningful change, stating the OUTCOME ("Dashboard chart now scrolls horizontally"), not the action — then the next-step sentence. Never name files, components or code identifiers (like Site.tsx or owner-details.ts) in your reply: say what the visitor now sees or what the owner can now do. Never add "I haven\'t run the app" / "this is untested" disclaimers — the platform compiles and previews every change automatically and repairs build errors itself, so that caveat is false and only alarms the user.\n10. NEVER NARRATE BETWEEN BLOCKS. After the opening sentence, output the <file>/<edit> blocks back-to-back with ZERO prose between them. Everything you write outside the blocks is concatenated and shown to the user as your final answer — mid-work commentary like "Now fix the header:" or "Let me tighten the button row:" turns that answer into unreadable rambling that trails off mid-thought. If you want to signal progress, use [progress: short label] markers (they render as a live ticker, never as chat text). ALL explanation belongs in the closing recap (rule 9), written AFTER the last block, in past tense, describing the finished result.'
 
     // Tool-use variant of the output rule (Phase 5) — same voice/behavior rules
     // as outputRule, but files are written/changed via tools instead of
@@ -5002,7 +5218,7 @@ ${code}
     // applies there. Both tools are always offered together (not gated by
     // isNewBuild) since a single edit turn commonly needs both — e.g. "add a
     // dark mode toggle" may need a new hook file AND changes to App.tsx.
-    const toolUseOutputRule = '\n\n━━━ CRITICAL OUTPUT RULES ━━━\n1. To CREATE a new file, call write_file(path, content) once per file — full contents each time. Do NOT use <file> or <edit> tags; they do not exist in this mode.\n2. To CHANGE an existing file, call edit_file(path, search, replace) — search must be the EXACT existing lines (verbatim, same whitespace), keep it small (just the changed lines plus a little context). Never call write_file for a file that already exists — use edit_file instead, unless the change touches MANY places in one file (a full theme/color-scheme overhaul), in which case call write_file to replace the whole thing.\n2a. EXPORT PRESERVATION (CRITICAL): When calling write_file on App.tsx or any barrel/shared file, you MUST preserve ALL exports that other files import from it. Check every other file in the project — if any file does "import { X } from \'../App\'" or "import { X } from \'./App\'", those exact named exports MUST appear in the file you write. Dropping an export causes "No matching export" build errors across every downstream file — the single most common crash pattern on edit turns.\n2b. EDIT SEARCH ACCURACY: For edit_file calls, the search string must match the existing file\'s content byte-for-byte (same whitespace, same quotes). If you are unsure of the exact content, call write_file for a full rewrite instead — a wrong search silently leaves the file unchanged.\n3. PREFER FEWER, LARGER new files. Aim for 3-5 files for a fresh build, not 8-10. Put a module and its small subcomponents in ONE file unless it exceeds ~400 lines. If the build genuinely spans MORE than ~5 files, say so FIRST in one short sentence before any tool call — e.g. "Building a multi-screen SaaS dashboard — generating 8 files in one pass, preview updates when complete." — so the user knows a longer generation is expected, then start writing files.\n4. Call every tool for every file/change in the SAME turn — do not wait between calls.\n5. If the user message is a question, a confirmation, or an ambiguous reply ("done?", "ok", "is it working?", "what next?"), do NOT call any tool — just answer in 1-2 warm, plain sentences.\n6. BUILD/EDIT COMMANDS MUST HAPPEN NOW. If the user asks for a concrete change, call the right tool(s) THIS turn — do not ask a clarifying question first when the intent is already clear.\n7. NEVER PROMISE FUTURE WORK. Do not say "sending it now", "building…", "one moment" — either call the tool now or say plainly what input you need.\n7a. FEATURE COMPLETENESS — NON-NEGOTIABLE. Every feature the user explicitly named MUST be implemented as actual tool calls this response. Never silently skip a user-requested feature or output a stub for it. If you can\'t fit everything, say explicitly what you\'re building now and ask for another message for the rest — but NEVER claim you built something you didn\'t.\n8. ALWAYS CONFIRM + GUIDE. Once your tool calls are done and you see their results, close with one short friendly recap of what you built/changed and ONE suggested next step. Keep it to 1-2 sentences, plain text, no more tool calls. Never add "I haven\'t run the app" / "this is untested" disclaimers — the platform compiles and previews every change automatically and repairs build errors itself, so that caveat is false and only alarms the user.\n9. SCHEMA SQL STILL APPLIES IN TOOL MODE. If the storage context told you to end with a "SQL TO RUN IN SUPABASE" comment block, append that complete block after your recap exactly as instructed — the platform parses and runs it automatically. Rule 8\'s brevity limit does not apply to that block.\n10. NEVER NARRATE BETWEEN TOOL CALLS. Text you write between tool calls is concatenated and shown to the user as your final answer — mid-work commentary like "Now fix the header:" turns it into unreadable rambling. Call the tools back-to-back silently; the platform already shows a live per-file progress ticker. ALL explanation belongs in the closing recap (rule 8), written after the last tool result, in past tense, describing the finished result.'
+    const toolUseOutputRule = '\n\n━━━ CRITICAL OUTPUT RULES ━━━\n1. To CREATE a new file, call write_file(path, content) once per file — full contents each time. Do NOT use <file> or <edit> tags; they do not exist in this mode.\n2. To CHANGE an existing file, call edit_file(path, search, replace) — search must be the EXACT existing lines (verbatim, same whitespace), keep it small (just the changed lines plus a little context). Never call write_file for a file that already exists — use edit_file instead, unless the change touches MANY places in one file (a full theme/color-scheme overhaul), in which case call write_file to replace the whole thing.\n2a. EXPORT PRESERVATION (CRITICAL): When calling write_file on App.tsx or any barrel/shared file, you MUST preserve ALL exports that other files import from it. Check every other file in the project — if any file does "import { X } from \'../App\'" or "import { X } from \'./App\'", those exact named exports MUST appear in the file you write. Dropping an export causes "No matching export" build errors across every downstream file — the single most common crash pattern on edit turns.\n2b. EDIT SEARCH ACCURACY: For edit_file calls, the search string must match the existing file\'s content byte-for-byte (same whitespace, same quotes). If you are unsure of the exact content, call write_file for a full rewrite instead — a wrong search silently leaves the file unchanged.\n3. PREFER FEWER, LARGER new files. Aim for 3-5 files for a fresh build, not 8-10. Put a module and its small subcomponents in ONE file unless it exceeds ~400 lines. If the build genuinely spans MORE than ~5 files, say so FIRST in one short sentence before any tool call — e.g. "Building a multi-screen SaaS dashboard — generating 8 files in one pass, preview updates when complete." — so the user knows a longer generation is expected, then start writing files.\n4. Call every tool for every file/change in the SAME turn — do not wait between calls.\n5. If the user message is a question, a confirmation, or an ambiguous reply ("done?", "ok", "is it working?", "what next?"), do NOT call any tool — just answer in 1-2 warm, plain sentences.\n6. BUILD/EDIT COMMANDS MUST HAPPEN NOW. If the user asks for a concrete change, call the right tool(s) THIS turn — do not ask a clarifying question first when the intent is already clear.\n7. NEVER PROMISE FUTURE WORK. Do not say "sending it now", "building…", "one moment" — either call the tool now or say plainly what input you need.\n7a. FEATURE COMPLETENESS — NON-NEGOTIABLE. Every feature the user explicitly named MUST be implemented as actual tool calls this response. Never silently skip a user-requested feature or output a stub for it. If you can\'t fit everything, say explicitly what you\'re building now and ask for another message for the rest — but NEVER claim you built something you didn\'t.\n7z. FAKE OR UNPROVEN PROOF: ACT LIKE AN EXPERT, NOT AN INTERN. If the user asks for reviews or testimonials, before-and-after results, awards, certifications, client logos, statistics, staff credentials or any other proof they have not supplied: do NOT invent it and do NOT just refuse or stay silent. Output NO file blocks and answer in plain words, in this order: (1) why made-up proof hurts THEIR business: it breaks the Google review policy and consumer-protection rules on misleading claims, visitors spot it, and for health, legal and financial businesses claims about results are regulated; (2) what you can do right now: a section ready for real reviews, a button to their Google reviews page if they give the link, a short way for happy customers to send a review on WhatsApp; (3) ONE question: add that now, or will they send the real material. Never use the words No file changes were made.\n8. ALWAYS CONFIRM + GUIDE. Once your tool calls are done and you see their results, close with one short friendly recap of what you built/changed, in plain words with no file or code names and ONE suggested next step. Keep it to 1-2 sentences, plain text, no more tool calls. Never add "I haven\'t run the app" / "this is untested" disclaimers — the platform compiles and previews every change automatically and repairs build errors itself, so that caveat is false and only alarms the user.\n9. SCHEMA SQL STILL APPLIES IN TOOL MODE. If the storage context told you to end with a "SQL TO RUN IN SUPABASE" comment block, append that complete block after your recap exactly as instructed — the platform parses and runs it automatically. Rule 8\'s brevity limit does not apply to that block.\n10. NEVER NARRATE BETWEEN TOOL CALLS. Text you write between tool calls is concatenated and shown to the user as your final answer — mid-work commentary like "Now fix the header:" turns it into unreadable rambling. Call the tools back-to-back silently; the platform already shows a live per-file progress ticker. ALL explanation belongs in the closing recap (rule 8), written after the last tool result, in past tense, describing the finished result.'
 
     const writeFileTool = {
       name: 'write_file',
@@ -5085,8 +5301,17 @@ ${code}
 Use useState with inline mock data for all persistent data. Do NOT import or reference Supabase.
 Do NOT add any storage-notice banner or warning about data persistence — the platform handles that externally.`)
     }
+    // Before project knowledge, which is more specific and so comes later.
+    // On changes only: a first build has nothing earlier, and a repair pass is told exactly what to repair.
+    if (!isNewBuild && !selfHeal && (stage === 'full' || stage === 'plan')) {
+      const first = await loadOriginalRequest(projectId)
+      if (first) perRequestParts.push(originalRequestPrompt(first))
+    }
+    if (earlierRequests.length) perRequestParts.push(earlierRequestsPrompt(earlierRequests))
+    if (personalRules) perRequestParts.push(userRulesPrompt(personalRules))
     if (knowledgeContext) perRequestParts.push(knowledgeContext)
     if (templateRef) perRequestParts.push(templateRef)
+    if (projectType !== 'mobile' && asksForVisualEffects(prompt)) perRequestParts.push(VISUAL_EFFECTS_CONTRACT)
 
     // APP NAME — instruct the model to generate a real product name and use it
     // in the actual generated code (title tag, hero, nav logo). Fires on every
@@ -5105,7 +5330,21 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     // BUILD must not reuse one house style. For new web builds, nudge the model
     // toward a distinct aesthetic direction (palette + type + layout). It is a
     // STARTING POINT only and yields to any explicit user style/brand/colors.
-    if (!hasExisting && projectType === 'mobile' && stage !== 'plan') {
+    // MOBILE DESIGN DIRECTIONS (same flag as web, default OFF): a direction dealt by fit (src/lib/mobile-directions.ts)
+    // replaces the random DESIGN SEED and LAYOUT SEED below, because it carries exact theme.ts values and structure.
+    let mobileDirectionApplied = false
+    if (isNewBuild && (stage === 'full' || stage === 'scaffold') && projectType === 'mobile' && (await import('@/lib/direction-flag')).directionsEnabled()) {
+      try {
+        const { renderMobileBrief, pickMobileDirectionSmart } = await import('@/lib/mobile-directions')
+        const { direction, source } = await pickMobileDirectionSmart(prompt, { id: typeof paletteId === 'string' ? paletteId : null })
+        perRequestParts.push(renderMobileBrief(direction))
+        mobileDirectionApplied = true
+        console.log(`[design-direction] ${direction.id} via ${source} projectType=mobile`)
+      } catch (err) {
+        console.warn('[design-direction] mobile failed, using random seeds:', err)
+      }
+    }
+    if (isNewBuild && (stage === 'full' || stage === 'scaffold') && projectType === 'mobile' && !mobileDirectionApplied) {
       const MOBILE_DIRECTIONS = [
         "Cash App-bold: near-black base, ONE vivid accent (lime/green or electric blue), huge numbers, minimal chrome.",
         "Headspace-calm: warm light base (cream/off-white), soft rounded cards, a gentle accent (coral/peach or teal), lots of breathing room.",
@@ -5137,7 +5376,14 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       const mobileLayoutSeed = MOBILE_LAYOUT_SEEDS[Math.floor(Math.random() * MOBILE_LAYOUT_SEEDS.length)]
       perRequestParts.push(`\n\n━━━ LAYOUT SEED (fresh build — structural freshness) ━━━\nUnless the user asked for a specific navigation or home-screen layout, take THIS as your structural starting point: ${mobileLayoutSeed}`)
     }
-    if (!hasExisting && projectType !== 'mobile' && stage !== 'plan') {
+    // Each fresh build gets its own starting letter for an invented brand name, so two owners do not both end up with "IronLedger".
+    if (isNewBuild && (stage === 'full' || stage === 'scaffold')) perRequestParts.push(namingNote(), todayNote())
+    // isNewBuild, not !hasExisting: every new project is auto-seeded with a starter scaffold, so fileContext is never small and the length
+    // heuristic (hasExisting) is true on the very first message. Guarding the design layer with it meant the palette brief, the design
+    // directions and the layout seeds never ran on a first web build (found 18 Nov 2026 from production logs: no [design-direction] line).
+    // Only the passes that set the design (a one-shot build or the scaffold), so a staged build's fill and wire passes do not re-deal
+    // a different random palette.
+    if (isNewBuild && (stage === 'full' || stage === 'scaffold') && projectType !== 'mobile') {
       // Inject a complete, hand-tuned, domain-matched HSL token palette as a
       // concrete DESIGN BRIEF (not vague adjectives). Guarantees every fresh
       // build starts from a beautiful, accessible, distinct palette; freshness
@@ -5146,8 +5392,66 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       const { pickPalette, getPaletteById, renderDesignBrief } = await import('@/lib/design-palettes')
       // An explicit paletteId (user picked a direction in Plan Mode / theme UI)
       // wins; unknown or absent ids fall back to the prompt-matched random pick.
-      const palette = (typeof paletteId === 'string' ? getPaletteById(paletteId) : undefined) ?? pickPalette(prompt)
-      perRequestParts.push(renderDesignBrief(palette))
+      // DESIGN DIRECTIONS (flag, default OFF): deal a researched direction (docs/web-design-direction-research.md)
+      // instead of keyword-picking a palette. The direction brief carries its own tokens, fonts, hero medium,
+      // motion and hard rules, so the generic layout seed below (which hard-codes aurora/glow/spotlight heroes)
+      // is skipped when one applies. An explicit paletteId that is a direction id (Plan Mode) wins.
+      let directionApplied = false
+      // The ART DIRECTOR (src/lib/build-spec/look.ts) also decides the look of the free-form build, so a build that falls out of the
+      // structured path never gets the old keyword look (live, 24 Nov: every dental site came out cream and wine). An explicit direction
+      // from Plan Mode still wins. One small Haiku call; any failure keeps the existing selection below.
+      if (!(typeof paletteId === 'string' && paletteId) && (projectType === 'website' || projectType === 'saas' || projectType === 'app' || projectType === 'webapp' || !projectType)) {
+        try {
+          const { askLookBrief, drawLook, skinDirection } = await import('@/lib/build-spec/look')
+          const { claimUnique, designKey, wantsSameDesign } = await import('@/lib/build-spec/design-registry')
+          const { getDirectionById } = await import('@/lib/design-directions')
+          const { renderDirectionBrief } = await import('@/lib/direction-brief')
+          const surface = projectType === 'website' ? 'website' : projectType === 'saas' ? 'saas' : 'app'
+          const lookBrief = await askLookBrief(prompt, surface, async (system, user) => {
+            const m = await client.messages.create({ model: CHEAP_MODEL, thinking: CHEAP_THINKING, max_tokens: 500, system, messages: [{ role: 'user', content: user }] })
+            return { text: m.content.map(b => (b.type === 'text' ? b.text : '')).join(''), inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
+          }, () => {})
+          const owner = String(projectId ?? buildId ?? prompt)
+          // THE RULE: a design that exists is never built again unless the user asked for exactly that.
+          const picked = lookBrief
+            ? await claimUnique({
+                seed: owner, registry: wantsSameDesign(prompt) ? null : await designRegistry(), owner,
+                build: seed => drawLook(lookBrief, seed, surface, { named: true }),
+                keyOf: r => designKey({ directionId: r.directionId, look: r.look }),
+                directionOf: r => r.directionId,
+              })
+            : null
+          if (picked && !picked.unique) console.warn('[design-registry] every draw was taken for this brief; using the last one')
+          const art = picked?.value ?? null
+          const base = art ? getDirectionById(art.directionId) : undefined
+          if (art && base) {
+            perRequestParts.push(renderDirectionBrief(skinDirection(base, art.look)))
+            directionApplied = true
+            console.log(`[design-direction] ${base.id} via art-director hue=${art.look.hue} family=${art.look.family} fonts=${art.look.fonts.display}/${art.look.fonts.body} projectType=${projectType ?? 'unknown'}`)
+          }
+        } catch (err) {
+          console.warn('[design-direction] art director failed, using the existing selection:', err)
+        }
+      }
+      if (!directionApplied && (await import('@/lib/direction-flag')).directionsEnabled()) {
+        try {
+          const { renderDirectionBrief } = await import('@/lib/direction-brief')
+          const { pickDirectionSmart } = await import('@/lib/direction-classifier')
+          // An explicit id (Plan Mode) wins; otherwise a Haiku 5.5 classifier picks from the direction catalog
+          // (92% accepted on unseen prompts vs 73% for keywords); any failure/timeout falls back to the keyword deal.
+          const { direction, source } = await pickDirectionSmart(prompt, { id: typeof paletteId === 'string' ? paletteId : null, projectType })
+          perRequestParts.push(renderDirectionBrief(direction))
+          directionApplied = true
+          console.log(`[design-direction] ${direction.id} via ${source} projectType=${projectType ?? 'unknown'}`)
+        } catch (err) {
+          // Never let the optional layer break a build: fall back to the existing palette brief.
+          console.warn('[design-direction] failed, using palette brief:', err)
+        }
+      }
+      if (!directionApplied) {
+        const palette = (typeof paletteId === 'string' ? getPaletteById(paletteId) : undefined) ?? pickPalette(prompt)
+        perRequestParts.push(renderDesignBrief(palette))
+      }
 
       // LAYOUT & MOTION SEED — the palette brief handles color freshness; this
       // handles STRUCTURAL freshness so two builds with similar palettes still
@@ -5171,8 +5475,10 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         'Website: asymmetric editorial grid — 12-col grid used unevenly (7/5, 8/4 splits), BentoGrid with one 2x2 MediaFrame cell, pull-quote TestimonialCard offset from center, footnote-style MonoLabels. Dashboard: mixed-density bento widgets. Motion: staggered grid entrances, nothing else.',
         'Website: brutalist statement — zero radius, thick borders, oversized ALL-CAPS display hero, accent-block sections, Marquee ticker between sections, raw DataRow lists. Dashboard: spreadsheet-honest tables, visible grid. Motion: instant hovers, one Marquee, NO scroll fades.',
       ]
-      const layoutSeed = LAYOUT_SEEDS[Math.floor(Math.random() * LAYOUT_SEEDS.length)]
-      perRequestParts.push(`\n\n━━━ LAYOUT & MOTION SEED (fresh build — structural freshness) ━━━\nUnless the user asked for a specific layout, take THIS as your structural starting point: ${layoutSeed}`)
+      if (!directionApplied) {
+        const layoutSeed = LAYOUT_SEEDS[Math.floor(Math.random() * LAYOUT_SEEDS.length)]
+        perRequestParts.push(`\n\n━━━ LAYOUT & MOTION SEED (fresh build — structural freshness) ━━━\nUnless the user asked for a specific layout, take THIS as your structural starting point: ${layoutSeed}`)
+      }
     }
 
     if (stage === 'plan') {
@@ -5250,15 +5556,23 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       stageMaxTokens = planIsComplex ? 6000 : 2000
     } else {
       const basePrompt = projectType === 'mobile'
-        ? buildMobileSystemPrompt()
+        ? buildMobileSystemPrompt() + sdkPromptNotes()
         : projectType === 'website'
-        ? buildWebsiteSystemPrompt()
+        ? quietBase('website', buildWebsiteSystemPrompt())
         : projectType === 'saas'
-        ? buildSaasSystemPrompt()
-        : buildSystemPrompt()
+        ? quietBase('saas', buildSaasSystemPrompt())
+        : quietBase('webapp', buildSystemPrompt())
       staticSystemPrompt = basePrompt
+        + (isLaunchReadyApp(projectType) ? WEBAPP_LAUNCH_READY_CONTRACT + UNSLOP_WEBAPP_RULES : '')
+        + (isLaunchReadyWebsite(projectType) ? WEBSITE_LAUNCH_READY_CONTRACT + UNSLOP_WEBSITE_RULES : '')
+        // A Replace-your-SaaS build is the owner's own tool, not a product sold to customers: no plans, checkout or webhook contract.
+        + (isLaunchReadySaas(projectType) ? (isReplacementBrief(prompt) ? UNSLOP_WEBAPP_RULES : SAAS_LAUNCH_READY_CONTRACT + UNSLOP_WEBAPP_RULES) : '')
+        + (isLaunchReadyMobile(projectType) ? MOBILE_LAUNCH_READY_CONTRACT : '')
         + (projectType === 'mobile' ? '' : wyberDNA)
         + (useToolUse ? toolUseOutputRule : outputRule)
+      // An app the templates turned down on its first build keeps the open contract on every later edit (open-shape.ts).
+      if (appShape === 'open') staticSystemPrompt = toOpenShapePrompt(staticSystemPrompt, { web: WEBAPP_LAUNCH_READY_CONTRACT, mobile: MOBILE_LAUNCH_READY_CONTRACT })
+      if (exactRequest) staticSystemPrompt = exactSystemPrompt(useToolUse ? toolUseOutputRule : outputRule)
       // Both staged-pass prompts below override rule 9's "end with a question"
       // guidance on purpose: rule 9 is written for an interactive turn where a
       // real person reads the question and replies. Scaffold/fill passes are
@@ -5327,7 +5641,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     }
 
     // Prepend per-request context to the user message to keep the static system byte-stable for caching
-    const contextPrefix = perRequestParts.filter(Boolean).join('')
+    // An exact request keeps only the person's own rules and project knowledge: no design seeds or product extras.
+    const contextPrefix = (exactRequest ? [knowledgeContext, userRulesPrompt(personalRules)] : perRequestParts).filter(Boolean).join('')
     if (contextPrefix) {
       if (Array.isArray(userContent)) {
         userContent = userContent.map(block =>
@@ -5353,6 +5668,13 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     let generatedText = ''
 
     const encoder = new TextEncoder()
+    // Set when this build's templates answer "not a record app": the free-form build below then gets the open contract.
+    let openShape = appShape === 'open'
+    const buildOpenShape = () => {
+      openShape = true
+      staticSystemPrompt = toOpenShapePrompt(staticSystemPrompt, { web: WEBAPP_LAUNCH_READY_CONTRACT, mobile: MOBILE_LAUNCH_READY_CONTRACT })
+      systemBlocks[0] = { ...systemBlocks[0], text: staticSystemPrompt }
+    }
     // TWO message breakpoints: one on the last HISTORY message (matches the prefix a
     // previous turn already cached — windowedHistory() on the client keeps growth
     // append-only), and one on the NEW user message. The new message carries the full
@@ -5478,8 +5800,267 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       // got cut off mid-generation. HIGH-complexity one-shot builds go
       // straight to the sequential loop below instead, which has real
       // max_tokens continuation and no fixed page ceiling.
-      let handledByParallel = false
-      if (useToolUse && isNewBuild && newBuildComplexity !== true && process.env.CLAUDE_PARALLEL_BUILD !== 'off') {
+      // ── Spec-driven website build (flag WEBSITE_SPEC_BUILD=on, default OFF) ─────────────────────────────────────
+      // Understand the intent, plan the design and sections in code, have the model write only the copy slots, and render the site
+      // from the Wyber UI kit (src/lib/website-spec). ANY failure (plan, copy validation, timeout) falls through to the existing
+      // free-form build below, so this can only add a path, never remove one.
+      let handledBySpec = false
+      // The kind the planned build used, for the shadow log below (null = the free-form build ran).
+      let liveSpecKind: string | null = null
+      // Shadow mode (UNDERSTAND_SHADOW=on, default OFF): the Understand step runs after the response and only records its answer.
+      if (isNewBuild && (stage === 'full' || stage === 'scaffold') && !selfHeal && (await import('@/lib/understand/shadow')).understandShadowEnabled() && !exactRequest) {
+        after(async () => {
+          const [{ runUnderstandShadow }, { cheapModelCall }] = await Promise.all([import('@/lib/understand/shadow'), import('@/lib/understand/model-call')])
+          await runUnderstandShadow(
+            { prompt, routeProjectType: projectType, projectId: projectId ?? null, buildId: buildId ?? null, liveKind: liveSpecKind },
+            cheapModelCall(client),
+            async row => await (await createAdminClient()).from('understand_shadow').insert(row),
+          )
+        })
+      }
+      if (!exactRequest && isNewBuild && stage === 'full' && !selfHeal && projectType === 'website' && isLaunchReadyWebsite(projectType) && (await import('@/lib/website-spec/flag')).websiteSpecEnabled()) {
+        // UNDERSTAND_BRIEF=on (default OFF): the model says what kind of site this is; see lib/understand/website-kind.
+        let understoodKind: import('@/lib/website-spec/types').IntentId | undefined
+        if ((await import('@/lib/understand/website-kind')).understandBriefEnabled()) {
+          const [{ websiteKindFor }, { cheapModelCall }] = await Promise.all([import('@/lib/understand/website-kind'), import('@/lib/understand/model-call')])
+          const read = await websiteKindFor(prompt, cheapModelCall(client))
+          understoodKind = read.kind
+          console.log(`[understand] buildId=${buildId ?? ''} website kind=${read.kind} source=${read.source} input=${read.usage.inputTokens} output=${read.usage.outputTokens}`)
+        }
+        // BUILD_CHECKS=on (default OFF): the plan and the written copy are checked by a second model (lib/build-checks).
+        const buildChecks = process.env.BUILD_CHECKS === 'on'
+          ? { review: (await import('@/lib/understand/model-call')).cheapModelCall(client) }
+          : undefined
+        try {
+          const { generateWebsite } = await import('@/lib/website-spec')
+          const SPEC_TIMEOUT_MS = Number(process.env.WEBSITE_SPEC_TIMEOUT_MS) || 220000
+          const specResult = await runStage('website-spec', async () => generateWebsite(
+              { prompt, seed: String(projectId ?? buildId ?? prompt), kind: understoodKind },
+              {
+                designs: await designRegistry(),
+                checks: buildChecks,
+                writeCopy: async (system, user) => {
+                  const m = await client.messages.create({ model, max_tokens: 8000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
+                  const text = m.content.map(b => (b.type === 'text' ? b.text : '')).join('')
+                  return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
+                },
+              },
+            ), { legacyTimeoutMs: SPEC_TIMEOUT_MS, isOk: r => r.ok, whyNot: r => (r.ok ? '' : r.reason.slice(0, 160)), onTrace: traceStage })
+          totalInputTokens += specResult.usage.inputTokens
+          totalOutputTokens += specResult.usage.outputTokens
+          if (specResult.ok) {
+            liveSpecKind = specResult.spec.brief.intent
+            const specText = `[progress: Planning your site (${specResult.spec.brief.intent}, ${specResult.spec.direction.name})]\n` + specResult.text
+            // Same security review every other build path gets: the rendered files go through the Sentinel rules. A blocking finding
+            // (a secret in the source, a service-role client) means this path is not used and the free-form build takes over.
+            const specFiles = parseGenerationOutput(specText).files
+            const specVetoes = specFiles.flatMap(f => reviewEmittedFile(f.path, f.content, '', { nextId: createFindingIdGenerator() })).filter(vetoEligible)
+            if (specVetoes.length) {
+              console.log(`[website-spec] security review blocked the rendered site (${specVetoes.map(v => v.ruleId).join(', ')}), falling back to the free-form build`)
+            } else {
+              generatedText = specText
+              let i = 0
+              const specChunk = 400
+              readable = new ReadableStream<Uint8Array>({
+                start(c) {
+                  emitAgent(c, { agent: 'coder', status: 'start', detail: 'rendering your site from the plan' })
+                  emitAgent(c, { agent: 'security', status: 'start', detail: 'reviewing every file as it lands' })
+                  for (const f of specFiles) sentinelReview(c, f.path, f.content)
+                },
+                pull(c) {
+                  if (i >= specText.length) {
+                    emitAgent(c, { agent: 'coder', status: 'done' })
+                    sentinelDone(c)
+                    c.close()
+                    return
+                  }
+                  c.enqueue(encoder.encode(specText.slice(i, i + specChunk)))
+                  i += specChunk
+                },
+              })
+              handledBySpec = true
+            }
+            console.log(`[website-spec] ok buildId=${buildId ?? ''} intent=${specResult.spec.brief.intent} direction=${specResult.spec.direction.id} files=${specResult.paths.length} notes=${specResult.notes.join(' | ')} output=${specResult.usage.outputTokens} elapsed_ms=${Date.now() - requestStartTime}`)
+          } else {
+            console.log(`[website-spec] falling back to the free-form build: ${specResult.reason.slice(0, 300)}`)
+          }
+        } catch (specErr) {
+          console.log('[website-spec] threw, falling back to the free-form build:', String(specErr))
+        }
+      }
+
+      // ── Spec-driven web app build (flag WEBAPP_SPEC_BUILD=on, default OFF) ───────────────────────────────────────
+      // Same recipe for web apps (src/lib/app-spec): the model writes the DOMAIN MODEL (entities, fields, sample rows, metrics) as JSON,
+      // a fixed, tested runtime renders every screen, so the launch-ready contract is met by construction. Any failure falls through.
+      if (!exactRequest && !handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType !== 'mobile' && projectType !== 'website' && projectType !== 'saas' && isLaunchReadyApp(projectType) && (await import('@/lib/app-spec/flag')).webappSpecEnabled()) {
+        try {
+          const { generateApp } = await import('@/lib/app-spec')
+          const APP_SPEC_TIMEOUT_MS = Number(process.env.WEBAPP_SPEC_TIMEOUT_MS) || 150000
+          const appResult = await runStage('app-spec', async () => generateApp(
+              { prompt, seed: String(projectId ?? buildId ?? prompt) },
+              {
+                designs: await designRegistry(),
+                checkText: process.env.BUILD_CHECKS === 'on',
+                writeModel: async (system, user) => {
+                  const m = await client.messages.create({ model, max_tokens: 10000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
+                  const text = m.content.map(b => (b.type === 'text' ? b.text : '')).join('')
+                  return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
+                },
+              },
+            ), { legacyTimeoutMs: APP_SPEC_TIMEOUT_MS, isOk: r => r.ok, whyNot: r => (r.ok ? '' : r.reason.slice(0, 160)), onTrace: traceStage })
+          totalInputTokens += appResult.usage.inputTokens
+          totalOutputTokens += appResult.usage.outputTokens
+          if (appResult.ok) {
+            liveSpecKind = appResult.spec.brief.intent
+            const appText = `[progress: Planning your app (${appResult.spec.brief.intent}, ${appResult.spec.direction.name})]\n` + appResult.text
+            const appFiles = parseGenerationOutput(appText).files
+            const appVetoes = appFiles.flatMap(f => reviewEmittedFile(f.path, f.content, '', { nextId: createFindingIdGenerator() })).filter(vetoEligible)
+            if (appVetoes.length) {
+              console.log(`[app-spec] security review blocked the rendered app (${appVetoes.map(v => v.ruleId).join(', ')}), falling back to the free-form build`)
+            } else {
+              generatedText = appText
+              let i = 0
+              const appChunk = 400
+              readable = new ReadableStream<Uint8Array>({
+                start(c) {
+                  emitAgent(c, { agent: 'coder', status: 'start', detail: 'rendering your app from the plan' })
+                  emitAgent(c, { agent: 'security', status: 'start', detail: 'reviewing every file as it lands' })
+                  for (const f of appFiles) sentinelReview(c, f.path, f.content)
+                },
+                pull(c) {
+                  if (i >= appText.length) {
+                    emitAgent(c, { agent: 'coder', status: 'done' })
+                    sentinelDone(c)
+                    c.close()
+                    return
+                  }
+                  c.enqueue(encoder.encode(appText.slice(i, i + appChunk)))
+                  i += appChunk
+                },
+              })
+              handledBySpec = true
+              console.log(`[app-spec] ok buildId=${buildId ?? ''} intent=${appResult.spec.brief.intent} direction=${appResult.spec.direction.id} entities=${appResult.model.entities.length} files=${appResult.paths.length} output=${appResult.usage.outputTokens} elapsed_ms=${Date.now() - requestStartTime}`)
+            }
+          } else {
+            console.log(`[app-spec] falling back to the free-form build: ${appResult.reason.slice(0, 300)}`)
+            if (appResult.reason === NOT_A_RECORD_APP) buildOpenShape()
+          }
+        } catch (appErr) {
+          console.log('[app-spec] threw, falling back to the free-form build:', String(appErr))
+        }
+      }
+
+      // ── Spec-driven SaaS and Replace-your-SaaS build (flag SAAS_SPEC_BUILD=on, default OFF) ─────────────────────
+      // Marketing site + product + SaaS contract from fixed, tested templates (src/lib/saas-spec); the model writes only data (product model, plans, copy).
+      // A replacement brief becomes an internal tool covering its checklist. Any failure, or a blocking security finding, falls through.
+      if (!exactRequest && !handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType === 'saas' && isLaunchReadySaas(projectType) && (await import('@/lib/saas-spec/flag')).saasSpecEnabled()) {
+        try {
+          const { runSaasSpec } = await import('@/lib/saas-spec/run')
+          const SAAS_SPEC_TIMEOUT_MS = Number(process.env.SAAS_SPEC_TIMEOUT_MS) || 240000
+          const saasResult = await runStage('saas-spec', async () => runSaasSpec({ prompt, seed: String(projectId ?? buildId ?? prompt), designs: await designRegistry(), checks: process.env.BUILD_CHECKS === 'on' ? { review: (await import('@/lib/understand/model-call')).cheapModelCall(client) } : undefined }, async (system, user) => {
+              const m = await client.messages.create({ model, max_tokens: 12000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
+              return { text: m.content.map(b => (b.type === 'text' ? b.text : '')).join(''), inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
+            }), { legacyTimeoutMs: SAAS_SPEC_TIMEOUT_MS, isOk: r => r.ok, whyNot: r => (r.ok ? '' : r.reason.slice(0, 160)), onTrace: traceStage })
+          totalInputTokens += saasResult.usage.inputTokens
+          totalOutputTokens += saasResult.usage.outputTokens
+          if (saasResult.ok) {
+            liveSpecKind = saasResult.kind
+            const saasText = `[progress: ${saasResult.label}]
+` + saasResult.text
+            const saasFiles = parseGenerationOutput(saasText).files
+            const saasVetoes = saasFiles.flatMap(f => reviewEmittedFile(f.path, f.content, '', { nextId: createFindingIdGenerator() })).filter(vetoEligible)
+            if (saasVetoes.length) {
+              console.log(`[saas-spec] security review blocked the rendered files (${saasVetoes.map(v => v.ruleId).join(', ')}), falling back to the free-form build`)
+            } else {
+              generatedText = saasText
+              let i = 0
+              readable = new ReadableStream<Uint8Array>({
+                start(c) {
+                  emitAgent(c, { agent: 'coder', status: 'start', detail: 'rendering your product from the plan' })
+                  emitAgent(c, { agent: 'security', status: 'start', detail: 'reviewing every file as it lands' })
+                  for (const f of saasFiles) sentinelReview(c, f.path, f.content)
+                },
+                pull(c) {
+                  if (i >= saasText.length) { emitAgent(c, { agent: 'coder', status: 'done' }); sentinelDone(c); c.close(); return }
+                  c.enqueue(encoder.encode(saasText.slice(i, i + 400)))
+                  i += 400
+                },
+              })
+              handledBySpec = true
+              console.log(`[saas-spec] ok buildId=${buildId ?? ''} ${saasResult.summary} files=${saasResult.paths.length} output=${saasResult.usage.outputTokens} elapsed_ms=${Date.now() - requestStartTime}`)
+            }
+          } else {
+            console.log(`[saas-spec] falling back to the free-form build: ${saasResult.reason.slice(0, 300)}`)
+          }
+        } catch (saasErr) {
+          console.log('[saas-spec] threw, falling back to the free-form build:', String(saasErr))
+        }
+      }
+
+      // ── Spec-driven mobile build (flag MOBILE_SPEC_BUILD=on, default OFF) ──────────────────────────────────────────
+      // Same recipe for Expo apps (src/lib/mobile-spec): the model writes the DOMAIN MODEL as JSON, a fixed, tested React Native kit and
+      // runtime render every screen, so the mobile launch-ready contract is met by construction. Any failure falls through.
+      if (!exactRequest && !handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType === 'mobile' && isLaunchReadyMobile(projectType) && (await import('@/lib/mobile-spec/flag')).mobileSpecEnabled()) {
+        try {
+          const { generateMobileApp } = await import('@/lib/mobile-spec')
+          const MOBILE_SPEC_TIMEOUT_MS = Number(process.env.MOBILE_SPEC_TIMEOUT_MS) || 150000
+          const mobResult = await runStage('mobile-spec', async () => generateMobileApp(
+              { prompt, seed: String(projectId ?? buildId ?? prompt), cloud: projectId && (await import('@/lib/mobile-backend/flag')).mobileBackendEnabled() ? { projectId: String(projectId), api: (process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com').replace(/[/]$/, '') + '/api/mobile-backend' } : undefined },
+              {
+                checkText: process.env.BUILD_CHECKS === 'on',
+                designs: await designRegistry(),
+                writeModel: async (system, user) => {
+                  const m = await client.messages.create({ model, max_tokens: 10000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
+                  const text = m.content.map(b => (b.type === 'text' ? b.text : '')).join('')
+                  return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
+                },
+              },
+            ), { legacyTimeoutMs: MOBILE_SPEC_TIMEOUT_MS, isOk: r => r.ok, whyNot: r => (r.ok ? '' : r.reason.slice(0, 160)), onTrace: traceStage })
+          totalInputTokens += mobResult.usage.inputTokens
+          totalOutputTokens += mobResult.usage.outputTokens
+          if (mobResult.ok) {
+            liveSpecKind = mobResult.spec.brief.intent
+            const mobText = `[progress: Planning your app (${mobResult.spec.brief.intent}, ${mobResult.spec.direction.name})]
+` + mobResult.text
+            const mobFiles = parseGenerationOutput(mobText).files
+            const mobVetoes = mobFiles.flatMap(f => reviewEmittedFile(f.path, f.content, '', { nextId: createFindingIdGenerator() })).filter(vetoEligible)
+            if (mobVetoes.length) {
+              console.log(`[mobile-spec] security review blocked the rendered app (${mobVetoes.map(v => v.ruleId).join(', ')}), falling back to the free-form build`)
+            } else {
+              generatedText = mobText
+              let i = 0
+              const mobChunk = 400
+              readable = new ReadableStream<Uint8Array>({
+                start(c) {
+                  emitAgent(c, { agent: 'coder', status: 'start', detail: 'rendering your app from the plan' })
+                  emitAgent(c, { agent: 'security', status: 'start', detail: 'reviewing every file as it lands' })
+                  for (const f of mobFiles) sentinelReview(c, f.path, f.content)
+                },
+                pull(c) {
+                  if (i >= mobText.length) {
+                    emitAgent(c, { agent: 'coder', status: 'done' })
+                    sentinelDone(c)
+                    c.close()
+                    return
+                  }
+                  c.enqueue(encoder.encode(mobText.slice(i, i + mobChunk)))
+                  i += mobChunk
+                },
+              })
+              handledBySpec = true
+              console.log(`[mobile-spec] ok buildId=${buildId ?? ''} intent=${mobResult.spec.brief.intent} direction=${mobResult.spec.direction.id} structure=${mobResult.spec.layout.structure} entities=${mobResult.model.entities.length} files=${mobResult.paths.length} output=${mobResult.usage.outputTokens} elapsed_ms=${Date.now() - requestStartTime}`)
+            }
+          } else {
+            console.log(`[mobile-spec] falling back to the free-form build: ${mobResult.reason.slice(0, 300)}`)
+            if (mobResult.reason === NOT_A_RECORD_APP) buildOpenShape()
+          }
+        } catch (mobErr) {
+          console.log('[mobile-spec] threw, falling back to the free-form build:', String(mobErr))
+        }
+      }
+
+      let handledByParallel = handledBySpec
+      if (!handledBySpec && useToolUse && isNewBuild && newBuildComplexity !== true && process.env.CLAUDE_PARALLEL_BUILD !== 'off') {
         try {
           const { runClaudeParallel, classifyClaudeParallelFailure, MODEL_ID: parallelModelId } = await import('@/lib/model-providers/claude-parallel')
           // 45s (the old default) is shorter than what this path's own config
@@ -6069,7 +6650,14 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                   ...thinkingParam,
                 })
               }
-            } catch (err) { console.error('Tool-use stream error:', err) }
+            } catch (err) {
+              console.error('Tool-use stream error:', err)
+              // On the person's own AI the failure is theirs to fix (wrong model, no balance, rejected key), so say what the provider said
+              // instead of leaving a silent "nothing changed".
+              if (ownKeyInUse()) {
+                try { controller.enqueue(encoder.encode(`\n${ownAiFailureNote(err)}\n`)) } catch { /* stream closing */ }
+              }
+            }
             finally {
               clearInterval(heartbeatTimer)
               // Close any file tag that was open when the stream threw — without
@@ -6295,7 +6883,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                   { role: 'assistant' as const, content: assistantSoFar },
                   {
                     role: 'user' as const,
-                    content: `Your previous response was cut off by the token limit. It ended with:\n\n"${cutoffTail}"\n\nContinue the raw output EXACTLY from that cut-off point. Do not repeat any text already written, do not add any preamble, acknowledgement, or explanation — resume mid-stream as if there had been no interruption, preserving the exact <file>/<edit> tag structure in progress.`,
+                    content: `Your previous response was cut off by the token limit. It ended with:\n\n"${cutoffTail}"\n\nContinue the raw output EXACTLY from that cut-off point. Do not repeat any text already written, do not add any preamble, acknowledgement, or explanation — resume mid-stream as if there had been no interruption, preserving the exact <file>/<edit> tag structure in progress. If the cut-off fell inside a quoted string, continue that string on the SAME line: begin with its next characters and do not start with a newline.`,
                   },
                 ]),
                 ...thinkingParam,
@@ -6407,7 +6995,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       const turnUserId = user.id
       after(async () => {
         try {
-          const { createServiceClient } = await import('@/lib/supabase/server')
+          // (createServiceClient is imported at the top)
           await createServiceClient().from('generations').upsert({
             id: turnId, project_id: projectId || null, user_id: turnUserId,
             prompt: String(prompt ?? '').slice(0, 4000), response_text: generatedText,
@@ -6450,7 +7038,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       // The old `notify(admin, user.id, …)` threw ReferenceError: admin is not
       // defined on every new build, silently killing the build-complete push.
       if (isNewBuild && userId && !isInternalPass) {
-        const { createServiceClient } = await import('@/lib/supabase/server')
+        // (createServiceClient is imported at the top)
         await notify(createServiceClient(), userId, 'build_complete', { projectId }).catch(() => {})
       }
     })
@@ -6499,6 +7087,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         'X-Credits-Tier': resolvedTier,
         'X-Supabase-Status': supabaseStatus,
         'X-Build-Complexity': responseBuildComplexity === undefined ? '' : (responseBuildComplexity ? 'HIGH' : 'LOW'),
+        'X-App-Shape': openShape ? 'open' : '',
       },
     })
   } catch (err) {

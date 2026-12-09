@@ -13,6 +13,14 @@ export const metadata: Metadata = {
 // clears the wire's editorial review. Keep `live: false` (no dead link) until then.
 const RELEASES = [
   {
+    title: 'WyberAi moves from prompt to code to prompt to business',
+    outlet: 'WyberAi newsroom',
+    date: 'December 9, 2026',
+    excerpt: 'Say what your business does and get the screens and everything behind them: sign-in, customer records, bills and payments.',
+    url: '/press/prompt-to-business',
+    live: true,
+  },
+  {
     title:
       'As AI-Generated Apps Raise Security Concerns, WyberAI Scans Every Build Before It Goes Live',
     outlet: 'IssueWire',
@@ -113,7 +121,7 @@ export default function PressPage() {
           <p style={{ fontSize: 15, color: 'var(--text2)', marginBottom: 24, maxWidth: 480, marginInline: 'auto', lineHeight: 1.6 }}>
             Interviews, product briefings, logos, screenshots, or founder headshot — email us and we’ll respond within 24 hours.
           </p>
-          <a href="mailto:hello@wyberai.com" style={{ display: 'inline-block', padding: '13px 28px', borderRadius: 10, background: 'var(--sky)', color: '#fff', fontWeight: 700, fontSize: 15 }}>hello@wyberai.com</a>
+          <a href="mailto:hello@wyberai.com" style={{ display: 'inline-block', padding: '13px 28px', borderRadius: 10, background: 'var(--sky)', color: '#03111c', fontWeight: 700, fontSize: 15 }}>hello@wyberai.com</a>
         </div>
       </div>
 

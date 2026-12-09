@@ -19,12 +19,20 @@ export function internalSecret(): string {
   return process.env.MCP_INTERNAL_SECRET || process.env.CRON_SECRET || ''
 }
 
+/** Is this the internal secret? Never true when no secret is configured, so an empty header cannot match an empty setting. */
+export function isInternalSecret(given: string | null | undefined): boolean {
+  const expected = internalSecret()
+  if (!expected || !given) return false
+  const a = Buffer.from(given)
+  const b = Buffer.from(expected)
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
 /** True when this request carries a valid internal-service credential. */
 export function isInternalRequest(req: Request): boolean {
   const secret = req.headers.get('x-scheduler-secret')
   const userId = req.headers.get('x-scheduler-user-id')
-  const expected = internalSecret()
-  return !!userId && !!expected && secret === expected
+  return !!userId && isInternalSecret(secret)
 }
 
 /** The X-Scheduler-* headers an internal caller sends to identify itself as `userId`. */
@@ -47,7 +55,8 @@ export function signParams(params: Record<string, string>): string {
 }
 
 export function verifyParams(params: Record<string, string>, sig: string): boolean {
-  if (!sig) return false
+  // With no secret configured anyone could compute the signature, so nothing is accepted.
+  if (!sig || !internalSecret()) return false
   const expected = signParams(params)
   const a = Buffer.from(sig)
   const b = Buffer.from(expected)

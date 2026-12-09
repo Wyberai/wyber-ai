@@ -1,9 +1,11 @@
+import { overAiAllowance } from '@/lib/ai-allowance'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { createAnthropic } from '@/lib/ai-usage'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
+const anthropic = createAnthropic('app/api/gtm/enrich', { apiKey: process.env.ANTHROPIC_API_KEY! })
 
 // Waterfall enrichment: try each source in order, stop at first success
 async function enrichWithAI(lead: Record<string, unknown>): Promise<Record<string, unknown>> {
@@ -59,6 +61,8 @@ export async function POST(req: NextRequest) {
   const auth = await createClient()
   const { data: { user } } = await auth.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const tooMany = await overAiAllowance(user.id)
+  if (tooMany) return tooMany
 
   const body = await req.json() as { lead_ids?: string[]; lead_id?: string }
   const ids = body.lead_ids ?? (body.lead_id ? [body.lead_id] : [])

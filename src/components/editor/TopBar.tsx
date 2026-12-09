@@ -1,5 +1,8 @@
 'use client';
+import { restoreVersion } from '@/lib/restore-version';
 import { useEditorStore } from '@/store/editor';
+import { OwnKeySwitch } from '@/components/OwnKeySwitch';
+import { companionConfirm, makeCompanion } from '@/lib/make-companion';
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import { SupabaseConnector } from './SupabaseConnector';
@@ -9,15 +12,22 @@ import { EDITOR_TOPBAR_STRINGS } from '@/lib/i18n/dict/editor-topbar';
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common';
 import { estimateCost } from '@/lib/credits';
 import { LaunchKit } from './LaunchKit';
+import { UnpublishButton } from './UnpublishButton';
+import { MoreMenu, type MoreItem } from './MoreMenu';
+import { SecurityAlert } from './SecurityAlert';
+import { chooseViewForAccount, useViewMode } from '@/lib/view-mode';
+import { TOP_BAR, isShown } from '@/lib/view-features';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
+import DomainsManager from '@/components/domains/DomainsManager';
+import { publishNotices, type PublishNotice } from '@/lib/publish-notices';
 
 interface Props {
   initialProfile?: { credits: number; plan: string; email: string; id?: string } | null;
   projectId?: string;
+  /** The public address, when the project is already published as the editor opens. */
+  initialPublishedUrl?: string | null;
   showCode?: boolean;
-  showFileTree?: boolean;
   onToggleCode?: () => void;
-  onToggleFileTree?: () => void;
 }
 
 function WyberIcon() {
@@ -30,7 +40,7 @@ function WyberIcon() {
   );
 }
 
-export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Props = {}) {
+export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCode, onToggleCode }: Props = {}) {
   const { project, setProject, isGenerating, credits, files } = useEditorStore();
   const t = useT(EDITOR_TOPBAR_STRINGS);
   const tc = useT(COMMON_STRINGS);
@@ -44,12 +54,15 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
   const [exporting, setExporting] = useState(false);
   const [deploying, setDeploying] = useState(false);
   const [deploySecs, setDeploySecs] = useState(0);
-  const [deployUrl, setDeployUrl] = useState('');
+  const [deployUrl, setDeployUrl] = useState(initialPublishedUrl ?? '');
+  const [justUnpublished, setJustUnpublished] = useState(false);
   const [pushing, setPushing] = useState(false);
   const [pushUrl, setPushUrl] = useState('');
   const [showSupabase, setShowSupabase] = useState(false);
   const [showCreditPopover, setShowCreditPopover] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  // The price of putting a second site live, asked in the page. A browser pop-up was used before and some browsers never show it.
+  const [chargeAsk, setChargeAsk] = useState<{ message: string; credits: number } | null>(null);
   // Flips true when a deploy finishes for an app that was ALREADY live — the
   // share modal stays open and shows "done" instead of silently reopening
   // with the same content (which read as "it looped back to the same popup").
@@ -59,18 +72,13 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
   // findings surface as a warning in the share modal; a failed/not-connected
   // scan stays silent so this can never block or noise up publishing.
   const [postPublishScan, setPostPublishScan] = useState<{ score: number; criticals: number } | null>(null);
+  const [publishNotes, setPublishNotes] = useState<PublishNotice[]>([]);
   const [customDomain, setCustomDomain] = useState('');
   const [customDomainStatus, setCustomDomainStatus] = useState<'idle'|'saving'|'verifying'|'verified'|'error'>('idle');
   const [customDomainError, setCustomDomainError] = useState('');
   const [dnsInstructions, setDnsInstructions] = useState<any>(null);
   const [dnsProvider, setDnsProvider] = useState<{ name: string; dashboardUrl: string } | null>(null);
-  const [buyDomainQuery, setBuyDomainQuery] = useState('');
-  const [buyDomainResult, setBuyDomainResult] = useState<{ name: string; available: boolean; priceCents: number | null } | null>(null);
-  const [buyDomainStatus, setBuyDomainStatus] = useState<'idle' | 'searching' | 'buying' | 'error'>('idle');
-  const [buyDomainError, setBuyDomainError] = useState('');
-  const [domainContact, setDomainContact] = useState({
-    firstName: '', lastName: '', email: '', phone: '', address1: '', city: '', state: '', zip: '', country: '',
-  });
+  const [domainHandoff, setDomainHandoff] = useState<Record<string, string> | null>(null);
   const [copied, setCopied] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState('');
@@ -111,8 +119,37 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
     return () => window.removeEventListener('wyber-open-publish', open);
   }, []);
 
+  // Agency mode, "Buy a domain for your client": the Clients page leaves a note for this project with the client's details,
+  // so the registrant (the legal owner of the domain) starts as the client and not the freelancer. It opens the same
+  // Publish & Share modal; nothing is bought until the freelancer completes the purchase there.
+  useEffect(() => {
+    if (!projectId) return;
+    try {
+      const key = `wyber_domain_handoff_${projectId}`;
+      const raw = sessionStorage.getItem(key);
+      if (!raw) return;
+      sessionStorage.removeItem(key);
+      const h = JSON.parse(raw) as { contact?: Record<string, unknown> };
+      if (h.contact) {
+        const allowed = ['firstName', 'lastName', 'email', 'phone', 'address1', 'city', 'state', 'zip', 'country'];
+        const clean = Object.fromEntries(Object.entries(h.contact).filter(([k, v]) => typeof v === 'string' && allowed.includes(k))) as Record<string, string>;
+        setDomainHandoff(clean);
+      }
+      setShowShareModal(true);
+    } catch { /* storage blocked or bad note: nothing to prefill */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId]);
+
   // Close + reset so the next open starts without a stale "done" state.
-  const closeShareModal = () => { setShowShareModal(false); setRepublished(false); };
+  const closeShareModal = () => { setShowShareModal(false); setRepublished(false); setJustUnpublished(false); };
+
+  const handleUnpublished = () => {
+    setDeployUrl('');
+    setRepublished(false);
+    setPostPublishScan(null);
+    setJustUnpublished(true);
+    window.dispatchEvent(new CustomEvent('wyber-published', { detail: null }));
+  };
 
   // No auto-dismiss on republish. The old behavior (pop the modal pre-set to
   // "✓ Done", then close it by itself 2s later) read as "the save box appeared
@@ -148,10 +185,8 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
     const res = await fetch(`/api/snapshots/${id}?project_id=${projectId}`);
     if (res.ok) {
       const { snapshot } = await res.json();
-      const { setFiles } = useEditorStore.getState();
-      const restored = Object.fromEntries(Object.entries(snapshot.files as Record<string, string>).map(([k, v]) => [k, { path: k, content: v, language: k.endsWith('.tsx') || k.endsWith('.ts') ? 'typescript' : 'css' }]));
-      setFiles(restored);
       setShowSnapshots(false);
+      await restoreVersion(projectId, snapshot.files);
     }
     setRestoringId(null);
   };
@@ -245,7 +280,7 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
     } catch {}
   };
 
-  const handleDeploy = async () => {
+  const handleDeploy = async (confirmExtraSite = false) => {
     if (!projectId || deploying) return;
     const wasLive = !!deployUrl;
     setDeploying(true);
@@ -258,11 +293,20 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
     const ctrl = new AbortController();
     const killer = setTimeout(() => ctrl.abort(), 180000);
     try {
-      const res = await fetch('/api/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId }), signal: ctrl.signal });
-      const data = await res.json();
+      let res = await fetch('/api/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(confirmExtraSite ? { projectId, confirmExtraSite: true } : { projectId }), signal: ctrl.signal });
+      let data = await res.json();
+      // Past the plan's live-site limit the server asks first and names the price. Only a yes publishes (and charges).
+      if (res.status === 402 && data.error === 'live_site_limit') {
+        if (data.needsConfirmation) {
+          setChargeAsk({ message: data.message, credits: data.credits });
+          return;
+        }
+        data = { error: data.message };
+      }
       const url = data.publishedUrl || data.url;
       if (url) {
         setDeployUrl(url);
+        setJustUnpublished(false);
         window.dispatchEvent(new CustomEvent('wyber-published', { detail: url }));
         // First publish: open the modal so the user can copy/share their new
         // live URL. Re-publish: no popup — the top-bar button itself flips to
@@ -270,9 +314,15 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
         if (!wasLive) setShowShareModal(true);
         else setRepublished(true);
         setPostPublishScan(null);
+        // Say plainly what a visitor will meet when the app looks finished and is not (a shop that takes no money, records that are not kept).
+        const live = useEditorStore.getState();
+        const notes = publishNotices(project?.name ?? '', live.files as Record<string, { content?: string }>, live.connectors.some(c => c.service === 'supabase' || c.service === 'cloud-database'));
+        if (data.signInWarning) notes.unshift({ id: 'sign-in-address', text: String(data.signInWarning), fixIn: 'database' });
+        setPublishNotes(notes);
+        if (notes.length) setShowShareModal(true);
         fetch('/api/security/rls-scan', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ projectId }),
+          body: JSON.stringify({ projectId, silent: true }),
         }).then(r => r.ok ? r.json() : null).then((d: { score?: number; findings?: Array<{ severity?: string }> } | null) => {
           if (!d || !Array.isArray(d.findings)) return; // no Supabase connected / scan unavailable
           const criticals = d.findings.filter(f => f.severity === 'critical').length;
@@ -284,7 +334,7 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
           }
         }).catch(() => {});
       } else {
-        alert(t('publishFailedPrefix') + ' ' + (data.error || t('unknownErrorTryAgain')));
+        alert((data.declined ? 'Not published.' : t('publishFailedPrefix')) + ' ' + (data.error || t('unknownErrorTryAgain')));
       }
     } catch (e) {
       const aborted = e instanceof DOMException && e.name === 'AbortError';
@@ -301,9 +351,10 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
   const handleGitHubPush = async () => {
     if (pushing || Object.keys(files).length < 2) return;
     setPushing(true);
+    setPushUrl('');
     try {
       const res = await fetch('/api/github', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'push', projectId, userId: initialProfile?.id, files, commitMessage: `wyber: update ${project?.name ?? ''}` }) });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (data.error === 'GitHub not connected') {
         // This runs in an async callback — the user-gesture window is gone, so
         // popup blockers kill window.open here. Fall back to same-tab OAuth
@@ -312,8 +363,18 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
         if (!popup) window.location.href = `/api/auth/github?projectId=${projectId}`;
       } else if (data.url) {
         setPushUrl(data.url);
+      } else if (data.ownerOnly || data.behind || data.error === 'No GitHub repo connected') {
+        if (data.behind) alert(data.error);
+        // The GitHub tab explains who can push, or is where a repository is chosen or created. The second event brings that
+        // panel into view on a narrow screen.
+        window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'github' }));
+        window.dispatchEvent(new CustomEvent('wyber-request-mobile-view', { detail: 'chat' }));
+      } else {
+        alert(t('githubPushFailedPrefix') + ' ' + (data.error || t('unknownErrorTryAgain')));
       }
-    } catch {}
+    } catch (e) {
+      alert(t('githubPushFailedPrefix') + ' ' + (e instanceof Error ? e.message : t('networkErrorFallback')));
+    }
     setPushing(false);
   };
 
@@ -341,63 +402,6 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
     } catch {
       setCustomDomainStatus('error');
       setCustomDomainError(t('failedToConnectDomain'));
-    }
-  };
-
-  const handleSearchDomain = async () => {
-    if (!buyDomainQuery.trim()) return;
-    setBuyDomainStatus('searching');
-    setBuyDomainError('');
-    setBuyDomainResult(null);
-    try {
-      const res = await fetch(`/api/domain/search?name=${encodeURIComponent(buyDomainQuery.trim())}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || t('searchFailed'));
-      setBuyDomainResult(data);
-      setBuyDomainStatus('idle');
-    } catch (err) {
-      setBuyDomainStatus('error');
-      setBuyDomainError(err instanceof Error ? err.message : t('searchFailed'));
-    }
-  };
-
-  const domainContactComplete = Object.values(domainContact).every(v => v.trim().length > 0);
-
-  const handleBuyDomain = async () => {
-    if (!buyDomainResult?.available || !buyDomainResult.priceCents || !domainContactComplete) return;
-    setBuyDomainStatus('buying');
-    setBuyDomainError('');
-    // Checkout opens in a NEW tab so the editor (and any in-flight build) stays
-    // alive — same-tab navigation meant users came back via Back to a remounted
-    // session. The blank tab must be opened synchronously inside the click
-    // gesture; window.open after the fetch resolves gets swallowed by popup
-    // blockers. Falls back to same-tab if the popup was blocked anyway.
-    const tab = window.open('about:blank', '_blank');
-    try {
-      const res = await fetch('/api/domain/purchase', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId, domain: buyDomainResult.name, priceCents: buyDomainResult.priceCents, contactInfo: domainContact }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || t('purchaseFailed'));
-      if (data.url) {
-        if (tab) {
-          tab.location.href = data.url;
-          // The editor stays open now — release the button so it doesn't sit
-          // on "Starting checkout..." forever while the user pays in the other tab.
-          setBuyDomainStatus('idle');
-        } else {
-          window.location.href = data.url;
-        }
-      } else {
-        tab?.close();
-        setBuyDomainStatus('idle');
-      }
-    } catch (err) {
-      tab?.close();
-      setBuyDomainStatus('error');
-      setBuyDomainError(err instanceof Error ? err.message : t('purchaseFailed'));
     }
   };
 
@@ -438,9 +442,24 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
     fontFamily: 'var(--font-sans)',
   } as React.CSSProperties;
 
+  const { view } = useViewMode();
+  const moreItems: MoreItem[] = [
+    ...(Object.keys(files).length > 2 ? [{ label: t('menuVersions'), onClick: openSnapshots }] : []),
+    ...(projectId ? [{ label: t('menuInvite'), onClick: openTeam }] : []),
+    ...(Object.keys(files).length > 2 ? [{ label: t('menuSaveData'), onClick: () => setShowSupabase(true) }] : []),
+    // The second app for the same business, starting from what this one knows.
+    ...(projectId && Object.keys(files).length > 2 ? [(() => {
+      const kind = project?.project_type === 'mobile' ? 'app' as const : 'mobile' as const;
+      const name = project?.name || 'this app';
+      return { label: kind === 'mobile' ? 'Build the mobile app for this' : 'Build the web app for this', onClick: () => { if (window.confirm(companionConfirm(name, kind))) void makeCompanion(projectId, name, kind).then(problem => { if (problem) window.alert(problem); }); } };
+    })()] : []),
+    { label: t('menuHelp'), href: '/docs' },
+    { label: t('menuDevMode'), href: '/settings?tab=profile', quiet: true },
+  ];
+
   return (
     <>
-      <div style={{ height: 48, display: 'flex', alignItems: 'center', padding: '0 12px', gap: 6, borderBottom: '1px solid var(--ide-border)', background: 'var(--bg-base)', flexShrink: 0, position: 'relative', zIndex: 10 }}>
+      <div role="banner" style={{ height: 48, display: 'flex', alignItems: 'center', padding: '0 12px', gap: 6, borderBottom: '1px solid var(--ide-border)', background: 'var(--bg-base)', flexShrink: 0, position: 'relative', zIndex: 10 }}>
         <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 6, textDecoration: 'none', marginRight: 6 }}>
           <WyberIcon />
         </Link>
@@ -448,7 +467,8 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
         <div style={{ display: 'flex', background: 'var(--bg-elevated)', borderRadius: 7, padding: 2, gap: 1 }}>
           <span style={{ ...btn, border: 'none', borderRadius: 5, padding: '4px 10px', background: 'var(--surface)', color: 'var(--ide-text)' }}>{tc('preview')}</span>
         </div>
-        <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+        {/* The name gives way first, so that Publish never leaves the screen. */}
+        <div style={{ flex: 1, minWidth: 0, overflow: 'hidden', display: 'flex', justifyContent: 'center' }}>
           {editingName ? (
             <input
               autoFocus
@@ -473,11 +493,12 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
               bubble (progress + timer) and the preview status strip; a third
               indicator was pure noise (user counted four at once). */}
         </div>
+        <OwnKeySwitch />
         <div style={{ position: 'relative' }}>
           <button
             onClick={() => setShowCreditPopover(v => !v)}
             title={t('creditPopoverBalance')}
-            style={{ fontSize: 11, padding: '3px 9px', borderRadius: 6, background: displayCredits <= 5 ? 'rgba(239,68,68,0.1)' : 'var(--bg-elevated)', color: displayCredits <= 5 ? '#ef4444' : 'var(--ide-text2)', border: '1px solid', borderColor: displayCredits <= 5 ? 'rgba(239,68,68,0.3)' : 'var(--ide-border)', fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-sans)' }}
+            style={{ fontSize: 12, padding: '3px 9px', borderRadius: 6, background: displayCredits <= 5 ? 'rgba(239,68,68,0.1)' : 'var(--bg-elevated)', color: displayCredits <= 5 ? '#ef4444' : 'var(--ide-text2)', border: '1px solid', borderColor: displayCredits <= 5 ? 'rgba(239,68,68,0.3)' : 'var(--ide-border)', fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-sans)', whiteSpace: 'nowrap', flexShrink: 0 }}
           >{displayCredits} cr</button>
           {showCreditPopover && (
             <>
@@ -486,7 +507,7 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
               <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setShowCreditPopover(false)} />
               <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: 6, zIndex: 41, width: 200, background: 'var(--bg-elevated)', border: '1px solid var(--ide-border)', borderRadius: 10, padding: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.35)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, paddingBottom: 8, borderBottom: '1px solid var(--ide-border)' }}>
-                  <span style={{ fontSize: 11, color: 'var(--ide-text3)' }}>{t('creditPopoverBalance')}</span>
+                  <span style={{ fontSize: 12, color: 'var(--ide-text3)' }}>{t('creditPopoverBalance')}</span>
                   <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ide-text)' }}>{displayCredits} cr</span>
                 </div>
                 {[
@@ -494,12 +515,12 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
                   [t('creditPopoverEdit'), estimateCost('fast', 'edit'), estimateCost('default', 'edit')],
                   [t('creditPopoverImage'), estimateCost('default', 'image'), estimateCost('default', 'image')],
                 ].map(([label, lo, hi]) => (
-                  <div key={label as string} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', fontSize: 11 }}>
+                  <div key={label as string} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', fontSize: 12 }}>
                     <span style={{ color: 'var(--ide-text3)' }}>{label}</span>
                     <span style={{ color: 'var(--ide-text2)', fontWeight: 500 }}>~{lo === hi ? lo : `${lo}–${hi}`}cr</span>
                   </div>
                 ))}
-                <a href="/pricing" target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--ide-border)', fontSize: 11, color: 'var(--accent)', textDecoration: 'none' }}>
+                <a href="/pricing" target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--accent)', textDecoration: 'none' }}>
                   {t('viewFullPricing')}
                 </a>
               </div>
@@ -516,36 +537,48 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
             never rendered on-screen. Give this group its own bounded, scrollable
             box so it absorbs the squeeze instead of Publish. */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flexShrink: 1, overflowX: 'auto' }}>
-          {onToggleCode && Object.keys(files).length > 0 && (
+          {isShown(TOP_BAR.code, view) && onToggleCode && Object.keys(files).length > 0 && (
             <button onClick={onToggleCode} title={showCode ? t('hideCode') : t('viewCodeDevMode')}
               style={{ ...btn, padding: '5px 8px', flexShrink: 0, background: showCode ? 'var(--accent-glow)' : (btn as any).background, color: showCode ? 'var(--accent)' : (btn as any).color }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
             </button>
           )}
-          {projectId && (
+          {view === 'developer' && Object.keys(files).length > 2 && (
+            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'actions' }))} title="Actions: attack your app, secrets, crowd check, launch kit and more"
+              style={{ ...btn, padding: '5px 10px', flexShrink: 0, fontWeight: 700, color: 'var(--accent)' }}>Actions</button>
+          )}
+          {view === 'simple' && Object.keys(files).length > 2 && (
+            <button type="button" onClick={async () => { if (await chooseViewForAccount('developer')) setTimeout(() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'actions' })), 80); }}
+              title="Turn on Developer mode: code view, GitHub, downloads and one-click security and launch checks"
+              style={{ ...btn, padding: '5px 10px', flexShrink: 0, fontWeight: 600 }}>Developer mode</button>
+          )}
+          {view === 'developer' && projectId && (
             <button onClick={openTeam} title={t('teamTooltip')} style={{ ...btn, padding: '5px 8px', flexShrink: 0 }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </button>
           )}
-          {Object.keys(files).length > 2 && (
+          {view === 'developer' && Object.keys(files).length > 2 && (
             <button onClick={openSnapshots} title={t('versionHistory')} style={{ ...btn, padding: '5px 8px', flexShrink: 0 }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             </button>
           )}
-          <button onClick={handleExport} disabled={exporting} title={t('exportZip')} style={{ ...btn, padding: '5px 8px', flexShrink: 0 }}>
+          {isShown(TOP_BAR.download, view) && <button onClick={handleExport} disabled={exporting} title={t('exportZip')} style={{ ...btn, padding: '5px 8px', flexShrink: 0 }}>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M8 2v8M5 7l3 3 3-3M2 12v1a1 1 0 001 1h10a1 1 0 001-1v-1"/></svg>
-          </button>
-          {Object.keys(files).length > 2 && (
+          </button>}
+          {isShown(TOP_BAR.github, view) && Object.keys(files).length > 2 && (
             <button onClick={handleGitHubPush} disabled={pushing} title={t('pushToGithub')} style={{ ...btn, padding: '5px 8px', flexShrink: 0, color: pushUrl ? '#22c55e' : 'var(--ide-text2)' }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.929.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
             </button>
           )}
           {Object.keys(files).length > 2 && (
-            <button onClick={() => setShowSupabase(true)} title={t('connectSupabase')} style={{ ...btn, padding: '5px 8px', flexShrink: 0 }}>
+            <button onClick={() => setShowSupabase(true)} title={t('loginAndData')} style={{ ...btn, padding: '5px 9px', flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M21.362 9.354H12V.396a.396.396 0 0 0-.716-.233L2.203 12.424l-.401.562a1.04 1.04 0 0 0 .836 1.659H12v8.959a.396.396 0 0 0 .716.233l9.081-12.261.401-.562a1.04 1.04 0 0 0-.836-1.66z" fill="#3ECF8E"/></svg>
+              {t('loginAndData')}
             </button>
           )}
         </div>
+        {view === 'simple' && <MoreMenu label={t('moreMenu')} items={moreItems} buttonStyle={{ ...btn, padding: '5px 10px' }} />}
+        <SecurityAlert projectId={projectId} files={files} building={isGenerating} published={deployUrl} />
         {/* Already live → open the Publish & Share modal (URL, share, re-publish
             live inside it). Publishing again should be an explicit click in
             there, not a side effect of wanting to see your URL.
@@ -576,7 +609,7 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
               <button
                 onClick={() => { saveSnapshot(snapshotLabel); setSnapshotLabel(''); }}
                 disabled={savingSnapshot}
-                style={{ background: '#0EA5E9', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: 13, fontWeight: 700, cursor: savingSnapshot ? 'not-allowed' : 'pointer', opacity: savingSnapshot ? 0.6 : 1, flexShrink: 0 }}
+                style={{ background: '#0EA5E9', color: '#03111c', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: 13, fontWeight: 700, cursor: savingSnapshot ? 'not-allowed' : 'pointer', opacity: savingSnapshot ? 0.6 : 1, flexShrink: 0 }}
               >
                 {savingSnapshot ? tc('saving') : t('saveCurrentVersion')}
               </button>
@@ -588,12 +621,12 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
                 <div key={s.id} style={{ background: 'var(--bg-elevated)', borderRadius: 10, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10, border: '1px solid var(--ide-border)' }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ide-text)' }}>{s.label || t('untitledVersion')}</div>
-                    <div style={{ fontSize: 11, color: 'var(--ide-text3)', marginTop: 2 }}>{new Date(s.created_at).toLocaleString()}</div>
+                    <div style={{ fontSize: 12, color: 'var(--ide-text3)', marginTop: 2 }}>{new Date(s.created_at).toLocaleString()}</div>
                   </div>
-                  <button onClick={() => restoreSnapshot(s.id)} disabled={!!restoringId} style={{ fontSize: 11, fontWeight: 600, color: '#0EA5E9', background: 'rgba(14,165,233,0.08)', border: '1px solid rgba(14,165,233,0.2)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>
+                  <button onClick={() => restoreSnapshot(s.id)} disabled={!!restoringId} style={{ fontSize: 12, fontWeight: 600, color: '#0EA5E9', background: 'rgba(14,165,233,0.08)', border: '1px solid rgba(14,165,233,0.2)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>
                     {restoringId === s.id ? t('restoring') : t('restore')}
                   </button>
-                  <button onClick={() => deleteSnapshot(s.id)} style={{ fontSize: 11, color: '#ef4444', background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.15)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>{tc('delete')}</button>
+                  <button onClick={() => deleteSnapshot(s.id)} style={{ fontSize: 12, color: '#ef4444', background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.15)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>{tc('delete')}</button>
                 </div>
               ))}
             </div>
@@ -601,6 +634,18 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
         </div>
       )}
 
+      {chargeAsk && (
+        <div role="dialog" aria-modal="true" aria-label="Put a second site live" style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div style={{ background: 'var(--bg-surface, #12121a)', border: '1px solid var(--ide-border)', borderRadius: 14, padding: 24, maxWidth: 420, width: '100%', color: 'var(--ide-text)' }}>
+            <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>Put a second site live?</div>
+            <p style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--ide-text2)', margin: '0 0 18px' }}>{chargeAsk.message}</p>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+              <button type="button" onClick={() => setChargeAsk(null)} style={{ background: 'none', border: '1px solid var(--ide-border)', color: 'var(--ide-text2)', borderRadius: 8, padding: '9px 16px', fontSize: 13, cursor: 'pointer' }}>Not now</button>
+              <button type="button" onClick={() => { setChargeAsk(null); void handleDeploy(true); }} style={{ background: '#0EA5E9', border: 'none', color: '#03111c', borderRadius: 8, padding: '9px 16px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>{`Put it live for ${chargeAsk.credits} credits`}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {showShareModal && (
         <div onClick={closeShareModal} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div onClick={e => e.stopPropagation()} style={{ background: 'var(--bg-base)', border: '1px solid var(--ide-border)', borderRadius: 16, padding: 28, width: 460, maxHeight: '85vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -614,6 +659,7 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
                 <div style={{ width: 44, height: 44, borderRadius: 12, background: 'rgba(14,165,233,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" strokeWidth="2" strokeLinecap="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
                 </div>
+                {justUnpublished && <p role="status" style={{ fontSize: 13, color: 'var(--ide-text)', margin: 0 }}>{t('unpublishedNotice')}</p>}
                 <p style={{ fontSize: 13, color: 'var(--ide-text2)', margin: 0 }}>{t('readyToGoLivePrefix')} <strong style={{ color: 'var(--ide-text)' }}>wyberai.com</strong></p>
                 <button onClick={() => handleDeploy()} disabled={deploying} style={{ background: deploying ? 'var(--bg-elevated)' : '#0EA5E9', color: deploying ? 'var(--ide-text3)' : 'white', border: 'none', borderRadius: 8, padding: '9px 24px', fontSize: 13, fontWeight: 700, cursor: deploying ? 'wait' : 'pointer' }}>
                   {deploying ? `${t('publishing')} ${deploySecs}s` : t('publishNow')}
@@ -622,13 +668,13 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
             ) : (
               <>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span style={{ fontSize: 11, color: 'var(--ide-text3)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('liveUrlLabel')}</span>
+                  <span style={{ fontSize: 12, color: 'var(--ide-text3)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('liveUrlLabel')}</span>
                   <div style={{ background: 'var(--bg-elevated)', borderRadius: 8, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8, border: '1px solid rgba(34,197,94,0.2)' }}>
                     <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#22c55e', flexShrink: 0 }} />
                     <span style={{ flex: 1, fontSize: 12, color: '#22c55e', fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{liveUrl}</span>
-                    <button onClick={() => handleCopy(liveUrl)} style={{ background: 'none', border: '1px solid var(--ide-border)', borderRadius: 6, color: copied ? '#22c55e' : 'var(--ide-text2)', cursor: 'pointer', padding: '3px 10px', fontSize: 11, whiteSpace: 'nowrap', transition: 'all 0.15s' }}>{copied ? tc('copied') : tc('copy')}</button>
+                    <button onClick={() => handleCopy(liveUrl)} style={{ background: 'none', border: '1px solid var(--ide-border)', borderRadius: 6, color: copied ? '#22c55e' : 'var(--ide-text2)', cursor: 'pointer', padding: '3px 10px', fontSize: 12, whiteSpace: 'nowrap', transition: 'all 0.15s' }}>{copied ? tc('copied') : tc('copy')}</button>
                     {/* Real <a>, not window.open — mobile popup blockers swallow window.open silently */}
-                    <a href={liveUrl} target="_blank" rel="noopener noreferrer" style={{ background: 'none', border: '1px solid var(--ide-border)', borderRadius: 6, color: 'var(--ide-text2)', cursor: 'pointer', padding: '3px 10px', fontSize: 11, whiteSpace: 'nowrap', textDecoration: 'none' }}>{t('open')}</a>
+                    <a href={liveUrl} target="_blank" rel="noopener noreferrer" style={{ background: 'none', border: '1px solid var(--ide-border)', borderRadius: 6, color: 'var(--ide-text2)', cursor: 'pointer', padding: '3px 10px', fontSize: 12, whiteSpace: 'nowrap', textDecoration: 'none' }}>{t('open')}</a>
                   </div>
                   {/* Stays in the modal: inline progress + a clear "done" state.
                       The old close→deploy→reopen flow read as an infinite loop. */}
@@ -645,6 +691,20 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
                       <><div style={{ width: 11, height: 11, border: '2px solid rgba(14,165,233,0.25)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />{t('republishing')} {deploySecs}s</>
                     ) : republished ? t('republishedDone') : t('republishButton')}
                   </button>
+                  {projectId && <UnpublishButton projectId={projectId} disabled={deploying} onDone={handleUnpublished} />}
+                  {publishNotes.length > 0 && (
+                    <div role="status" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 8, padding: '10px 14px', fontSize: 12, color: '#fcd34d', lineHeight: 1.55 }}>
+                      <strong style={{ color: '#f59e0b' }}>Before you share this link</strong>
+                      <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+                        {publishNotes.map(n => (
+                          <li key={n.id}>{n.text}{' '}
+                            {n.fixIn && <button type="button" onClick={() => { setShowShareModal(false); window.dispatchEvent(new CustomEvent(n.fixIn === 'database' ? 'wyber-open-supabase' : 'wyber-open-panel-tab', { detail: 'payments' })); }}
+                              style={{ background: 'none', border: 'none', padding: 0, color: '#fbbf24', textDecoration: 'underline', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' }}>{n.id === 'sign-in-address' ? 'Open Login & data' : n.fixIn === 'database' ? 'Connect a database' : 'Open Payments'}</button>}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   {postPublishScan && (
                     <div style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 8, padding: '10px 14px', fontSize: 12, color: '#fca5a5', lineHeight: 1.55 }}>
                       ⚠ <strong style={{ color: '#ef4444' }}>{t('securityCheckLabel')}</strong> {t('securityCheckMessage').replace('{count}', String(postPublishScan.criticals)).replace('{plural}', postPublishScan.criticals === 1 ? '' : 's')} <strong>{t('securityTabWord')}</strong> {t('securityCheckSuffix')}
@@ -653,7 +713,7 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span style={{ fontSize: 11, color: 'var(--ide-text3)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('shareYourApp')}</span>
+                  <span style={{ fontSize: 12, color: 'var(--ide-text3)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('shareYourApp')}</span>
                   <SocialShare url={liveUrl} text={t('shareText')} />
                 </div>
 
@@ -666,8 +726,8 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
                 <div style={{ height: 1, background: 'var(--ide-border)' }} />
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <span style={{ fontSize: 11, color: 'var(--ide-text3)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('connectDomainYouOwn')}</span>
-                  <span style={{ fontSize: 11, color: 'var(--ide-text3)', lineHeight: 1.5 }}>
+                  <span style={{ fontSize: 12, color: 'var(--ide-text3)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('connectDomainYouOwn')}</span>
+                  <span style={{ fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.5 }}>
                     {t('domainStepsInstructions')}
                   </span>
                   <div style={{ display: 'flex', gap: 8 }}>
@@ -697,18 +757,18 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
                   {dnsInstructions && customDomainStatus !== 'verified' && (
                     <div style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: 8, padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       {dnsProvider && (
-                        <a href={dnsProvider.dashboardUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: '#38bdf8', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 5 }}>
+                        <a href={dnsProvider.dashboardUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: '#38bdf8', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 5 }}>
                           {t('detectedLabel')} {dnsProvider.name} — {t('openDnsSettingsArrow')}
                         </a>
                       )}
                       <span style={{ fontSize: 12, color: '#f59e0b', fontWeight: 600 }}>{t('addDnsRecord')}</span>
-                      <div style={{ background: 'var(--bg-base)', borderRadius: 6, padding: '8px 12px', fontFamily: 'monospace', fontSize: 11, color: 'var(--ide-text2)', display: 'flex', flexDirection: 'column', gap: 3 }}>
+                      <div style={{ background: 'var(--bg-base)', borderRadius: 6, padding: '8px 12px', fontFamily: 'monospace', fontSize: 12, color: 'var(--ide-text2)', display: 'flex', flexDirection: 'column', gap: 3 }}>
                         <span>{t('typeLabel')} <strong style={{ color: 'var(--ide-text)' }}>{dnsInstructions?.record?.type || 'CNAME'}</strong></span>
                         <span>{t('nameColonLabel')} <strong style={{ color: 'var(--ide-text)' }}>{dnsInstructions?.record?.name || '@'}</strong></span>
                         <span>{t('valueLabel')} <strong style={{ color: 'var(--ide-text)' }}>{dnsInstructions?.record?.value || 'cname.vercel-dns.com'}</strong></span>
                       </div>
                       {dnsInstructions?.record?.type === 'A' && (
-                        <span style={{ fontSize: 10, color: 'var(--ide-text2)' }}>{t('rootDomainNote')}</span>
+                        <span style={{ fontSize: 12, color: 'var(--ide-text2)' }}>{t('rootDomainNote')}</span>
                       )}
                       <button
                         onClick={() => handleCustomDomain('verify')}
@@ -717,70 +777,21 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
                       >
                         {customDomainStatus === 'verifying' ? t('checkingDns') : t('verifyDns')}
                       </button>
-                      {customDomainError && <span style={{ fontSize: 11, color: '#ef4444' }}>{customDomainError}</span>}
+                      {customDomainError && <span style={{ fontSize: 12, color: '#ef4444' }}>{customDomainError}</span>}
                     </div>
                   )}
                 </div>
 
                 <div style={{ height: 1, background: 'var(--ide-border)' }} />
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <span style={{ fontSize: 11, color: 'var(--ide-text3)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Buy a Domain</span>
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <input
-                      style={inputStyle}
-                      placeholder="mynewapp.com"
-                      value={buyDomainQuery}
-                      onChange={e => { setBuyDomainQuery(e.target.value); setBuyDomainResult(null); }}
-                      onKeyDown={e => e.key === 'Enter' && handleSearchDomain()}
-                    />
-                    <button
-                      onClick={handleSearchDomain}
-                      disabled={!buyDomainQuery.trim() || buyDomainStatus === 'searching'}
-                      style={{ ...btn, whiteSpace: 'nowrap', background: 'var(--bg-elevated)' }}
-                    >
-                      {buyDomainStatus === 'searching' ? 'Searching...' : 'Search'}
-                    </button>
-                  </div>
+                {/* ResellerClub domains and Google Workspace (src/lib/domains). Shows only when the service is configured. */}
+                <ErrorBoundary fallbackMessage="Domains could not load. The rest of the editor is unaffected.">
+                  <details key={domainHandoff ? 'handoff' : 'plain'} open={domainHandoff ? true : undefined} style={{ fontSize: 13 }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Buy a domain or business email (price + $1 flat)</summary>
+                    <div style={{ marginTop: 10 }}><DomainsManager projectId={projectId} initialContact={domainHandoff} /></div>
+                  </details>
+                </ErrorBoundary>
 
-                  {buyDomainResult && (
-                    <div style={{ background: buyDomainResult.available ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.08)', border: `1px solid ${buyDomainResult.available ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)'}`, borderRadius: 8, padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      {buyDomainResult.available ? (
-                        <>
-                          <span style={{ fontSize: 12, color: '#22c55e', fontWeight: 600 }}>
-                            {buyDomainResult.name} is available — ${((buyDomainResult.priceCents ?? 0) / 100).toFixed(2)}/year
-                          </span>
-
-                          <span style={{ fontSize: 10, color: 'var(--ide-text3)' }}>
-                            Domain registration requires registrant contact info (ICANN requirement) — this is who will be listed as the owner.
-                          </span>
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                            <input style={inputStyle} placeholder="First name" value={domainContact.firstName} onChange={e => setDomainContact(c => ({ ...c, firstName: e.target.value }))} />
-                            <input style={inputStyle} placeholder="Last name" value={domainContact.lastName} onChange={e => setDomainContact(c => ({ ...c, lastName: e.target.value }))} />
-                            <input style={inputStyle} placeholder="Email" value={domainContact.email} onChange={e => setDomainContact(c => ({ ...c, email: e.target.value }))} />
-                            <input style={inputStyle} placeholder="Phone (+1...)" value={domainContact.phone} onChange={e => setDomainContact(c => ({ ...c, phone: e.target.value }))} />
-                            <input style={{ ...inputStyle, gridColumn: '1 / -1' }} placeholder="Address" value={domainContact.address1} onChange={e => setDomainContact(c => ({ ...c, address1: e.target.value }))} />
-                            <input style={inputStyle} placeholder="City" value={domainContact.city} onChange={e => setDomainContact(c => ({ ...c, city: e.target.value }))} />
-                            <input style={inputStyle} placeholder="State" value={domainContact.state} onChange={e => setDomainContact(c => ({ ...c, state: e.target.value }))} />
-                            <input style={inputStyle} placeholder="ZIP" value={domainContact.zip} onChange={e => setDomainContact(c => ({ ...c, zip: e.target.value }))} />
-                            <input style={inputStyle} placeholder="Country (US)" value={domainContact.country} onChange={e => setDomainContact(c => ({ ...c, country: e.target.value }))} />
-                          </div>
-
-                          <button
-                            onClick={handleBuyDomain}
-                            disabled={buyDomainStatus === 'buying' || !domainContactComplete}
-                            style={{ ...btn, background: 'rgba(34,197,94,0.1)', borderColor: 'rgba(34,197,94,0.3)', color: '#22c55e', justifyContent: 'center' }}
-                          >
-                            {buyDomainStatus === 'buying' ? 'Starting checkout...' : `Buy for $${((buyDomainResult.priceCents ?? 0) / 100).toFixed(2)}`}
-                          </button>
-                        </>
-                      ) : (
-                        <span style={{ fontSize: 12, color: '#ef4444', fontWeight: 600 }}>{buyDomainResult.name} is not available</span>
-                      )}
-                    </div>
-                  )}
-                  {buyDomainError && <span style={{ fontSize: 11, color: '#ef4444' }}>{buyDomainError}</span>}
-                </div>
               </>
             )}
           </div>
@@ -812,7 +823,7 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
                 <option value="viewer">Viewer</option>
               </select>
               <button onClick={sendInvite} disabled={inviting || !inviteEmail.trim()}
-                style={{ padding: '7px 16px', borderRadius: 7, border: 'none', background: '#0EA5E9', color: '#fff', fontSize: 12, fontWeight: 700, cursor: inviting ? 'not-allowed' : 'pointer', opacity: !inviteEmail.trim() ? 0.5 : 1 }}>
+                style={{ padding: '7px 16px', borderRadius: 7, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 12, fontWeight: 700, cursor: inviting ? 'not-allowed' : 'pointer', opacity: !inviteEmail.trim() ? 0.5 : 1 }}>
                 {inviting ? '...' : 'Invite'}
               </button>
             </div>
@@ -831,10 +842,10 @@ export function TopBar({ initialProfile, projectId, showCode, onToggleCode }: Pr
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 12, color: 'var(--ide-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.collaborator_email}</div>
-                    <div style={{ fontSize: 11, color: 'var(--ide-text3)', marginTop: 1 }}>{c.role} · {c.status}</div>
+                    <div style={{ fontSize: 12, color: 'var(--ide-text3)', marginTop: 1 }}>{c.role} · {c.status}</div>
                   </div>
                   <button onClick={() => removeCollaborator(c.id)}
-                    style={{ background: 'none', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 6, color: '#ef4444', cursor: 'pointer', fontSize: 11, padding: '3px 8px', fontFamily: 'var(--font-sans)' }}>
+                    style={{ background: 'none', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 6, color: '#ef4444', cursor: 'pointer', fontSize: 12, padding: '3px 8px', fontFamily: 'var(--font-sans)' }}>
                     Remove
                   </button>
                 </div>

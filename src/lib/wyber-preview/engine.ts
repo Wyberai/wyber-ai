@@ -19,9 +19,13 @@
  *   App renders at full screen
  */
 
+import { findAppEntry } from '../app-entry'
 import { GOOGLE_FONTS_LINKS, PREVIEW_TAILWIND_CONFIG, TOKEN_VARS_CSS } from '@/lib/design-system'
+import { extraFontLinks } from '@/lib/direction-fonts'
 import { resolveDirectivesForPreview } from '@/lib/image-directives'
 import { WYBER_UI_KIT_FILES } from '@/lib/wyber-ui-kit'
+import { WYBER_SECTIONS_FILES } from '@/lib/wyber-sections'
+import { WYBER_IMMERSIVE_FILES } from '@/lib/wyber-immersive'
 import { WYBER_STORE_FILES } from '@/lib/wyber-store'
 import { CONNECTOR_INFRA_FILES } from '@/lib/connector-infra'
 import { injectWyberLoc, WYBER_BRIDGE_SCRIPT } from '@/lib/wyber-preview/bridge'
@@ -182,15 +186,14 @@ async function bundleFilesInternal(
     let entry = normalizeFilePath(entryPoint)
     if (!normalizedFiles[entry]) {
       // Try common entry points
-      const candidates = ['/src/App.tsx', '/App.tsx', '/src/index.tsx', '/index.tsx', '/src/main.tsx']
-      entry = candidates.find(c => normalizedFiles[c]) || Object.keys(normalizedFiles).find(k => k.endsWith('.tsx')) || ''
+      entry = findAppEntry(normalizedFiles)
       if (!entry) throw new Error('No entry point found')
     }
 
     // Inject the Wyber UI kit (premium pre-built components) into the virtual
     // FS so apps can `import { Button } from './wyber-ui'`. User files always
     // win; unused kit exports are tree-shaken out of the bundle.
-    for (const [kitPath, kitContent] of Object.entries(WYBER_UI_KIT_FILES)) {
+    for (const [kitPath, kitContent] of Object.entries({ ...WYBER_UI_KIT_FILES, ...WYBER_SECTIONS_FILES, ...WYBER_IMMERSIVE_FILES })) {
       const np = normalizeFilePath(kitPath)
       if (!normalizedFiles[np]) normalizedFiles[np] = kitContent
     }
@@ -309,6 +312,7 @@ async function bundleFilesInternal(
                 resolved,
                 resolved + '.tsx',
                 resolved + '.ts',
+                resolved + '.jsx',
                 resolved + '.js',
                 resolved + '/index.tsx',
                 resolved + '/index.ts',
@@ -395,6 +399,7 @@ ${js}
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wyber Preview</title>
   ${GOOGLE_FONTS_LINKS}
+  ${extraFontLinks(css)}
   <!-- Tailwind Play CDN + the SHARED semantic-token config. Apps are styled with
        semantic classes (bg-primary, text-foreground, border-border, …) whose values
        come from per-app HSL tokens in src/index.css — so each app looks bespoke.

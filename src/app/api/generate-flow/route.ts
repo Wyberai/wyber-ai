@@ -1,9 +1,12 @@
+import { overAiAllowance } from '@/lib/ai-allowance'
+import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { createAnthropic } from '@/lib/ai-usage'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
+const anthropic = createAnthropic('app/api/generate-flow', { apiKey: process.env.ANTHROPIC_API_KEY! })
 
 const SYSTEM = `You are WyberAi's automation builder. Your job is to generate a complete workflow flow from a plain English description.
 
@@ -16,7 +19,7 @@ OUTPUT FORMAT — respond ONLY with valid JSON, no markdown, no explanation:
       "id": "node_1",
       "type": "trigger|ai|action|condition|end",
       "label": "Human readable label",
-      "tool": "Slack|Gmail|HubSpot|Airtable|Notion|GitHub|Webhook|Schedule|Claude AI|Logic|End",
+      "tool": "Slack|Gmail|HubSpot|Airtable|Notion|GitHub|Webhook|Schedule|WyberCode AI|Logic|End",
       "position": { "x": 300, "y": 100 },
       "config": {
         "instructions": "For AI nodes: what Claude should do",
@@ -36,7 +39,7 @@ OUTPUT FORMAT — respond ONLY with valid JSON, no markdown, no explanation:
 RULES:
 - Always start with exactly ONE trigger node
 - Always end with an end node
-- Include an AI step (Claude AI) where intelligent decision-making is needed
+- Include an AI step (WyberCode AI) where intelligent decision-making is needed
 - Position nodes vertically: trigger at y:80, then +120 for each subsequent node, x:300 for main path, x:100/500 for branches
 - For condition nodes, create two edges: one labeled "YES" and one labeled "NO"
 - required_tools must list ONLY tools from: Slack, Gmail, HubSpot, Airtable, Notion, GitHub, Webhook, Schedule, OpenAI, Stripe, SendGrid, Linear
@@ -48,8 +51,10 @@ export async function POST(req: NextRequest) {
     const auth = await createClient()
     const { data: { user } } = await auth.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const tooMany = await overAiAllowance(user.id)
+    if (tooMany) return tooMany
 
-    const { prompt, userId } = await req.json()
+    const { prompt, userId } = redactDeep(await req.json())
     if (!prompt) return NextResponse.json({ error: 'Prompt required' }, { status: 400 })
 
     const msg = await anthropic.messages.create({

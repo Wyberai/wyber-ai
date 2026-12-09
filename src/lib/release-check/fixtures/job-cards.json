@@ -1,0 +1,386 @@
+{
+ "spec": {
+  "look": {
+   "hue": 207.2,
+   "family": "slate",
+   "type": "technical",
+   "fonts": {
+    "display": "Space Mono",
+    "body": "Inter Tight",
+    "displayWeight": 700,
+    "displayTracking": "-0.02em"
+   },
+   "radius": "0rem",
+   "why": "A workshop owner and mechanics need to scan vehicle numbers, statuses and charges quickly on a working screen, so a dense, utilitarian, high-legibility tool look in neutral slate with precise type fits better than anything decorative."
+  },
+  "version": 1,
+  "brief": {
+   "intent": "pipeline",
+   "confidence": 0.46,
+   "industry": "workshop",
+   "facts": {
+    "city": "Coimbatore"
+   },
+   "secondary": "billing",
+   "notBuilt": []
+  },
+  "direction": {
+   "id": "app-sales-desk",
+   "name": "Quiet sales desk",
+   "group": "tool",
+   "mode": "light"
+  },
+  "layout": {
+   "list": "table",
+   "density": "compact",
+   "home": "metrics-first",
+   "sidebar": "icons",
+   "nav": "side"
+  },
+  "blueprint": "pipeline"
+ },
+ "model": {
+  "appName": "Workshop Job Cards",
+  "tagline": "Job cards, follow-ups and bills for the two wheeler workshop in Coimbatore",
+  "homeIntro": "Open a job card when a vehicle comes in and move it from Received to Delivered with one button. Jobs past their follow-up date show as overdue. Bills list what customers still owe, line by line.",
+  "entities": [
+   {
+    "id": "jobs",
+    "label": "Job cards",
+    "singular": "Job card",
+    "title": "vehicle",
+    "blurb": "Every vehicle in the workshop, from received to delivered.",
+    "status": "stage",
+    "due": "followUp",
+    "amount": "charges",
+    "contact": "phone",
+    "finalStatuses": [
+     "Delivered"
+    ],
+    "fields": [
+     {
+      "id": "vehicle",
+      "label": "Vehicle number",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "customer",
+      "label": "Customer",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "model",
+      "label": "Make and model",
+      "type": "text"
+     },
+     {
+      "id": "problem",
+      "label": "Problem",
+      "type": "longtext"
+     },
+     {
+      "id": "stage",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Received",
+       "Diagnosing",
+       "Waiting for parts",
+       "In repair",
+       "Ready for pickup",
+       "Delivered"
+      ]
+     },
+     {
+      "id": "followUp",
+      "label": "Follow up on",
+      "type": "date"
+     },
+     {
+      "id": "charges",
+      "label": "Charges",
+      "type": "money"
+     }
+    ],
+    "sample": [
+     {
+      "vehicle": "TN 66 AB 1234",
+      "customer": "Murugan",
+      "phone": "90000 00001",
+      "model": "Honda Activa",
+      "problem": "Engine noise and loose chain",
+      "stage": "In repair",
+      "followUp": "+1d",
+      "charges": 1800
+     },
+     {
+      "vehicle": "TN 37 CD 5678",
+      "customer": "Karthik",
+      "phone": "90000 00002",
+      "model": "Royal Enfield Classic 350",
+      "problem": "Clutch plate worn, gear shifting is hard",
+      "stage": "Waiting for parts",
+      "followUp": "-2d",
+      "charges": 3500
+     },
+     {
+      "vehicle": "TN 38 EF 9012",
+      "customer": "Selvi",
+      "phone": "90000 00003",
+      "model": "TVS Jupiter",
+      "problem": "Brake pads to be replaced, general service",
+      "stage": "Ready for pickup",
+      "followUp": "today",
+      "charges": 950
+     },
+     {
+      "vehicle": "TN 41 GH 3456",
+      "customer": "Anand",
+      "phone": "90000 00004",
+      "model": "Bajaj Pulsar 150",
+      "problem": "Battery not charging",
+      "stage": "Delivered",
+      "followUp": "-5d",
+      "charges": 1200
+     },
+     {
+      "vehicle": "TN 66 JK 7788",
+      "customer": "Divya",
+      "phone": "90000 00005",
+      "model": "Suzuki Access",
+      "problem": "Puncture and rear tyre change",
+      "stage": "Received",
+      "followUp": "+3d",
+      "charges": 700
+     }
+    ]
+   },
+   {
+    "id": "bills",
+    "label": "Bills",
+    "singular": "Bill",
+    "title": "customer",
+    "blurb": "Money customers owe for finished work.",
+    "status": "status",
+    "due": "due",
+    "amount": "owed",
+    "contact": "phone",
+    "finalStatuses": [
+     "Paid"
+    ],
+    "fields": [
+     {
+      "id": "customer",
+      "label": "Customer",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "jobCard",
+      "label": "Job card",
+      "type": "ref",
+      "ref": "jobs"
+     },
+     {
+      "id": "date",
+      "label": "Bill date",
+      "type": "date"
+     },
+     {
+      "id": "due",
+      "label": "Due date",
+      "type": "date"
+     },
+     {
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Unpaid",
+       "Part paid",
+       "Paid"
+      ]
+     },
+     {
+      "id": "owed",
+      "label": "Amount owed",
+      "type": "money"
+     }
+    ],
+    "computed": [
+     {
+      "id": "total",
+      "label": "Bill total",
+      "kind": "sumChild",
+      "entity": "billLines",
+      "field": "amount",
+      "ref": "bill"
+     }
+    ],
+    "sample": [
+     {
+      "customer": "Anand",
+      "phone": "90000 00004",
+      "jobCard": "TN 41 GH 3456",
+      "date": "-12d",
+      "due": "-5d",
+      "status": "Part paid",
+      "owed": 400
+     },
+     {
+      "customer": "Selvi",
+      "phone": "90000 00003",
+      "jobCard": "TN 38 EF 9012",
+      "date": "today",
+      "due": "+7d",
+      "status": "Unpaid",
+      "owed": 950
+     },
+     {
+      "customer": "Suresh",
+      "phone": "90000 00006",
+      "date": "-15d",
+      "due": "-8d",
+      "status": "Paid",
+      "owed": 0
+     }
+    ]
+   },
+   {
+    "id": "billLines",
+    "label": "Bill lines",
+    "singular": "Line",
+    "title": "item",
+    "blurb": "Parts and labour charged on each bill.",
+    "amount": "amount",
+    "fields": [
+     {
+      "id": "bill",
+      "label": "Bill",
+      "type": "ref",
+      "ref": "bills",
+      "required": true
+     },
+     {
+      "id": "item",
+      "label": "Item",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "quantity",
+      "label": "Quantity",
+      "type": "number"
+     },
+     {
+      "id": "rate",
+      "label": "Rate",
+      "type": "money"
+     },
+     {
+      "id": "amount",
+      "label": "Amount",
+      "type": "money"
+     }
+    ],
+    "sample": [
+     {
+      "bill": "Anand",
+      "item": "Battery 12V",
+      "quantity": 1,
+      "rate": 850,
+      "amount": 850
+     },
+     {
+      "bill": "Anand",
+      "item": "Labour",
+      "quantity": 1,
+      "rate": 350,
+      "amount": 350
+     },
+     {
+      "bill": "Selvi",
+      "item": "Brake pad set",
+      "quantity": 1,
+      "rate": 550,
+      "amount": 550
+     },
+     {
+      "bill": "Selvi",
+      "item": "General service",
+      "quantity": 1,
+      "rate": 400,
+      "amount": 400
+     },
+     {
+      "bill": "Suresh",
+      "item": "Engine oil 1 L",
+      "quantity": 1,
+      "rate": 450,
+      "amount": 450
+     }
+    ]
+   }
+  ],
+  "metrics": [
+   {
+    "id": "followUpsOverdue",
+    "label": "Job cards past follow-up date",
+    "kind": "countWhere",
+    "entity": "jobs",
+    "where": {
+     "field": "followUp",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "readyForPickup",
+    "label": "Vehicles ready for pickup",
+    "kind": "countWhere",
+    "entity": "jobs",
+    "where": {
+     "field": "stage",
+     "op": "eq",
+     "value": "Ready for pickup"
+    }
+   },
+   {
+    "id": "unpaidAmount",
+    "label": "Unpaid amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "owed",
+    "money": true,
+    "where": {
+     "field": "status",
+     "op": "neq",
+     "value": "Paid"
+    }
+   },
+   {
+    "id": "overdueAmount",
+    "label": "Overdue amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "owed",
+    "money": true,
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   }
+  ]
+ }
+}

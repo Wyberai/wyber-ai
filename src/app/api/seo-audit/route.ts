@@ -1,15 +1,19 @@
+import { overAiAllowance } from '@/lib/ai-allowance'
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models';
+import { loggedFetch } from '@/lib/ai-usage'
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const tooMany = await overAiAllowance(user.id)
+  if (tooMany) return tooMany
 
   const { url, files } = await req.json();
 
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  const res = await loggedFetch('app/api/seo-audit', 'https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY!, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({

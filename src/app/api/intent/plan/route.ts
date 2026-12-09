@@ -1,14 +1,15 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { createAnthropic } from '@/lib/ai-usage'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 import { createAdminClient } from '@/lib/supabase/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { intentAvailable, clientIp, ANON_ID_RE } from '@/lib/intent/server'
 import { sanitizeVisitorText, isClassifiable } from '@/lib/intent/classify'
 import { detectScriptLang, isIntentLang } from '@/lib/intent/lang'
 import { PLAN_SYSTEM_PROMPT, buildPlanMessage, parsePlan } from '@/lib/intent/plan'
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeholder' })
+const client = createAnthropic('app/api/intent/plan', { apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeholder' })
 
 // "What we'd build first": a short sketch of the visitor's own app, shown after
 // their words have been understood. Flag-gated and India-only (404 elsewhere).
@@ -17,7 +18,7 @@ const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeho
 export async function POST(req: NextRequest) {
   if (!(await intentAvailable(req))) return new NextResponse(null, { status: 404 })
 
-  if (!rateLimit(`intent-plan:${clientIp(req)}`, 10, 60_000).allowed) {
+  if (!(await rateLimitDb(`intent-plan:${clientIp(req)}`, 10, 60_000)).allowed) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
   }
 

@@ -1,3 +1,4 @@
+import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { requireOrgCapability, type OrgRole } from '@/lib/orgs/rbac'
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest, { params }: Params) {
 
   if (!existingUser) {
     // No account yet — record nothing server-side beyond the invite email; they'll join via SSO/signup later.
-    sendTeamInviteEmail(email, user!.email ?? 'A teammate', org?.name ?? 'your team', `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com'}/dashboard`).catch(() => {})
+    afterAnswer(sendTeamInviteEmail(email, user!.email ?? 'A teammate', org?.name ?? 'your team', `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com'}/dashboard`).catch(() => {}))
     return NextResponse.json({ invited: true, pending: true })
   }
 
@@ -59,7 +60,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     after: { email, role }, req,
   }).catch(() => {})
 
-  sendTeamInviteEmail(email, user!.email ?? 'A teammate', org?.name ?? 'your team', `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com'}/dashboard`).catch(() => {})
+  afterAnswer(sendTeamInviteEmail(email, user!.email ?? 'A teammate', org?.name ?? 'your team', `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://wyberai.com'}/dashboard`).catch(() => {}))
 
   return NextResponse.json({ member: inserted, invited: true })
 }
