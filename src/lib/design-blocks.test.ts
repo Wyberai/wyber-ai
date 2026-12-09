@@ -60,7 +60,7 @@ describe('swapping a section', { timeout: 60_000 }, () => {
         if (r.ok) expect(await compiles(r.written['src/App.tsx']), to.id).toBe(true)
       }
     }
-  }, 60_000)
+  }, 180_000) // 14 s alone, over a minute when the whole suite runs at once
   it('refuses to swap a hero for a footer', () => {
     expect(swapSection(files, 'src/App.tsx', 'HeroCentered', 'FooterGiant').ok).toBe(false)
   })

@@ -38,7 +38,8 @@ export async function GET(req: NextRequest) {
   } catch (err) {
     const errMsg = err instanceof Error ? err.message : JSON.stringify(err)
     console.error('Agents API error:', errMsg)
-    return NextResponse.json({ error: errMsg, agents: [], total: 0 }, { status: 500 })
+    // The database's own text is for our logs, not for whoever asked.
+    return NextResponse.json({ error: 'Could not load the list. Try again in a moment.', agents: [], total: 0 }, { status: 500 })
   }
 }
 
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest) {
     data?.forEach(r => { counts[r.category] = (counts[r.category] || 0) + 1 })
     return NextResponse.json({ categories: counts })
   } catch (err) {
-    const errMsg2 = err instanceof Error ? err.message : JSON.stringify(err)
-    return NextResponse.json({ error: errMsg2, categories: {} }, { status: 500 })
+    console.error('Agents API error:', err instanceof Error ? err.message : JSON.stringify(err))
+    return NextResponse.json({ error: 'Could not load the list. Try again in a moment.', categories: {} }, { status: 500 })
   }
 }

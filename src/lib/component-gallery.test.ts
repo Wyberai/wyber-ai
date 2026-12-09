@@ -23,7 +23,7 @@ describe('the design options gallery', () => {
       const file = previewFilesFor(o)['src/App.tsx'].content
       await expect(transform(file, { loader: 'tsx' }), o.id).resolves.toBeTruthy()
     }
-  })
+  }, 60_000) // 0.3 s alone, but over the 5 s default when the whole suite runs at once
   it('each option really renders: bundled with the real sections library and rendered to HTML', async () => {
     const { build } = await import('esbuild')
     const { mkdtempSync, writeFileSync, mkdirSync } = await import('node:fs')
