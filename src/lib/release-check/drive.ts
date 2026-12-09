@@ -122,6 +122,15 @@ export async function driveApp(browser: Browser, brief: Brief, model: AppModel, 
       if (problem) failures.push(problem)
       else added.push(entity)
     }
+    // A SaaS also needs a screen for whoever owns it, kept out of the customers' menu.
+    if (enter) {
+      const menu = await page.evaluate(() => [...document.querySelectorAll('aside button, aside a')].map(e => (e.textContent ?? '').trim()))
+      if (menu.includes('Overview')) failures.push("the owner's overview is in the customer's menu")
+      if (!(await press(page, 'owner console'))) failures.push('no way to the owner console')
+      const seen = await bodyText(page)
+      if (!/made-up customers/.test(seen) || !/Demo customer A/.test(seen)) failures.push('the owner console does not show its marked sample customers')
+      if (!(await press(page, 'pause')) || !/Resume/.test(await bodyText(page))) failures.push('cannot pause a customer in the owner console')
+    }
     const run = model.billRun
     if (run) {
       // The daily round: one tap on the home screen marks one more for that person.

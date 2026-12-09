@@ -483,53 +483,6 @@ export default function SettingsPage({ state, store, onDelete, go }: { state: Sa
 }
 `
 
-export const ADMIN_TSX = String.raw`import { useState } from 'react'
-import { Badge, Button, Card, StatBlock } from '../wyber-ui'
-import { CURRENCY, PLANS, planById, priceLabel } from '../plans'
-import type { SaasState, SubscriptionResult } from '../lib/saas'
-import { PageHeader } from './parts'
-
-// Demo customers are worked out from the plans, labelled Demo everywhere and never mixed with the stored subscription.
-const DEMO_NAMES = ['Demo customer A', 'Demo customer B', 'Demo customer C', 'Demo customer D', 'Demo customer E']
-const demoCustomers = () => DEMO_NAMES.map((n, i) => ({ name: n, plan: PLANS[i % PLANS.length].id, status: i === 4 ? 'past_due' : 'active' }))
-
-export default function AdminPage({ state, sub, planId }: { state: SaasState; sub: SubscriptionResult | null; planId: string }) {
-  const [demo, setDemo] = useState(false)
-  const stored = sub && sub.state === 'ok' ? sub.subscription : null
-  const rows = demo ? demoCustomers() : stored ? [{ name: state.workspace ? state.workspace.name : 'This workspace', plan: stored.plan, status: stored.status }] : []
-  const paying = rows.filter(r => r.status === 'active' || r.status === 'trialing')
-  const priced = paying.every(r => planById(r.plan).price !== null)
-  const mrr = paying.reduce((n, r) => { const p = planById(r.plan); return n + (p.price === null ? 0 : p.period === 'year' ? p.price / 12 : p.price) }, 0)
-  const label = demo ? 'Demo' : 'Stored'
-  return (
-    <div className="max-w-4xl space-y-6">
-      <PageHeader title="Owner overview" intro="Users, plans and monthly recurring revenue, worked out from stored subscriptions. Figures marked Demo are examples, not real customers." />
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variant={demo ? 'primary' : 'outline'} size="sm" onClick={() => setDemo(d => !d)}>{demo ? 'Hide demo figures' : 'Show demo figures'}</Button>
-        <Badge variant="outline">{label}</Badge>
-      </div>
-      <section aria-label="Overview" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Card className="p-5"><StatBlock value={demo ? rows.length : state.members.length} label={demo ? 'Customers (demo)' : 'Users in this workspace'} /></Card>
-        <Card className="p-5"><StatBlock value={paying.length} label={demo ? 'Paying (demo)' : 'Paying workspaces'} /></Card>
-        <Card className="p-5"><StatBlock value={priced ? CURRENCY + Math.round(mrr).toLocaleString('en-IN') : 'Not set'} label={demo ? 'Monthly revenue (demo)' : 'Monthly revenue'} /></Card>
-        <Card className="p-5"><StatBlock value={planById(planId).name} label="This workspace plan" /></Card>
-      </section>
-      {!priced ? <p className="text-sm text-muted-foreground" role="status">Revenue shows once every paying plan has a price in src/plans.ts. Prices are never guessed.</p> : null}
-      <Card className="divide-y divide-border p-0">
-        {rows.length === 0 ? <p className="p-5 text-sm text-muted-foreground">No stored subscriptions yet. They appear here after a verified payment. Use Show demo figures to see how this page looks with customers.</p> : null}
-        {rows.map(r => (
-          <div key={r.name} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
-            <span className="text-foreground">{r.name}</span>
-            <span className="text-muted-foreground">{planById(r.plan).name + ', ' + priceLabel(planById(r.plan))}</span>
-            <Badge variant={r.status === 'past_due' ? 'destructive' : 'outline'}>{(demo ? 'Demo, ' : '') + r.status.replace('_', ' ')}</Badge>
-          </div>
-        ))}
-      </Card>
-    </div>
-  )
-}
-`
-
 export const LEGAL_TSX = String.raw`import { OWNER } from '../owner-details'
 import { APP } from '../schema'
 

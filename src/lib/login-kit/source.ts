@@ -184,6 +184,7 @@ export function createCloud(device: Device) {
   const reason = (data: any) => String((data && (data.msg || data.error_description || data.message)) || 'That did not work. Try again.')
 
   return {
+    token,
     session: () => session,
     state: () => state,
     subscribe(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn) } },
@@ -236,7 +237,7 @@ export const SAVE_WORDS: Record<SaveState, string> = {
 
 export const WEB_GATE_TSX = String.raw`import React, { Fragment, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createCloud, SAVE_WORDS } from './core'
-import { APP_NAME, LOCK } from './config'
+import { APP_NAME, LOCK, SUPABASE_URL, SUPABASE_KEY } from './config'
 import './login.css'
 
 // The app keeps saving to the browser exactly as before; this notes what it saves, so it can be copied to the person's account.
@@ -320,6 +321,8 @@ export default function LoginGate({ children }: { children: ReactNode }) {
   const session = cloud.session()
   // Lets the app skip its own pretend sign-up when someone is really signed in.
   ;(window as any).__WYBER_USER__ = session ? { email: session.user.email } : undefined
+  // For screens of the app's own that call the database, such as an owner console. Public address and key only.
+  ;(window as any).__WYBER_DB__ = session ? { url: SUPABASE_URL, key: SUPABASE_KEY, token: () => cloud.token() } : undefined
   const locked = LOCK === 'all' || (typeof LOCK === 'string' && hash.startsWith(LOCK))
   if (!session && (locked || hash === ACCOUNT)) {
     return <div className="wl">{locked ? null : <a className="wl-back" href="#/">Back</a>}<SignInForm /></div>

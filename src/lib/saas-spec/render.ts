@@ -12,7 +12,9 @@ import { renderProductApp } from './render-product'
 import { renderSite } from './render-site'
 import { EMAIL_TS, CHECKOUT_TS, HTTP_TS, STATUS_TS, STORE_TS, SUBSCRIPTION_TS, WEBHOOK_TS } from './templates-api'
 import { SAAS_TS } from './templates-core'
-import { ADMIN_TSX, authTsx, BILLING_TSX, CHECKLIST_TSX, LEGAL_TSX, PARTS_TSX, SETTINGS_TSX, SETUP_TSX, TEAM_TSX } from './templates-pages'
+import { OWNER_CONSOLE_TSX } from './owner-console'
+import { OWNER_SQL, OWNER_SQL_PATH } from './owner-sql'
+import { authTsx, BILLING_TSX, CHECKLIST_TSX, LEGAL_TSX, PARTS_TSX, SETTINGS_TSX, SETUP_TSX, TEAM_TSX } from './templates-pages'
 import type { SaasModel, SaasSpec } from './types'
 
 const PRINT_CSS = `section[id] { scroll-margin-top: 5rem; }
@@ -88,7 +90,8 @@ export function renderSaas(spec: SaasSpec, model: SaasModel, copy: SiteCopy, opt
       'src/saas/BillingPage.tsx': BILLING_TSX,
       'src/saas/SetupPage.tsx': SETUP_TSX,
       'src/saas/SettingsPage.tsx': SETTINGS_TSX,
-      'src/saas/AdminPage.tsx': ADMIN_TSX,
+      'src/saas/AdminPage.tsx': OWNER_CONSOLE_TSX,
+      [OWNER_SQL_PATH]: OWNER_SQL,
       'src/saas/Checklist.tsx': CHECKLIST_TSX,
       'src/saas/Legal.tsx': LEGAL_TSX,
       [BACKEND_SQL_PATH]: renderBackendSql(app),

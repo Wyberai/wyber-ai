@@ -20,7 +20,7 @@ export function renderProductApp(app: AppModel, opts: { tools?: boolean } = {}):
     id: e.id, label: e.label,
     icon: e.fields.some(f => f.type === 'ref') && !e.status && !e.due ? 'ListChecks' : iconFor(e.label + ' ' + e.singular),
   }))
-  const icons = [...new Set([...entityNav.map(n => n.icon), 'Home', 'History', 'UserPlus', 'CreditCard', 'Plug', 'Settings', 'LayoutDashboard', 'Menu', 'LogOut'])].sort()
+  const icons = [...new Set([...entityNav.map(n => n.icon), 'Home', 'History', 'UserPlus', 'CreditCard', 'Plug', 'Settings', 'Menu', 'LogOut'])].sort()
   const entityNavJs = entityNav.map(n => `  { id: ${JSON.stringify(n.id)}, label: ${JSON.stringify(n.label)}, icon: <${n.icon} size={18} aria-hidden="true" /> }`).join(',\n')
   void opts
   return `import { useEffect, useRef, useState } from 'react'
@@ -197,7 +197,7 @@ export default function ProductApp() {
     { id: 'history', label: 'History', icon: <History size={18} aria-hidden="true" /> },
     { id: 'team', label: 'Team', icon: <UserPlus size={18} aria-hidden="true" /> },
     { id: 'billing', label: 'Billing', icon: <CreditCard size={18} aria-hidden="true" /> },
-    ...(manage ? [{ id: 'setup', label: 'Setup', icon: <Plug size={18} aria-hidden="true" /> }, { id: 'admin', label: 'Overview', icon: <LayoutDashboard size={18} aria-hidden="true" /> }] : []),
+    ...(manage ? [{ id: 'setup', label: 'Setup', icon: <Plug size={18} aria-hidden="true" /> }] : []),
     { id: 'settings', label: 'Settings', icon: <Settings size={18} aria-hidden="true" /> },
   ]
   const liveMoney = isConnected(status, 'payments') && isConnected(status, 'database')
@@ -213,7 +213,8 @@ export default function ProductApp() {
     : view === 'team' ? <TeamPage state={saas} onState={setSaas} planId={planId} status={status} onLimit={text => setNotice({ title: 'Plan limit reached', text, plans: true })} />
     : view === 'billing' ? <BillingPage state={saas} planId={planId} sub={sub} onRefresh={refreshSub} status={status} usage={usage} />
     : view === 'setup' && manage ? <SetupPage status={status} onStatus={setStatus} />
-    : view === 'admin' && manage ? <AdminPage state={saas} sub={sub} planId={planId} />
+    // The product owner's screen: not in any customer's menu. With a real database, its rules decide who sees anything.
+    : view === 'owner' ? <AdminPage />
     : view === 'settings' ? <SettingsPage state={saas} store={store} onDelete={deleteAccount} go={go} />
     : (() => { const e = entityOf(view); return e ? <EntityPage key={e.id} entity={e} api={api} /> : <HomePage api={api} /> })()
 
@@ -253,7 +254,7 @@ export default function ProductApp() {
         {role !== 'owner' && roleNote(role) ? <p className="border-b border-border bg-muted px-4 py-2 text-xs text-muted-foreground md:px-8" role="status" data-noprint>{'You are viewing as ' + role + ' (demo). ' + roleNote(role)}</p> : null}
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-28 outline-none md:px-8 lg:pb-12">{page}</main>
         <footer className="border-t border-border px-4 py-4 text-xs text-muted-foreground md:px-8 lg:pb-4" data-noprint>
-          <a className="underline underline-offset-4" href="#/terms">Terms</a> · <a className="underline underline-offset-4" href="#/privacy">Privacy policy</a> · <a className="underline underline-offset-4" href="#/">Product site</a>
+          <a className="underline underline-offset-4" href="#/terms">Terms</a> · <a className="underline underline-offset-4" href="#/privacy">Privacy policy</a> · <a className="underline underline-offset-4" href="#/">Product site</a> · <a className="underline underline-offset-4" href="#/app/owner">Owner console</a>
         </footer>
       </div>
 
