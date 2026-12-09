@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { Composio } from '@composio/core'
+import { composioMessage, isToolkitName, withTimeout } from '@/lib/composio-safe'
 
 // Cache of authConfigId per toolkit slug (no need to recreate each time)
 const authConfigCache = new Map<string, string>()
@@ -14,6 +15,7 @@ export async function GET(req: NextRequest) {
 
   const toolkit = req.nextUrl.searchParams.get('toolkit')?.toLowerCase()
   if (!toolkit) return NextResponse.json({ error: 'toolkit param required' }, { status: 400 })
+  if (!isToolkitName(toolkit)) return NextResponse.json({ error: 'That is not a service we can connect.' }, { status: 400 })
 
   const adminKey = process.env.COMPOSIO_API_KEY
   if (!adminKey) return NextResponse.json({ error: 'COMPOSIO_API_KEY not configured' }, { status: 503 })
@@ -25,14 +27,14 @@ export async function GET(req: NextRequest) {
     let authConfigId = authConfigCache.get(toolkit)
 
     if (!authConfigId) {
-      const existing = await composio.authConfigs.list({ toolkit })
+      const existing = await withTimeout(composio.authConfigs.list({ toolkit }))
       authConfigId = existing.items?.[0]?.id
 
       if (!authConfigId) {
-        const created = await composio.authConfigs.create(toolkit, {
+        const created = await withTimeout(composio.authConfigs.create(toolkit, {
           type: 'use_composio_managed_auth',
           name: `${toolkit} (Composio managed)`,
-        })
+        }))
         authConfigId = created.id
       }
 
@@ -44,11 +46,11 @@ export async function GET(req: NextRequest) {
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://wyberai.com'
     const callbackUrl = `${appUrl}/api/composio/callback?toolkit=${encodeURIComponent(toolkit)}`
 
-    const connectionRequest = await composio.connectedAccounts.link(
+    const connectionRequest = await withTimeout(composio.connectedAccounts.link(
       user.id,
       authConfigId!,
       { callbackUrl }
-    )
+    ))
 
     return NextResponse.json({
       redirectUrl: connectionRequest.redirectUrl,
@@ -56,6 +58,7 @@ export async function GET(req: NextRequest) {
       toolkit,
     })
   } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    console.error('[composio/connect] failed:', String(err).slice(0, 300))
+    return NextResponse.json({ error: composioMessage(err) }, { status: 502 })
   }
 }

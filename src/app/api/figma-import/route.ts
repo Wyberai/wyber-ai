@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models';
 import { loggedFetch } from '@/lib/ai-usage'
+import { FIGMA_AI_TIMEOUT_MS, importFromFigma } from '@/lib/figma-import'
+
+const FIGMA_SYSTEM = `You are an expert at converting Figma designs to React/Next.js code. Given a Figma file structure, generate a production-ready React component with inline styles. Extract colors, typography, spacing, layout, and component structure. Return ONLY the React component code, no explanation, no markdown. Export as default.`
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
@@ -21,32 +24,31 @@ export async function POST(req: NextRequest) {
   const token = figmaToken || process.env.FIGMA_ACCESS_TOKEN;
   if (!token) return NextResponse.json({ error: 'Figma access token required.' }, { status: 400 });
 
-  try {
-    const res = await fetch(`https://api.figma.com/v1/files/${fileKey}`, {
-      headers: { 'X-Figma-Token': token },
-    });
-    if (!res.ok) return NextResponse.json({ error: 'Failed to fetch Figma file. Check your token and URL.' }, { status: 400 });
-
-    const figmaData = await res.json();
-    const fileName = figmaData.name || 'Figma Import';
-    const pages = figmaData.document?.children || [];
-
-    const claudeRes = await loggedFetch('app/api/figma-import', 'https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY!, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({
-        model: CHEAP_MODEL,
-        thinking: CHEAP_THINKING,
-        max_tokens: 4000,
-        system: `You are an expert at converting Figma designs to React/Next.js code. Given a Figma file structure, generate a production-ready React component with inline styles. Extract colors, typography, spacing, layout, and component structure. Return ONLY the React component code, no explanation, no markdown. Export as default.`,
-        messages: [{ role: 'user', content: `Convert this Figma design to React. File: "${fileName}"\n\nStructure:\n${JSON.stringify(pages[0] || {}, null, 2).slice(0, 8000)}` }],
-      }),
-    });
-
-    const claudeData = await claudeRes.json();
-    const code = claudeData.content?.[0]?.text || '';
-    return NextResponse.json({ fileName, code, pages: pages.map((p: any) => ({ name: p.name, id: p.id })) });
-  } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 });
-  }
+  const out = await importFromFigma({
+    fileKey, token,
+    write: async (fileName, structure) => {
+      try {
+        const claudeRes = await loggedFetch('app/api/figma-import', 'https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY!, 'anthropic-version': '2023-06-01' },
+          signal: AbortSignal.timeout(FIGMA_AI_TIMEOUT_MS),
+          body: JSON.stringify({
+            model: CHEAP_MODEL,
+            thinking: CHEAP_THINKING,
+            max_tokens: 4000,
+            system: FIGMA_SYSTEM,
+            messages: [{ role: 'user', content: `Convert this Figma design to React. File: "${fileName}"\n\nStructure:\n${structure}` }],
+          }),
+        })
+        if (!claudeRes.ok) return { ok: false as const, status: claudeRes.status }
+        const claudeData = await claudeRes.json().catch(() => ({}))
+        const text = Array.isArray(claudeData.content) ? claudeData.content.find((b: { type?: string }) => b.type === 'text')?.text : ''
+        return { ok: true as const, text: String(text ?? '') }
+      } catch {
+        return { ok: false as const, status: 0 }
+      }
+    },
+  })
+  if (!out.ok) return NextResponse.json({ error: out.error }, { status: out.status })
+  return NextResponse.json({ fileName: out.fileName, code: out.code, pages: out.pages })
 }

@@ -1,5 +1,6 @@
 // The real database, Composio and email behind the handler. Server only.
 import { Composio } from '@composio/core'
+import { withTimeout } from '@/lib/composio-safe'
 import { sendEmail } from '@/lib/email/transport'
 import { rateLimitDb } from '@/lib/rate-limit-db'
 import { readChoices, destination, FORMS_SERVICE, type DestinationId, type Job } from './destinations'
@@ -30,13 +31,13 @@ const composio = () => {
 
 /** Runs one action on the owner's own signed-in account. Composio renews the sign-in itself. */
 export async function runJob(ownerId: string, job: Job): Promise<void> {
-  const result = await composio().tools.execute(job.action, { userId: ownerId, arguments: job.arguments, dangerouslySkipVersionCheck: true }) as { successful?: boolean; error?: unknown }
+  const result = await withTimeout(composio().tools.execute(job.action, { userId: ownerId, arguments: job.arguments, dangerouslySkipVersionCheck: true }), 25_000) as { successful?: boolean; error?: unknown }
   if (result && result.successful === false) throw new Error(String(result.error ?? 'The service refused it.').slice(0, 200))
 }
 
 /** Which of the owner's sign-ins are working now, by toolkit name. */
 export async function activeToolkits(ownerId: string): Promise<Set<string>> {
-  const accounts = await composio().connectedAccounts.list({ userIds: [ownerId] })
+  const accounts = await withTimeout(composio().connectedAccounts.list({ userIds: [ownerId] }), 15_000)
   return new Set((accounts.items ?? []).filter((a: { status?: string }) => a.status === 'ACTIVE').map((a: { toolkit?: { slug?: string } }) => String(a.toolkit?.slug ?? '').toLowerCase()))
 }
 
