@@ -199,7 +199,7 @@ export function requestFor(option: GalleryOption): string {
   return `Change the ${option.category.toLowerCase()} section to the "${option.label}" design (${option.id} from the Wyber sections). Keep all my text, pictures and details exactly as they are.`
 }
 
-export const BROWSE_NOTE = 'Browsing is free. Open Components in the editor to apply one in a click: 5 credits for a small piece, 10 for a page section, 20 for a video or scroll design. You pay once per design in a project.'
+export const BROWSE_NOTE = 'Browsing is free. Open Components in the editor to apply one in a click: most pieces cost 2 to 10 credits depending on their size, and a video or scroll design is 20. You pay once per design in a project.'
 
 /** Every option must be a name the sections library really exports. */
 export const GALLERY_NAMES_KNOWN = GALLERY.every(o => o.from ? LIBRARIES[o.from].includes(`export function ${o.id}(`) : (WYBER_SECTION_NAMES as readonly string[]).includes(o.id))
