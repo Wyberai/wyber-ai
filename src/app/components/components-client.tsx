@@ -63,7 +63,7 @@ export default function ComponentsClient() {
             <div style={{ ...card, padding: 16, marginTop: 14 }}>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
                 <div style={{ fontSize: 15, fontWeight: 700 }}>{selected.label}</div>
-                <span style={{ fontSize: 12, color: '#8797ab' }}>{selected.category} · {blockPrice(selected.category)} credits to apply</span>
+                <span style={{ fontSize: 12, color: '#8797ab' }}>{selected.category} · {blockPrice(selected.category, selected.id)} credits to apply</span>
                 <span style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button type="button" style={btn} onClick={() => copy('request')}>{copied === 'request' ? 'Copied' : 'Copy my request for the editor'}</button>
                   <button type="button" style={{ ...btn, background: 'transparent', color: '#c8d3e0', border: '1px solid rgba(255,255,255,0.14)' }} onClick={() => copy('code')}>{copied === 'code' ? 'Copied' : 'Copy the code'}</button>
