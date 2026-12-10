@@ -110,3 +110,14 @@ describe('the view is never a permission', () => {
     expect(read('src/app/settings/settings-client.tsx')).toContain('<DeveloperModeSetting />')
   })
 })
+
+describe('a phone app gets phone versions of Launch, Social, Insights and Money', () => {
+  it('lists them for everyone in the phone editor, ahead of Publish', () => {
+    for (const tool of ['launch', 'social', 'insights', 'money'] as const) expect(MOBILE_TOOLS[tool]).toBe('everyone')
+    expect(read('src/components/editor/MobileRightPanel.tsx')).toContain("['history', 'blocks', 'knowledge', 'launch', 'store', 'social', 'insights', 'money', 'publish']")
+  })
+  it('sends the web editor\'s names for these tools to their phone versions', () => {
+    const panel = read('src/components/editor/MobileRightPanel.tsx')
+    expect(panel).toContain("tab === 'actions' ? 'launch' : tab === 'analytics' ? 'insights' : tab === 'payments' ? 'money'")
+  })
+})

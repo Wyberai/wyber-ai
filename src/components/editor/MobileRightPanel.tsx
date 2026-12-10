@@ -250,10 +250,15 @@ const RlsScanPanel = dynamic(() => import('./RlsScanPanel').then(m => ({ default
 const WyberCloudScanPanel = dynamic(() => import('./WyberCloudScanPanel').then(m => ({ default: m.WyberCloudScanPanel })), { ssr: false })
 const KnowledgePanel = dynamic(() => import('./KnowledgePanel').then(m => ({ default: m.KnowledgePanel })), { ssr: false })
 const VersionHistory = dynamic(() => import('./VersionHistory').then(m => ({ default: m.VersionHistory })), { ssr: false })
+const ReadinessPanel = dynamic(() => import('./ReadinessPanel').then(m => ({ default: m.ReadinessPanel })), { ssr: false })
+const SocialPanel = dynamic(() => import('./SocialPanel').then(m => ({ default: m.SocialPanel })), { ssr: false })
+const InsightsPanel = dynamic(() => import('./InsightsPanel').then(m => ({ default: m.InsightsPanel })), { ssr: false })
+const FinancialsPanel = dynamic(() => import('./FinancialsPanel').then(m => ({ default: m.FinancialsPanel })), { ssr: false })
+const StoreListingPanel = dynamic(() => import('./StoreListingPanel').then(m => ({ default: m.StoreListingPanel })), { ssr: false })
 const CodeEditor = dynamic(() => import('./CodeEditor').then(m => ({ default: m.CodeEditor })), { ssr: false })
 
 type ExtraTab = 'code' | 'store' | 'publish'
-type SharedTab = 'database' | 'cloud' | 'github' | 'security' | 'knowledge' | 'history' | 'blocks'
+type SharedTab = 'database' | 'cloud' | 'github' | 'security' | 'knowledge' | 'history' | 'blocks' | 'launch' | 'social' | 'insights' | 'money'
 type Tab = SharedTab | ExtraTab
 
 type ShellKey = keyof typeof EDITOR_SHELL_STRINGS['en']
@@ -267,6 +272,11 @@ const SHARED_TABS: { id: SharedTab; labelKey: ShellKey; descKey: ShellKey }[] = 
   { id: 'knowledge', labelKey: 'rpTabKnowledgeLabel', descKey: 'rpTabKnowledgeDesc' },
   { id: 'history', labelKey: 'rpTabHistoryLabel', descKey: 'rpTabHistoryDesc' },
   { id: 'blocks', labelKey: 'rpTabBlocksLabel', descKey: 'rpTabBlocksDesc' },
+  // Phone versions of what the web editor has: is it ready, posts for social media, how it is doing, and money (RevenueCat).
+  { id: 'launch', labelKey: 'rpTabActionsLabel', descKey: 'rpTabActionsDesc' },
+  { id: 'social', labelKey: 'rpTabSocialLabel', descKey: 'rpTabSocialDesc' },
+  { id: 'insights', labelKey: 'rpTabAnalyticsLabel', descKey: 'rpTabAnalyticsDesc' },
+  { id: 'money', labelKey: 'rpTabPaymentsLabel', descKey: 'rpTabPaymentsDesc' },
 ]
 
 const TAB_IDS: string[] = [...SHARED_TABS.map(d => d.id), 'code', 'store', 'publish']
@@ -277,8 +287,9 @@ const EXTRA_ICONS: Record<ExtraTab, ReactElement> = {
   publish: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3" /><path d="m7 8 5-5 5 5" /><path d="M5 21h14" /></svg>,
 }
 
+const ICON_OF: Partial<Record<Tab, string>> = { launch: 'actions', insights: 'analytics', money: 'payments' }
 const iconFor = (id: Tab): ReactElement =>
-  id === 'database' ? CLOUD_ICON_ACCENT : id === 'code' || id === 'store' || id === 'publish' ? EXTRA_ICONS[id] : TAB_ICONS[id]
+  id === 'database' ? CLOUD_ICON_ACCENT : id === 'code' || id === 'store' || id === 'publish' ? EXTRA_ICONS[id] : TAB_ICONS[ICON_OF[id] ?? id]
 
 // Read-only: nothing saves a hand edit made here, so an editable box would lose it on reload.
 function CodeView() {
@@ -329,7 +340,7 @@ export function MobileRightPanel({ projectId, projectName, userId, githubRepo, l
   ]
   const business = { label: ts('rpTabBusinessLabel'), desc: ts('rpTabBusinessDesc') }
   const tabs = view === 'developer' ? everyTool : [
-    ...(['history', 'blocks', 'knowledge', 'store', 'publish'] as Tab[]).map(id => ({ ...everyTool.find(tab => tab.id === id)!, ...(id === 'knowledge' ? business : {}) })),
+    ...(['history', 'blocks', 'knowledge', 'launch', 'store', 'social', 'insights', 'money', 'publish'] as Tab[]).map(id => ({ ...everyTool.find(tab => tab.id === id)!, ...(id === 'knowledge' ? business : {}) })),
     ...everyTool.filter(tab => tab.id === active && !isShown(MOBILE_TOOLS[tab.id], view)).map(tab => (tab.id === 'security' && !wyberCloudConnected ? { ...tab, desc: PLAIN_SECURITY_HEADING } : tab)),
   ]
   const current = tabs.find(tab => tab.id === active) ?? tabs[0]
@@ -337,7 +348,9 @@ export function MobileRightPanel({ projectId, projectName, userId, githubRepo, l
   useEffect(() => {
     const openTab = (e: Event) => {
       const tab = (e as CustomEvent).detail
-      if (typeof tab === 'string' && TAB_IDS.includes(tab)) setActive(tab as Tab)
+      // The web editor's names for these tools (the Ready button, links from other screens) land on their phone versions.
+      const name = tab === 'actions' ? 'launch' : tab === 'analytics' ? 'insights' : tab === 'payments' ? 'money' : tab === 'images' ? null : tab
+      if (typeof name === 'string' && TAB_IDS.includes(name)) setActive(name as Tab)
     }
     window.addEventListener('wyber-open-panel-tab', openTab)
     return () => window.removeEventListener('wyber-open-panel-tab', openTab)
@@ -377,7 +390,11 @@ export function MobileRightPanel({ projectId, projectName, userId, githubRepo, l
             {active === 'knowledge' && <KnowledgePanel projectId={projectId} />}
             {active === 'history' && <div style={scroll}><VersionHistory projectId={projectId || ''} canPreview={false} /></div>}
             {active === 'code' && <CodeView />}
-            {active === 'store' && <StoreListing projectId={projectId} projectName={projectName} />}
+            {active === 'launch' && <div style={scroll}><ReadinessPanel /></div>}
+            {active === 'social' && <div style={scroll}><SocialPanel projectId={projectId} /></div>}
+            {active === 'insights' && <div style={scroll}><InsightsPanel projectId={projectId || ''} /></div>}
+            {active === 'money' && <div style={scroll}><FinancialsPanel projectId={projectId || ''} /></div>}
+            {active === 'store' && <div style={scroll}><StoreListingPanel projectId={projectId} /><details style={{ margin: '0 14px 14px' }}><summary style={{ cursor: 'pointer', fontSize: 12, color: '#8797ab' }}>Build settings for the stores (EAS)</summary><StoreListing projectId={projectId} projectName={projectName} /></details></div>}
             {active === 'publish' && <><div style={{ flexShrink: 0, padding: '12px 14px 0' }}><PhoneWebPublish projectId={projectId || ''} /></div><div style={{ flexShrink: 0, padding: '12px 14px 0' }}><CrashReportsCard projectId={projectId || ''} mobile /></div><PublishGuide /></>}
           </ErrorBoundary>
         </div>

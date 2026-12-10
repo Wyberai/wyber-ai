@@ -58,9 +58,9 @@ export const PREVIEW_BAR: Record<'clickToChange' | 'refresh' | 'newTab' | 'scree
   clickToChange: 'everyone', refresh: 'everyone', newTab: 'everyone', screenSize: 'everyone', buildTime: 'developer', bundler: 'developer',
 }
 
-export type MobileTool = 'database' | 'cloud' | 'github' | 'security' | 'knowledge' | 'history' | 'blocks' | 'code' | 'store' | 'publish'
+export type MobileTool = 'database' | 'cloud' | 'github' | 'security' | 'knowledge' | 'history' | 'blocks' | 'code' | 'store' | 'publish' | 'launch' | 'social' | 'insights' | 'money'
 export const MOBILE_TOOLS: Record<MobileTool, Audience> = {
-  history: 'everyone', blocks: 'everyone', knowledge: 'everyone', store: 'everyone', publish: 'everyone',
+  history: 'everyone', blocks: 'everyone', knowledge: 'everyone', store: 'everyone', publish: 'everyone', launch: 'everyone', social: 'everyone', insights: 'everyone', money: 'everyone',
   code: 'developer', github: 'developer', database: 'developer', cloud: 'developer', security: 'developer',
 }
 
