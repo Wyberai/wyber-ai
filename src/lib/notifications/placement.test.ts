@@ -33,3 +33,20 @@ describe('social and reports never connect to the person\'s accounts', () => {
     }
   })
 })
+
+describe('the bell can be seen and read', () => {
+  const bell = read('src/components/shared/NotificationBell.tsx')
+  it('opens over the whole page, not inside the bar that holds it (a bar that clips would hide it)', () => {
+    expect(bell).toContain('createPortal(')
+    expect(bell).toContain("position: 'fixed'")
+    expect(bell).not.toContain("position: 'absolute', top: 'calc(100% + 8px)'")
+  })
+  it('counts only recent unread notices, and opening it counts as seeing them', () => {
+    expect(bell).toContain('unreadCount(notifications)')
+    expect(bell).toContain('void markAllRead()')
+  })
+  it('closes on Escape and on a click outside', () => {
+    expect(bell).toContain("e.key === 'Escape'")
+    expect(bell).toContain('panel.current?.contains(t)')
+  })
+})

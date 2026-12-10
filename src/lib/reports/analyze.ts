@@ -3,6 +3,7 @@
 // social network's post report. Every sentence comes from a number in the file; nothing is guessed. Pure: the same file gives the same answer.
 
 import { parseTables, toNumber, toSeconds, type Table } from './csv'
+import { plural, word } from '@/lib/plural'
 
 export type ReportKind = 'search-console' | 'ga4' | 'social'
 export interface Stat { label: string; value: string }
@@ -40,20 +41,20 @@ function searchConsole(tables: Table[]): Analysis {
     const list = queries.rows.map(r => ({ q: r[qi], clicks: num(r, ic) ?? 0, impr: num(r, ii) ?? 0, pos: ip >= 0 ? num(r, ip) : null })).filter(x => x.q)
     facts.topQueries = [...list].sort((a, b) => b.clicks - a.clicks || b.impr - a.impr).slice(0, 8).map(x => ({ q: short(x.q, 60), clicks: x.clicks, impressions: x.impr, position: x.pos }))
     const near = list.filter(x => x.pos != null && x.pos > 7 && x.pos <= 20 && x.impr >= 20).sort((a, b) => b.impr - a.impr).slice(0, 5)
-    if (near.length) findings.push({ title: 'Close to the first page', tone: 'good', detail: `${near.map(x => `"${short(x.q, 40)}" (position ${Math.round((x.pos ?? 0) * 10) / 10}, shown ${fmt(x.impr)} times)`).join('; ')}. A little more on your page about these can move them up.`, action: `My site shows up on Google just below the first page for these searches: ${near.map(x => `"${x.q}"`).join(', ')}. Improve the matching page(s): put the words in the title, the first heading and the first paragraph, and add a short helpful section answering the search.` })
+    if (near.length) findings.push({ title: 'Close to the first page', tone: 'good', detail: `${near.map(x => `"${short(x.q, 40)}" (position ${Math.round((x.pos ?? 0) * 10) / 10}, shown ${fmt(x.impr)} ${word(x.impr, 'time')})`).join('; ')}. A little more on your page about these can move them up.`, action: `My site shows up on Google just below the first page for these searches: ${near.map(x => `"${x.q}"`).join(', ')}. Improve the matching page(s): put the words in the title, the first heading and the first paragraph, and add a short helpful section answering the search.` })
     facts.nearFirstPage = near.map(x => x.q)
     const medianImpr = [...list].sort((a, b) => a.impr - b.impr)[Math.floor(list.length / 2)]?.impr ?? 0
     const low = list.filter(x => x.impr >= Math.max(50, medianImpr * 2) && pctOf(x.clicks, x.impr) < 2 && (x.pos ?? 0) <= 10).sort((a, b) => b.impr - a.impr).slice(0, 4)
-    if (low.length) findings.push({ title: 'Seen a lot, clicked rarely', tone: 'warn', detail: `${low.map(x => `"${short(x.q, 40)}" (${fmt(x.impr)} views, ${pctOf(x.clicks, x.impr)}% clicked)`).join('; ')}. People see you and choose someone else. The page title and description are what they read: make them say clearly what you offer.`, action: `People see my site on Google for ${low.map(x => `"${x.q}"`).join(', ')} but rarely click. Rewrite the page titles and meta descriptions for the matching pages so they say clearly what I offer, in under 60 and 155 characters, and keep them honest.` })
+    if (low.length) findings.push({ title: 'Seen a lot, clicked rarely', tone: 'warn', detail: `${low.map(x => `"${short(x.q, 40)}" (${fmt(x.impr)} ${word(x.impr, 'view')}, ${pctOf(x.clicks, x.impr)}% clicked)`).join('; ')}. People see you and choose someone else. The page title and description are what they read: make them say clearly what you offer.`, action: `People see my site on Google for ${low.map(x => `"${x.q}"`).join(', ')} but rarely click. Rewrite the page titles and meta descriptions for the matching pages so they say clearly what I offer, in under 60 and 155 characters, and keep them honest.` })
     facts.lowClickThrough = low.map(x => x.q)
     const unseen = list.filter(x => x.clicks === 0 && x.impr >= 30).length
-    if (unseen) findings.push({ title: 'Searches that never lead to a click', tone: 'info', detail: `${unseen} searches showed your site 30 or more times and got no clicks.` })
+    if (unseen) findings.push({ title: 'Searches that never lead to a click', tone: 'info', detail: `${plural(unseen, 'search', 'searches')} showed your site 30 or more times and got no clicks.` })
   }
   if (pages) {
     const pi = col(pages, /^(top pages|pages?|page)$/)
     const pc = col(pages, /^clicks$/)
     const best = pages.rows.map(r => ({ p: r[pi], c: num(r, pc) ?? 0 })).sort((a, b) => b.c - a.c).slice(0, 3)
-    if (best.length && best[0].c > 0) findings.push({ title: 'Your pages Google likes most', tone: 'good', detail: `${best.map(x => `${short(x.p, 60)} (${fmt(x.c)} clicks)`).join('; ')}. Keep these up to date and link to your other pages from them.` })
+    if (best.length && best[0].c > 0) findings.push({ title: 'Your pages Google likes most', tone: 'good', detail: `${best.map(x => `${short(x.p, 60)} (${fmt(x.c)} ${word(x.c, 'click')})`).join('; ')}. Keep these up to date and link to your other pages from them.` })
     facts.topPages = best.map(x => ({ page: short(x.p, 80), clicks: x.c }))
   }
   if (devices) {
@@ -106,9 +107,9 @@ function ga4(tables: Table[]): Analysis {
     const total = sum(list.map(x => x.v))
     facts.topPages = list.slice(0, 6).map(x => ({ page: short(x.p, 80), views: x.v, seconds: x.t }))
     if (total > 0) stats.push({ label: 'Page views', value: fmt(total) })
-    if (list[0]) findings.push({ title: 'Your most visited page', tone: 'info', detail: `${short(list[0].p, 70)} has ${fmt(list[0].v)} views (${pctOf(list[0].v, total)}% of all). Make sure it says what to do next, with one clear button.` })
+    if (list[0]) findings.push({ title: 'Your most visited page', tone: 'info', detail: `${short(list[0].p, 70)} has ${fmt(list[0].v)} ${word(list[0].v, 'view')} (${pctOf(list[0].v, total)}% of all). Make sure it says what to do next, with one clear button.` })
     const quick = list.filter(x => x.t != null && x.t < 10 && x.v >= Math.max(20, total * 0.05)).slice(0, 3)
-    if (quick.length) findings.push({ title: 'Busy pages people leave quickly', tone: 'warn', detail: `${quick.map(x => `${short(x.p, 50)} (${Math.round(x.t ?? 0)} seconds on average)`).join('; ')}. Check that the top of each page matches what brought people there.`, action: `These pages get many visits but people leave in under 10 seconds: ${quick.map(x => x.p).join(', ')}. Improve the top of each: a clear headline that says what it is, one sentence of proof, and one obvious button.` })
+    if (quick.length) findings.push({ title: 'Busy pages people leave quickly', tone: 'warn', detail: `${quick.map(x => `${short(x.p, 50)} (${plural(Math.round(x.t ?? 0), 'second')} on average)`).join('; ')}. Check that the top of each page matches what brought people there.`, action: `These pages get many visits but people leave in under 10 seconds: ${quick.map(x => x.p).join(', ')}. Improve the top of each: a clear headline that says what it is, one sentence of proof, and one obvious button.` })
   }
   if (events) {
     const ei = col(events, /^event name/), ci = col(events, /^event count/) >= 0 ? col(events, /^event count/) : col(events, /^(total users|users)$/)
@@ -159,7 +160,7 @@ function social(tables: Table[]): Analysis {
     facts.posts = posts.length; facts.avgEngagement = Math.round(avg * 10) / 10
     const top = [...posts].filter(p => p.impressions >= 20).sort((a, b) => b.er - a.er).slice(0, 3)
     if (top.length) {
-      findings.push({ title: 'Your best posts', tone: 'good', detail: top.map(p => `"${short(p.text || 'untitled', 70)}" (${Math.round(p.er * 10) / 10}% engaged, ${fmt(p.impressions)} views)`).join('; ') + '. Say more like these.', action: `My best social posts were: ${top.map(p => `"${short(p.text, 100)}"`).join('; ')}. Write five new posts in the same style and on the same themes, for my business, without inventing facts.` })
+      findings.push({ title: 'Your best posts', tone: 'good', detail: top.map(p => `"${short(p.text || 'untitled', 70)}" (${Math.round(p.er * 10) / 10}% engaged, ${fmt(p.impressions)} ${word(p.impressions, 'view')})`).join('; ') + '. Say more like these.', action: `My best social posts were: ${top.map(p => `"${short(p.text, 100)}"`).join('; ')}. Write five new posts in the same style and on the same themes, for my business, without inventing facts.` })
       facts.bestPosts = top.map(p => ({ text: short(p.text, 100), engagement: Math.round(p.er * 10) / 10, views: p.impressions }))
     }
     const worst = [...posts].filter(p => p.impressions >= 20).sort((a, b) => a.er - b.er)[0]

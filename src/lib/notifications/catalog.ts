@@ -2,6 +2,7 @@
 // drift apart. A notice never holds anything about a customer: no name, no email, no card detail. It says what happened and where to look.
 
 import { fmt } from '@/lib/financials/format'
+import { plural } from '@/lib/plural'
 
 export type Tone = 'good' | 'warn' | 'bad' | 'info'
 export type Icon = 'money' | 'bug' | 'chat' | 'rocket' | 'build' | 'bolt' | 'mail' | 'bell' | 'gift' | 'chart'
@@ -52,10 +53,10 @@ export function describeNotice(type: string, payload?: Payload): Notice | null {
     case 'preview_comment': return { title: 'New feedback', body: str(payload, 'message', 140) || 'Someone left feedback on your project.', tone: 'info', icon: 'chat', href: project(payload) }
     case 'build_complete': return { title: 'Build complete', body: 'Your app finished building and is ready to preview.', tone: 'good', icon: 'build', href: project(payload) }
     case 'published': return { title: 'Your project is live', body: str(payload, 'url', 120) || 'It is published.', tone: 'good', icon: 'rocket', href: safeHref(str(payload, 'url', 300)) ?? project(payload) }
-    case 'credits_low': { const b = num(payload, 'balance'); return { title: 'Running low on credits', body: b != null ? `You have ${b} credits left. Top up to keep building.` : 'You are running low on credits. Top up to keep building.', tone: 'warn', icon: 'bolt', href: '/pricing' } }
-    case 'referral': return { title: 'Referral reward', body: `You earned ${num(payload, 'credits') ?? ''} credits from a referral.`.replace('  ', ' '), tone: 'good', icon: 'gift', href: null }
+    case 'credits_low': { const b = num(payload, 'balance'); return { title: 'Running low on credits', body: b != null ? `You have ${plural(b, 'credit')} left. Top up to keep building.` : 'You are running low on credits. Top up to keep building.', tone: 'warn', icon: 'bolt', href: '/pricing' } }
+    case 'referral': return { title: 'Referral reward', body: `You earned ${plural(num(payload, 'credits') ?? 0, 'credit')} from a referral.`, tone: 'good', icon: 'gift', href: null }
     case 'weekly_digest': return { title: 'Your week on WyberAi', body: str(payload, 'message', 160) || 'See what you can build this week.', tone: 'info', icon: 'chart', href: null }
-    case 'scheduled_agent_skipped': return { title: 'Scheduled agent paused', body: `Skipped: only ${num(payload, 'credits_balance') ?? 0} credits left. Top up to resume.`, tone: 'warn', icon: 'bolt', href: safeHref(str(payload, 'upgrade_url', 200)) ?? '/pricing' }
+    case 'scheduled_agent_skipped': return { title: 'Scheduled agent paused', body: `Skipped: only ${plural(num(payload, 'credits_balance') ?? 0, 'credit')} left. Top up to resume.`, tone: 'warn', icon: 'bolt', href: safeHref(str(payload, 'upgrade_url', 200)) ?? '/pricing' }
     case 'scheduled_agent_ran': return { title: 'Your agent ran', body: 'Your scheduled agent just completed a run.', tone: 'info', icon: 'bolt', href: null }
     default: return null
   }
@@ -70,4 +71,32 @@ export function timeAgo(then: Date, now = Date.now()): string {
   if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`
   if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`
   return `${Math.floor(diff / 86_400_000)}d ago`
+}
+
+// ── What the bell shows and counts ───────────────────────────────────────────────────────────────────
+export interface Listed { id: string; type: string; payload: Record<string, unknown> | null; read: boolean; created_at: string }
+export interface Row<T extends Listed = Listed> { item: T; /** How many of the same notice are folded into this row. */ count: number; /** The ids of all of them, so marking one marks them all. */ ids: string[] }
+
+const RECENT_MS = 7 * 86_400_000
+
+/** The number on the bell: unread notices from the last week. A notice nobody opened for a week is not news, so it never inflates the number. */
+export function unreadCount(list: Listed[], now = Date.now()): number {
+  return list.filter(n => !n.read && now - Date.parse(n.created_at) < RECENT_MS).length
+}
+
+const sameThing = (a: Listed, b: Listed): boolean => {
+  if (a.type !== b.type) return false
+  const key = (n: Listed) => String(n.payload?.projectId ?? n.payload?.url ?? '')
+  return key(a) === key(b)
+}
+
+/** Folds the same notice repeated on the same day into one row with a count: five "Build complete" lines for one project are one line, "5 times". */
+export function foldRepeats<T extends Listed>(list: T[]): Row<T>[] {
+  const rows: Row<T>[] = []
+  for (const item of list) {
+    const last = rows[rows.length - 1]
+    if (last && sameThing(last.item, item) && last.item.created_at.slice(0, 10) === item.created_at.slice(0, 10) && last.item.type !== 'new_enquiry' && last.item.type !== 'app_error') { last.count++; last.ids.push(item.id); continue }
+    rows.push({ item, count: 1, ids: [item.id] })
+  }
+  return rows
 }

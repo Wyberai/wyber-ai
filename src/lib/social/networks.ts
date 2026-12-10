@@ -2,6 +2,8 @@
 // network: the person opens the network from here with the text filled in, and presses its own Post button.
 // (Signing in to read and publish is a separate step: each network has to approve the app first.)
 
+import { plural } from '@/lib/plural'
+
 export type NetworkId = 'linkedin' | 'x' | 'facebook' | 'instagram' | 'reddit'
 
 export interface Network {
@@ -48,14 +50,14 @@ export function problemsWith(network: NetworkId, post: Post): string[] {
   const text = post.text.trim()
   if (!text) out.push('Write something first.')
   const len = lengthOf(network, text)
-  if (len > n.maxChars) out.push(`${len - n.maxChars} characters too long for ${n.label} (${len} of ${n.maxChars}).`)
+  if (len > n.maxChars) out.push(`${plural(len - n.maxChars, 'character')} too long for ${n.label} (${len} of ${n.maxChars}).`)
   if (n.maxHashtags && hashtagsIn(text).length > n.maxHashtags && network !== 'instagram') out.push(`Too many hashtags for ${n.label}. Keep to ${n.maxHashtags}.`)
   if (network === 'instagram' && hashtagsIn(text).length > 30) out.push('Instagram allows at most 30 hashtags.')
   if (n.needsMedia && !post.media) out.push('Instagram needs a picture or video. Add one.')
   if (network === 'reddit') {
     const title = (post.title ?? '').trim()
     if (!title) out.push('Reddit needs a title.')
-    else if (title.length > (n.titleMax ?? 300)) out.push(`The title is ${title.length - (n.titleMax ?? 300)} characters too long.`)
+    else if (title.length > (n.titleMax ?? 300)) out.push(`The title is ${plural(title.length - (n.titleMax ?? 300), 'character')} too long.`)
   }
   return out
 }

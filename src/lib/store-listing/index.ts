@@ -3,6 +3,7 @@
 // When no writer is available a plain listing is made from the app's name and what it was asked to be.
 
 import type { ModelCall } from '@/lib/build-spec/types'
+import { plural } from '@/lib/plural'
 
 export const LIMITS = {
   apple: { name: 30, subtitle: 30, promo: 170, description: 4000, keywords: 100, whatsNew: 4000 },
@@ -39,8 +40,8 @@ export function tidyKeywords(raw: string): string {
 
 export function problems(l: Listing): { store: 'apple' | 'google'; field: string; text: string }[] {
   const out: { store: 'apple' | 'google'; field: string; text: string }[] = []
-  for (const [k, max] of Object.entries(LIMITS.apple)) { const v = l.apple[k as keyof Listing['apple']]; if (v.length > max) out.push({ store: 'apple', field: k, text: `${v.length - max} characters too long for the App Store (${v.length} of ${max}).` }) }
-  for (const [k, max] of Object.entries(LIMITS.google)) { const v = l.google[k as keyof Listing['google']]; if (v.length > max) out.push({ store: 'google', field: k, text: `${v.length - max} characters too long for Google Play (${v.length} of ${max}).` }) }
+  for (const [k, max] of Object.entries(LIMITS.apple)) { const v = l.apple[k as keyof Listing['apple']]; if (v.length > max) out.push({ store: 'apple', field: k, text: `${plural(v.length - max, 'character')} too long for the App Store (${v.length} of ${max}).` }) }
+  for (const [k, max] of Object.entries(LIMITS.google)) { const v = l.google[k as keyof Listing['google']]; if (v.length > max) out.push({ store: 'google', field: k, text: `${plural(v.length - max, 'character')} too long for Google Play (${v.length} of ${max}).` }) }
   if (!l.apple.description.trim()) out.push({ store: 'apple', field: 'description', text: 'The App Store needs a description.' })
   if (!l.google.short.trim()) out.push({ store: 'google', field: 'short', text: 'Google Play needs a short description.' })
   return out
