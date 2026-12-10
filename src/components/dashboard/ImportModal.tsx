@@ -1,4 +1,5 @@
 'use client';
+import { isBusinessZip, withoutData } from '@/lib/exit-package/package';
 import { useRef, useState } from 'react';
 import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { IMPORT_SOURCES, isShown } from '@/lib/view-features';
@@ -175,8 +176,15 @@ export function ImportModal({ open, onClose }: Props) {
       }
 
       if (mode === 'zip' || mode === 'folder') {
-        const upload = mode === 'zip' ? file : folder && new File([folder.zip], `${folder.name}.zip`, { type: 'application/zip' });
+        let upload = mode === 'zip' ? file : folder && new File([folder.zip], `${folder.name}.zip`, { type: 'application/zip' });
         if (!upload) { setError(t(mode === 'zip' ? 'uploadZipFile' : 'chooseFolderFirst')); setLoading(false); return; }
+        // A copy made by "Take my business with me" carries the records too. The app does not need them to open, and they can be large, so only the app goes up.
+        // The records stay in the file for "Bring my data back" once the database is connected.
+        if (mode === 'zip') {
+          const JSZip = (await import('jszip')).default;
+          const opened = await JSZip.loadAsync(upload).catch(() => null);
+          if (opened && isBusinessZip(opened)) upload = new File([await (await withoutData(opened, JSZip)).generateAsync({ type: 'blob', compression: 'DEFLATE' })], upload.name, { type: 'application/zip' });
+        }
         // The hosting service refuses a larger request before our code sees it, with no readable answer.
         if (upload.size > MAX_UPLOAD_BYTES) { setError(t('zipTooLarge')); setLoading(false); return; }
         const fd = new FormData();

@@ -29,7 +29,8 @@ export async function POST(req: NextRequest) {
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
     const userId = session.metadata?.user_id;
-    const priceId = session.line_items?.data?.[0]?.price?.id || '';
+    // The price we put on the checkout. line_items is not part of this event unless expanded, so it would always be empty.
+    const priceId = session.metadata?.price_id || session.line_items?.data?.[0]?.price?.id || '';
     const plan = PLAN_MAP[priceId] || 'pro';
     if (userId) {
       const supabase = await createClient();

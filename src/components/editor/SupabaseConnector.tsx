@@ -11,6 +11,8 @@ import { BookingBackendSetup } from './BookingBackendSetup'
 import { AddLogin } from './AddLogin'
 import { hasSignIn } from '@/lib/has-sign-in'
 import { SetupGuide } from './SetupGuide'
+import { ExitReturn } from './ExitReturn'
+import { explainFor } from '@/lib/day100/explain'
 
 interface Connector {
   service: string
@@ -190,6 +192,7 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
           <button onClick={onClose} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#52526a', cursor: 'pointer', fontSize: 18 }}>×</button>
         </div>
 
+        {explainFor('supabase') && <div style={{ fontSize: 12.5, color: '#8b8b9a', lineHeight: 1.5, marginBottom: 16 }}>{explainFor('supabase')!.for} <span style={{ opacity: 0.85 }}>{explainFor('supabase')!.when}</span></div>}
         {connected ? (
           <div>
             <div style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 10, padding: 16, marginBottom: 16 }}>
@@ -200,6 +203,7 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
               {developer && <div style={{ fontSize: 12, color: '#52526a', fontFamily: 'monospace' }}>{connected.config?.url}</div>}
               {project?.id && <a href={`/api/connectors/supabase/backup?projectId=${encodeURIComponent(project.id)}`} download style={{ display: 'inline-block', marginTop: 8, fontSize: 12, color: '#22c55e' }}>Download a copy of my data</a>}
             </div>
+            {project?.id && <ExitReturn projectId={project.id} projectName={String(project.name ?? '')} />}
             {project?.id && <AddLogin projectId={project.id} />}
             {signedIn && project?.id && <SetupGuide projectId={project.id} />}
             {!signedIn && <><div style={{ fontSize: 12, color: '#8b8b9a', marginBottom: 12 }}>

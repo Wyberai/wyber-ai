@@ -11,7 +11,7 @@
     "displayTracking": "-0.035em"
    },
    "radius": "0.125rem",
-   "why": "A gym owner in Kochi needs a fast, scannable member and fee register, so a dense, legible tool layout with confident grotesque type and a fresh green accent signals health and vitality while making expiry dates and dues stand out at a glance."
+   "why": "A gym owner needs a quick, scannable working tool for members, plans, expiry dates and dues, so a dense, light layout with bold, confident type and a fresh green accent (signalling active/paid status) keeps it energetic without feeling like a dark nightclub or a formal finance app."
   },
   "version": 1,
   "brief": {
@@ -42,7 +42,7 @@
  "model": {
   "appName": "Gym Members and Fees",
   "tagline": "Who joined, which plan, when it expires and who owes money.",
-  "homeIntro": "Keep your members and plans here, raise a bill when fees are due, and check which memberships have expired and which bills are still unpaid.",
+  "homeIntro": "Keep every member with their plan and expiry date in Members. Raise a Bill when fees are due, add its lines, and watch what is unpaid and overdue.",
   "entities": [
    {
     "id": "members",
@@ -71,8 +71,13 @@
      {
       "id": "plan",
       "label": "Plan",
-      "type": "ref",
-      "ref": "plans"
+      "type": "select",
+      "options": [
+       "Monthly",
+       "Quarterly",
+       "Half-yearly",
+       "Yearly"
+      ]
      },
      {
       "id": "joined",
@@ -83,16 +88,6 @@
       "id": "expires",
       "label": "Expires on",
       "type": "date"
-     },
-     {
-      "id": "batch",
-      "label": "Batch",
-      "type": "select",
-      "options": [
-       "Morning",
-       "Afternoon",
-       "Evening"
-      ]
      },
      {
       "id": "status",
@@ -112,96 +107,49 @@
     ],
     "sample": [
      {
-      "name": "Anoop Menon",
+      "name": "Anil Kumar",
       "phone": "90000 00001",
       "plan": "Quarterly",
       "joined": "-100d",
       "expires": "-10d",
-      "batch": "Morning",
       "status": "Active",
-      "notes": ""
-     },
-     {
-      "name": "Divya Nair",
-      "phone": "90000 00002",
-      "plan": "Monthly",
-      "joined": "-18d",
-      "expires": "+12d",
-      "batch": "Evening",
-      "status": "Active",
-      "notes": ""
-     },
-     {
-      "name": "Rahul Varghese",
-      "phone": "90000 00003",
-      "plan": "Yearly",
-      "joined": "-165d",
-      "expires": "+200d",
-      "batch": "Morning",
-      "status": "Active",
-      "notes": ""
+      "notes": "Morning batch."
      },
      {
       "name": "Sneha Joseph",
-      "phone": "90000 00004",
+      "phone": "90000 00002",
       "plan": "Monthly",
-      "joined": "-5d",
-      "expires": "+25d",
-      "batch": "Afternoon",
+      "joined": "-20d",
+      "expires": "+10d",
+      "status": "Active",
+      "notes": "Takes personal training sessions."
+     },
+     {
+      "name": "Rahul Menon",
+      "phone": "90000 00003",
+      "plan": "Yearly",
+      "joined": "-60d",
+      "expires": "+300d",
       "status": "Active",
       "notes": ""
      },
      {
-      "name": "Jacob Thomas",
-      "phone": "90000 00005",
+      "name": "Fathima Nazar",
+      "phone": "90000 00004",
       "plan": "Monthly",
-      "joined": "-90d",
-      "expires": "-60d",
-      "batch": "Evening",
+      "joined": "-3d",
+      "expires": "+27d",
+      "status": "Active",
+      "notes": "Evening batch."
+     },
+     {
+      "name": "Joseph Thomas",
+      "phone": "90000 00005",
+      "plan": "Half-yearly",
+      "joined": "-250d",
+      "expires": "-70d",
       "status": "Left",
-      "notes": "Moved out of Kochi"
-     }
-    ]
-   },
-   {
-    "id": "plans",
-    "label": "Plans",
-    "singular": "Plan",
-    "title": "name",
-    "blurb": "The membership plans you offer and their fee.",
-    "fields": [
-     {
-      "id": "name",
-      "label": "Plan",
-      "type": "text",
-      "required": true
-     },
-     {
-      "id": "months",
-      "label": "Months",
-      "type": "number"
-     },
-     {
-      "id": "fee",
-      "label": "Fee",
-      "type": "money"
-     }
-    ],
-    "sample": [
-     {
-      "name": "Monthly",
-      "months": 1,
-      "fee": 1000
-     },
-     {
-      "name": "Quarterly",
-      "months": 3,
-      "fee": 2700
-     },
-     {
-      "name": "Yearly",
-      "months": 12,
-      "fee": 9000
+      "notes": "Moved out of Kochi."
      }
     ]
    },
@@ -210,10 +158,10 @@
     "label": "Bills",
     "singular": "Bill",
     "title": "customer",
-    "blurb": "Fees billed to members and what is still owed.",
+    "blurb": "Fees billed to members and how much is still owed.",
     "status": "status",
     "due": "due",
-    "amount": "owed",
+    "amount": "amountOwed",
     "contact": "phone",
     "finalStatuses": [
      "Paid"
@@ -257,7 +205,7 @@
       ]
      },
      {
-      "id": "owed",
+      "id": "amountOwed",
       "label": "Amount owed",
       "type": "money"
      }
@@ -267,62 +215,63 @@
       "id": "total",
       "label": "Total",
       "kind": "sumChild",
-      "entity": "billlines",
+      "entity": "billLines",
       "field": "amount",
       "ref": "bill"
      }
     ],
     "sample": [
      {
-      "customer": "Anoop Menon",
+      "customer": "Anil Kumar",
       "phone": "90000 00001",
-      "member": "Anoop Menon",
-      "date": "-20d",
+      "member": "Anil Kumar",
+      "date": "-40d",
       "due": "-10d",
       "status": "Unpaid",
-      "owed": 2700
-     },
-     {
-      "customer": "Divya Nair",
-      "phone": "90000 00002",
-      "member": "Divya Nair",
-      "date": "-10d",
-      "due": "+4d",
-      "status": "Part paid",
-      "owed": 700
-     },
-     {
-      "customer": "Rahul Varghese",
-      "phone": "90000 00003",
-      "member": "Rahul Varghese",
-      "date": "-30d",
-      "due": "-20d",
-      "status": "Paid",
-      "owed": 0
+      "amountOwed": 3000
      },
      {
       "customer": "Sneha Joseph",
-      "phone": "90000 00004",
+      "phone": "90000 00002",
       "member": "Sneha Joseph",
-      "date": "-2d",
-      "due": "+5d",
+      "date": "-20d",
+      "due": "-5d",
+      "status": "Part paid",
+      "amountOwed": 1700
+     },
+     {
+      "customer": "Rahul Menon",
+      "phone": "90000 00003",
+      "member": "Rahul Menon",
+      "date": "-60d",
+      "due": "-45d",
+      "status": "Paid",
+      "amountOwed": 0
+     },
+     {
+      "customer": "Fathima Nazar",
+      "phone": "90000 00004",
+      "member": "Fathima Nazar",
+      "date": "-3d",
+      "due": "+7d",
       "status": "Unpaid",
-      "owed": 1000
+      "amountOwed": 1200
      }
     ]
    },
    {
-    "id": "billlines",
+    "id": "billLines",
     "label": "Bill lines",
     "singular": "Line",
     "title": "item",
-    "blurb": "The items on each bill.",
+    "blurb": "What each bill is made up of.",
     "fields": [
      {
       "id": "bill",
       "label": "Bill",
       "type": "ref",
-      "ref": "bills"
+      "ref": "bills",
+      "required": true
      },
      {
       "id": "item",
@@ -348,65 +297,67 @@
     ],
     "sample": [
      {
-      "bill": "Anoop Menon",
+      "bill": "Anil Kumar",
       "item": "Quarterly plan",
       "quantity": 1,
-      "rate": 2700,
-      "amount": 2700
-     },
-     {
-      "bill": "Divya Nair",
-      "item": "Monthly plan",
-      "quantity": 1,
-      "rate": 1000,
-      "amount": 1000
-     },
-     {
-      "bill": "Divya Nair",
-      "item": "Personal training",
-      "quantity": 1,
-      "rate": 500,
-      "amount": 500
-     },
-     {
-      "bill": "Rahul Varghese",
-      "item": "Monthly plan",
-      "quantity": 1,
-      "rate": 1000,
-      "amount": 1000
+      "rate": 3000,
+      "amount": 3000
      },
      {
       "bill": "Sneha Joseph",
       "item": "Monthly plan",
       "quantity": 1,
-      "rate": 1000,
-      "amount": 1000
+      "rate": 1200,
+      "amount": 1200
+     },
+     {
+      "bill": "Sneha Joseph",
+      "item": "Personal training session",
+      "quantity": 4,
+      "rate": 500,
+      "amount": 2000
+     },
+     {
+      "bill": "Rahul Menon",
+      "item": "Yearly plan",
+      "quantity": 1,
+      "rate": 9000,
+      "amount": 9000
+     },
+     {
+      "bill": "Fathima Nazar",
+      "item": "Monthly plan",
+      "quantity": 1,
+      "rate": 1200,
+      "amount": 1200
      }
     ]
    }
   ],
   "metrics": [
    {
-    "id": "expiredMembers",
-    "label": "Memberships expired",
-    "kind": "countWhere",
-    "entity": "members",
-    "where": {
-     "field": "expires",
-     "op": "overdue"
-    }
-   },
-   {
     "id": "unpaidAmount",
     "label": "Unpaid amount",
     "kind": "sumWhere",
     "entity": "bills",
-    "field": "owed",
+    "field": "amountOwed",
     "money": true,
     "where": {
      "field": "status",
      "op": "neq",
      "value": "Paid"
+    }
+   },
+   {
+    "id": "overdueAmount",
+    "label": "Overdue amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "amountOwed",
+    "money": true,
+    "where": {
+     "field": "due",
+     "op": "overdue"
     }
    },
    {
@@ -420,14 +371,12 @@
     }
    },
    {
-    "id": "overdueAmount",
-    "label": "Overdue amount",
-    "kind": "sumWhere",
-    "entity": "bills",
-    "field": "owed",
-    "money": true,
+    "id": "expiredMembers",
+    "label": "Memberships past expiry",
+    "kind": "countWhere",
+    "entity": "members",
     "where": {
-     "field": "due",
+     "field": "expires",
      "op": "overdue"
     }
    }

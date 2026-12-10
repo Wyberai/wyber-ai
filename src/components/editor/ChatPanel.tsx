@@ -20,7 +20,7 @@ import { useRef, useEffect, useState, useCallback, memo, useMemo, type ReactNode
 import { shouldOfferDatabase } from '@/lib/data-mode';
 import { AutoCheckBanner } from './AutoCheckBanner';
 import { redactSecrets, isSecretFileName, HIDDEN_KEY_NOTICE } from '@/lib/redact-secrets';
-import { riskMessage, sqlRisks, type SqlRisk } from '@/lib/sql-safety';
+import { riskMessage, sqlRisks, backupFirstSql, type SqlRisk } from '@/lib/sql-safety';
 import { mergeSchemaFile, SCHEMA_PATH } from '@/lib/schema-file';
 import { parseGenerationOutput, parseEditBlocks, cleanStreamingDisplay, extractProgressLines, extractReasoning } from '@/lib/file-parser';
 import { applyEdits } from '@/lib/patch-applier';
@@ -89,6 +89,7 @@ import pythonLang from 'react-syntax-highlighter/dist/esm/languages/prism/python
 import yamlLang from 'react-syntax-highlighter/dist/esm/languages/prism/yaml';
 import markdownLang from 'react-syntax-highlighter/dist/esm/languages/prism/markdown';
 import { wyberCloudCreationPaused } from '@/lib/wybercloud-pause'
+import { day100Path, copyWasTaken } from '@/lib/day100/path'
 
 // Register only the languages this app actually generates/discusses — keeps the
 // async-light bundle small instead of shipping every Prism grammar.
@@ -2447,7 +2448,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
           body: JSON.stringify({ projectId: resolvedProjectId, sql: schemaSql }),
         }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string; risks?: SqlRisk[] }) => {
           if (d.reason === 'needs-confirmation' && d.risks?.length) {
-            addMessage({ id: uid(), role: 'assistant', content: riskMessage(d.risks) + '\n\n```sql\n' + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
+            addMessage({ id: uid(), role: 'assistant', content: riskMessage(d.risks) + '\n\n```sql\n' + backupFirstSql(d.risks) + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
           } else if (d.applied) {
             addMessage({ id: uid(), role: 'assistant', content: t('dbSetupAutoMsgCloud'), timestamp: Date.now(), status: 'done' });
           } else if (d.reason === 'no-cloud-database' || d.reason === 'no-credentials') {
@@ -2463,7 +2464,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
           body: JSON.stringify({ projectId: resolvedProjectId, sql: schemaSql }),
         }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string; risks?: SqlRisk[] }) => {
           if (d.reason === 'needs-confirmation' && d.risks?.length) {
-            addMessage({ id: uid(), role: 'assistant', content: riskMessage(d.risks) + '\n\n```sql\n' + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
+            addMessage({ id: uid(), role: 'assistant', content: riskMessage(d.risks) + '\n\n```sql\n' + backupFirstSql(d.risks) + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
           } else if (d.applied) {
             addMessage({ id: uid(), role: 'assistant', content: t('dbSetupAutoMsg'), timestamp: Date.now(), status: 'done' });
           } else if (d.reason === 'oauth-expired') {
@@ -4378,17 +4379,36 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                     <div style={{ marginTop:8, display:'flex', flexWrap:'wrap', gap:6, alignItems:'center' }} role="group" aria-label="Suggested next steps">
                       <span style={{ fontSize:12, color:'var(--ide-text3)' }}>Recommended next:</span>
                       {/* One recommended step, one click: it sends straight away. The edit price is shown before it runs, as for any change. */}
-                      {nextStepsFor(projectType, hasSignIn(useEditorStore.getState().files as Record<string, { content?: string }>), /<form\b/.test(codeText(useEditorStore.getState().files as Record<string, { content?: string }>))).slice(0, 1).map(label => (
-                        <button key={label} type="button" onClick={() => {
-                            track('chat_next_step_picked', { label, projectType: projectType || 'unknown' });
-                            // Sign-in is a free, tested button once a database is connected: no AI request for it.
-                            if (label === 'Add sign-in and user accounts') { window.dispatchEvent(new CustomEvent('wyber-open-supabase')); return; }
-                            setInput(label);
-                            setDismissedNext(true);
-                            setTimeout(() => (document.querySelector('[data-send-button]') as HTMLButtonElement | null)?.click(), 120);
-                          }}
-                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'none', background:'#0EA5E9', color:'#03111c', cursor:'pointer', fontFamily:'var(--font-sans)' }}>{label} →</button>
-                      ))}
+                      {(() => {
+                        // What this project still needs to be running with real customers, worked out from its own files. Once everything
+                        // that applies is done, the older general suggestion takes over.
+                        const live = useEditorStore.getState().files as Record<string, { content?: string }>;
+                        const route = day100Path({ projectType, files: live, published: !!project?.deployed_url, copyTaken: copyWasTaken(resolvedProjectId) });
+                        const step = route.next;
+                        const label = step ? step.title : nextStepsFor(projectType, hasSignIn(live), /<form/.test(codeText(live)))[0];
+                        if (!label) return null;
+                        return (
+                          <>
+                            <button key={label} type="button" title={step?.why} onClick={() => {
+                                track('chat_next_step_picked', { label, projectType: projectType || 'unknown', step: step?.id ?? 'general' });
+                                if (step) {
+                                  const a = step.action;
+                                  if (a.kind === 'supabase') { window.dispatchEvent(new CustomEvent('wyber-open-supabase')); return; }
+                                  if (a.kind === 'tab') { window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: a.tab })); return; }
+                                  if (a.kind === 'publish') { window.dispatchEvent(new Event('wyber-open-publish')); return; }
+                                  setInput(a.text);
+                                } else {
+                                  if (label === 'Add sign-in and user accounts') { window.dispatchEvent(new CustomEvent('wyber-open-supabase')); return; }
+                                  setInput(label);
+                                }
+                                setDismissedNext(true);
+                                setTimeout(() => (document.querySelector('[data-send-button]') as HTMLButtonElement | null)?.click(), 120);
+                              }}
+                              style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'none', background:'#0EA5E9', color:'#03111c', cursor:'pointer', fontFamily:'var(--font-sans)' }}>{label} →</button>
+                            {step && <span style={{ fontSize:11.5, color:'var(--ide-text3)', flexBasis:'100%' }}>{step.why} <span style={{ opacity:0.8 }}>({route.done} of {route.total} done)</span></span>}
+                          </>
+                        );
+                      })()}
                       {projectType !== 'mobile' && heroImageUrl && (
                         <button type="button" disabled={heroStage === 'busy'}
                           onClick={() => { if (heroStage === 'confirm') void upgradeHero(); else { setHeroStage('confirm'); track('hero_upgrade_offer_clicked', { projectType: projectType || 'unknown' }); } }}
