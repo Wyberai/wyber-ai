@@ -39,7 +39,7 @@ const PaymentsPanel   = dynamic(() => import('./PaymentsPanel').then(m => ({ def
 const GrowPanel       = dynamic(() => import('./GrowPanel').then(m => ({ default: m.GrowPanel })), { ssr: false });
 const SocialPanel     = dynamic(() => import('./SocialPanel').then(m => ({ default: m.SocialPanel })), { ssr: false });
 const SeoScanPanel    = dynamic(() => import('./SeoScanPanel').then(m => ({ default: m.SeoScanPanel })), { ssr: false });
-const AnalyticsPanel  = dynamic(() => import('./AnalyticsPanel').then(m => ({ default: m.AnalyticsPanel })), { ssr: false });
+const InsightsPanel   = dynamic(() => import('./InsightsPanel').then(m => ({ default: m.InsightsPanel })), { ssr: false });
 const FeedbackPanel   = dynamic(() => import('./FeedbackPanel').then(m => ({ default: m.FeedbackPanel })), { ssr: false });
 const GitHubPanel     = dynamic(() => import('../github/GitHubPanel').then(m => ({ default: m.GitHubPanel })), { ssr: false });
 
@@ -363,7 +363,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {active === 'grow'       && indiaFeatures && <div style={scrollStyle}><GrowPanel /></div>}
             {active === 'social'    && <div style={scrollStyle}><SocialPanel projectId={projectId} /></div>}
             {active === 'seo'       && <div style={scrollStyle}><SeoScanPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
-            {active === 'analytics'  && <div style={scrollStyle}><AnalyticsPanel projectId={projectId || ''} /></div>}
+            {active === 'analytics'  && <div style={scrollStyle}><InsightsPanel projectId={projectId || ''} /></div>}
             {active === 'feedback'   && <div style={scrollStyle}><FeedbackPanel projectId={projectId || ''} /></div>}
             {active === 'history'    && <div style={scrollStyle}><VersionHistory projectId={projectId || ''} /></div>}
             {active === 'github'     && <div style={scrollStyle}><GitHubPanel projectId={projectId || ''} userId={userId} githubRepo={githubRepo} lastCommitSha={lastCommitSha} /></div>}

@@ -29,7 +29,7 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabPaymentsLabel: 'Payments', rpTabPaymentsDesc: 'Accept payments — Stripe, Razorpay & more',
     rpTabSeoLabel: 'SEO', rpTabSeoDesc: 'Real scan — sitemap, meta tags & AI-search readiness',
     rpTabGrowLabel: 'Grow', rpTabGrowDesc: 'Get customers — WhatsApp, UPI pay & Google listing, free',
-    rpTabAnalyticsLabel: 'Insights', rpTabAnalyticsDesc: 'How people use your published app',
+    rpTabAnalyticsLabel: 'Insights', rpTabAnalyticsDesc: 'Who visits, what they do, how fast it loads, and Google Analytics',
     rpTabFeedbackLabel: 'Feedback', rpTabFeedbackDesc: 'Let reviewers pin comments on your published preview',
     rpTabHistoryLabel: 'History', rpTabHistoryDesc: 'Save & restore versions',
     rpTabGithubLabel: 'GitHub', rpTabGithubDesc: 'Push to GitHub — commit & sync your code',
