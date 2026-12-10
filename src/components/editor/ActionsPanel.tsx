@@ -3,7 +3,7 @@ import { CrashReportsCard } from './CrashReportsCard';
 import { TestLinkCard } from './TestLinkCard';
 import { useState , useEffect } from 'react';
 import { useEditorStore, type FileNode } from '@/store/editor';
-import { ACTIONS, GROUPS, type ActionDef } from '@/lib/dev-actions/registry';
+import { ACTIONS, GROUPS, type ActionDef, type ActionGroup } from '@/lib/dev-actions/registry';
 import type { ActionResult, Finding, Severity } from '@/lib/dev-actions/types';
 
 // Developer mode "Actions": one-click checks and drafts, grouped by what the person is trying to do.
@@ -24,7 +24,7 @@ export function fixPrompt(result: Pick<ActionResult, 'title' | 'findings'>): str
   return `Fix the following problems found by "${result.title}". Keep the app's design and structure, change only what is needed, and do not add new libraries unless a fix requires one:\n\n${lines.join('\n')}`;
 }
 
-export function ActionsPanel({ projectId, onSwitchToChat }: { projectId: string; onSwitchToChat?: () => void }) {
+export function ActionsPanel({ projectId, onSwitchToChat, only }: { projectId: string; onSwitchToChat?: () => void; only?: ActionGroup[] }) {
   const files = useEditorStore(s => s.files);
   const setFiles = useEditorStore(s => s.setFiles);
   const pushCheckpoint = useEditorStore(s => s.pushCheckpoint);
@@ -125,13 +125,13 @@ export function ActionsPanel({ projectId, onSwitchToChat }: { projectId: string;
       <CrashReportsCard projectId={projectId} />
       <TestLinkCard projectId={projectId} />
 
-      {GROUPS.map(g => (
+      {GROUPS.filter(g => !only || only.includes(g.id)).map(g => (
         <section key={g.id} aria-label={g.label} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--ide-text)' }}>{g.label}</div>
             <div style={{ fontSize: 12, color: 'var(--ide-text3)' }}>{g.blurb}</div>
           </div>
-          {ACTIONS.filter(a => a.group === g.id).map(a => {
+          {ACTIONS.filter(a => a.group === g.id && (!only || !a.opens)).map(a => {
             const isOpen = open === a.id;
             const tooPoor = typeof credits === 'number' && credits < a.credits;
             return (

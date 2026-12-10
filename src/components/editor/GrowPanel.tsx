@@ -98,10 +98,10 @@ export function GrowPanel() {
     return (
       <EmptyState
         icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>}
-        title={Object.keys(fileMap).length < 2 ? 'Build your app first' : 'Web apps only for now'}
+        title={Object.keys(fileMap).length < 2 ? 'Build your app first' : 'Phone apps are different'}
         hint={Object.keys(fileMap).length < 2
           ? 'Then add WhatsApp, UPI payments and your Google listing details here, free.'
-          : 'The Grow kit adds buttons to a web app. Mobile app support is coming.'}
+          : 'These buttons are for websites and web apps. A phone app gets its own growth tools: store listing, ratings and sharing.'}
       />
     );
   }

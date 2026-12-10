@@ -4,7 +4,7 @@ import { PlainSecurity } from './PlainSecurity';
 import { LaunchKitCard } from './LaunchKitCard';
 import { PLAIN_SECURITY_HEADING } from '@/lib/plain-words';
 import { useViewMode } from '@/lib/view-mode';
-import { GENERAL_PANEL, PANEL_GROUPS, PANEL_IN_GENERAL, isPanelGroup, placeFor, type PanelGroup, type PanelTool } from '@/lib/view-features';
+import { DEVELOPER_ONLY_TOOLS, GENERAL_PANEL, PANEL_GROUPS, PANEL_IN_GENERAL, isPanelGroup, placeFor, type PanelGroup, type PanelTool } from '@/lib/view-features';
 import dynamic from 'next/dynamic';
 import { useEditorStore } from '@/store/editor';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
@@ -32,10 +32,12 @@ const WyberCloudScanPanel = dynamic(() => import('./WyberCloudScanPanel').then(m
 const SupabasePanel   = dynamic(() => import('./SupabasePanel').then(m => ({ default: m.SupabasePanel })), { ssr: false });
 const LaunchReadinessPanel = dynamic(() => import('./LaunchReadinessPanel').then(m => ({ default: m.LaunchReadinessPanel })), { ssr: false });
 const FounderChecklistPanel = dynamic(() => import('./FounderChecklistPanel').then(m => ({ default: m.FounderChecklistPanel })), { ssr: false });
+const ReadinessPanel  = dynamic(() => import('./ReadinessPanel').then(m => ({ default: m.ReadinessPanel })), { ssr: false });
 const MediaPanel      = dynamic(() => import('./MediaPanel').then(m => ({ default: m.MediaPanel })), { ssr: false });
 const CloudTab        = dynamic(() => import('../cloud/CloudTab').then(m => ({ default: m.CloudTab })), { ssr: false });
 const PaymentsPanel   = dynamic(() => import('./PaymentsPanel').then(m => ({ default: m.PaymentsPanel })), { ssr: false });
 const GrowPanel       = dynamic(() => import('./GrowPanel').then(m => ({ default: m.GrowPanel })), { ssr: false });
+const SocialPanel     = dynamic(() => import('./SocialPanel').then(m => ({ default: m.SocialPanel })), { ssr: false });
 const SeoScanPanel    = dynamic(() => import('./SeoScanPanel').then(m => ({ default: m.SeoScanPanel })), { ssr: false });
 const AnalyticsPanel  = dynamic(() => import('./AnalyticsPanel').then(m => ({ default: m.AnalyticsPanel })), { ssr: false });
 const FeedbackPanel   = dynamic(() => import('./FeedbackPanel').then(m => ({ default: m.FeedbackPanel })), { ssr: false });
@@ -54,7 +56,7 @@ interface Props {
 
 const INDIA_ONLY_TABS: ReadonlySet<Tab> = new Set<Tab>(['grow']);
 
-type Tab = 'chat' | 'agent' | 'figma' | 'knowledge' | 'templates' | 'database' | 'security' | 'actions' | 'themes' | 'blocks' | 'tools' | 'suggestions' | 'images' | 'connectors' | 'history' | 'github' | 'cloud' | 'payments' | 'grow' | 'seo' | 'analytics' | 'feedback';
+type Tab = 'chat' | 'agent' | 'figma' | 'knowledge' | 'templates' | 'database' | 'security' | 'actions' | 'themes' | 'blocks' | 'tools' | 'suggestions' | 'images' | 'connectors' | 'history' | 'github' | 'cloud' | 'payments' | 'grow' | 'seo' | 'analytics' | 'feedback' | 'social';
 
 export const TAB_ICONS: Record<string, ReactElement> = {
   chat: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>,
@@ -73,6 +75,7 @@ export const TAB_ICONS: Record<string, ReactElement> = {
   connectors: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.5 13.5l7 3.5M15.5 7l-7 3.5"/></svg>,
   payments: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>,
   grow: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>,
+  social: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>,
   seo: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
   analytics: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
   feedback: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 01-2 2H8l-5 4V6a2 2 0 012-2h14a2 2 0 012 2z"/><circle cx="9" cy="11" r="0.8" fill="currentColor" stroke="none"/><circle cx="13" cy="11" r="0.8" fill="currentColor" stroke="none"/><circle cx="17" cy="11" r="0.8" fill="currentColor" stroke="none"/></svg>,
@@ -117,6 +120,7 @@ const TAB_DEFS: { id: Tab; labelKey: keyof typeof EDITOR_SHELL_STRINGS['en']; de
   { id: 'payments',   labelKey: 'rpTabPaymentsLabel',   descKey: 'rpTabPaymentsDesc' },
   { id: 'grow',       labelKey: 'rpTabGrowLabel',       descKey: 'rpTabGrowDesc' },
   { id: 'seo',      labelKey: 'rpTabSeoLabel',        descKey: 'rpTabSeoDesc' },
+  { id: 'social',   labelKey: 'rpTabSocialLabel',     descKey: 'rpTabSocialDesc' },
   { id: 'analytics',  labelKey: 'rpTabAnalyticsLabel',  descKey: 'rpTabAnalyticsDesc' },
   { id: 'feedback',   labelKey: 'rpTabFeedbackLabel',   descKey: 'rpTabFeedbackDesc' },
   { id: 'history',    labelKey: 'rpTabHistoryLabel',    descKey: 'rpTabHistoryDesc' },
@@ -129,7 +133,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
   // General shows seven entries, two of which hold several tools; Developer mode shows every tool (lib/view-features).
   const { view } = useViewMode();
   const [active, setActive] = useState<Tab | PanelGroup>('chat');
-  const [section, setSection] = useState<Tab>('analytics');
+  const [section, setSection] = useState<Tab>('seo');
   const viewRef = useRef(view);
   viewRef.current = view;
   const sectionRef = useRef(section);
@@ -137,9 +141,9 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
   useEffect(() => {
     setActive(current => {
       // From a group, land on the tool that was in front. (Not simply the group's first: Grow is only offered in India.)
-      if (view === 'developer') return current === 'customers' ? sectionRef.current : current === 'style' ? 'themes' : current;
       if (isPanelGroup(current)) return current;
-      return PANEL_IN_GENERAL[current as PanelTool] === 'developer' ? 'chat' : placeFor('simple', current as PanelTool).tab as Tab | PanelGroup;
+      if (view === 'simple' && PANEL_IN_GENERAL[current as PanelTool] === 'developer') return 'chat';
+      return placeFor(view, current as PanelTool).tab as Tab | PanelGroup;
     });
   }, [view]);
   const scrollStyle = { height: '100%', overflowY: 'auto' as const };
@@ -184,11 +188,13 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
   const opened = view === 'simple' && !isPanelGroup(active) && PANEL_IN_GENERAL[active as PanelTool] === 'developer'
     ? everyTool.filter(tool => tool.id === active).map(tool => (tool.id === 'security' && !wyberCloudConnected ? { ...tool, desc: PLAIN_SECURITY_HEADING } : tool))
     : [];
-  const TABS = view === 'developer' ? everyTool : [...(GENERAL_PANEL as readonly (Tab | PanelGroup)[]).map(generalEntry), ...opened];
-  const iconOf = (id: Tab | PanelGroup) => TAB_ICONS[id === 'style' ? 'themes' : id === 'customers' ? 'analytics' : id];
-  const plainNames: Partial<Record<string, string>> = { analytics: t('custVisitors'), seo: t('custGoogle'), feedback: t('custComments') };
+  // Both views list the same entries; Developer mode adds the technical tools after them.
+  const developerExtras = view === 'developer' ? DEVELOPER_ONLY_TOOLS.map(id => everyTool.find(tool => tool.id === id)).filter((tool): tool is NonNullable<typeof tool> => !!tool) : [];
+  const TABS = [...(GENERAL_PANEL as readonly (Tab | PanelGroup)[]).map(generalEntry), ...developerExtras, ...opened];
+  const iconOf = (id: Tab | PanelGroup) => TAB_ICONS[id === 'style' ? 'themes' : id === 'customers' ? 'grow' : id];
+  const plainNames: Partial<Record<string, string>> = view === 'simple' ? { seo: t('custGoogle'), social: t('rpTabSocialLabel'), feedback: t('custComments') } : {};
   const customerTools = everyTool.filter(tool => (PANEL_GROUPS.customers as readonly string[]).includes(tool.id)).map(tool => ({ ...tool, label: plainNames[tool.id] ?? tool.label }));
-  const customerSection = customerTools.some(tool => tool.id === section) ? section : 'analytics';
+  const customerSection = customerTools.some(tool => tool.id === section) ? section : (customerTools[0]?.id ?? 'seo');
 
   // Deep-link into a specific tab from elsewhere in the editor (e.g. the
   // SecurityReportCard's "Open full security scan" → 'security'). Same
@@ -304,7 +310,6 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {active === 'security'   && (() => {
               const technical = (
                 <>
-                  <div style={{ padding: '12px 16px 0' }}><LaunchKitCard /></div>
                   <SecurityBeastPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} />
                   <div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} />
                   {wyberCloudConnected
@@ -314,6 +319,13 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
                   <LaunchReadinessPanel projectId={projectId || ''} />
                   <div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} />
                   <FounderChecklistPanel projectId={projectId || ''} />
+                  {view === 'developer' && (
+                    <>
+                      <div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} />
+                      <div style={{ padding: '10px 16px 0', fontSize: 12, fontWeight: 700, color: 'var(--ide-text2)' }}>Deeper security checks</div>
+                      <ActionsPanel projectId={projectId || ''} only={['security']} onSwitchToChat={() => setActive('chat')} />
+                    </>
+                  )}
                 </>
               );
               // The plain screen checks Supabase data; a WyberCloud app keeps its own scanner.
@@ -321,7 +333,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
                 ? <PlainSecurity projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} details={technical} />
                 : technical}</div>;
             })()}
-            {active === 'actions'    && <div style={scrollStyle}><ActionsPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
+            {active === 'actions'    && <div style={scrollStyle}><ReadinessPanel />{view === 'developer' && (<><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><div style={{ padding: '10px 16px 0', fontSize: 12, fontWeight: 700, color: 'var(--ide-text2)' }}>Deeper checks</div><ActionsPanel projectId={projectId || ''} only={['ship', 'quality', 'data']} onSwitchToChat={() => setActive('chat')} /></>)}</div>}
             {active === 'style'      && <div style={scrollStyle}><ThemePanel /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><DesignBlocks /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><SuggestionsPanel /></div>}
             {active === 'customers'  && (
               <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -333,9 +345,11 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
                 </div>
                 <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
                   {customerSection === 'grow' && <GrowPanel />}
-                  {customerSection === 'analytics' && <AnalyticsPanel projectId={projectId || ''} />}
+                  {customerSection === 'social' && <SocialPanel projectId={projectId} />}
                   {customerSection === 'seo' && <SeoScanPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} />}
                   {customerSection === 'feedback' && <FeedbackPanel projectId={projectId || ''} />}
+                  <div style={{ height: 1, background: 'var(--ide-border)', margin: '8px 16px' }} />
+                  <div style={{ padding: '4px 16px 16px' }}><LaunchKitCard /></div>
                 </div>
               </div>
             )}
@@ -347,6 +361,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {active === 'connectors' && <div style={scrollStyle}><ConnectorsPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
             {active === 'payments'   && <div style={scrollStyle}><PaymentsPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
             {active === 'grow'       && indiaFeatures && <div style={scrollStyle}><GrowPanel /></div>}
+            {active === 'social'    && <div style={scrollStyle}><SocialPanel projectId={projectId} /></div>}
             {active === 'seo'       && <div style={scrollStyle}><SeoScanPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
             {active === 'analytics'  && <div style={scrollStyle}><AnalyticsPanel projectId={projectId || ''} /></div>}
             {active === 'feedback'   && <div style={scrollStyle}><FeedbackPanel projectId={projectId || ''} /></div>}

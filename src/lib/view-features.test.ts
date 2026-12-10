@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { GENERAL_PANEL, IMPORT_SOURCES, MOBILE_TOOLS, PANEL_GROUPS, PANEL_IN_GENERAL, PREVIEW_BAR, SETTINGS_TABS, TOP_BAR, placeFor, type PanelTool } from './view-features'
+import { DEVELOPER_ONLY_TOOLS, GENERAL_PANEL, IMPORT_SOURCES, MOBILE_TOOLS, PANEL_GROUPS, PANEL_IN_GENERAL, PREVIEW_BAR, SETTINGS_TABS, TOP_BAR, placeFor, type PanelTool } from './view-features'
 import { securityProblems } from './security-alert'
 import { EDITOR_SHELL_STRINGS } from './i18n/dict/editor-shell'
 
@@ -23,9 +23,9 @@ describe('every tool has a view', () => {
 })
 
 describe('General view', () => {
-  it('has nine side panel entries', () => {
-    // 7 Dec audit: business tools and the safety check moved into the general view, where owners can find them.
-    expect(GENERAL_PANEL).toEqual(['chat', 'style', 'tools', 'images', 'knowledge', 'payments', 'customers', 'security', 'history'])
+  it('has eleven side panel entries', () => {
+    // 7 Dec audit: business tools and the safety check moved into the general view. 10 Dec: Marketing (Google, WhatsApp/UPI, launch kit, feedback) and Insights are their own entries.
+    expect(GENERAL_PANEL).toEqual(['chat', 'style', 'tools', 'images', 'knowledge', 'payments', 'customers', 'analytics', 'actions', 'security', 'history'])
   })
   it('keeps every everyday tool reachable, in its entry or inside a group that has an entry', () => {
     for (const [tool, place] of Object.entries(PANEL_IN_GENERAL)) {
@@ -34,7 +34,8 @@ describe('General view', () => {
     }
   })
   it('leaves the technical tools to Developer mode', () => {
-    expect(Object.entries(PANEL_IN_GENERAL).filter(([, v]) => v === 'developer').map(([k]) => k).sort()).toEqual(['actions', 'agent', 'cloud', 'connectors', 'database', 'figma', 'github'])
+    expect(Object.entries(PANEL_IN_GENERAL).filter(([, v]) => v === 'developer').map(([k]) => k)
+.sort()).toEqual(['agent', 'cloud', 'connectors', 'database', 'figma', 'github'])
     expect(Object.values(TOP_BAR)).toEqual(['developer', 'developer', 'developer', 'developer'])
     expect(Object.entries(PREVIEW_BAR).filter(([, v]) => v === 'developer').map(([k]) => k)).toEqual(['buildTime', 'bundler'])
     expect(Object.entries(IMPORT_SOURCES).filter(([, v]) => v === 'developer').map(([k]) => k)).toEqual(['github', 'json'])
@@ -57,15 +58,17 @@ describe('opening a tool from somewhere on screen', () => {
   it('opens a developer tool even in General, so no button does nothing', () => {
     for (const tool of ['security', 'database', 'connectors', 'github'] as PanelTool[]) expect(placeFor('simple', tool)).toEqual({ tab: tool })
   })
-  it('shows every tool by itself in Developer mode', () => {
-    expect(placeFor('developer', 'seo')).toEqual({ tab: 'seo' })
-    expect(placeFor('developer', 'style')).toEqual({ tab: 'themes' })
-    expect(read('src/components/editor/RightPanel.tsx')).toContain("const TABS = view === 'developer' ? everyTool :")
+  it('uses the same entries and groups in Developer mode, which only adds the technical tools after them', () => {
+    expect(placeFor('developer', 'seo')).toEqual({ tab: 'customers', section: 'seo' })
+    expect(placeFor('developer', 'suggestions')).toEqual({ tab: 'style', section: 'suggestions' })
+    expect(placeFor('developer', 'analytics')).toEqual({ tab: 'analytics' })
+    expect(read('src/components/editor/RightPanel.tsx')).toContain('const TABS = [...(GENERAL_PANEL as readonly (Tab | PanelGroup)[]).map(generalEntry), ...developerExtras, ...opened]')
+    expect(DEVELOPER_ONLY_TOOLS.slice().sort()).toEqual(['agent', 'cloud', 'connectors', 'database', 'figma', 'github'])
   })
   it('never lands on a tool this person is not offered when switching from a group', () => {
     const panel = read('src/components/editor/RightPanel.tsx')
-    expect(panel).toContain("current === 'customers' ? sectionRef.current : current === 'style' ? 'themes' : current")
-    expect(panel).toContain("useState<Tab>('analytics')")
+    expect(panel).toContain("if (view === 'simple' && PANEL_IN_GENERAL[current as PanelTool] === 'developer') return 'chat'")
+    expect(panel).toContain("useState<Tab>('seo')")
   })
   it('keeps downloads out of About my business in General', () => {
     expect(read('src/components/editor/KnowledgePanel.tsx')).toContain('{developer && Object.keys(files).length > 0 && (')
