@@ -1,5 +1,6 @@
 // What the gateway needs from a database, as an interface (the handler is tested against an in-memory copy) and the Supabase version.
 import type { Provider } from './config'
+import { announceOrder } from '@/lib/notifications/events'
 
 export type OrderStatus = 'created' | 'paid' | 'failed' | 'mismatch'
 export interface OrderRow { id: string; project_id: string; provider: Provider; provider_ref: string | null; item_key: string; item_name: string; quantity: number; amount: number; currency: string; email: string | null; status: OrderStatus; created_at: string; paid_at: string | null }
@@ -47,7 +48,10 @@ export function supabaseAppFnStore(db: any, decrypt: (v: string) => string): App
     },
     async settle(orderId, status) {
       const { data } = await db.from('app_orders').update({ status, paid_at: status === 'paid' ? new Date().toISOString() : null }).eq('id', orderId).eq('status', 'created').select('id')
-      return Array.isArray(data) && data.length > 0
+      const moved = Array.isArray(data) && data.length > 0
+      // The owner hears about money in, and about a payment that needs a look, as it happens. Never throws.
+      if (moved) await announceOrder(db, orderId, status)
+      return moved
     },
   }
 }

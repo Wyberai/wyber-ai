@@ -39,6 +39,7 @@ const CloudTab        = dynamic(() => import('../cloud/CloudTab').then(m => ({ d
 const MoneyHub        = dynamic(() => import('./MoneyHub').then(m => ({ default: m.MoneyHub })), { ssr: false });
 const GrowPanel       = dynamic(() => import('./GrowPanel').then(m => ({ default: m.GrowPanel })), { ssr: false });
 const StoreListingPanel = dynamic(() => import('./StoreListingPanel').then(m => ({ default: m.StoreListingPanel })), { ssr: false });
+const SeoGuide         = dynamic(() => import('./SeoGuide').then(m => ({ default: m.SeoGuide })), { ssr: false });
 const SocialPanel     = dynamic(() => import('./SocialPanel').then(m => ({ default: m.SocialPanel })), { ssr: false });
 const SeoScanPanel    = dynamic(() => import('./SeoScanPanel').then(m => ({ default: m.SeoScanPanel })), { ssr: false });
 const InsightsPanel   = dynamic(() => import('./InsightsPanel').then(m => ({ default: m.InsightsPanel })), { ssr: false });
@@ -217,6 +218,14 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
     return () => window.removeEventListener('wyber-open-panel-tab', handler);
   }, [indiaFeatures]);
 
+  // A notice in the bell leads here with ?open=payments (or insights, actions...): open that panel once the page is ready.
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get('open');
+    if (!want || !/^[a-z-]{2,20}$/.test(want)) return;
+    const timer = setTimeout(() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: want })), 900);
+    return () => clearTimeout(timer);
+  }, []);
+
   const [named, setNamed] = useState(false);
   const namesTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (namesTimer.current) clearTimeout(namesTimer.current); }, []);
@@ -352,7 +361,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
                   {customerSection === 'grow' && <GrowPanel />}
                   {customerSection === 'store' && <StoreListingPanel projectId={projectId} />}
                   {customerSection === 'social' && <SocialPanel projectId={projectId} />}
-                  {customerSection === 'seo' && <SeoScanPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} />}
+                  {customerSection === 'seo' && <><SeoScanPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><SeoGuide projectId={projectId || ''} /></>}
                   {customerSection === 'feedback' && <FeedbackPanel projectId={projectId || ''} />}
                   <div style={{ height: 1, background: 'var(--ide-border)', margin: '8px 16px' }} />
                   <div style={{ padding: '4px 16px 16px' }}><LaunchKitCard /></div>
@@ -369,7 +378,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {active === 'grow'       && indiaFeatures && <div style={scrollStyle}><GrowPanel /></div>}
             {active === 'store'     && <div style={scrollStyle}><StoreListingPanel projectId={projectId} /></div>}
             {active === 'social'    && <div style={scrollStyle}><SocialPanel projectId={projectId} /></div>}
-            {active === 'seo'       && <div style={scrollStyle}><SeoScanPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
+            {active === 'seo'       && <div style={scrollStyle}><SeoScanPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><SeoGuide projectId={projectId || ''} /></div>}
             {active === 'analytics'  && <div style={scrollStyle}><InsightsPanel projectId={projectId || ''} /></div>}
             {active === 'feedback'   && <div style={scrollStyle}><FeedbackPanel projectId={projectId || ''} /></div>}
             {active === 'history'    && <div style={scrollStyle}><VersionHistory projectId={projectId || ''} /></div>}

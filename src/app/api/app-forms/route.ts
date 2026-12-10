@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { rateLimitDb } from '@/lib/rate-limit-db'
 import { handleFormEntry } from '@/lib/app-connect/handler'
 import { formsStore, runJob, tellOwner } from '@/lib/app-connect/server'
+import { announceEnquiry } from '@/lib/notifications/events'
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' }
 const MAX_BODY = 12_000
@@ -22,6 +23,7 @@ export async function POST(req: NextRequest) {
       ip: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown',
       allow: async (key, max, windowMs) => (await rateLimitDb(key, max, windowMs)).allowed,
       run: runJob,
+      received: (ownerId, projectId, name) => announceEnquiry(db, ownerId, projectId, name),
       broken: async (ownerId, projectId, id, why) => { await tellOwner(db, ownerId, projectId, id, why) },
     })
     return NextResponse.json(reply.body, { status: reply.status, headers: { ...CORS, 'Cache-Control': 'no-store' } })

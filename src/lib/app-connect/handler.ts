@@ -16,6 +16,8 @@ export interface Ctx {
   run: (ownerId: string, job: Job) => Promise<void>
   /** A destination stopped accepting: tell the owner, so it can be reconnected. */
   broken: (ownerId: string, projectId: string, id: DestinationId, why: string) => Promise<void>
+  /** An entry that is going somewhere real arrived: tell the owner (never what it says). */
+  received?: (ownerId: string, projectId: string, projectName: string | null) => Promise<void>
   /** How long one destination may take before it is given up on and treated as broken. Default 20 seconds. */
   timeoutMs?: number
 }
@@ -41,6 +43,7 @@ export async function handleFormEntry(input: unknown, ctx: Ctx): Promise<Reply> 
   if (!wanted.length) return ok
   if (!(await ctx.allow(`forms:day:${projectId}`, 200, 24 * 60 * 60_000))) return fail(429, 'This app has reached today’s limit.')
 
+  await ctx.received?.(project.user_id, projectId, project.name).catch(() => {})
   const owner = { email: await ctx.store.ownerEmail(project.user_id), app: project.name || 'your app' }
   await Promise.all(wanted.map(async ([id, choice]) => {
     const job = destination(id)?.job(entry, choice, owner)

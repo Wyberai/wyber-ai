@@ -12,6 +12,7 @@ import { speedWord, type Count, type Delta, type Summary } from '@/lib/insights/
 import { canInstallGa4, installGa4, isMeasurementId, readGa4Id, removeGa4 } from '@/lib/ga4';
 import { AnalyticsPanel } from './AnalyticsPanel';
 import { CrashReportsCard } from './CrashReportsCard';
+import { GA4_STEPS, ReportAnalyzer } from './ReportAnalyzer';
 
 const box = { border: '1px solid var(--ide-border)', borderRadius: 10, padding: 10, marginBottom: 10 } as const;
 const small = { padding: '5px 10px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' } as const;
@@ -132,7 +133,7 @@ function Overview({ projectId, kind }: { projectId: string; kind: 'website' | 'a
   );
 }
 
-function GoogleAnalytics() {
+function GoogleAnalytics({ projectId }: { projectId: string }) {
   const { files, setFiles, project } = useEditorStore();
   const map = files as Record<string, unknown>;
   const current = readGa4Id(map);
@@ -178,7 +179,8 @@ function GoogleAnalytics() {
           <li>Google Analytics uses cookies. Mention it in your privacy page, and ask visitors where the law says you must.</li>
         </ul>
       </div>
-      <div style={{ ...note }}>Your hosting (Vercel, Netlify and others) keeps its own traffic numbers in its own dashboard. We cannot read those for you yet.</div>
+      <ReportAnalyzer projectId={projectId} kind="ga4" title="Read your Google Analytics report" intro="Google keeps the numbers in your account, so you download a report and add it here. We read it and tell you what to do next. Nothing is connected to us." steps={GA4_STEPS} />
+      <div style={{ ...note }}>Your hosting (Vercel, Netlify and others) shows its own traffic in its own dashboard: download a report from there the same way and add it here.</div>
     </div>
   );
 }
@@ -214,7 +216,7 @@ export function InsightsPanel({ projectId }: { projectId: string }) {
       </div>
       {tab === 'overview' && <Overview projectId={projectId} kind={kind} />}
       {tab === 'visitors' && <AnalyticsPanel projectId={projectId} />}
-      {tab === 'google' && <GoogleAnalytics />}
+      {tab === 'google' && <GoogleAnalytics projectId={projectId} />}
     </div>
   );
 }
