@@ -4,7 +4,7 @@
 // GALLERY_SHOTS=<folder> also saves a picture of each.
 import { describe, it, expect } from 'vitest'
 import { NextRequest } from 'next/server'
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { GALLERY, previewFilesFor } from './component-gallery'
 import { POST } from '@/app/api/web-bundle/route'
@@ -14,7 +14,8 @@ const only = process.env.GALLERY_ONLY?.split(',')
 
 describe.skipIf(!chrome)('the gallery in a real browser', () => {
   it('shows every option with no errors', async () => {
-    const options = only ? GALLERY.filter(o => only.includes(o.id)) : GALLERY
+    const done = process.env.GALLERY_SHOTS && process.env.GALLERY_SKIP_DONE ? new Set(existsSync(process.env.GALLERY_SHOTS) ? readdirSync(process.env.GALLERY_SHOTS).map(f => f.replace(/.jpg$/, '')) : []) : new Set<string>()
+    const options = (only ? GALLERY.filter(o => only.includes(o.id)) : GALLERY).filter(o => !done.has(o.id))
     const pages: Record<string, string> = {}
     for (const option of options) {
       const res = await POST(new NextRequest('http://internal.invalid/api/web-bundle', { method: 'POST', body: JSON.stringify({ files: previewFilesFor(option), projectId: 'gallery' }) }))
@@ -32,7 +33,7 @@ describe.skipIf(!chrome)('the gallery in a real browser', () => {
     const queue = [...options]
     const worker = async () => {
       const page = await browser.newPage()
-      await page.setViewport({ width: 1100, height: 720 })
+      await page.setViewport({ width: 1100, height: 720, deviceScaleFactor: 2 })
       let errors: string[] = []
       page.on('pageerror', e => errors.push(String(e).slice(0, 160)))
       page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|cdn.tailwindcss/i.test(m.text())) errors.push(m.text().slice(0, 160)) })
@@ -46,18 +47,31 @@ describe.skipIf(!chrome)('the gallery in a real browser', () => {
             const main = document.querySelector('main')!
             const box = main.children[0].getBoundingClientRect()
             const overlay = document.getElementById('wyber-error')
-            return { height: box.height, shown: !!overlay && getComputedStyle(overlay).display !== 'none' ? overlay.textContent ?? '' : '' }
+            let l = 1e9, t = 1e9, r = 0, b = 0
+            main.children[0].querySelectorAll('*').forEach(e => { const q = e.getBoundingClientRect(); const cs = getComputedStyle(e); if (q.width < 2 || q.height < 2 || cs.visibility === 'hidden' || cs.display === 'none' || cs.opacity === '0') return; const own = [...e.childNodes].some(n => n.nodeType === 3 && (n.textContent ?? '').trim()); const paints = own || /^(IMG|SVG|CANVAS|VIDEO|INPUT|BUTTON|TEXTAREA|SELECT)$/i.test(e.tagName) || cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none' || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0 || cs.boxShadow !== 'none'; if (!paints) return; l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom) })
+            if (l > r) { l = box.left; t = box.top; r = box.right; b = box.bottom }
+            return { x: l, y: t, w: r - l, h: b - t, height: box.height, shown: !!overlay && getComputedStyle(overlay).display !== 'none' ? overlay.textContent ?? '' : '' }
           })
           if (state.shown) errors.push(state.shown.slice(0, 160))
           if (state.height < 8 && !['BookingBar'].includes(option.id)) errors.push('empty: nothing visible')
-          if (shots) await page.screenshot({ path: `${shots}/${option.id}.jpg`, type: 'jpeg', quality: 60 })
+          if (shots) {
+            // Crop to what the piece really shows (with some room round it); big pieces keep the full width.
+            const pad = 28
+            let w = Math.min(1100, state.w + pad * 2)
+            if (state.w > 900) w = 1100
+            w = Math.max(w, 440)
+            const h = Math.min(720, Math.max(Math.ceil(state.h + pad * 2), Math.round(w * 0.34)))
+            const x = Math.max(0, Math.min(1100 - w, Math.round(state.x + state.w / 2 - w / 2)))
+            const y = Math.max(0, Math.round(state.y - pad))
+            await page.screenshot({ path: `${shots}/${option.id}.jpg`, type: 'jpeg', quality: 72, clip: { x, y, width: w, height: Math.max(60, Math.min(h, 720 - y)) } })
+          }
         } catch (e) { errors.push(String(e).slice(0, 160)) }
         if (errors.length) failures.push(`${option.id}: ${errors[0]}`)
       }
       await page.close()
     }
     // Hidden tabs run animations slowly, so pictures are taken one tab at a time.
-    try { await Promise.all(Array.from({ length: shots ? 1 : 4 }, worker)) }
+    try { await Promise.all(Array.from({ length: Number(process.env.GALLERY_WORKERS) || (shots ? 1 : 4) }, worker)) }
     finally { await browser.close(); server.close() }
     if (shots) writeFileSync(`${shots}/failures.txt`, failures.join('\n'))
     expect(failures).toEqual([])

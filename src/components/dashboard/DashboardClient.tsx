@@ -1,4 +1,5 @@
 ﻿'use client';
+import ProjectThumb from './ProjectThumb'
 import { useEffect } from 'react';
 import { OwnKeySwitch, OWN_KEY_EVENT } from '@/components/OwnKeySwitch';
 import { redactText } from '@/lib/redact-secrets';
@@ -813,9 +814,14 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                       <div style={{ height: 112, position: 'relative', overflow: 'hidden', background: `linear-gradient(135deg, ${accentFor(p.name)}18, rgba(16,18,26,0.9))` }}>
                         {(p as any).thumbnail_url
                           ? <img src={(p as any).thumbnail_url} alt={p.name || ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                          : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.6 }}>
-                              <span aria-hidden style={{ fontSize: 40, fontWeight: 800, color: accentFor(p.name) }}>{(p.name || '?').trim().charAt(0).toUpperCase()}</span>
-                            </div>
+                          : (() => {
+                              const letter = (
+                                <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.6 }}>
+                                  <span aria-hidden style={{ fontSize: 40, fontWeight: 800, color: accentFor(p.name) }}>{(p.name || '?').trim().charAt(0).toUpperCase()}</span>
+                                </div>
+                              )
+                              return p.id && (p as any).project_type !== 'mobile' ? <ProjectThumb id={p.id} updatedAt={(p as any).updated_at} fallback={letter} /> : letter
+                            })()
                         }
                       </div>
 
