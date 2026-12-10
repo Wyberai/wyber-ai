@@ -173,6 +173,7 @@ export function DesignBlocks() {
         </select>
         {GALLERY.filter(o => o.category === shownCategory && visible(o)).map(o => (
           <div key={o.id} style={box}>
+            <Shot id={o.id} height={130} />
             <div style={{ fontWeight: 600 }}>{o.label}</div>
             <div style={{ fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.45, marginBottom: 8 }}>{o.blurb}{video.trim() && TAKES_VIDEO.has(o.id) ? ' Will use your video.' : ''}</div>
             <div style={{ display: 'flex', gap: 6 }}>
