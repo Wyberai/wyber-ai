@@ -1,5 +1,6 @@
 'use client'
 import { useMemo, useState } from 'react'
+import { thumbUrl } from '@/lib/gallery-thumb'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { BROWSE_NOTE, GALLERY, GALLERY_CATEGORIES, previewFilesFor, requestFor, type GalleryCategory } from '@/lib/component-gallery'
@@ -50,6 +51,8 @@ export default function ComponentsClient() {
             {shown.map(o => (
               <button key={o.id} type="button" role="option" aria-selected={o.id === selected.id} onClick={() => setSelectedId(o.id)}
                 style={{ display: 'block', width: '100%', textAlign: 'left', padding: '10px 12px', borderRadius: 8, border: 'none', cursor: 'pointer', background: o.id === selected.id ? 'rgba(14,165,233,0.14)' : 'transparent', color: '#fafafa' }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={thumbUrl(o.id)} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none' }} style={{ display: 'block', width: '100%', height: 96, objectFit: 'cover', objectPosition: 'top', borderRadius: 6, marginBottom: 8, background: 'rgba(255,255,255,0.04)' }} />
                 <div style={{ fontSize: 14, fontWeight: 600 }}>{o.label}</div>
                 <div style={{ fontSize: 12, color: '#8797ab', marginTop: 2, lineHeight: 1.45 }}>{o.blurb}</div>
               </button>

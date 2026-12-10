@@ -9,6 +9,7 @@ import { GALLERY, GALLERY_CATEGORIES, kindsOf, previewFilesFor, requestFor, type
 import type { WebKind } from '@/lib/ui-more'
 import { sectionsOnPage, type Files } from '@/lib/design-blocks'
 import { blockPrice } from '@/lib/block-price'
+import { thumbUrl } from '@/lib/gallery-thumb'
 import { NATIVE_BLOCKS, nativePrice } from '@/lib/native-blocks'
 import { TAKES_VIDEO } from '@/lib/hero-replace'
 
@@ -20,6 +21,14 @@ const field = { width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px
 
 type Message = { bad: boolean; text: string; ask?: string }
 type Look = GalleryOption | null
+
+/** The picture of one design, so it can be judged before it is added. Hidden when there is none. */
+function Shot({ id, height = 110 }: { id: string; height?: number }) {
+  const [ok, setOk] = useState(true)
+  if (!ok) return null
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={thumbUrl(id)} alt="" loading="lazy" onError={() => setOk(false)} style={{ display: 'block', width: '100%', height, objectFit: 'cover', objectPosition: 'top', borderRadius: 6, border: '1px solid var(--ide-border)', marginBottom: 6, background: 'var(--ide-bg2)' }} />
+}
 
 export function DesignBlocks() {
   const files = useEditorStore(s => s.files) as unknown as Files
@@ -147,7 +156,12 @@ export function DesignBlocks() {
                 {TAKES_VIDEO.has(p.option.id) && video.trim() && (
                   <button type="button" style={{ ...small, borderColor: 'var(--accent)' }} disabled={building || !!busy} onClick={() => apply(p.option.id, { file: p.file, from: p.option.id })}>Use this video here <span style={{ color: 'var(--ide-text3)', fontWeight: 500 }}>Free</span></button>
                 )}
-                {p.others.map(o => button(o.id, o.label.split(': ')[1] ?? o.label, blockPrice(o.category, o.id),() => apply(o.id, { file: p.file, from: p.option.id }, requestFor(o)), o.blurb))}
+                {p.others.map(o => (
+                  <div key={o.id} style={{ width: 'calc(50% - 3px)' }}>
+                    <Shot id={o.id} height={64} />
+                    {button(o.id, o.label.split(': ')[1] ?? o.label, blockPrice(o.category, o.id),() => apply(o.id, { file: p.file, from: p.option.id }, requestFor(o)), o.blurb)}
+                  </div>
+                ))}
               </div>
             </div>
           ))}
