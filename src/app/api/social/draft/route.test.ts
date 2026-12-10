@@ -5,6 +5,7 @@ let user: { id: string } | null
 let mayEdit: boolean
 let reply: string
 
+vi.mock('@/lib/ai-allowance', () => ({ overAiAllowance: async () => null }))
 vi.mock('@/lib/ai-usage', () => ({ createAnthropic: () => ({}) }))
 vi.mock('@/lib/understand/model-call', () => ({ cheapModelCall: () => async () => ({ text: reply, inputTokens: 1, outputTokens: 1 }) }))
 vi.mock('@/lib/project-access', () => ({ canEditProject: async () => mayEdit }))

@@ -55,6 +55,65 @@ ${ANALYTICS_MARKER}
     };
     send('https://wyberai.com/api/analytics/track', payload);
 
+    // What people do on the page, sent in small batches: taps on call / WhatsApp / email / UPI links, other taps (the button's own
+    // words, never anything typed), form submissions, how far down they scroll, how long they stay and how fast the page loaded.
+    // Nothing a visitor types is read. Sent when the page is hidden or closed, and at once for a tap that leaves the page.
+    var PID = ${JSON.stringify(projectId)}, PATH = ${JSON.stringify(publicPath)};
+    var queue = [], taps = 0, done = false, depths = {}, lcp = 0, cls = 0, visible = 0, since = Date.now();
+    var flush = function () {
+      if (!queue.length) return;
+      send('https://wyberai.com/api/analytics/track', JSON.stringify({ projectId: PID, sessionId: sessionId, path: PATH, events: queue.splice(0, 12) }));
+    };
+    var note = function (kind, name, value) { queue.push({ kind: kind, name: name, value: value }); if (queue.length >= 10) flush(); };
+    document.addEventListener('click', function (e) {
+      try {
+        var el = e.target && e.target.closest ? e.target.closest('a,button,[role=button]') : null;
+        if (!el) return;
+        var href = (el.getAttribute('href') || '').toLowerCase();
+        if (href.indexOf('tel:') === 0) { note('contact', 'call'); flush(); return; }
+        if (href.indexOf('mailto:') === 0) { note('contact', 'email'); flush(); return; }
+        if (href.indexOf('upi:') === 0) { note('contact', 'upi'); flush(); return; }
+        if (/^(https?:)?\/\/(wa\.me|api\.whatsapp\.com|wa\.link)/.test(href)) { note('contact', 'whatsapp'); flush(); return; }
+        if (taps >= 20) return;
+        taps++;
+        if (/^https?:/.test(href)) {
+          var host = new URL(href).host;
+          if (host !== location.host) { note('click', 'outbound ' + host.slice(0, 40)); flush(); return; }
+        }
+        var label = (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (label && !/@|\d{6,}/.test(label)) note('click', label.toLowerCase());
+      } catch (x) {}
+    }, true);
+    document.addEventListener('submit', function (e) {
+      try { var f = e.target; note('form', String((f && (f.id || f.getAttribute('name'))) || 'form').slice(0, 40)); flush(); } catch (x) {}
+    }, true);
+    window.addEventListener('scroll', function () {
+      try {
+        var d = document.documentElement, room = d.scrollHeight - d.clientHeight;
+        if (room <= 0) return;
+        var p = (window.scrollY / room) * 100;
+        [25, 50, 75, 100].forEach(function (m) { if (!depths[m] && p >= (m === 100 ? 98 : m)) { depths[m] = 1; note('scroll', String(m)); } });
+      } catch (x) {}
+    }, { passive: true });
+    try { new PerformanceObserver(function (l) { var es = l.getEntries(); if (es.length) lcp = es[es.length - 1].startTime; }).observe({ type: 'largest-contentful-paint', buffered: true }); } catch (x) {}
+    try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (s) { if (!s.hadRecentInput) cls += s.value; }); }).observe({ type: 'layout-shift', buffered: true }); } catch (x) {}
+    var leave = function () {
+      try {
+        if (document.visibilityState === 'visible') { since = Date.now(); return; }
+        visible += Date.now() - since;
+        if (!done) {
+          done = true;
+          var secs = Math.round(visible / 1000);
+          if (secs >= 1) note('time', '', Math.min(1800, secs));
+          if (lcp) note('vital', 'lcp', Math.round(lcp));
+          note('vital', 'cls', Math.round(cls * 1000));
+        }
+        flush();
+      } catch (x) {}
+    };
+    document.addEventListener('visibilitychange', leave);
+    window.addEventListener('pagehide', leave);
+
     // Live-error alerts: report uncaught errors real visitors hit, so the
     // owner gets "visitors hit an error → Fix it" (/api/app-errors). Each
     // distinct message is sent once per page load, max 5 per load.

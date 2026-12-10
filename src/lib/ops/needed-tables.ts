@@ -12,6 +12,7 @@ export const NEEDED_TABLES = [
   'ai_employee_runs',
   'ai_employee_waitlist',
   'ai_employees',
+  'analytics_events',
   'api_keys',
   'app_invoices',
   'app_orders',
