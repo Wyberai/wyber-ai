@@ -1,4 +1,5 @@
 'use client'
+import { plural } from '@/lib/plural'
 import { useState, useEffect } from 'react'
 
 export function ReferralCard() {
@@ -33,7 +34,7 @@ export function ReferralCard() {
             {copied ? '✓ Link copied!' : 'Share WyberAi'}
           </div>
           <div style={{ fontSize: 11, color: '#8797ab' }}>
-            {count > 0 ? `${count} referrals · ${creditsEarned} credits earned` : '50 credits per referral signup'}
+            {count > 0 ? `${plural(count, 'referral')} · ${plural(creditsEarned, 'credit')} earned` : '50 credits per referral signup'}
           </div>
         </div>
       </button>

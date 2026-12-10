@@ -95,3 +95,22 @@ describe('ringing the bell', () => {
     await expect(announceSubscription(broken as never, 's', 'cancelled')).resolves.toBeUndefined()
   })
 })
+
+import { foldRepeats, unreadCount, type Listed } from './catalog'
+describe('the number on the bell', () => {
+  const NOW = Date.parse('2026-12-10T12:00:00Z')
+  const n = (id: string, ageDays: number, patch: Partial<Listed> = {}): Listed => ({ id, type: 'build_complete', payload: { projectId: PID }, read: false, created_at: new Date(NOW - ageDays * 86_400_000).toISOString(), ...patch })
+  it('counts unread notices from the last week, and nothing older or already read', () => {
+    expect(unreadCount([n('a', 0.1), n('b', 2), n('c', 9), n('d', 30), n('e', 0.5, { read: true })], NOW)).toBe(2)
+    expect(unreadCount([], NOW)).toBe(0)
+  })
+  it('folds the same notice repeated on the same day into one row, with every id', () => {
+    const rows = foldRepeats([n('a', 0.1), n('b', 0.1), n('c', 0.1), n('d', 0.1, { type: 'published', payload: { url: 'https://x.example.com' } }), n('e', 0.1, { payload: { projectId: 'other' } })])
+    expect(rows.map(r => [r.item.type, r.count])).toEqual([['build_complete', 3], ['published', 1], ['build_complete', 1]])
+    expect(rows[0].ids).toEqual(['a', 'b', 'c'])
+  })
+  it('keeps notices on different days apart, and never hides how often a crash or an enquiry happened', () => {
+    expect(foldRepeats([n('a', 0.1), n('b', 3)]).map(r => r.count)).toEqual([1, 1])
+    expect(foldRepeats([n('a', 0.1, { type: 'app_error' }), n('b', 0.1, { type: 'app_error' })]).map(r => r.count)).toEqual([1, 1])
+  })
+})

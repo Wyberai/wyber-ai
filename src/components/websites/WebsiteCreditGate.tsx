@@ -1,4 +1,5 @@
 'use client'
+import { plural } from '@/lib/plural'
 import { useState } from 'react'
 import { websiteLaunchEstimate } from '@/lib/credits'
 import { track } from '@/lib/track'
@@ -50,7 +51,7 @@ export function WebsiteCreditGate({
       const now = Number(data?.credits ?? balance)
       setBalance(now)
       if (now >= est.min) { track('websites_gate_passed', { have: now }); onReady() }
-      else setError(`You have ${now} credits — ${est.min - now} more needed. If you just paid, give it a few seconds.`)
+      else setError(`You have ${plural(now, 'credit')} — ${est.min - now} more needed. If you just paid, give it a few seconds.`)
     } finally { setBusy(null) }
   }
 

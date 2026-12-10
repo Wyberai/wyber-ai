@@ -1,4 +1,5 @@
 'use client'
+import { plural } from '@/lib/plural'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import s from './DomainsManager.module.css'
@@ -568,7 +569,7 @@ export default function DomainsManager({ projectId = null, initialContact = null
           {mine?.workspaces.map(w => (
             <div key={w.domain} className={s.item}>
               <div className={s.itemHead}>
-                <div><div className={s.itemName}>Google Workspace on {w.domain}</div><div className={s.meta}>{w.seats} seats{w.expires_at ? `. Ends ${new Date(w.expires_at).toLocaleDateString()} (${w.daysLeft} days)` : ''}</div></div>
+                <div><div className={s.itemName}>Google Workspace on {w.domain}</div><div className={s.meta}>{plural(w.seats, 'seat')}{w.expires_at ? `. Ends ${new Date(w.expires_at).toLocaleDateString()} (${w.daysLeft} days)` : ''}</div></div>
                 <span className={`${s.pill} ${w.records?.written ? s.pillLive : s.pillWait}`}>{w.records?.written ? 'Mail connected' : 'Records needed'}</span>
               </div>
               <div className={s.meta}>Admin account: <strong>{w.admin_email || `admin@${w.domain}`}</strong> &middot; <a className={s.link} href={`https://mail.google.com/a/${w.domain}`} target="_blank" rel="noopener noreferrer">Open Gmail</a> &middot; <a className={s.link} href="https://admin.google.com" target="_blank" rel="noopener noreferrer">Google Admin</a>. Google sends the admin sign-in setup to the email you gave us.</div>

@@ -7,6 +7,7 @@ import { useEditorStore } from '@/store/editor';
 import { persistProjectFiles } from '@/lib/persist-project';
 import { isPhoneProject } from '@/lib/is-phone-project';
 import { kindOf } from '@/lib/readiness';
+import { plural } from '@/lib/plural';
 import { readings } from '@/lib/insights/readings';
 import { speedWord, type Count, type Delta, type Summary } from '@/lib/insights/summary';
 import { canInstallGa4, installGa4, isMeasurementId, readGa4Id, removeGa4 } from '@/lib/ga4';
@@ -109,7 +110,7 @@ function Overview({ projectId, kind }: { projectId: string; kind: 'website' | 'a
               {s.vitals.lcpMs != null && (
                 <div style={box}>
                   <div style={{ fontWeight: 600 }}>Speed: {speedWord(s.vitals.lcpMs)}</div>
-                  <div style={note}>The main content shows in about {(s.vitals.lcpMs / 1000).toFixed(1)} seconds{s.vitals.cls != null ? `, and the page ${s.vitals.cls <= 0.1 ? 'stays steady' : 'shifts around'} while loading` : ''} (from {s.vitals.samples} visits).</div>
+                  <div style={note}>The main content shows in about {(s.vitals.lcpMs / 1000).toFixed(1)} seconds{s.vitals.cls != null ? `, and the page ${s.vitals.cls <= 0.1 ? 'stays steady' : 'shifts around'} while loading` : ''} (from {plural(s.vitals.samples, 'visit')}).</div>
                 </div>
               )}
             </>
@@ -122,7 +123,7 @@ function Overview({ projectId, kind }: { projectId: string; kind: 'website' | 'a
           <div style={box}>
             <div style={{ fontWeight: 600, marginBottom: 6 }}>Busiest hours (your time)</div>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2, height: 54 }} role="img" aria-label="Visits by hour of the day">
-              {local.map((n, h) => <div key={h} title={`${h}:00, ${n} visits`} style={{ flex: 1, height: `${Math.max(4, (n / Math.max(1, ...local)) * 100)}%`, background: n ? 'var(--brand-accent, #0EA5E9)' : 'var(--ide-border)', borderRadius: 2 }} />)}
+              {local.map((n, h) => <div key={h} title={`${h}:00, ${plural(n, 'visit')}`} style={{ flex: 1, height: `${Math.max(4, (n / Math.max(1, ...local)) * 100)}%`, background: n ? 'var(--brand-accent, #0EA5E9)' : 'var(--ide-border)', borderRadius: 2 }} />)}
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', ...note }}><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span></div>
           </div>
