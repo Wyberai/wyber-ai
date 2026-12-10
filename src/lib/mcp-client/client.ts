@@ -30,7 +30,7 @@ export function plainReason(err: unknown): string {
   return message.replace(/<[^>]*>/g, ' ').slice(0, 200)
 }
 
-async function withClient<T>(target: McpTarget, fetchImpl: typeof guardedFetch, work: (client: Client) => Promise<T>): Promise<T> {
+export async function withClient<T>(target: McpTarget, fetchImpl: (input: string | URL, init?: RequestInit) => Promise<Response>, work: (client: Client) => Promise<T>): Promise<T> {
   const transport = new StreamableHTTPClientTransport(new URL(target.url), {
     fetch: fetchImpl,
     requestInit: target.token ? { headers: { Authorization: `Bearer ${target.token}` } } : undefined,
@@ -46,7 +46,7 @@ async function withClient<T>(target: McpTarget, fetchImpl: typeof guardedFetch, 
   }
 }
 
-type RawTool = Awaited<ReturnType<Client['listTools']>>['tools'][number]
+export type RawTool = Awaited<ReturnType<Client['listTools']>>['tools'][number]
 
 const isReadOnly = (t: RawTool): boolean => t.annotations?.readOnlyHint === true && t.annotations?.destructiveHint !== true
 

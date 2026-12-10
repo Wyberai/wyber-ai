@@ -51,13 +51,13 @@ export const publicOnlyLookup: LookupFunction = (hostname, options, callback) =>
   })
 }
 
-export async function guardedFetch(input: string | URL, init: RequestInit = {}): Promise<Response> {
+export async function guardedFetch(input: string | URL, init: RequestInit = {}, timeoutMs: number = TIMEOUT_MS): Promise<Response> {
   const url = checkServerUrl(String(input))
   if (typeof url === 'string') throw new Error(url)
   const headers = Object.fromEntries(new Headers(init.headers).entries())
   const body = typeof init.body === 'string' ? init.body : undefined
   if (body !== undefined) headers['content-length'] = String(Buffer.byteLength(body))
-  const timeout = AbortSignal.timeout(TIMEOUT_MS)
+  const timeout = AbortSignal.timeout(timeoutMs)
   const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout
 
   return new Promise<Response>((resolve, reject) => {

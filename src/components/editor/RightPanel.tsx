@@ -32,7 +32,7 @@ const WyberCloudScanPanel = dynamic(() => import('./WyberCloudScanPanel').then(m
 const SupabasePanel   = dynamic(() => import('./SupabasePanel').then(m => ({ default: m.SupabasePanel })), { ssr: false });
 const LaunchReadinessPanel = dynamic(() => import('./LaunchReadinessPanel').then(m => ({ default: m.LaunchReadinessPanel })), { ssr: false });
 const FounderChecklistPanel = dynamic(() => import('./FounderChecklistPanel').then(m => ({ default: m.FounderChecklistPanel })), { ssr: false });
-const ImagesPanel     = dynamic(() => import('./ImagesPanel').then(m => ({ default: m.ImagesPanel })), { ssr: false });
+const MediaPanel      = dynamic(() => import('./MediaPanel').then(m => ({ default: m.MediaPanel })), { ssr: false });
 const CloudTab        = dynamic(() => import('../cloud/CloudTab').then(m => ({ default: m.CloudTab })), { ssr: false });
 const PaymentsPanel   = dynamic(() => import('./PaymentsPanel').then(m => ({ default: m.PaymentsPanel })), { ssr: false });
 const GrowPanel       = dynamic(() => import('./GrowPanel').then(m => ({ default: m.GrowPanel })), { ssr: false });
@@ -343,7 +343,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {active === 'tools'      && <div style={scrollStyle}><BusinessTools projectId={projectId || ''} /></div>}
             {active === 'blocks'     && <div style={scrollStyle}><DesignBlocks /></div>}
             {active === 'suggestions' && <div style={scrollStyle}><SuggestionsPanel /></div>}
-            {active === 'images'     && <div style={scrollStyle}><ImagesPanel projectId={projectId} /></div>}
+            {active === 'images'     && <div style={scrollStyle}><MediaPanel projectId={projectId} /></div>}
             {active === 'connectors' && <div style={scrollStyle}><ConnectorsPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
             {active === 'payments'   && <div style={scrollStyle}><PaymentsPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
             {active === 'grow'       && indiaFeatures && <div style={scrollStyle}><GrowPanel /></div>}
