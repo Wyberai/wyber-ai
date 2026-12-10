@@ -41,8 +41,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
     const picture = await captureHtml(built.html)
     if (picture.length < 6_000) return NextResponse.json({ error: 'The page was blank' }, { status: 422 })
 
-    const editedAt = Date.parse(project.updated_at as string) || Date.now()
-    const path = thumbPath(id, editedAt)
+    const path = thumbPath(id, Date.now())
     const up = await admin.storage.from(BUCKET).upload(path, picture, { contentType: 'image/jpeg', upsert: true })
     if (up.error) return NextResponse.json({ error: 'Could not save the picture' }, { status: 500 })
     const url = admin.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
