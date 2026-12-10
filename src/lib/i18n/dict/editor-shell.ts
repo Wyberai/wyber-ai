@@ -36,7 +36,7 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabCloudLabel: 'Supabase', rpTabCloudDesc: 'Connect your Supabase project',
     rpTabStyleLabel: 'Colours and style', rpTabStyleDesc: 'Colours, fonts and ideas',
     rpTabBusinessLabel: 'About my business', rpTabBusinessDesc: 'What the AI should know about you',
-    rpTabCustomersLabel: 'Marketing', rpTabCustomersDesc: 'Google search, WhatsApp and UPI buttons, the launch kit and feedback',
+    rpTabSocialLabel: 'Social media', rpTabSocialDesc: 'Write posts for each network and open them ready to post', rpTabCustomersLabel: 'Marketing', rpTabCustomersDesc: 'Google search, WhatsApp and UPI buttons, the launch kit and feedback',
     rpClosePanelTitle: 'Close panel',
     rpPanelErrorPrefix: 'The', rpPanelErrorSuffix: 'panel hit an error — your app and preview are unaffected',
 
@@ -92,7 +92,7 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabCloudLabel: 'Supabase', rpTabCloudDesc: 'अपना Supabase प्रोजेक्ट कनेक्ट करें',
     rpTabStyleLabel: 'रंग और स्टाइल', rpTabStyleDesc: 'रंग, फ़ॉन्ट और आइडिया',
     rpTabBusinessLabel: 'मेरे बिज़नेस के बारे में', rpTabBusinessDesc: 'AI को आपके बारे में क्या पता होना चाहिए',
-    rpTabCustomersLabel: 'ग्राहक पाएं', rpTabCustomersDesc: 'विज़िटर, Google सर्च और फ़ीडबैक',
+    rpTabSocialLabel: 'Social media', rpTabSocialDesc: 'Write posts for each network and open them ready to post', rpTabCustomersLabel: 'ग्राहक पाएं', rpTabCustomersDesc: 'विज़िटर, Google सर्च और फ़ीडबैक',
     rpClosePanelTitle: 'पैनल बंद करें',
     rpPanelErrorPrefix: '', rpPanelErrorSuffix: 'पैनल में एरर आया — आपके ऐप और प्रीव्यू पर कोई असर नहीं पड़ा',
 
@@ -146,7 +146,7 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabCloudLabel: 'Supabase', rpTabCloudDesc: 'ನಿಮ್ಮ Supabase ಪ್ರಾಜೆಕ್ಟ್ ಕನೆಕ್ಟ್ ಮಾಡಿ',
     rpTabStyleLabel: 'ಬಣ್ಣ ಮತ್ತು ಶೈಲಿ', rpTabStyleDesc: 'ಬಣ್ಣ, ಫಾಂಟ್ ಮತ್ತು ಐಡಿಯಾಗಳು',
     rpTabBusinessLabel: 'ನನ್ನ ವ್ಯಾಪಾರದ ಬಗ್ಗೆ', rpTabBusinessDesc: 'AI ನಿಮ್ಮ ಬಗ್ಗೆ ಏನು ತಿಳಿದಿರಬೇಕು',
-    rpTabCustomersLabel: 'ಗ್ರಾಹಕರನ್ನು ಪಡೆಯಿರಿ', rpTabCustomersDesc: 'ಭೇಟಿ ನೀಡುವವರು, Google ಹುಡುಕಾಟ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ',
+    rpTabSocialLabel: 'Social media', rpTabSocialDesc: 'Write posts for each network and open them ready to post', rpTabCustomersLabel: 'ಗ್ರಾಹಕರನ್ನು ಪಡೆಯಿರಿ', rpTabCustomersDesc: 'ಭೇಟಿ ನೀಡುವವರು, Google ಹುಡುಕಾಟ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ',
     rpClosePanelTitle: 'ಪ್ಯಾನೆಲ್ ಮುಚ್ಚಿ',
     rpPanelErrorPrefix: '', rpPanelErrorSuffix: 'ಪ್ಯಾನೆಲ್‌ನಲ್ಲಿ ದೋಷ ಉಂಟಾಗಿದೆ — ನಿಮ್ಮ ಆ್ಯಪ್ ಮತ್ತು ಪ್ರಿವ್ಯೂಗೆ ಯಾವುದೇ ಪರಿಣಾಮ ಇಲ್ಲ',
 
@@ -200,7 +200,7 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabCloudLabel: 'Supabase', rpTabCloudDesc: 'మీ Supabase ప్రాజెక్ట్ కనెక్ట్ చేయండి',
     rpTabStyleLabel: 'రంగులు మరియు శైలి', rpTabStyleDesc: 'రంగులు, ఫాంట్‌లు మరియు ఐడియాలు',
     rpTabBusinessLabel: 'నా వ్యాపారం గురించి', rpTabBusinessDesc: 'AI మీ గురించి ఏమి తెలుసుకోవాలి',
-    rpTabCustomersLabel: 'కస్టమర్లను పొందండి', rpTabCustomersDesc: 'సందర్శకులు, Google సెర్చ్ మరియు అభిప్రాయాలు',
+    rpTabSocialLabel: 'Social media', rpTabSocialDesc: 'Write posts for each network and open them ready to post', rpTabCustomersLabel: 'కస్టమర్లను పొందండి', rpTabCustomersDesc: 'సందర్శకులు, Google సెర్చ్ మరియు అభిప్రాయాలు',
     rpClosePanelTitle: 'ప్యానెల్ మూసివేయండి',
     rpPanelErrorPrefix: '', rpPanelErrorSuffix: 'ప్యానెల్‌లో ఎర్రర్ వచ్చింది — మీ యాప్ మరియు ప్రివ్యూకి ఎలాంటి ప్రభావం లేదు',
 
@@ -254,7 +254,7 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabCloudLabel: 'Supabase', rpTabCloudDesc: 'உங்கள் Supabase ப்ராஜெக்டை இணைக்கவும்',
     rpTabStyleLabel: 'நிறம் மற்றும் பாணி', rpTabStyleDesc: 'நிறங்கள், எழுத்துருக்கள், யோசனைகள்',
     rpTabBusinessLabel: 'என் வணிகத்தைப் பற்றி', rpTabBusinessDesc: 'உங்களைப் பற்றி AI என்ன தெரிந்திருக்க வேண்டும்',
-    rpTabCustomersLabel: 'வாடிக்கையாளர்களைப் பெறுங்கள்', rpTabCustomersDesc: 'பார்வையாளர்கள், Google தேடல், கருத்துகள்',
+    rpTabSocialLabel: 'Social media', rpTabSocialDesc: 'Write posts for each network and open them ready to post', rpTabCustomersLabel: 'வாடிக்கையாளர்களைப் பெறுங்கள்', rpTabCustomersDesc: 'பார்வையாளர்கள், Google தேடல், கருத்துகள்',
     rpClosePanelTitle: 'பேனலை மூடு',
     rpPanelErrorPrefix: '', rpPanelErrorSuffix: 'பேனலில் பிழை ஏற்பட்டது — உங்கள் ஆப் மற்றும் ப்ரிவியூவில் எந்த பாதிப்பும் இல்லை',
 
