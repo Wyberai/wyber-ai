@@ -16,6 +16,7 @@ import { UnpublishButton } from './UnpublishButton';
 import { MoreMenu, type MoreItem } from './MoreMenu';
 import { SecurityAlert } from './SecurityAlert';
 import { ReadinessPill } from './ReadinessPill';
+import { NotificationBell } from '@/components/shared/NotificationBell';
 import { chooseViewForAccount, useViewMode } from '@/lib/view-mode';
 import { TOP_BAR, isShown } from '@/lib/view-features';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
@@ -544,6 +545,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
             </button>
           )}
+          <NotificationBell />
           {Object.keys(files).length > 2 && <ReadinessPill style={{ ...btn, color: 'var(--accent)' }} />}
           {view === 'simple' && Object.keys(files).length > 2 && (
             <button type="button" onClick={async () => { if (await chooseViewForAccount('developer')) setTimeout(() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'actions' })), 80); }}

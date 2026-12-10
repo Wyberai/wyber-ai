@@ -356,6 +356,14 @@ export function MobileRightPanel({ projectId, projectName, userId, githubRepo, l
     return () => window.removeEventListener('wyber-open-panel-tab', openTab)
   }, [])
 
+  // A notice in the bell leads here with ?open=payments (or insights, actions...).
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get('open')
+    if (!want || !/^[a-z-]{2,20}$/.test(want)) return
+    const timer = setTimeout(() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: want })), 900)
+    return () => clearTimeout(timer)
+  }, [])
+
   // Coming back from GitHub's consent screen: open the tab the user left from.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('github') === 'connected') setActive('github')

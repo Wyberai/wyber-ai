@@ -4,6 +4,7 @@ import { useEditorStore } from '@/store/editor'
 import { ProtectedFilesGuard } from './ProtectedFilesGuard'
 import { LaunchPackEnsurer } from './LaunchPackEnsurer'
 import { MoreMenu } from './MoreMenu'
+import { NotificationBell } from '@/components/shared/NotificationBell'
 import { SecurityAlert } from './SecurityAlert'
 import { useViewFromAccount, useViewMode } from '@/lib/view-mode'
 import { EDITOR_TOPBAR_STRINGS } from '@/lib/i18n/dict/editor-topbar'
@@ -241,6 +242,7 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
           >{displayName}</span>
         )}
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          <NotificationBell />
           <SecurityAlert projectId={initialProject?.id} files={projectFiles} building={generating} published={null} />
           {developer && <button
             onClick={openGitHub} type="button" aria-label="GitHub" title="Connect GitHub and push your code"

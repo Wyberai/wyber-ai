@@ -1,18 +1,37 @@
 'use client';
 // Social media: posts written for the project, one per network, each opened on its network with the text ready.
 // Works for the simple and developer views alike. Nothing is posted from here: the person edits, then presses Post on the network.
-// (Signing in to read their own posts and publish for them needs each network to approve the app first.)
+// (We never sign in to their accounts or post for them: they post, then bring back the network's own report and we read it.)
 import { useEffect, useMemo, useState } from 'react';
 import { useEditorStore } from '@/store/editor';
 import { GOALS, type Idea } from '@/lib/social/draft';
 import { NETWORKS, lengthOf, openLink, problemsWith, type NetworkId, type Post } from '@/lib/social/networks';
 import { askChat } from './ReadinessPanel';
+import { ReportAnalyzer, SOCIAL_STEPS } from './ReportAnalyzer';
 
 const box = { border: '1px solid var(--ide-border)', borderRadius: 10, padding: 10, marginBottom: 10 } as const;
 const small = { padding: '5px 10px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' } as const;
 const primary = { ...small, background: 'var(--accent, #0ea5e9)', borderColor: 'var(--accent, #0ea5e9)', color: '#fff' } as const;
 const field = { width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--ide-bg, #0d0d14)', color: 'var(--ide-text)', fontSize: 13, fontFamily: 'inherit', boxSizing: 'border-box' } as const;
 const note = { fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.5 } as const;
+/** Saves text as a file on the person's own computer. */
+function saveText(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+/** Saves the picture or video, whichever address it lives at. Falls back to opening it, where the browser will not let a page save it. */
+async function saveMedia(url: string, name: string) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('no');
+    const blob = await res.blob();
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 2000);
+  } catch { window.open(url, '_blank', 'noopener,noreferrer'); }
+}
+const ext = (u: string) => /\.(mp4|webm|mov|jpe?g|png|webp)(\?|$)/i.exec(u)?.[1]?.toLowerCase() ?? 'jpg';
 const isVideo = (u: string) => /\.(mp4|webm|mov)(\?|$)/i.test(u);
 
 export function SocialPanel({ projectId }: { projectId?: string }) {
@@ -135,6 +154,13 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
 
       {message && <div role="status" style={{ ...note, color: message.bad ? '#f87171' : 'var(--ide-text2)', marginBottom: 10 }}>{message.text}</div>}
 
+      {shown.length > 0 && (
+        <div style={{ ...box, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <button type="button" style={primary} onClick={() => { shown.forEach((n, i) => setTimeout(() => saveText(`${n.id}-post.txt`, n.id === 'reddit' && posts[n.id]?.title ? `${posts[n.id]!.title}\n\n${posts[n.id]!.text}` : posts[n.id]!.text), i * 250)); if (media) setTimeout(() => void saveMedia(media, `post-media.${ext(media)}`), shown.length * 250); }}>Download everything</button>
+          <span style={note}>One text file for each network{media ? ', and the picture or video' : ''}. Then post each one from your own account.</span>
+        </div>
+      )}
+
       {shown.map(n => {
         const p = posts[n.id]!;
         const problems = problemsWith(n.id, { ...p, media });
@@ -151,7 +177,8 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
               {n.id !== 'instagram' && <button type="button" style={primary} onClick={() => open(n.id)}>Open {n.label}</button>}
               <button type="button" style={small} onClick={() => copy(n.id)}>{copied === n.id ? 'Copied' : 'Copy'}</button>
-              {n.id === 'instagram' && media && <a href={media} download target="_blank" rel="noopener noreferrer" style={{ ...small, textDecoration: 'none' }}>Download media</a>}
+              <button type="button" style={small} onClick={() => saveText(`${n.id}-post.txt`, n.id === 'reddit' && p.title ? `${p.title}\n\n${p.text}` : p.text)}>Download text</button>
+              {media && <button type="button" style={small} onClick={() => void saveMedia(media, `${n.id}-media.${ext(media)}`)}>Download media</button>}
               <button type="button" style={small} onClick={() => askChat(`Rewrite this ${n.label} post to sound more like us, keep it under ${n.maxChars} characters and keep it honest:\n\n${p.text}`)}>Ask the chat to improve it</button>
             </div>
             <div style={{ ...note, marginTop: 6 }}>{n.how}</div>
@@ -160,9 +187,11 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
       })}
 
       <div style={{ ...box, background: 'rgba(14,165,233,0.05)' }}>
-        <div style={{ fontWeight: 600, marginBottom: 4 }}>Signing in to your accounts</div>
-        <div style={note}>Reading your own posts and publishing for you needs each network to approve our app first (Facebook and Instagram through Meta, LinkedIn, Reddit and X each separately). That is not switched on yet. Until then, everything above works without signing in.</div>
+        <div style={{ fontWeight: 600, marginBottom: 4 }}>You stay in control</div>
+        <div style={note}>We never sign in to your social accounts and never post for you. Download the text and the picture or video, post from your own account, and a week or two later bring back the report each network gives you. We will read it and tell you what worked.</div>
       </div>
+
+      <ReportAnalyzer projectId={projectId} kind="social" title="Learn from your posts" intro="Add the report from LinkedIn, Facebook, Instagram or X. We find your best posts, the days that work and what to write next." steps={SOCIAL_STEPS} />
     </div>
   );
 }

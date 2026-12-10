@@ -1,5 +1,6 @@
 // The Supabase version of the subscription store (the interface is in subscriptions.ts; tests use an in-memory one). Server only.
 import type { SubStore } from './subscriptions'
+import { announceSubscription } from '@/lib/notifications/events'
 
 const COLS = 'id, project_id, order_id, provider, provider_ref, item_key, item_name, amount, currency, billing, email, status, cancel_at_period_end, current_period_end'
 
@@ -19,6 +20,7 @@ export function supabaseSubStore(db: any, decrypt: (v: string) => string): SubSt
     async update(id, patch) {
       const { error } = await db.from('app_subscriptions').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id)
       if (error) throw new Error('subscription could not be updated')
+      if (patch.status === 'cancelled' || patch.status === 'past_due') await announceSubscription(db, id, patch.status)
     },
     async forMember(projectId, email) {
       // Exact match on the stored lower-case address: a pattern match would let "_" in an address match other people.
