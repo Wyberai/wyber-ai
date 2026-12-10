@@ -7,14 +7,14 @@ describe('saved project pictures', () => {
   const iso = (ms: number) => new Date(ms).toISOString()
   it('has none when there is no address', () => { expect(thumbIsFresh(null, iso(1))).toBe(false) })
   it('always uses a published-site screenshot', () => { expect(thumbIsFresh('https://api.screenshotone.com/x.webp', iso(Date.now()))).toBe(true) })
-  it('is fresh when taken after the last edit, or just before it by the time our own save takes', () => {
-    const edited = 1_800_000_000_000
-    expect(thumbIsFresh(ours(edited), iso(edited))).toBe(true)
-    expect(thumbIsFresh(ours(edited), iso(edited + 5_000))).toBe(true)
+  it('is fresh when no edit came after it was saved (saving it touches the project a few seconds later)', () => {
+    const saved = 1_800_000_000_000
+    expect(thumbIsFresh(ours(saved), iso(saved - 90 * 60_000))).toBe(true)
+    expect(thumbIsFresh(ours(saved), iso(saved + 5_000))).toBe(true)
   })
   it('is old when an edit came well after it', () => {
-    const edited = 1_800_000_000_000
-    expect(thumbIsFresh(ours(edited), iso(edited + 600_000))).toBe(false)
+    const saved = 1_800_000_000_000
+    expect(thumbIsFresh(ours(saved), iso(saved + 600_000))).toBe(false)
   })
 })
 
