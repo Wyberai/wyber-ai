@@ -194,9 +194,9 @@ export function StateErrorPage({ code = '404', title = 'We cannot find that page
 }`, 5),
   fb('StateOfflineBar', 'a bar when the connection drops', 'A bar that appears by itself when the connection is lost and goes when it is back.', '<StateOfflineBar />', String.raw`
 export function StateOfflineBar({ text = 'You are offline. Changes will be saved when you are back.' }: { text?: string }) {
-  const [off, setOff] = useState(typeof navigator !== 'undefined' ? !navigator.onLine : false)
+  const [off, setOff] = useState(typeof navigator !== 'undefined' && navigator.onLine === false)
   useEffect(() => { const a = () => setOff(true), b = () => setOff(false); window.addEventListener('offline', a); window.addEventListener('online', b); return () => { window.removeEventListener('offline', a); window.removeEventListener('online', b) } }, [])
-  if (!off) return <p className="text-sm text-muted-foreground">Connected. Turn off your network to see the bar.</p>
+  if (!off) return <p className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">Connected. Turn off your network to see this bar appear at the top of the page, and turn it back on to watch it go away.</p>
   return <div role="status" className="flex items-center gap-3 rounded-xl bg-destructive px-4 py-3 text-sm text-destructive-foreground"><IcWifi className="h-4 w-4 shrink-0" aria-hidden="true" />{text}<button type="button" onClick={() => setOff(!navigator.onLine)} className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-background/20 px-2.5 py-1 transition-colors hover:bg-background/30 FOCUS"><IcRefreshCw className="h-3.5 w-3.5" aria-hidden="true" />Try again</button></div>
 }`, 4),
   fb('StateSuccessCheck', 'a tick that draws itself', 'A circle and a tick that draw themselves, with a message and a next step.', '<StateSuccessCheck title="Booking confirmed" text="We have sent the details to your phone." action="See my booking" />', String.raw`
