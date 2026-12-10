@@ -193,8 +193,11 @@ export function InsightsPanel({ projectId }: { projectId: string }) {
     return (
       <div style={{ padding: 14, fontSize: 13, color: 'var(--ide-text)' }}>
         <div style={{ fontWeight: 700, marginBottom: 2 }}>Insights for a phone app</div>
-        <div style={{ ...note, marginBottom: 10 }}>A phone app has no web page to count visits on. What you can see:</div>
+        <div style={{ ...note, marginBottom: 10 }}>A phone app has no web page, so visits are counted as app openings. What you can see:</div>
         <CrashReportsCard projectId={projectId} mobile />
+        <div style={{ fontWeight: 700, margin: '4px 0 2px' }}>App openings</div>
+        <div style={{ ...note, marginBottom: 4 }}>Each time the app is opened on a phone counts once. Nothing about the person or the phone is recorded.</div>
+        <div style={{ margin: '0 -14px' }}><AnalyticsPanel projectId={projectId} /></div>
         <div style={box}>
           <div style={{ fontWeight: 600, marginBottom: 4 }}>Installs, ratings and revenue</div>
           <div style={note}>These live in your store accounts: Google Play Console for Android and App Store Connect for iPhone. If you sell with RevenueCat, its dashboard shows subscribers and income. Reading them here needs each store&apos;s sign-in and approval, which is not set up yet.</div>
