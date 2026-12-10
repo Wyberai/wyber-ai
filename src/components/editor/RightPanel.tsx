@@ -4,7 +4,7 @@ import { PlainSecurity } from './PlainSecurity';
 import { LaunchKitCard } from './LaunchKitCard';
 import { PLAIN_SECURITY_HEADING } from '@/lib/plain-words';
 import { useViewMode } from '@/lib/view-mode';
-import { GENERAL_PANEL, PANEL_GROUPS, PANEL_IN_GENERAL, isPanelGroup, placeFor, type PanelGroup, type PanelTool } from '@/lib/view-features';
+import { DEVELOPER_ONLY_TOOLS, GENERAL_PANEL, PANEL_GROUPS, PANEL_IN_GENERAL, isPanelGroup, placeFor, type PanelGroup, type PanelTool } from '@/lib/view-features';
 import dynamic from 'next/dynamic';
 import { useEditorStore } from '@/store/editor';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
@@ -32,6 +32,7 @@ const WyberCloudScanPanel = dynamic(() => import('./WyberCloudScanPanel').then(m
 const SupabasePanel   = dynamic(() => import('./SupabasePanel').then(m => ({ default: m.SupabasePanel })), { ssr: false });
 const LaunchReadinessPanel = dynamic(() => import('./LaunchReadinessPanel').then(m => ({ default: m.LaunchReadinessPanel })), { ssr: false });
 const FounderChecklistPanel = dynamic(() => import('./FounderChecklistPanel').then(m => ({ default: m.FounderChecklistPanel })), { ssr: false });
+const ReadinessPanel  = dynamic(() => import('./ReadinessPanel').then(m => ({ default: m.ReadinessPanel })), { ssr: false });
 const MediaPanel      = dynamic(() => import('./MediaPanel').then(m => ({ default: m.MediaPanel })), { ssr: false });
 const CloudTab        = dynamic(() => import('../cloud/CloudTab').then(m => ({ default: m.CloudTab })), { ssr: false });
 const PaymentsPanel   = dynamic(() => import('./PaymentsPanel').then(m => ({ default: m.PaymentsPanel })), { ssr: false });
@@ -129,7 +130,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
   // General shows seven entries, two of which hold several tools; Developer mode shows every tool (lib/view-features).
   const { view } = useViewMode();
   const [active, setActive] = useState<Tab | PanelGroup>('chat');
-  const [section, setSection] = useState<Tab>('analytics');
+  const [section, setSection] = useState<Tab>('seo');
   const viewRef = useRef(view);
   viewRef.current = view;
   const sectionRef = useRef(section);
@@ -137,9 +138,9 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
   useEffect(() => {
     setActive(current => {
       // From a group, land on the tool that was in front. (Not simply the group's first: Grow is only offered in India.)
-      if (view === 'developer') return current === 'customers' ? sectionRef.current : current === 'style' ? 'themes' : current;
       if (isPanelGroup(current)) return current;
-      return PANEL_IN_GENERAL[current as PanelTool] === 'developer' ? 'chat' : placeFor('simple', current as PanelTool).tab as Tab | PanelGroup;
+      if (view === 'simple' && PANEL_IN_GENERAL[current as PanelTool] === 'developer') return 'chat';
+      return placeFor(view, current as PanelTool).tab as Tab | PanelGroup;
     });
   }, [view]);
   const scrollStyle = { height: '100%', overflowY: 'auto' as const };
@@ -184,11 +185,13 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
   const opened = view === 'simple' && !isPanelGroup(active) && PANEL_IN_GENERAL[active as PanelTool] === 'developer'
     ? everyTool.filter(tool => tool.id === active).map(tool => (tool.id === 'security' && !wyberCloudConnected ? { ...tool, desc: PLAIN_SECURITY_HEADING } : tool))
     : [];
-  const TABS = view === 'developer' ? everyTool : [...(GENERAL_PANEL as readonly (Tab | PanelGroup)[]).map(generalEntry), ...opened];
-  const iconOf = (id: Tab | PanelGroup) => TAB_ICONS[id === 'style' ? 'themes' : id === 'customers' ? 'analytics' : id];
-  const plainNames: Partial<Record<string, string>> = { analytics: t('custVisitors'), seo: t('custGoogle'), feedback: t('custComments') };
+  // Both views list the same entries; Developer mode adds the technical tools after them.
+  const developerExtras = view === 'developer' ? DEVELOPER_ONLY_TOOLS.map(id => everyTool.find(tool => tool.id === id)).filter((tool): tool is NonNullable<typeof tool> => !!tool) : [];
+  const TABS = [...(GENERAL_PANEL as readonly (Tab | PanelGroup)[]).map(generalEntry), ...developerExtras, ...opened];
+  const iconOf = (id: Tab | PanelGroup) => TAB_ICONS[id === 'style' ? 'themes' : id === 'customers' ? 'grow' : id];
+  const plainNames: Partial<Record<string, string>> = view === 'simple' ? { seo: t('custGoogle'), feedback: t('custComments') } : {};
   const customerTools = everyTool.filter(tool => (PANEL_GROUPS.customers as readonly string[]).includes(tool.id)).map(tool => ({ ...tool, label: plainNames[tool.id] ?? tool.label }));
-  const customerSection = customerTools.some(tool => tool.id === section) ? section : 'analytics';
+  const customerSection = customerTools.some(tool => tool.id === section) ? section : (customerTools[0]?.id ?? 'seo');
 
   // Deep-link into a specific tab from elsewhere in the editor (e.g. the
   // SecurityReportCard's "Open full security scan" → 'security'). Same
@@ -304,7 +307,6 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {active === 'security'   && (() => {
               const technical = (
                 <>
-                  <div style={{ padding: '12px 16px 0' }}><LaunchKitCard /></div>
                   <SecurityBeastPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} />
                   <div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} />
                   {wyberCloudConnected
@@ -314,6 +316,13 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
                   <LaunchReadinessPanel projectId={projectId || ''} />
                   <div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} />
                   <FounderChecklistPanel projectId={projectId || ''} />
+                  {view === 'developer' && (
+                    <>
+                      <div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} />
+                      <div style={{ padding: '10px 16px 0', fontSize: 12, fontWeight: 700, color: 'var(--ide-text2)' }}>Deeper security checks</div>
+                      <ActionsPanel projectId={projectId || ''} only={['security']} onSwitchToChat={() => setActive('chat')} />
+                    </>
+                  )}
                 </>
               );
               // The plain screen checks Supabase data; a WyberCloud app keeps its own scanner.
@@ -321,7 +330,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
                 ? <PlainSecurity projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} details={technical} />
                 : technical}</div>;
             })()}
-            {active === 'actions'    && <div style={scrollStyle}><ActionsPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
+            {active === 'actions'    && <div style={scrollStyle}><ReadinessPanel />{view === 'developer' && (<><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><div style={{ padding: '10px 16px 0', fontSize: 12, fontWeight: 700, color: 'var(--ide-text2)' }}>Deeper checks</div><ActionsPanel projectId={projectId || ''} only={['ship', 'quality', 'data']} onSwitchToChat={() => setActive('chat')} /></>)}</div>}
             {active === 'style'      && <div style={scrollStyle}><ThemePanel /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><DesignBlocks /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><SuggestionsPanel /></div>}
             {active === 'customers'  && (
               <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -333,9 +342,10 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
                 </div>
                 <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
                   {customerSection === 'grow' && <GrowPanel />}
-                  {customerSection === 'analytics' && <AnalyticsPanel projectId={projectId || ''} />}
                   {customerSection === 'seo' && <SeoScanPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} />}
                   {customerSection === 'feedback' && <FeedbackPanel projectId={projectId || ''} />}
+                  <div style={{ height: 1, background: 'var(--ide-border)', margin: '8px 16px' }} />
+                  <div style={{ padding: '4px 16px 16px' }}><LaunchKitCard /></div>
                 </div>
               </div>
             )}

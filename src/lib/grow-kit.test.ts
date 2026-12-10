@@ -58,10 +58,33 @@ describe('number + UPI helpers', () => {
 })
 
 describe('applyGrowKit', () => {
-  it('only applies to web apps with index.html + entry', () => {
+  it('applies to a web project with a start file, and not to a phone project', () => {
     expect(canApplyGrowKit(APP_FILES())).toBe(true)
     expect(canApplyGrowKit({ 'App.tsx': file('x') })).toBe(false)
     expect(() => applyGrowKit({ 'App.tsx': file('x') }, CFG, { qrSvg: '' })).toThrow()
+    const phone = { 'src/App.tsx': file("import { View } from 'react-native'\nexport default function App() { return <View /> }") }
+    expect(canApplyGrowKit(phone)).toBe(false)
+    expect(() => applyGrowKit(phone, CFG, { qrSvg: '' })).toThrow()
+  })
+
+  it('applies to a project built by the current pipeline: no index.html and no main file', () => {
+    const files = { 'src/App.tsx': file('export default function App() { return <main>Hi</main> }'), 'src/components/HomePage.tsx': file('export const HomePage = () => null') }
+    expect(canApplyGrowKit(files)).toBe(true)
+    const out = applyGrowKit(files, CFG, { qrSvg: '' })
+    expect(content(out['src/App.tsx'])).toContain("import './wyber-grow/mount';")
+    expect(content(out['src/wyber-grow/mount.tsx'])).toContain('GROW_JSON_LD')
+    // With no index.html the business listing is carried by the page itself, and no index.html is made up.
+    expect(content(out['src/wyber-grow/jsonld.ts'])).toContain('LocalBusiness')
+    expect('index.html' in out).toBe(false)
+    const back = removeGrowKit(out)
+    expect(content(back['src/App.tsx'])).not.toContain('wyber-grow')
+    expect(Object.keys(back).some(p => p.startsWith('src/wyber-grow'))).toBe(false)
+  })
+
+  it('keeps the listing in index.html when there is one, and does not add it twice', () => {
+    const out = applyGrowKit(APP_FILES(), CFG, { qrSvg: '' })
+    expect(content(out['index.html'])).toContain('LocalBusiness')
+    expect(content(out['src/wyber-grow/jsonld.ts'])).toContain('GROW_JSON_LD: string = ""')
   })
 
   it('writes kit files, one mount import and JSON-LD without touching App', () => {

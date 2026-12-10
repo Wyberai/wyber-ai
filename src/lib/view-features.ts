@@ -14,7 +14,7 @@ export const isShown = (audience: Audience, view: ViewMode) => audience === 'eve
 /** Two General entries that each hold several tools. */
 export const PANEL_GROUPS = {
   style: ['themes', 'blocks', 'suggestions'],
-  customers: ['grow', 'analytics', 'seo', 'feedback'],
+  customers: ['grow', 'seo', 'feedback'],
 } as const
 export type PanelGroup = keyof typeof PANEL_GROUPS
 
@@ -24,22 +24,25 @@ export type PanelTool =
 
 /** What General does with each tool: shows it as it is, holds it inside a group, or leaves it to Developer mode. */
 export const PANEL_IN_GENERAL: Record<PanelTool, 'shown' | PanelGroup | 'developer'> = {
-  chat: 'shown', tools: 'shown', security: 'shown', images: 'shown', knowledge: 'shown', payments: 'shown', history: 'shown',
+  chat: 'shown', tools: 'shown', security: 'shown', images: 'shown', knowledge: 'shown', payments: 'shown', history: 'shown', analytics: 'shown', actions: 'shown',
   themes: 'style', blocks: 'style', suggestions: 'style',
-  grow: 'customers', analytics: 'customers', seo: 'customers', feedback: 'customers',
-  agent: 'developer', figma: 'developer', database: 'developer', actions: 'developer', connectors: 'developer', github: 'developer', cloud: 'developer',
+  grow: 'customers', seo: 'customers', feedback: 'customers',
+  agent: 'developer', figma: 'developer', database: 'developer', connectors: 'developer', github: 'developer', cloud: 'developer',
 }
 
-export const GENERAL_PANEL: readonly (PanelTool | PanelGroup)[] = ['chat', 'style', 'tools', 'images', 'knowledge', 'payments', 'customers', 'security', 'history']
+export const GENERAL_PANEL: readonly (PanelTool | PanelGroup)[] = ['chat', 'style', 'tools', 'images', 'knowledge', 'payments', 'customers', 'analytics', 'actions', 'security', 'history']
+
+/** The tools only Developer mode adds, after the entries both views share. */
+export const DEVELOPER_ONLY_TOOLS = (Object.keys(PANEL_IN_GENERAL) as PanelTool[]).filter(t => PANEL_IN_GENERAL[t] === 'developer')
 
 export const isPanelGroup = (id: string): id is PanelGroup => Object.prototype.hasOwnProperty.call(PANEL_GROUPS, id)
 
 /**
- * Where a tool is found in a view. Something on screen may point at a developer tool while the person is in General (a
- * security warning, a "connect" button): the tool opens, so that no button ever does nothing.
+ * Where a tool is found. Both views use the same entries and groups (Developer mode only adds the technical tools after them).
+ * Something on screen may point at a developer tool while the person is in General (a security warning, a "connect" button):
+ * the tool opens, so that no button ever does nothing.
  */
-export function placeFor(view: ViewMode, tool: PanelTool | PanelGroup): { tab: PanelTool | PanelGroup; section?: PanelTool } {
-  if (view === 'developer') return { tab: isPanelGroup(tool) ? PANEL_GROUPS[tool][0] : tool }
+export function placeFor(_view: ViewMode, tool: PanelTool | PanelGroup): { tab: PanelTool | PanelGroup; section?: PanelTool } {
   if (isPanelGroup(tool)) return { tab: tool }
   const place = PANEL_IN_GENERAL[tool]
   return place === 'shown' || place === 'developer' ? { tab: tool } : { tab: place, section: tool }
