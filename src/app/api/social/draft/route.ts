@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { canEditProject } from '@/lib/project-access'
 import { rateLimit } from '@/lib/rate-limit'
+import { overAiAllowance } from '@/lib/ai-allowance'
 import { createAnthropic } from '@/lib/ai-usage'
 import { cheapModelCall } from '@/lib/understand/model-call'
 import { businessContext } from '@/lib/block-words'
@@ -19,6 +20,8 @@ const text = (v: unknown) => (typeof v === 'string' ? v : v && typeof v === 'obj
 export async function POST(req: NextRequest) {
   const { data: { user } } = await (await createClient()).auth.getUser()
   if (!user) return NextResponse.json({ error: 'Sign in first' }, { status: 401 })
+  const tooMany = await overAiAllowance(user.id)
+  if (tooMany) return tooMany
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null
   const projectId = String(body?.projectId ?? '')
   const admin = await createAdminClient()

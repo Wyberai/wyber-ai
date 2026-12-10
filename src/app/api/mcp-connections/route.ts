@@ -4,6 +4,7 @@ import { encrypt, decrypt } from '@/lib/secrets-crypto'
 import { rateLimit } from '@/lib/rate-limit'
 import { checkServerUrl } from '@/lib/mcp-client/guarded-fetch'
 import { providerOfUrl } from '@/lib/video-tools/providers'
+import { isFinancialUrl } from '@/lib/financials/providers'
 import { listReadOnlyTools, runReadOnlyTool } from '@/lib/mcp-client/client'
 
 // The signed-in user's own MCP connections. The tables are closed to the browser, so every query here is limited to the
@@ -24,7 +25,7 @@ export async function GET() {
   const { data, error } = await createServiceClient().from('user_mcp_connections').select('id, name, url').eq('user_id', user.id).order('created_at')
   if (error) return NextResponse.json({ available: false })
   // A key saved for a video service lives in the same table but is not an MCP server: the video panel lists it.
-  return NextResponse.json({ available: true, connections: (data ?? []).filter(c => !providerOfUrl(c.url)) })
+  return NextResponse.json({ available: true, connections: (data ?? []).filter(c => !providerOfUrl(c.url) && !isFinancialUrl(c.url)) })
 }
 
 export async function POST(req: NextRequest) {

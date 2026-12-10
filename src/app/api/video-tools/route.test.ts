@@ -10,6 +10,7 @@ let started: { key: string; model: string; prompt: string }[]
 let uploads: { path: string; type: string }[]
 let creditCalls: number
 
+vi.mock('@/lib/ai-allowance', () => ({ overAiAllowance: async () => null }))
 vi.mock('@/lib/ai-usage', () => ({ createAnthropic: () => ({}) }))
 vi.mock('@/lib/understand/model-call', () => ({ cheapModelCall: () => async () => ({ text: 'A slow shot of warm bread coming out of a stone oven at dawn, soft window light.', inputTokens: 1, outputTokens: 1 }) }))
 vi.mock('@/lib/secrets-crypto', () => ({ encrypt: (s: string) => 'enc:' + s, decrypt: (s: string) => s.replace(/^enc:/, '') }))

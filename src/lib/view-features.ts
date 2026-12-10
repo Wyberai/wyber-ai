@@ -14,19 +14,19 @@ export const isShown = (audience: Audience, view: ViewMode) => audience === 'eve
 /** Two General entries that each hold several tools. */
 export const PANEL_GROUPS = {
   style: ['themes', 'blocks', 'suggestions'],
-  customers: ['grow', 'seo', 'social', 'feedback'],
+  customers: ['grow', 'seo', 'store', 'social', 'feedback'],
 } as const
 export type PanelGroup = keyof typeof PANEL_GROUPS
 
 export type PanelTool =
   | 'chat' | 'agent' | 'figma' | 'knowledge' | 'database' | 'security' | 'actions' | 'themes' | 'blocks' | 'tools' | 'suggestions' | 'images' | 'connectors'
-  | 'payments' | 'grow' | 'seo' | 'social' | 'analytics' | 'feedback' | 'history' | 'github' | 'cloud'
+  | 'payments' | 'grow' | 'seo' | 'social' | 'store' | 'analytics' | 'feedback' | 'history' | 'github' | 'cloud'
 
 /** What General does with each tool: shows it as it is, holds it inside a group, or leaves it to Developer mode. */
 export const PANEL_IN_GENERAL: Record<PanelTool, 'shown' | PanelGroup | 'developer'> = {
   chat: 'shown', tools: 'shown', security: 'shown', images: 'shown', knowledge: 'shown', payments: 'shown', history: 'shown', analytics: 'shown', actions: 'shown',
   themes: 'style', blocks: 'style', suggestions: 'style',
-  grow: 'customers', seo: 'customers', social: 'customers', feedback: 'customers',
+  grow: 'customers', seo: 'customers', social: 'customers', store: 'customers', feedback: 'customers',
   agent: 'developer', figma: 'developer', database: 'developer', connectors: 'developer', github: 'developer', cloud: 'developer',
 }
 

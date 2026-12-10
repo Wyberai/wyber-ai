@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient, createAdminClient } from '@/lib/supabase/server'
 import { encrypt, decrypt } from '@/lib/secrets-crypto'
 import { rateLimit } from '@/lib/rate-limit'
+import { overAiAllowance } from '@/lib/ai-allowance'
 import { canEditProject } from '@/lib/project-access'
 import { createAnthropic } from '@/lib/ai-usage'
 import { cheapModelCall } from '@/lib/understand/model-call'
@@ -13,6 +14,7 @@ import { VIDEO_PROVIDERS, checkKey, checkVideo, looksLikeModel, providerFor, pro
 import { listVideoTools, runVideoTool } from '@/lib/video-tools/mcp'
 import { downloadVideo } from '@/lib/video-tools/download'
 import { suggestCommand } from '@/lib/video-tools/command'
+import { isFinancialUrl } from '@/lib/financials/providers'
 
 // The person's own video tools, for making a video for a project: a key at a video service, or an MCP server of theirs.
 // They are kept in their MCP connections table (encrypted, closed to the browser), so every query is limited to their id.
@@ -37,7 +39,7 @@ export async function GET() {
   const { data, error } = await createServiceClient().from('user_mcp_connections').select('id, name, url').eq('user_id', user.id).order('created_at')
   const providers = VIDEO_PROVIDERS.map(p => ({ id: p.id, label: p.label, keyHint: p.keyHint, defaultModel: p.defaultModel, models: p.models, modelHelp: p.modelHelp }))
   if (error) return NextResponse.json({ available: false, providers })
-  const tools = (data ?? []).map(r => { const p = providerOfUrl(r.url); return { id: r.id as string, name: r.name as string, kind: p ? 'api' : 'mcp', provider: p?.id ?? null } })
+  const tools = (data ?? []).filter(r => !isFinancialUrl(r.url)).map(r => { const p = providerOfUrl(r.url); return { id: r.id as string, name: r.name as string, kind: p ? 'api' : 'mcp', provider: p?.id ?? null } })
   return NextResponse.json({ available: true, providers, tools })
 }
 
@@ -71,6 +73,8 @@ export async function POST(req: NextRequest) {
 
   if (action === 'suggest') {
     if (!rateLimit(`video-suggest:${user.id}`, 30, 600_000).allowed) return fail('Too many at once. Wait a few minutes.', 429)
+    const tooMany = await overAiAllowance(user.id)
+    if (tooMany) return tooMany
     const projectId = String(body?.projectId ?? '')
     const admin = await createAdminClient()
     if (!(await canEditProject(admin, user.id, projectId))) return fail('Project not found', 404)

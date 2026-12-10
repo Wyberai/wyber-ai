@@ -6,7 +6,7 @@ vi.mock('@/lib/rate-limit-db', () => ({ rateLimitDb: async (key: string, max: nu
 
 const FREE = ['analytics/insights', 'assist', 'auto-fix', 'browser-test', 'canvas-chat', 'clone', 'credits/next-feature-suggestions', 'customize',
   'design-guidance', 'figma-import', 'generate-agent', 'generate-canvas', 'generate-flow', 'gtm/enrich', 'gtm/intent', 'gtm/personalize', 'gtm/profile',
-  'gtm/score', 'gtm/sequence', 'gtm/ab-tests', 'projects/auto-name', 'safety', 'seo-audit', 'store-listing', 'suggestions']
+  'gtm/score', 'gtm/sequence', 'gtm/ab-tests', 'projects/auto-name', 'safety', 'seo-audit', 'social/draft', 'store-listing', 'store-listing/for-project', 'suggestions', 'video-tools']
 
 describe('free AI helpers have a ceiling', () => {
   it('lets ordinary use through and stops a loop', async () => {
