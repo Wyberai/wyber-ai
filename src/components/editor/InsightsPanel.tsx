@@ -14,6 +14,7 @@ import { canInstallGa4, installGa4, isMeasurementId, readGa4Id, removeGa4 } from
 import { AnalyticsPanel } from './AnalyticsPanel';
 import { CrashReportsCard } from './CrashReportsCard';
 import { GA4_STEPS, ReportAnalyzer } from './ReportAnalyzer';
+import { ProblemsList } from './ProblemsList';
 
 const box = { border: '1px solid var(--ide-border)', borderRadius: 10, padding: 10, marginBottom: 10 } as const;
 const small = { padding: '5px 10px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' } as const;
@@ -71,6 +72,7 @@ function Overview({ projectId, kind }: { projectId: string; kind: 'website' | 'a
 
   return (
     <div style={{ padding: '10px 14px 14px' }}>
+      <ProblemsList projectId={projectId} />
       <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
         {RANGES.map(r => <button key={r.days} type="button" aria-pressed={days === r.days} style={{ ...small, borderColor: days === r.days ? 'var(--accent, #0ea5e9)' : 'var(--ide-border)' }} onClick={() => setDays(r.days)}>{r.label}</button>)}
       </div>

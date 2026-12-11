@@ -15,6 +15,7 @@ import { notifyPush } from '@/lib/push'
 //
 // GET ?projectId= — the owner's unread alerts for one project, read by the
 // editor's LiveErrorsBanner, whose "Fix it" runs the normal (free) self-heal.
+// GET ?projectId=&all=1 — the last 7 days of alerts, read or not, for the Problems list.
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -171,6 +172,19 @@ export async function GET(req: NextRequest) {
   if (!UUID.test(projectId)) return NextResponse.json({ errors: [] })
 
   const admin = await createAdminClient()
+  if (req.nextUrl.searchParams.get('all') === '1') {
+    const since = new Date(Date.now() - 7 * DAY_MS).toISOString()
+    const { data } = await admin
+      .from('notifications')
+      .select('id, payload, created_at, read')
+      .eq('user_id', user.id)
+      .eq('type', 'app_error')
+      .gte('created_at', since)
+      .filter('payload->>projectId', 'eq', projectId)
+      .order('created_at', { ascending: false })
+      .limit(60)
+    return NextResponse.json({ errors: data ?? [] })
+  }
   const { data } = await admin
     .from('notifications')
     .select('id, payload, created_at')
