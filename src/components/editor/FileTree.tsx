@@ -130,13 +130,14 @@ function TreeItem({ node, depth = 0 }: { node: TreeNode; depth?: number }) {
   const { icon, color } = getFileIcon(node.path);
 
   return (
+    <div className="file-tree-wrap" style={{ display: 'flex', alignItems: 'center' }}>
     <button
       type="button"
       title={node.path}
       aria-current={isActive ? 'true' : undefined}
       onClick={() => openFile(node.path)}
       style={{
-        ...ROW, gap: 6,
+        ...ROW, gap: 6, flex: 1, minWidth: 0, width: 'auto',
         padding: `3px 8px 3px ${22 + depth * 12}px`,
         cursor: 'pointer', fontSize: 12,
         background: isActive ? 'var(--bg-overlay)' : 'transparent',
@@ -153,11 +154,12 @@ function TreeItem({ node, depth = 0 }: { node: TreeNode; depth?: number }) {
       {isDirty && (
         <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)', flexShrink: 0 }} />
       )}
-      <span role="button" tabIndex={0} aria-label={locked ? 'Unlock file' : 'Lock file'} aria-pressed={locked}
-        title={locked ? 'Locked: builds must not change this file. Click to unlock.' : 'Lock this file so builds do not change it'}
-        onClick={toggleLock} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') void toggleLock(e); }}
-        className={locked ? 'file-lock locked' : 'file-lock'} style={{ fontSize: 11, flexShrink: 0, cursor: 'pointer', opacity: locked ? 0.9 : undefined }}>{locked ? '🔒' : '🔓'}</span>
     </button>
+    <button type="button" aria-label={locked ? 'Unlock file' : 'Lock file'} aria-pressed={locked}
+      title={locked ? 'Locked: builds must not change this file. Click to unlock.' : 'Lock this file so builds do not change it'}
+      onClick={toggleLock} className={locked ? 'file-lock locked' : 'file-lock'}
+      style={{ ...ROW, width: 'auto', background: 'transparent', fontSize: 11, flexShrink: 0, cursor: 'pointer', padding: '2px 6px' }}>{locked ? '🔒' : '🔓'}</button>
+    </div>
   );
 }
 
@@ -217,7 +219,7 @@ export function FileTree() {
       <style>{`
         .file-tree-row:hover { background: var(--bg-hover) !important; color: var(--text-primary) !important; }
         .file-lock { opacity: 0; transition: opacity .12s; }
-        .file-tree-row:hover .file-lock, .file-lock:focus, .file-lock.locked { opacity: .75; }
+        .file-tree-wrap:hover .file-lock, .file-lock:focus, .file-lock.locked { opacity: .75; }
       `}</style>
     </div>
   );

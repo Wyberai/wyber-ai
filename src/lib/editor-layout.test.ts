@@ -20,7 +20,8 @@ describe('the desktop code view', () => {
     expect(read('src/app/globals.css').match(/^\.tab \{[^}]*\}/m)?.[0] ?? '').toMatch(/display:\s*flex/))
   it('opens files and folders with buttons, so a keyboard works too', () => {
     const tree = read('src/components/editor/FileTree.tsx')
-    expect(tree.match(/<button\b/g)).toHaveLength(2)
+    // folder, file, the lock beside each file, and a search result
+    expect(tree.match(/<button\b/g)).toHaveLength(4)
     // Nothing else is clickable, which also keeps out a "+" that did nothing.
     expect(tree.match(/<(div|span)\b[^>]*(onClick|cursor: 'pointer')/g)).toBeNull()
     expect(tree).not.toMatch(/>\+</)

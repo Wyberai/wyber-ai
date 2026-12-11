@@ -1,3 +1,4 @@
+import { badWritePath, checkWrite, languageForPath, sha1 } from '@/lib/api-write-file'
 import { detachCrashReports } from '@/lib/crash-reports'
 import { createMcpHandler, withMcpAuth } from 'mcp-handler'
 import { z } from 'zod'
@@ -816,6 +817,34 @@ const handler = createMcpHandler(
         const file = files[args.path]
         if (!file) return errorResult(`File not found: ${args.path}. Call list_files to see available paths.`)
         return jsonResult({ path: args.path, content: file.content ?? '' })
+      },
+    )
+
+    server.tool(
+      'write_file',
+      'Write one project file (full contents). To replace an existing file send expected_sha, the SHA-1 of the content you last read, so a change made in WyberAi in the meantime is never overwritten. A new file needs no expected_sha. Secrets files, .git and node_modules are refused. Not available to read-only keys.',
+      {
+        project_id: z.string().describe('Project ID'),
+        path: z.string().describe('File path inside the project, e.g. src/App.tsx'),
+        content: z.string().describe('The whole new content of the file'),
+        expected_sha: z.string().optional().describe('SHA-1 (hex) of the content you last pulled; required when the file already exists'),
+      },
+      { title: 'Write a project file', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+      async (args, extra) => {
+        const userId = userIdFromAuth(extra.authInfo as AuthInfo | undefined)
+        if (!userId) return errorResult('Unauthorized')
+        const bad = badWritePath(args.path)
+        if (bad) return errorResult(bad)
+        const db = createServiceClient()
+        const { data, error } = await db.from('projects').select('files').eq('id', args.project_id).eq('user_id', userId).single()
+        if (error || !data) return errorResult(error && error.code !== 'PGRST116' ? `Could not read the project: ${error.message}` : 'Project not found')
+        const files = (data.files as Record<string, { content?: string; path?: string; language?: string }>) ?? {}
+        const verdict = checkWrite(files[args.path]?.content, args.expected_sha, args.content)
+        if (!verdict.ok) return errorResult(verdict.error)
+        files[args.path] = { path: args.path, content: args.content, language: files[args.path]?.language ?? languageForPath(args.path) }
+        const { error: saveError } = await db.from('projects').update({ files, updated_at: new Date().toISOString() }).eq('id', args.project_id).eq('user_id', userId)
+        if (saveError) return errorResult(`Could not save the file: ${saveError.message}`)
+        return jsonResult({ ok: true, path: args.path, sha: sha1(args.content), created: !('expected_sha' in args) || args.expected_sha === undefined })
       },
     )
 

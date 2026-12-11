@@ -12,7 +12,7 @@ import { track } from '@/lib/track'
 type Alert = {
   id: string
   created_at: string
-  payload: { message: string; stack?: string; path?: string; count?: number; lastSeen?: string }
+  payload: { message: string; stack?: string; path?: string; count?: number; lastSeen?: string; fingerprint?: string; liveUrl?: string }
 }
 
 function ago(iso?: string): string {
@@ -58,7 +58,9 @@ export function LiveErrorsBanner({ projectId }: { projectId: string }) {
   if (!alerts.length) return null
 
   const top = alerts[0]
-  const { message, stack, count = 1, lastSeen } = top.payload
+  const { message, stack, count = 1, lastSeen, fingerprint, liveUrl } = top.payload
+  // An address check that failed is not a script error: there is no code to fix from the message, so the banner says what happened and links to the app.
+  const isDown = fingerprint === 'app-down'
 
   const fix = () => {
     // A stack's first line usually repeats the message — keep only the frames.
@@ -81,7 +83,7 @@ export function LiveErrorsBanner({ projectId }: { projectId: string }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ width: 8, height: 8, borderRadius: 99, background: '#ef4444', flexShrink: 0 }} />
         <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ide-text)', flex: 1 }}>
-          Visitors hit an error on your live app
+          {isDown ? 'Your live app is not answering' : 'Visitors hit an error on your live app'}
         </span>
         <span style={{ fontSize: 11, color: 'var(--ide-text3)' }}>
           {count > 1 ? `${count}× · ` : ''}{ago(lastSeen || top.created_at)}
@@ -92,9 +94,13 @@ export function LiveErrorsBanner({ projectId }: { projectId: string }) {
         {message}
       </code>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        {isDown ? (
+          liveUrl ? <a href={liveUrl} target="_blank" rel="noopener noreferrer" style={{ background: '#ef4444', color: '#03111c', borderRadius: 7, padding: '6px 12px', fontSize: 12, fontWeight: 700, textDecoration: 'none' }}>Open the live app</a> : null
+        ) : (
         <button onClick={fix} style={{ background: '#ef4444', color: '#03111c', border: 'none', borderRadius: 7, padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
           Fix it
         </button>
+        )}
         {alerts.length > 1 && (
           <span style={{ fontSize: 11, color: 'var(--ide-text3)' }}>+{alerts.length - 1} other error{alerts.length > 2 ? 's' : ''}</span>
         )}
