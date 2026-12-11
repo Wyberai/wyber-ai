@@ -1,4 +1,5 @@
 'use client'
+import { HistoryDataNote } from './HistoryDataNote'
 import { useState, useEffect } from 'react'
 import { useEditorStore } from '@/store/editor'
 import { restoreVersion } from '@/lib/restore-version'
@@ -133,6 +134,7 @@ export function VersionHistory({ projectId, canPreview = true }: { projectId: st
       </div>
 
       <PreviousPublish projectId={projectId} />
+      <HistoryDataNote projectId={projectId} />
 
       {/* Name input row */}
       {naming && (

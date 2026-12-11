@@ -23,7 +23,7 @@ export const CATEGORIES: { id: string; label: string; hint: string; types: strin
   { id: 'problems', label: 'Problems', hint: 'Visitors hit an error in your app', types: ['app_error'] },
   { id: 'customers', label: 'Customers', hint: 'A visitor sends a form, or someone leaves feedback', types: ['new_enquiry', 'preview_comment'] },
   { id: 'product', label: 'Your projects', hint: 'A build finishes or a project goes live', types: ['build_complete', 'published'] },
-  { id: 'account', label: 'Your account', hint: 'Credits run low, a referral pays, your weekly summary, scheduled agents', types: ['credits_low', 'referral', 'weekly_digest', 'scheduled_agent_skipped', 'scheduled_agent_ran'] },
+  { id: 'account', label: 'Your account', hint: 'Credits run low, a referral pays, your weekly summary, scheduled agents', types: ['credits_low', 'referral', 'weekly_digest', 'scheduled_agent_skipped', 'scheduled_agent_ran', 'api_key_expiring'] },
 ]
 export const KNOWN_TYPES = new Set(CATEGORIES.flatMap(c => c.types))
 
@@ -60,6 +60,10 @@ export function describeNotice(type: string, payload?: Payload): Notice | null {
     case 'referral': return { title: 'Referral reward', body: `You earned ${plural(num(payload, 'credits') ?? 0, 'credit')} from a referral.`, tone: 'good', icon: 'gift', href: null }
     case 'weekly_digest': return { title: 'Your week on WyberAi', body: str(payload, 'message', 160) || 'See what you can build this week.', tone: 'info', icon: 'chart', href: null }
     case 'scheduled_agent_skipped': return { title: 'Scheduled agent paused', body: `Skipped: only ${plural(num(payload, 'credits_balance') ?? 0, 'credit')} left. Top up to resume.`, tone: 'warn', icon: 'bolt', href: safeHref(str(payload, 'upgrade_url', 200)) ?? '/pricing' }
+    case 'api_key_expiring': {
+      const d = num(payload, 'days'), name = str(payload, 'keyName', 60) || 'An API key'
+      return { title: 'An API key is about to stop working', body: `${name} expires ${d === 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d ?? 'a few'} days`} and was used recently. Make a new one in Settings → API Keys before then so your tools keep working.`, tone: 'warn', icon: 'bolt', href: '/settings' }
+    }
     case 'scheduled_agent_ran': return { title: 'Your agent ran', body: 'Your scheduled agent just completed a run.', tone: 'info', icon: 'bolt', href: null }
     default: return null
   }

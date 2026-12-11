@@ -127,3 +127,14 @@ describe('app downtime and recovery notices', () => {
     expect(describeNotice('app_error', { projectId: 'p', message: 'x is not defined', count: 3 })?.title).toBe('Visitors hit an error 3 times');
   });
 });
+
+describe('api key expiry notice', () => {
+  it('says which key and when, and leads to settings', () => {
+    const n = describeNotice('api_key_expiring', { keyName: 'Cursor', days: 1 })
+    expect(n?.title).toBe('An API key is about to stop working')
+    expect(n?.body).toContain('Cursor expires tomorrow')
+    expect(n?.href).toBe('/settings')
+    expect(describeNotice('api_key_expiring', { keyName: 'K', days: 0 })?.body).toContain('expires today')
+    expect(describeNotice('api_key_expiring', { keyName: 'K', days: 5 })?.body).toContain('in 5 days')
+  })
+})

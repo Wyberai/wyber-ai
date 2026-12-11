@@ -92,6 +92,10 @@
     {
       "path": "/api/cron/data-snapshots",
       "schedule": "30 2 * * *"
+    },
+    {
+      "path": "/api/cron/api-key-expiry",
+      "schedule": "10 3 * * *"
     }
   ],
   "headers": [
