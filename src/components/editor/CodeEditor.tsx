@@ -3,6 +3,7 @@ import { errorHeadline } from '@/lib/error-headline';
 import { useEditorStore } from '@/store/editor';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { persistProjectFiles } from '@/lib/persist-project';
+import { useChangeReview } from '@/store/change-review';
 import { unsavedPaths, forSaving, savedPaths } from '@/lib/hand-edits';
 import dynamic from 'next/dynamic';
 import { useT } from '@/lib/i18n/useT';
@@ -65,7 +66,12 @@ export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
     setSaving(true);
     const sent = forSaving(state.files);
     const ok = await persistProjectFiles(projectId, sent, state.project?.userId);
-    if (ok) for (const path of savedPaths(sent, useEditorStore.getState().files, dirty)) useEditorStore.getState().markFileDirty(path, false);
+    if (ok) {
+      const done = savedPaths(sent, useEditorStore.getState().files, dirty);
+      for (const path of done) useEditorStore.getState().markFileDirty(path, false);
+      // What the person typed and saved is theirs, so it does not show up as an AI change in the review.
+      useChangeReview.getState().acceptPaths(done);
+    }
     setSaving(false);
   }, [readOnly]);
   const previewError = useEditorStore(s => s.previewError);
