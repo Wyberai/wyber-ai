@@ -8,6 +8,7 @@ import { useT } from '@/lib/i18n/useT';
 import { EDITOR_CORE_UI_STRINGS } from '@/lib/i18n/dict/editor-core-ui';
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), { ssr: false });
+const MonacoDiff = dynamic(() => import('@monaco-editor/react').then(m => m.DiffEditor), { ssr: false });
 
 const MONACO_OPTIONS = {
   fontSize: 13,
@@ -67,6 +68,7 @@ export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
     setSaving(false);
   }, [readOnly]);
   const previewError = useEditorStore(s => s.previewError);
+  const [showDiff, setShowDiff] = useState(false);
   const revert = useCallback((paths: string[]) => {
     const st = useEditorStore.getState();
     for (const path of paths) {
@@ -118,6 +120,10 @@ export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
         <span style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
         <button type="button" onClick={() => revert(unsavedPaths(useEditorStore.getState().files))} disabled={saving} title="Put every unsaved file back as it was"
           style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(232,238,247,.3)', background: 'transparent', color: '#e8eef7', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Revert all</button>
+        {activeFile && file?.isDirty && baselines.has(activeFile) ? (
+          <button type="button" onClick={() => setShowDiff(d => !d)} title="Compare this file with how it was before you typed"
+            style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(232,238,247,.3)', background: showDiff ? 'rgba(232,238,247,.15)' : 'transparent', color: '#e8eef7', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{showDiff ? 'Back to editor' : 'View changes'}</button>
+        ) : null}
         {activeFile && file?.isDirty ? (
           <button type="button" onClick={() => revert([activeFile])} disabled={saving} title="Put this file back as it was"
             style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(232,238,247,.3)', background: 'transparent', color: '#e8eef7', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Revert file</button>
@@ -130,6 +136,10 @@ export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
       </div>
     )}
     <div style={{ flex: 1, minHeight: 0 }}>
+    {showDiff && file.isDirty && baselines.has(activeFile ?? '') ? (
+      <MonacoDiff height="100%" language={file.language} original={baselines.get(activeFile ?? '') ?? ''} modified={file.content} theme="vs-dark"
+        options={{ readOnly: true, renderSideBySide: false, fontSize: 13, minimap: { enabled: false }, scrollBeyondLastLine: false }} />
+    ) : (
     <MonacoEditor
       key={activeFile}
       height="100%"
@@ -176,6 +186,7 @@ export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
         monaco.editor.setTheme('forge-dark');
       }}
     />
+    )}
     </div>
     </div>
   );
