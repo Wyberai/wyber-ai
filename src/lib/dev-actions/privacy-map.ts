@@ -59,6 +59,11 @@ export function privacyMap(ctx: ActionContext): ActionResult {
         if (word === 'email') add('email', path, 'asked in a form'); if (word === 'tel') add('phone', path, 'asked in a form')
       }
     }
+    // Fields defined as data (a schema or config that one shared form renders): { key: 'phone' }, { name: 'email', label: 'Email' }.
+    for (const m of text.matchAll(/\b(?:key|name|field|fieldName|column|accessor|dataIndex|label|placeholder)\s*:\s*['"`]([\w -]{2,40})['"`]/g)) add(m[1].replace(/\s+/g, ' ').trim(), path, 'a field the app defines')
+    // Record shapes: `phone: string` in a type or interface. A bare "name" alone is too common to count, so it counts only beside another personal field in the same file.
+    const shape = [...text.matchAll(/(?:^|[;{,\n])\s*([A-Za-z_]\w*)\??\s*:\s*(?:string|number|Date)\b/g)].map(m => m[1]).filter(k => classify(k))
+    if (shape.some(k => classify(k)?.label !== 'name')) for (const k of shape) add(k, path, 'kept in the app\'s records')
     // Records sent to the database: the keys of an object passed to insert/upsert.
     for (const m of text.matchAll(/\.(?:insert|upsert)\(\s*\[?\s*\{([^}]{0,600})\}/g)) {
       for (const k of m[1].matchAll(/(?:^|[,{\s])([A-Za-z_]\w*)\s*:/g)) add(k[1], path, 'saved to the database')
