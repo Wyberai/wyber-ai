@@ -5,7 +5,7 @@ import { notifyPush } from '@/lib/push'
 
 // Every 30 minutes (vercel.json). Visits each published web app's address. If it does not answer (two tries), the owner gets the same
 // "problem in your app" alert a visitor's script error raises: a bell item, a push and one email per project per day. The alert is
-// made once per project per 24 hours. ?dry=1 reports what it would do and sends nothing. Off with APP_UPTIME_DISABLED=true.
+// made once per project per 24 hours. OFF until APP_UPTIME=on is set (turn it on after a ?dry=1 run looks right). ?dry=1 always runs, reports what it would do and sends nothing.
 export const maxDuration = 300
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -14,8 +14,8 @@ const BATCH = 10
 
 export async function GET(req: NextRequest) {
   if (!process.env.CRON_SECRET || req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  if (process.env.APP_UPTIME_DISABLED === 'true') return NextResponse.json({ skipped: true, reason: 'APP_UPTIME_DISABLED' })
   const dry = req.nextUrl.searchParams.get('dry') === '1'
+  if (!dry && process.env.APP_UPTIME !== 'on') return NextResponse.json({ skipped: true, reason: 'APP_UPTIME is not on' })
   const admin = await createAdminClient()
 
   const { data: projects } = await admin.from('projects')
