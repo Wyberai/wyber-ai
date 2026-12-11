@@ -126,6 +126,6 @@ describe('the routes', () => {
   it('the migration allows both hosts, and the panels are mounted', () => {
     expect(readFileSync('supabase/migrations/20261206000000_user_hosting_netlify.sql', 'utf8')).toContain("provider in ('vercel', 'netlify')")
     expect(readFileSync('src/app/settings/settings-client.tsx', 'utf8')).toContain('<OwnNetlifyPanel />')
-    expect(readFileSync('src/components/github/GitHubPanel.tsx', 'utf8')).toContain('<OwnNetlifyDeploy projectId={projectId} />')
+    expect(readFileSync('src/components/github/HostConnect.tsx', 'utf8')).toContain('<HostConnect host="netlify" projectId={projectId} />')
   })
 })

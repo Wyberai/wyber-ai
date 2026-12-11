@@ -196,7 +196,8 @@ describe('the screens', () => {
   it('the settings panel and the deploy button exist, and are on the API Keys tab and in the GitHub panel', () => {
     expect(read('src/app/settings/settings-client.tsx')).toContain('<OwnHostingPanel />')
     const gh = read('src/components/github/GitHubPanel.tsx')
-    expect(gh.match(/<OwnVercelDeploy projectId=\{projectId\} \/>/g)?.length).toBe(2)
+    expect(gh.match(/<HostingSection projectId=\{projectId\} \/>/g)?.length).toBe(2)
+    expect(read('src/components/github/HostConnect.tsx')).toContain('<HostConnect host="vercel" projectId={projectId} />')
   })
   it('say plainly what it does: your account, nothing hosted or charged by us, encrypted, last four characters', () => {
     const p = read('src/components/settings/OwnHostingPanel.tsx')
