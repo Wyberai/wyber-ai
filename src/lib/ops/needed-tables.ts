@@ -105,7 +105,6 @@ export const NEEDED_TABLES = [
   'processed_webhooks',
   'project_collaborators',
   'project_connectors',
-  'project_environments',
   'project_snapshots',
   'reseller_customers',
   'safety_reports',

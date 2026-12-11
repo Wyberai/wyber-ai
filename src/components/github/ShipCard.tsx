@@ -83,10 +83,11 @@ export function ShipCard({ projectId, repo, lastCommit, files, onRepo, onPushed 
         </>
       )}
       {repo && lastCommit && (
-        <p style={small}>
-          Connect Vercel once and it builds every preview and puts each promotion live.{' '}
-          <a href={vercelImportUrl(repo)} target="_blank" rel="noreferrer" style={link}>Connect Vercel ↗</a>
-        </p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <a href={vercelImportUrl(repo)} target="_blank" rel="noreferrer" className="btn"
+            style={{ justifyContent: 'center', fontSize: 13, textDecoration: 'none', border: '1px solid var(--accent, #38bdf8)', color: 'var(--accent, #38bdf8)', background: 'transparent' }}>▲ Connect Vercel to this repository ↗</a>
+          <p style={small}>Opens Vercel with this repository ready to import. Choose your account and press Deploy once; after that Vercel builds every preview and puts each promotion live.</p>
+        </div>
       )}
       {message && <p role="status" style={{ ...small, color: 'var(--green)' }}>{message}</p>}
       {problem && <p role="alert" style={{ ...small, color: 'var(--red)' }}>{problem}</p>}

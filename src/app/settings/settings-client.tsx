@@ -1,5 +1,6 @@
 'use client'
 export const dynamic = 'force-dynamic';
+import { INTEGRATIONS_NOTE, PROJECT_SIGNIN } from '@/lib/connection-notes'
 import { useState, useEffect } from 'react';
 import { DeveloperModeSetting } from '@/components/editor/ViewChoice';
 import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
@@ -226,7 +227,8 @@ function IntegrationsTab() {
   return (
     <>
       <h1 style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 4px' }}>{t('integrationsTitle')}</h1>
-      <p style={{ fontSize: 13, color: '#8797ab', marginBottom: 24 }}>{t('integrationsSub')}</p>
+      <p style={{ fontSize: 13, color: '#8797ab', marginBottom: 12 }}>{t('integrationsSub')}</p>
+      <div role="note" style={{ fontSize: 12.5, lineHeight: 1.55, color: '#9aa8bb', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: '10px 14px', marginBottom: 20 }}>{INTEGRATIONS_NOTE}</div>
 
       {/* Connected accounts */}
       <div style={{ marginBottom: 28 }}>
@@ -244,6 +246,7 @@ function IntegrationsTab() {
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: '#fafafa' }}>{DISPLAY_NAMES[c.toolkit] ?? c.toolkit}</div>
                 <div style={{ fontSize: 11, color: '#8797ab' }}>{c.authScheme} · Connected {new Date(c.connectedAt).toLocaleDateString()}</div>
+                {PROJECT_SIGNIN[c.toolkit] && c.status === 'ACTIVE' && <div style={{ fontSize: 11, color: '#fbbf24', marginTop: 2 }}>{PROJECT_SIGNIN[c.toolkit].where}</div>}
               </div>
               <span style={S.badge(c.status === 'ACTIVE')}>{c.status}</span>
               <button

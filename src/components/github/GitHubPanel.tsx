@@ -1,4 +1,5 @@
 'use client';
+import { agentHas, GITHUB_PANEL_NOTE } from '@/lib/connection-notes';
 import { useState, useEffect } from 'react';
 import { useEditorStore } from '@/store/editor';
 import { GitHubPull } from './GitHubPull';
@@ -98,12 +99,17 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
     setCommitting(false);
   };
 
+  // GitHub connected in Settings → Integrations is a different connection (for the AI agents' tools). Say so, rather than leave this looking broken.
+  const [agentGithub, setAgentGithub] = useState(false);
+  useEffect(() => { fetch('/api/composio/connections').then(r => (r.ok ? r.json() : null)).then(j => setAgentGithub(agentHas(j?.connections, 'github'))).catch(() => {}); }, []);
+
   if (checking) return <p style={{ padding: 16, margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>Checking GitHub…</p>;
 
   if (ownerOnlyMessage) return <p style={{ padding: 16, margin: 0, fontSize: 13, lineHeight: 1.6, color: 'var(--text-secondary)' }}>{ownerOnlyMessage}</p>;
 
   if (!connected) return (
     <div style={{ padding: 16 }}>
+      {agentGithub && <p role="note" style={{ fontSize: 12, lineHeight: 1.55, color: '#fbbf24', marginBottom: 10 }}>{GITHUB_PANEL_NOTE}</p>}
       <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 14 }}>Connect GitHub to push this project’s code to your own repository. Each push is one commit.</p>
       <button onClick={connectGitHub} className="btn" style={{ width: '100%', justifyContent: 'center', fontSize: 13 }}>Connect GitHub ↗</button>
       <div style={{ marginTop: 12 }}><OwnVercelDeploy projectId={projectId} /><OwnNetlifyDeploy projectId={projectId} /></div>
