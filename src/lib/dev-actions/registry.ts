@@ -120,6 +120,11 @@ export const ACTIONS: ActionDef[] = [
     how: 'Reads your code and schema and tells you in plain words where your data really lives: a real database with sign-in, a form that only sends records in, one browser on one device, or sample data typed into the code. Then checks the tables for row-level security, owner columns, open policies and saves that would be refused.',
   },
   {
+    id: 'privacy-map', group: 'data', label: 'Personal data map', credits: 40,
+    blurb: 'What personal data your app collects, where it goes, and which privacy basics are missing.',
+    how: 'Reads your code and schema files for form fields, saved records and table columns that hold personal details, the outside services that see visitors (analytics, maps, fonts, chat), and whether a privacy policy, consent notice and delete or export option exist. Saves docs/wyber/PRIVACY_MAP.md. No AI model is used, so the result is the same every time. It is a map to work from, not legal advice.'
+  },
+  {
     id: 'team-crm', group: 'data', label: 'Add team, CRM and client portal', credits: 100,
     blurb: 'Staff and client sign-in, a client list with deals and notes, and a page for each client.',
     how: 'Adds ready-made screens and a database script to your project, using the database already connected. No AI writes them. Your own screens are not changed: staff open the app with #/team, clients with #/portal. The database rules decide who sees what. You run the script once in Supabase.',

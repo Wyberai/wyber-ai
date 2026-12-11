@@ -67,7 +67,7 @@ export function VersionPreviewModal({ label, createdAt, files, projectId, onClos
         <div>
           <div style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>Previewing: {label}</div>
           <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)' }}>
-            {new Date(createdAt).toLocaleString()} — your current draft is untouched
+            {new Date(createdAt).toLocaleString()} — your current draft is untouched. Restoring brings back the app's files; data in your database is not changed.
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
