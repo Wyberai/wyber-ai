@@ -2,6 +2,7 @@
 import { useEditorStore } from '@/store/editor';
 import { ProtectedFilesGuard } from './ProtectedFilesGuard'
 import { ChangeReview } from './ChangeReview'
+import { TerminalDock } from './TerminalDock'
 import { LaunchPackEnsurer } from './LaunchPackEnsurer'
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { AutoFix } from './AutoFix';
@@ -257,6 +258,7 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
               <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                 <TabBar />
                 <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}><CodeEditor /></div>
+                <ErrorBoundary fallbackMessage="The terminal stopped"><TerminalDock /></ErrorBoundary>
               </div>
             </div>
           )}

@@ -48,7 +48,8 @@ function saveSession(projectId: string | null, base: Base | null) {
 const node = (path: string, content: string, files: Record<string, FileNode>): FileNode => ({ path, content, language: files[path]?.language ?? 'plaintext' })
 
 /** Writes the given file texts into the editor and saves the project. Returns true only if the saved project holds exactly those texts. */
-async function applyToProject(changes: Record<string, string | null>): Promise<boolean> {
+/** Puts these file texts (null = remove the file) into the editor and saves the project. True only if the project then holds exactly them. */
+export async function applyToProject(changes: Record<string, string | null>): Promise<boolean> {
   try { return await applyToProjectUnsafe(changes) } catch { return false }
 }
 
