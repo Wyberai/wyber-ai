@@ -1,7 +1,7 @@
 // Running one command in an isolated box and working out what it changed.
 // The box is anything that can write files, run a program and hash its files (a Vercel Sandbox in production, an in-memory one in tests).
 
-import { LIMITS, bringsBack } from './policy'
+import { LIMITS, bringsBack, importance } from './policy'
 
 export interface Output { stream: 'stdout' | 'stderr'; data: string }
 export interface Box {
@@ -56,7 +56,7 @@ export async function runInBox(box: Box, project: Record<string, string>, cmd: s
 
   const changed: Record<string, string> = {}
   const skipped: RunResult['skipped'] = []
-  const paths = Object.keys(after).filter(p => after[p] !== before[p] && bringsBack(p)).sort()
+  const paths = Object.keys(after).filter(p => after[p] !== before[p] && bringsBack(p)).sort((a, b) => importance(a) - importance(b) || a.localeCompare(b))
   for (const p of paths) {
     if (Object.keys(changed).length >= LIMITS.files) { skipped.push({ path: p, reason: `more than ${LIMITS.files} changed files` }); continue }
     const buf = await box.readFile(p)

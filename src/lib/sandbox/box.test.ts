@@ -64,3 +64,26 @@ describe('runInBox', () => {
     expect(box.writes).toBe(w)
   })
 })
+
+describe('what a real npm install leaves behind', () => {
+  it('does not bring back its download cache, and the lockfile is not pushed out by a cap', async () => {
+    const box = fakeBox()
+    const r = await runInBox(box, project, 'npm', ['install', 'left-pad'], { onOutput: noop })
+    expect(Object.keys(r.changed).sort()).toEqual(['package-lock.json', 'package.json'])
+    expect(r.skipped).toEqual([])
+  })
+  it('keeps package files ahead of the rest when there are more changes than the cap', async () => {
+    const files: Record<string, string> = { 'package.json': '{"dependencies":{}}' }
+    const box = fakeBox(files)
+    const origRun = box.run.bind(box)
+    box.run = async (cmd, args, o) => {
+      for (let i = 0; i < 40; i++) box.files.set(`docs/note-${String(i).padStart(2, '0')}.md`, Buffer.from('n' + i))
+      return origRun(cmd, args, o)
+    }
+    const r = await runInBox(box, files, 'npm', ['install', 'x'], { onOutput: noop })
+    expect(r.changed['package.json']).toBeDefined()
+    expect(r.changed['package-lock.json']).toBeDefined()
+    expect(Object.keys(r.changed)).toHaveLength(30)
+    expect(r.skipped.length).toBeGreaterThan(0)
+  })
+})

@@ -5,7 +5,7 @@ import { Sandbox } from '@vercel/sandbox'
 import type { Box } from './box'
 import { LIMITS, NETWORK_ALLOW } from './policy'
 
-const PRUNE = ['node_modules', '.git', 'dist', 'build', '.next', '.vercel', '.cache', 'coverage', '.turbo']
+const PRUNE = ['node_modules', '.git', 'dist', 'build', '.next', '.vercel', '.cache', 'coverage', '.turbo', '.npm', '.pnpm-store', '.yarn', '.config', '.local', '.bun', '.node-gyp']
 
 export function wrap(sb: Sandbox): Box {
   return {

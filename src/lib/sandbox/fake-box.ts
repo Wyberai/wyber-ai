@@ -15,6 +15,9 @@ export function fakeBox(initial: Record<string, string> = {}): Box & { files: Ma
         files.set('package.json', Buffer.from(JSON.stringify(pkg, null, 2)))
         files.set('package-lock.json', Buffer.from('{"lock":true}'))
         files.set('node_modules/left-pad/index.js', Buffer.from('module.exports=1'))
+        // what a real npm install also leaves in the project folder: its download cache
+        for (let i = 0; i < 40; i++) files.set(`.npm/_cacache/content-v2/sha512/${i}/ab/${'f'.repeat(60)}${i}`, Buffer.from(`{"cached":${i}}`))
+        files.set('.npm/_logs/2026-12-11-debug.log', Buffer.from('log'))
         o.onOutput({ stream: 'stdout', data: 'added 1 package\n' })
         return { exitCode: 0 }
       }
@@ -26,7 +29,7 @@ export function fakeBox(initial: Record<string, string> = {}): Box & { files: Ma
     },
     async hashes() {
       const out: Record<string, string> = {}
-      for (const [p, b] of files) if (!/(^|\/)(node_modules|\.git|dist|build)(\/|$)/.test(p)) out[p] = createHash('sha1').update(b).digest('hex')
+      for (const [p, b] of files) if (!/(^|\/)(node_modules|\.git|dist|build)(\/|$)/.test(p) && !p.startsWith('.npm/')) out[p] = createHash('sha1').update(b).digest('hex')
       return out
     },
     async readFile(p: string) { return files.get(p) ?? null },
