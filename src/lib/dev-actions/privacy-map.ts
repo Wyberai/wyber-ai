@@ -40,7 +40,8 @@ const classify = (name: string): { kind: Kind; label: string } | null => {
 interface Seen { label: string; kind: Kind; where: Set<string>; how: Set<string> }
 
 export function privacyMap(ctx: ActionContext): ActionResult {
-  const files = codeFiles(ctx.files, /\.(tsx?|jsx?|html|vue|svelte|sql|md)$/i)
+  // JSON counts only when it looks like the app's own field spec (not package, lock or compiler files).
+  const files = codeFiles(ctx.files, /\.(tsx?|jsx?|html|vue|svelte|sql|md)$/i).concat(codeFiles(ctx.files, /\.json$/i).filter(([p]) => !/(^|\/)(package(-lock)?|tsconfig[\w.-]*|vercel|components|manifest|\.eslintrc)\.json$/i.test(p) && /(spec|schema|model|field|entit|config)/i.test(p)))
   const seen = new Map<string, Seen>()
   const add = (name: string, file: string, how: string) => {
     const c = classify(name)
@@ -60,7 +61,7 @@ export function privacyMap(ctx: ActionContext): ActionResult {
       }
     }
     // Fields defined as data (a schema or config that one shared form renders): { key: 'phone' }, { name: 'email', label: 'Email' }.
-    for (const m of text.matchAll(/\b(?:key|name|field|fieldName|column|accessor|dataIndex|label|placeholder)\s*:\s*['"`]([\w -]{2,40})['"`]/g)) add(m[1].replace(/\s+/g, ' ').trim(), path, 'a field the app defines')
+    for (const m of text.matchAll(/["']?\b(?:key|id|name|field|fieldName|column|accessor|dataIndex|label|placeholder|type)\b["']?\s*:\s*['"`]([\w -]{2,40})['"`]/g)) add(m[1].replace(/\s+/g, ' ').trim(), path, 'a field the app defines')
     // Record shapes: `phone: string` in a type or interface. A bare "name" alone is too common to count, so it counts only beside another personal field in the same file.
     const shape = [...text.matchAll(/(?:^|[;{,\n])\s*([A-Za-z_]\w*)\??\s*:\s*(?:string|number|Date)\b/g)].map(m => m[1]).filter(k => classify(k))
     if (shape.some(k => classify(k)?.label !== 'name')) for (const k of shape) add(k, path, 'kept in the app\'s records')
