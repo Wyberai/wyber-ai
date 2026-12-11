@@ -29,3 +29,21 @@ export async function checkApp(url: string, fetcher: typeof fetch = fetch, tries
   }
   return status
 }
+
+export const APP_BACK_FINGERPRINT = 'app-back'
+
+/** The addresses to visit for one published app: its WyberAi address, and its own domain when that is connected and verified. */
+export function addressesFor(p: { subdomain: string; custom_domain?: string | null; custom_domain_verified?: boolean | null }): string[] {
+  const list = [`https://wyberai.com/app/${p.subdomain}`]
+  const d = (p.custom_domain ?? '').trim().toLowerCase()
+  if (d && p.custom_domain_verified && /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(d)) list.push(`https://${d}`)
+  return list
+}
+
+/** Which address failed, in the owner's words. */
+export function downMessageFor(address: string, status: number | null): string {
+  const where = address.replace(/^https:\/\//, '')
+  return status === null
+    ? `${where} did not answer when WyberAi checked it.`
+    : `${where} answered with an error (HTTP ${status}) when WyberAi checked it.`
+}

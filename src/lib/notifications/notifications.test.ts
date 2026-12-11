@@ -114,3 +114,16 @@ describe('the number on the bell', () => {
     expect(foldRepeats([n('a', 0.1, { type: 'app_error' }), n('b', 0.1, { type: 'app_error' })]).map(r => r.count)).toEqual([1, 1])
   })
 })
+
+describe('app downtime and recovery notices', () => {
+  it('says the app is not answering, not that visitors hit an error', () => {
+    const n = describeNotice('app_error', { projectId: 'p', projectName: 'McBurgers', fingerprint: 'app-down', message: 'mcburgers.in did not answer when WyberAi checked it.' });
+    expect(n?.title).toBe('Your live app is not answering');
+    expect(n?.tone).toBe('bad');
+    expect(n?.body).toContain('mcburgers.in did not answer');
+  });
+  it('says when it is back, and ordinary script errors keep their wording', () => {
+    expect(describeNotice('app_error', { projectId: 'p', fingerprint: 'app-back' })?.title).toBe('Your live app is answering again');
+    expect(describeNotice('app_error', { projectId: 'p', message: 'x is not defined', count: 3 })?.title).toBe('Visitors hit an error 3 times');
+  });
+});

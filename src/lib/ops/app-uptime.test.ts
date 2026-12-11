@@ -28,3 +28,20 @@ describe('app uptime', () => {
     expect(await checkApp('https://x', (async () => { throw new Error('x'); }) as unknown as typeof fetch, 2, 0)).toBeNull();
   });
 });
+
+import { addressesFor, downMessageFor } from './app-uptime';
+describe('addressesFor', () => {
+  it('always has the WyberAi address, and adds a verified own domain', () => {
+    expect(addressesFor({ subdomain: 'burgers' })).toEqual(['https://wyberai.com/app/burgers']);
+    expect(addressesFor({ subdomain: 'burgers', custom_domain: 'McBurgers.in', custom_domain_verified: true })).toEqual(['https://wyberai.com/app/burgers', 'https://mcburgers.in']);
+  });
+  it('ignores an unverified or odd domain', () => {
+    expect(addressesFor({ subdomain: 'b', custom_domain: 'x.com', custom_domain_verified: false })).toHaveLength(1);
+    expect(addressesFor({ subdomain: 'b', custom_domain: 'x.com/evil?a=b', custom_domain_verified: true })).toHaveLength(1);
+    expect(addressesFor({ subdomain: 'b', custom_domain: 'localhost', custom_domain_verified: true })).toHaveLength(1);
+  });
+  it('names the address that failed', () => {
+    expect(downMessageFor('https://mcburgers.in', null)).toBe('mcburgers.in did not answer when WyberAi checked it.');
+    expect(downMessageFor('https://wyberai.com/app/b', 502)).toMatch(/HTTP 502/);
+  });
+});

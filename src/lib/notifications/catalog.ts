@@ -46,6 +46,9 @@ export function describeNotice(type: string, payload?: Payload): Notice | null {
       return { title: n > 1 ? `${n} new enquiries` : 'New enquiry', body: `${n > 1 ? 'Visitors sent forms' : 'A visitor sent a form'} on ${on(payload)}. ${n > 1 ? 'They went' : 'It went'} where you connected them.`, tone: 'good', icon: 'mail', href: project(payload) }
     }
     case 'app_error': {
+      const fp = str(payload, 'fingerprint', 20)
+      if (fp === 'app-down') return { title: 'Your live app is not answering', body: `${str(payload, 'message', 140) || 'WyberAi could not reach it.'} On ${on(payload)}.`, tone: 'bad', icon: 'bug', href: project(payload) }
+      if (fp === 'app-back') return { title: 'Your live app is answering again', body: `${str(payload, 'message', 140) || 'It is back.'} On ${on(payload)}.`, tone: 'good', icon: 'bell', href: project(payload) }
       const n = num(payload, 'count') ?? 1
       const msg = str(payload, 'message', 110)
       return { title: n > 1 ? `Visitors hit an error ${n} times` : 'Visitors hit an error', body: `${msg ? `${msg}. ` : ''}On ${on(payload)}. Open it to fix.`, tone: 'bad', icon: 'bug', href: project(payload) }
