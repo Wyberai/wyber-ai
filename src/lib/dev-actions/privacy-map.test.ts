@@ -33,6 +33,14 @@ describe('personal data map', () => {
     expect(r.summary).not.toMatch(/No personal data/)
     expect(md).toContain('phone number'); expect(md).toContain('address'); expect(md).toContain('a field the app defines')
   })
+  it('reads a JSON field spec, the way a generated tracker lists its entity fields', async () => {
+    const spec = JSON.stringify({ model: { entities: [{ id: 'customers', fields: [{ id: 'name', type: 'text' }, { id: 'phone', type: 'phone' }, { id: 'address', type: 'text' }] }] } })
+    const r = await run({ 'src/build-spec.json': spec, 'package.json': JSON.stringify({ name: 'x', scripts: { phone: 'y' } }) })
+    expect(r.summary).not.toMatch(/No personal data/)
+    expect(r.files!['docs/wyber/PRIVACY_MAP.md']).toContain('phone number')
+    const only = await run({ 'package.json': JSON.stringify({ dependencies: { phone: '1' } }) })
+    expect(only.summary).toMatch(/No personal data/)
+  })
   it('does not call a lone "name" in a record or a plain config personal data', async () => {
     const r = await run({ 'src/types.ts': `export interface Product { id: string; name: string; price: number }\nexport const menu = [{ key: 'Home', label: 'Home page' }]` })
     expect(r.summary).toMatch(/No personal data/)
