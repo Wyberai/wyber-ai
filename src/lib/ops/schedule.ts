@@ -29,6 +29,7 @@ export const JOBS: Job[] = [
   { path: '/api/cron/app-unfinished-checkouts', cron: '45 4 * * *', name: 'Unfinished checkouts', what: 'Emails each shop owner (never the visitor) the checkouts started 24 to 48 hours ago and not paid (only while payments are switched on).', touchesCustomers: true },
   { path: '/api/cron/app-sales-digest', cron: '30 4 * * 1', name: 'Shop sales summary', what: 'Emails each shop owner their last seven days of confirmed sales from published apps (only while payments are switched on).', touchesCustomers: true },
   { path: '/api/cron/connection-health', cron: '0 4 * * *', name: 'Connection health', what: 'Checks that each signed-in service an app sends form entries to is still connected, and emails that app’s owner (at most every three days) if one has been cut off.', touchesCustomers: true },
+  { path: '/api/cron/app-uptime', cron: '*/30 * * * *', name: 'Published app check', what: 'Visits each published web app every 30 minutes and emails its owner (at most once a day per app) if it does not answer. Off until APP_UPTIME=on is set.', touchesCustomers: true },
 ]
 
 // ── a small cron matcher (minute hour day-of-month month day-of-week; * , - / supported) ──

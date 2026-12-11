@@ -1,13 +1,16 @@
 'use client';
+import { errorHeadline } from '@/lib/error-headline';
 import { useEditorStore } from '@/store/editor';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { persistProjectFiles } from '@/lib/persist-project';
+import { useChangeReview } from '@/store/change-review';
 import { unsavedPaths, forSaving, savedPaths } from '@/lib/hand-edits';
 import dynamic from 'next/dynamic';
 import { useT } from '@/lib/i18n/useT';
 import { EDITOR_CORE_UI_STRINGS } from '@/lib/i18n/dict/editor-core-ui';
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), { ssr: false });
+const MonacoDiff = dynamic(() => import('@monaco-editor/react').then(m => m.DiffEditor), { ssr: false });
 
 const MONACO_OPTIONS = {
   fontSize: 13,
@@ -34,6 +37,9 @@ const MONACO_OPTIONS = {
   guides: { bracketPairs: true, indentation: true },
 };
 
+// What each file held before it was typed in, so a file or the whole set can be put back. Kept for the page's lifetime.
+const baselines = new Map<string, string>();
+
 export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
   const { files, activeFile, setFile, markFileDirty } = useEditorStore();
   const t = useT(EDITOR_CORE_UI_STRINGS);
@@ -41,6 +47,8 @@ export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
 
   const handleChange = useCallback((value: string | undefined) => {
     if (!activeFile || value === undefined) return;
+    const current = useEditorStore.getState().files[activeFile];
+    if (current && !current.isDirty && !baselines.has(activeFile)) baselines.set(activeFile, current.content);
     setFile(activeFile, value);
     markFileDirty(activeFile, true);
   }, [activeFile, setFile, markFileDirty]);
@@ -58,9 +66,26 @@ export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
     setSaving(true);
     const sent = forSaving(state.files);
     const ok = await persistProjectFiles(projectId, sent, state.project?.userId);
-    if (ok) for (const path of savedPaths(sent, useEditorStore.getState().files, dirty)) useEditorStore.getState().markFileDirty(path, false);
+    if (ok) {
+      const done = savedPaths(sent, useEditorStore.getState().files, dirty);
+      for (const path of done) useEditorStore.getState().markFileDirty(path, false);
+      // What the person typed and saved is theirs, so it does not show up as an AI change in the review.
+      useChangeReview.getState().acceptPaths(done);
+    }
     setSaving(false);
   }, [readOnly]);
+  const previewError = useEditorStore(s => s.previewError);
+  const [showDiff, setShowDiff] = useState(false);
+  const revert = useCallback((paths: string[]) => {
+    const st = useEditorStore.getState();
+    for (const path of paths) {
+      const original = baselines.get(path);
+      if (original === undefined || !st.files[path]) continue;
+      st.setFile(path, original);
+      st.markFileDirty(path, false);
+      baselines.delete(path);
+    }
+  }, []);
   const saveRef = useRef(save);
   saveRef.current = save;
 
@@ -95,14 +120,33 @@ export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
     {unsaved > 0 && (
       <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '5px 10px', background: '#14202e', color: '#e8eef7', fontSize: 12 }}>
-        <span role="status">Unsaved edits in {unsaved} file{unsaved === 1 ? '' : 's'}</span>
+        <span role="status" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={previewError ?? undefined}>
+          Unsaved edits in {unsaved} file{unsaved === 1 ? '' : 's'}
+          {previewError ? <span style={{ color: '#fca5a5' }}> · this does not build yet: {errorHeadline(previewError, 90)}</span> : null}
+        </span>
+        <span style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+        <button type="button" onClick={() => revert(unsavedPaths(useEditorStore.getState().files))} disabled={saving} title="Put every unsaved file back as it was"
+          style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(232,238,247,.3)', background: 'transparent', color: '#e8eef7', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Revert all</button>
+        {activeFile && file?.isDirty && baselines.has(activeFile) ? (
+          <button type="button" onClick={() => setShowDiff(d => !d)} title="Compare this file with how it was before you typed"
+            style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(232,238,247,.3)', background: showDiff ? 'rgba(232,238,247,.15)' : 'transparent', color: '#e8eef7', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{showDiff ? 'Back to editor' : 'View changes'}</button>
+        ) : null}
+        {activeFile && file?.isDirty ? (
+          <button type="button" onClick={() => revert([activeFile])} disabled={saving} title="Put this file back as it was"
+            style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(232,238,247,.3)', background: 'transparent', color: '#e8eef7', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Revert file</button>
+        ) : null}
         <button type="button" onClick={() => void save()} disabled={saving || isGenerating} title="Save (Ctrl+S)"
           style={{ padding: '3px 12px', borderRadius: 6, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 12, fontWeight: 700, cursor: saving || isGenerating ? 'default' : 'pointer', opacity: saving || isGenerating ? 0.6 : 1 }}>
-          {saving ? 'Saving…' : isGenerating ? 'Wait for the build' : 'Save'}
+          {saving ? 'Saving…' : isGenerating ? 'Wait for the build' : previewError ? 'Save anyway' : 'Save'}
         </button>
+        </span>
       </div>
     )}
     <div style={{ flex: 1, minHeight: 0 }}>
+    {showDiff && file.isDirty && baselines.has(activeFile ?? '') ? (
+      <MonacoDiff height="100%" language={file.language} original={baselines.get(activeFile ?? '') ?? ''} modified={file.content} theme="vs-dark"
+        options={{ readOnly: true, renderSideBySide: false, fontSize: 13, minimap: { enabled: false }, scrollBeyondLastLine: false }} />
+    ) : (
     <MonacoEditor
       key={activeFile}
       height="100%"
@@ -112,6 +156,13 @@ export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
       options={readOnly ? { ...MONACO_OPTIONS, readOnly: true, domReadOnly: true } : MONACO_OPTIONS}
       onChange={handleChange}
       beforeMount={(monaco) => {
+        // Only the project's own text is open here, not its packages, so type checking reports false "Cannot find module" errors.
+        // Syntax errors stay on, which is what shows a typo.
+        const ts = monaco.languages.typescript;
+        for (const defaults of [ts.typescriptDefaults, ts.javascriptDefaults]) {
+          defaults.setDiagnosticsOptions({ noSemanticValidation: true, noSuggestionDiagnostics: true, noSyntaxValidation: false });
+          defaults.setCompilerOptions({ target: ts.ScriptTarget.ESNext, jsx: ts.JsxEmit.ReactJSX, allowJs: true, allowNonTsExtensions: true, moduleResolution: ts.ModuleResolutionKind.NodeJs });
+        }
         // Override theme to match our dark IDE
         monaco.editor.defineTheme('forge-dark', {
           base: 'vs-dark',
@@ -142,6 +193,7 @@ export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
         monaco.editor.setTheme('forge-dark');
       }}
     />
+    )}
     </div>
     </div>
   );

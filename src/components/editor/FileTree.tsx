@@ -1,6 +1,8 @@
 'use client';
 import { useEditorStore } from '@/store/editor';
 import { useState, useMemo } from 'react';
+import { searchFiles } from '@/lib/code-search';
+import { isProtected, lockPath, protectedPatterns, unlockPath } from '@/lib/protected-files';
 import { useT } from '@/lib/i18n/useT';
 import { EDITOR_CORE_UI_STRINGS } from '@/lib/i18n/dict/editor-core-ui';
 
@@ -85,8 +87,18 @@ function buildTree(paths: string[]): TreeNode[] {
 
 function TreeItem({ node, depth = 0 }: { node: TreeNode; depth?: number }) {
   const [open, setOpen] = useState(true);
-  const { activeFile, openFile, files } = useEditorStore();
+  const { activeFile, openFile, files, knowledge, setKnowledge, project } = useEditorStore();
   const isActive = node.path === activeFile;
+  const locked = node.type === 'file' && isProtected(node.path, protectedPatterns(knowledge));
+  // Locking writes the project's own "Never change these files" rule; builds are told to follow it and the editor offers to put a file back.
+  const toggleLock = async (e: { stopPropagation: () => void; preventDefault: () => void }) => {
+    e.stopPropagation(); e.preventDefault();
+    if (!project?.id) return;
+    const next = locked ? unlockPath(knowledge, node.path) : lockPath(knowledge, node.path);
+    setKnowledge(next);
+    try { await fetch('/api/projects/knowledge', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: project.id, knowledge: next }) }); }
+    catch { setKnowledge(knowledge); }
+  };
   const isDirty = node.type === 'file' && files[node.path]?.isDirty;
 
   if (node.type === 'dir') {
@@ -118,13 +130,14 @@ function TreeItem({ node, depth = 0 }: { node: TreeNode; depth?: number }) {
   const { icon, color } = getFileIcon(node.path);
 
   return (
+    <div className="file-tree-wrap" style={{ display: 'flex', alignItems: 'center' }}>
     <button
       type="button"
       title={node.path}
       aria-current={isActive ? 'true' : undefined}
       onClick={() => openFile(node.path)}
       style={{
-        ...ROW, gap: 6,
+        ...ROW, gap: 6, flex: 1, minWidth: 0, width: 'auto',
         padding: `3px 8px 3px ${22 + depth * 12}px`,
         cursor: 'pointer', fontSize: 12,
         background: isActive ? 'var(--bg-overlay)' : 'transparent',
@@ -142,6 +155,11 @@ function TreeItem({ node, depth = 0 }: { node: TreeNode; depth?: number }) {
         <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)', flexShrink: 0 }} />
       )}
     </button>
+    <button type="button" aria-label={locked ? 'Unlock file' : 'Lock file'} aria-pressed={locked}
+      title={locked ? 'Locked: builds must not change this file. Click to unlock.' : 'Lock this file so builds do not change it'}
+      onClick={toggleLock} className={locked ? 'file-lock locked' : 'file-lock'}
+      style={{ ...ROW, width: 'auto', background: 'transparent', fontSize: 11, flexShrink: 0, cursor: 'pointer', padding: '2px 6px' }}>{locked ? '🔒' : '🔓'}</button>
+    </div>
   );
 }
 
@@ -150,6 +168,18 @@ export function FileTree() {
   const t = useT(EDITOR_CORE_UI_STRINGS);
   const paths = Object.keys(files);
   const tree = useMemo(() => buildTree(paths), [paths.join(',')]);
+  const { openFile } = useEditorStore();
+  const [query, setQuery] = useState('');
+  const hits = useMemo(() => searchFiles(files, query), [files, query]);
+  const jump = (path: string, line: number) => {
+    openFile(path);
+    // The editor shows the file a moment later; then the line is brought into view.
+    setTimeout(() => {
+      const w = window as unknown as { monaco?: { editor: { getEditors: () => Array<{ revealLineInCenter: (n: number) => void; setPosition: (p: { lineNumber: number; column: number }) => void }> } } };
+      const ed = w.monaco?.editor.getEditors()[0];
+      ed?.revealLineInCenter(line); ed?.setPosition({ lineNumber: line, column: 1 });
+    }, 350);
+  };
 
   return (
     <div style={{ height: '100%', overflow: 'auto', paddingTop: 4 }}>
@@ -161,7 +191,25 @@ export function FileTree() {
       }}>
         <div style={NAME}>{project?.name ?? t('fileTreeDefaultProjectName')}</div>
       </div>
-      {tree.length === 0 ? (
+      <div style={{ padding: '0 8px 6px' }}>
+        <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search in files" aria-label="Search in files"
+          style={{ width: '100%', boxSizing: 'border-box', padding: '4px 8px', fontSize: 12, borderRadius: 6, border: '1px solid var(--ide-border, rgba(150,190,235,.25))', background: 'var(--bg-elevated, rgba(255,255,255,.04))', color: 'var(--text-primary)' }} />
+      </div>
+      {query.trim().length >= 2 ? (
+        hits.length === 0 ? (
+          <div style={{ padding: '12px 14px', color: 'var(--text-muted)', fontSize: 12 }}>Nothing found for “{query.trim()}”.</div>
+        ) : (
+          <div role="list" aria-label="Search results">
+            {hits.map((h, i) => (
+              <button key={h.path + ':' + h.line + ':' + i} type="button" role="listitem" onClick={() => jump(h.path, h.line)} title={h.path + ':' + h.line}
+                style={{ ...ROW, flexDirection: 'column', alignItems: 'flex-start', gap: 1, padding: '4px 10px', background: 'transparent', cursor: 'pointer', color: 'var(--text-secondary)', fontSize: 11 }} className="file-tree-row">
+                <span style={{ ...NAME, maxWidth: '100%', color: 'var(--text-primary)' }}>{h.path.split('/').pop()}<span style={{ opacity: 0.6 }}> : {h.line}</span></span>
+                <span style={{ ...NAME, maxWidth: '100%', fontFamily: 'monospace', opacity: 0.8 }}>{h.text}</span>
+              </button>
+            ))}
+          </div>
+        )
+      ) : tree.length === 0 ? (
         <div style={{ padding: '24px 16px', color: 'var(--text-muted)', fontSize: 12, textAlign: 'center' }}>
           {t('fileTreeEmptyTitle')}<br />{t('fileTreeEmptyHint')}
         </div>
@@ -170,6 +218,8 @@ export function FileTree() {
       )}
       <style>{`
         .file-tree-row:hover { background: var(--bg-hover) !important; color: var(--text-primary) !important; }
+        .file-lock { opacity: 0; transition: opacity .12s; }
+        .file-tree-wrap:hover .file-lock, .file-lock:focus, .file-lock.locked { opacity: .75; }
       `}</style>
     </div>
   );

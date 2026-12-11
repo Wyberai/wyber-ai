@@ -29,3 +29,22 @@ describe('which files are protected', () => {
     expect(changedSince(before, { 'a.ts': { content: '1' }, 'b.ts': { content: '2' } })).toEqual([])
   })
 })
+
+import { lockPath, unlockPath } from './protected-files';
+describe('lockPath / unlockPath', () => {
+  it('makes the list when there is none, and keeps existing knowledge', () => {
+    const k = lockPath('About my shop', 'src/data.ts');
+    expect(k).toContain('About my shop');
+    expect(protectedPatterns(k)).toEqual(['src/data.ts']);
+  });
+  it('adds to an existing list without a duplicate', () => {
+    const k1 = lockPath('Never change these files:\n  - src/a.ts\n\nOther note', 'src/b.ts');
+    expect(protectedPatterns(k1).sort()).toEqual(['src/a.ts', 'src/b.ts']);
+    expect(k1).toContain('Other note');
+    expect(lockPath(k1, 'src/b.ts')).toBe(k1);
+  });
+  it('unlocks only the named file', () => {
+    const k = unlockPath('Never change these files:\n  - src/a.ts\n  - src/b.ts\n', 'src/a.ts');
+    expect(protectedPatterns(k)).toEqual(['src/b.ts']);
+  });
+});

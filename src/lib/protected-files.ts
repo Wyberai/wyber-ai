@@ -43,3 +43,30 @@ export function protectedContents(files: Record<string, { content: string }>, pa
 export function changedSince(before: Record<string, string>, files: Record<string, { content: string }>): string[] {
   return Object.keys(before).filter(p => !files[p] || files[p].content !== before[p]).sort()
 }
+
+const LOCK_HEADING = 'Never change these files:'
+
+/** Knowledge text with `path` added to the "Never change these files" list (made if missing). Already listed: unchanged. */
+export function lockPath(knowledge: string, path: string): string {
+  const text = String(knowledge ?? '')
+  if (isProtected(path, protectedPatterns(text))) return text
+  const lines = text.split(/\r?\n/)
+  const at = lines.findIndex(l => HEADING.test(l))
+  if (at === -1) return (text.trimEnd() ? text.trimEnd() + '\n\n' : '') + `${LOCK_HEADING}\n  - ${path}\n`
+  let end = at + 1
+  while (end < lines.length && /^[ \t]*[-*][ \t]+\S+[ \t]*$/.test(lines[end])) end++
+  lines.splice(end, 0, `  - ${path}`)
+  return lines.join('\n')
+}
+
+/** Knowledge text with exactly `path` removed from the list (bullet or inline). Other paths stay. */
+export function unlockPath(knowledge: string, path: string): string {
+  const lines = String(knowledge ?? '').split(/\r?\n/)
+  const out: string[] = []
+  for (const line of lines) {
+    const bullet = /^([ \t]*[-*][ \t]+)(\S+)[ \t]*$/.exec(line)
+    if (bullet && clean(bullet[2]) === path) continue
+    out.push(line)
+  }
+  return out.join('\n')
+}

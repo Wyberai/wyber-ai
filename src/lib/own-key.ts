@@ -1,7 +1,6 @@
-// A user's own Claude key. SWITCHED OFF unless BYO_KEY=on, and not yet used by builds: what someone pays in credits
-// when their own key does the work has not been decided, and using the key while still charging as usual would bill
-// them twice. This stores and checks the key so that builds can be connected once that is settled. The two models stay
-// as they are; a key changes who pays Anthropic, not which model is used. Server only.
+// A user's own AI key. SWITCHED OFF unless BYO_KEY=on (on in production since December). When a key is saved, /api/generate runs the
+// whole request on it (see the route's own-key branch). What someone pays in credits when their own key does the work is a pricing
+// decision that is still open: today a build on a saved key charges no generation credits. Server only.
 
 import { decrypt, encrypt } from './secrets-crypto'
 
