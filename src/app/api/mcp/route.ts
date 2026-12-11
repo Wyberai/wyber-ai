@@ -1,3 +1,5 @@
+import { snapshotBeforeRisky } from '@/lib/data-snapshot/auto'
+import type { StorageLike } from '@/lib/data-snapshot/store'
 import { badWritePath, checkWrite, languageForPath, sha1 } from '@/lib/api-write-file'
 import { detachCrashReports } from '@/lib/crash-reports'
 import { createMcpHandler, withMcpAuth } from 'mcp-handler'
@@ -912,8 +914,12 @@ const handler = createMcpHandler(
           )
         }
         try {
+          // SQL that destroys data: copy the data first, and say plainly whether that worked. It does not stop the statement (the caller asked for it).
+          const before = await snapshotBeforeRisky(async q => { const r = await runSql(conn.token, conn.ref, q); return Array.isArray(r) ? r as Record<string, unknown>[] : [] }, db.storage as unknown as StorageLike, args.project_id, args.query)
           const rows = await runSql(conn.token, conn.ref, args.query)
-          return jsonResult({ rows })
+          return jsonResult(before
+            ? { rows, snapshot: before.saved ? { saved: true, id: before.id, note: 'The data was copied first. Restore it from the project\'s Data snapshots.', leftOut: before.leftOut } : { saved: false, warning: 'The data could not be copied first (' + before.reason + ').' } }
+            : { rows })
         } catch (e) {
           return errorResult(`SQL failed: ${String(e).slice(0, 400)}`)
         }

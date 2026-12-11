@@ -30,6 +30,7 @@ export const JOBS: Job[] = [
   { path: '/api/cron/app-sales-digest', cron: '30 4 * * 1', name: 'Shop sales summary', what: 'Emails each shop owner their last seven days of confirmed sales from published apps (only while payments are switched on).', touchesCustomers: true },
   { path: '/api/cron/connection-health', cron: '0 4 * * *', name: 'Connection health', what: 'Checks that each signed-in service an app sends form entries to is still connected, and emails that app’s owner (at most every three days) if one has been cut off.', touchesCustomers: true },
   { path: '/api/cron/app-uptime', cron: '*/30 * * * *', name: 'Published app check', what: 'Visits each published web app every 30 minutes and emails its owner (at most once a day per app) if it does not answer. Off until APP_UPTIME=on is set.', touchesCustomers: true },
+  { path: '/api/cron/data-snapshots', cron: '30 2 * * *', name: 'Daily data snapshots', what: 'Takes a snapshot of the connected database for each project whose owner switched on the daily snapshot (at most 15 a run). Nothing happens for anyone who has not switched it on.', touchesCustomers: true },
 ]
 
 // ── a small cron matcher (minute hour day-of-month month day-of-week; * , - / supported) ──

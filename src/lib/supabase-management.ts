@@ -251,3 +251,11 @@ export async function deployEdgeFunction(token: string, ref: string, fn: { slug:
   const res = await fetch(`${MGMT_BASE}/projects/${ref}/functions/deploy?slug=${encodeURIComponent(fn.slug)}`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form })
   if (!res.ok) throw new Error(`Supabase could not install the function ${fn.slug} (${res.status})`)
 }
+
+/** Whether the project has point-in-time recovery on, or null when Supabase would not say. Read only. */
+export async function getPitrEnabled(token: string, ref: string): Promise<boolean | null> {
+  try {
+    const r = await mgmt<{ pitr_enabled?: boolean }>(token, `/projects/${ref}/database/backups`)
+    return typeof r?.pitr_enabled === 'boolean' ? r.pitr_enabled : null
+  } catch { return null }
+}

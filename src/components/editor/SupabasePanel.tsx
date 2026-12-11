@@ -1,4 +1,5 @@
 'use client'
+import { DataSnapshots } from './DataSnapshots'
 import { useState, useEffect, useCallback } from 'react'
 import { SkeletonList } from './ui'
 import { useT } from '@/lib/i18n/useT'
@@ -197,6 +198,8 @@ export function SupabasePanel({ projectId }: { projectId: string }) {
           <div style={{ fontWeight: 700, color: '#0EA5E9', marginBottom: 4 }}>{t('autoWiredTitle')}</div>
           {t('autoWiredBody')}
         </div>
+
+        <DataSnapshots projectId={projectId} />
 
         {/* Open dashboard */}
         {projectRef && (
