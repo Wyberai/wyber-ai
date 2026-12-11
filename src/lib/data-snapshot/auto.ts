@@ -31,8 +31,8 @@ export async function readSettings(storage: StorageLike, projectId: string): Pro
 export async function writeSettings(storage: StorageLike, projectId: string, s: Settings): Promise<boolean> {
   try { await storage.createBucket('data-snapshots', { public: false }) } catch { /* already there */ }
   const b = storage.from('data-snapshots')
-  await b.remove([`${projectId}/${SETTINGS}`])
-  const r = await b.upload(`${projectId}/${SETTINGS}`, Buffer.from(JSON.stringify(s)), { contentType: 'application/json', upsert: false })
+  // One overwrite, not remove-then-write: two quick changes can never leave the old value behind.
+  const r = await b.upload(`${projectId}/${SETTINGS}`, Buffer.from(JSON.stringify(s)), { contentType: 'application/json', upsert: true })
   return !r.error
 }
 

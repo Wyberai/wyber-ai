@@ -29,6 +29,7 @@ export function DataSnapshots({ projectId }: { projectId: string }) {
   const [loadFailed, setLoadFailed] = useState(false)
   const [label, setLabel] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
+  const [savingDaily, setSavingDaily] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const [preview, setPreview] = useState<(PlanView & { id: string }) | null>(null)
 
@@ -69,8 +70,10 @@ export function DataSnapshots({ projectId }: { projectId: string }) {
     void load()
   }
   const setDaily = async (enabled: boolean) => {
+    setSavingDaily(true)
     setList(l => (l ? { ...l, daily: enabled } : l))
     const r = await call({ projectId, action: 'daily', enabled })
+    setSavingDaily(false)
     if (!r.ok) { setMessage({ ok: false, text: 'Could not change that setting.' }); void load() }
   }
   const remove = async (id: string) => {
@@ -97,7 +100,7 @@ export function DataSnapshots({ projectId }: { projectId: string }) {
               style={{ flex: 1, minWidth: 0, padding: '5px 8px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'var(--ide-bg, #0d0d14)', color: 'var(--ide-text)', fontSize: 12 }} />
             <button type="button" style={{ ...btn, background: '#38bdf8', color: '#03111c', border: 'none' }} disabled={busy !== null} onClick={() => void take()}>{busy === 'take' ? 'Saving…' : 'Take a snapshot'}</button>
           </div>
-          <label style={{ ...note, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}><input type="checkbox" checked={list.daily} onChange={e => void setDaily(e.target.checked)} />Also take one automatically every day</label>
+          <label style={{ ...note, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}><input type="checkbox" checked={list.daily} disabled={savingDaily} onChange={e => void setDaily(e.target.checked)} />Also take one automatically every day</label>
           {message && <div role="status" style={{ ...note, color: message.ok ? '#86efac' : '#fca5a5' }}>{message.text}</div>}
           {list.snapshots.length === 0 && <div style={note}>No snapshots yet.</div>}
           {list.snapshots.map(s => (

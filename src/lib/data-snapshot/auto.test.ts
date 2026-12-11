@@ -10,7 +10,7 @@ const files = new Map<string, Buffer>()
 const storage: StorageLike = {
   createBucket: async () => ({}),
   from: () => ({
-    upload: async (p, b) => { if (files.has(p)) return { error: { message: 'exists' } }; files.set(p, b); return { error: null } },
+    upload: async (p, b, o) => { if (files.has(p) && !o.upsert) return { error: { message: 'exists' } }; files.set(p, b); return { error: null } },
     download: async p => (files.has(p) ? { data: new Blob([new Uint8Array(files.get(p)!)]), error: null } : { data: null, error: { message: 'missing' } }),
     list: async prefix => ({ data: [...files.keys()].filter(k => k.startsWith(prefix + '/')).map(k => ({ name: k.slice(prefix.length + 1) })), error: null }),
     remove: async ps => { for (const p of ps) files.delete(p); return { error: null } },
@@ -53,5 +53,14 @@ describe('the daily switch', () => {
     await saveSnapshot(storage, 'p', snap('2026-12-11T01:00:00Z'), new Date('2026-12-11T01:00:00Z'))
     expect(await dueForDaily(storage, 'p', now)).toBe(false)
     expect(await dueForDaily(storage, 'p', now + 20 * 3_600_000)).toBe(true)
+  })
+})
+
+describe('changing the daily switch twice quickly', () => {
+  it('ends with the last value, even when the earlier write is still in flight', async () => {
+    await Promise.all([writeSettings(storage, 'q', { daily: true }), writeSettings(storage, 'q', { daily: false })])
+    await writeSettings(storage, 'q', { daily: true })
+    await writeSettings(storage, 'q', { daily: false })
+    expect(await readSettings(storage, 'q')).toEqual({ daily: false })
   })
 })
