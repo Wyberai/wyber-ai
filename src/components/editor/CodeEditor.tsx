@@ -1,4 +1,5 @@
 'use client';
+import { errorHeadline } from '@/lib/error-headline';
 import { useEditorStore } from '@/store/editor';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { persistProjectFiles } from '@/lib/persist-project';
@@ -115,7 +116,7 @@ export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
       <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '5px 10px', background: '#14202e', color: '#e8eef7', fontSize: 12 }}>
         <span role="status" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={previewError ?? undefined}>
           Unsaved edits in {unsaved} file{unsaved === 1 ? '' : 's'}
-          {previewError ? <span style={{ color: '#fca5a5' }}> · this does not build yet: {previewError.split('\n').find(l => l.trim())?.slice(0, 90)}</span> : null}
+          {previewError ? <span style={{ color: '#fca5a5' }}> · this does not build yet: {errorHeadline(previewError, 90)}</span> : null}
         </span>
         <span style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
         <button type="button" onClick={() => revert(unsavedPaths(useEditorStore.getState().files))} disabled={saving} title="Put every unsaved file back as it was"

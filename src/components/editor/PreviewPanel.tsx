@@ -1,4 +1,5 @@
 'use client'
+import { errorHeadline } from '@/lib/error-headline';
 import { AnimatedMark } from '@/components/shared/WyberLoader'
 import { useViewMode } from '@/lib/view-mode'
 import { PREVIEW_BAR, isShown } from '@/lib/view-features'
@@ -1049,7 +1050,7 @@ Change requested: ${editInstruction.trim()}`
             surface the failure as a strip instead of nuking the preview. */}
         {error && !building && healFailed && revertedToGood && (
           <div style={{ position: 'absolute', top: 0, left: 0, right: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '6px 12px', background: 'rgba(127,29,29,0.94)', borderBottom: '1px solid rgba(248,113,113,0.3)', fontSize: 12, color: '#fecaca', zIndex: 7 }}>
-            <span style={{ minWidth: 0 }}>⚠ {handEdited.current ? 'Your edit doesn\u2019t build' : 'The latest update didn\u2019t build'}, showing your last working preview.<span style={{ display: 'block', marginTop: 2, fontFamily: 'monospace', fontSize: 11, color: '#fca5a5', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={error ?? ''}>{(error ?? '').split('\n').find(l => l.trim()) ?? ''}</span></span>
+            <span style={{ minWidth: 0 }}>⚠ {handEdited.current ? 'Your edit doesn\u2019t build' : 'The latest update didn\u2019t build'}, showing your last working preview.<span style={{ display: 'block', marginTop: 2, fontFamily: 'monospace', fontSize: 11, color: '#fca5a5', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={error ?? ''}>{errorHeadline(error)}</span></span>
             <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
               <button onClick={tryToFix} disabled={fixing} style={{ background: '#ef4444', border: 'none', borderRadius: 6, color: '#03111c', cursor: fixing ? 'wait' : 'pointer', fontSize: 12, fontWeight: 700, padding: '3px 10px' }}>{fixing ? 'Fixing…' : 'Try to fix'}</button>
               <button onClick={() => build(true)} style={{ background: 'none', border: '1px solid rgba(254,202,202,0.35)', borderRadius: 6, color: '#fecaca', cursor: 'pointer', fontSize: 12, fontWeight: 600, padding: '3px 10px' }}>Retry</button>
