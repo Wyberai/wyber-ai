@@ -99,3 +99,18 @@ export function HostConnect({ host, projectId }: { host: HostId; projectId?: str
     </div>
   );
 }
+
+/** The "host it on your own account" block: one heading and one sentence, then Vercel and Netlify. Each hides itself while it is switched off. */
+export function HostingSection({ projectId }: { projectId?: string }) {
+  if (!projectId) return null;
+  return (
+    <section aria-label="Host it on your own account" data-testid="hosting-section" style={{ display: 'flex', flexDirection: 'column', gap: 8, borderTop: '1px solid var(--border, rgba(150,190,235,.18))', paddingTop: 12 }}>
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary, #e8eef7)' }}>Host it on your own account</div>
+        <p style={{ margin: '3px 0 0', fontSize: 12, lineHeight: 1.5, color: 'var(--text-muted, #8797ab)' }}>Put the live site in your own Vercel or Netlify account. Connect once with a token you can remove any time. WyberAi does not host it and nothing is charged.</p>
+      </div>
+      <HostConnect host="vercel" projectId={projectId} />
+      <HostConnect host="netlify" projectId={projectId} />
+    </section>
+  );
+}

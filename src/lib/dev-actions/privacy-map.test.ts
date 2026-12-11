@@ -24,6 +24,19 @@ describe('personal data map', () => {
     expect(md).toContain('email address'); expect(md).toContain('phone number'); expect(md).toContain('date of birth')
     expect(md).toContain('stored in the "leads" table'); expect(md).toContain('Database tables used: leads')
   })
+  it('finds fields defined as data and record shapes, the way a shared schema-driven form keeps them', async () => {
+    const r = await run({
+      'src/schema.ts': `export const customers = { fields: [{ key: 'name', label: 'Customer name' }, { key: 'phone', label: 'Phone' }, { key: 'address', label: 'Address' }] }`,
+      'src/db.ts': `export interface Customer { id: string; name: string; phone: string; address: string }`,
+    })
+    const md = r.files!['docs/wyber/PRIVACY_MAP.md']
+    expect(r.summary).not.toMatch(/No personal data/)
+    expect(md).toContain('phone number'); expect(md).toContain('address'); expect(md).toContain('a field the app defines')
+  })
+  it('does not call a lone "name" in a record or a plain config personal data', async () => {
+    const r = await run({ 'src/types.ts': `export interface Product { id: string; name: string; price: number }\nexport const menu = [{ key: 'Home', label: 'Home page' }]` })
+    expect(r.summary).toMatch(/No personal data/)
+  })
   it('flags personal data with no privacy policy, and stops flagging once one with a contact exists', async () => {
     const without = await run({ 'src/Contact.tsx': FORM })
     expect(ids(without)).toContain('no-policy')
