@@ -20,7 +20,7 @@ const say = (status: SubmitStatus, message: string, errors?: string[]): SubmitRe
 /** Test calls: checked like a real one, but never sent, never counted as a repeat, and kept to their own (larger) allowance. */
 export const DRY_RUN_PER_MINUTE = 40
 
-export async function submitAction(ctx: Ctx, input: { projectId: string; action: ActionManifest['actions'][number] | undefined; args: unknown; dryRun?: boolean }): Promise<SubmitResult> {
+export async function submitAction(ctx: Ctx, input: { projectId: string; action: ActionManifest['actions'][number] | undefined; args: unknown; dryRun?: boolean; via?: string }): Promise<SubmitResult> {
   const { projectId, action, dryRun } = input
   if (!action) return say('unavailable', 'This site has no such action.')
   if (!action.available) return say('unavailable', action.unavailableReason ?? 'This action is not available.')
@@ -34,7 +34,7 @@ export async function submitAction(ctx: Ctx, input: { projectId: string; action:
   const checked = checkArguments(action, input.args)
   if (!checked.ok) return say('invalid', 'Nothing was sent. Fix these and try again.', checked.errors)
 
-  const fields = { ...checked.fields, [VIA_KEY]: VIA_VALUE }
+  const fields = { ...checked.fields, [VIA_KEY]: input.via ?? VIA_VALUE }
   const entry = cleanEntry(fields)
   if (!entry) return say('invalid', 'Nothing was sent. The business needs a way to reply: give an email, a phone number or a message.', ['Add an email, a phone number or a message.'])
 

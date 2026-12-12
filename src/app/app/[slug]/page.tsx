@@ -13,6 +13,7 @@ import ReportButton from './ReportButton'
 import InstallPrompt from './InstallPrompt'
 import { SandboxedApp } from './SandboxedApp'
 import AgentTools from './AgentTools'
+import SiteConcierge from './SiteConcierge'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -261,6 +262,7 @@ export default async function PublishedAppPage({ params }: Props) {
           manifest from; the app HTML's own runtime is inert inside the iframe. */}
       <InstallPrompt />
       <AgentTools slug={slug} />
+      <SiteConcierge slug={slug} />
     </>
   )
 }

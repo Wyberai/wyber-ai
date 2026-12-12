@@ -17,6 +17,11 @@ Not found: any WebMCP or agent tool endpoint, agent-traffic analytics, agent tes
 - Item 1 (action list) built: lib/agent-ready, agent-actions.json served per site.
 - Item 2 (agent endpoint) built: /api/site-agent/{projectId} (MCP over HTTP: initialize, ping, tools/list, tools/call), honest delivery results, and WebMCP registration (page script on a site's own address, shell component on wyberai.com/app/{slug}). Item 3 (machine-readable facts) built: lib/agent-ready/facts.ts reads contact, address, hours and prices from the publish-time snapshot with evidence, checks existing JSON-LD, adds JSON-LD only where a site has none, serves business-facts.json and puts the facts at the top of llms.txt. Item 5 (agent test bench) built: lib/agent-ready/bench.ts acts as an outside assistant against the public addresses (test mode, nothing sent), POST /api/agent-test for the owner, plain-text report. Item 4 (readiness score) built: an AI assistants panel in the editor next to the SEO tools (components/editor/AgentReadyPanel.tsx) shows a 0 to 100 score from the bench and one button per fix. Fixes ask the builder (normal chat edit), point to Business plugins, or say press Publish; nothing publishes or edits by itself. Nothing pushed.
 
+## 2c. Concierge (item 6) built, OFF by default
+- lib/agent-ready/concierge: grounded in the site's own facts and action list; the model (CHEAP_MODEL only) can only PREPARE a request; the visitor presses Send on a summary; a sealed token carries exactly what was shown; every field is checked against the action list; false promises in replies are removed; limits per visitor and per day.
+- Needs SITE_CONCIERGE=on and SITE_CONCIERGE_SECRET to exist at all, plus the owner switch in the AI assistants panel. Who pays for the AI calls is NOT decided and credits are untouched: decide before turning it on.
+- Widget on wyberai.com/app/{slug} only; custom domains, email channel (6a) and the owner-side approvals (item 10) not built.
+
 ## 3. Work items
 
 Size key: S = 1 to 3 days, M = 4 to 8, L = 9 to 15, XL = 16+.

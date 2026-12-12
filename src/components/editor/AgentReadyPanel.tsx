@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { scoreOf, fixFor, headline } from '@/lib/agent-ready/score';
 import type { BenchReport, Step } from '@/lib/agent-ready/bench';
+import { SiteAssistantSwitch } from './SiteAssistantSwitch';
 
 // "Can an AI assistant use my site?" The agent test bench run on the owner's published site, shown as one score and a short list of
 // things to fix, each with one button. Nothing is sent to anyone: the test makes its tool calls in test mode.
@@ -56,6 +57,8 @@ export function AgentReadyPanel({ projectId, onSwitchToChat }: { projectId: stri
   const skipped = (report?.steps ?? []).filter(s => s.status === 'skip');
 
   return (
+    <>
+    <SiteAssistantSwitch projectId={projectId} />
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '14px 16px' }}>
       <div>
         <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ide-text3, var(--text3))', textTransform: 'uppercase', letterSpacing: '0.08em' }}>AI assistants</div>
@@ -139,5 +142,6 @@ export function AgentReadyPanel({ projectId, onSwitchToChat }: { projectId: stri
         </>
       )}
     </div>
+    </>
   );
 }

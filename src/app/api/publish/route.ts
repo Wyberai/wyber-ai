@@ -25,6 +25,7 @@ import { injectPwa } from '@/lib/pwa/install-snippet'
 import { injectAnalytics } from '@/lib/analytics/track-snippet'
 import { injectFormSender } from '@/lib/app-connect/snippet'
 import { storeActionList, actionsPath, siteTools, storeFacts, factsPath } from '@/lib/agent-ready/store'
+import { conciergePath } from '@/lib/agent-ready/concierge/settings'
 import { injectWebMcp } from '@/lib/agent-ready/webmcp'
 import { readChoices, anyOn, FORMS_SERVICE } from '@/lib/app-connect/destinations'
 import { injectComments } from '@/lib/feedback/comment-snippet'
@@ -521,6 +522,7 @@ export async function DELETE(req: NextRequest) {
       `${projectId}/snapshot.error.txt`,
       actionsPath(projectId),
       factsPath(projectId),
+      conciergePath(projectId),
       `${projectId}/icon-192.png`,
       `${projectId}/icon-512.png`,
     ])
