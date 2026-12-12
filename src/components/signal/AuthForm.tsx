@@ -1,6 +1,6 @@
 'use client'
 import { EMAIL_CODE_LENGTH, EMAIL_CODE_MIN_LENGTH } from '@/lib/auth/otp-length';
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { readCtx, briefBelongsTo, type SignalCtx } from '@/lib/signal/handoff'
@@ -28,8 +28,7 @@ export function AuthForm({ mode }: { mode: 'signup' | 'login' }) {
   const [ref, setRef] = useState('')
   const [ctx, setCtx] = useState<SignalCtx | null>(null)
   // Inside the WyberAi desktop app, Google and GitHub cannot finish in this window; the app signs in through the browser instead.
-  const [desktop, setDesktop] = useState(false)
-  useEffect(() => { setDesktop(Boolean((window as unknown as { wyberDesktop?: { isDesktop?: boolean } }).wyberDesktop?.isDesktop)) }, [])
+  const desktop = useSyncExternalStore(() => () => {}, () => Boolean((window as unknown as { wyberDesktop?: { isDesktop?: boolean } }).wyberDesktop?.isDesktop), () => false)
   // Where this sign-in is headed. A saved brief only belongs to a sign-in that is going to the builder.
   const [dest, setDest] = useState<string | null>(null)
   const boxes = useRef<(HTMLInputElement | null)[]>([])
