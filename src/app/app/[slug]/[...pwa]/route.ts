@@ -3,6 +3,7 @@ import { createServiceClient } from '@/lib/supabase/server'
 import { buildAppManifest } from '@/lib/pwa/manifest'
 import { getOrCreateIcon } from '@/lib/pwa/icon'
 import { snapshotToMarkdown } from '@/lib/seo/static-snapshot'
+import { readActionList, ACTIONS_HEADERS } from '@/lib/agent-ready/store'
 
 // PWA endpoints for published apps served on the MAIN domain
 // (wyberai.com/app/{slug}). Each app is its own installable PWA on the shared
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
   const { slug, pwa } = await ctx.params
   const file = pwa.join('/')
 
-  if (!['manifest.webmanifest', 'pwa-icon-192.png', 'pwa-icon-512.png', 'llms.txt', 'sitemap.xml'].includes(file)) {
+  if (!['manifest.webmanifest', 'pwa-icon-192.png', 'pwa-icon-512.png', 'llms.txt', 'sitemap.xml', 'agent-actions.json', '.well-known/agent-actions.json'].includes(file)) {
     return new NextResponse('Not found', { status: 404 })
   }
 
@@ -27,6 +28,12 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
     .eq('is_public', true)
     .single()
   if (!project) return new NextResponse('Not found', { status: 404 })
+
+  // What an assistant may do on this site (see lib/agent-ready). 404 until the site has been published with it.
+  if (file === 'agent-actions.json' || file === '.well-known/agent-actions.json') {
+    const text = await readActionList(supabase as never, project.id)
+    return text ? new NextResponse(text, { headers: ACTIONS_HEADERS }) : new NextResponse('Not found', { status: 404 })
+  }
 
   // sitemap.xml: valid for the URLs at or below /app/{slug}/, and owners can submit it in Search Console. robots.txt is
   // deliberately NOT served here: crawlers only read robots.txt at the root of a host, so one under /app/{slug}/ would be

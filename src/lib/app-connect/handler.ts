@@ -23,6 +23,9 @@ export interface Ctx {
 }
 export interface Reply { status: number; body: { ok: boolean; error?: string } }
 
+/** What one visitor and one app may send. Published to agents in the action list, so keep it here and nowhere else. */
+export const FORM_LIMITS = { perMinutePerVisitor: 5, perDayPerApp: 200 } as const
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const ok: Reply = { status: 200, body: { ok: true } }
 const fail = (status: number, error: string): Reply => ({ status, body: { ok: false, error } })
@@ -31,7 +34,7 @@ export async function handleFormEntry(input: unknown, ctx: Ctx): Promise<Reply> 
   const body = (input && typeof input === 'object' ? input : {}) as { projectId?: unknown; fields?: unknown; trap?: unknown }
   const projectId = String(body.projectId ?? '')
   if (!UUID.test(projectId)) return fail(400, 'Missing project.')
-  if (!(await ctx.allow(`forms:ip:${projectId}:${ctx.ip}`, 5, 60_000))) return fail(429, 'Too many entries. Try again shortly.')
+  if (!(await ctx.allow(`forms:ip:${projectId}:${ctx.ip}`, FORM_LIMITS.perMinutePerVisitor, 60_000))) return fail(429, 'Too many entries. Try again shortly.')
   const project = await ctx.store.project(projectId)
   if (!project || !project.is_public || !project.published_url) return fail(404, 'Not available.')
   // A filled trap field is a robot; it is told all is well and nothing is sent.
@@ -41,7 +44,7 @@ export async function handleFormEntry(input: unknown, ctx: Ctx): Promise<Reply> 
   const choices = await ctx.store.choices(projectId, project.user_id)
   const wanted = Object.entries(choices).filter(([, c]) => c?.on) as [DestinationId, NonNullable<Choices[DestinationId]>][]
   if (!wanted.length) return ok
-  if (!(await ctx.allow(`forms:day:${projectId}`, 200, 24 * 60 * 60_000))) return fail(429, 'This app has reached today’s limit.')
+  if (!(await ctx.allow(`forms:day:${projectId}`, FORM_LIMITS.perDayPerApp, 24 * 60 * 60_000))) return fail(429, 'This app has reached today’s limit.')
 
   await ctx.received?.(project.user_id, projectId, project.name).catch(() => {})
   const owner = { email: await ctx.store.ownerEmail(project.user_id), app: project.name || 'your app' }

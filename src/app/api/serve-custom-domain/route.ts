@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { buildAppManifest } from '@/lib/pwa/manifest'
+import { readActionList, ACTIONS_HEADERS } from '@/lib/agent-ready/store'
 import { getOrCreateIcon } from '@/lib/pwa/icon'
 import { snapshotToMarkdown } from '@/lib/seo/static-snapshot'
 
@@ -82,6 +83,12 @@ export async function GET(req: NextRequest) {
           'Access-Control-Allow-Origin': '*',
         },
       })
+    }
+
+    // What an assistant may do on this site (see lib/agent-ready).
+    if (path === '/agent-actions.json' || path === '/.well-known/agent-actions.json') {
+      const text = await readActionList(admin as never, project.id)
+      return text ? new NextResponse(text, { headers: ACTIONS_HEADERS }) : new NextResponse('Not found', { status: 404 })
     }
 
     // AI-search files on the app's own origin. Without these, /robots.txt

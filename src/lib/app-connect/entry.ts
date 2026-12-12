@@ -2,7 +2,7 @@
 
 export interface Entry { fields: Record<string, string>; name?: string; email?: string; phone?: string; message?: string }
 
-const NEVER = /pass(word|code)?|pwd|card|cvv|cvc|expir|otp|\bpin\b|token|secret|ssn|aadha?ar|\bpan\b|account.?(no|number)|ifsc|iban/i
+export const NEVER = /pass(word|code)?|pwd|card|cvv|cvc|expir|otp|\bpin\b|token|secret|ssn|aadha?ar|\bpan\b|account.?(no|number)|ifsc|iban/i
 const looksLikeCard = (v: string) => {
   const d = v.replace(/[\s-]/g, '')
   if (!/^\d{13,19}$/.test(d)) return false
@@ -10,15 +10,17 @@ const looksLikeCard = (v: string) => {
   for (let i = 0; i < d.length; i++) { let n = Number(d[d.length - 1 - i]); if (i % 2) { n *= 2; if (n > 9) n -= 9 } sum += n }
   return sum % 10 === 0
 }
+/** What one entry may hold. Published to agents in the action list. */
+export const ENTRY_LIMITS = { fields: 20, keyLength: 40, valueLength: 500 } as const
 const clean = (v: unknown, max: number) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, max)
 
 export function cleanEntry(raw: unknown): Entry | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
   const fields: Record<string, string> = {}
-  for (const [k, v] of Object.entries(raw as Record<string, unknown>).slice(0, 20)) {
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>).slice(0, ENTRY_LIMITS.fields)) {
     if (typeof v !== 'string') continue
-    const key = clean(k, 40)
-    const value = clean(v, 500)
+    const key = clean(k, ENTRY_LIMITS.keyLength)
+    const value = clean(v, ENTRY_LIMITS.valueLength)
     if (!key || !value || NEVER.test(key) || looksLikeCard(value)) continue
     fields[key] = value
   }
