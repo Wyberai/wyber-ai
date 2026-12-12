@@ -3,7 +3,7 @@ import { SignalFrame } from '@/components/signal/SignalFrame'
 import { Faq, Facts, Section } from '@/components/signal/sections'
 import { Theatre } from '@/components/signal/Theatre'
 import { CalEmbed } from '@/components/consult/CalEmbed'
-import { UAE_BUILDS, UAE_FAQ_AFTER, UAE_HOURS, UAE_LEDE, uaeFacts, uaeFaqBefore } from '@/lib/uae-consult'
+import { aedApprox, UAE_BUILDS, UAE_FAQ_AFTER, UAE_HOURS, UAE_LEDE, uaeFacts, uaeFaqBefore } from '@/lib/uae-consult'
 
 // The shared consultation page. /consult, /us-consulting and /india-consult render it unchanged; /uae-consult renders the 'ae' market.
 // Every promise on it (free, 30 minutes, a written plan within 24 hours, a fixed price and date) is kept by the breakdown email.
@@ -105,12 +105,12 @@ export function ConsultView({ market = 'default', usd = true, calLink = CAL_LINK
         <Theatre usd={usd} />
       </Section>
 
-      <Section label="What it costs" title="Fixed price, fixed date" sub={ae ? 'After the call you get a quote in US dollars for the scope we agreed. These are the three sizes, the same as on the pricing page.' : 'After the call you get a quote for the scope we agreed. These are the three sizes, the same as on the pricing page.'}>
+      <Section label="What it costs" title="Fixed price, fixed date" sub={ae ? 'After the call you get a quote in US dollars for the scope we agreed. These are the three sizes, the same as on the pricing page, with an approximate dirham figure for reference.' : 'After the call you get a quote for the scope we agreed. These are the three sizes, the same as on the pricing page.'}>
         <div className="sg-grid4" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
           {TIERS.map(t => (
             <div className="sg-card" key={t.name}>
               <span className="sg-mono sg-lbl">{t.when}</span>
-              <h3>{t.name}: {t.price}</h3>
+              <h3>{t.name}: {t.price}{ae ? <span className="sg-mono" style={{ fontSize: 14, fontWeight: 400, color: 'var(--sg-ink2)' }}> ({aedApprox(Number(t.price.replace(/\D/g, '')))})</span> : null}</h3>
               <ul style={{ margin: '10px 0 0', paddingLeft: 18, color: 'var(--sg-ink2)', fontSize: 15, lineHeight: 1.7 }}>{t.items.map(i => <li key={i}>{i}</li>)}</ul>
             </div>
           ))}

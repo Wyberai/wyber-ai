@@ -3,7 +3,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { CAL_LINK, ConsultView } from '@/app/consult/ConsultView'
-import { UAE_BUILDS, UAE_DESCRIPTION, UAE_FAQ_AFTER, UAE_HOURS, UAE_LEDE, UAE_TITLE, uaeFacts, uaeFaqBefore, uaeHoursLive } from './uae-consult'
+import { aedApprox, UAE_BUILDS, UAE_DESCRIPTION, UAE_FAQ_AFTER, UAE_HOURS, UAE_LEDE, UAE_TITLE, uaeFacts, uaeFaqBefore, uaeHoursLive } from './uae-consult'
 
 // The frame, the animated build and the booking embed need the app around them; here they are stand-ins that show what they were given.
 vi.mock('@/components/signal/SignalFrame', async () => { const { createElement: h } = await import('react'); return { SignalFrame: ({ children }: { children: never }) => h('main', null, children) } })
@@ -27,7 +27,7 @@ describe('the UAE page', () => {
   it('says when calls run, that prices are in US dollars, and that what we build is in English', () => {
     expect(t).toContain('Good to know before you book')
     expect(t).toContain(`Calls run ${UAE_HOURS}`)
-    expect(t).toContain('Prices in US dollars')
+    expect(t).toContain('Prices in US dollars, dirham for reference')
     expect(t).toContain('What we build today is in English')
     expect(t).toContain('quote in US dollars')
   })
@@ -98,8 +98,14 @@ describe('the UAE words stay inside what we can say', () => {
   it('makes no income, guarantee, availability or location claim', () => {
     expect(all).not.toMatch(/guarantee|24\/7|same day|hundreds|thousands of|\bearn\b|income|revenue|registered in|based in|headquarter|emergent|lovable|replit|bolt\b/i)
   })
-  it('uses US dollars only, never another currency', () => {
-    expect(all).not.toMatch(/\bAED\b|dirham|₹|INR|GBP|EUR/)
+  it('charges in US dollars: the dirham appears only as an approximate reference, never another currency', () => {
+    expect(all).not.toMatch(/₹|INR|GBP|EUR/)
+    expect(all).toContain('charged in US dollars')
+  })
+  it('converts at the pegged rate and rounds to the nearest 5, so it reads as an estimate', () => {
+    expect(aedApprox(199)).toBe('about AED 730')
+    expect(aedApprox(399)).toBe('about AED 1,465')
+    expect(aedApprox(799)).toBe('about AED 2,935')
   })
   it('the UAE page is not indexed and has its own address and tracking path', () => {
     const page = fs.readFileSync('src/app/uae-consult/page.tsx', 'utf8')

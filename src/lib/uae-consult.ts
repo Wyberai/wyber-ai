@@ -16,7 +16,17 @@ export function uaeHoursLive(env: Record<string, string | undefined> = process.e
   return Boolean(env.CAL_UAE_LINK?.trim()) || env.VERCEL_ENV !== 'production'
 }
 
-export const UAE_TITLE = 'Free app idea call for UAE businesses: leave with a plan to build it'
+/** The dirham is pegged at 3.6725 to the US dollar, so a converted figure does not drift. Shown for reference; the charge is in US dollars. */
+export const AED_PER_USD = 3.6725
+export const UAE_AED_NOTE = 'Charged in US dollars. The dirham figures are approximate, for reference.'
+
+/** "about AED 730" for a price in whole US dollars, rounded to the nearest 5 so it reads as the estimate it is. */
+export function aedApprox(usd: number): string {
+  const aed = Math.round((usd * AED_PER_USD) / 5) * 5
+  return `about AED ${aed.toLocaleString('en-US')}`
+}
+
+export const UAE_TITLE ='Free app idea call for UAE businesses: leave with a plan to build it'
 export const UAE_DESCRIPTION = '30 minutes with the founder. A written plan, a fixed price in US dollars and a delivery date within 24 hours. Free, no card, no obligation.'
 
 export const UAE_LEDE = 'Starting or growing a business in the UAE? Book 30 minutes with the founder of WyberAi. Describe your idea in plain English, and within 24 hours you get it in writing: what to build first, the tools it needs, a fixed price and a delivery date.'
@@ -34,7 +44,7 @@ export function uaeFacts(hoursLive: boolean): UaeFact[] {
     hoursLive
       ? ['Open every day', `Calls run ${UAE_HOURS}. The calendar shows times in your own time zone.`]
       : ['Pick your own time', 'The calendar shows times in your own time zone, so you book when it suits you.'],
-    ['Prices in US dollars', 'Your quote and the three build sizes are in US dollars, so you know the price before you commit.'],
+    ['Prices in US dollars, dirham for reference', `Your quote and the three build sizes are charged in US dollars. We show a dirham figure next to each price so you can compare: $199 is ${aedApprox(199)}.`],
     ['Built in English', 'What we build today is in English. If you need Arabic, say so on the call and you get a plain answer on what is and is not possible.'],
     ['In writing within 24 hours', 'The plan, the fixed price and the delivery date arrive by email, so you can decide at your own pace.'],
   ]
@@ -45,6 +55,6 @@ export function uaeFaqBefore(hoursLive: boolean): UaeFaq[] {
   return hoursLive ? [['When can I book?', `Every day, ${UAE_HOURS}. The calendar shows times in your own time zone.`]] : []
 }
 export const UAE_FAQ_AFTER: UaeFaq[] = [
-  ['What currency are prices in?', 'US dollars. After the call you get one fixed price in US dollars and one delivery date.'],
+  ['What currency are prices in?', 'You are charged in US dollars. We show an approximate dirham figure next to each price for reference, since the dirham is pegged to the dollar. After the call you get one fixed price and one delivery date.'],
   ['Can the app or site be in Arabic?', 'Not yet. What we build today is in English. If you need Arabic, tell us on the call and we will say plainly what is and is not possible.'],
 ]
