@@ -186,6 +186,6 @@ describe('publishing', () => {
     const route = readFileSync('src/app/api/publish/route.ts', 'utf8')
     expect(route).toContain('storeActionList(admin')
     expect(route).toContain('connected: formsConnected')
-    expect(route).toMatch(/actionsPath\(projectId\),\s*\n\s*`\$\{projectId\}\/icon-192\.png`/)
+    expect(route).toMatch(/actionsPath\(projectId\),\s*\n\s*factsPath\(projectId\),\s*\n\s*`\$\{projectId\}\/icon-192\.png`/)
   })
 })

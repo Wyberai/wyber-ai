@@ -1,4 +1,6 @@
 import { safeSnapshot } from '@/lib/seo/safe-snapshot'
+import { readFacts } from '@/lib/agent-ready/store'
+import { withJsonLd } from '@/lib/agent-ready/facts'
 import { createServiceClient } from '@/lib/supabase/server'
 import { fixPlaceholderDomains } from '@/lib/seo/placeholder-domains'
 import { headers } from 'next/headers'
@@ -103,7 +105,7 @@ async function loadHtmlInner(slug: string): Promise<{ id: string; name: string; 
   if (error) return 'unreachable'
   if (!project) return 'missing'
   // The three reads do not depend on each other, so they run together.
-  const [{ data: fileData }, ownerPlan, snapshot] = await Promise.all([
+  const [{ data: fileData }, ownerPlan, snapshot, facts] = await Promise.all([
     supabase.storage.from('published-apps').download(`${project.id}/index.html`),
     // Owner's plan decides the "Built with WyberAi" badge (free = badge, paid =
     // clean app). RLS hides other users' profile rows from the session client,
@@ -125,9 +127,11 @@ async function loadHtmlInner(slug: string): Promise<{ id: string; name: string; 
         return snap ? safeSnapshot(await snap.text()) : null
       } catch { return null }
     })(),
+    // What the page says about the business. When the site has no structured data of its own, these are added to it (below).
+    readFacts(supabase as never, project.id),
   ])
   if (!fileData) return 'unreachable'
-  return { id: project.id, name: project.name, html: fixPlaceholderDomains(await fileData.text(), slug), ownerPlan, isDemo: !!project.is_demo, snapshot }
+  return { id: project.id, name: project.name, html: withJsonLd(fixPlaceholderDomains(await fileData.text(), slug), facts), ownerPlan, isDemo: !!project.is_demo, snapshot }
 }
 
 const NO_PAGE: Record<NoPage, { title: string; detail: string }> = {

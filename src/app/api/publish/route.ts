@@ -24,7 +24,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { injectPwa } from '@/lib/pwa/install-snippet'
 import { injectAnalytics } from '@/lib/analytics/track-snippet'
 import { injectFormSender } from '@/lib/app-connect/snippet'
-import { storeActionList, actionsPath, siteTools } from '@/lib/agent-ready/store'
+import { storeActionList, actionsPath, siteTools, storeFacts, factsPath } from '@/lib/agent-ready/store'
 import { injectWebMcp } from '@/lib/agent-ready/webmcp'
 import { readChoices, anyOn, FORMS_SERVICE } from '@/lib/app-connect/destinations'
 import { injectComments } from '@/lib/feedback/comment-snippet'
@@ -466,6 +466,8 @@ export async function POST(req: NextRequest) {
           if (snapshot) logSlopShadow(projectId, project.project_type, snapshot, publishedUrl) // log only, off unless SLOP_SHADOW=on
           if (snapshot) {
             await admin.storage.from('published-apps').upload(`${projectId}/snapshot.html`, snapshot, { contentType: 'text/html', upsert: true })
+            // What the page says about the business (contact, hours, prices), read from the same snapshot. Best effort.
+            await storeFacts(admin, { projectId, url: publishedUrl, html: htmlForSnapshot, snapshot })
           } else {
             // Rendered, but with too little text to be useful: say so instead of leaving nothing to read.
             console.error('[publish] snapshot empty: page rendered fewer than 80 characters of text')
@@ -518,6 +520,7 @@ export async function DELETE(req: NextRequest) {
       `${projectId}/snapshot.html`,
       `${projectId}/snapshot.error.txt`,
       actionsPath(projectId),
+      factsPath(projectId),
       `${projectId}/icon-192.png`,
       `${projectId}/icon-512.png`,
     ])

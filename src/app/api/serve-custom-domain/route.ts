@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { buildAppManifest } from '@/lib/pwa/manifest'
-import { readActionList, ACTIONS_HEADERS } from '@/lib/agent-ready/store'
+import { readActionList, readFacts, readFactsText, ACTIONS_HEADERS } from '@/lib/agent-ready/store'
+import { factsToMarkdown, withJsonLd } from '@/lib/agent-ready/facts'
 import { getOrCreateIcon } from '@/lib/pwa/icon'
 import { snapshotToMarkdown } from '@/lib/seo/static-snapshot'
 
@@ -91,6 +92,11 @@ export async function GET(req: NextRequest) {
       return text ? new NextResponse(text, { headers: ACTIONS_HEADERS }) : new NextResponse('Not found', { status: 404 })
     }
 
+    if (path === '/business-facts.json' || path === '/.well-known/business-facts.json') {
+      const text = await readFactsText(admin as never, project.id)
+      return text ? new NextResponse(text, { headers: ACTIONS_HEADERS }) : new NextResponse('Not found', { status: 404 })
+    }
+
     // AI-search files on the app's own origin. Without these, /robots.txt
     // and /llms.txt fell through to index.html like every other path.
     if (path === '/robots.txt') {
@@ -100,9 +106,10 @@ export async function GET(req: NextRequest) {
     const snapshot = snapFile ? await snapFile.text() : null
     if (path === '/llms.txt') {
       if (!snapshot) return new NextResponse('Not found', { status: 404 })
+      const facts = await readFacts(admin as never, project.id)
       return new NextResponse(`# ${project.name}
 
-${snapshotToMarkdown(snapshot)}
+${facts ? factsToMarkdown(facts) + '\n' : ''}${snapshotToMarkdown(snapshot)}
 `, {
         headers: { 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
       })
@@ -119,6 +126,8 @@ ${snapshotToMarkdown(snapshot)}
     }
 
     let html = await fileData.text()
+    // A site with no structured data of its own gets the ones built from what it says (only facts found on the page).
+    html = withJsonLd(html, await readFacts(admin as never, project.id))
     // Same AI-search snapshot /app/[slug] serves: rendered content for
     // crawlers that don't run JS, inside <noscript> (see static-snapshot.ts).
     if (snapshot) {
