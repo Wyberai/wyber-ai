@@ -5,8 +5,8 @@ export interface UaeBuild { kind: string; title: string; what: string; parts: st
 export type UaeFact = [title: string, text: string]
 export type UaeFaq = [question: string, answer: string]
 
-/** When calls can be booked. The Cal.com UAE event must be set to the same hours (docs: the founder chose seven days, 09:00 to 18:00 Gulf time). */
-export const UAE_HOURS = 'Monday to Sunday, 09:00 to 18:00 Gulf time'
+/** When calls can be booked. The Cal.com UAE event must be set to the same hours (docs: the founder chose seven days, 09:00 to 21:00 Gulf time). */
+export const UAE_HOURS = 'Monday to Sunday, 09:00 to 21:00 Gulf time'
 
 /**
  * Whether the page may state the opening hours. In production only once a UAE calendar is linked (CAL_UAE_LINK), so the page can
