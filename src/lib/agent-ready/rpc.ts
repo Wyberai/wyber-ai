@@ -15,7 +15,7 @@ const okay = (id: Id, result: unknown): RpcReply => ({ status: 200, body: { json
 export interface RpcDeps {
   manifest: ActionManifest
   /** Runs one action. Never called with a name the site does not have as a tool. */
-  call: (name: string, args: unknown) => Promise<SubmitResult>
+  call: (name: string, args: unknown, opts: { dryRun: boolean }) => Promise<SubmitResult>
 }
 
 export async function handleRpc(input: unknown, deps: RpcDeps): Promise<RpcReply> {
@@ -46,9 +46,10 @@ export async function handleRpc(input: unknown, deps: RpcDeps): Promise<RpcReply
     case 'tools/call': {
       const name = String(params.name ?? '')
       if (!toolsOf(deps.manifest).some(t => t.name === name)) return err(id, -32602, `There is no tool called "${name}".`)
-      const result = await deps.call(name, params.arguments ?? {})
+      const meta = (params._meta && typeof params._meta === 'object' ? params._meta : {}) as Record<string, unknown>
+      const result = await deps.call(name, params.arguments ?? {}, { dryRun: meta.dryRun === true })
       const text = result.errors?.length ? `${result.message}\n- ${result.errors.join('\n- ')}` : result.message
-      return okay(id, { content: [{ type: 'text', text }], structuredContent: result, isError: result.status !== 'delivered' && result.status !== 'partly_delivered' })
+      return okay(id, { content: [{ type: 'text', text }], structuredContent: result, isError: !['delivered', 'partly_delivered', 'dry_run'].includes(result.status) })
     }
     default: return err(id, -32601, `Not supported: ${req.method}`)
   }

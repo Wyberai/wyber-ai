@@ -15,7 +15,7 @@ Not found: any WebMCP or agent tool endpoint, agent-traffic analytics, agent tes
 
 ## 2b. Progress
 - Item 1 (action list) built: lib/agent-ready, agent-actions.json served per site.
-- Item 2 (agent endpoint) built: /api/site-agent/{projectId} (MCP over HTTP: initialize, ping, tools/list, tools/call), honest delivery results, and WebMCP registration (page script on a site's own address, shell component on wyberai.com/app/{slug}). Item 3 (machine-readable facts) built: lib/agent-ready/facts.ts reads contact, address, hours and prices from the publish-time snapshot with evidence, checks existing JSON-LD, adds JSON-LD only where a site has none, serves business-facts.json and puts the facts at the top of llms.txt. Item 5 not started. Nothing pushed.
+- Item 2 (agent endpoint) built: /api/site-agent/{projectId} (MCP over HTTP: initialize, ping, tools/list, tools/call), honest delivery results, and WebMCP registration (page script on a site's own address, shell component on wyberai.com/app/{slug}). Item 3 (machine-readable facts) built: lib/agent-ready/facts.ts reads contact, address, hours and prices from the publish-time snapshot with evidence, checks existing JSON-LD, adds JSON-LD only where a site has none, serves business-facts.json and puts the facts at the top of llms.txt. Item 5 (agent test bench) built: lib/agent-ready/bench.ts acts as an outside assistant against the public addresses (test mode, nothing sent), POST /api/agent-test for the owner, plain-text report. No editor panel yet (belongs with item 4, the readiness score). Nothing pushed.
 
 ## 3. Work items
 

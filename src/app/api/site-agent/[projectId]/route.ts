@@ -50,7 +50,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ projectId:
     }
     const reply = await handleRpc(body, {
       manifest,
-      call: (name, args) => submitAction(formCtx, { projectId, action: manifest.actions.find(a => a.id === name), args }),
+      call: (name, args, opts) => submitAction(formCtx, { projectId, action: manifest.actions.find(a => a.id === name), args, dryRun: opts.dryRun }),
     })
     if (reply.body === null) return new NextResponse(null, { status: reply.status, headers: CORS })
     return NextResponse.json(reply.body, { status: reply.status, headers: { ...CORS, 'Cache-Control': 'no-store' } })

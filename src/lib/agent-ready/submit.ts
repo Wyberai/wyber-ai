@@ -6,7 +6,7 @@ import { FORM_LIMITS, deliverEntry, type Ctx } from '../app-connect/handler'
 import type { ActionManifest } from './manifest'
 import { checkArguments } from './tools'
 
-export type SubmitStatus = 'delivered' | 'partly_delivered' | 'not_connected' | 'invalid' | 'rate_limited' | 'duplicate' | 'failed' | 'unavailable'
+export type SubmitStatus = 'dry_run' | 'delivered' | 'partly_delivered' | 'not_connected' | 'invalid' | 'rate_limited' | 'duplicate' | 'failed' | 'unavailable'
 export interface SubmitResult { status: SubmitStatus; message: string; errors?: string[] }
 
 /** How long the same entry is refused a second time. */
@@ -17,12 +17,16 @@ export const VIA_VALUE = 'an AI assistant'
 
 const say = (status: SubmitStatus, message: string, errors?: string[]): SubmitResult => ({ status, message, ...(errors ? { errors } : {}) })
 
-export async function submitAction(ctx: Ctx, input: { projectId: string; action: ActionManifest['actions'][number] | undefined; args: unknown }): Promise<SubmitResult> {
-  const { projectId, action } = input
+/** Test calls: checked like a real one, but never sent, never counted as a repeat, and kept to their own (larger) allowance. */
+export const DRY_RUN_PER_MINUTE = 40
+
+export async function submitAction(ctx: Ctx, input: { projectId: string; action: ActionManifest['actions'][number] | undefined; args: unknown; dryRun?: boolean }): Promise<SubmitResult> {
+  const { projectId, action, dryRun } = input
   if (!action) return say('unavailable', 'This site has no such action.')
   if (!action.available) return say('unavailable', action.unavailableReason ?? 'This action is not available.')
 
-  if (!(await ctx.allow(`agent:ip:${projectId}:${ctx.ip}`, FORM_LIMITS.perMinutePerVisitor, 60_000))) return say('rate_limited', 'Too many requests. Wait a minute before trying again.')
+  const key = dryRun ? `agent:dry:${projectId}:${ctx.ip}` : `agent:ip:${projectId}:${ctx.ip}`
+  if (!(await ctx.allow(key, dryRun ? DRY_RUN_PER_MINUTE : FORM_LIMITS.perMinutePerVisitor, 60_000))) return say('rate_limited', 'Too many requests. Wait a minute before trying again.')
 
   const project = await ctx.store.project(projectId)
   if (!project || !project.is_public || !project.published_url) return say('unavailable', 'This site is not available.')
@@ -33,6 +37,13 @@ export async function submitAction(ctx: Ctx, input: { projectId: string; action:
   const fields = { ...checked.fields, [VIA_KEY]: VIA_VALUE }
   const entry = cleanEntry(fields)
   if (!entry) return say('invalid', 'Nothing was sent. The business needs a way to reply: give an email, a phone number or a message.', ['Add an email, a phone number or a message.'])
+
+  if (dryRun) {
+    // Is there anywhere for it to go right now? The same question a real call asks, answered without sending.
+    const choices = await ctx.store.choices(projectId, project.user_id)
+    if (!Object.values(choices).some(c => c?.on)) return say('not_connected', 'Test only, nothing was sent. The business owner has not set up where requests go, so a real call would be refused.')
+    return say('dry_run', 'Test only, nothing was sent. This request is valid and a real call would be delivered to the business owner.')
+  }
 
   const fingerprint = createHash('sha256').update(action.id + '\n' + JSON.stringify(Object.entries(checked.fields).sort(([a], [b]) => a.localeCompare(b)))).digest('hex').slice(0, 32)
   if (!(await ctx.allow(`agent:dup:${projectId}:${fingerprint}`, 1, DUPLICATE_WINDOW_MS))) return say('duplicate', 'This exact request was already accepted a moment ago, so it was not sent again. Do not repeat it.')

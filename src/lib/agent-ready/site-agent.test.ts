@@ -222,3 +222,34 @@ describe('in the browser (WebMCP)', () => {
     expect(once.indexOf(WEBMCP_MARKER)).toBeLessThan(once.indexOf('</body>'))
   })
 })
+
+describe('test mode (dry run)', () => {
+  it('checks a request like a real one but sends nothing and does not count as a repeat', async () => {
+    const { ctx, runs } = fakeCtx()
+    const a = await submitAction(ctx, { projectId: PID, action: ACTION(), args: GOOD, dryRun: true })
+    expect(a.status).toBe('dry_run')
+    expect(a.message).toMatch(/nothing was sent/i)
+    expect(runs).toEqual([])
+    expect((await submitAction(ctx, { projectId: PID, action: ACTION(), args: GOOD })).status).toBe('delivered')
+    expect(runs).toHaveLength(1)
+  })
+  it('still refuses a bad request, and says plainly when nowhere would receive it', async () => {
+    const { ctx } = fakeCtx()
+    expect((await submitAction(ctx, { projectId: PID, action: ACTION(), args: { name: 'A' }, dryRun: true })).status).toBe('invalid')
+    const none = fakeCtx({ choices: {} })
+    expect((await submitAction(none.ctx, { projectId: PID, action: ACTION(), args: GOOD, dryRun: true })).status).toBe('not_connected')
+  })
+  it('has its own allowance, so testing does not use up a visitor’s', async () => {
+    const { ctx } = fakeCtx()
+    for (let i = 0; i < FORM_LIMITS.perMinutePerVisitor + 3; i++) expect((await submitAction(ctx, { projectId: PID, action: ACTION(), args: GOOD, dryRun: true })).status).toBe('dry_run')
+    expect((await submitAction(ctx, { projectId: PID, action: ACTION(), args: GOOD })).status).toBe('delivered')
+  })
+  it('is asked for through the protocol with _meta.dryRun, and is not an error', async () => {
+    const seen: boolean[] = []
+    const deps = { manifest: manifestFor(true), call: async (_n: string, _a: unknown, o: { dryRun: boolean }) => { seen.push(o.dryRun); return { status: 'dry_run' as const, message: 'ok' } } }
+    const r = (await handleRpc({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'book-a-service', arguments: {}, _meta: { dryRun: true } } }, deps)).body as { result: { isError: boolean } }
+    await handleRpc({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'book-a-service', arguments: {} } }, deps)
+    expect(seen).toEqual([true, false])
+    expect(r.result.isError).toBe(false)
+  })
+})
