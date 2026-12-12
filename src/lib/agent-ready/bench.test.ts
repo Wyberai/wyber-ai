@@ -81,7 +81,7 @@ describe('the agent test bench on the real handlers', () => {
     const r = await runBench({ base: BASE, fetcher: realFetcher })
     expect(r.verdict).toBe('not-ready')
     expect(byId(r)['owner-reachable']).toMatchObject({ status: 'fail', critical: true })
-    expect(byId(r)['owner-reachable'].fix).toMatch(/switch on where requests should go/)
+    expect(byId(r)['owner-reachable'].fix).toMatch(/Choose where requests should go/)
     expect(jobs).toEqual([])
   })
 

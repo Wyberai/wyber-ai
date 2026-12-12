@@ -99,7 +99,7 @@ export async function runBench(input: { base: string; fetcher: Fetcher; now?: Da
       for (const [id, t] of [['owner-reachable', 'A request would reach the owner'], ['endpoint-trusted', 'The tool address is ours'], ['endpoint-initialize', 'The tool address answers'], ['tools-match', 'The tools match the action list'], ['sample-requests-accepted', 'A correct request is accepted'], ['missing-fields-refused', 'A request with missing details is refused'], ['bad-values-refused', 'Wrong or unsafe values are refused'], ['secrets-never-asked', 'No tool asks for passwords or card details']] as const) skip(id, t, 'Skipped: the site has nothing to send.')
     } else {
       const reachable = m.delivery?.state === 'owner-notified'
-      add({ id: 'owner-reachable', title: 'A request would reach the owner', critical: true, status: reachable ? 'pass' : 'fail', detail: reachable ? 'The owner has chosen where requests go.' : 'The owner has not chosen where requests go, so assistants are told not to send anything.', ...(reachable ? {} : { fix: 'Open the form settings and switch on where requests should go (for example your email), then publish again.' }) })
+      add({ id: 'owner-reachable', title: 'A request would reach the owner', critical: true, status: reachable ? 'pass' : 'fail', detail: reachable ? 'The owner has chosen where requests go.' : 'The owner has not chosen where requests go, so assistants are told not to send anything.', ...(reachable ? {} : { fix: 'Choose where requests should go (for example your email) from Business plugins under the message box in the editor, then publish again.' }) })
 
       const endpoint = m.agent?.endpoint ?? ''
       const trustedOk = endpoint.startsWith(trusted)
