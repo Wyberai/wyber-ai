@@ -3,7 +3,7 @@
 export interface Entry { fields: Record<string, string>; name?: string; email?: string; phone?: string; message?: string }
 
 export const NEVER = /pass(word|code)?|pwd|card|cvv|cvc|expir|otp|\bpin\b|token|secret|ssn|aadha?ar|\bpan\b|account.?(no|number)|ifsc|iban/i
-const looksLikeCard = (v: string) => {
+export const looksLikeCard = (v: string) => {
   const d = v.replace(/[\s-]/g, '')
   if (!/^\d{13,19}$/.test(d)) return false
   let sum = 0

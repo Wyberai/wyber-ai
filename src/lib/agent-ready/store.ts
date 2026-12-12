@@ -1,10 +1,16 @@
 // Writing and reading the action list of a published site. It sits in the same storage folder as the page, so it is replaced on every
 // publish and removed on unpublish. Writing it is best effort: a problem here must never stop a site from going live.
 import { extractActions } from './extract'
+import { toolsOf, type Tool } from './tools'
 import { ACTIONS_FILE, buildActionManifest, serializeManifest } from './manifest'
 
 type Storage = { from: (bucket: string) => { upload: (path: string, body: string, opts: Record<string, unknown>) => Promise<{ error: unknown }>; download: (path: string) => Promise<{ data: Blob | null }> } }
 type Admin = { storage: Storage }
+
+/** The tools this site would offer an assistant: the actions that would really reach the owner. */
+export function siteTools(projectId: string, files: Record<string, { content?: string } | string | null | undefined>, connected: boolean): Tool[] {
+  try { return toolsOf(buildActionManifest({ projectId, name: '', url: '', actions: extractActions(files), connected })) } catch { return [] }
+}
 
 export const actionsPath = (projectId: string) => `${projectId}/${ACTIONS_FILE}`
 

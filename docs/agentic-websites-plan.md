@@ -13,6 +13,10 @@ Aim: every site WyberAi builds can be found, understood and used by an assistant
 - Component library and the new preview surface (this branch).
 Not found: any WebMCP or agent tool endpoint, agent-traffic analytics, agent test bench.
 
+## 2b. Progress
+- Item 1 (action list) built: lib/agent-ready, agent-actions.json served per site.
+- Item 2 (agent endpoint) built: /api/site-agent/{projectId} (MCP over HTTP: initialize, ping, tools/list, tools/call), honest delivery results, and WebMCP registration (page script on a site's own address, shell component on wyberai.com/app/{slug}). Item 3 and 5 not started. Nothing pushed.
+
 ## 3. Work items
 
 Size key: S = 1 to 3 days, M = 4 to 8, L = 9 to 15, XL = 16+.

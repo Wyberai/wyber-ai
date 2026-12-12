@@ -10,6 +10,7 @@ import { createTtlMemo } from '@/lib/ttl-memo'
 import ReportButton from './ReportButton'
 import InstallPrompt from './InstallPrompt'
 import { SandboxedApp } from './SandboxedApp'
+import AgentTools from './AgentTools'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -255,6 +256,7 @@ export default async function PublishedAppPage({ params }: Props) {
       {/* Install pill — the shell is the top-level document Chrome reads the
           manifest from; the app HTML's own runtime is inert inside the iframe. */}
       <InstallPrompt />
+      <AgentTools slug={slug} />
     </>
   )
 }

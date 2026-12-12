@@ -6,15 +6,18 @@
 import { FORM_LIMITS } from '../app-connect/handler'
 import { ENTRY_LIMITS } from '../app-connect/entry'
 import type { ActionKind, ExtractedAction } from './extract'
+import { FORMS_ENDPOINT, agentEndpoint } from './constants'
 
 export const ACTION_SCHEMA = 'wyber-actions/1'
 export const ACTIONS_FILE = 'agent-actions.json'
-export const FORMS_ENDPOINT = 'https://wyberai.com/api/app-forms'
+export { FORMS_ENDPOINT, agentEndpoint }
 
 export interface ActionManifest {
   schema: typeof ACTION_SCHEMA
   generatedAt: string
   site: { name: string; url: string; description?: string }
+  /** The tool address for assistants (MCP over HTTP). Prefer it to `send`: it checks what is sent and says plainly whether it was delivered. */
+  agent: { protocol: 'mcp'; endpoint: string; tools: string[] }
   /** Where a submission goes. "not-connected" means nobody would receive it. */
   delivery: { state: 'owner-notified' | 'not-connected'; note: string }
   actions: {
@@ -57,6 +60,7 @@ export function buildActionManifest(input: {
     schema: ACTION_SCHEMA,
     generatedAt: (input.now ?? new Date()).toISOString(),
     site: { name, url, ...(description ? { description } : {}) },
+    agent: { protocol: 'mcp', endpoint: agentEndpoint(projectId), tools: actions.filter(() => connected).map(a => a.id) },
     delivery: connected
       ? { state: 'owner-notified', note: 'A submission is passed to the business owner. There is no instant answer: the business replies later.' }
       : { state: 'not-connected', note: 'The owner has not chosen where entries go yet, so anything sent now would not reach anyone. Do not send, and tell the person to contact the business another way.' },

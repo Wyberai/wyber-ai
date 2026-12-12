@@ -24,7 +24,8 @@ import { rateLimit } from '@/lib/rate-limit'
 import { injectPwa } from '@/lib/pwa/install-snippet'
 import { injectAnalytics } from '@/lib/analytics/track-snippet'
 import { injectFormSender } from '@/lib/app-connect/snippet'
-import { storeActionList, actionsPath } from '@/lib/agent-ready/store'
+import { storeActionList, actionsPath, siteTools } from '@/lib/agent-ready/store'
+import { injectWebMcp } from '@/lib/agent-ready/webmcp'
 import { readChoices, anyOn, FORMS_SERVICE } from '@/lib/app-connect/destinations'
 import { injectComments } from '@/lib/feedback/comment-snippet'
 import { extractThemeColor, BRAND_THEME_COLOR } from '@/lib/pwa/manifest'
@@ -371,7 +372,7 @@ export async function POST(req: NextRequest) {
     let formsConnected = false
     try {
       const { data: forms } = await createServiceClient().from('project_connectors').select('config').eq('project_id', projectId).eq('user_id', project.user_id).eq('service', FORMS_SERVICE).maybeSingle()
-      if (anyOn(readChoices(forms?.config))) { fixedHtml = injectFormSender(fixedHtml, projectId); formsConnected = true }
+      if (anyOn(readChoices(forms?.config))) { fixedHtml = injectFormSender(fixedHtml, projectId); formsConnected = true; fixedHtml = injectWebMcp(fixedHtml, projectId, siteTools(projectId, (projectFiles || {}) as Record<string, { content?: string }>, true)) }
     } catch (e) { console.error('[publish] form sender left out', e) }
     if (project.feedback_mode_enabled) {
       fixedHtml = injectComments(fixedHtml, { projectId, publicPath: `/app/${subdomain}` })
