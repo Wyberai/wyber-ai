@@ -1,6 +1,6 @@
 import { piece, ALL_WEB, type Piece, type PieceCategory } from './define'
 
-const pad = (inner: string) => `<div className="mx-auto flex max-w-4xl flex-wrap items-center gap-6 p-8">${inner}</div>`
+const pad = (inner: string) => `<div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-6 p-8">${inner}</div>`
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 const mk = (category: PieceCategory, prefix: string, credits = 2) => (id: string, label: string, blurb: string, usage: string, source: string): Piece =>
   piece({ id, label: prefix + ': ' + label, category, kinds: ALL_WEB, credits, blurb, usage: pad(usage) }, source.split('FOCUS').join(FOCUS))
@@ -23,7 +23,7 @@ export function BadgeCountBubble({ count = 3, label = 'Basket', max = 99 }: { co
   return (
     <span className="relative inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border text-foreground" role="img" aria-label={label + ': ' + count}>
       <IcShoppingBag className="h-5 w-5" aria-hidden="true" />
-      {count > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-medium leading-none text-primary-foreground">{count > max ? max + '+' : count}</span>}
+      {count > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-medium leading-none text-primary-foreground">{count > max ? max + '+' : count}</span>}
     </span>
   )
 }`),
@@ -184,7 +184,7 @@ export function AvatarJoinedBy({ names = ['Asha Rao', 'Dev Patel', 'Meera Iyer']
   return (
     <div className="inline-flex items-center gap-4 rounded-full border border-border bg-card py-1.5 pl-1.5 pr-5">
       <span className="flex">
-        {names.slice(0, 4).map(n => <span key={n} title={n} className="-ml-2 flex h-8 w-8 items-center justify-center rounded-full border-2 border-card bg-muted text-[11px] font-medium text-foreground first:ml-0">{n[0]}</span>)}
+        {names.slice(0, 4).map(n => <span key={n} title={n} className="-ml-2 flex h-8 w-8 items-center justify-center rounded-full border-2 border-card bg-muted text-xs font-medium text-foreground first:ml-0">{n[0]}</span>)}
       </span>
       <span className="text-sm text-foreground">{text}</span>
     </div>
@@ -225,7 +225,7 @@ export function AvatarUpload({ name = 'Your name', onFile }: { name?: string; on
   return (
     <label className="relative inline-flex h-24 w-24 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-foreground/40 bg-muted text-foreground">
       {url ? <img src={url} alt={name} className="h-full w-full object-cover" /> : <span className="text-2xl font-medium">{name[0]}</span>}
-      <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-foreground/70 py-1.5 text-[11px] text-background"><IcCamera className="h-3.5 w-3.5" aria-hidden="true" />Change</span>
+      <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-foreground/70 py-1.5 text-xs text-background"><IcCamera className="h-3.5 w-3.5" aria-hidden="true" />Change</span>
       <input type="file" accept="image/*" className="sr-only" onChange={pick} aria-label="Choose a photo" />
     </label>
   )

@@ -24,7 +24,7 @@ export function ChartLineArea({ title = 'Orders this year', values = [], labels 
       <svg viewBox={'0 0 ' + W + ' ' + H} role="img" aria-label={title} className="w-full" onMouseLeave={() => setHit(null)}>
         <path d={area} className="fill-primary/10" /><path d={line} fill="none" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" className="stroke-primary" />
         {values.map((v, i) => <g key={i}><rect x={x(i) - 14} y={0} width={28} height={H} fill="transparent" onMouseEnter={() => setHit(i)} />{hit === i && <circle cx={x(i)} cy={y(v)} r="5" className="fill-background stroke-primary" strokeWidth="2.5" />}</g>)}
-        {labels.map((l, i) => i % 2 === 0 ? <text key={l} x={x(i)} y={H - 6} textAnchor="middle" className="fill-muted-foreground text-[11px]">{l}</text> : null)}
+        {labels.map((l, i) => i % 2 === 0 ? <text key={l} x={x(i)} y={H - 6} textAnchor="middle" className="fill-muted-foreground text-xs">{l}</text> : null)}
       </svg>
     </figure>
   )
@@ -117,7 +117,7 @@ export function ChartFunnelSteps({ title = 'From visit to booking', steps = [] }
       <figcaption className="mb-5 text-sm font-medium text-foreground">{title}</figcaption>
       <ol className="space-y-2">{steps.map((s, i) => (
         <li key={s.label}>
-          <div className="mx-auto flex h-11 items-center justify-between rounded-lg bg-primary px-4 text-sm text-primary-foreground" style={{ width: Math.max(28, (s.value / top) * 100) + '%', opacity: 1 - i * 0.14 }}><span className="truncate">{s.label}</span><span className="tabular-nums">{s.value.toLocaleString()}</span></div>
+          <div className="mx-auto flex h-11 items-center justify-between rounded-lg bg-primary px-4 text-sm text-primary-foreground" style={{ width: Math.max(72, (s.value / top) * 100) + '%', opacity: 1 - i * 0.14 }}><span className="truncate">{s.label}</span><span className="tabular-nums">{s.value.toLocaleString()}</span></div>
           {i > 0 && <p className="mt-1 text-center text-xs text-muted-foreground">{Math.round((s.value / Math.max(1, steps[i - 1].value)) * 100)}% carried on</p>}
         </li>
       ))}</ol>
@@ -146,7 +146,7 @@ export function ChartRadarFive({ title = 'How we score', axes = [], max = 10 }: 
   return (
     <figure className="mx-auto w-full max-w-sm rounded-2xl border border-border bg-card p-5">
       <figcaption className="text-sm font-medium text-foreground">{title}</figcaption>
-      <svg viewBox="0 0 220 210" className="mt-2 w-full" role="img" aria-label={title}>{[0.25, 0.5, 0.75, 1].map(f => <polygon key={f} points={ring(f)} fill="none" className="stroke-border" />)}<polygon points={shape} className="fill-primary/20 stroke-primary" strokeWidth="2" strokeLinejoin="round" />{axes.map((a, i) => { const [x, y] = pt(i, 1.18); return <text key={a.label} x={x} y={y} textAnchor="middle" dominantBaseline="middle" className="fill-muted-foreground text-[10px]">{a.label}</text> })}</svg>
+      <svg viewBox="0 0 220 210" className="mt-2 w-full" role="img" aria-label={title}>{[0.25, 0.5, 0.75, 1].map(f => <polygon key={f} points={ring(f)} fill="none" className="stroke-border" />)}<polygon points={shape} className="fill-primary/20 stroke-primary" strokeWidth="2" strokeLinejoin="round" />{axes.map((a, i) => { const [x, y] = pt(i, 1.18); return <text key={a.label} x={x} y={y} textAnchor="middle" dominantBaseline="middle" className="fill-muted-foreground text-xs">{a.label}</text> })}</svg>
     </figure>
   )
 }`),
@@ -170,7 +170,7 @@ export function ChartWaterfall({ title = 'Monthly cash', steps = [] }: { title?:
       <div className="flex h-48 items-end gap-2" role="img" aria-label={title}>{bars.map(b => (
         <div key={b.label} className="flex h-full flex-1 flex-col justify-end">
           <div className="relative flex-1"><div className={cn('absolute inset-x-0 rounded-sm', b.total ? 'bg-foreground' : b.value >= 0 ? 'bg-primary' : 'bg-destructive')} style={{ bottom: (b.lo / top) * 100 + '%', height: Math.max(1.5, ((b.hi - b.lo) / top) * 100) + '%' }} /></div>
-          <span className="mt-2 truncate text-center text-[11px] text-muted-foreground">{b.label}</span>
+          <span className="mt-2 truncate text-center text-xs text-muted-foreground">{b.label}</span>
           <span className="text-center text-xs tabular-nums text-foreground">{b.total ? b.value : (b.value > 0 ? '+' : '') + b.value}</span>
         </div>
       ))}</div>
@@ -215,7 +215,7 @@ export function ChartThisVsLast({ title = 'Sales, this year and last', now = [],
   return (
     <figure className="rounded-2xl border border-border bg-card p-5">
       <figcaption className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-medium text-foreground">{title}</span><span className="flex gap-4 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><i className="h-0.5 w-4 bg-primary" />{nowLabel}</span><span className="flex items-center gap-1.5"><i className="h-0.5 w-4 bg-muted-foreground/60" />{beforeLabel}</span></span></figcaption>
-      <svg viewBox={'0 0 ' + W + ' ' + H} className="w-full" role="img" aria-label={title}>{[0, 0.5, 1].map(f => <line key={f} x1={P} x2={W - P} y1={y(max * f)} y2={y(max * f)} className="stroke-border" strokeDasharray="3 4" />)}<path d={d(before)} fill="none" strokeWidth="2" strokeDasharray="5 4" className="stroke-muted-foreground/60" /><path d={d(now)} fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="stroke-primary" />{labels.map((l, i) => <text key={l} x={x(i, labels.length)} y={H - 8} textAnchor="middle" className="fill-muted-foreground text-[11px]">{l}</text>)}</svg>
+      <svg viewBox={'0 0 ' + W + ' ' + H} className="w-full" role="img" aria-label={title}>{[0, 0.5, 1].map(f => <line key={f} x1={P} x2={W - P} y1={y(max * f)} y2={y(max * f)} className="stroke-border" strokeDasharray="3 4" />)}<path d={d(before)} fill="none" strokeWidth="2" strokeDasharray="5 4" className="stroke-muted-foreground/60" /><path d={d(now)} fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="stroke-primary" />{labels.map((l, i) => <text key={l} x={x(i, labels.length)} y={H - 8} textAnchor="middle" className="fill-muted-foreground text-xs">{l}</text>)}</svg>
     </figure>
   )
 }`),

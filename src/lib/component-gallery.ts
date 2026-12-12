@@ -51,7 +51,8 @@ const FAQ = `[
 ]`
 const HERO_COMMON = `eyebrow="Pune, since 2012" headline="Bicycle repairs that last" accent="the whole season" sub="Honest work, fixed prices and a written note of what we changed." cta="Book a service" secondaryLabel="See prices" secondaryHref="#services"`
 const FACTS = `[{ label: 'Address', value: 'Shop 4, Lane 2, Pune' }, { label: 'Hours', value: 'Mon to Sat, 9am to 7pm' }, { label: 'Phone', value: '+91 90000 00000' }]`
-const MEDIA = `<div className="h-full min-h-[240px] w-full bg-muted" />`
+// A stand-in for a photo: soft light in the site's own colours, so a design that wants a picture is shown full instead of with an empty grey box.
+const MEDIA = `<div className="relative h-full min-h-[240px] w-full overflow-hidden bg-gradient-to-br from-primary/25 via-muted to-accent/25"><div className="absolute -right-10 -top-12 h-64 w-64 rounded-full bg-primary/30 blur-3xl" /><div className="absolute -bottom-20 left-1/4 h-72 w-72 rounded-full bg-accent/25 blur-3xl" /><div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-foreground/10 to-transparent" /></div>`
 
 type Raw = Omit<GalleryOption, 'usage'> & { usage: string }
 
@@ -171,26 +172,74 @@ export function importsFor(option: GalleryOption): { module: LibraryName; names:
 // Colour themes for the previews, so each piece is shown the way it looks on a real, coloured site. A project uses its own colours.
 const theme = (bg: string, fg: string, card: string, primary: string, onPrimary: string, secondary: string, muted: string, soft: string, accent: string, border: string) =>
   ':root{--background:' + bg + ';--foreground:' + fg + ';--card:' + card + ';--card-foreground:' + fg + ';--primary:' + primary + ';--primary-foreground:' + onPrimary + ';--secondary:' + secondary + ';--secondary-foreground:' + fg + ';--muted:' + muted + ';--muted-foreground:' + soft + ';--accent:' + accent + ';--accent-foreground:' + onPrimary + ';--border:' + border + ';--input:' + border + ';--ring:' + primary + '}'
-const EMBER = theme('230 28% 8%', '40 30% 96%', '230 24% 12%', '18 92% 58%', '0 0% 100%', '262 55% 42%', '230 20% 17%', '230 14% 68%', '190 85% 48%', '230 18% 22%')
-const LAGOON = theme('200 40% 7%', '180 25% 95%', '200 34% 11%', '168 76% 44%', '200 60% 8%', '215 70% 42%', '200 26% 16%', '195 16% 66%', '45 95% 58%', '200 24% 21%')
-const PAPER = theme('40 40% 97%', '220 35% 12%', '0 0% 100%', '225 78% 52%', '0 0% 100%', '16 80% 62%', '40 24% 92%', '220 12% 40%', '160 65% 36%', '40 18% 85%')
-const THEME_FOR: Partial<Record<GalleryCategory, string>> = { 'Video and motion heroes': EMBER, 'Scroll stories': LAGOON, Media: EMBER, 'Product showcase': LAGOON, 'AI features': LAGOON, 'Text effects': EMBER }
-export const previewTheme = (option: GalleryOption) => THEME_FOR[option.category] ?? PAPER
+// Each palette comes in a light and a dark version, so every design can be checked both ways. A project uses its own colours.
+export type PreviewMode = 'light' | 'dark'
+export interface PreviewPalette { id: string; label: string; swatch: string; light: string; dark: string }
+export const PREVIEW_PALETTES: PreviewPalette[] = [
+  { id: 'paper', label: 'Paper', swatch: '#3b5bdb',
+    light: theme('40 40% 97%', '220 35% 12%', '0 0% 100%', '225 78% 52%', '0 0% 100%', '16 80% 62%', '40 24% 92%', '220 12% 40%', '160 65% 36%', '40 18% 85%'),
+    dark: theme('222 28% 8%', '40 25% 95%', '222 24% 12%', '225 85% 66%', '222 40% 8%', '16 80% 58%', '222 20% 16%', '222 14% 66%', '160 60% 46%', '222 18% 22%') },
+  { id: 'ember', label: 'Ember', swatch: '#f26a21',
+    light: theme('30 40% 97%', '230 30% 10%', '0 0% 100%', '18 90% 52%', '0 0% 100%', '262 50% 48%', '30 30% 93%', '230 12% 38%', '190 80% 38%', '30 20% 86%'),
+    dark: theme('230 28% 8%', '40 30% 96%', '230 24% 12%', '18 92% 58%', '0 0% 100%', '262 55% 42%', '230 20% 17%', '230 14% 68%', '190 85% 48%', '230 18% 22%') },
+  { id: 'lagoon', label: 'Lagoon', swatch: '#14b8a6',
+    light: theme('190 35% 97%', '200 50% 9%', '0 0% 100%', '172 78% 30%', '0 0% 100%', '215 70% 42%', '190 25% 92%', '200 14% 36%', '40 90% 46%', '190 20% 84%'),
+    dark: theme('200 40% 7%', '180 25% 95%', '200 34% 11%', '168 76% 44%', '200 60% 8%', '215 70% 42%', '200 26% 16%', '195 16% 66%', '45 95% 58%', '200 24% 21%') },
+]
+export const paletteCss = (paletteId: string, mode: PreviewMode) => (PREVIEW_PALETTES.find(x => x.id === paletteId) ?? PREVIEW_PALETTES[0])[mode]
+const DARK_BY_DEFAULT: Partial<Record<GalleryCategory, string>> = { 'Video and motion heroes': 'ember', 'Scroll stories': 'lagoon', Media: 'ember', 'Product showcase': 'lagoon', 'AI features': 'lagoon', 'Text effects': 'ember' }
+/** The palette and mode a design is first shown in: the immersive ones were made for dark, everything else for light. */
+export const defaultLook = (option: GalleryOption): { palette: string; mode: PreviewMode } => {
+  const d = DARK_BY_DEFAULT[option.category]
+  return d ? { palette: d, mode: 'dark' } : { palette: 'paper', mode: 'light' }
+}
+export const previewTheme = (option: GalleryOption) => { const l = defaultLook(option); return paletteCss(l.palette, l.mode) }
+
+/** How a design is framed. A small piece (a button, a badge, a loader) is centred on a quiet stage at a realistic size; a section runs the full width at its natural height. */
+export type PreviewFrame = 'piece' | 'section'
+// Everything that is a widget rather than a full-width page section: shown centred and at its own size.
+const PIECE_CATEGORIES = new Set<string>(['Dashboard', 'Tables and lists', 'Charts', 'App navigation', 'Onboarding', 'Settings and billing', 'Messaging and activity', 'Calendar and tasks', 'Commerce and orders', 'Banners and notices', 'Numbers and results', 'App and data', 'Selling and proof', 'AI features', 'Extras', 'Buttons', 'Badges and labels', 'Loaders and progress', 'Avatars and people', 'Building blocks', 'Text effects', 'Cards', 'Forms', 'App forms and inputs', 'Feedback and states', 'Backgrounds'])
+// Tiny pieces (a dot, a badge, a 32 px avatar) are shown enlarged on a computer so they can be judged; a phone shows them at their real size.
+const ATOM_CATEGORIES = new Set<string>(['Buttons', 'Badges and labels', 'Loaders and progress', 'Avatars and people'])
+// A few widgets sit in categories that are otherwise full-width sections.
+const PIECE_IDS = new Set<string>(['FAQAccordionIcon', 'ChatBubble', 'AppStoreBadgeRow', 'BrowserFrame', 'TerminalFrame', 'CodeBlock', 'PhoneFrame', 'MasonryGrid'])
+export const frameOf = (option: GalleryOption): PreviewFrame => (PIECE_CATEGORIES.has(option.category) || PIECE_IDS.has(option.id) ? 'piece' : 'section')
+
+/** Made for a phone screen (a bar fixed to the bottom of the screen, hidden on a computer): shown at phone width first. */
+const PHONE_FIRST = new Set<string>(['BookingBar'])
+export const defaultDevice = (option: GalleryOption): 'phone' | 'desktop' => (PHONE_FIRST.has(option.id) ? 'phone' : 'desktop')
+
+// A header or a footer on a blank page looks lost, so it is shown on a page: faint outlines of a headline, some lines and a button.
+const PAGE_FILLER = '<div className="mx-auto w-full max-w-5xl px-6 py-24"><div className="h-3 w-24 rounded-full bg-primary/40" /><div className="mt-6 h-10 w-3/4 max-w-2xl rounded-lg bg-foreground/10" /><div className="mt-3 h-10 w-1/2 max-w-md rounded-lg bg-foreground/10" /><div className="mt-8 space-y-3"><div className="h-3 w-full max-w-xl rounded bg-foreground/[0.07]" /><div className="h-3 w-full max-w-lg rounded bg-foreground/[0.07]" /><div className="h-3 w-2/3 max-w-md rounded bg-foreground/[0.07]" /></div><div className="mt-8 h-11 w-40 rounded-lg bg-primary/70" /></div>'
+
+// Sample pictures for the preview: soft, original duotone scenes (no photos, nothing taken from anywhere). A sample writes 'sample-0' to 'sample-5'.
+const SAMPLE_TONES: [string, string, string][] = [['#f2c9a0', '#d97a4a', '#fff1e0'], ['#b7d4e8', '#4f86b0', '#eef6fb'], ['#c9dcc0', '#5f8f6a', '#f1f7ee'], ['#d8c3e6', '#7b5fa8', '#f6f0fb'], ['#efd9a3', '#b98a2f', '#fcf6e4'], ['#c3d3d9', '#46717f', '#eef4f6']]
+export const sampleArt = (n: number): string => {
+  const [a, b, c] = SAMPLE_TONES[n % SAMPLE_TONES.length]
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c + '"/><stop offset="1" stop-color="' + a + '"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><circle cx="' + (560 - n * 40) + '" cy="170" r="110" fill="' + c + '" opacity=".75"/><path d="M0 470 C170 360 300 520 470 430 C610 360 720 400 800 350 L800 600 L0 600Z" fill="' + b + '" opacity=".55"/><path d="M0 540 C150 470 330 590 520 520 C650 470 730 520 800 490 L800 600 L0 600Z" fill="' + b + '" opacity=".85"/></svg>'
+  return 'data:image/svg+xml,' + encodeURIComponent(svg)
+}
+const withSampleArt = (text: string) => text.replace(/'sample-(\d)'/g, (_m, n) => "'" + sampleArt(Number(n)) + "'")
 
 /** The files the preview needs to show one option: a tiny page that renders it on the site's semantic colours. */
-export function previewFilesFor(option: GalleryOption): Record<string, { content: string; path: string }> {
+export function previewFilesFor(option: GalleryOption, look?: { palette: string; mode: PreviewMode }): Record<string, { content: string; path: string }> {
+  const l = look ?? defaultLook(option)
+  const body = withSampleArt(option.usage.replace(/ image="HERO_PHOTO"/g, ''))
+  const piece = frameOf(option) === 'piece'
+  const onPage = option.category === 'Header' ? '<div>' + body + PAGE_FILLER + '</div>' : option.category === 'Footer' ? '<div className="flex min-h-screen flex-col"><div className="flex-1">' + PAGE_FILLER + '</div>' + body + '</div>' : body
+  const stage = piece ? '<div className="flex w-full max-w-3xl justify-center p-6 sm:p-10"><div className="min-w-[min(100%,24rem)] max-w-full' + (ATOM_CATEGORIES.has(option.category) ? ' [zoom:1.6] max-sm:[zoom:1]' : '') + '">' + body + '</div></div>' : onPage
   const app = `import React from 'react'
 ${importsFor(option).map(i => `import { ${i.names.join(', ')} } from './${i.module}'`).join('\n')}
 
 export default function App() {
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      ${option.usage.replace(/ image="HERO_PHOTO"/g, '')}
+    <main className="${piece ? 'flex min-h-screen items-center justify-center ' : 'min-h-screen '}bg-background text-foreground">
+      ${stage}
     </main>
   )
 }
 `
-  return { 'src/App.tsx': { path: 'src/App.tsx', content: app }, 'src/index.css': { path: 'src/index.css', content: previewTheme(option) } }
+  return { 'src/App.tsx': { path: 'src/App.tsx', content: app }, 'src/index.css': { path: 'src/index.css', content: paletteCss(l.palette, l.mode) } }
 }
 
 /** What to say to the editor's chat to switch a page section to this design. Plain words that name the design. */

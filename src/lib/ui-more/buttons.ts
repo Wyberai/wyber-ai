@@ -1,6 +1,6 @@
 import { piece, ALL_WEB, type Piece } from './define'
 
-const pad = (inner: string) => `<div className="mx-auto flex max-w-4xl flex-wrap items-center gap-4 p-8">${inner}</div>`
+const pad = (inner: string) => `<div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-4 p-8">${inner}</div>`
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
 const b = (id: string, label: string, blurb: string, usage: string, source: string): Piece =>

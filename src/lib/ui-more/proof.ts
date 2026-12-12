@@ -159,7 +159,7 @@ export function NumbersGoalProgress({ title = 'Rebuild the library roof', raised
   const share = Math.min(100, Math.round((raised / Math.max(1, goal)) * 100))
   return (
     <MoreWrap>
-      <div className="mx-auto max-w-3xl rounded-3xl border border-border bg-card p-8 md:p-12">
+      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-8 md:p-12">
         <h2 className="font-display text-3xl text-foreground md:text-4xl">{title}</h2>
         <p className="mt-8 font-display text-5xl tabular-nums text-foreground">{currency}{raised.toLocaleString()}<span className="ml-3 text-lg text-muted-foreground">of {currency}{goal.toLocaleString()}</span></p>
         <div role="progressbar" aria-valuenow={share} aria-valuemin={0} aria-valuemax={100} className="mt-5 h-3 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: share + '%' }} /></div>
