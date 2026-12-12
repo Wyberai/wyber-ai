@@ -13,7 +13,9 @@ export function anthropicModel(env: Record<string, string | undefined> = process
       model: CHEAP_MODEL,
       thinking: CHEAP_THINKING,
       max_tokens: req.maxTokens,
-      system: req.system,
+      // The rules and the business facts are the same on every message of a conversation, so the model is asked to remember them
+      // (prompt caching): later messages then cost much less. Below the model's minimum size the request is simply not cached.
+      system: [{ type: 'text', text: req.system, cache_control: { type: 'ephemeral' } }] as never,
       // The SDK's own types are stricter than the plain shapes the engine builds; both are the documented request format.
       messages: req.messages as never,
       tools: req.tools as never,
@@ -23,6 +25,7 @@ export function anthropicModel(env: Record<string, string | undefined> = process
       if (b.type === 'text') content.push({ type: 'text', text: b.text })
       else if (b.type === 'tool_use') content.push({ type: 'tool_use', id: b.id, name: b.name, input: b.input })
     }
-    return { content }
+    const u = res.usage as { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number } | undefined
+    return { content, usage: { input: u?.input_tokens ?? 0, output: u?.output_tokens ?? 0, cacheRead: u?.cache_read_input_tokens ?? 0 } }
   }
 }

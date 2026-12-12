@@ -1,9 +1,11 @@
 // @vitest-environment node
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NextRequest } from 'next/server'
 import { extractFacts } from '@/lib/agent-ready/facts'
 
 const files = new Map<string, string>()
+let paid = true
+vi.mock('@/lib/agent-ready/concierge/plan', () => ({ ownerIsPaid: async () => paid }))
 vi.mock('@/lib/supabase/server', () => ({
   createServiceClient: async () => ({
     from: () => ({ select: () => ({ eq: () => ({ eq: () => ({ single: async () => ({ data: { id: 'p1', name: 'Spoke and Chain', thumbnail_url: null } }) }) }) }) }),
@@ -44,5 +46,23 @@ describe('/app/{slug}/business-facts.json and llms.txt', () => {
     const plain = await (await call('llms.txt')).text()
     expect(plain).not.toContain('## Facts')
     expect(plain).toContain('Spoke and Chain')
+  })
+})
+
+describe('/app/{slug}/concierge.json (does this site have an assistant?)', () => {
+  beforeEach(() => { files.clear(); paid = true; vi.stubEnv('SITE_CONCIERGE', 'on'); vi.stubEnv('SITE_CONCIERGE_SECRET', 'a-long-enough-test-secret-value'); files.set('p1/concierge.json', JSON.stringify({ enabled: true, dailyTurns: 50, greeting: 'Hello' })) })
+  afterEach(() => vi.unstubAllEnvs())
+  it('tells the widget how to reach it, only when the platform, the plan and the owner all allow it', async () => {
+    const res = await call('concierge.json')
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ projectId: 'p1', name: 'Spoke and Chain', greeting: 'Hello' })
+    paid = false
+    expect((await call('concierge.json')).status).toBe(404)
+    paid = true
+    files.set('p1/concierge.json', JSON.stringify({ enabled: false }))
+    expect((await call('concierge.json')).status).toBe(404)
+    files.set('p1/concierge.json', JSON.stringify({ enabled: true }))
+    vi.stubEnv('SITE_CONCIERGE', 'off')
+    expect((await call('concierge.json')).status).toBe(404)
   })
 })

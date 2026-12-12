@@ -15,7 +15,9 @@ const jobs: unknown[] = []
 let choices: Record<string, { on: boolean }> = { gmail: { on: true } }
 let model: ModelCaller | null = null
 const asked: unknown[] = []
-vi.mock('@/lib/supabase/server', () => ({ createAdminClient: async () => ({ storage: { from: () => ({ download: async (p: string) => ({ data: files.has(p) ? new Blob([files.get(p)!]) : null }) }) } }) }))
+let paid = true
+vi.mock('@/lib/agent-ready/concierge/plan', () => ({ ownerIsPaid: async () => paid }))
+vi.mock('@/lib/supabase/server', () => ({ createAdminClient: async () => ({ storage: { from: () => ({ download: async (p: string) => ({ data: files.has(p) ? new Blob([files.get(p)!]) : null }), upload: async (p: string, b: string) => { files.set(p, b); return { error: null } } }) } }) }))
 vi.mock('@/lib/rate-limit-db', () => ({ rateLimitDb: async (key: string, max: number) => { const n = (hits.get(key) ?? 0) + 1; hits.set(key, n); return { allowed: n <= max } } }))
 vi.mock('@/lib/app-connect/server', () => ({
   formsStore: () => ({ project: async () => ({ id: PID, user_id: 'u1', name: 'Spoke', is_public: true, published_url: 'https://wyberai.com/app/spoke' }), choices: async () => choices as never, ownerEmail: async () => 'o@example.test' }),
@@ -32,7 +34,7 @@ const GOOD_TOKEN = () => seal({ projectId: PID, action: 'book-a-service', fields
 
 describe('/api/site-concierge/{projectId}', () => {
   beforeEach(() => {
-    files.clear(); hits = new Map(); jobs.length = 0; asked.length = 0; choices = { gmail: { on: true } }
+    paid = true; files.clear(); hits = new Map(); jobs.length = 0; asked.length = 0; choices = { gmail: { on: true } }
     vi.stubEnv('SITE_CONCIERGE', 'on'); vi.stubEnv('SITE_CONCIERGE_SECRET', SECRET)
     const facts = extractFacts({ html: '<title>Spoke and Chain</title>', snapshot: SNAP, url: 'https://wyberai.com/app/spoke' })
     files.set(`${PID}/business-facts.json`, JSON.stringify(facts))
@@ -112,5 +114,33 @@ describe('/api/site-concierge/{projectId}', () => {
     model = null
     expect((await post({ messages: [{ role: 'user', content: 'hi' }] })).status).toBe(503)
     expect((await OPTIONS()).status).toBe(204)
+  })
+})
+
+describe('the pilot: paid plans only, counted, cached', () => {
+  beforeEach(() => {
+    paid = true; files.clear(); hits = new Map(); jobs.length = 0; asked.length = 0; choices = { gmail: { on: true } }
+    vi.stubEnv('SITE_CONCIERGE', 'on'); vi.stubEnv('SITE_CONCIERGE_SECRET', SECRET)
+    files.set(`${PID}/business-facts.json`, JSON.stringify(extractFacts({ html: '<title>Spoke</title>', snapshot: SNAP, url: 'https://wyberai.com/app/spoke' })))
+    files.set(`${PID}/agent-actions.json`, serializeManifest(buildActionManifest({ projectId: PID, name: 'Spoke', url: 'https://wyberai.com/app/spoke', actions: extractActions(FILES), connected: true })))
+    files.set(`${PID}/concierge.json`, JSON.stringify({ enabled: true, dailyTurns: 20 }))
+    model = async () => ({ content: [{ type: 'text', text: 'Rs 600.' }], usage: { input: 2000, output: 30, cacheRead: 1800 } } as never)
+  })
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('is not there for the free plan, and never calls the model for it', async () => {
+    paid = false
+    expect((await post({ messages: [{ role: 'user', content: 'hi' }] })).status).toBe(404)
+    expect((await post({ confirm: GOOD_TOKEN() })).status).toBe(404)
+    expect(asked).toEqual([])
+    expect(jobs).toEqual([])
+  })
+  it('counts replies and what they used, never shows the visitor the counts, and counts sent requests', async () => {
+    const res = await (await post({ messages: [{ role: 'user', content: 'How much?' }] })).json()
+    expect(res.usage).toBeUndefined()
+    await post({ messages: [{ role: 'user', content: 'And a puncture?' }] })
+    await post({ confirm: GOOD_TOKEN() })
+    const u = JSON.parse(files.get(`${PID}/concierge-usage.json`)!)
+    expect(u).toMatchObject({ replies: 2, inputTokens: 4000, outputTokens: 60, cacheReadTokens: 3600, requestsSent: 1, today: { replies: 2 } })
   })
 })

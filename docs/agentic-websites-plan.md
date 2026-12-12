@@ -19,7 +19,7 @@ Not found: any WebMCP or agent tool endpoint, agent-traffic analytics, agent tes
 
 ## 2c. Concierge (item 6) built, OFF by default
 - lib/agent-ready/concierge: grounded in the site's own facts and action list; the model (CHEAP_MODEL only) can only PREPARE a request; the visitor presses Send on a summary; a sealed token carries exactly what was shown; every field is checked against the action list; false promises in replies are removed; limits per visitor and per day.
-- Needs SITE_CONCIERGE=on and SITE_CONCIERGE_SECRET to exist at all, plus the owner switch in the AI assistants panel. Who pays for the AI calls is NOT decided and credits are untouched: decide before turning it on.
+- Needs SITE_CONCIERGE=on and SITE_CONCIERGE_SECRET to exist at all, plus the owner switch in the AI assistants panel. PILOT (decided Dec 12): included in paid plans only (spark, starter, builder, pro), never the free plan; default 50 replies a day per site, ceiling 200; prompt caching on; a per-site tally of replies and tokens (approximate) in the panel, and the money cost is in the existing usage log under the label site-concierge. Credits and prices untouched. Next decision, after 2 to 3 weeks of real numbers: whether to add reply packs.
 - Widget on wyberai.com/app/{slug} only; custom domains, email channel (6a) and the owner-side approvals (item 10) not built.
 
 ## 3. Work items

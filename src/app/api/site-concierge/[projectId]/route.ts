@@ -9,7 +9,8 @@ import { loadConcierge } from '@/lib/agent-ready/concierge/load'
 import { runTurn } from '@/lib/agent-ready/concierge/engine'
 import { open } from '@/lib/agent-ready/concierge/token'
 import { anthropicModel } from '@/lib/agent-ready/concierge/model'
-import { conciergeAvailable, readSettings } from '@/lib/agent-ready/concierge/settings'
+import { conciergeAvailable, readSettings, recordUsage } from '@/lib/agent-ready/concierge/settings'
+import { ownerIsPaid } from '@/lib/agent-ready/concierge/plan'
 import { submitAction } from '@/lib/agent-ready/submit'
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' }
@@ -38,6 +39,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ projectId:
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
     const allow = async (key: string, max: number, windowMs: number) => (await rateLimitDb(key, max, windowMs)).allowed
 
+    // Part of the paid plans (pilot). Looks exactly like "not there" for the free plan and for a lookup that failed.
+    const owner = await formsStore(db).project(projectId)
+    if (!owner || !(await ownerIsPaid(db, owner.user_id))) return json({ error: 'Not available.' }, 404)
+
     const loaded = await loadConcierge(db as never, projectId)
     if (!loaded) return json({ error: 'Not available.' }, 404)
 
@@ -51,6 +56,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ projectId:
         broken: async (ownerId: string, pid: string, id: Parameters<typeof tellOwner>[3], why: string) => { await tellOwner(db, ownerId, pid, id, why) },
       }
       const result = await submitAction(formCtx, { projectId, action: loaded.manifest?.actions.find(a => a.id === opened.action), args: opened.fields, via: VIA_SITE_ASSISTANT })
+      if (result.status === 'delivered' || result.status === 'partly_delivered') await recordUsage(db as never, projectId, { requestsSent: 1 })
       const friendly = result.status === 'delivered' || result.status === 'partly_delivered' ? 'Sent. The business will reply to the contact details you gave. This is a request, not a confirmed booking.' : result.message
       return json({ result: { status: result.status, message: friendly } })
     }
@@ -61,7 +67,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ projectId:
     const model = anthropicModel()
     if (!model) return json({ error: 'Not available.' }, 503)
     const out = await runTurn({ messages: body.messages, knowledge: loaded.knowledge, manifest: loaded.manifest, facts: loaded.facts, model, secret: process.env.SITE_CONCIERGE_SECRET!, projectId })
-    return json(out)
+    const { usage, ...visible } = out
+    await recordUsage(db as never, projectId, { replies: 1, inputTokens: usage?.input, outputTokens: usage?.output, cacheReadTokens: usage?.cacheRead })
+    return json(visible)
   } catch (e) {
     console.error('[site-concierge]', e)
     return json({ reply: 'Sorry, something went wrong. Please try again in a moment.' }, 500)

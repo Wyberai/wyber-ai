@@ -6,6 +6,7 @@ import { snapshotToMarkdown } from '@/lib/seo/static-snapshot'
 import { readActionList, readFacts, readFactsText, ACTIONS_HEADERS } from '@/lib/agent-ready/store'
 import { factsToMarkdown } from '@/lib/agent-ready/facts'
 import { conciergeAvailable, readSettings } from '@/lib/agent-ready/concierge/settings'
+import { ownerIsPaid } from '@/lib/agent-ready/concierge/plan'
 
 // PWA endpoints for published apps served on the MAIN domain
 // (wyberai.com/app/{slug}). Each app is its own installable PWA on the shared
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
   const supabase = await createServiceClient()
   const { data: project } = await supabase
     .from('projects')
-    .select('id, name, thumbnail_url')
+    .select('id, name, thumbnail_url, user_id')
     .eq('subdomain', slug)
     .eq('is_public', true)
     .single()
@@ -39,7 +40,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
 
   // Whether this site has an assistant for visitors, and how to reach it. 404 unless the platform and the owner both turned it on.
   if (file === 'concierge.json') {
-    const s = conciergeAvailable() ? await readSettings(supabase as never, project.id) : null
+    const s = conciergeAvailable() && (await ownerIsPaid(supabase, project.user_id)) ? await readSettings(supabase as never, project.id) : null
     if (!s?.enabled) return new NextResponse('Not found', { status: 404 })
     return NextResponse.json({ projectId: project.id, name: project.name, greeting: s.greeting }, { headers: { 'Cache-Control': 'public, max-age=300' } })
   }

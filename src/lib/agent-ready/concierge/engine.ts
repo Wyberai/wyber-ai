@@ -18,10 +18,11 @@ export interface ChatMessage { role: 'user' | 'assistant'; content: string }
 export type Block = { type: 'text'; text: string } | { type: 'tool_use'; id: string; name: string; input: unknown }
 type Wire = { role: 'user' | 'assistant'; content: string | unknown[] }
 export interface ModelRequest { system: string; messages: Wire[]; tools: typeof TOOLS; maxTokens: number }
-export type ModelCaller = (req: ModelRequest) => Promise<{ content: Block[] }>
+export interface ModelUsage { input: number; output: number; cacheRead: number }
+export type ModelCaller = (req: ModelRequest) => Promise<{ content: Block[]; usage?: ModelUsage }>
 
 export interface Pending { token: string; action: string; title: string; summary: { label: string; value: string }[] }
-export interface TurnResult { reply: string; pending?: Pending }
+export interface TurnResult { reply: string; pending?: Pending; /** What the model calls used, for the site's tally. Never sent to the visitor. */ usage?: ModelUsage }
 
 export const LIMITS = { historyMessages: 12, userChars: 600, assistantChars: 1500, replyChars: 900, modelCalls: 3, maxTokens: 400 } as const
 
@@ -87,9 +88,11 @@ export async function runTurn(input: {
   const wire: Wire[] = history.map(m => ({ role: m.role, content: m.content }))
   let pending: Pending | undefined
   const texts: string[] = []
+  const used: ModelUsage = { input: 0, output: 0, cacheRead: 0 }
 
   for (let i = 0; i < LIMITS.modelCalls; i++) {
     const out = await input.model({ system, messages: wire, tools: TOOLS, maxTokens: LIMITS.maxTokens })
+    used.input += out.usage?.input ?? 0; used.output += out.usage?.output ?? 0; used.cacheRead += out.usage?.cacheRead ?? 0
     const said = out.content.filter((b): b is Extract<Block, { type: 'text' }> => b.type === 'text').map(b => b.text).join('\n').trim()
     const calls = out.content.filter((b): b is Extract<Block, { type: 'tool_use' }> => b.type === 'tool_use')
     if (!calls.length) { if (said) texts.push(said); break }
@@ -111,7 +114,7 @@ export async function runTurn(input: {
   if (FALSE_PROMISE.test(reply)) reply = SAFE
   if (CLAIMS_SENT.test(reply)) reply = pending ? `${reply}\n\n(Nothing has been sent yet. Check the summary below and press Send to pass it on.)` : `${reply.replace(CLAIMS_SENT, 'I have not sent anything')}`
   if (!reply) reply = pending ? 'I have prepared this for the business. Check it and press Send to pass it on.' : fallback(k)
-  return { reply, ...(pending ? { pending } : {}) }
+  return { reply, ...(pending ? { pending } : {}), usage: used }
 }
 
 function prepare(raw: unknown, k: Knowledge, manifest: ActionManifest | null, secret: string, projectId: string, now?: number): { ok: true; pending: Pending } | { ok: false; error: string } {
