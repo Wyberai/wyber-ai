@@ -63,6 +63,8 @@ describe('the developers page in the docs', () => {
     expect(tool).toMatch(/\.env/); expect(tool).toMatch(/node_modules/); expect(tool).toContain('expected_sha')
     expect(safePath('/tmp/p', 'src/a.ts')).toBeTruthy()
     for (const bad of ['../x', 'a/../../x', '/etc/passwd', 'C:\\x', '\\x', '']) expect(safePath('/tmp/p', bad)).toBeNull()
+    // An API error ends the run by throwing, not process.exit(1): exiting with a network connection still closing crashes Node on Windows.
+    expect(tool).not.toMatch(/process\.exit\(1\)/)
     // It holds no key of its own.
     expect(tool).not.toMatch(/wyb_[A-Za-z0-9]{20,}/)
   })

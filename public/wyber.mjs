@@ -65,7 +65,7 @@ async function api(method, path, body) {
   if (!KEY) { console.error('Set WYBER_API_KEY (Settings -> API Keys).'); process.exit(2) }
   const res = await fetch(BASE + path, { method, headers: { 'x-api-key': KEY, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
   const json = await res.json().catch(() => ({}))
-  if (!res.ok || json.ok === false) { console.error(`Error ${res.status}: ${json.error || res.statusText}`); process.exit(1) }
+  if (!res.ok || json.ok === false) { throw new Error(`Error ${res.status}: ${json.error || res.statusText}`) }
   return json
 }
 const call = (tool, args = {}) => api('POST', `/api/v1/tools/${tool}`, args).then(j => j.result)
@@ -117,4 +117,4 @@ async function main(argv) {
 }
 
 import { pathToFileURL } from 'node:url'
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).catch(e => { console.error(String(e?.message || e)); process.exit(1) })
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).catch(e => { console.error(String(e?.message || e)); process.exitCode = 1 })
