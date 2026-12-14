@@ -100,3 +100,12 @@ export function siteHasDarkMode(files: Record<string, FileVal>): boolean {
   }
   return false
 }
+
+/**
+ * A rebuilt preview is a brand new page, and a new page starts with Select off. The preview's heartbeat says whether Select is on, so the
+ * panel can answer "it should be on but the page says it is not" by sending "on" again. Sending it again is harmless: the page ignores a repeat.
+ * Pages built before the heartbeat carried this flag send none, so they get the message every beat, which is also harmless.
+ */
+export function needsEditModeResend(editMode: boolean, beat: { selecting?: unknown } | null | undefined): boolean {
+  return editMode && beat?.selecting !== true
+}

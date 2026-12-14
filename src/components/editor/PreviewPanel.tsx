@@ -13,7 +13,7 @@ import { extractImageDirectives, replaceTokenInFiles } from '@/lib/image-directi
 import { missingPictures, pictureNote, MAKING_PICTURES_LABEL, type PictureReason } from '@/lib/picture-status'
 import { applyTextEdit, applyClassEdit, stepClass, setColorClass, textEditBlock, stepPreview, type StepFamily, type ApplyFailure, type TextRefusal } from '@/lib/visual-edit-apply'
 import { buildColorChips, type ColorSample } from '@/lib/visual-edit-colors'
-import { placePopover, anchorVisible, clampFrameWidth, frameKind, widthReadout, siteHasDarkMode, TABLET_WIDTH } from '@/lib/preview-frame'
+import { placePopover, anchorVisible, clampFrameWidth, frameKind, widthReadout, siteHasDarkMode, needsEditModeResend, TABLET_WIDTH } from '@/lib/preview-frame'
 import { creditCost } from '@/lib/credits'
 import { persistProjectFiles } from '@/lib/persist-project'
 import { MicroLabel } from './ui'
@@ -113,6 +113,9 @@ export function PreviewPanel() {
   const [contentDims, setContentDims] = useState({ w: 800, h: 600 })
   const isFirstBuild = useRef(true)
   const [editMode, setEditMode] = useState(false)
+  // The message handler below is registered once per build; it reads the live value through this ref.
+  const editModeRef = useRef(false)
+  editModeRef.current = editMode
   const [selectedEl, setSelectedEl] = useState<SelectedEl | null>(null)
   const [editInstruction, setEditInstruction] = useState('')
   const [betaBundler, setBetaBundler] = useState(true)
@@ -482,6 +485,8 @@ export function PreviewPanel() {
       if (e.data.type === 'wyber-heartbeat') {
         lastHeartbeat.current = Date.now()
         if (hung) setHung(false)
+        // A rebuild loads a fresh page with Select off. Tell it again if it should be on.
+        if (needsEditModeResend(editModeRef.current, e.data)) iframeRef.current?.contentWindow?.postMessage({ type: 'wyber-edit-mode', on: true }, '*')
       }
       if (e.data.type === 'wyber-cors-error') {
         setCorsNotice({ message: String(e.data.message || ''), url: e.data.url })
