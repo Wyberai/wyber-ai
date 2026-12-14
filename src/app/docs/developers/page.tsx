@@ -129,6 +129,21 @@ export default function Page() {
         </ul>
       </DocSection>
 
+      <DocSection title="Command line tool">
+        <p style={p}>One file you download and run with Node 18 or newer, with no packages to install. It lets you pull a project to a folder, edit it in your own editor, and push the changes back.</p>
+        <ul style={{ paddingLeft: 20, margin: 0 }}>
+          <li style={li}>Download it from <a href="/wyber.mjs" style={{ color: '#0EA5E9' }}>wyberai.com/wyber.mjs</a>.</li>
+          <li style={li}>Make a key in Settings, API Keys. A read-only key is enough for <code style={code}>projects</code>, <code style={code}>files</code>, <code style={code}>pull</code> and <code style={code}>tools</code>; <code style={code}>push</code> needs a full-access key. Give it an expiry you can renew, and revoke it when you are done.</li>
+          <li style={li}>Set the key in your terminal session, not in a file. In PowerShell: <code style={code}>$env:WYBER_API_KEY = &quot;your key&quot;</code>. On macOS and Linux: <code style={code}>export WYBER_API_KEY=your-key</code>. The tool sends it only to WyberAi.</li>
+          <li style={li}><code style={code}>node wyber.mjs projects</code> lists your projects with their ids.</li>
+          <li style={li}><code style={code}>node wyber.mjs pull &lt;project-id&gt; &lt;folder&gt;</code> saves every file into the folder, plus a <code style={code}>.wyber.json</code> that remembers the project and a fingerprint of each file.</li>
+          <li style={li}><code style={code}>node wyber.mjs push &lt;folder&gt; --dry</code> lists the files you changed without sending anything. Without <code style={code}>--dry</code> it sends only those files. A second push straight after sends nothing.</li>
+          <li style={li}><code style={code}>node wyber.mjs dev &lt;folder&gt;</code> pushes each save until you press Ctrl+C. <code style={code}>tools</code> and <code style={code}>call</code> run any tool your key may use.</li>
+          <li style={li}>It refuses to overwrite a file that was changed in WyberAi after your pull. Deleting a file on your computer is not pushed. Files named <code style={code}>.env</code>, and the <code style={code}>.git</code> and <code style={code}>node_modules</code> folders, are never sent.</li>
+          <li style={li}>It reads and sends files as text, so use it for code and documents, not pictures.</li>
+        </ul>
+      </DocSection>
+
       <DocSection title="Secrets, scans and importing">
         <ul style={{ paddingLeft: 20, margin: 0 }}>
           <li style={li}>Settings, Secrets stores values encrypted and shows only a masked preview. A short secret shows nothing at all.</li>

@@ -53,6 +53,9 @@ export default function Page() {
       <p>If your project uses its own Supabase database, the Supabase panel has Data snapshots. Take a snapshot to save the rows of your tables; restore one and you first see a preview of what will change, and your data from just before is saved as a new snapshot so you can go back. You can also turn on a daily snapshot. An agent connected over MCP that runs a destructive SQL statement gets a snapshot taken first.</p>
       <p>A snapshot holds the rows of your tables, up to 100,000 rows per table and about 30 million characters of data in total. It does not replace Supabase&apos;s own point-in-time recovery, and the panel tells you whether your Supabase plan has it.</p>
 
+      <h2>Work in your own editor</h2>
+      <p>If you would rather edit on your own computer, download the command line tool from <a href="/wyber.mjs">wyberai.com/wyber.mjs</a>. It is one file for Node 18 or newer. With a key from Settings you list your projects, pull a project into a folder, change files in any editor, and push only the files you changed. A dry run shows what would go first, and it refuses a file that was changed in WyberAi after you pulled. It handles text files, so code and documents but not pictures. The docs have the exact commands.</p>
+
       <h2>What it builds with</h2>
       <p>Web apps, websites and SaaS are React 18 with Vite, TypeScript and Tailwind CSS. Mobile apps are React Native with Expo and TypeScript. You can download a web project as a ZIP, as a Next.js (TypeScript) project, or as one HTML file that opens in any browser. A website can also be downloaded as a WordPress theme or a Vue project.</p>
       <p>Every first build also comes with 23 project files, a build score, security notes and a launch checklist. They sit in the project, so they go with the ZIP and with a push to GitHub. <Link href="/blog/the-23-files-with-your-first-build">The next post</Link> walks through them.</p>

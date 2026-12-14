@@ -1,12 +1,11 @@
-#!/usr/bin/env node
-// WyberAi command line: list your projects and pull their files to a folder, or call any tool your API key may use.
-// Node 18+, no packages. Make a key in Settings -> API Keys, then:
-//   WYBER_API_KEY=wyb_... node cli/wyber.mjs projects
-//   WYBER_API_KEY=wyb_... node cli/wyber.mjs pull <project-id> [folder]
-//   WYBER_API_KEY=wyb_... node cli/wyber.mjs tools
-//   WYBER_API_KEY=wyb_... node cli/wyber.mjs call <tool> '{"project_id":"..."}'
-//   WYBER_API_KEY=wyb_... node cli/wyber.mjs push [folder] [--dry]   (needs a full-access key)
-//   WYBER_API_KEY=wyb_... node cli/wyber.mjs dev [folder]             (pushes each save; Ctrl+C to stop)
+// WyberAi command line: list your projects, pull their files to a folder, edit them on your computer, and push the changes back.
+// Download this file from https://wyberai.com/wyber.mjs and run it with Node 18 or newer. No packages. Make a key in Settings -> API Keys, then:
+//   WYBER_API_KEY=wyb_... node wyber.mjs projects
+//   WYBER_API_KEY=wyb_... node wyber.mjs pull <project-id> [folder]
+//   WYBER_API_KEY=wyb_... node wyber.mjs tools
+//   WYBER_API_KEY=wyb_... node wyber.mjs call <tool> '{"project_id":"..."}'
+//   WYBER_API_KEY=wyb_... node wyber.mjs push [folder] [--dry]   (needs a full-access key)
+//   WYBER_API_KEY=wyb_... node wyber.mjs dev [folder]             (pushes each save; Ctrl+C to stop)
 // A read-only key is enough for projects, files, pull and tools. pull saves .wyber.json (the project and a fingerprint of every file);
 // push sends only files you changed, and refuses a file that was changed in WyberAi after your pull. Deleting a file is not pushed.
 import { createHash } from 'node:crypto'
