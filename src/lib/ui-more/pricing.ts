@@ -74,7 +74,7 @@ export function PricingUsageSlider({ title = 'Pay for what you use', description
 export function PricingSingleBig({ title = 'One price, everything included', price = '1,999', note = 'a month', features = [], currency = 'Rs ', cta = 'Start now' }: { title?: string; price?: string; note?: string; features?: string[]; currency?: string; cta?: string }) {
   return (
     <MoreWrap>
-      <div className="grid items-center gap-12 rounded-3xl border border-border bg-card p-8 md:grid-cols-12 md:p-14">
+      <div className="grid items-center gap-12 rounded-2xl border border-border bg-card p-8 md:grid-cols-12 md:p-14">
         <div className="md:col-span-5">
           <h2 className="font-display text-2xl text-foreground md:text-3xl">{title}</h2>
           <p className="mt-8 font-display text-[clamp(3.5rem,9vw,7rem)] leading-none tracking-tight text-foreground">{currency}{price}</p>
@@ -159,7 +159,7 @@ export function PricingGiveAny({ title = 'Help us feed 200 families', descriptio
   const [amount, setAmount] = useState<number | ''>(amounts[1] ?? amounts[0] ?? '')
   return (
     <MoreWrap>
-      <div className="mx-auto max-w-xl rounded-3xl border border-border bg-card p-8 text-center md:p-12">
+      <div className="mx-auto max-w-xl rounded-2xl border border-border bg-card p-8 text-center md:p-12">
         <MoreHead title={title} description={description} center />
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {amounts.map(a => <button key={a} type="button" aria-pressed={amount === a} onClick={() => setAmount(a)} className={cn('h-12 rounded-lg border text-sm font-medium tabular-nums transition-colors FOCUS', amount === a ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-foreground hover:bg-muted')}>{currency}{a.toLocaleString()}</button>)}
@@ -198,7 +198,7 @@ export function PricingFeaturedDark({ title = 'Plans', description, plans = [], 
       <MoreHead title={title} description={description} />
       <div className="mt-12 grid gap-5 md:grid-cols-12">
         {star && (
-          <div className="rounded-3xl bg-foreground p-8 text-background md:col-span-7 md:p-12">
+          <div className="rounded-2xl bg-foreground p-8 text-background md:col-span-7 md:p-12">
             <p className="text-sm opacity-80">Most chosen</p>
             <h3 className="mt-2 font-display text-3xl">{star.name}</h3>
             <p className="mt-6 font-display text-6xl tabular-nums">{currency}{star.price}<span className="ml-2 text-lg opacity-70">{star.note}</span></p>
@@ -208,7 +208,7 @@ export function PricingFeaturedDark({ title = 'Plans', description, plans = [], 
         )}
         <div className="grid gap-5 md:col-span-5">
           {rest.map(p => (
-            <div key={p.name} className="rounded-3xl border border-border bg-card p-7">
+            <div key={p.name} className="rounded-2xl border border-border bg-card p-7">
               <div className="flex items-baseline justify-between"><h3 className="text-lg font-medium text-foreground">{p.name}</h3><p className="font-display text-2xl tabular-nums text-foreground">{currency}{p.price}<span className="ml-1 text-xs text-muted-foreground">{p.note}</span></p></div>
               <ul className="mt-4 space-y-2 text-sm text-muted-foreground">{p.features.map(f => <li key={f}>{f}</li>)}</ul>
               <a href="#contact" className="mt-5 inline-flex text-sm font-medium text-foreground underline underline-offset-4 FOCUS">Choose {p.name}</a>

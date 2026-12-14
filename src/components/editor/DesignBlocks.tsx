@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useEditorStore } from '@/store/editor'
 import { isPhoneProject } from '@/lib/is-phone-project'
-import { GALLERY, GALLERY_CATEGORIES, kindsOf, previewFilesFor, requestFor, type GalleryCategory, type GalleryOption } from '@/lib/component-gallery'
+import { GALLERY, GALLERY_CATEGORIES, kindsOf, previewFilesFor, defaultLook, requestFor, type GalleryCategory, type GalleryOption } from '@/lib/component-gallery'
 import type { WebKind } from '@/lib/ui-more'
 import { sectionsOnPage, type Files } from '@/lib/design-blocks'
 import { blockPrice } from '@/lib/block-price'
@@ -180,7 +180,7 @@ export function DesignBlocks() {
               <button type="button" style={small} aria-expanded={look?.id === o.id} onClick={() => setLook(look?.id === o.id ? null : o)}>{look?.id === o.id ? 'Hide' : 'See it'}</button>
               {button(o.id, 'Add', blockPrice(o.category, o.id), () => apply(o.id, undefined, requestFor(o)))}
             </div>
-            {look?.id === o.id && <div style={{ height: 260, marginTop: 8, borderRadius: 8, overflow: 'hidden', border: '1px solid var(--ide-border)' }}><DesignPreview id={o.id} files={previewFilesFor(o)} /></div>}
+            {look?.id === o.id && <div style={{ maxHeight: 340, marginTop: 8, borderRadius: 8, overflow: 'auto', border: '1px solid var(--ide-border)' }}><DesignPreview id={o.id} files={previewFilesFor(o)} palette={defaultLook(o).palette} mode={defaultLook(o).mode} device={760} startHeight={560} /></div>}
           </div>
         ))}
       </>)}

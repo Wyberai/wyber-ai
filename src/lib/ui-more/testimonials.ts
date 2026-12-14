@@ -70,7 +70,7 @@ export function TestimonialChatBubbles({ title = 'What customers message us', it
   return (
     <MoreWrap>
       <MoreHead title={title} center />
-      <div className="mx-auto mt-12 max-w-xl space-y-4 rounded-3xl border border-border bg-muted/50 p-5 md:p-8">
+      <div className="mx-auto mt-12 max-w-xl space-y-4 rounded-2xl border border-border bg-muted/50 p-5 md:p-8">
         {items.slice(0, 4).map((it, i) => (
           <div key={it.name} className={cn('flex', i % 2 ? 'justify-end' : 'justify-start')}>
             <div className={cn('max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed', i % 2 ? 'rounded-br-sm bg-primary text-primary-foreground' : 'rounded-bl-sm bg-card text-foreground shadow-sm')}>
@@ -190,7 +190,7 @@ export function TestimonialRatingBars({ title = 'How people rate us', score = 4.
     </MoreWrap>
   )
 }`),
-  t('TestimonialVideoThumbs', 'video stories', 'Tall thumbnails with a play button and a name; pressing opens the video.', `<TestimonialVideoThumbs title="Hear it from them" items={[{ quote: '', name: 'Anita Deshmukh', role: 'Home owner', video: '#' }, { quote: '', name: 'Rahul Mehta', role: 'Cafe owner', video: '#' }, { quote: '', name: 'Farah Khan', role: 'Teacher', video: '#' }]} />`, String.raw`
+  t('TestimonialVideoThumbs', 'video stories', 'Tall thumbnails with a play button and a name; pressing opens the video.', `<TestimonialVideoThumbs title="Hear it from them" items={[{ image: 'sample-0', quote: '', name: 'Anita Deshmukh', role: 'Home owner', video: '#' }, { image: 'sample-1', quote: '', name: 'Rahul Mehta', role: 'Cafe owner', video: '#' }, { image: 'sample-2', quote: '', name: 'Farah Khan', role: 'Teacher', video: '#' }]} />`, String.raw`
 export function TestimonialVideoThumbs({ title = 'Hear it from them', items = [] }: { title?: string; items?: { name: string; role?: string; image?: string; video?: string }[] }) {
   return (
     <MoreWrap>
@@ -241,7 +241,7 @@ export function TestimonialLineRotator({ items = [], every = 5000 }: { items?: T
 export function TestimonialLogoBigStat({ company = 'Kapoor Logistics', quote, name, role, stat = '38%', statNote = 'fewer late deliveries' }: { company?: string; quote?: string; name?: string; role?: string; stat?: string; statNote?: string }) {
   return (
     <MoreWrap>
-      <div className="grid gap-10 rounded-3xl border border-border bg-card p-8 md:grid-cols-12 md:p-14">
+      <div className="grid gap-10 rounded-2xl border border-border bg-card p-8 md:grid-cols-12 md:p-14">
         <div className="md:col-span-8">
           <p className="inline-flex items-center gap-2 text-lg font-medium text-foreground"><IcBuilding2 className="h-5 w-5" aria-hidden="true" />{company}</p>
           <blockquote className="mt-6 font-display text-2xl leading-snug tracking-tight text-foreground md:text-4xl">{quote}</blockquote>

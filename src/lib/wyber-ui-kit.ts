@@ -723,7 +723,7 @@ export function PricingCard({ name, price, period = '/month', description, featu
   return (
     <Card className={cn('relative flex h-full flex-col', featured && 'border-primary ring-1 ring-primary', className)}>
       {featured && (
-        <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+        <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap">
           <Badge variant="solid">Most popular</Badge>
         </div>
       )}

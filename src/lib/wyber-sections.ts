@@ -723,7 +723,7 @@ export function CtaSplit(p: CtaProps) {
   return (
     <div className={cn(WRAP, 'py-16 md:py-28')}>
       <Rv on={p.reveal}>
-        <div className="grid gap-10 rounded-3xl border border-foreground bg-card p-8 md:grid-cols-12 md:items-center md:gap-12 md:p-16">
+        <div className="grid gap-10 rounded-2xl border border-foreground bg-card p-8 md:grid-cols-12 md:items-center md:gap-12 md:p-16">
           <div className="md:col-span-8">
             <h2 className="font-display text-[clamp(2rem,4.6vw,4rem)] leading-[1.02] tracking-[-0.03em] text-foreground">{p.title}</h2>
             {p.description && <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">{p.description}</p>}
@@ -741,7 +741,7 @@ export function PhotoBand({ media, ratio = '21/9', caption, reveal }: { media?: 
   return (
     <div className={cn(WRAP, 'py-6 md:py-12')}>
       <Rv on={reveal}>
-        <Frame media={media} ratio={ratio} className="rounded-3xl" />
+        <Frame media={media} ratio={ratio} className="rounded-2xl" />
         {caption && <p className="mt-3 text-sm text-muted-foreground">{caption}</p>}
       </Rv>
     </div>
@@ -785,7 +785,7 @@ export function ContactSplit({ eyebrow, title, description, facts, children, fli
           <FactRow facts={facts} className="mt-12" />
         </div>
         <Rv on={reveal} delay={0.08} className={cn('md:col-span-7', flip && 'md:order-1')}>
-          <div className="rounded-3xl border border-border bg-card p-6 md:p-12">{children}</div>
+          <div className="rounded-2xl border border-border bg-card p-6 md:p-12">{children}</div>
         </Rv>
       </div>
     </Shell>
@@ -797,7 +797,7 @@ export function ContactCentered({ eyebrow, title, description, facts, children, 
     <Shell tone={tone}>
       <Head eyebrow={eyebrow} title={title} description={description} reveal={reveal} center className="max-w-3xl" />
       <Rv on={reveal} delay={0.08} className="mx-auto mt-14 max-w-2xl md:mt-20">
-        <div className="rounded-3xl border border-foreground bg-background p-6 md:p-12">{children}</div>
+        <div className="rounded-2xl border border-foreground bg-background p-6 md:p-12">{children}</div>
       </Rv>
       <FactRow facts={facts} className="mx-auto mt-14 max-w-2xl" />
     </Shell>
@@ -1486,7 +1486,7 @@ export function CtaChecklist(p: CtaProps & { items?: string[] }) {
   return (
     <div className={cn(WRAP, 'py-16 md:py-28')}>
       <Rv on={p.reveal}>
-        <div className="grid gap-10 rounded-3xl border border-border bg-card p-8 md:grid-cols-12 md:gap-14 md:p-14">
+        <div className="grid gap-10 rounded-2xl border border-border bg-card p-8 md:grid-cols-12 md:gap-14 md:p-14">
           <div className={items.length ? 'md:col-span-7' : 'md:col-span-12'}>
             <h2 className="font-display text-[clamp(2rem,4.2vw,3.5rem)] leading-[1.04] tracking-[-0.025em] text-foreground">{p.title}</h2>
             {p.description && <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg">{p.description}</p>}

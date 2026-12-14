@@ -70,7 +70,7 @@ export function DashAgendaToday({ title = 'Today', items = [], nowIndex }: { tit
   return (
     <section className="rounded-2xl border border-border bg-card p-5">
       <h3 className="mb-4 text-sm font-medium text-foreground">{title}</h3>
-      <ol className="space-y-1">{items.map((it, i) => <li key={it.time + it.title} className={cn('grid grid-cols-[3.5rem_1fr] gap-3 rounded-xl px-3 py-3', i === next && 'bg-primary/10')}><span className="font-mono text-sm tabular-nums text-muted-foreground">{it.time}</span><span><span className={cn('block text-sm', i === next ? 'font-medium text-foreground' : 'text-foreground')}>{it.title}{i === next && <span className="ml-2 rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">Next</span>}</span>{it.note && <span className="block text-xs text-muted-foreground">{it.note}</span>}</span></li>)}</ol>
+      <ol className="space-y-1">{items.map((it, i) => <li key={it.time + it.title} className={cn('grid grid-cols-[3.5rem_1fr] gap-3 rounded-xl px-3 py-3', i === next && 'bg-primary/10')}><span className="font-mono text-sm tabular-nums text-muted-foreground">{it.time}</span><span><span className={cn('block text-sm', i === next ? 'font-medium text-foreground' : 'text-foreground')}>{it.title}{i === next && <span className="ml-2 rounded bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">Next</span>}</span>{it.note && <span className="block text-xs text-muted-foreground">{it.note}</span>}</span></li>)}</ol>
     </section>
   )
 }`, 5),
