@@ -104,6 +104,36 @@ describe('setColorClass', () => {
     expect(setColorClass('text-[#ff0000] text-sm', 'text', 'foreground')).toBe('text-sm text-foreground')
   })
 
+  it('keeps an arbitrary font size when the text colour changes (a generated headline)', () => {
+    const h1 = 'mt-6 max-w-5xl font-display text-[clamp(2.9rem,8vw,8rem)] leading-[0.94] tracking-[-0.035em] text-white'
+    expect(setColorClass(h1, 'text', 'destructive'))
+      .toBe('mt-6 max-w-5xl font-display text-[clamp(2.9rem,8vw,8rem)] leading-[0.94] tracking-[-0.035em] text-destructive')
+    for (const size of ['text-[1.5rem]', 'text-[18px]', 'text-[calc(1rem+2vw)]', 'text-[length:var(--fs)]', 'text-[clamp(1rem,2vw,2rem)]'])
+      expect(setColorClass(`font-display ${size} text-foreground`, 'text', 'primary')).toBe(`font-display ${size} text-primary`)
+  })
+
+  it('still replaces every kind of arbitrary colour', () => {
+    const all = 'text-[#fff] text-[rgb(10,20,30)] text-[oklch(0.7_0.1_200)] text-[var(--brand-color)] text-[color:var(--x)] text-[#000]/50 text-sm'
+    expect(setColorClass(all, 'text', 'primary')).toBe('text-sm text-primary')
+  })
+
+  it('treats a class with an opacity suffix as a colour, and a line-height suffix as a size', () => {
+    expect(setColorClass('text-white/80 text-sm', 'text', 'primary')).toBe('text-sm text-primary')
+    expect(setColorClass('bg-black/50 p-4', 'bg', 'card')).toBe('p-4 bg-card')
+    expect(setColorClass('text-primary/80 text-lg', 'text', 'foreground')).toBe('text-lg text-foreground')
+    // text-sm/6 is a size with a line height, not a colour.
+    expect(setColorClass('text-sm/6 text-muted-foreground', 'text', 'primary')).toBe('text-sm/6 text-primary')
+  })
+
+  it('keeps a background image or gradient when the background colour changes', () => {
+    expect(setColorClass('bg-[url(/hero.jpg)] bg-[linear-gradient(red,blue)] bg-red-500 p-4', 'bg', 'card'))
+      .toBe('bg-[url(/hero.jpg)] bg-[linear-gradient(red,blue)] p-4 bg-card')
+  })
+
+  it('keeps an arbitrary border width but replaces an arbitrary border colour', () => {
+    expect(setColorClass('border-[3px] border-[#ccc] rounded', 'border', 'border')).toBe('border-[3px] rounded border-border')
+  })
+
   it('keeps border widths when changing border color', () => {
     expect(setColorClass('border-2 border-red-500 rounded', 'border', 'border'))
       .toBe('border-2 rounded border-border')
