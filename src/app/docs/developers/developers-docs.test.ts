@@ -5,6 +5,7 @@ import { PROVIDERS } from '@/lib/own-model'
 import { TESTS_AND_TERMINAL } from '@/lib/tech-facts'
 import { LIMITS as SANDBOX, PROGRAMS } from '@/lib/sandbox/policy'
 import { LIMITS as SNAP } from '@/lib/data-snapshot/engine'
+import { safePath } from '../../../../public/wyber.mjs'
 
 const page = readFileSync('src/app/docs/developers/page.tsx', 'utf8')
 
@@ -49,5 +50,20 @@ describe('the developers page in the docs', () => {
     expect(route).toMatch(/sandbox-start:[^\n]*20, 86_400_000/)
     expect(route).toMatch(/sandbox-run:[^\n]*200, 86_400_000/)
     expect(page).toContain('20 sessions and 200 commands')
+  })
+  it('the command line tool is published, and the docs describe what it really does', () => {
+    const tool = readFileSync('public/wyber.mjs', 'utf8')
+    expect(tool).toContain('https://wyberai.com/wyber.mjs')
+    // Every command the page names is one the file handles.
+    for (const c of ['projects', 'pull', 'push', 'dev', 'tools', 'call', '--dry']) { expect(page).toContain(c); expect(tool).toContain(c) }
+    expect(page).toContain('wyberai.com/wyber.mjs')
+    expect(page).toContain('Node 18')
+    expect(tool).toContain('Node 18')
+    // The safety claims: paths stay inside the folder, secrets and package folders are never sent, a stale file is refused.
+    expect(tool).toMatch(/\.env/); expect(tool).toMatch(/node_modules/); expect(tool).toContain('expected_sha')
+    expect(safePath('/tmp/p', 'src/a.ts')).toBeTruthy()
+    for (const bad of ['../x', 'a/../../x', '/etc/passwd', 'C:\\x', '\\x', '']) expect(safePath('/tmp/p', bad)).toBeNull()
+    // It holds no key of its own.
+    expect(tool).not.toMatch(/wyb_[A-Za-z0-9]{20,}/)
   })
 })
