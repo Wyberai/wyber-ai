@@ -3,7 +3,7 @@ import { errorHeadline } from '@/lib/error-headline';
 import { AnimatedMark } from '@/components/shared/WyberLoader'
 import { useViewMode } from '@/lib/view-mode'
 import { PREVIEW_BAR, isShown } from '@/lib/view-features'
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { useEditorStore } from '@/store/editor'
 import { Confetti } from '@/components/shared/Confetti'
 import { sanitizeFiles } from '@/lib/sanitize-files'
@@ -11,7 +11,9 @@ import { repairStringSeams } from '@/lib/string-seam'
 import { isPlaceholderApp } from '@/lib/starter-templates'
 import { extractImageDirectives, replaceTokenInFiles } from '@/lib/image-directives'
 import { missingPictures, pictureNote, MAKING_PICTURES_LABEL, type PictureReason } from '@/lib/picture-status'
-import { applyTextEdit, applyClassEdit, stepClass, setColorClass, type StepFamily } from '@/lib/visual-edit-apply'
+import { applyTextEdit, applyClassEdit, stepClass, setColorClass, textEditBlock, stepPreview, type StepFamily, type ApplyFailure, type TextRefusal } from '@/lib/visual-edit-apply'
+import { buildColorChips, type ColorSample } from '@/lib/visual-edit-colors'
+import { placePopover, anchorVisible, clampFrameWidth, frameKind, widthReadout, siteHasDarkMode, TABLET_WIDTH } from '@/lib/preview-frame'
 import { creditCost } from '@/lib/credits'
 import { persistProjectFiles } from '@/lib/persist-project'
 import { MicroLabel } from './ui'
@@ -39,9 +41,19 @@ interface SelectedEl {
   classes: string
   /** data-wyber-loc of the element (or nearest tagged ancestor): "path:line" */
   loc: string | null
-  /** the tagged ancestor's own text — used when the clicked node itself is untagged */
+  /** the tagged ancestor's own text (display only: never used to edit) */
   locText: string | null
+  /** the picked node is the element data-wyber-loc points to, not a descendant of it */
+  locIsSelf: boolean
+  /** how many nodes on the page carry this loc */
+  locCount: number
+  /** the element's rectangle in the preview's own viewport */
+  rect: PickRect | null
+  /** real computed values, for the stepper read-outs */
+  metrics: { fontSize: number | null; padding: number | null; radius: number | null } | null
 }
+
+interface PickRect { x: number; y: number; w: number; h: number; vw?: number; vh?: number }
 
 // The preview frame is sandboxed without allow-same-origin. Loaded from a blob: URL, a click on an in-app hash link (#/page) counts as a
 // cross-document navigation and is blocked, so a generated app's sidebar did nothing in the editor (found 15 Nov on a Typeform replacement).
@@ -88,6 +100,14 @@ export function PreviewPanel() {
   const [fixing, setFixing] = useState(false)
   const [confettiTrigger, setConfettiTrigger] = useState(0)
   const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop')
+  // null = the full pane. Tablet is 768; dragging a handle sets any width.
+  const [frameWidth, setFrameWidth] = useState<number | null>(null)
+  const [dragging, setDragging] = useState(false)
+  // null = leave the page's own light/dark behaviour alone
+  const [scheme, setScheme] = useState<'light' | 'dark' | null>(null)
+  const [selRect, setSelRect] = useState<PickRect | null>(null)
+  const [colorSample, setColorSample] = useState<ColorSample | null>(null)
+  const [refusal, setRefusal] = useState<string | null>(null)
   const [previewDeviceId, setPreviewDeviceId] = useState(DEFAULT_DEVICE_ID)
   const contentAreaRef = useRef<HTMLDivElement>(null)
   const [contentDims, setContentDims] = useState({ w: 800, h: 600 })
@@ -407,6 +427,10 @@ export function PreviewPanel() {
           classes: e.data.classes || '',
           loc: e.data.loc || null,
           locText: e.data.locText || null,
+          locIsSelf: e.data.locIsSelf === true,
+          locCount: typeof e.data.locCount === 'number' ? e.data.locCount : 0,
+          rect: e.data.rect || null,
+          metrics: e.data.metrics || null,
         }
         // Route the pick to whichever feature currently owns selection mode —
         // Wyberman's "point and ask" reuses this same channel but explains the
@@ -415,14 +439,20 @@ export function PreviewPanel() {
           window.dispatchEvent(new CustomEvent('wyberman-element-selected', { detail: picked }))
         } else {
           setSelectedEl(picked)
+          setSelRect(picked.rect)
         }
       }
+      if (e.data.type === 'wyber-selected-rect') setSelRect(e.data.rect || null)
+      if (e.data.type === 'wyber-escape') setSelectedEl(null)
+      if (e.data.type === 'wyber-colors') setColorSample(e.data.sample || null)
       // In-preview inline text edit committed (bridge's contentEditable path).
       // Fresh state via getState() — this handler's closure would otherwise
       // hold stale files.
       if (e.data.type === 'wyber-text-committed' && typeof e.data.newText === 'string' && e.data.oldText) {
         const st = useEditorStore.getState()
-        const r = applyTextEdit(st.files, e.data.loc, e.data.oldText, e.data.newText)
+        // Same guard as Set text: only an element that is the one the loc points to, and not repeated.
+        const guarded = e.data.locIsSelf === false || (typeof e.data.locCount === 'number' && e.data.locCount > 1)
+        const r = guarded ? { ok: false as const, files: st.files, reason: 'ambiguous' as const } : applyTextEdit(st.files, e.data.loc, e.data.oldText, e.data.newText)
         if (r.ok) {
           st.setFiles(r.files as typeof st.files)
           if (st.project?.id) {
@@ -485,6 +515,8 @@ export function PreviewPanel() {
     try {
       const saved = localStorage.getItem('wyber:preview-viewmode')
       if (saved === 'desktop' || saved === 'mobile') setViewMode(saved)
+      const fw = parseInt(localStorage.getItem('wyber:preview-framewidth') || '', 10)
+      if (Number.isFinite(fw) && fw >= 320) setFrameWidth(fw)
     } catch {}
   }, [])
 
@@ -585,9 +617,15 @@ export function PreviewPanel() {
   const healTotal = useRef(0)
   const { setFiles } = useEditorStore()
 
-  const setViewModeAndPersist = (m: 'desktop' | 'mobile') => {
-    setViewMode(m)
-    try { localStorage.setItem('wyber:preview-viewmode', m) } catch {}
+  const setViewModeAndPersist = (m: 'desktop' | 'tablet' | 'mobile') => {
+    const next = m === 'mobile' ? 'mobile' : 'desktop'
+    setViewMode(next)
+    if (m !== 'mobile') {
+      const w = m === 'tablet' ? TABLET_WIDTH : null
+      setFrameWidth(w)
+      try { localStorage.setItem('wyber:preview-framewidth', w === null ? '' : String(w)) } catch {}
+    }
+    try { localStorage.setItem('wyber:preview-viewmode', next) } catch {}
   }
 
   const toggleBeta = () => {
@@ -724,6 +762,8 @@ export function PreviewPanel() {
     setWorkingClasses(selectedEl?.classes ?? '')
     setEditStatus('idle')
     setEditInstruction('')
+    setRefusal(null)
+    if (!selectedEl) setSelRect(null)
   }, [selectedEl])
 
   const persistFiles = (updated: typeof files) => {
@@ -733,29 +773,52 @@ export function PreviewPanel() {
     }
   }
 
+  const refusalText = (code: TextRefusal | ApplyFailure): string => {
+    switch (code) {
+      case 'no-text': return t('refuseNoText')
+      case 'no-loc': return t('refuseNoLoc')
+      case 'not-the-element': return t('refuseNotElement')
+      case 'repeated': return t('refuseRepeated')
+      case 'ambiguous': return t('refuseAmbiguous')
+      case 'unsafe-text': return t('refuseUnsafe')
+      default: return t('refuseNotFound')
+    }
+  }
+
   const applyText = () => {
     if (!selectedEl) return
     const next = textDraft
-    const r = applyTextEdit(files, selectedEl.loc, selectedEl.text || selectedEl.locText || '', next)
-    if (!r.ok) { setEditStatus('notfound'); return }
+    // Only the element's OWN text is ever matched in source, and only when the picked
+    // node is the element the loc points to. Never the tagged ancestor's text.
+    const block = textEditBlock({ text: selectedEl.text, loc: selectedEl.loc, locIsSelf: selectedEl.locIsSelf, locCount: selectedEl.locCount })
+    if (block) { setRefusal(refusalText(block)); return }
+    const r = applyTextEdit(files, selectedEl.loc, selectedEl.text, next)
+    if (!r.ok) {
+      if (r.reason !== 'unchanged') setRefusal(refusalText(r.reason ?? 'not-found'))
+      return
+    }
+    setRefusal(null)
     persistFiles(r.files as typeof files)
     iframeRef.current?.contentWindow?.postMessage({ type: 'wyber-set-text', selector: selectedEl.selector, text: next }, '*')
-    setSelectedEl({ ...selectedEl, text: next })
+    setSelectedEl({ ...selectedEl, text: next.trim() })
     setEditStatus('applied')
   }
 
-  const applyClasses = (nextClasses: string) => {
+  const applyClasses = (nextClasses: string, paint?: { prop: 'color' | 'backgroundColor'; value: string }) => {
     if (!selectedEl || nextClasses === workingClasses) return
     const r = applyClassEdit(files, selectedEl.loc, workingClasses, nextClasses)
     if (!r.ok) { setEditStatus('notfound'); return }
     persistFiles(r.files as typeof files)
-    iframeRef.current?.contentWindow?.postMessage({ type: 'wyber-set-class', selector: selectedEl.selector, className: nextClasses }, '*')
+    iframeRef.current?.contentWindow?.postMessage({ type: 'wyber-set-class', selector: selectedEl.selector, className: nextClasses, paint }, '*')
     setWorkingClasses(nextClasses)
     setEditStatus('applied')
   }
 
-  const applyStep = (family: StepFamily, dir: 1 | -1) => applyClasses(stepClass(workingClasses, family, dir))
-  const applyColor = (prop: 'text' | 'bg', token: string) => applyClasses(setColorClass(workingClasses, prop, token))
+  const applyStep = (family: StepFamily, dir: 1 | -1) => applyClasses(stepClass(workingClasses, family, dir, family === 'text-size' ? selectedEl?.metrics?.fontSize : family === 'p' ? selectedEl?.metrics?.padding : selectedEl?.metrics?.radius))
+  // token is a semantic name ('primary') or an arbitrary value ('[#c2410c]'); css is the colour the chip shows,
+  // painted straight onto the element for instant feedback while the rebuild catches up.
+  const applyColor = (prop: 'text' | 'bg', token: string, css?: string) =>
+    applyClasses(setColorClass(workingClasses, prop, token), css ? { prop: prop === 'text' ? 'color' : 'backgroundColor', value: css } : undefined)
 
   // Structural fallback — routes through the NORMAL chat dispatch (classify →
   // edit lane, standard credit charge), never the free self-heal channel.
@@ -774,6 +837,78 @@ Change requested: ${editInstruction.trim()}`
     setSelectionConsumer(null)
     iframeRef.current?.contentWindow?.postMessage({ type: 'wyber-edit-mode', on: false }, '*')
   }
+
+  // ── Select popover, colour chips, frame width, light/dark ─────────────────
+  const hasDarkMode = useMemo(() => siteHasDarkMode(files as Record<string, { content?: string }>), [files])
+  useEffect(() => { if (!hasDarkMode && scheme) setScheme(null) }, [hasDarkMode, scheme])
+  // Re-send the chosen look after every rebuild (the iframe reloads and forgets it).
+  useEffect(() => {
+    if (!html || !scheme || !hasDarkMode) return
+    const tm = setTimeout(() => iframeRef.current?.contentWindow?.postMessage({ type: 'wyber-set-scheme', mode: scheme }, '*'), 900)
+    return () => clearTimeout(tm)
+  }, [html, scheme, hasDarkMode, viewMode])
+
+  // Ask the page which colours it really uses whenever something is picked.
+  useEffect(() => {
+    if (!selectedEl) return
+    iframeRef.current?.contentWindow?.postMessage({ type: 'wyber-sample-colors', id: selectedEl.selector }, '*')
+  }, [selectedEl?.selector]) // eslint-disable-line react-hooks/exhaustive-deps
+  const textChips = useMemo(() => buildColorChips(colorSample, 'text'), [colorSample])
+  const bgChips = useMemo(() => buildColorChips(colorSample, 'bg'), [colorSample])
+
+  // Esc deselects (the bridge forwards Esc pressed inside the preview).
+  useEffect(() => {
+    if (!selectedEl) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSelectedEl(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [selectedEl])
+
+  const popRef = useRef<HTMLDivElement>(null)
+  const [popSize, setPopSize] = useState({ w: 340, h: 200 })
+  useLayoutEffect(() => {
+    const el = popRef.current
+    if (el && (el.offsetWidth !== popSize.w || el.offsetHeight !== popSize.h)) setPopSize({ w: el.offsetWidth, h: el.offsetHeight })
+  })
+  const popWidth = Math.max(260, Math.min(360, contentDims.w - 16))
+  const frameW = Math.min(frameWidth ?? contentDims.w, contentDims.w)
+  const frameLeft = Math.max(0, (contentDims.w - frameW) / 2)
+  const anchor = (() => {
+    if (!selRect || viewMode === 'mobile') return null
+    const f = iframeRef.current, c = contentAreaRef.current
+    if (!f || !c) return null
+    const fr = f.getBoundingClientRect(), cr = c.getBoundingClientRect()
+    return { x: fr.left - cr.left + selRect.x, y: fr.top - cr.top + selRect.y, w: selRect.w, h: selRect.h }
+  })()
+  const popPlace = anchor ? placePopover(anchor, { w: popWidth, h: popSize.h }, { w: contentDims.w, h: contentDims.h }) : null
+  const popDocked = viewMode === 'mobile' || !anchor || !popPlace || !anchorVisible(anchor, { w: contentDims.w, h: contentDims.h })
+
+  const persistFrame = (w: number | null) => { try { localStorage.setItem('wyber:preview-framewidth', w === null ? '' : String(w)) } catch {} }
+  const startFrameDrag = (side: 'l' | 'r') => (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    const target = e.currentTarget
+    try { target.setPointerCapture(e.pointerId) } catch {}
+    const startX = e.clientX
+    const startW = frameWidth ?? contentDims.w
+    let last: number | null = frameWidth
+    setDragging(true)
+    const move = (ev: PointerEvent) => {
+      const dx = (ev.clientX - startX) * (side === 'r' ? 1 : -1)
+      last = clampFrameWidth(startW + dx * 2, contentDims.w)
+      setFrameWidth(last)
+    }
+    const up = () => {
+      target.removeEventListener('pointermove', move)
+      target.removeEventListener('pointerup', up)
+      target.removeEventListener('pointercancel', up)
+      setDragging(false)
+      persistFrame(last)
+    }
+    target.addEventListener('pointermove', move)
+    target.addEventListener('pointerup', up)
+    target.addEventListener('pointercancel', up)
+  }
+  const activeKind = viewMode === 'mobile' ? 'mobile' : frameKind(frameWidth)
 
   const PHONE_BEZEL = 11
   const previewDevice = getDevice(previewDeviceId)
@@ -824,15 +959,31 @@ Change requested: ${editInstruction.trim()}`
         {html && !building && !error && (
           <>
             <div style={{ display: 'flex', gap: 1, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 5, padding: 1 }}>
-              <button onClick={() => setViewModeAndPersist('desktop')} title="Desktop view"
-                style={{ background: viewMode === 'desktop' ? 'rgba(255,255,255,0.1)' : 'none', border: 'none', borderRadius: 4, color: viewMode === 'desktop' ? '#d4d4d8' : '#8797ab', cursor: 'pointer', padding: '3px 7px', display: 'flex', alignItems: 'center' }}>
+              <button onClick={() => setViewModeAndPersist('desktop')} title="Desktop view" aria-pressed={activeKind === 'desktop'}
+                style={{ background: activeKind === 'desktop' ? 'rgba(255,255,255,0.1)' : 'none', border: 'none', borderRadius: 4, color: activeKind === 'desktop' ? '#d4d4d8' : '#8797ab', cursor: 'pointer', padding: '3px 7px', display: 'flex', alignItems: 'center' }}>
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
               </button>
-              <button onClick={() => setViewModeAndPersist('mobile')} title="Mobile / game view"
-                style={{ background: viewMode === 'mobile' ? 'rgba(255,255,255,0.1)' : 'none', border: 'none', borderRadius: 4, color: viewMode === 'mobile' ? '#d4d4d8' : '#8797ab', cursor: 'pointer', padding: '3px 7px', display: 'flex', alignItems: 'center' }}>
+              <button onClick={() => setViewModeAndPersist('tablet')} title={t('viewTabletTitle')} aria-pressed={activeKind === 'tablet' || activeKind === 'custom'}
+                style={{ background: activeKind === 'tablet' || activeKind === 'custom' ? 'rgba(255,255,255,0.1)' : 'none', border: 'none', borderRadius: 4, color: activeKind === 'tablet' || activeKind === 'custom' ? '#d4d4d8' : '#8797ab', cursor: 'pointer', padding: '3px 7px', display: 'flex', alignItems: 'center' }}>
+                <svg width="10" height="12" viewBox="0 0 18 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="1.5" y="1.5" width="15" height="21" rx="2.5"/><path d="M8 19.5h2"/></svg>
+              </button>
+              <button onClick={() => setViewModeAndPersist('mobile')} title="Mobile / game view" aria-pressed={activeKind === 'mobile'}
+                style={{ background: activeKind === 'mobile' ? 'rgba(255,255,255,0.1)' : 'none', border: 'none', borderRadius: 4, color: activeKind === 'mobile' ? '#d4d4d8' : '#8797ab', cursor: 'pointer', padding: '3px 7px', display: 'flex', alignItems: 'center' }}>
                 <svg width="9" height="11" viewBox="0 0 16 22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="1" width="14" height="20" rx="3"/><circle cx="8" cy="18" r="0.5" fill="currentColor"/></svg>
               </button>
             </div>
+            {hasDarkMode && (
+              <div style={{ display: 'flex', gap: 1, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 5, padding: 1 }}>
+                <button onClick={() => setScheme('light')} title={t('schemeLightTitle')} aria-pressed={(scheme ?? 'light') === 'light'}
+                  style={{ background: (scheme ?? 'light') === 'light' ? 'rgba(255,255,255,0.1)' : 'none', border: 'none', borderRadius: 4, color: (scheme ?? 'light') === 'light' ? '#d4d4d8' : '#8797ab', cursor: 'pointer', padding: '3px 7px', display: 'flex', alignItems: 'center' }}>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                </button>
+                <button onClick={() => setScheme('dark')} title={t('schemeDarkTitle')} aria-pressed={scheme === 'dark'}
+                  style={{ background: scheme === 'dark' ? 'rgba(255,255,255,0.1)' : 'none', border: 'none', borderRadius: 4, color: scheme === 'dark' ? '#d4d4d8' : '#8797ab', cursor: 'pointer', padding: '3px 7px', display: 'flex', alignItems: 'center' }}>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+                </button>
+              </div>
+            )}
             {viewMode === 'mobile' && (
               <select value={previewDeviceId} onChange={e => setPreviewDeviceId(e.target.value)}
                 style={{ background: '#14202e', color: '#d4d4d8', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 5, fontSize: 12, padding: '2px 4px', cursor: 'pointer', outline: 'none', maxWidth: 120 }}>
@@ -917,88 +1068,132 @@ Change requested: ${editInstruction.trim()}`
         )
       })()}
 
-      {/* Visual-edit inspector card — direct source edits, 0 credits */}
-      {editMode && selectedEl && (
-        <div style={{ padding: '10px 12px', background: 'rgba(14,165,233,0.05)', borderBottom: '1px solid var(--brand-border-accent, rgba(14,165,233,0.2))', display: 'flex', flexDirection: 'column', gap: 9, flexShrink: 0, maxHeight: 260, overflowY: 'auto' }}>
-          <div style={{ fontSize: 12, color: 'var(--brand-accent, #0EA5E9)', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <code style={{ background: 'rgba(14,165,233,0.12)', padding: '1px 6px', borderRadius: 4, fontSize: 12 }}>&lt;{selectedEl.tag}&gt;</code>
-            <MicroLabel style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textTransform: 'none' }}>
-              {selectedEl.loc ?? selectedEl.selector}
-            </MicroLabel>
-            {editStatus === 'applied' && <MicroLabel color="var(--ide-green, #22c55e)">{t('savedFreeLabel')}</MicroLabel>}
-            {editStatus === 'notfound' && <MicroLabel color="var(--ide-amber, #f59e0b)">{t('cantMatchSourceLabel')}</MicroLabel>}
-            <button onClick={() => setSelectedEl(null)} title={t('deselectTitle')} style={{ background: 'none', border: 'none', color: 'var(--ide-text3, #8797ab)', cursor: 'pointer', fontSize: 13, lineHeight: 1, padding: '0 2px' }}>×</button>
-          </div>
-
-          {/* Text */}
-          {(selectedEl.text || selectedEl.locText) && (
-            <div style={{ display: 'flex', gap: 6 }}>
-              <input
-                value={textDraft}
-                onChange={e => setTextDraft(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') applyText() }}
-                placeholder={t('editTextPlaceholder')}
-                style={{ flex: 1, background: 'var(--bg-elevated, #111b28)', border: '1px solid var(--ide-border, rgba(255,255,255,0.1))', borderRadius: 7, color: 'var(--ide-text, #fafafa)', fontSize: 12, padding: '6px 10px', outline: 'none' }}
-              />
-              <button onClick={applyText} disabled={textDraft === selectedEl.text}
-                style={{ background: textDraft !== selectedEl.text ? 'var(--brand-accent, #0EA5E9)' : 'var(--bg-overlay, #162231)', color: 'white', border: 'none', borderRadius: 7, padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: textDraft !== selectedEl.text ? 'pointer' : 'not-allowed' }}>
-                {t('setTextBtn')}
-              </button>
-            </div>
-          )}
-
-          {/* Color chips + steppers */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, rowGap: 7 }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <MicroLabel>{t('textColorLabel')}</MicroLabel>
-              {(['foreground', 'muted-foreground', 'primary', 'accent-foreground', 'destructive'] as const).map(token => (
-                <button key={token} onClick={() => applyColor('text', token)} title={`text-${token}`}
-                  style={{ width: 16, height: 16, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.25)', background: `hsl(var(--${token}, 0 0% 50%))`, cursor: 'pointer', padding: 0 }} />
-              ))}
-            </span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <MicroLabel>{t('bgColorLabel')}</MicroLabel>
-              {(['background', 'card', 'muted', 'primary', 'secondary', 'accent'] as const).map(token => (
-                <button key={token} onClick={() => applyColor('bg', token)} title={`bg-${token}`}
-                  style={{ width: 16, height: 16, borderRadius: 4, border: '1px solid rgba(255,255,255,0.25)', background: `hsl(var(--${token}, 0 0% 50%))`, cursor: 'pointer', padding: 0 }} />
-              ))}
-            </span>
-            {([['text-size', 'sizeLabel'], ['p', 'padLabel'], ['rounded', 'radiusLabel']] as const).map(([family, labelKey]) => (
-              <span key={family} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-                <MicroLabel>{t(labelKey)}</MicroLabel>
-                <button onClick={() => applyStep(family, -1)} style={{ width: 18, height: 18, borderRadius: 4, border: '1px solid var(--ide-border, rgba(255,255,255,0.1))', background: 'transparent', color: 'var(--ide-text2, #9aa8bb)', cursor: 'pointer', fontSize: 12, lineHeight: 1, padding: 0 }}>−</button>
-                <button onClick={() => applyStep(family, 1)} style={{ width: 18, height: 18, borderRadius: 4, border: '1px solid var(--ide-border, rgba(255,255,255,0.1))', background: 'transparent', color: 'var(--ide-text2, #9aa8bb)', cursor: 'pointer', fontSize: 12, lineHeight: 1, padding: 0 }}>+</button>
-              </span>
-            ))}
-          </div>
-
-          {/* Structural fallback → normal paid edit lane, honestly labeled */}
-          <div style={{ display: 'flex', gap: 6 }}>
-            <input
-              value={editInstruction}
-              onChange={e => setEditInstruction(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') sendAiEdit() }}
-              placeholder={t('biggerChangePlaceholder')}
-              style={{ flex: 1, background: 'var(--bg-elevated, #111b28)', border: '1px solid var(--ide-border, rgba(255,255,255,0.1))', borderRadius: 7, color: 'var(--ide-text, #fafafa)', fontSize: 12, padding: '6px 10px', outline: 'none' }}
-            />
-            <button onClick={sendAiEdit} disabled={!editInstruction.trim()}
-              title={t('aiEditRateTitle')}
-              style={{ background: editInstruction.trim() ? 'var(--brand-accent, #0EA5E9)' : 'var(--bg-overlay, #162231)', color: 'white', border: 'none', borderRadius: 7, padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: editInstruction.trim() ? 'pointer' : 'not-allowed', whiteSpace: 'nowrap' }}>
-              {t('aiEditPrefix')}{creditCost('small-edit', 'fast')}cr
-            </button>
-          </div>
-        </div>
-      )}
-      {editMode && !selectedEl && selectionConsumer !== 'wyberman' && (
-        <div style={{ padding: '7px 12px', background: 'rgba(14,165,233,0.06)', borderBottom: '1px solid rgba(14,165,233,0.2)', fontSize: 12, color: '#0EA5E9', flexShrink: 0, textAlign: 'center' }}>
-          {t('clickToEditHint')}
-        </div>
-      )}
-
       {/* Content */}
       <div ref={contentAreaRef} style={{ flex: 1, minHeight: 0, position: 'relative', background: 'var(--bg-base, #05080d)',
         ...(viewMode === 'mobile' ? { display: 'flex', alignItems: 'center', justifyContent: 'center' } : {})
       }}>
+        {/* Visual-edit popover: floats next to the picked element (flips above or beside
+            when there is no room) and docks to the bottom edge in the phone frame, so the
+            page never gets pushed down. Direct source edits, 0 credits. */}
+        {editMode && selectedEl && (
+          <div ref={popRef} data-wyber-select-popover
+            style={{
+              position: 'absolute', zIndex: 30, boxSizing: 'border-box',
+              padding: '10px 12px', background: 'var(--bg-surface, #0d1520)', border: '1px solid var(--brand-border-accent, rgba(14,165,233,0.35))',
+              boxShadow: '0 14px 40px rgba(0,0,0,0.55)', display: 'flex', flexDirection: 'column', gap: 9, overflowY: 'auto',
+              ...(popDocked
+                ? { left: 8, right: 8, bottom: 8, maxHeight: '58%', borderRadius: 12 }
+                : { left: popPlace!.left, top: popPlace!.top, width: popWidth, maxHeight: Math.max(160, contentDims.h - 16), borderRadius: 12 }),
+            }}>
+            <div style={{ fontSize: 12, color: 'var(--brand-accent, #0EA5E9)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <code style={{ background: 'rgba(14,165,233,0.12)', padding: '1px 6px', borderRadius: 4, fontSize: 12 }}>&lt;{selectedEl.tag}&gt;</code>
+              <MicroLabel style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textTransform: 'none' }}>
+                {selectedEl.loc ?? selectedEl.selector}
+              </MicroLabel>
+              {editStatus === 'applied' && <MicroLabel color="var(--ide-green, #22c55e)">{t('savedFreeLabel')}</MicroLabel>}
+              {editStatus === 'notfound' && <MicroLabel color="var(--ide-amber, #f59e0b)">{t('cantMatchSourceLabel')}</MicroLabel>}
+              <button onClick={() => setSelectedEl(null)} title={t('deselectTitle')} style={{ background: 'none', border: 'none', color: 'var(--ide-text3, #8797ab)', cursor: 'pointer', fontSize: 13, lineHeight: 1, padding: '0 2px' }}>×</button>
+            </div>
+
+            {/* Text: only the element's own words. Set text refuses, in plain words, when it cannot be sure which element in the source this is. */}
+            {selectedEl.text && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <input
+                    value={textDraft}
+                    onChange={e => { setTextDraft(e.target.value); setRefusal(null) }}
+                    onKeyDown={e => { if (e.key === 'Enter') applyText() }}
+                    placeholder={t('editTextPlaceholder')}
+                    style={{ flex: 1, minWidth: 0, background: 'var(--bg-elevated, #111b28)', border: '1px solid var(--ide-border, rgba(255,255,255,0.1))', borderRadius: 7, color: 'var(--ide-text, #fafafa)', fontSize: 12, padding: '6px 10px', outline: 'none' }}
+                  />
+                  <button onClick={applyText} disabled={textDraft === selectedEl.text}
+                    style={{ background: textDraft !== selectedEl.text ? 'var(--brand-accent, #0EA5E9)' : 'var(--bg-overlay, #162231)', color: 'white', border: 'none', borderRadius: 7, padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: textDraft !== selectedEl.text ? 'pointer' : 'not-allowed', whiteSpace: 'nowrap' }}>
+                    {t('setTextBtn')}
+                  </button>
+                </div>
+                {refusal && <div role="status" style={{ fontSize: 11.5, lineHeight: 1.4, color: 'var(--ide-amber, #f59e0b)' }}>{refusal}</div>}
+              </div>
+            )}
+
+            {/* Colour chips (the page's real colours) + steppers (with their value) */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, rowGap: 7 }}>
+              {textChips.length > 0 && (
+                <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <MicroLabel>{t('textColorLabel')}</MicroLabel>
+                  {textChips.map(c => (
+                    <button key={'t' + c.token} onClick={() => applyColor('text', c.token, c.css)} title={`text-${c.token.replace(/^\[|\]$/g, '')}`} aria-label={`text ${c.label}`}
+                      style={{ width: 16, height: 16, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.25)', background: c.css, cursor: 'pointer', padding: 0 }} />
+                  ))}
+                </span>
+              )}
+              {bgChips.length > 0 && (
+                <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <MicroLabel>{t('bgColorLabel')}</MicroLabel>
+                  {bgChips.map(c => (
+                    <button key={'b' + c.token} onClick={() => applyColor('bg', c.token, c.css)} title={`bg-${c.token.replace(/^\[|\]$/g, '')}`} aria-label={`background ${c.label}`}
+                      style={{ width: 16, height: 16, borderRadius: 4, border: '1px solid rgba(255,255,255,0.25)', background: c.css, cursor: 'pointer', padding: 0 }} />
+                  ))}
+                </span>
+              )}
+              {([['text-size', 'sizeLabel', 'textSizeName'], ['p', 'padLabel', 'padName'], ['rounded', 'radiusLabel', 'radiusName']] as const).map(([family, labelKey, nameKey]) => {
+                const m = selectedEl.metrics
+                const now = family === 'text-size' ? m?.fontSize : family === 'p' ? m?.padding : m?.radius
+                const dn = stepPreview(workingClasses, family, -1, now)
+                const up = stepPreview(workingClasses, family, 1, now)
+                const tip = (sp: typeof dn, dir: 1 | -1) => sp.atEdge
+                  ? `${t(nameKey)} ${sp.current}${sp.current === 'full' ? '' : ' px'}, ${t(dir === 1 ? 'stepLargest' : 'stepSmallest')}`
+                  : `${t(nameKey)} ${sp.current || '-'} ${t('stepToWord')} ${sp.next}${sp.next === 'full' ? '' : ' px'}`
+                const btn = { width: 18, height: 18, borderRadius: 4, border: '1px solid var(--ide-border, rgba(255,255,255,0.1))', background: 'transparent', color: 'var(--ide-text2, #9aa8bb)', cursor: 'pointer', fontSize: 12, lineHeight: 1, padding: 0 } as const
+                return (
+                  <span key={family} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+                    <MicroLabel>{t(labelKey)}</MicroLabel>
+                    <button onClick={() => applyStep(family, -1)} title={tip(dn, -1)} aria-label={tip(dn, -1)} style={{ ...btn, opacity: dn.atEdge ? 0.4 : 1 }}>−</button>
+                    <span title={tip(up, 1)} style={{ minWidth: 26, textAlign: 'center', fontSize: 11, fontVariantNumeric: 'tabular-nums', color: 'var(--ide-text, #e8eef7)' }}>{up.current || '-'}</span>
+                    <button onClick={() => applyStep(family, 1)} title={tip(up, 1)} aria-label={tip(up, 1)} style={{ ...btn, opacity: up.atEdge ? 0.4 : 1 }}>+</button>
+                  </span>
+                )
+              })}
+            </div>
+
+            {/* Structural fallback → normal paid edit lane, honestly labeled */}
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input
+                value={editInstruction}
+                onChange={e => setEditInstruction(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter') sendAiEdit() }}
+                placeholder={t('biggerChangePlaceholder')}
+                style={{ flex: 1, minWidth: 0, background: 'var(--bg-elevated, #111b28)', border: '1px solid var(--ide-border, rgba(255,255,255,0.1))', borderRadius: 7, color: 'var(--ide-text, #fafafa)', fontSize: 12, padding: '6px 10px', outline: 'none' }}
+              />
+              <button onClick={sendAiEdit} disabled={!editInstruction.trim()}
+                title={t('aiEditRateTitle')}
+                style={{ background: editInstruction.trim() ? 'var(--brand-accent, #0EA5E9)' : 'var(--bg-overlay, #162231)', color: 'white', border: 'none', borderRadius: 7, padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: editInstruction.trim() ? 'pointer' : 'not-allowed', whiteSpace: 'nowrap' }}>
+                {t('aiEditPrefix')}{creditCost('small-edit', 'fast')}cr
+              </button>
+            </div>
+          </div>
+        )}
+        {editMode && !selectedEl && selectionConsumer !== 'wyberman' && (
+          <div style={{ position: 'absolute', bottom: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 29, pointerEvents: 'none', padding: '6px 12px', background: 'rgba(8,16,26,0.92)', border: '1px solid rgba(14,165,233,0.35)', borderRadius: 999, fontSize: 12, color: '#0EA5E9', whiteSpace: 'nowrap' }}>
+            {t('clickToEditHint')}
+          </div>
+        )}
+
+        {/* Width read-out while a width is set or being dragged */}
+        {viewMode !== 'mobile' && (dragging || frameWidth !== null) && html && (
+          <div aria-live="polite" style={{ position: 'absolute', top: 8, right: 10, zIndex: 28, pointerEvents: 'none', padding: '3px 9px', background: 'rgba(8,16,26,0.92)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: 999, fontSize: 11.5, fontVariantNumeric: 'tabular-nums', color: '#d4d4d8' }}>
+            {widthReadout(frameWidth, contentDims.w)}
+          </div>
+        )}
+
+        {/* Drag handles: any width between 320 px and the full pane */}
+        {viewMode !== 'mobile' && html && !building && !error && ([['l', frameLeft - 5], ['r', frameLeft + frameW - 5]] as const).map(([side, x]) => (
+          <div key={side} role="separator" aria-orientation="vertical" aria-label={t('dragWidthTitle')} title={t('dragWidthTitle')}
+            onPointerDown={startFrameDrag(side)}
+            style={{ position: 'absolute', top: '50%', left: Math.max(0, Math.min(contentDims.w - 10, x)), width: 10, height: 56, marginTop: -28, zIndex: 27, cursor: 'ew-resize', touchAction: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ width: 4, height: 36, borderRadius: 2, background: dragging ? '#0EA5E9' : 'rgba(255,255,255,0.28)', boxShadow: '0 0 0 1px rgba(0,0,0,0.4)' }} />
+          </div>
+        ))}
+
         {!hasApp && !isGenerating && (
           <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
             <AnimatedMark size={40} state="idle" />
@@ -1119,7 +1314,7 @@ Change requested: ${editInstruction.trim()}`
             ref={iframeRef}
             title="Wyber Preview"
             sandbox={EDITOR_PREVIEW_SANDBOX}
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none', display: html && (!error || (healFailed && revertedToGood)) ? 'block' : 'none', background: '#05080d' }}
+            style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, margin: '0 auto', width: frameWidth === null ? '100%' : frameWidth, maxWidth: '100%', height: '100%', border: 'none', display: html && (!error || (healFailed && revertedToGood)) ? 'block' : 'none', background: '#05080d', boxShadow: frameWidth === null ? 'none' : '0 0 0 1px rgba(255,255,255,0.1), 0 18px 60px rgba(0,0,0,0.5)', pointerEvents: dragging ? 'none' : 'auto' }}
           />
         )}
       </div>
