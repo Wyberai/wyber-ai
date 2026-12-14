@@ -29,11 +29,13 @@ export const SIGNAL_POSTS: SignalPost[] = [
   {
     slug: 'developer-mode-explained',
     title: 'Developer mode, explained: what it shows and what it still does not do',
-    excerpt: 'One switch in Settings. What it adds, what WyberAi builds with, how to use your own AI key, and a plain list of what is not there yet.',
+    excerpt: 'One switch in Settings. Review what the AI changed, search and lock files, a terminal, data snapshots, GitHub and your own Vercel, your own AI key, and a plain list of what is not there yet.',
     tag: 'Guide',
     date: '6 December 2026',
     iso: '2026-12-06',
-    readTime: '6 min read',
+    updated: '14 December 2026',
+    modified: '2026-12-14',
+    readTime: '8 min read',
   },
   {
     slug: 'the-23-files-with-your-first-build',

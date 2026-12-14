@@ -70,7 +70,7 @@ export default function Page() {
           <li>Building for clients? Take their brief, share a preview, send a quote and collect their approval.</li>
         </ul>
 
-        <p style={p}>Tomorrow: the next announcement, for the people who do write code.</p>
+        <p style={p}>For the people who do write code: <Link href="/blog/developer-mode-explained" style={{ color: 'var(--sky)' }}>Developer mode</Link> shows the code, lets you review and undo what the AI changed, adds a terminal and data snapshots, and connects GitHub and your own Vercel. The <Link href="/docs/developers" style={{ color: 'var(--sky)' }}>developer docs</Link> list what it does not do yet.</p>
 
         <h2 style={h2}>About WyberAi</h2>
         <p style={p}>WyberAi turns plain words into websites, web apps, SaaS products and mobile apps, with security checks before they go live. It is a product of SignalPulse Technologies LLC. Questions and feedback: <a href="mailto:hello@wyberai.com" style={{ color: 'var(--sky)' }}>hello@wyberai.com</a>.</p>

@@ -3,6 +3,9 @@
 // listed as not available, not offered. (The build route ignores the project's framework field, so a "Plain JS" or "Vue" picker
 // would not change what is built.)
 
+/** One sentence about tests, CI and the terminal, used by the Technology card, the docs, the blog and the handover post so they cannot disagree. */
+export const TESTS_AND_TERMINAL = 'No automated tests or CI are set up on their own: the Write tests and CI action adds a test file and a CI workflow. In Developer mode the editor has a terminal for npm and a fixed list of tools, one command at a time. For anything else, download the project or push it to GitHub.'
+
 export interface TechFacts {
   builtWith: string
   takeItElsewhere: string[]
@@ -42,7 +45,7 @@ export function techFacts(projectType: string | null | undefined, flutter = proc
     goodToKnow: [
       'A standard build runs in the browser and has no server code of its own. Data stays in the browser until you connect Supabase or WyberCloud. A build that needs an outside service (email, SMS, payments, an AI model) also gets serverless functions in the api/ folder. They use your own keys, which you enter in the Go-live checklist, and they only run once the project is deployed to your own Vercel account, not in the editor preview.',
       'You can add npm packages: list them in package.json and import them. The live preview loads packages from a public CDN (esm.sh), so one that needs Node-only features may not run there but can still work after you download the project.',
-      'No automated tests or CI are set up, and there is no terminal in the editor. Download the project or push it to GitHub to run your own.',
+      TESTS_AND_TERMINAL,
     ],
   }
 }
