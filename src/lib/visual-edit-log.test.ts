@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { changeBetween, describeClassEdit, describeTextEdit, elementWord, entryFor, undoEntry } from './visual-edit-log'
+import { changeBetween, describeClassEdit, describeTextEdit, elementWord, entryFor, entryFromFiles, undoEntry } from './visual-edit-log'
 import { applyClassEdit, applyTextEdit, setColorClass, stepClass } from './visual-edit-apply'
 
 describe('changeBetween', () => {
@@ -131,5 +131,20 @@ describe('the real edit functions, logged and undone', () => {
     const base = 'text-3xl text-foreground'
     const stepped = stepClass(base, 'text-size', 1)
     expect(describeClassEdit('h2', base, stepped).label).toBe('Text size of a heading: 30 → 36 px')
+  })
+})
+
+describe('entryFromFiles finds the changed file by itself', () => {
+  it('works whatever the file keys look like, including a leading slash', () => {
+    const before = { '/src/App.tsx': { content: '<h1 className="text-white">Hi</h1>' }, '/src/b.tsx': { content: 'same' } }
+    const after = { ...before, '/src/App.tsx': { content: '<h1 className="text-primary">Hi</h1>' } }
+    const e = entryFromFiles(before, after, { kind: 'colour', label: 'x' })!
+    expect(e.path).toBe('/src/App.tsx')
+    const back = undoEntry(after, e)
+    expect(back.ok && back.files).toEqual(before)
+  })
+  it('returns null when nothing changed', () => {
+    const f = { 'a.tsx': 'x' }
+    expect(entryFromFiles(f, { ...f }, { kind: 'text', label: 'x' })).toBeNull()
   })
 })

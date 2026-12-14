@@ -97,6 +97,14 @@ export function entryFor(path: string, filesBefore: Record<string, FileVal>, fil
   return { id: newEditId(), at: Date.now(), kind: meta.kind, label: meta.label, path, ...change, live: meta.live }
 }
 
+/** Like entryFor, but finds the changed file itself (the one whose text differs), so it never depends on how a file is named in the store. */
+export function entryFromFiles(filesBefore: Record<string, FileVal>, filesAfter: Record<string, FileVal>, meta: { kind: EditKind; label: string; live?: EditEntry['live'] }): EditEntry | null {
+  for (const path of Object.keys(filesAfter)) {
+    if (textOf(filesBefore[path]) !== textOf(filesAfter[path])) return entryFor(path, filesBefore, filesAfter, meta)
+  }
+  return null
+}
+
 export type UndoResult<T> = { ok: true; files: T } | { ok: false; reason: 'missing-file' | 'changed-since' }
 
 /**

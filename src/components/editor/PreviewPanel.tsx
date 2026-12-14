@@ -16,7 +16,7 @@ import { buildColorChips, type ColorSample } from '@/lib/visual-edit-colors'
 import { placePopover, anchorVisible, clampFrameWidth, frameKind, widthReadout, siteHasDarkMode, needsEditModeResend, TABLET_WIDTH } from '@/lib/preview-frame'
 import { creditCost } from '@/lib/credits'
 import { persistProjectFiles } from '@/lib/persist-project'
-import { entryFor, describeTextEdit, describeClassEdit, undoEntry, type EditEntry, type EditKind } from '@/lib/visual-edit-log'
+import { entryFromFiles, describeTextEdit, describeClassEdit, undoEntry, type EditEntry, type EditKind } from '@/lib/visual-edit-log'
 import { useVisualEditLog } from '@/store/visual-edit-log'
 import { checkHealth, chipContrast, type HealthInput } from '@/lib/page-health'
 import { VisualEditStack } from './VisualEditStack'
@@ -468,8 +468,7 @@ export function PreviewPanel() {
           st.setFiles(r.files as typeof st.files)
           if (st.project?.id) {
             void persistProjectFiles(st.project.id, r.files, (st.project as { userId?: string }).userId)
-            const path = typeof e.data.loc === 'string' ? e.data.loc.split(':')[0] : ''
-            const entry = path ? entryFor(path, st.files as Record<string, never>, r.files as Record<string, never>, { kind: 'text', label: describeTextEdit(String(e.data.tag || ''), String(e.data.oldText), e.data.newText), live: e.data.selector ? { selector: String(e.data.selector), text: String(e.data.oldText) } : undefined }) : null
+            const entry = entryFromFiles(st.files as Record<string, never>, r.files as Record<string, never>, { kind: 'text', label: describeTextEdit(String(e.data.tag || ''), String(e.data.oldText), e.data.newText), live: e.data.selector ? { selector: String(e.data.selector), text: String(e.data.oldText) } : undefined })
             if (entry) useVisualEditLog.getState().add(st.project.id, entry)
           }
         }
@@ -791,9 +790,8 @@ export function PreviewPanel() {
 
   // Every visual edit is written down in plain words, so it can be reviewed and taken back one by one.
   const logEdit = (before: typeof files, after: typeof files, meta: { kind: EditKind; label: string; live?: EditEntry['live'] }) => {
-    const path = selectedEl?.loc?.split(':')[0]
-    if (!path || !project?.id) return
-    const entry = entryFor(path, before as Record<string, never>, after as Record<string, never>, meta)
+    if (!project?.id) return
+    const entry = entryFromFiles(before as Record<string, never>, after as Record<string, never>, meta)
     if (entry) useVisualEditLog.getState().add(project.id, entry)
   }
 
