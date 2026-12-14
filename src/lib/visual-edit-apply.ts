@@ -189,10 +189,17 @@ const TEXT_NON_COLOR = new Set([
 ])
 const TW_PALETTE = /^(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}(?:\/\d{1,3})?$/
 
+// An arbitrary value `[...]` is a colour only when it is one: a hex value, a colour function, a var() whose name says colour, or an explicit
+// `color:` hint. Lengths (clamp, calc, 3px, 1.5rem), `length:` hints, urls and gradients are NOT, so changing a colour never deletes a size,
+// a border width or a background image. (Before this, every `text-[clamp(...)]` headline lost its size when a colour chip was clicked.)
+const ARBITRARY_COLOR = /^(?:color:.+|#[0-9a-f]{3,8}|(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color|color-mix)\(.*\)|var\(--[^)]*(?:colou?r|foreground|background|fg|bg|primary|secondary|accent|muted|border|ring|ink|surface|brand)[^)]*\))$/i
+
 function isColorValue(value: string): boolean {
-  return (SEMANTIC_COLOR_TOKENS as readonly string[]).includes(value)
-    || TW_PALETTE.test(value)
-    || /^\[.*\]$/.test(value)
+  // An opacity suffix (text-white/80, bg-[#000]/50) does not change what kind of class it is.
+  const bare = value.replace(/\/(?:\d{1,3}|\[[^\]]+\])$/, '')
+  if ((SEMANTIC_COLOR_TOKENS as readonly string[]).includes(bare) || TW_PALETTE.test(bare)) return true
+  const arbitrary = /^\[(.*)\]$/.exec(bare)
+  return !!arbitrary && ARBITRARY_COLOR.test(arbitrary[1])
 }
 
 /**
