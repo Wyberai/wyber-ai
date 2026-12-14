@@ -3,6 +3,26 @@ import { Footer } from '@/components/shared/FooterClient';
 import type { Metadata } from 'next';
 export const metadata: Metadata = { title: 'WyberAi changelog: every feature and fix', description: 'Every feature, fix and improvement to WyberAi, logged as we ship. See what is new in the AI app builder, from builds to deploys and security.', alternates: { canonical: 'https://wyberai.com/changelog' } };
 const RELEASES = [
+  { date:'December 14, 2026', version:'v1.7', tag:'Developer mode: review, terminal, snapshots', color:'#0EA5E9', items:[
+    { type:'new', text:'Review what the AI changed — after a build, a bar shows how many files changed and how many lines were added and removed, with Review, Keep all and Undo all. Review shows each file as old lines against new, and you can keep or undo one file at a time. In the code editor, your own edits get View changes, Revert file and Revert all' },
+    { type:'new', text:'Search every file, and lock files — a search box in the file list looks inside every file. Locking a file adds it to a "Never change these files" list the builder is told to follow, and the editor offers to put a file back if a build changes it anyway. It is an instruction and a check, not a permission system' },
+    { type:'new', text:'A terminal in the editor — run npm and a fixed list of tools, one command at a time, in a separate short-lived machine that can reach only the package registries. What a command changes comes back through the review bar. A session lasts 15 minutes, with a daily allowance of 20 sessions and 200 commands' },
+    { type:'new', text:'Problems in plain words — Insights lists what went wrong for your visitors in the last seven days, one sentence each, with a Fix it button' },
+    { type:'new', text:'Data snapshots — for your own Supabase database: take a snapshot, preview and restore one (your data from just before is saved first), or turn on a daily snapshot. Up to 100,000 rows per table. An agent that runs a destructive SQL statement over MCP gets a snapshot taken first' },
+    { type:'new', text:'GitHub branches — create and switch branches from the GitHub & hosting panel' },
+    { type:'new', text:'Connect Vercel from the GitHub & hosting panel, then deploy a project into your own Vercel account with a token you control. Nothing is hosted or charged by WyberAi. A Netlify connection is there too; it sends the project as one static page and has not been tested end to end yet' },
+    { type:'new', text:'Command line tool — one file for Node 18 or newer, wyberai.com/wyber.mjs. Pull a project to a folder, edit it on your computer, and push only the files you changed. A dry run shows what would be sent first, and it refuses a file that was changed in WyberAi after you pulled. Text files only' },
+    { type:'new', text:'Personal data map — a new action, 40 credits. It reads your code for the personal data your app collects, the outside services that can see your visitors, and whether a privacy policy, a consent notice and a way to delete or export data exist. It is a map to work from, not legal advice' },
+    { type:'improved', text:'The editor tab for GitHub is now called GitHub & hosting, with one section for deploying to your own account. Settings, Integrations now says that its connections are for your AI agents\' tools and that pushing code to GitHub is a separate sign-in' },
+  ] },
+  { date:'December 9, 2026', version:'v1.6', tag:'Prompt to business', color:'#0EA5E9', items:[
+    { type:'new', text:'Prompt to business — say what your business does and WyberAi builds the whole thing: sign-in, customer records, daily records and monthly bills, and payments, not only the screens' },
+    { type:'new', text:'Customers, daily records and monthly bills worked out for you, for tiffin, milk, water jars and services like them' },
+    { type:'new', text:'Take payments with your own Razorpay, Stripe or Dodo account, with subscriptions, numbered invoices and receipts' },
+    { type:'new', text:'Sign-up and sign-in with your data in your own database, and a guide that tells you what to switch on. Team roles, a customer list and a client portal can be added from Developer mode' },
+    { type:'new', text:'Connect Google Sheets, Gmail, HubSpot or Slack so form entries land where you already work' },
+    { type:'improved', text:'Publish in one press, try changes on a private test link, and go back to an earlier version. Visitor counts without cookies, and an email when a visitor hits an error' },
+  ] },
   { date:'December 7, 2026', version:'v1.5', tag:'Actions in Developer mode', color:'#0EA5E9', items:[
     { type:'new', text:'Actions — a new panel in Developer mode with one-click checks and drafts, grouped as Security, Ship, Quality, Marketing and Data. Each shows what it does and its price before it runs, and a failed run costs nothing' },
     { type:'new', text:'Attack my app — looks at your published address from the outside: security headers, files that should not be public, keys inside the code every visitor downloads, cross-site rules, cookies and error pages. It never signs in and sends no heavy traffic. It is not a penetration test' },
