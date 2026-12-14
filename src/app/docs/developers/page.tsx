@@ -2,10 +2,12 @@ import { DocsPage, DocSection, Note } from '@/components/docs/DocsPage'
 import Link from 'next/link'
 import { CUSTOM_DOMAIN_LIMIT, DATABASE_LIMIT, EXTRA_LIVE_SITE_CREDITS, LIVE_SITE_LIMIT } from '@/lib/plan-limits'
 import { PLAN_FACTS } from '@/lib/plans'
+import { LIMITS as SANDBOX, NETWORK_ALLOW, PROGRAMS } from '@/lib/sandbox/policy'
+import { TESTS_AND_TERMINAL } from '@/lib/tech-facts'
 
 export const metadata = {
   title: 'For developers — Docs',
-  description: 'What Developer mode shows, what WyberAi builds with, how to bring your own AI key and model, how GitHub and Vercel work, and what it does not do yet.',
+  description: 'What Developer mode shows, what WyberAi builds with, how to bring your own AI key and model, how to review what the AI changed, the terminal, data snapshots, how GitHub and Vercel work, and what it does not do yet.',
 }
 
 const p = { fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7, margin: '0 0 10px' } as const
@@ -22,9 +24,45 @@ export default function Page() {
       <DocSection title="Turn it on">
         <p style={p}>
           Settings has a choice between the General view and Developer mode. It only changes what is shown: it changes no project and is not a permission.
-          Developer mode adds the code editor, the GitHub, Supabase, Database, Security, Connectors, Agent and Figma panels, and the Models &amp; Credits,
+          Developer mode adds the code editor, a terminal under the code editor, the GitHub &amp; hosting, Supabase, Database, Security, Connectors, Agent and Figma panels, and the Models &amp; Credits,
           API Keys, Secrets, Integrations and GitHub tabs in Settings.
         </p>
+      </DocSection>
+
+      <DocSection title="Review what the AI changed">
+        <ul style={{ paddingLeft: 20, margin: 0 }}>
+          <li style={li}>After an AI build, a bar at the bottom of the preview shows how many files changed and how many lines were added and removed, with Review, Keep all and Undo all.</li>
+          <li style={li}>Review shows each changed file as old lines against new lines. Keep or undo one file at a time. Tick Open after every build to see the review without pressing anything.</li>
+          <li style={li}>Your own edits get the same treatment in the code editor: View changes compares with the last saved version, and Revert file or Revert all puts it back. If the preview shows an error, saving asks first and offers Save anyway.</li>
+        </ul>
+      </DocSection>
+
+      <DocSection title="Search every file, and lock files">
+        <ul style={{ paddingLeft: 20, margin: 0 }}>
+          <li style={li}>The file list has a search box that looks inside every file and shows the matching lines.</li>
+          <li style={li}>The lock button on a file adds it to a &ldquo;Never change these files&rdquo; list in your project knowledge. The builder is told to follow that list.</li>
+          <li style={li}>The editor also watches each build. If a locked file was changed anyway, it says so and offers to put the file back.</li>
+          <li style={li}>A lock is an instruction to the builder and a check on its result. It is not a permission system, so keep reading the review bar.</li>
+        </ul>
+      </DocSection>
+
+      <DocSection title="The terminal">
+        <p style={p}>Under the code editor, in Developer mode. It runs in a separate, short-lived machine that starts when you press Start terminal, and it is limited on purpose.</p>
+        <ul style={{ paddingLeft: 20, margin: 0 }}>
+          <li style={li}>One command at a time, from a fixed list: <code style={code}>{PROGRAMS.join(' ')}</code>. There is no shell, so no pipes, chaining or redirects. Put those in an npm script.</li>
+          <li style={li}>It can reach only the package registries ({NETWORK_ALLOW.join(' and ')}). Your project&apos;s secrets are not available to it.</li>
+          <li style={li}>A session lasts {SANDBOX.sandboxMs / 60000} minutes and one command can run for up to {SANDBOX.commandMs / 60000} minutes. The daily allowance is 20 sessions and 200 commands.</li>
+          <li style={li}>Changes do not go straight into your project. Up to {SANDBOX.files} changed files, each under {SANDBOX.fileBytes / 1000} KB, come back through the same review bar so you can keep or undo them. Package folders, build output, caches, <code style={code}>.env</code> files and pictures are left out.</li>
+        </ul>
+      </DocSection>
+
+      <DocSection title="Problems and data snapshots">
+        <ul style={{ paddingLeft: 20, margin: 0 }}>
+          <li style={li}>Insights shows a Problems list for the last seven days: what went wrong for your visitors in one sentence, a Fix it button and the details. The first new error of the day also emails you unless you turned those emails off.</li>
+          <li style={li}>If the project uses its own Supabase database, the Supabase panel has Data snapshots: Take a snapshot, restore one (you see what will change first, and your data from just before is saved as a new snapshot), delete one, or turn on a daily snapshot.</li>
+          <li style={li}>A snapshot holds the rows of your tables, up to 100,000 rows per table and about 30 million characters in total. It does not replace Supabase&apos;s own point-in-time recovery; the panel tells you whether your plan has it.</li>
+          <li style={li}>An agent connected over MCP that runs a destructive SQL statement gets a snapshot taken first.</li>
+        </ul>
       </DocSection>
 
       <DocSection title="What it builds with">
@@ -43,7 +81,10 @@ export default function Page() {
       <DocSection title="What it does not do yet">
         <ul style={{ paddingLeft: 20, margin: 0 }}>
           <li style={li}>A standard build has no server code of its own and keeps its data in the browser until you connect Supabase or WyberCloud. A build that needs an outside service (email, SMS, payments, an AI model) also gets serverless functions in the <code style={code}>api/</code> folder. They use your own keys, entered in the Go-live checklist, and run once the project is deployed to your own Vercel account, not in the editor preview.</li>
-          <li style={li}>No automated tests or CI are set up, and the editor has no terminal. Download the project or push it to GitHub to run your own.</li>
+          <li style={li}>{TESTS_AND_TERMINAL}</li>
+          <li style={li}>The AI&apos;s changes are applied as it builds and you review them afterwards. You cannot hold a build back and approve it first. Plan Mode does let you approve the plan before anything is built.</li>
+          <li style={li}>The terminal reaches only the package registries and cannot run a command that needs a shell. It is not a full computer.</li>
+          <li style={li}>No live editing together in the same file.</li>
           <li style={li}>
             Packages: list them in <code style={code}>package.json</code> and import them. The live preview loads packages from a public CDN (esm.sh), so one that needs Node-only features may not run in the preview but can still work after you download the project.
           </li>
@@ -66,25 +107,25 @@ export default function Page() {
 
       <DocSection title="GitHub">
         <ul style={{ paddingLeft: 20, margin: 0 }}>
-          <li style={li}>Connect GitHub, then create a repository from the panel. Repositories WyberAi creates are private.</li>
-          <li style={li}>Push sends your code as one commit. You can also push to a branch or send the change as a pull request.</li>
+          <li style={li}>Connect GitHub, then create a repository from the GitHub &amp; hosting panel. Repositories WyberAi creates are private.</li>
+          <li style={li}>Push sends your code as one commit. You can also push to a branch, create a new branch, or send the change as a pull request.</li>
           <li style={li}>Get changes from GitHub shows what changed and brings it in after you tick it. A restore point is saved in History just before.</li>
           <li style={li}>Each push also sends 23 project documents under <code style={code}>docs/wyber</code>. They quote your requests and project knowledge, so check who can see the repository.</li>
-          <li style={li}>After a push, Deploy to Vercel opens Vercel&apos;s own import page for your repository. It uses your own Vercel account and nothing is sent from WyberAi.</li>
+          <li style={li}>After the first push, Connect Vercel to this repository opens Vercel&apos;s own import page for your repository. It uses your own Vercel account and nothing is sent from WyberAi.</li>
         </ul>
       </DocSection>
 
       <DocSection title="Deploy into your own Vercel account">
         <p style={p}>
-          In Settings, API Keys, <strong>Your own hosting</strong>, paste a Vercel access token (create one at vercel.com/account/tokens with a short expiry), press Check token,
-          choose your personal account or a team, and save. Then <strong>Deploy to my Vercel account</strong> in a project&apos;s GitHub panel puts that project straight into your account.
+          Create a Vercel access token at vercel.com/account/tokens with a short expiry. In a project&apos;s GitHub &amp; hosting panel press <strong>Connect Vercel</strong>, paste the token and press <strong>Check and connect</strong>;
+          Vercel confirms whose account it is. Add a team id only if you want to deploy to a team instead of your personal account. <strong>Settings, API Keys, Your own hosting</strong> does the same. Then <strong>Deploy to my Vercel account</strong> puts that project straight into your account, and <strong>Disconnect</strong> removes the token.
         </p>
         <ul style={{ paddingLeft: 20, margin: 0 }}>
           <li style={li}>Nothing is hosted by WyberAi and nothing is charged. It does not count against your live-site limit.</li>
           <li style={li}>It builds the same files as our own deploy, and your saved settings (such as email or payment keys) go with it, so serverless functions in <code style={code}>api/</code> have their keys.</li>
           <li style={li}>A project with a secret key in its shipped code is refused, whoever&apos;s account it goes to.</li>
           <li style={li}>The token is stored encrypted and only its last four characters are shown. Remove it any time. Mobile apps are not deployed this way.</li>
-          <li style={li}>Only Vercel works today. Netlify and Cloudflare Pages cannot build from uploaded source files, and deploying into your own AWS or Google Cloud account is not built.</li>
+          <li style={li}>Vercel is the full deploy and the one we have tested end to end. Netlify can also receive the project as one static page, the same page the preview shows; we have not yet tested that end to end. Cloudflare Pages cannot build from uploaded source files, and deploying into your own AWS or Google Cloud account is not built.</li>
         </ul>
       </DocSection>
 
