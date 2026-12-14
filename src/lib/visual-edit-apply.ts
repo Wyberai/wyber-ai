@@ -303,6 +303,13 @@ function isColorValue(value: string): boolean {
   return !!arbitrary && ARBITRARY_COLOR.test(arbitrary[1])
 }
 
+/** Is this class a colour class for the property (text, bg or border)? Sizes, alignment and arbitrary lengths are not. */
+export function isColorClass(prop: 'text' | 'bg' | 'border', cls: string): boolean {
+  if (!cls.startsWith(prop + '-')) return false
+  if (prop === 'text' && TEXT_NON_COLOR.has(cls)) return false
+  return isColorValue(cls.slice(prop.length + 1))
+}
+
 /**
  * Set an element's semantic color for a property ('text' | 'bg' | 'border'),
  * removing any existing color class of that property (but never text sizes,
@@ -321,7 +328,7 @@ export function setColorClass(classStr: string, prop: 'text' | 'bg' | 'border', 
 
 // ── Stepper read-outs ──────────────────────────────────────────────────────
 
-const STEP_PX: Record<string, Record<string, number | 'full'>> = {
+export const STEP_PX: Record<string, Record<string, number | 'full'>> = {
   'text-size': { 'text-xs': 12, 'text-sm': 14, 'text-base': 16, 'text-lg': 18, 'text-xl': 20, 'text-2xl': 24, 'text-3xl': 30, 'text-4xl': 36, 'text-5xl': 48, 'text-6xl': 60, 'text-7xl': 72 },
   p: Object.fromEntries(SCALES.p.map(c => [c, parseFloat(c.slice(2)) * 4])),
   rounded: { 'rounded-none': 0, 'rounded-sm': 2, rounded: 4, 'rounded-md': 6, 'rounded-lg': 8, 'rounded-xl': 12, 'rounded-2xl': 16, 'rounded-3xl': 24, 'rounded-full': 'full' },

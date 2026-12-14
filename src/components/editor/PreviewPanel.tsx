@@ -16,6 +16,11 @@ import { buildColorChips, type ColorSample } from '@/lib/visual-edit-colors'
 import { placePopover, anchorVisible, clampFrameWidth, frameKind, widthReadout, siteHasDarkMode, needsEditModeResend, TABLET_WIDTH } from '@/lib/preview-frame'
 import { creditCost } from '@/lib/credits'
 import { persistProjectFiles } from '@/lib/persist-project'
+import { entryFor, describeTextEdit, describeClassEdit, undoEntry, type EditEntry, type EditKind } from '@/lib/visual-edit-log'
+import { useVisualEditLog } from '@/store/visual-edit-log'
+import { checkHealth, chipContrast, type HealthInput } from '@/lib/page-health'
+import { VisualEditStack } from './VisualEditStack'
+import { HealthNotes } from './HealthNotes'
 import { MicroLabel } from './ui'
 import { useT } from '@/lib/i18n/useT'
 import { EDITOR_PREVIEW_STRINGS } from '@/lib/i18n/dict/editor-preview'
@@ -51,6 +56,8 @@ interface SelectedEl {
   rect: PickRect | null
   /** real computed values, for the stepper read-outs */
   metrics: { fontSize: number | null; padding: number | null; radius: number | null } | null
+  /** what the page really shows for this element (colours, size, name), for the live health notes */
+  health: HealthInput | null
 }
 
 interface PickRect { x: number; y: number; w: number; h: number; vw?: number; vh?: number }
@@ -434,6 +441,7 @@ export function PreviewPanel() {
           locCount: typeof e.data.locCount === 'number' ? e.data.locCount : 0,
           rect: e.data.rect || null,
           metrics: e.data.metrics || null,
+          health: e.data.health ? { ...e.data.health, text: e.data.text || '' } : null,
         }
         // Route the pick to whichever feature currently owns selection mode —
         // Wyberman's "point and ask" reuses this same channel but explains the
@@ -460,6 +468,9 @@ export function PreviewPanel() {
           st.setFiles(r.files as typeof st.files)
           if (st.project?.id) {
             void persistProjectFiles(st.project.id, r.files, (st.project as { userId?: string }).userId)
+            const path = typeof e.data.loc === 'string' ? e.data.loc.split(':')[0] : ''
+            const entry = path ? entryFor(path, st.files as Record<string, never>, r.files as Record<string, never>, { kind: 'text', label: describeTextEdit(String(e.data.tag || ''), String(e.data.oldText), e.data.newText), live: e.data.selector ? { selector: String(e.data.selector), text: String(e.data.oldText) } : undefined }) : null
+            if (entry) useVisualEditLog.getState().add(st.project.id, entry)
           }
         }
       }
@@ -778,6 +789,14 @@ export function PreviewPanel() {
     }
   }
 
+  // Every visual edit is written down in plain words, so it can be reviewed and taken back one by one.
+  const logEdit = (before: typeof files, after: typeof files, meta: { kind: EditKind; label: string; live?: EditEntry['live'] }) => {
+    const path = selectedEl?.loc?.split(':')[0]
+    if (!path || !project?.id) return
+    const entry = entryFor(path, before as Record<string, never>, after as Record<string, never>, meta)
+    if (entry) useVisualEditLog.getState().add(project.id, entry)
+  }
+
   const refusalText = (code: TextRefusal | ApplyFailure): string => {
     switch (code) {
       case 'no-text': return t('refuseNoText')
@@ -804,6 +823,7 @@ export function PreviewPanel() {
     }
     setRefusal(null)
     persistFiles(r.files as typeof files)
+    logEdit(files, r.files as typeof files, { kind: 'text', label: describeTextEdit(selectedEl.tag, selectedEl.text, next), live: { selector: selectedEl.selector, text: selectedEl.text } })
     iframeRef.current?.contentWindow?.postMessage({ type: 'wyber-set-text', selector: selectedEl.selector, text: next }, '*')
     setSelectedEl({ ...selectedEl, text: next.trim() })
     setEditStatus('applied')
@@ -814,6 +834,8 @@ export function PreviewPanel() {
     const r = applyClassEdit(files, selectedEl.loc, workingClasses, nextClasses)
     if (!r.ok) { setEditStatus('notfound'); return }
     persistFiles(r.files as typeof files)
+    const d = describeClassEdit(selectedEl.tag, workingClasses, nextClasses)
+    logEdit(files, r.files as typeof files, { kind: d.kind, label: d.label, live: { selector: selectedEl.selector, className: workingClasses } })
     iframeRef.current?.contentWindow?.postMessage({ type: 'wyber-set-class', selector: selectedEl.selector, className: nextClasses, paint }, '*')
     setWorkingClasses(nextClasses)
     setEditStatus('applied')
@@ -824,6 +846,21 @@ export function PreviewPanel() {
   // painted straight onto the element for instant feedback while the rebuild catches up.
   const applyColor = (prop: 'text' | 'bg', token: string, css?: string) =>
     applyClasses(setColorClass(workingClasses, prop, token), css ? { prop: prop === 'text' ? 'color' : 'backgroundColor', value: css } : undefined)
+
+  // Take one logged edit back: only when that spot is still exactly as the edit left it (see undoEntry).
+  const undoEdit = (entry: EditEntry): 'ok' | 'changed-since' | 'missing-file' => {
+    const r = undoEntry(files as Record<string, never>, entry)
+    if (!r.ok) return r.reason
+    persistFiles(r.files as typeof files)
+    if (project?.id) useVisualEditLog.getState().remove(project.id, entry.id)
+    if (entry.live) {
+      iframeRef.current?.contentWindow?.postMessage(entry.live.className !== undefined
+        ? { type: 'wyber-set-class', selector: entry.live.selector, className: entry.live.className }
+        : { type: 'wyber-set-text', selector: entry.live.selector, text: entry.live.text ?? '' }, '*')
+    }
+    setSelectedEl(null)
+    return 'ok'
+  }
 
   // Structural fallback — routes through the NORMAL chat dispatch (classify →
   // edit lane, standard credit charge), never the free self-heal channel.
@@ -860,6 +897,13 @@ Change requested: ${editInstruction.trim()}`
   }, [selectedEl?.selector]) // eslint-disable-line react-hooks/exhaustive-deps
   const textChips = useMemo(() => buildColorChips(colorSample, 'text'), [colorSample])
   const bgChips = useMemo(() => buildColorChips(colorSample, 'bg'), [colorSample])
+  // Live page health for the picked element, from what the page really shows.
+  const findings = useMemo(() => (selectedEl?.health ? checkHealth(selectedEl.health) : []), [selectedEl])
+  // A chip that would leave the text hard to read is dimmed, and says so.
+  const chipNote = (prop: 'text' | 'bg', css: string) => {
+    const cc = selectedEl?.health ? chipContrast(prop, css, selectedEl.health) : null
+    return { dim: !!cc && !cc.passes, tip: cc && !cc.passes ? ` · ${t('healthChipFail').replace('{ratio}', String(cc.ratio))}` : '' }
+  }
 
   // Esc deselects (the bridge forwards Esc pressed inside the preview).
   useEffect(() => {
@@ -943,6 +987,7 @@ Change requested: ${editInstruction.trim()}`
             {editMode ? t('selectingLabel') : view === 'developer' ? t('selectLabel') : t('clickToChange')}
           </button>
         )}
+        {project?.id && <VisualEditStack projectId={project.id} undo={undoEdit} t={t} />}
         {html && !building && (
           <button onClick={() => build(true)} title={t('rebuildTitle')}
             style={{ background: 'none', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 5, color: '#8797ab', cursor: 'pointer', padding: '2px 8px', fontSize: 12 }}>&#8634;</button>
@@ -1126,8 +1171,8 @@ Change requested: ${editInstruction.trim()}`
                 <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <MicroLabel>{t('textColorLabel')}</MicroLabel>
                   {textChips.map(c => (
-                    <button key={'t' + c.token} onClick={() => applyColor('text', c.token, c.css)} title={`text-${c.token.replace(/^\[|\]$/g, '')}`} aria-label={`text ${c.label}`}
-                      style={{ width: 16, height: 16, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.25)', background: c.css, cursor: 'pointer', padding: 0 }} />
+                    <button key={'t' + c.token} onClick={() => applyColor('text', c.token, c.css)} title={`text-${c.token.replace(/^\[|\]$/g, '')}${chipNote('text', c.css).tip}`} aria-label={`text ${c.label}`}
+                      style={{ width: 16, height: 16, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.25)', background: c.css, cursor: 'pointer', padding: 0, opacity: chipNote('text', c.css).dim ? 0.4 : 1 }} />
                   ))}
                 </span>
               )}
@@ -1135,8 +1180,8 @@ Change requested: ${editInstruction.trim()}`
                 <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <MicroLabel>{t('bgColorLabel')}</MicroLabel>
                   {bgChips.map(c => (
-                    <button key={'b' + c.token} onClick={() => applyColor('bg', c.token, c.css)} title={`bg-${c.token.replace(/^\[|\]$/g, '')}`} aria-label={`background ${c.label}`}
-                      style={{ width: 16, height: 16, borderRadius: 4, border: '1px solid rgba(255,255,255,0.25)', background: c.css, cursor: 'pointer', padding: 0 }} />
+                    <button key={'b' + c.token} onClick={() => applyColor('bg', c.token, c.css)} title={`bg-${c.token.replace(/^\[|\]$/g, '')}${chipNote('bg', c.css).tip}`} aria-label={`background ${c.label}`}
+                      style={{ width: 16, height: 16, borderRadius: 4, border: '1px solid rgba(255,255,255,0.25)', background: c.css, cursor: 'pointer', padding: 0, opacity: chipNote('bg', c.css).dim ? 0.4 : 1 }} />
                   ))}
                 </span>
               )}
@@ -1159,6 +1204,8 @@ Change requested: ${editInstruction.trim()}`
                 )
               })}
             </div>
+
+            <HealthNotes findings={findings} t={t} />
 
             {/* Structural fallback → normal paid edit lane, honestly labeled */}
             <div style={{ display: 'flex', gap: 6 }}>
