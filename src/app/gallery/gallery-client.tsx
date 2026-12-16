@@ -125,9 +125,9 @@ export default function GalleryPage() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 28 }}>
+        <div className="gal-wrap" style={{ display: 'flex', gap: 28 }}>
           {/* Sidebar */}
-          <div style={{ width: 200, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <div className="gal-side" style={{ width: 200, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>Browse by category</div>
 
             {/* Group toggles */}

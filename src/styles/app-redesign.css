@@ -158,3 +158,10 @@ html[data-theme] body h3:not(.rf *, [data-keep-weight], [data-keep-weight] *) { 
 /* editor top bar: full wordmark like every other page, mark only when the bar is tight */
 @media (max-width: 900px) { .ide-root .ed-logo span { display: none; } }
 .ide-root .ed-logo { display: inline-flex; color: var(--app-text); }
+
+/* Phones: the gallery's category column stacks above the cards, and the docs bar keeps only the switch and "Start free". */
+@media (max-width: 700px) {
+  .gal-wrap { flex-direction: column; }
+  .gal-wrap > .gal-side { width: auto !important; max-height: 220px; overflow-y: auto; }
+  .docs-top-r > a[href="/dashboard"] { display: none; }
+}

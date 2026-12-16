@@ -56,7 +56,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div className="docs-top-r" style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>
           <ThemeToggle size={32} />
           <Link href="/dashboard" style={{ fontSize: 12, padding: '6px 13px', borderRadius: 7, border: `1px solid ${BORDER}`, color: 'var(--app-text-2)', textDecoration: 'none', fontWeight: 500, whiteSpace: 'nowrap' }}>
             Dashboard
