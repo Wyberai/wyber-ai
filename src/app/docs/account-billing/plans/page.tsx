@@ -17,7 +17,7 @@ export default function Page() {
               name: 'Starter',
               price: '$29',
               sub: '/month',
-              color: '#22c55e',
+              color: 'var(--app-ok)',
               credits: '450 credits/month',
               items: ['450 monthly credits', 'All 6 products', 'Unlimited projects', 'Email support'],
             },
@@ -25,7 +25,7 @@ export default function Page() {
               name: 'Builder',
               price: '$79',
               sub: '/month',
-              color: '#0EA5E9',
+              color: 'var(--app-accent)',
               credits: '1,500 credits/month',
               items: ['1,500 monthly credits', 'All 6 products', 'Unlimited projects', 'Email support'],
             },
@@ -33,19 +33,19 @@ export default function Page() {
               name: 'Pro',
               price: '$199',
               sub: '/month',
-              color: '#a78bfa',
+              color: 'var(--app-violet)',
               credits: '4,500 credits/month',
               items: ['4,500 monthly credits', 'All 6 products', 'Priority support'],
             },
           ].map(plan => (
-            <div key={plan.name} style={{ background: 'rgba(255,255,255,0.03)', border: `1px solid ${plan.color}40`, borderRadius: 14, padding: '20px 18px' }}>
+            <div key={plan.name} style={{ background: 'color-mix(in srgb, var(--app-text) 3%, transparent)', border: `1px solid color-mix(in srgb, ${plan.color} 25%, transparent)`, borderRadius: 14, padding: '20px 18px' }}>
               <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: plan.color, marginBottom: 8 }}>{plan.name}</div>
-              <div style={{ fontSize: 26, fontWeight: 800, color: '#fff', letterSpacing: '-0.04em', lineHeight: 1 }}>{plan.price}</div>
-              <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)', marginBottom: 12 }}>{plan.sub}</div>
+              <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--app-text)', letterSpacing: '-0.04em', lineHeight: 1 }}>{plan.price}</div>
+              <div style={{ fontSize: 12, color: 'var(--app-text-3)', marginBottom: 12 }}>{plan.sub}</div>
               <div style={{ fontSize: 13, fontWeight: 600, color: plan.color, marginBottom: 12 }}>{plan.credits}</div>
               <ul style={{ paddingLeft: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {plan.items.map(item => (
-                  <li key={item} style={{ fontSize: 13, color: 'rgba(255,255,255,0.65)', display: 'flex', alignItems: 'flex-start', gap: 7 }}>
+                  <li key={item} style={{ fontSize: 13, color: 'var(--app-text-2)', display: 'flex', alignItems: 'flex-start', gap: 7 }}>
                     <span style={{ color: plan.color, flexShrink: 0, marginTop: 1 }}>✓</span>{item}
                   </li>
                 ))}
@@ -53,28 +53,28 @@ export default function Page() {
             </div>
           ))}
         </div>
-        <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)', lineHeight: 1.6 }}>
+        <p style={{ fontSize: 13, color: 'var(--app-text-3)', lineHeight: 1.6 }}>
           Top-up credits are available on all plans and never expire. Done-for-you builds: $99 consultation, $199 simple (24hrs), $399 medium (3 days), $799 complex (1 week).
         </p>
       </DocSection>
 
       <DocSection title="Upgrading your plan">
-        <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
+        <p style={{ fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7 }}>
           Go to <strong>Settings → Billing</strong> and click <strong>Upgrade</strong>. You'll be taken to the checkout page where you can choose monthly or annual billing. After payment, your new credits are available immediately. You'll receive a confirmation email with your receipt.
         </p>
       </DocSection>
 
       <DocSection title="Downgrading or cancelling">
-        <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
+        <p style={{ fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7 }}>
           You can cancel or downgrade at any time in <strong>Settings → Billing</strong>. Your plan stays active until the end of the current billing period — you won't be charged again after that. Any unused monthly credits expire at period end; top-up credits never expire and remain in your balance.
         </p>
       </DocSection>
 
       <Note>You can always see your current plan and next renewal date in Settings → Billing.</Note>
 
-      <div style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between' }}>
-        <Link href="/docs/workflows/templates" style={{ fontSize: 13, color: '#0EA5E9', textDecoration: 'none', fontWeight: 600 }}>← Workflow templates</Link>
-        <Link href="/docs/account-billing/credits" style={{ fontSize: 13, color: '#0EA5E9', textDecoration: 'none', fontWeight: 600 }}>Next: Credits explained →</Link>
+      <div style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', display: 'flex', justifyContent: 'space-between' }}>
+        <Link href="/docs/workflows/templates" style={{ fontSize: 13, color: 'var(--app-accent)', textDecoration: 'none', fontWeight: 600 }}>← Workflow templates</Link>
+        <Link href="/docs/account-billing/credits" style={{ fontSize: 13, color: 'var(--app-accent)', textDecoration: 'none', fontWeight: 600 }}>Next: Credits explained →</Link>
       </div>
     </DocsPage>
   )

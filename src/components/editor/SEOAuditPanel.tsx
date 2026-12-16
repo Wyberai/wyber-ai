@@ -7,7 +7,7 @@ interface Check { id: string; name: string; status: 'pass' | 'fail' | 'warn'; de
 interface Audit { score: number; checks: Check[]; keywords: string[]; aiSearchOptimized: boolean; recommendations: string[]; }
 interface Props { projectUrl?: string; projectFiles?: Record<string, { content: string }>; }
 
-const STATUS_COLOR = { pass: '#34D399', fail: '#EF4444', warn: '#F59E0B' };
+const STATUS_COLOR = { pass: 'var(--app-ok)', fail: 'var(--app-bad)', warn: 'var(--app-warn)' };
 const STATUS_ICON = { pass: '✓', fail: '✗', warn: '⚠' };
 
 export function SEOAuditPanel({ projectUrl, projectFiles }: Props) {
@@ -39,20 +39,20 @@ export function SEOAuditPanel({ projectUrl, projectFiles }: Props) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{t('seoAuditTitle')}</div>
         {audit && (
-          <div style={{ width: 32, height: 32, borderRadius: '50%', background: audit.score >= 70 ? 'rgba(52,211,153,0.15)' : audit.score >= 40 ? 'rgba(245,158,11,0.15)' : 'rgba(239,68,68,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800, color: audit.score >= 70 ? '#34D399' : audit.score >= 40 ? '#F59E0B' : '#EF4444' }}>
+          <div style={{ width: 32, height: 32, borderRadius: '50%', background: audit.score >= 70 ? 'rgba(52,211,153,0.15)' : audit.score >= 40 ? 'rgba(245,158,11,0.15)' : 'rgba(239,68,68,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800, color: audit.score >= 70 ? 'var(--app-ok)' : audit.score >= 40 ? 'var(--app-warn)' : 'var(--app-bad)' }}>
             {audit.score}
           </div>
         )}
       </div>
 
-      <button onClick={runAudit} disabled={loading} style={{ padding: '8px', borderRadius: 8, background: 'var(--sky)', color: '#03111c', fontWeight: 700, fontSize: 12, border: 'none', cursor: loading ? 'wait' : 'pointer', fontFamily: 'inherit' }}>
+      <button onClick={runAudit} disabled={loading} style={{ padding: '8px', borderRadius: 8, background: 'var(--sky)', color: 'var(--app-on-solid)', fontWeight: 700, fontSize: 12, border: 'none', cursor: loading ? 'wait' : 'pointer', fontFamily: 'inherit' }}>
         {loading ? t('seoAuditAuditing') : t('seoAuditRunButton')}
       </button>
 
       {audit && (
         <>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 6 }}>
-            {[[t('seoAuditPassedLabel'), passed, '#34D399'], [t('seoAuditWarningsLabel'), warned, '#F59E0B'], [t('seoAuditFailedLabel'), failed, '#EF4444']].map(([label, count, color]) => (
+            {[[t('seoAuditPassedLabel'), passed, 'var(--app-ok)'], [t('seoAuditWarningsLabel'), warned, 'var(--app-warn)'], [t('seoAuditFailedLabel'), failed, 'var(--app-bad)']].map(([label, count, color]) => (
               <div key={label as string} style={{ padding: '8px', borderRadius: 8, background: 'var(--bg2)', border: '1px solid var(--border)', textAlign: 'center' }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: color as string }}>{count as number}</div>
                 <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 2 }}>{label}</div>
@@ -62,8 +62,8 @@ export function SEOAuditPanel({ projectUrl, projectFiles }: Props) {
 
           {audit.aiSearchOptimized !== undefined && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 10px', borderRadius: 8, background: audit.aiSearchOptimized ? 'rgba(52,211,153,0.08)' : 'rgba(239,68,68,0.08)', border: `1px solid ${audit.aiSearchOptimized ? 'rgba(52,211,153,0.2)' : 'rgba(239,68,68,0.2)'}` }}>
-              <span style={{ fontSize: 13, color: audit.aiSearchOptimized ? '#34D399' : '#EF4444' }}>{audit.aiSearchOptimized ? '✓' : '✗'}</span>
-              <span style={{ fontSize: 11, fontWeight: 600, color: audit.aiSearchOptimized ? '#34D399' : '#EF4444' }}>
+              <span style={{ fontSize: 13, color: audit.aiSearchOptimized ? 'var(--app-ok)' : 'var(--app-bad)' }}>{audit.aiSearchOptimized ? '✓' : '✗'}</span>
+              <span style={{ fontSize: 11, fontWeight: 600, color: audit.aiSearchOptimized ? 'var(--app-ok)' : 'var(--app-bad)' }}>
                 {audit.aiSearchOptimized ? t('seoAuditOptimizedMsg') : t('seoAuditNotOptimizedMsg')}
               </span>
             </div>

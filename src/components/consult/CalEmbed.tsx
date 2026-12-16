@@ -18,7 +18,7 @@ export function CalEmbed({ base, title }: { base: string; title: string }) {
       src={src}
       loading="lazy"
       title={title}
-      style={{ width: '100%', height: 680, border: 'none', display: 'block', background: '#0d141e' }}
+      style={{ width: '100%', height: 680, border: 'none', display: 'block', background: 'var(--app-surface)' }}
     />
   )
 }

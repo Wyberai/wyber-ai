@@ -257,12 +257,12 @@ export default function ReportsPage() {
                   <div style={{ fontSize: 12, color: "#64748b", marginTop: 3 }}>{report.description}</div>
                   <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
                     <span style={{ padding: "2px 8px", background: "#f1f5f9", borderRadius: 4, fontSize: 11, color: "#475569" }}>{report.category}</span>
-                    <span style={{ fontSize: 11, color: "#94a3b8" }}>Last: {report.lastGenerated}</span>
+                    <span style={{ fontSize: 11, color: "#64748b" }}>Last: {report.lastGenerated}</span>
                   </div>
                 </div>
               </div>
               <div style={{ display: "flex", gap: 8, paddingTop: 8, borderTop: "1px solid #f1f5f9" }}>
-                <button onClick={() => handleExport(report, "csv")} disabled={!!generating} style={{ flex: 1, padding: "8px", border: "1.5px solid #e2e8f0", borderRadius: 8, background: generating === csvKey ? "#f8fafc" : "#fff", color: "#0070f2", fontSize: 12, fontWeight: 600, cursor: generating ? "not-allowed" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 4 }}>
+                <button onClick={() => handleExport(report, "csv")} disabled={!!generating} style={{ flex: 1, padding: "8px", border: "1.5px solid #e2e8f0", borderRadius: 8, background: generating === csvKey ? "#f8fafc" : "#fff", color: "#0058c0", fontSize: 12, fontWeight: 600, cursor: generating ? "not-allowed" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 4 }}>
                   {generating === csvKey ? "⏳ Generating..." : "⬇ Export CSV"}
                 </button>
                 <button onClick={() => handleExport(report, "pdf")} disabled={!!generating} style={{ flex: 1, padding: "8px", border: "1.5px solid #e2e8f0", borderRadius: 8, background: generating === pdfKey ? "#f8fafc" : "#fff", color: "#dc2626", fontSize: 12, fontWeight: 600, cursor: generating ? "not-allowed" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 4 }}>

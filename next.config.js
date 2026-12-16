@@ -69,7 +69,9 @@ const nextConfig = {
       // lands there too. (Mixed-case forms are handled in src/proxy.ts: Next
       // matches redirect sources case-insensitively, so a case-only redirect
       // here would loop.)
-      { source: '/expo', destination: '/gujaratexpo', permanent: false },
+      { source: '/expo', destination: '/', permanent: false },
+      { source: '/gujaratexpo', destination: '/', permanent: false }, // archived after the event (docs/archive/gujaratexpo-2026-11)
+      { source: '/Gujaratexpo', destination: '/', permanent: false },
     ]
   },
   async headers() {

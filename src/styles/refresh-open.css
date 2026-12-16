@@ -1,0 +1,70 @@
+/* PROTOTYPE: the logo mark is an app icon and scrolling opens it onto a live build (src/components/refresh/OpenDemo.tsx). One named scroll timeline (--o).
+   The clip box grows from the icon's own position to the full viewport while the scene inside scales up by the same amount on the same timeline, so the
+   scene always fits the box exactly: scene height = box height at every moment (see s0 = icon size / viewport height, set by the one script). */
+.rf .op { position: relative; --S: 25%; --W: 50%; height: 300svh; view-timeline: --o block; }
+.rf .op-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.rf .op-hero { position: absolute; inset: 0; padding-top: clamp(96px, 13vh, 150px); display: grid; align-content: start; justify-items: start; }
+.rf .op-row { display: flex; align-items: center; gap: .16em; font: var(--rf-logo-weight) clamp(56px, 14.6vw, 250px)/.86 var(--rf-logo-font); letter-spacing: -.045em; }
+.rf .op-slot { display: block; width: .94em; height: .94em; flex: none; margin-right: .05em; }
+.rf .op-slot svg { width: 100%; height: 100%; display: block; }
+.rf .op-word i { font-style: normal; color: var(--rf-blue); }
+.rf .op-h1 { margin-top: clamp(14px, 2.4vh, 28px); font: 520 clamp(34px, 5.2vw, 84px)/1 var(--rf-display); letter-spacing: -.05em; }
+.rf .op-h1 em { font-style: normal; color: var(--rf-blue); }
+.rf .op .rf-lede { margin-top: 18px; max-width: 52ch; }
+
+.rf .op-clip { position: absolute; inset: 0; z-index: 5; background: var(--rf-slab); clip-path: inset(var(--iy, 140px) calc(100% - var(--ix, 56px) - var(--ico, 150px)) calc(100% - var(--iy, 140px) - var(--ico, 150px)) var(--ix, 56px) round calc(var(--ico, 150px) * .25)); }
+.rf .op-shadow { position: absolute; z-index: 4; left: var(--ix, 56px); top: var(--iy, 140px); width: var(--ico, 150px); height: var(--ico, 150px); border-radius: calc(var(--ico, 150px) * .25); box-shadow: 0 30px 80px -34px color-mix(in srgb, var(--rf-ink) 55%, transparent); pointer-events: none; }
+.rf .op:not(.op-ready) .op-clip, .rf .op:not(.op-ready) .op-shadow { visibility: hidden; }
+.rf .op-stage { width: 100%; height: 100%; display: grid; place-items: center; background: var(--rf-slab); padding-top: 56px; }
+.rf .op-stage .rt { width: min(1180px, 88vw); }
+/* the scene is always full-viewport size; it starts scaled down and moved so its middle sits on the icon, and ends at scale 1 */
+.rf .op-scene { position: absolute; inset: 0; scale: var(--s0, .167); translate: calc(var(--ix, 56px) + var(--ico, 150px) / 2 - 50%) calc(var(--iy, 140px) + var(--ico, 150px) / 2 - 50%); }
+.rf .op-face { position: absolute; left: var(--ix, 56px); top: var(--iy, 140px); width: var(--ico, 150px); height: var(--ico, 150px); background: #0EA5E9; display: grid; place-items: center; }
+.rf .op-face svg { width: 100%; height: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rf .op-clip, .rf .op-scene, .rf .op-face, .rf .op-hero { animation-timeline: --o; animation-fill-mode: both; animation-timing-function: linear; animation-range: cover var(--S) cover calc(var(--S) + var(--W)); }
+    .rf .op-clip { animation-name: op-clip; animation-timing-function: cubic-bezier(.65, 0, .25, 1); }
+    .rf .op-scene { animation-name: op-scene; animation-timing-function: cubic-bezier(.65, 0, .25, 1); }
+    .rf .op-face { animation-name: op-face; }
+    .rf .op-hero { animation-name: op-hero; }
+    .rf .op-shadow { animation: op-shadow linear both; animation-timeline: --o; animation-range: cover var(--S) cover calc(var(--S) + var(--W)); }
+    @keyframes op-clip { 60%, 100% { clip-path: inset(0px 0px 0px 0px round 0px); } }
+    @keyframes op-scene { 60%, 100% { scale: 1; translate: 0 0; } }
+    @keyframes op-shadow { 0% { opacity: 1; } 18%, 100% { opacity: 0; } }
+    @keyframes op-face { 0% { opacity: 1; } 14%, 100% { opacity: 0; } }
+    @keyframes op-hero { 0% { opacity: 1; translate: 0 0; } 22%, 100% { opacity: 0; translate: 0 -24px; } }
+  }
+}
+@supports not (animation-timeline: view()) { .rf .op { height: auto; } .rf .op-stick { position: relative; height: auto; padding-bottom: 60px; } .rf .op-hero { position: relative; } .rf .op-clip { display: none; } }
+@media (prefers-reduced-motion: reduce) { .rf .op { height: auto; } .rf .op-stick { position: relative; height: auto; padding-bottom: 60px; } .rf .op-hero { position: relative; } .rf .op-clip { display: none; } }
+
+/* ===== the homepage hero (OpenHero.tsx): prompt on the first screen, the build behind the icon ===== */
+.rf .op { height: 190svh; --S: 34.48%; --W: 31.03%; }
+.rf .op-grid { width: 100%; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); margin-top: clamp(10px, 2.2vh, 24px); align-items: start; }
+.rf .op-grid .op-h1 { margin-top: 0; font-size: clamp(36px, 5.2vw, 84px); }
+.rf .op-h1 > span:not(.rf-sr) { display: block; }
+.rf .op-side { min-width: 0; }
+.rf .op-side .rf-lede { max-width: 46ch; }
+@media (max-width: 960px) { .rf .op-grid { grid-template-columns: 1fr; } .rf .op-grid .op-h1 { max-width: none; } }
+.rf .op-fallback { display: none; }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  @keyframes op-hero { 0% { opacity: 1; translate: 0 0; pointer-events: auto; } 8% { pointer-events: none; } 15%, 100% { opacity: 0; translate: 0 -28px; pointer-events: none; } }
+} }
+@supports not (animation-timeline: view()) { .rf .op-fallback { display: block; max-width: 1360px; margin: 0 auto; padding: 24px var(--rf-gut) 60px; } }
+@media (prefers-reduced-motion: reduce) { .rf .op-fallback { display: block; max-width: 1360px; margin: 0 auto; padding: 24px var(--rf-gut) 60px; } }
+/* what the plan version removes: pointer spotlight on the tiles, the ticker and the weight-shifting headline are not part of it */
+.rf-plan .rf-tile::after { display: none; }
+
+/* RACK FOCUS on load: the hero comes into focus piece by piece, like a lens pulling focus, then settles. Opacity, transform and a small blur only. */
+@media (prefers-reduced-motion: no-preference) {
+  .rf .op-row, .rf .op-h1 > span:not(.rf-sr), .rf .op-side .rf-lede, .rf .op-side .rf-prompt, .rf .op-side .rf-fine { animation: op-focus 1.1s var(--rf-ease) both; }
+  .rf .op-row { animation-delay: .05s; }
+  .rf .op-h1 > span:nth-of-type(2) { animation-delay: .25s; } .rf .op-h1 > span:nth-of-type(3) { animation-delay: .35s; } .rf .op-h1 > span:nth-of-type(4) { animation-delay: .45s; }
+  .rf .op-side .rf-lede { animation-delay: .4s; } .rf .op-side .rf-prompt { animation-delay: .55s; } .rf .op-side .rf-fine { animation-delay: .7s; }
+  @keyframes op-focus { from { opacity: 0; filter: blur(12px); translate: 0 16px; } }
+}
+
+/* inside the dark screen the page's ink is the wrong way round: captions and small labels use the light-on-dark ink */
+.rf .op-stage .rt-cap { color: oklch(.76 .02 85); }

@@ -2,11 +2,12 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
 const s = {
-  bg: '#09090b', card: '#111113', border: 'rgba(255,255,255,0.07)',
-  text: '#fafafa', muted: '#71717a', dim: '#52525b',
-  sky: '#0EA5E9', orange: '#f97316', green: '#10b981', violet: '#8b5cf6',
+  bg: '#09090b', card: '#111113', border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
+  text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: '#52525b',
+  sky: 'var(--app-accent)', orange: 'var(--app-warn)', green: '#10b981', violet: 'var(--app-violet)',
 }
 
 export default function GTMMarketPage() {
@@ -33,11 +34,10 @@ export default function GTMMarketPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}`, background: 'rgba(9,9,11,0.92)', backdropFilter: 'blur(16px)', position: 'sticky', top: 0, zIndex: 100 }}>
-        <Link href="/gtm" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}><WyberLogo markSize={24} wordmarkSize={14} /></Link>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
+      <AppTopBar>
         <Link href="/gtm" style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>← GTM</Link>
-      </nav>
+      </AppTopBar>
 
       <div style={{ maxWidth: 960, margin: '0 auto', padding: 'clamp(40px,6vw,72px) clamp(16px,4vw,48px)' }}>
         <div style={{ marginBottom: 32 }}>
@@ -51,7 +51,7 @@ export default function GTMMarketPage() {
             <div style={{ fontSize: 32, marginBottom: 12 }}>🎯</div>
             <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>Set up your ICP first</div>
             <p style={{ fontSize: 13, color: s.muted, marginBottom: 20 }}>We need your ideal customer profile to calculate your market.</p>
-            <Link href="/gtm/setup" style={{ padding: '10px 20px', borderRadius: 8, background: s.orange, color: '#03111c', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>Set up ICP →</Link>
+            <Link href="/gtm/setup" style={{ padding: '10px 20px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>Set up ICP →</Link>
           </div>
         )}
 
@@ -62,7 +62,7 @@ export default function GTMMarketPage() {
               <div style={{ fontSize: 12, color: s.muted }}>Showing estimated figures. Connect your Apollo API key for live counts.</div>
             </div>
             <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-              <a href="https://app.apollo.io/#/settings/integrations/api" target="_blank" rel="noopener noreferrer" style={{ padding: '7px 14px', borderRadius: 7, background: '#f59e0b', color: '#000', fontSize: 12, fontWeight: 700, textDecoration: 'none' }}>Get Apollo key ↗</a>
+              <a href="https://app.apollo.io/#/settings/integrations/api" target="_blank" rel="noopener noreferrer" style={{ padding: '7px 14px', borderRadius: 7, background: 'var(--app-warn)', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, textDecoration: 'none' }}>Get Apollo key ↗</a>
               <Link href="/gtm/settings" style={{ padding: '7px 14px', borderRadius: 7, background: s.card, border: `1px solid ${s.border}`, color: s.muted, fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>Connect →</Link>
             </div>
           </div>
@@ -72,8 +72,8 @@ export default function GTMMarketPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginBottom: 28 }}>
             {[1,2,3].map(i => (
               <div key={i} style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: 10, padding: 24, animation: 'pulse 1.5s infinite' }}>
-                <div style={{ height: 12, background: 'rgba(255,255,255,0.06)', borderRadius: 6, marginBottom: 12, width: '60%' }} />
-                <div style={{ height: 40, background: 'rgba(255,255,255,0.04)', borderRadius: 6, width: '80%' }} />
+                <div style={{ height: 12, background: 'color-mix(in srgb, var(--app-text) 6%, transparent)', borderRadius: 6, marginBottom: 12, width: '60%' }} />
+                <div style={{ height: 40, background: 'color-mix(in srgb, var(--app-text) 4%, transparent)', borderRadius: 6, width: '80%' }} />
               </div>
             ))}
           </div>
@@ -107,7 +107,7 @@ export default function GTMMarketPage() {
                       <div key={item.label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                         <span style={{ fontSize: 13, color: s.text }}>{item.label}</span>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <div style={{ width: 80, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.06)', overflow: 'hidden' }}>
+                          <div style={{ width: 80, height: 4, borderRadius: 2, background: 'color-mix(in srgb, var(--app-text) 6%, transparent)', overflow: 'hidden' }}>
                             <div style={{ height: '100%', width: `${item.pct}%`, background: s.sky, borderRadius: 2 }} />
                           </div>
                           <span style={{ fontSize: 12, color: s.muted, minWidth: 40, textAlign: 'right' }}>{item.count?.toLocaleString()}</span>
@@ -125,7 +125,7 @@ export default function GTMMarketPage() {
                 <div style={{ fontSize: 11, fontWeight: 700, color: s.muted, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 12 }}>Top matching companies</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(200px,1fr))', gap: 8 }}>
                   {tam.top_companies.map((co: any) => (
-                    <div key={co.name} style={{ padding: '10px 12px', borderRadius: 8, background: '#0b0d12', border: `1px solid rgba(255,255,255,0.05)` }}>
+                    <div key={co.name} style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--app-surface)', border: `1px solid color-mix(in srgb, var(--app-text) 5%, transparent)` }}>
                       <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 2 }}>{co.name}</div>
                       <div style={{ fontSize: 11, color: s.muted }}>{co.industry} · {co.size}</div>
                     </div>
@@ -135,7 +135,7 @@ export default function GTMMarketPage() {
             )}
 
             <div style={{ display: 'flex', gap: 10 }}>
-              <Link href="/gtm/leads/import" style={{ flex: 1, padding: '12px 20px', borderRadius: 9, background: s.orange, color: '#03111c', fontSize: 14, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>Import leads from this market →</Link>
+              <Link href="/gtm/leads/import" style={{ flex: 1, padding: '12px 20px', borderRadius: 9, background: s.orange, color: 'var(--app-text)', fontSize: 14, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>Import leads from this market →</Link>
               <Link href="/gtm/campaigns/new" style={{ padding: '12px 20px', borderRadius: 9, background: s.card, border: `1px solid ${s.border}`, color: s.text, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Build campaign</Link>
             </div>
           </>

@@ -57,7 +57,7 @@ export function DirectionCards({ prompt, selectedId, onPick, count = 3, projectT
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <MicroLabel>{t('pickDesignDirectionLabel')}</MicroLabel>
         <button onClick={() => onPick(null)}
-          style={{ fontSize: 10, fontWeight: 600, border: 'none', background: 'transparent', color: selectedId === null ? 'var(--brand-accent, #0EA5E9)' : 'var(--ide-text3)', cursor: 'pointer', padding: 0 }}>
+          style={{ fontSize: 10, fontWeight: 600, border: 'none', background: 'transparent', color: selectedId === null ? 'var(--brand-accent, var(--app-accent))' : 'var(--ide-text3)', cursor: 'pointer', padding: 0 }}>
           {selectedId === null ? `✓ ${t('surpriseMeLabel')}` : t('surpriseMeLabel')}
         </button>
       </div>
@@ -71,7 +71,7 @@ export function DirectionCards({ prompt, selectedId, onPick, count = 3, projectT
               title={pal.vibe}
               style={{
                 display: 'flex', flexDirection: 'column', gap: 6, padding: 7, borderRadius: 10, textAlign: 'left',
-                border: `1.5px solid ${active ? 'var(--brand-accent, #0EA5E9)' : 'var(--ide-border)'}`,
+                border: `1.5px solid ${active ? 'var(--brand-accent, var(--app-accent))' : 'var(--ide-border)'}`,
                 background: 'var(--bg-surface)', cursor: 'pointer',
                 boxShadow: active ? '0 0 12px var(--brand-glow-soft, rgba(14,165,233,0.15))' : 'none',
                 transition: 'all var(--brand-dur-fast, 0.15s) var(--brand-ease, ease)',
@@ -96,7 +96,7 @@ export function DirectionCards({ prompt, selectedId, onPick, count = 3, projectT
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
-                <span style={{ fontSize: 10, fontWeight: 700, color: active ? 'var(--brand-accent, #0EA5E9)' : 'var(--ide-text2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span style={{ fontSize: 10, fontWeight: 700, color: active ? 'var(--brand-accent, var(--app-accent))' : 'var(--ide-text2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {active ? '✓ ' : ''}{pal.label}
                 </span>
                 <MicroLabel style={{ flexShrink: 0 }}>{pal.mode}</MicroLabel>

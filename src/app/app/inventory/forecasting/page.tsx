@@ -10,7 +10,7 @@ const PENDING: Record<string, { qty: number; date: string }> = {
 };
 
 const COLORS: Record<string, string> = {
-  "critical": "#ef4444", "low": "#f59e0b", "healthy": "#22c55e", "overstock": "#8b5cf6", "dead": "#94a3b8",
+  "critical": "#ef4444", "low": "#f59e0b", "healthy": "#22c55e", "overstock": "#8b5cf6", "dead": "#64748b",
 };
 
 function ForecastChart({ forecast30, material, reorderPoint, currentStock, pendingQty, pendingDate }:
@@ -64,13 +64,13 @@ function ForecastChart({ forecast30, material, reorderPoint, currentStock, pendi
       )}
       {/* Y axis labels */}
       {[0, 0.5, 1].map(t => (
-        <text key={t} x={PAD.l - 6} y={PAD.t + cH * (1 - t) + 4} fontSize={9} fill="#94a3b8" textAnchor="end">
+        <text key={t} x={PAD.l - 6} y={PAD.t + cH * (1 - t) + 4} fontSize={9} fill="#64748b" textAnchor="end">
           {(maxV * t).toFixed(0)}
         </text>
       ))}
       {/* X axis labels */}
       {[0, 7, 14, 21, 28].map(d => (
-        <text key={d} x={X(d)} y={H - 4} fontSize={9} fill="#94a3b8" textAnchor="middle">+{d}d</text>
+        <text key={d} x={X(d)} y={H - 4} fontSize={9} fill="#64748b" textAnchor="middle">+{d}d</text>
       ))}
     </svg>
   );
@@ -164,7 +164,7 @@ export default function ForecastingPage() {
               {/* Chart */}
               <div style={{ background: "#fff", borderRadius: 12, padding: "20px", border: "1.5px solid #e2e8f0", marginBottom: 16, overflowX: "auto" }}>
                 <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a", marginBottom: 4 }}>{sel.material} — {sel.description}</div>
-                <div style={{ display: "flex", gap: 16, marginBottom: 12, fontSize: 11, color: "#94a3b8" }}>
+                <div style={{ display: "flex", gap: 16, marginBottom: 12, fontSize: 11, color: "#64748b" }}>
                   <span style={{ display: "flex", alignItems: "center", gap: 4 }}><span style={{ width: 20, height: 2, background: "#0070f2", display: "inline-block" }} />Projected Stock</span>
                   <span style={{ display: "flex", alignItems: "center", gap: 4 }}><span style={{ width: 20, height: 8, background: "#0070f218", display: "inline-block", borderRadius: 2 }} />Confidence Band</span>
                   <span style={{ display: "flex", alignItems: "center", gap: 4 }}><span style={{ width: 20, height: 2, background: "#f59e0b", display: "inline-block", borderStyle: "dashed" }} />Reorder Point</span>

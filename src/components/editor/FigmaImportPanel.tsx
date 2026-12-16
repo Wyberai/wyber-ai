@@ -33,7 +33,7 @@ export function FigmaImportPanel({ onImport }: Props) {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '12px 0' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '16px 20px' }}>
       <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{t('figmaImportHeader')}</div>
       <div style={{ fontSize: 12, color: 'var(--text3)', lineHeight: 1.6 }}>{t('figmaImportDesc')}</div>
 
@@ -55,19 +55,19 @@ export function FigmaImportPanel({ onImport }: Props) {
         )}
       </div>
 
-      <button onClick={importFigma} disabled={loading || !url.trim()} style={{ padding: '9px', borderRadius: 9, background: 'var(--sky)', color: '#03111c', fontWeight: 700, fontSize: 13, border: 'none', cursor: loading ? 'wait' : 'pointer', fontFamily: 'inherit', opacity: !url.trim() ? 0.5 : 1 }}>
+      <button onClick={importFigma} disabled={loading || !url.trim()} style={{ padding: '9px', borderRadius: 9, background: 'var(--sky)', color: 'var(--app-on-solid)', fontWeight: 700, fontSize: 13, border: 'none', cursor: loading ? 'wait' : 'pointer', fontFamily: 'inherit', opacity: !url.trim() ? 0.5 : 1 }}>
         {loading ? t('convertingDesign') : t('importFromFigma')}
       </button>
 
-      {error && <p style={{ color: '#EF4444', fontSize: 12 }}>{error}</p>}
+      {error && <p style={{ color: 'var(--app-bad)', fontSize: 12 }}>{error}</p>}
 
       {result && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ padding: '10px 12px', borderRadius: 9, background: 'rgba(52,211,153,0.06)', border: '1px solid rgba(52,211,153,0.2)' }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: '#34D399', marginBottom: 4 }}>{t('convertedLabel').replace('{fileName}', result.fileName)}</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--app-ok)', marginBottom: 4 }}>{t('convertedLabel').replace('{fileName}', result.fileName)}</div>
             <div style={{ fontSize: 12, color: 'var(--text3)' }}>{t('linesOfCodeGenerated').replace('{count}', String(result.code.split('\n').length))}</div>
           </div>
-          <button onClick={() => onImport(result.code, result.fileName)} style={{ padding: '9px', borderRadius: 9, background: '#34D399', color: '#0B1627', fontWeight: 700, fontSize: 13, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
+          <button onClick={() => onImport(result.code, result.fileName)} style={{ padding: '9px', borderRadius: 9, background: 'var(--app-ok)', color: 'var(--app-on-solid)', fontWeight: 700, fontSize: 13, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
             {t('addToProject')}
           </button>
           <details style={{ fontSize: 12 }}>

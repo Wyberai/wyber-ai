@@ -14,7 +14,7 @@ interface Props {
   onClose: () => void;
 }
 
-const COLORS = ['#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6'];
+const COLORS = ['var(--app-bad)', 'var(--app-warn)', '#10B981', '#3B82F6', 'var(--app-violet)'];
 
 export function ImageAnnotator({ onSubmit, onClose }: Props) {
   const t = useT(EDITOR_DESIGN_STRINGS);
@@ -58,14 +58,14 @@ export function ImageAnnotator({ onSubmit, onClose }: Props) {
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     [...anns, cur].forEach(a => {
       if (!a?.width || !a?.height) return;
-      ctx.strokeStyle = a.color || '#EF4444';
+      ctx.strokeStyle = a.color || 'var(--app-bad)';
       ctx.lineWidth = 2.5;
       ctx.setLineDash([]);
       ctx.strokeRect(a.x!, a.y!, a.width, a.height);
-      ctx.fillStyle = (a.color || '#EF4444') + '22';
+      ctx.fillStyle = (a.color || 'var(--app-bad)') + '22';
       ctx.fillRect(a.x!, a.y!, a.width, a.height);
       if ((a as Annotation).text) {
-        ctx.fillStyle = a.color || '#EF4444';
+        ctx.fillStyle = a.color || 'var(--app-bad)';
         ctx.font = 'bold 12px Inter, system-ui';
         ctx.fillRect(a.x!, a.y! - 18, ctx.measureText((a as Annotation).text).width + 8, 18);
         ctx.fillStyle = '#fff';
@@ -109,7 +109,7 @@ export function ImageAnnotator({ onSubmit, onClose }: Props) {
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+    <div style={{ position: 'fixed', inset: 0, background: 'color-mix(in srgb, var(--app-bg) 70%, transparent)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
       <div style={{ background: 'var(--bg-surface)', borderRadius: 14, width: '100%', maxWidth: 780, maxHeight: '90vh', overflow: 'auto', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid var(--border)' }}>
           <div>
@@ -145,14 +145,14 @@ export function ImageAnnotator({ onSubmit, onClose }: Props) {
                   <div style={{ position: 'absolute', top: (pendingRect?.y || 0) + (pendingRect?.height || 0) + 4, left: pendingRect?.x || 0, background: 'var(--bg-surface)', border: '1px solid var(--sky)', borderRadius: 8, padding: 8, display: 'flex', gap: 6, zIndex: 10, minWidth: 220 }}>
                     <input autoFocus value={labelText} onChange={e => setLabelText(e.target.value)} onKeyDown={e => e.key === 'Enter' && confirmLabel()} placeholder={t('labelThisAreaPlaceholder')}
                       style={{ flex: 1, padding: '5px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-base)', color: 'var(--text-primary)', fontSize: 11, outline: 'none', fontFamily: 'inherit' }} />
-                    <button onClick={confirmLabel} style={{ padding: '5px 10px', borderRadius: 6, background: 'var(--sky)', color: '#03111c', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit' }}>{tc('add')}</button>
+                    <button onClick={confirmLabel} style={{ padding: '5px 10px', borderRadius: 6, background: 'var(--sky)', color: 'var(--app-on-solid)', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit' }}>{tc('add')}</button>
                   </div>
                 )}
               </div>
               {annotations.length > 0 && (
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   {annotations.map((a, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '3px 8px', borderRadius: 20, background: a.color + '22', border: `1px solid ${a.color}44`, fontSize: 11, color: 'var(--text-primary)' }}>
+                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '3px 8px', borderRadius: 20, background: a.color + '22', border: `1px solid color-mix(in srgb, ${a.color} 27%, transparent)`, fontSize: 11, color: 'var(--text-primary)' }}>
                       <div style={{ width: 8, height: 8, borderRadius: '50%', background: a.color }} />{a.text}
                       <button onClick={() => setAnnotations(prev => prev.filter((_, j) => j !== i))} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: 12, padding: '0 2px' }}>✕</button>
                     </div>
@@ -163,7 +163,7 @@ export function ImageAnnotator({ onSubmit, onClose }: Props) {
                 style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-base)', color: 'var(--text-primary)', fontSize: 13, resize: 'none', fontFamily: 'inherit', outline: 'none' }} />
               <div style={{ display: 'flex', gap: 8 }}>
                 <button onClick={onClose} style={{ padding: '9px 16px', borderRadius: 9, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-secondary)', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>{tc('cancel')}</button>
-                <button onClick={handleSubmit} disabled={!prompt.trim()} style={{ flex: 1, padding: '9px', borderRadius: 9, background: 'var(--sky)', color: '#03111c', fontWeight: 700, fontSize: 13, border: 'none', cursor: !prompt.trim() ? 'not-allowed' : 'pointer', fontFamily: 'inherit', opacity: !prompt.trim() ? 0.5 : 1 }}>
+                <button onClick={handleSubmit} disabled={!prompt.trim()} style={{ flex: 1, padding: '9px', borderRadius: 9, background: 'var(--sky)', color: 'var(--app-on-solid)', fontWeight: 700, fontSize: 13, border: 'none', cursor: !prompt.trim() ? 'not-allowed' : 'pointer', fontFamily: 'inherit', opacity: !prompt.trim() ? 0.5 : 1 }}>
                   {t('sendToAiWithAnnotations')}
                 </button>
               </div>

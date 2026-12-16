@@ -49,16 +49,16 @@ export function EnvironmentsPanel({ projectId, publishedUrl }: Props) {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <div style={{ padding: '12px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg2)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-            <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#F59E0B' }} />
+            <div style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--app-warn)' }} />
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{t('testEnvLabel')}</span>
           </div>
           <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 8 }}>{t('testEnvDesc')}</div>
-          <div style={{ fontSize: 10, padding: '2px 7px', borderRadius: 20, background: 'rgba(245,158,11,0.1)', color: '#F59E0B', fontWeight: 600, display: 'inline-block' }}>{t('activeBadge')}</div>
+          <div style={{ fontSize: 10, padding: '2px 7px', borderRadius: 20, background: 'rgba(245,158,11,0.1)', color: 'var(--app-warn)', fontWeight: 600, display: 'inline-block' }}>{t('activeBadge')}</div>
         </div>
 
         <div style={{ padding: '12px', borderRadius: 10, border: `1px solid ${liveEnv ? 'rgba(52,211,153,0.3)' : 'var(--border)'}`, background: liveEnv ? 'rgba(52,211,153,0.04)' : 'var(--bg2)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-            <div style={{ width: 7, height: 7, borderRadius: '50%', background: liveEnv ? '#34D399' : 'var(--text3)' }} />
+            <div style={{ width: 7, height: 7, borderRadius: '50%', background: liveEnv ? 'var(--app-ok)' : 'var(--text3)' }} />
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{t('liveEnvLabel')}</span>
           </div>
           {liveEnv ? (
@@ -72,7 +72,7 @@ export function EnvironmentsPanel({ projectId, publishedUrl }: Props) {
         </div>
       </div>
 
-      <button onClick={promote} disabled={promoting} style={{ padding: '9px', borderRadius: 9, background: 'var(--sky)', color: '#03111c', fontWeight: 700, fontSize: 13, border: 'none', cursor: promoting ? 'wait' : 'pointer', fontFamily: 'inherit' }}>
+      <button onClick={promote} disabled={promoting} style={{ padding: '9px', borderRadius: 9, background: 'var(--sky)', color: 'var(--app-on-solid)', fontWeight: 700, fontSize: 13, border: 'none', cursor: promoting ? 'wait' : 'pointer', fontFamily: 'inherit' }}>
         {promoting ? t('promotingBtn') : t('promoteBtn')}
       </button>
 
@@ -82,7 +82,7 @@ export function EnvironmentsPanel({ projectId, publishedUrl }: Props) {
         </button>
       )}
 
-      {msg && <div style={{ padding: '8px 10px', borderRadius: 8, background: msg.startsWith('✓') ? 'rgba(52,211,153,0.08)' : 'rgba(239,68,68,0.08)', border: `1px solid ${msg.startsWith('✓') ? 'rgba(52,211,153,0.2)' : 'rgba(239,68,68,0.2)'}`, fontSize: 12, color: msg.startsWith('✓') ? '#34D399' : '#EF4444' }}>{msg}</div>}
+      {msg && <div style={{ padding: '8px 10px', borderRadius: 8, background: msg.startsWith('✓') ? 'rgba(52,211,153,0.08)' : 'rgba(239,68,68,0.08)', border: `1px solid ${msg.startsWith('✓') ? 'rgba(52,211,153,0.2)' : 'rgba(239,68,68,0.2)'}`, fontSize: 12, color: msg.startsWith('✓') ? 'var(--app-ok)' : 'var(--app-bad)' }}>{msg}</div>}
     </div>
   );
 }

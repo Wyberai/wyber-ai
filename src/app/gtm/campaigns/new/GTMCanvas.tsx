@@ -10,20 +10,20 @@ import { WyberLogo } from '@/components/shared/WyberLogo'
 import { useRouter } from 'next/navigation'
 
 const s = {
-  bg: '#05080d', card: '#0d141e', border: 'rgba(255,255,255,0.07)',
-  text: '#fafafa', muted: '#8797ab', dim: '#8797ab',
-  sky: '#0EA5E9', orange: '#f97316', green: '#10b981', violet: '#8b5cf6', yellow: '#f59e0b',
+  bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
+  text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: 'var(--app-text-3)',
+  sky: 'var(--app-accent)', orange: 'var(--app-warn)', green: '#10b981', violet: 'var(--app-violet)', yellow: 'var(--app-warn)',
 }
 
 // ─── Node type colours ────────────────────────────────────────────────────────
 const NODE_COLORS: Record<string, string> = {
-  audience: '#8b5cf6', enrich: '#0EA5E9', filter: '#8797ab',
-  email: '#10b981', call: '#f97316', linkedin: '#0077b5',
-  wait: '#8797ab', branch: '#f59e0b', crm: '#ef4444',
-  sdr_employee: '#38bdf8', suppress: '#ef4444', notify: '#8b5cf6',
+  audience: 'var(--app-violet)', enrich: 'var(--app-accent)', filter: 'var(--app-text-3)',
+  email: '#10b981', call: 'var(--app-warn)', linkedin: '#0077b5',
+  wait: 'var(--app-text-3)', branch: 'var(--app-warn)', crm: 'var(--app-bad)',
+  sdr_employee: 'var(--app-accent)', suppress: 'var(--app-bad)', notify: 'var(--app-violet)',
   // Intelligence nodes
-  ab_test: '#ec4899', meeting: '#0EA5E9', intent: '#f59e0b',
-  lead_score: '#22c55e', warmup: '#38bdf8', personalize: '#a855f7',
+  ab_test: '#ec4899', meeting: 'var(--app-accent)', intent: 'var(--app-warn)',
+  lead_score: 'var(--app-ok)', warmup: 'var(--app-accent)', personalize: 'var(--app-violet)',
   visitor: '#06b6d4',
 }
 
@@ -34,25 +34,25 @@ function GTMNode({ data, selected }: NodeProps) {
   return (
     <div style={{
       background: s.card, border: `1.5px solid ${selected ? color : color + '50'}`,
-      borderRadius: 10, minWidth: 180, boxShadow: selected ? `0 0 0 2px ${color}30` : '0 2px 12px rgba(0,0,0,0.5)',
+      borderRadius: 10, minWidth: 180, boxShadow: selected ? `0 0 0 2px color-mix(in srgb, ${color} 19%, transparent)` : '0 2px 12px color-mix(in srgb, var(--app-bg) 50%, transparent)',
       fontFamily: 'var(--font-display)',
     }}>
       <Handle type="target" position={Position.Top} style={{ background: color, border: 'none', width: 10, height: 10 }} />
-      <div style={{ padding: '10px 14px 8px', borderBottom: `1px solid rgba(255,255,255,0.05)`, display: 'flex', alignItems: 'center', gap: 8, background: color + '12', borderRadius: '8px 8px 0 0' }}>
+      <div style={{ padding: '10px 14px 8px', borderBottom: `1px solid color-mix(in srgb, var(--app-text) 5%, transparent)`, display: 'flex', alignItems: 'center', gap: 8, background: color + '12', borderRadius: '8px 8px 0 0' }}>
         <span style={{ fontSize: 16 }}>{d.icon}</span>
         <span style={{ fontSize: 12, fontWeight: 700, color }}>{d.label}</span>
       </div>
       <div style={{ padding: '8px 14px 12px', fontSize: 11, color: s.muted, lineHeight: 1.5 }}>
-        {d.subtitle && <div style={{ color: '#e8eef7', fontWeight: 600, marginBottom: 2 }}>{d.subtitle}</div>}
+        {d.subtitle && <div style={{ color: 'var(--app-text)', fontWeight: 600, marginBottom: 2 }}>{d.subtitle}</div>}
         {d.description && <div>{d.description}</div>}
         {d.type === 'wait' && d.days && <div style={{ color, fontWeight: 700 }}>Wait {d.days} days</div>}
         {d.creditCost && <div style={{ marginTop: 4, fontSize: 11, color: s.yellow, fontWeight: 600 }}>{d.creditCost}</div>}
       </div>
       {/* Branch node gets three bottom ports */}
       {d.type === 'branch' ? (
-        <div style={{ display: 'flex', justifyContent: 'space-around', padding: '6px 12px 10px', borderTop: `1px solid rgba(255,255,255,0.05)` }}>
+        <div style={{ display: 'flex', justifyContent: 'space-around', padding: '6px 12px 10px', borderTop: `1px solid color-mix(in srgb, var(--app-text) 5%, transparent)` }}>
           {['Replied', 'Hot lead', 'No signal'].map((label, i) => {
-            const portColors = [s.green, s.yellow, '#ef4444']
+            const portColors = [s.green, s.yellow, 'var(--app-bad)']
             return (
               <div key={label} style={{ textAlign: 'center' }}>
                 <Handle type="source" position={Position.Bottom} id={`branch-${i}`} style={{ position: 'static', background: portColors[i], border: 'none', width: 8, height: 8, borderRadius: '50%', display: 'inline-block', marginBottom: 2 }} />
@@ -186,7 +186,7 @@ export default function GTMCanvas() {
             {aiLoading ? '✦ Generating...' : '✦ AI suggest flow'}
           </button>
           <Link href="/gtm/campaigns" style={{ padding: '7px 14px', borderRadius: 7, background: 'transparent', border: `1px solid ${s.border}`, color: s.muted, fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>Cancel</Link>
-          <button onClick={saveCampaign} disabled={saving} style={{ padding: '7px 16px', borderRadius: 7, background: s.orange, color: '#03111c', fontSize: 12, fontWeight: 700, cursor: 'pointer', border: 'none' }}>
+          <button onClick={saveCampaign} disabled={saving} style={{ padding: '7px 16px', borderRadius: 7, background: s.orange, color: 'var(--app-text)', fontSize: 12, fontWeight: 700, cursor: 'pointer', border: 'none' }}>
             {saving ? 'Saving...' : 'Save campaign →'}
           </button>
         </div>
@@ -194,10 +194,10 @@ export default function GTMCanvas() {
 
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
         {/* Sidebar */}
-        <div style={{ width: 176, background: '#0f0f11', borderRight: `1px solid ${s.border}`, overflowY: 'auto', padding: '12px 8px', flexShrink: 0 }}>
+        <div style={{ width: 176, background: 'var(--app-surface)', borderRight: `1px solid ${s.border}`, overflowY: 'auto', padding: '12px 8px', flexShrink: 0 }}>
           {SIDEBAR_NODES.map(group => (
             <div key={group.group} style={{ marginBottom: 16 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#8797ab', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 6, paddingLeft: 4 }}>{group.group}</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--app-text-3)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 6, paddingLeft: 4 }}>{group.group}</div>
               {group.items.map(item => (
                 <button key={item.type} onClick={() => addNode(item)} style={{
                   display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '7px 10px',
@@ -210,7 +210,7 @@ export default function GTMCanvas() {
               ))}
             </div>
           ))}
-          <div style={{ marginTop: 12, padding: '10px', borderRadius: 8, background: 'rgba(56,189,248,0.06)', border: '1px solid rgba(56,189,248,0.15)', fontSize: 11, color: '#7dd3fc', lineHeight: 1.5 }}>
+          <div style={{ marginTop: 12, padding: '10px', borderRadius: 8, background: 'rgba(56,189,248,0.06)', border: '1px solid rgba(56,189,248,0.15)', fontSize: 11, color: 'var(--app-accent)', lineHeight: 1.5 }}>
             💡 Drag nodes onto the canvas to connect them. Click any node to edit.
           </div>
         </div>
@@ -229,10 +229,10 @@ export default function GTMCanvas() {
             style={{ background: s.bg }}
             defaultEdgeOptions={{ type: 'smoothstep' }}
           >
-            <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="rgba(255,255,255,0.04)" />
+            <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="color-mix(in srgb, var(--app-text) 4%, transparent)" />
             <Controls style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: 8 }} />
             <Panel position="bottom-center">
-              <div style={{ background: 'rgba(9,9,11,0.85)', border: `1px solid ${s.border}`, borderRadius: 8, padding: '6px 14px', display: 'flex', gap: 16, fontSize: 11, color: s.dim, backdropFilter: 'blur(8px)' }}>
+              <div style={{ background: 'color-mix(in srgb, var(--app-surface) 85%, transparent)', border: `1px solid ${s.border}`, borderRadius: 8, padding: '6px 14px', display: 'flex', gap: 16, fontSize: 11, color: s.dim, backdropFilter: 'blur(8px)' }}>
                 <span>📤 {nodes.filter(n => (n.data as any).type === 'email').length} email steps</span>
                 <span>📞 {nodes.filter(n => (n.data as any).type === 'call').length} call steps</span>
                 <span>⑂ {nodes.filter(n => (n.data as any).type === 'branch').length} branches</span>
@@ -256,7 +256,7 @@ export default function GTMCanvas() {
 
 function NodeEditor({ node, onClose, onChange, onDelete }: { node: any; onClose: () => void; onChange: (id: string, patch: any) => void; onDelete: (id: string) => void }) {
   const d = node.data as any
-  const color = NODE_COLORS[d.type] || '#0EA5E9'
+  const color = NODE_COLORS[d.type] || 'var(--app-accent)'
   const [aiGen, setAiGen] = useState(false)
 
   async function generateContent() {
@@ -281,32 +281,32 @@ function NodeEditor({ node, onClose, onChange, onDelete }: { node: any; onClose:
       {(d.type === 'email') && (
         <>
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Subject line</label>
-          <input value={d.subtitle || ''} onChange={e => onChange(node.id, { subtitle: e.target.value })} placeholder="Subject line..." style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 10 }} />
+          <input value={d.subtitle || ''} onChange={e => onChange(node.id, { subtitle: e.target.value })} placeholder="Subject line..." style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 10 }} />
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Email body</label>
-          <textarea value={d.description || ''} onChange={e => onChange(node.id, { description: e.target.value })} placeholder="Email body..." rows={5} style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', resize: 'vertical', marginBottom: 10 }} />
+          <textarea value={d.description || ''} onChange={e => onChange(node.id, { description: e.target.value })} placeholder="Email body..." rows={5} style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', resize: 'vertical', marginBottom: 10 }} />
         </>
       )}
 
       {(d.type === 'call') && (
         <>
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Call script / talking points</label>
-          <textarea value={d.description || ''} onChange={e => onChange(node.id, { description: e.target.value })} placeholder="Hi {{first_name}}, I'm calling because..." rows={6} style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', resize: 'vertical', marginBottom: 10 }} />
+          <textarea value={d.description || ''} onChange={e => onChange(node.id, { description: e.target.value })} placeholder="Hi {{first_name}}, I'm calling because..." rows={6} style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', resize: 'vertical', marginBottom: 10 }} />
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Target duration (min)</label>
-          <input type="number" value={d.duration || 5} onChange={e => onChange(node.id, { duration: e.target.value })} style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 10 }} />
+          <input type="number" value={d.duration || 5} onChange={e => onChange(node.id, { duration: e.target.value })} style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 10 }} />
         </>
       )}
 
       {(d.type === 'wait') && (
         <>
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Wait days</label>
-          <input type="number" value={d.days || 3} onChange={e => onChange(node.id, { days: Number(e.target.value) })} style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none' }} />
+          <input type="number" value={d.days || 3} onChange={e => onChange(node.id, { days: Number(e.target.value) })} style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none' }} />
         </>
       )}
 
       {(d.type === 'audience' || d.type === 'enrich') && (
         <>
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Description</label>
-          <textarea value={d.description || ''} onChange={e => onChange(node.id, { description: e.target.value })} rows={3} style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', resize: 'vertical', marginBottom: 10 }} />
+          <textarea value={d.description || ''} onChange={e => onChange(node.id, { description: e.target.value })} rows={3} style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', resize: 'vertical', marginBottom: 10 }} />
         </>
       )}
 
@@ -314,15 +314,15 @@ function NodeEditor({ node, onClose, onChange, onDelete }: { node: any; onClose:
         <>
           <div style={{ fontSize: 11, color: s.muted, marginBottom: 8, lineHeight: 1.5 }}>Split traffic between two email variants. Wyber picks the winner after 48h by open rate.</div>
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Variant A — subject</label>
-          <input value={d.subject_a || ''} onChange={e => onChange(node.id, { subject_a: e.target.value })} placeholder="Subject A..." style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }} />
+          <input value={d.subject_a || ''} onChange={e => onChange(node.id, { subject_a: e.target.value })} placeholder="Subject A..." style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }} />
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Variant B — subject</label>
-          <input value={d.subject_b || ''} onChange={e => onChange(node.id, { subject_b: e.target.value })} placeholder="Subject B..." style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }} />
+          <input value={d.subject_b || ''} onChange={e => onChange(node.id, { subject_b: e.target.value })} placeholder="Subject B..." style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }} />
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Split ratio</label>
-          <select value={d.split || '50/50'} onChange={e => onChange(node.id, { split: e.target.value })} style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }}>
+          <select value={d.split || '50/50'} onChange={e => onChange(node.id, { split: e.target.value })} style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }}>
             <option>50/50</option><option>70/30</option><option>80/20</option>
           </select>
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Pick winner after (hrs)</label>
-          <input type="number" value={d.winner_after_hours || 48} onChange={e => onChange(node.id, { winner_after_hours: Number(e.target.value) })} style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none' }} />
+          <input type="number" value={d.winner_after_hours || 48} onChange={e => onChange(node.id, { winner_after_hours: Number(e.target.value) })} style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none' }} />
         </>
       )}
 
@@ -330,9 +330,9 @@ function NodeEditor({ node, onClose, onChange, onDelete }: { node: any; onClose:
         <>
           <div style={{ fontSize: 11, color: s.muted, marginBottom: 8, lineHeight: 1.5 }}>Insert a meeting booking link into the sequence. Wyber detects clicks and marks the lead as converted.</div>
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Calendly / booking URL</label>
-          <input value={d.booking_url || ''} onChange={e => onChange(node.id, { booking_url: e.target.value })} placeholder="https://calendly.com/yourname/30min" style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }} />
+          <input value={d.booking_url || ''} onChange={e => onChange(node.id, { booking_url: e.target.value })} placeholder="https://calendly.com/yourname/30min" style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }} />
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>CTA button text</label>
-          <input value={d.cta_text || 'Book a 30-min call →'} onChange={e => onChange(node.id, { cta_text: e.target.value })} style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none' }} />
+          <input value={d.cta_text || 'Book a 30-min call →'} onChange={e => onChange(node.id, { cta_text: e.target.value })} style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none' }} />
         </>
       )}
 
@@ -340,7 +340,7 @@ function NodeEditor({ node, onClose, onChange, onDelete }: { node: any; onClose:
         <>
           <div style={{ fontSize: 11, color: s.muted, marginBottom: 8, lineHeight: 1.5 }}>Trigger outreach when a buying signal fires — hiring in relevant roles, new funding, or tech stack change.</div>
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Signal type</label>
-          <select value={d.signal_type || 'job_posting'} onChange={e => onChange(node.id, { signal_type: e.target.value })} style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }}>
+          <select value={d.signal_type || 'job_posting'} onChange={e => onChange(node.id, { signal_type: e.target.value })} style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }}>
             <option value="job_posting">Job posting (hiring signal)</option>
             <option value="funding">New funding round</option>
             <option value="tech_change">Tech stack change</option>
@@ -348,7 +348,7 @@ function NodeEditor({ node, onClose, onChange, onDelete }: { node: any; onClose:
             <option value="linkedin_engage">LinkedIn engagement spike</option>
           </select>
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Keywords to watch</label>
-          <input value={d.keywords || ''} onChange={e => onChange(node.id, { keywords: e.target.value })} placeholder="e.g. sales engineer, GTM, RevOps" style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none' }} />
+          <input value={d.keywords || ''} onChange={e => onChange(node.id, { keywords: e.target.value })} placeholder="e.g. sales engineer, GTM, RevOps" style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none' }} />
         </>
       )}
 
@@ -356,7 +356,7 @@ function NodeEditor({ node, onClose, onChange, onDelete }: { node: any; onClose:
         <>
           <div style={{ fontSize: 11, color: s.muted, marginBottom: 8, lineHeight: 1.5 }}>Score each lead 0–100 based on fit + engagement. Only route leads above the threshold to the next step.</div>
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Score threshold (min to pass)</label>
-          <input type="number" min={0} max={100} value={d.threshold || 60} onChange={e => onChange(node.id, { threshold: Number(e.target.value) })} style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }} />
+          <input type="number" min={0} max={100} value={d.threshold || 60} onChange={e => onChange(node.id, { threshold: Number(e.target.value) })} style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }} />
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Scoring factors</label>
           {['ICP title match', 'Company size fit', 'Email opened', 'Visited website', 'Intent signal fired'].map(f => (
             <label key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: s.muted, marginBottom: 6, cursor: 'pointer' }}>
@@ -371,21 +371,21 @@ function NodeEditor({ node, onClose, onChange, onDelete }: { node: any; onClose:
         <>
           <div style={{ fontSize: 11, color: s.muted, marginBottom: 8, lineHeight: 1.5 }}>Check domain health before sending. Wyber verifies SPF/DKIM/DMARC and warns if inbox placement is at risk.</div>
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Sending domain</label>
-          <input value={d.domain || ''} onChange={e => onChange(node.id, { domain: e.target.value })} placeholder="mail.yourcompany.com" style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }} />
+          <input value={d.domain || ''} onChange={e => onChange(node.id, { domain: e.target.value })} placeholder="mail.yourcompany.com" style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }} />
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Daily send cap (recommended: start low)</label>
-          <input type="number" value={d.daily_cap || 50} onChange={e => onChange(node.id, { daily_cap: Number(e.target.value) })} style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none' }} />
+          <input type="number" value={d.daily_cap || 50} onChange={e => onChange(node.id, { daily_cap: Number(e.target.value) })} style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none' }} />
         </>
       )}
 
       {d.type === 'visitor' && (
         <>
           <div style={{ fontSize: 11, color: s.muted, marginBottom: 8, lineHeight: 1.5 }}>De-anonymise website visitors. Add the Wyber tracking pixel to your site and trigger sequences when target companies visit.</div>
-          <div style={{ background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '10px 12px', marginBottom: 8 }}>
-            <div style={{ fontSize: 11, color: '#8797ab', marginBottom: 4 }}>Tracking pixel (paste into {'<head>'})</div>
-            <code style={{ fontSize: 11, color: '#38bdf8', wordBreak: 'break-all' }}>{'<script src="https://wyberai.com/pixel.js" data-key="YOUR_KEY"></script>'}</code>
+          <div style={{ background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '10px 12px', marginBottom: 8 }}>
+            <div style={{ fontSize: 11, color: 'var(--app-text-3)', marginBottom: 4 }}>Tracking pixel (paste into {'<head>'})</div>
+            <code style={{ fontSize: 11, color: 'var(--app-accent)', wordBreak: 'break-all' }}>{'<script src="https://wyberai.com/pixel.js" data-key="YOUR_KEY"></script>'}</code>
           </div>
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginBottom: 4 }}>Min pages visited before trigger</label>
-          <input type="number" value={d.min_pages || 2} onChange={e => onChange(node.id, { min_pages: Number(e.target.value) })} style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none' }} />
+          <input type="number" value={d.min_pages || 2} onChange={e => onChange(node.id, { min_pages: Number(e.target.value) })} style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none' }} />
         </>
       )}
 
@@ -400,7 +400,7 @@ function NodeEditor({ node, onClose, onChange, onDelete }: { node: any; onClose:
             </label>
           ))}
           <label style={{ display: 'block', fontSize: 11, color: s.muted, marginTop: 8, marginBottom: 4 }}>Personalisation tone</label>
-          <select value={d.tone || 'concise'} onChange={e => onChange(node.id, { tone: e.target.value })} style={{ width: '100%', background: '#05080d', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none' }}>
+          <select value={d.tone || 'concise'} onChange={e => onChange(node.id, { tone: e.target.value })} style={{ width: '100%', background: 'var(--app-bg)', border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, fontFamily: 'inherit', outline: 'none' }}>
             <option value="concise">Concise &amp; direct</option>
             <option value="friendly">Friendly &amp; warm</option>
             <option value="executive">Executive &amp; formal</option>
@@ -414,7 +414,7 @@ function NodeEditor({ node, onClose, onChange, onDelete }: { node: any; onClose:
         </button>
       )}
 
-      <button onClick={() => onDelete(node.id)} style={{ width: '100%', padding: '9px', borderRadius: 8, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: '#ef4444', fontSize: 12, fontWeight: 600, cursor: 'pointer', marginTop: 12 }}>
+      <button onClick={() => onDelete(node.id)} style={{ width: '100%', padding: '9px', borderRadius: 8, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: 'var(--app-bad)', fontSize: 12, fontWeight: 600, cursor: 'pointer', marginTop: 12 }}>
         Delete this node
       </button>
     </div>

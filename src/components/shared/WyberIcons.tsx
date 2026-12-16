@@ -2,7 +2,7 @@
 // Sky-blue flavored, exclusively designed for WyberAi
 // Usage: import { IconApps, IconAgents, IconFlows } from '@/components/shared/WyberIcons'
 
-const BRAND = '#0EA5E9'
+const BRAND = 'var(--app-accent)'
 const BRAND_DIM = 'rgba(14,165,233,0.15)'
 
 interface IconProps {
@@ -132,7 +132,7 @@ export function IconAction({ size = 16, color = BRAND, style }: IconProps) {
   )
 }
 
-export function IconCondition({ size = 16, color = '#f59e0b', style }: IconProps) {
+export function IconCondition({ size = 16, color = 'var(--app-warn)', style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style}>
       <path d="M12 2L22 12L12 22L2 12Z" fill={color} opacity="0.8"/>
@@ -141,7 +141,7 @@ export function IconCondition({ size = 16, color = '#f59e0b', style }: IconProps
   )
 }
 
-export function IconEnd({ size = 16, color = '#22c55e', style }: IconProps) {
+export function IconEnd({ size = 16, color = 'var(--app-ok)', style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style}>
       <circle cx="12" cy="12" r="9" fill={color} opacity="0.85"/>
@@ -178,7 +178,7 @@ export function IconArrowUp({ size = 16, color = 'currentColor', style }: IconPr
   )
 }
 
-export function IconCheck({ size = 16, color = '#22c55e', style }: IconProps) {
+export function IconCheck({ size = 16, color = 'var(--app-ok)', style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={style}>
       <polyline points="20,6 9,17 4,12"/>
@@ -186,7 +186,7 @@ export function IconCheck({ size = 16, color = '#22c55e', style }: IconProps) {
   )
 }
 
-export function IconTrash({ size = 16, color = '#ef4444', style }: IconProps) {
+export function IconTrash({ size = 16, color = 'var(--app-bad)', style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" style={style}>
       <polyline points="3,6 5,6 21,6"/>

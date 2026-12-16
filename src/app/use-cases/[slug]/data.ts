@@ -25,7 +25,7 @@ export const USE_CASES: UseCase[] = [
     metaDesc: 'Generate a full React Native + Expo mobile app from plain English in minutes. Runs on iOS and Android. No coding knowledge needed.',
     pillar: 'mobile',
     pillarLabel: 'Mobile Apps',
-    pillarColor: '#8b5cf6',
+    pillarColor: 'var(--app-violet)',
     tagline: 'Describe your app. Get production-ready React Native code. Preview on your phone in 60 seconds.',
     body: [
       'Building a mobile app used to mean hiring an iOS developer, an Android developer, and waiting months for a first build. WyberAi changes that entirely.',
@@ -89,7 +89,7 @@ export const USE_CASES: UseCase[] = [
     metaDesc: 'Build a complete SaaS product with auth, database, payments, and dashboard — from plain English, no coding required. Launch in days, not months.',
     pillar: 'web',
     pillarLabel: 'Web Apps',
-    pillarColor: '#0EA5E9',
+    pillarColor: 'var(--app-accent)',
     tagline: 'Describe your SaaS. Get auth, database, dashboard, and deploy URL — in minutes.',
     body: [
       'Launching a SaaS product used to mean months of development, a technical co-founder, and significant upfront investment. WyberAi changes the economics entirely.',
@@ -121,7 +121,7 @@ export const USE_CASES: UseCase[] = [
     metaDesc: 'Build multi-step workflow automations that connect your apps, apply AI reasoning, and run automatically — without writing code. 250+ integrations.',
     pillar: 'workflows',
     pillarLabel: 'Workflows',
-    pillarColor: '#f59e0b',
+    pillarColor: 'var(--app-warn)',
     tagline: 'Describe "when X happens, do Y." WyberAi builds the automation and runs it for you.',
     body: [
       'Workflow automation used to mean learning Zapier, Make, or n8n — platforms with steep learning curves and limited AI capabilities. WyberAi\'s workflow builder works differently: describe what you want in plain English and it generates the full automation.',
@@ -153,7 +153,7 @@ export const USE_CASES: UseCase[] = [
     metaDesc: 'Build a complete web app — dashboard, auth, database, deploy — from plain English. The best no-code web app builder powered by AI.',
     pillar: 'web',
     pillarLabel: 'Web Apps',
-    pillarColor: '#0EA5E9',
+    pillarColor: 'var(--app-accent)',
     tagline: 'The no-code web app builder that generates complete full-stack apps — not just UI components.',
     body: [
       'Most "no-code" tools build one part of an app. WyberAi builds the whole thing: UI, routing, state management, a connected database, authentication, and a deployment URL — all from a plain English description.',
@@ -185,7 +185,7 @@ export const USE_CASES: UseCase[] = [
     metaDesc: 'The AI app builder that builds web apps and mobile apps from plain English. No code, no waiting: describe it, preview it, and ship it today.',
     pillar: 'web',
     pillarLabel: 'Web Apps',
-    pillarColor: '#0EA5E9',
+    pillarColor: 'var(--app-accent)',
     tagline: 'The AI app builder that ships web + mobile apps from plain English — with fresh code, self-healing builds, and 68 connectors.',
     body: [
       'Most AI app builders generate web-only UI components. WyberAi builds complete full-stack web apps and mobile apps — from the same workspace, from plain English.',
@@ -217,7 +217,7 @@ export const USE_CASES: UseCase[] = [
     metaDesc: 'WyberAi builds apps on a real Supabase database and runs a live Row Level Security scan, probing it like an attacker would, the moment you publish.',
     pillar: 'web',
     pillarLabel: 'Web Apps',
-    pillarColor: '#0EA5E9',
+    pillarColor: 'var(--app-accent)',
     tagline: 'AI-generated apps ship with real user data. WyberAi checks your database is actually locked down the moment you publish.',
     body: [
       'Most AI app builders generate a database and authentication, then stop. They never check whether the security rules they wrote actually work. If Row Level Security is misconfigured, every user\'s private data is exposed to every other user — and nothing in the build process tells you.',

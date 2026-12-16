@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Connectors: link your app to 68 serv
 // used to pull the real brand logo from logos.composio.dev. Entries without
 // one are `soon: true` and have no real logo source either.
 const CONNECTORS = [
-  { name:'Airtable', icon:'⬡', color:'#F59E0B', cat:'Data', slug:'airtable' },
+  { name:'Airtable', icon:'⬡', color:'var(--app-warn)', cat:'Data', slug:'airtable' },
   { name:'Notion', icon:'◈', color:'#374151', cat:'Data', slug:'notion' },
   { name:'Supabase', icon:'⚡', color:'#3ECF8E', cat:'Data', slug:'supabase' },
   { name:'BigQuery', icon:'◉', color:'#4285F4', cat:'Data', soon:true },
@@ -26,7 +26,7 @@ const CONNECTORS = [
   { name:'Pipedrive', icon:'◑', color:'#1A73E8', cat:'CRM', slug:'pipedrive' },
   { name:'Dynamics 365', icon:'◈', color:'#0078D4', cat:'CRM', slug:'dynamics365' },
   { name:'Slack', icon:'⬢', color:'#4A154B', cat:'Comms', slug:'slack' },
-  { name:'Resend', icon:'✉', color:'#0EA5E9', cat:'Comms', slug:'resend' },
+  { name:'Resend', icon:'✉', color:'var(--app-accent)', cat:'Comms', slug:'resend' },
   { name:'Mailgun', icon:'📬', color:'#F06B0E', cat:'Comms', soon:true },
   { name:'Brevo', icon:'◆', color:'#0092FF', cat:'Comms', slug:'brevo' },
   { name:'Twilio', icon:'📱', color:'#F22F46', cat:'Comms', soon:true },
@@ -44,7 +44,7 @@ const CONNECTORS = [
   { name:'NetSuite', icon:'◒', color:'#EA7600', cat:'Finance', slug:'netsuite' },
   { name:'OpenAI', icon:'✦', color:'#10A37F', cat:'AI', slug:'openai' },
   { name:'Anthropic', icon:'◎', color:'#D4A574', cat:'AI', soon:true },
-  { name:'ElevenLabs', icon:'🎙', color:'#c084fc', cat:'AI', slug:'elevenlabs', url:'https://try.elevenlabs.io/si0z5cfaw6nq' },
+  { name:'ElevenLabs', icon:'🎙', color:'var(--app-violet)', cat:'AI', slug:'elevenlabs', url:'https://try.elevenlabs.io/si0z5cfaw6nq' },
   { name:'Perplexity', icon:'🔎', color:'#20B2AA', cat:'AI', soon:true },
   { name:'Replicate', icon:'◈', color:'#374151', cat:'AI', slug:'replicate' },
   { name:'GitHub', icon:'⌥', color:'#24292E', cat:'Dev', slug:'github' },
@@ -108,7 +108,7 @@ export default function ConnectorsPage() {
                 </div>
               </>
             )
-            const style = { padding:'14px 16px', display:'flex', alignItems:'center', gap:10, opacity: c.soon ? 0.5 : 1 } as const
+            const style = { padding:'14px 16px', display:'flex', alignItems:'center', gap:10, opacity: c.soon ? 0.85 : 1 } as const
             return (c as any).url
               ? <a key={c.name} href={(c as any).url} target="_blank" rel="noopener noreferrer" className="wy-card" style={{ ...style, textDecoration:'none', color:'inherit' }}>{inner}</a>
               : <div key={c.name} className="wy-card" style={style}>{inner}</div>

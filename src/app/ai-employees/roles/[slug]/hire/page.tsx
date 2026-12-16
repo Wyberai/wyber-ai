@@ -3,9 +3,10 @@ import Link from 'next/link'
 import { use, useState, useEffect } from 'react'
 import { getRoleBySlug } from '@/lib/employee-roles'
 import { WyberLogo } from '@/components/shared/WyberLogo'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
-const s = { bg: '#05080d', card: '#0d141e', border: '#1b2a3b', text: '#e8eef7', muted: '#8797ab', dim: '#8797ab' }
-const SKY = '#0EA5E9'
+const s = { bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'var(--app-line)', text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: 'var(--app-text-3)' }
+const SKY = 'var(--app-accent)'
 
 export default function HireRequestPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params)
@@ -46,11 +47,10 @@ export default function HireRequestPage({ params }: { params: Promise<{ slug: st
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
-      <nav style={{ borderBottom: `1px solid ${s.border}`, padding: '0 32px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href={`/ai-employees/${slug === 'marketing-manager' ? 'marketing-manager' : `roles/${slug}`}`} style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none' }}><WyberLogo markSize={24} wordmarkSize={14} /></Link>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
+      <AppTopBar>
         <Link href={`/ai-employees/roles/${slug}/interview`} style={{ fontSize: 12, color: s.muted, textDecoration: 'none' }}>← Interview first</Link>
-      </nav>
+      </AppTopBar>
 
       <div style={{ maxWidth: 520, margin: '0 auto', padding: '48px 32px' }}>
         {done ? (
@@ -65,7 +65,7 @@ export default function HireRequestPage({ params }: { params: Promise<{ slug: st
         ) : (
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 8 }}>
-              <div style={{ width: 52, height: 52, borderRadius: 14, background: accent + '15', border: `2px solid ${accent}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26 }}>{role.emoji}</div>
+              <div style={{ width: 52, height: 52, borderRadius: 14, background: accent + '15', border: `2px solid color-mix(in srgb, ${accent} 19%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26 }}>{role.emoji}</div>
               <div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: accent, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{role.department}</div>
                 <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 800, margin: 0 }}>Hire a {role.title}</h1>
@@ -73,10 +73,10 @@ export default function HireRequestPage({ params }: { params: Promise<{ slug: st
             </div>
 
             {/* Live price */}
-            <div style={{ margin: '22px 0', padding: 18, borderRadius: 14, background: accent + '0d', border: `1px solid ${accent}30` }}>
+            <div style={{ margin: '22px 0', padding: 18, borderRadius: 14, background: accent + '0d', border: `1px solid color-mix(in srgb, ${accent} 19%, transparent)` }}>
               <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: 13, color: s.muted }}>Current price</span>
-                <span style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 800, color: '#fff' }}>{price?.priceLabel ?? '…'}</span>
+                <span style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 800, color: 'var(--app-text)' }}>{price?.priceLabel ?? '…'}</span>
               </div>
               <p style={{ fontSize: 12, color: s.muted, margin: '8px 0 0', lineHeight: 1.5 }}>Billed monthly. You&apos;re only charged once your hire is approved and you complete payment.</p>
             </div>
@@ -95,8 +95,8 @@ export default function HireRequestPage({ params }: { params: Promise<{ slug: st
                 <label style={lbl}>Anything we should know? (optional)</label>
                 <textarea value={note} onChange={e => setNote(e.target.value)} rows={3} placeholder="What you'd want them focused on first…" style={{ ...inp, resize: 'vertical' }} />
               </div>
-              {error && <p style={{ fontSize: 13, color: '#ef4444', margin: 0 }}>{error}</p>}
-              <button type="submit" disabled={submitting} style={{ padding: '14px', borderRadius: 11, background: submitting ? '#14202e' : SKY, border: 'none', color: submitting ? s.dim : '#fff', fontSize: 15, fontWeight: 700, cursor: submitting ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>
+              {error && <p style={{ fontSize: 13, color: 'var(--app-bad)', margin: 0 }}>{error}</p>}
+              <button type="submit" disabled={submitting} style={{ padding: '14px', borderRadius: 11, background: submitting ? 'var(--app-raised)' : SKY, border: 'none', color: submitting ? s.dim : '#fff', fontSize: 15, fontWeight: 700, cursor: submitting ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>
                 {submitting ? 'Taking you to checkout…' : `Continue to payment — ${price?.priceLabel ?? ''}`}
               </button>
               <p style={{ fontSize: 11, color: s.dim, textAlign: 'center' }}>Secure monthly payment via Dodo. Your employee activates the moment payment succeeds.</p>
@@ -109,5 +109,5 @@ export default function HireRequestPage({ params }: { params: Promise<{ slug: st
   )
 }
 
-const lbl: React.CSSProperties = { display: 'block', fontSize: 13, fontWeight: 700, color: '#e8eef7', marginBottom: 4 }
-const inp: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: '#0d141e', border: '1px solid #2a2a35', borderRadius: 10, padding: '11px 14px', fontSize: 14, color: '#e8eef7', outline: 'none', fontFamily: 'inherit' }
+const lbl: React.CSSProperties = { display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--app-text)', marginBottom: 4 }
+const inp: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: 'var(--app-surface)', border: '1px solid var(--app-line-2)', borderRadius: 10, padding: '11px 14px', fontSize: 14, color: 'var(--app-text)', outline: 'none', fontFamily: 'inherit' }

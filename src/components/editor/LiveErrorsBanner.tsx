@@ -79,7 +79,7 @@ export function LiveErrorsBanner({ projectId }: { projectId: string }) {
   return (
     <div style={{ ...wrap, flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ width: 8, height: 8, borderRadius: 99, background: '#ef4444', flexShrink: 0 }} />
+        <span style={{ width: 8, height: 8, borderRadius: 99, background: 'var(--app-bad)', flexShrink: 0 }} />
         <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ide-text)', flex: 1 }}>
           Visitors hit an error on your live app
         </span>
@@ -92,7 +92,7 @@ export function LiveErrorsBanner({ projectId }: { projectId: string }) {
         {message}
       </code>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <button onClick={fix} style={{ background: '#ef4444', color: '#03111c', border: 'none', borderRadius: 7, padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+        <button onClick={fix} style={{ background: 'var(--app-bad)', color: 'var(--app-on-solid)', border: 'none', borderRadius: 7, padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
           Fix it
         </button>
         {alerts.length > 1 && (

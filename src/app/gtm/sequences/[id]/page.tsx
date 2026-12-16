@@ -2,11 +2,12 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
 import { getTemplateById } from '@/lib/gtm-sequence-templates'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
 const s = {
-  bg: '#05080d', card: '#0d141e', border: 'rgba(255,255,255,0.07)',
-  text: '#fafafa', muted: '#8797ab', dim: '#8797ab',
-  orange: '#f97316', green: '#10b981', yellow: '#f59e0b', sky: '#0EA5E9', violet: '#8b5cf6',
+  bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
+  text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: 'var(--app-text-3)',
+  orange: 'var(--app-warn)', green: '#10b981', yellow: 'var(--app-warn)', sky: 'var(--app-accent)', violet: 'var(--app-violet)',
 }
 
 const STEP_CONFIG: Record<string, { icon: string; color: string; label: string; pill: string }> = {
@@ -39,14 +40,13 @@ export default async function SequenceDetailPage({ params }: { params: Promise<{
   const liSteps    = template.steps.filter(s => s.type === 'linkedin')
 
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}`, background: 'rgba(9,9,11,0.92)', backdropFilter: 'blur(16px)', position: 'sticky', top: 0, zIndex: 100 }}>
-        <Link href="/gtm" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}><WyberLogo markSize={24} wordmarkSize={14} /></Link>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
+      <AppTopBar>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <Link href="/gtm/campaigns/new" style={{ padding: '7px 14px', borderRadius: 8, background: s.orange, color: '#03111c', fontSize: 12, fontWeight: 700, textDecoration: 'none' }}>Use on canvas →</Link>
+          <Link href="/gtm/campaigns/new" style={{ padding: '7px 14px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 12, fontWeight: 700, textDecoration: 'none' }}>Use on canvas →</Link>
           <Link href="/gtm/sequences" style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>← Sequences</Link>
         </div>
-      </nav>
+      </AppTopBar>
 
       <div style={{ maxWidth: 840, margin: '0 auto', padding: 'clamp(40px,6vw,72px) clamp(16px,4vw,48px)' }}>
         {/* Header */}
@@ -60,10 +60,10 @@ export default async function SequenceDetailPage({ params }: { params: Promise<{
             <div style={{ padding: '5px 12px', borderRadius: 20, background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.25)', fontSize: 12, color: s.green, fontWeight: 700 }}>
               📈 {template.avg_reply_rate} avg reply rate
             </div>
-            <div style={{ padding: '5px 12px', borderRadius: 20, background: 'rgba(255,255,255,0.04)', border: `1px solid ${s.border}`, fontSize: 12, color: s.muted }}>
+            <div style={{ padding: '5px 12px', borderRadius: 20, background: 'color-mix(in srgb, var(--app-text) 4%, transparent)', border: `1px solid ${s.border}`, fontSize: 12, color: s.muted }}>
               🎯 Goal: {template.goal}
             </div>
-            <div style={{ padding: '5px 12px', borderRadius: 20, background: 'rgba(255,255,255,0.04)', border: `1px solid ${s.border}`, fontSize: 12, color: s.muted }}>
+            <div style={{ padding: '5px 12px', borderRadius: 20, background: 'color-mix(in srgb, var(--app-text) 4%, transparent)', border: `1px solid ${s.border}`, fontSize: 12, color: s.muted }}>
               {template.steps.length} touches · {Math.max(...template.steps.map(s => s.day))} days
             </div>
           </div>
@@ -91,7 +91,7 @@ export default async function SequenceDetailPage({ params }: { params: Promise<{
                   {tool} ↗
                 </a>
               ) : (
-                <span key={tool} style={{ padding: '6px 12px', borderRadius: 8, background: 'rgba(255,255,255,0.04)', border: `1px solid ${s.border}`, fontSize: 12, color: s.muted }}>
+                <span key={tool} style={{ padding: '6px 12px', borderRadius: 8, background: 'color-mix(in srgb, var(--app-text) 4%, transparent)', border: `1px solid ${s.border}`, fontSize: 12, color: s.muted }}>
                   {tool}
                 </span>
               )
@@ -115,11 +115,11 @@ export default async function SequenceDetailPage({ params }: { params: Promise<{
               <div key={idx} style={{ display: 'flex', gap: 0 }}>
                 {/* Timeline line */}
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 40, flexShrink: 0 }}>
-                  <div style={{ width: 32, height: 32, borderRadius: '50%', background: cfg.color + '18', border: `1.5px solid ${cfg.color}40`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, flexShrink: 0, zIndex: 1 }}>
+                  <div style={{ width: 32, height: 32, borderRadius: '50%', background: cfg.color + '18', border: `1.5px solid color-mix(in srgb, ${cfg.color} 25%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, flexShrink: 0, zIndex: 1 }}>
                     {cfg.icon}
                   </div>
                   {idx < template.steps.length - 1 && (
-                    <div style={{ width: 1.5, flex: 1, background: `linear-gradient(to bottom, ${cfg.color}30, ${s.border})`, minHeight: 20 }} />
+                    <div style={{ width: 1.5, flex: 1, background: `linear-gradient(to bottom, color-mix(in srgb, ${cfg.color} 19%, transparent), ${s.border})`, minHeight: 20 }} />
                   )}
                 </div>
 
@@ -142,7 +142,7 @@ export default async function SequenceDetailPage({ params }: { params: Promise<{
                         <div style={{ fontSize: 12, fontWeight: 700, color: s.muted, marginBottom: 4 }}>Subject</div>
                         <div style={{ fontSize: 13, fontWeight: 700, color: s.text, marginBottom: 12, fontStyle: 'italic' }}>{step.subject}</div>
                         <div style={{ fontSize: 12, fontWeight: 700, color: s.muted, marginBottom: 4 }}>Body</div>
-                        <pre style={{ margin: 0, fontSize: 12, color: '#d4d4d8', lineHeight: 1.7, whiteSpace: 'pre-wrap', fontFamily: 'var(--font-display)' }}>{step.body}</pre>
+                        <pre style={{ margin: 0, fontSize: 12, color: 'var(--app-text-2)', lineHeight: 1.7, whiteSpace: 'pre-wrap', fontFamily: 'var(--font-display)' }}>{step.body}</pre>
                       </>
                     )}
 
@@ -150,7 +150,7 @@ export default async function SequenceDetailPage({ params }: { params: Promise<{
                     {step.type === 'call' && (
                       <>
                         <div style={{ fontSize: 12, fontWeight: 700, color: s.muted, marginBottom: 4 }}>Call script</div>
-                        <pre style={{ margin: 0, fontSize: 12, color: '#d4d4d8', lineHeight: 1.7, whiteSpace: 'pre-wrap', fontFamily: 'var(--font-display)', marginBottom: step.note ? 12 : 0 }}>{step.script}</pre>
+                        <pre style={{ margin: 0, fontSize: 12, color: 'var(--app-text-2)', lineHeight: 1.7, whiteSpace: 'pre-wrap', fontFamily: 'var(--font-display)', marginBottom: step.note ? 12 : 0 }}>{step.script}</pre>
                         {step.duration_min && (
                           <div style={{ fontSize: 11, color: s.muted, marginTop: 8 }}>⏱ Target: {step.duration_min} min call</div>
                         )}
@@ -161,7 +161,7 @@ export default async function SequenceDetailPage({ params }: { params: Promise<{
                     {step.type === 'linkedin' && (
                       <>
                         <div style={{ fontSize: 12, fontWeight: 700, color: s.muted, marginBottom: 4 }}>Message copy</div>
-                        <pre style={{ margin: 0, fontSize: 12, color: '#d4d4d8', lineHeight: 1.7, whiteSpace: 'pre-wrap', fontFamily: 'var(--font-display)' }}>{step.message}</pre>
+                        <pre style={{ margin: 0, fontSize: 12, color: 'var(--app-text-2)', lineHeight: 1.7, whiteSpace: 'pre-wrap', fontFamily: 'var(--font-display)' }}>{step.message}</pre>
                       </>
                     )}
 
@@ -183,7 +183,7 @@ export default async function SequenceDetailPage({ params }: { params: Promise<{
           <div style={{ background: s.card, border: `1px solid rgba(249,115,22,0.2)`, borderRadius: 12, padding: '20px' }}>
             <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 6 }}>Automate on canvas</div>
             <p style={{ fontSize: 12, color: s.muted, marginBottom: 14, lineHeight: 1.5 }}>Drag these steps onto the visual canvas and connect them to your outreach tools.</p>
-            <Link href="/gtm/campaigns/new" style={{ display: 'block', padding: '9px 16px', borderRadius: 8, background: s.orange, color: '#03111c', fontSize: 13, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>
+            <Link href="/gtm/campaigns/new" style={{ display: 'block', padding: '9px 16px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>
               Open canvas →
             </Link>
           </div>

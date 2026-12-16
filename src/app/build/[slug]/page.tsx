@@ -6,6 +6,8 @@ import { BUILD_PAGES, CATEGORY_LABELS, getBuildPage } from '../data'
 import { StartBuildButton } from '../StartBuildButton'
 import { DEFAULT_OG_IMAGES } from '@/lib/og-default'
 import { fitTitle } from '@/lib/seo-title'
+import { Navbar } from '@/components/shared/Navbar';
+import { Footer } from '@/components/shared/Footer';
 
 // Unknown slugs must answer a real 404 (the root loading.tsx streams a 200 before notFound() runs otherwise).
 export const dynamicParams = false
@@ -26,9 +28,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 /* Space-journey brand surfaces (see globals.css --brand-*) */
-const s = { bg: 'var(--brand-bg)', card: 'var(--brand-bg-raised)', border: 'var(--brand-border)', text: 'var(--brand-text)', muted: 'var(--brand-text-dim)', dim: 'var(--brand-text-faint)', sky: '#0EA5E9' }
+const s = { bg: 'var(--brand-bg)', card: 'var(--brand-bg-raised)', border: 'var(--brand-border)', text: 'var(--brand-text)', muted: 'var(--brand-text-dim)', dim: 'var(--brand-text-faint)', sky: 'var(--app-accent)' }
 
-const TARGET_COLORS = { web: '#0EA5E9', mobile: '#a855f7' } as const
+const TARGET_COLORS = { web: 'var(--app-accent)', mobile: 'var(--app-violet)' } as const
 
 const HOW_IT_WORKS = [
   { step: '01', title: 'Describe it', desc: 'Paste the starter prompt below (or write your own) — screens, data, and rules in plain English.' },
@@ -65,20 +67,11 @@ export default async function BuildPage({ params }: { params: Promise<{ slug: st
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* Nav */}
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}`, position: 'sticky', top: 0, zIndex: 100, background: 'rgba(9,9,11,0.9)', backdropFilter: 'blur(16px)' }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}>
-          <WyberLogo markSize={22} wordmarkSize={14} />
-        </Link>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Link href="/build" style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>What to Build</Link>
-          <Link href="/pricing" style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>Pricing</Link>
-          <Link href="/signup" style={{ padding: '7px 16px', borderRadius: 8, background: color, color: '#fff', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>Try free →</Link>
-        </div>
-      </nav>
+      <Navbar />
 
       {/* Breadcrumb */}
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '16px clamp(16px,4vw,48px) 0', display: 'flex', gap: 6, fontSize: 12, color: s.dim, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -93,7 +86,7 @@ export default async function BuildPage({ params }: { params: Promise<{ slug: st
 
         {/* Hero */}
         <header style={{ marginBottom: 56 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 20, background: `${color}18`, border: `1px solid ${color}30`, fontSize: 11, fontWeight: 700, color, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 20 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 20, background: `color-mix(in srgb, ${color} 9%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 19%, transparent)`, fontSize: 11, fontWeight: 700, color, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 20 }}>
             {CATEGORY_LABELS[page.category]} · {page.target === 'mobile' ? 'Mobile app' : 'Web app'}
           </div>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,4vw,46px)', fontWeight: 800, letterSpacing: '-0.04em', margin: '0 0 18px', lineHeight: 1.12 }}>
@@ -125,7 +118,7 @@ export default async function BuildPage({ params }: { params: Promise<{ slug: st
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16 }}>
             {page.features.map((f, i) => (
               <div key={i} style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: 12, padding: '20px 22px' }}>
-                <div style={{ width: 28, height: 28, borderRadius: 8, background: `${color}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12, fontSize: 14 }}>✓</div>
+                <div style={{ width: 28, height: 28, borderRadius: 8, background: `color-mix(in srgb, ${color} 9%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12, fontSize: 14 }}>✓</div>
                 <div style={{ fontSize: 14, fontWeight: 700, color: s.text, marginBottom: 6 }}>{f.title}</div>
                 <div style={{ fontSize: 13, color: s.muted, lineHeight: 1.6 }}>{f.desc}</div>
               </div>
@@ -150,10 +143,10 @@ export default async function BuildPage({ params }: { params: Promise<{ slug: st
         </section>
 
         {/* Starter prompt */}
-        <section style={{ marginBottom: 64, background: s.card, borderRadius: 14, padding: 'clamp(20px,3vw,32px)', border: `1px solid ${color}25` }}>
+        <section style={{ marginBottom: 64, background: s.card, borderRadius: 14, padding: 'clamp(20px,3vw,32px)', border: `1px solid color-mix(in srgb, ${color} 15%, transparent)` }}>
           <div style={{ fontSize: 11, fontWeight: 700, color, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 10 }}>Starter prompt — engineered for this build</div>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 800, margin: '0 0 16px' }}>The exact prompt to build your {page.noun}</h2>
-          <div style={{ background: '#0d0d10', borderRadius: 10, padding: '16px 20px', border: `1px solid ${s.border}`, fontSize: 14, color: '#e2e8f0', lineHeight: 1.7, fontFamily: 'monospace', marginBottom: 20, whiteSpace: 'pre-wrap' }}>
+          <div style={{ background: 'var(--app-surface)', borderRadius: 10, padding: '16px 20px', border: `1px solid ${s.border}`, fontSize: 14, color: 'var(--app-text)', lineHeight: 1.7, fontFamily: 'monospace', marginBottom: 20, whiteSpace: 'pre-wrap' }}>
             {page.promptExample}
           </div>
           <StartBuildButton prompt={page.promptExample} target={page.target} slug={page.slug} label="Use this prompt free →" color={color} variant="compact" />
@@ -215,6 +208,7 @@ export default async function BuildPage({ params }: { params: Promise<{ slug: st
         </div>
       </div>
       <style>{` details summary::-webkit-details-marker{display:none}`}</style>
+      <Footer />
     </div>
   )
 }

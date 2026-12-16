@@ -15,7 +15,7 @@ function WyberCloudMark({ className = 'w-5 h-5' }: { className?: string }) {
       <ellipse cx="12" cy="13.2" rx="3" ry="1" fill="#0b1220" fillOpacity="0.35" />
       <defs>
         <linearGradient id="wyberCloudGrad" x1="2" y1="4" x2="20" y2="19" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#60a5fa" />
+          <stop stopColor="var(--app-accent)" />
           <stop offset="1" stopColor="#2563eb" />
         </linearGradient>
       </defs>
@@ -151,26 +151,26 @@ export function CloudTab({ projectId }: { projectId: string }) {
   }
 
   return (
-    <div className="wy-journey w-full h-full flex flex-col bg-slate-900 text-white overflow-hidden">
+    <div className="wy-journey w-full h-full flex flex-col bg-[color:var(--app-surface)] text-[color:var(--app-text)] overflow-hidden">
       {/* Header */}
-      <div className="border-b border-slate-700 bg-slate-950 px-6 py-4 flex-shrink-0">
+      <div className="border-b border-[color:var(--app-line-2)] bg-[color:var(--app-bg)] px-6 py-4 flex-shrink-0">
         <div className="flex items-center gap-2 mb-2">
           <WyberCloudMark className="w-5 h-5" />
           <h2 className="text-xl font-bold tracking-tight">WyberCloud</h2>
-          <span className="ml-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">Free · 2 years</span>
+          <span className="ml-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide rounded-full bg-blue-500/15 text-[color:var(--app-accent)] border border-blue-500/30">Free · 2 years</span>
         </div>
-        <p className="text-xs text-slate-400">Managed Postgres, on us — provision, query & monitor</p>
+        <p className="text-xs text-[color:var(--app-text-2)]">Managed Postgres, on us — provision, query & monitor</p>
       </div>
 
       {error && (
-        <div className="mx-4 mt-3 p-3 bg-red-900 border border-red-700 rounded text-sm text-red-200">
+        <div className="mx-4 mt-3 p-3 bg-red-500/10 border border-red-700 rounded text-sm text-[color:var(--app-bad)]">
           {error}
-          <button onClick={() => setError(null)} className="ml-2 text-red-300 underline text-xs">Dismiss</button>
+          <button onClick={() => setError(null)} className="ml-2 text-[color:var(--app-bad)] underline text-xs">Dismiss</button>
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-1.5 border-b border-slate-700 bg-slate-950 px-4 py-2.5 flex-shrink-0">
+      <div className="flex flex-wrap gap-1.5 border-b border-[color:var(--app-line-2)] bg-[color:var(--app-bg)] px-4 py-2.5 flex-shrink-0">
         {[
           { id: 'overview', label: 'Overview' },
           { id: 'databases', label: 'Databases' },
@@ -185,7 +185,7 @@ export function CloudTab({ projectId }: { projectId: string }) {
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition border ${
               activeTab === tab.id
                 ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-900/50'
-                : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-600 hover:text-slate-200 hover:bg-slate-800'
+                : 'bg-[color:var(--app-surface)] border-[color:var(--app-line-2)] text-[color:var(--app-text-2)] hover:border-[color:var(--app-line-2)] hover:text-[color:var(--app-text)] hover:bg-[color:var(--app-raised)]'
             }`}
           >
             {tab.label}
@@ -198,8 +198,8 @@ export function CloudTab({ projectId }: { projectId: string }) {
         {loading && (
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
-              <div className="w-10 h-10 border-3 border-slate-600 border-t-blue-400 rounded-full animate-spin mx-auto mb-3"></div>
-              <p className="text-slate-400 text-sm">Loading...</p>
+              <div className="w-10 h-10 border-3 border-[color:var(--app-line-2)] border-t-blue-400 rounded-full animate-spin mx-auto mb-3"></div>
+              <p className="text-[color:var(--app-text-2)] text-sm">Loading...</p>
             </div>
           </div>
         )}
@@ -242,65 +242,65 @@ function ProvisionModal({ onCancel, onCreate, submitting }: { onCancel: () => vo
   // a plain `fixed` modal here gets trapped inside that panel's bounds
   // instead of covering the viewport.
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-lg p-6 space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[color:color-mix(in_srgb,var(--app-bg)_70%,transparent)] px-4">
+      <div className="w-full max-w-md bg-[color:var(--app-surface)] border border-[color:var(--app-line-2)] rounded-lg p-6 space-y-4">
         <div>
           <h3 className="text-lg font-semibold">Name your database</h3>
-          <p className="text-xs text-slate-400 mt-1">This is your own database — pick a name and password only you know. We store the password encrypted so tools in this editor (Query, table browser) keep working, but nobody else can read it.</p>
+          <p className="text-xs text-[color:var(--app-text-2)] mt-1">This is your own database — pick a name and password only you know. We store the password encrypted so tools in this editor (Query, table browser) keep working, but nobody else can read it.</p>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-300 mb-1">Database name</label>
+          <label className="block text-xs font-semibold text-[color:var(--app-text-2)] mb-1">Database name</label>
           <input
             autoFocus
             value={dbName}
             onChange={e => setDbName(e.target.value)}
             onBlur={() => setTouched(true)}
             placeholder="e.g. my_shop_db"
-            className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded text-sm outline-none focus:border-blue-500"
+            className="w-full px-3 py-2 bg-[color:var(--app-bg)] border border-[color:var(--app-line-2)] rounded text-sm outline-none focus:border-blue-500"
           />
           {touched && !nameValid && (
-            <p className="text-xs text-red-400 mt-1">Start with a letter; letters, numbers, and underscores only.</p>
+            <p className="text-xs text-[color:var(--app-bad)] mt-1">Start with a letter; letters, numbers, and underscores only.</p>
           )}
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-300 mb-1">Database password</label>
+          <label className="block text-xs font-semibold text-[color:var(--app-text-2)] mb-1">Database password</label>
           <div className="relative">
             <input
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={e => setPassword(e.target.value)}
               placeholder="At least 8 characters"
-              className="w-full px-3 py-2 pr-9 bg-slate-950 border border-slate-700 rounded text-sm outline-none focus:border-blue-500"
+              className="w-full px-3 py-2 pr-9 bg-[color:var(--app-bg)] border border-[color:var(--app-line-2)] rounded text-sm outline-none focus:border-blue-500"
             />
-            <button type="button" onClick={() => setShowPassword(s => !s)} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200">
+            <button type="button" onClick={() => setShowPassword(s => !s)} className="absolute right-2 top-1/2 -translate-y-1/2 text-[color:var(--app-text-2)] hover:text-[color:var(--app-text)]">
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-300 mb-1">Confirm password</label>
+          <label className="block text-xs font-semibold text-[color:var(--app-text-2)] mb-1">Confirm password</label>
           <input
             type={showPassword ? 'text' : 'password'}
             value={confirmPassword}
             onChange={e => setConfirmPassword(e.target.value)}
             placeholder="Re-enter the password"
-            className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded text-sm outline-none focus:border-blue-500"
+            className="w-full px-3 py-2 bg-[color:var(--app-bg)] border border-[color:var(--app-line-2)] rounded text-sm outline-none focus:border-blue-500"
           />
           {confirmPassword.length > 0 && !passwordsMatch && (
-            <p className="text-xs text-red-400 mt-1">Passwords don't match.</p>
+            <p className="text-xs text-[color:var(--app-bad)] mt-1">Passwords don't match.</p>
           )}
         </div>
 
-        <label className="flex items-start gap-2 text-xs text-slate-300">
+        <label className="flex items-start gap-2 text-xs text-[color:var(--app-text-2)]">
           <input type="checkbox" checked={acknowledged} onChange={e => setAcknowledged(e.target.checked)} className="mt-0.5" />
           <span>I've saved this password somewhere safe — I'll need it to connect directly (e.g. from psql or another client).</span>
         </label>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button onClick={onCancel} className="px-4 py-2 text-sm rounded border border-slate-700 text-slate-300 hover:bg-slate-800">Cancel</button>
+          <button onClick={onCancel} className="px-4 py-2 text-sm rounded border border-[color:var(--app-line-2)] text-[color:var(--app-text-2)] hover:bg-[color:var(--app-raised)]">Cancel</button>
           <button
             disabled={!canSubmit || submitting}
             onClick={() => onCreate(dbName, password)}
@@ -328,10 +328,10 @@ function OverviewTab({ databases, usage, onProvision }: any) {
       )}
 
       {databases.length === 0 ? (
-        <div className="text-center py-12 bg-slate-950 rounded border border-slate-700">
+        <div className="text-center py-12 bg-[color:var(--app-bg)] rounded border border-[color:var(--app-line-2)]">
           <WyberCloudMark className="w-12 h-12 mx-auto mb-3 opacity-60" />
           <h3 className="text-lg font-semibold mb-2">No Databases</h3>
-          <p className="text-slate-400 text-sm mb-4">Provision your first database</p>
+          <p className="text-[color:var(--app-text-2)] text-sm mb-4">Provision your first database</p>
           <button
             onClick={onProvision}
             className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm"
@@ -345,14 +345,14 @@ function OverviewTab({ databases, usage, onProvision }: any) {
           <h3 className="text-lg font-semibold mb-3">Your Databases</h3>
           <div className="space-y-2">
             {databases.map((db: any) => (
-              <div key={db.id} className="p-3 bg-slate-950 border border-slate-700 rounded text-sm">
+              <div key={db.id} className="p-3 bg-[color:var(--app-bg)] border border-[color:var(--app-line-2)] rounded text-sm">
                 <div className="flex justify-between items-center">
                   <div>
                     <p className="font-semibold">{db.db_name}</p>
-                    <p className="text-slate-500 text-xs">{new Date(db.created_at).toLocaleDateString()}</p>
+                    <p className="text-[color:var(--app-text-3)] text-xs">{new Date(db.created_at).toLocaleDateString()}</p>
                   </div>
                   <span className={`px-2 py-1 rounded text-xs font-semibold ${
-                    db.status === 'ready' ? 'bg-green-900 text-green-200' : 'bg-yellow-900 text-yellow-200'
+                    db.status === 'ready' ? 'bg-green-500/10 text-[color:var(--app-ok)]' : 'bg-yellow-500/10 text-[color:var(--app-warn)]'
                   }`}>
                     {db.status}
                   </span>
@@ -363,7 +363,7 @@ function OverviewTab({ databases, usage, onProvision }: any) {
                     and without this, an impatient user is liable to delete a
                     database that's actually working normally. */}
                 {db.status === 'provisioning' && (
-                  <p className="text-slate-500 text-xs mt-2">
+                  <p className="text-[color:var(--app-text-3)] text-xs mt-2">
                     Usually takes 5–10 minutes — safe to leave this panel and come back.
                   </p>
                 )}
@@ -409,11 +409,11 @@ function DatabasesTab({ databases, selectedDatabase, onSelect, onProvision, proj
             className={`p-4 border rounded cursor-pointer transition ${
               selectedDatabase?.id === db.id
                 ? 'border-blue-500 bg-blue-900 bg-opacity-20'
-                : 'border-slate-700 bg-slate-950 hover:border-slate-600'
+                : 'border-[color:var(--app-line-2)] bg-[color:var(--app-bg)] hover:border-[color:var(--app-line-2)]'
             }`}
           >
             <h4 className="font-semibold">{db.db_name}</h4>
-            <span className="inline-block mt-2 px-2 py-1 text-xs rounded bg-green-900 text-green-200">{db.status}</span>
+            <span className="inline-block mt-2 px-2 py-1 text-xs rounded bg-green-500/10 text-[color:var(--app-ok)]">{db.status}</span>
           </div>
         ))}
       </div>
@@ -424,14 +424,14 @@ function DatabasesTab({ databases, selectedDatabase, onSelect, onProvision, proj
           {tables.length > 0 ? (
             <div className="space-y-1">
               {tables.map(table => (
-                <div key={table.name} className="p-2 bg-slate-950 border border-slate-700 rounded text-sm flex justify-between">
+                <div key={table.name} className="p-2 bg-[color:var(--app-bg)] border border-[color:var(--app-line-2)] rounded text-sm flex justify-between">
                   <span>{table.name}</span>
-                  <span className="text-slate-500">{table.rowCount || 0} rows</span>
+                  <span className="text-[color:var(--app-text-3)]">{table.rowCount || 0} rows</span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-slate-400 text-sm">No tables</p>
+            <p className="text-[color:var(--app-text-2)] text-sm">No tables</p>
           )}
         </div>
       )}
@@ -474,7 +474,7 @@ function QueryBuilderTab({ projectId }: any) {
         <textarea
           value={query}
           onChange={e => setQuery(e.target.value)}
-          className="w-full h-24 p-3 font-mono text-sm bg-slate-950 border border-slate-700 rounded text-white"
+          className="w-full h-24 p-3 font-mono text-sm bg-[color:var(--app-bg)] border border-[color:var(--app-line-2)] rounded text-[color:var(--app-text)]"
           placeholder="SELECT * FROM users LIMIT 10"
         />
       </div>
@@ -487,8 +487,8 @@ function QueryBuilderTab({ projectId }: any) {
         {loading ? 'Executing...' : 'Execute'}
       </button>
 
-      {executionTime > 0 && <p className="text-xs text-slate-500">Time: {executionTime}ms</p>}
-      {error && <div className="p-3 bg-red-900 border border-red-700 rounded text-red-200 text-sm">{error}</div>}
+      {executionTime > 0 && <p className="text-xs text-[color:var(--app-text-3)]">Time: {executionTime}ms</p>}
+      {error && <div className="p-3 bg-red-500/10 border border-red-700 rounded text-[color:var(--app-bad)] text-sm">{error}</div>}
 
       {results && (
         <div>
@@ -497,17 +497,17 @@ function QueryBuilderTab({ projectId }: any) {
             <div className="overflow-x-auto text-sm">
               <table className="w-full border-collapse">
                 <thead>
-                  <tr className="bg-slate-950 border-b border-slate-700">
+                  <tr className="bg-[color:var(--app-bg)] border-b border-[color:var(--app-line-2)]">
                     {Object.keys(results.rows[0]).map(key => (
-                      <th key={key} className="p-2 text-left font-semibold text-slate-300 text-xs">{key}</th>
+                      <th key={key} className="p-2 text-left font-semibold text-[color:var(--app-text-2)] text-xs">{key}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {results.rows.map((row: any, i: number) => (
-                    <tr key={i} className="border-b border-slate-700 hover:bg-slate-950">
+                    <tr key={i} className="border-b border-[color:var(--app-line-2)] hover:bg-[color:var(--app-bg)]">
                       {Object.values(row).map((val: any, j: number) => (
-                        <td key={j} className="p-2 text-slate-300 text-xs">{String(val)}</td>
+                        <td key={j} className="p-2 text-[color:var(--app-text-2)] text-xs">{String(val)}</td>
                       ))}
                     </tr>
                   ))}
@@ -515,7 +515,7 @@ function QueryBuilderTab({ projectId }: any) {
               </table>
             </div>
           ) : (
-            <p className="text-slate-400 text-sm">No results</p>
+            <p className="text-[color:var(--app-text-2)] text-sm">No results</p>
           )}
         </div>
       )}
@@ -550,7 +550,7 @@ function SecretsTab({ projectId, secrets, onRefresh }: any) {
 
   return (
     <div className="p-6 space-y-4">
-      <div className="bg-slate-950 border border-slate-700 rounded p-4">
+      <div className="bg-[color:var(--app-bg)] border border-[color:var(--app-line-2)] rounded p-4">
         <h4 className="font-semibold mb-3">Add Secret</h4>
         <div className="space-y-2">
           <input
@@ -558,14 +558,14 @@ function SecretsTab({ projectId, secrets, onRefresh }: any) {
             value={newKey}
             onChange={e => setNewKey(e.target.value)}
             placeholder="Key"
-            className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded text-white text-sm"
+            className="w-full px-3 py-2 bg-[color:var(--app-surface)] border border-[color:var(--app-line-2)] rounded text-[color:var(--app-text)] text-sm"
           />
           <input
             type="password"
             value={newValue}
             onChange={e => setNewValue(e.target.value)}
             placeholder="Value"
-            className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded text-white text-sm"
+            className="w-full px-3 py-2 bg-[color:var(--app-surface)] border border-[color:var(--app-line-2)] rounded text-[color:var(--app-text)] text-sm"
           />
           <button
             onClick={addSecret}
@@ -580,11 +580,11 @@ function SecretsTab({ projectId, secrets, onRefresh }: any) {
       <div>
         <h4 className="font-semibold mb-2">Secrets ({secrets.length})</h4>
         {secrets.length === 0 ? (
-          <p className="text-slate-400 text-sm">No secrets</p>
+          <p className="text-[color:var(--app-text-2)] text-sm">No secrets</p>
         ) : (
           <div className="space-y-2">
             {secrets.map((secret: any) => (
-              <div key={secret.id} className="p-3 bg-slate-950 border border-slate-700 rounded flex items-center justify-between text-sm">
+              <div key={secret.id} className="p-3 bg-[color:var(--app-bg)] border border-[color:var(--app-line-2)] rounded flex items-center justify-between text-sm">
                 <span className="font-medium">{secret.key}</span>
               </div>
             ))}
@@ -600,13 +600,13 @@ function LogsTab({ logs }: any) {
     <div className="p-6">
       <h4 className="font-semibold mb-3">Query Logs</h4>
       {logs.length === 0 ? (
-        <p className="text-slate-400 text-sm">No logs</p>
+        <p className="text-[color:var(--app-text-2)] text-sm">No logs</p>
       ) : (
         <div className="space-y-2">
           {logs.map((log: any) => (
-            <div key={log.id} className="p-3 bg-slate-950 border border-slate-700 rounded text-sm">
-              <code className="text-xs block font-mono text-slate-500 mb-1">{(log.query || '').substring(0, 80)}</code>
-              <div className="flex gap-3 text-xs text-slate-400">
+            <div key={log.id} className="p-3 bg-[color:var(--app-bg)] border border-[color:var(--app-line-2)] rounded text-sm">
+              <code className="text-xs block font-mono text-[color:var(--app-text-3)] mb-1">{(log.query || '').substring(0, 80)}</code>
+              <div className="flex gap-3 text-xs text-[color:var(--app-text-2)]">
                 <span>{log.type}</span>
                 <span>{log.status || 'success'}</span>
                 <span>{log.duration_ms ?? log.execution_time_ms ?? 0}ms</span>
@@ -620,7 +620,7 @@ function LogsTab({ logs }: any) {
 }
 
 function UsageTab({ usage }: any) {
-  if (!usage) return <div className="p-6 text-slate-400 text-sm">No usage data</div>
+  if (!usage) return <div className="p-6 text-[color:var(--app-text-2)] text-sm">No usage data</div>
 
   return (
     <div className="p-6 space-y-4">
@@ -636,9 +636,9 @@ function UsageTab({ usage }: any) {
 
 function MetricCard({ label, value }: any) {
   return (
-    <div className="p-3 bg-slate-950 border border-slate-700 rounded">
-      <p className="text-xs text-slate-400">{label}</p>
-      <p className="text-xl font-bold text-white mt-1">{value}</p>
+    <div className="p-3 bg-[color:var(--app-bg)] border border-[color:var(--app-line-2)] rounded">
+      <p className="text-xs text-[color:var(--app-text-2)]">{label}</p>
+      <p className="text-xl font-bold text-[color:var(--app-text)] mt-1">{value}</p>
     </div>
   )
 }
@@ -648,7 +648,7 @@ function EmptyState({ title, description }: any) {
     <div className="flex flex-col items-center justify-center h-96">
       <WyberCloudMark className="w-12 h-12 mb-3 opacity-60" />
       <h3 className="font-semibold mb-1">{title}</h3>
-      <p className="text-slate-400 text-sm">{description}</p>
+      <p className="text-[color:var(--app-text-2)] text-sm">{description}</p>
     </div>
   )
 }

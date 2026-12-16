@@ -359,7 +359,7 @@ export function PricingClient({ initialCurrency }: { initialCurrency: Currency }
   const handleTopup = startCheckout
 
   return (
-    <div style={{ background: 'transparent', color: 'var(--sg-ink)', fontFamily: 'var(--font-display)' }}>
+    <div style={{ background: 'transparent', color: 'var(--sg-ink)', fontFamily: 'var(--font-sans)' }}>
 
       {/* The page nav is the shared Signal nav; the language switch for the India view lives here. */}
       {currency === 'INR' && I18N_ENABLED && <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '12px clamp(16px,4vw,48px) 0' }}><LanguageToggle locale={locale} onChange={setLocale} /></div>}

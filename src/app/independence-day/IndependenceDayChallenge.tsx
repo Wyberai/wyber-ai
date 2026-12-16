@@ -3,25 +3,27 @@
 import { useState, useEffect, useCallback, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
+import { Navbar } from '@/components/shared/Navbar';
+import { Footer } from '@/components/shared/Footer';
 
 // August 15 2026 11:59:59 PM IST = 18:29:59 UTC
 const DEADLINE = new Date('2026-08-15T18:29:59Z')
 
 const s = {
-  bg: '#05080d',
-  card: '#0d141e',
-  border: 'rgba(255,255,255,0.07)',
-  text: '#fafafa',
-  muted: '#8797ab',
-  sky: '#0EA5E9',
-  green: '#22c55e',
-  saffron: '#FF9933',
+  bg: 'var(--app-bg)',
+  card: 'var(--app-surface)',
+  border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
+  text: 'var(--app-text)',
+  muted: 'var(--app-text-3)',
+  sky: 'var(--app-accent)',
+  green: 'var(--app-ok)',
+  saffron: 'var(--app-warn)',
 }
 
 const PRIZES = [
-  { place: '1st', emoji: '🥇', cash: '₹50,000', color: '#f59e0b' },
-  { place: '2nd', emoji: '🥈', cash: '₹25,000', color: '#9aa8bb' },
-  { place: '3rd', emoji: '🥉', cash: '₹25,000', color: '#cd7c2f' },
+  { place: '1st', emoji: '🥇', cash: '₹50,000', color: 'var(--app-warn)' },
+  { place: '2nd', emoji: '🥈', cash: '₹25,000', color: 'var(--app-text-2)' },
+  { place: '3rd', emoji: '🥉', cash: '₹25,000', color: 'var(--app-warn)' },
 ]
 
 const STEPS = [
@@ -159,7 +161,7 @@ function SubmitForm() {
     padding: '12px 14px',
     borderRadius: 10,
     border: `1px solid ${s.border}`,
-    background: 'rgba(255,255,255,0.03)',
+    background: 'color-mix(in srgb, var(--app-text) 3%, transparent)',
     color: s.text,
     fontSize: 14,
     outline: 'none',
@@ -217,8 +219,8 @@ function SubmitForm() {
         style={{
           padding: '14px 28px',
           borderRadius: 10,
-          background: state === 'submitting' ? '#162231' : s.sky,
-          color: '#fff',
+          background: state === 'submitting' ? 'var(--app-raised)' : s.sky,
+          color: 'var(--app-on-solid)',
           fontSize: 15,
           fontWeight: 800,
           border: 'none',
@@ -238,7 +240,7 @@ function SubmitForm() {
 
 export function IndependenceDayChallenge() {
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display, system-ui, sans-serif)' }}>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
       <style>{`
         .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
         @media (max-width: 640px) { .steps-grid { grid-template-columns: 1fr; } }
@@ -248,14 +250,7 @@ export function IndependenceDayChallenge() {
       <div style={{ height: 4, background: `linear-gradient(90deg, ${s.saffron} 33.3%, #ffffff 33.3% 66.6%, #138808 66.6%)` }} />
 
       {/* Sticky nav */}
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}`, position: 'sticky', top: 0, zIndex: 100, background: 'rgba(9,9,11,0.95)', backdropFilter: 'blur(16px)' }}>
-        <Link href="/" style={{ textDecoration: 'none', color: s.text }}>
-          <WyberLogo markSize={24} wordmarkSize={14} />
-        </Link>
-        <Link href="/signup" style={{ padding: '7px 18px', borderRadius: 8, background: s.sky, color: '#03111c', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
-          Start Building Free →
-        </Link>
-      </nav>
+      <Navbar />
 
       {/* Sky radial glow */}
       <div style={{ position: 'fixed', top: 0, left: '50%', transform: 'translateX(-50%)', width: 900, height: 600, background: `radial-gradient(ellipse at top, rgba(14,165,233,0.10) 0%, transparent 65%)`, pointerEvents: 'none', zIndex: 0 }} />
@@ -283,7 +278,7 @@ export function IndependenceDayChallenge() {
           </div>
 
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/signup" style={{ padding: '14px 36px', borderRadius: 12, background: s.sky, color: '#03111c', fontSize: 16, fontWeight: 800, textDecoration: 'none', boxShadow: '0 0 40px rgba(14,165,233,0.35)' }}>
+            <Link href="/signup" style={{ padding: '14px 36px', borderRadius: 12, background: s.sky, color: 'var(--app-on-solid)', fontSize: 16, fontWeight: 800, textDecoration: 'none', boxShadow: '0 0 40px rgba(14,165,233,0.35)' }}>
               Start Building Free →
             </Link>
             <a href="#submit" style={{ padding: '14px 36px', borderRadius: 12, border: `1px solid ${s.border}`, color: s.muted, fontSize: 15, fontWeight: 600, textDecoration: 'none' }}>
@@ -342,7 +337,7 @@ export function IndependenceDayChallenge() {
         <div className="steps-grid">
           {STEPS.map(step => (
             <div key={step.n} style={{ padding: '24px', borderRadius: 16, border: `1px solid ${s.border}`, background: s.card }}>
-              <div style={{ fontSize: 11, fontWeight: 900, color: s.saffron, letterSpacing: '0.12em', marginBottom: 14, opacity: 0.7 }}>STEP {step.n}</div>
+              <div style={{ fontSize: 11, fontWeight: 900, color: s.saffron, letterSpacing: '0.12em', marginBottom: 14, opacity: 1 }}>STEP {step.n}</div>
               <div style={{ fontSize: 28, marginBottom: 12 }}>{step.icon}</div>
               <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 8, letterSpacing: '-0.02em' }}>{step.title}</div>
               <div style={{ fontSize: 13, color: s.muted, lineHeight: 1.65 }}>{step.desc}</div>
@@ -350,7 +345,7 @@ export function IndependenceDayChallenge() {
           ))}
         </div>
         <div style={{ textAlign: 'center', marginTop: 32 }}>
-          <Link href="/signup" style={{ display: 'inline-block', padding: '13px 32px', borderRadius: 10, background: s.sky, color: '#03111c', fontSize: 15, fontWeight: 700, textDecoration: 'none' }}>
+          <Link href="/signup" style={{ display: 'inline-block', padding: '13px 32px', borderRadius: 10, background: s.sky, color: 'var(--app-on-solid)', fontSize: 15, fontWeight: 700, textDecoration: 'none' }}>
             Create Free Account →
           </Link>
         </div>
@@ -362,7 +357,7 @@ export function IndependenceDayChallenge() {
         <p style={{ textAlign: 'center', color: s.muted, fontSize: 14, marginBottom: 28 }}>8 ideas you can ship in a few hours on WyberAi</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 10 }}>
           {IDEAS.map((idea, i) => (
-            <div key={i} style={{ padding: '14px 16px', borderRadius: 10, border: `1px solid ${s.border}`, background: 'rgba(255,255,255,0.015)', fontSize: 13, color: s.muted, display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+            <div key={i} style={{ padding: '14px 16px', borderRadius: 10, border: `1px solid ${s.border}`, background: 'color-mix(in srgb, var(--app-text) 2%, transparent)', fontSize: 13, color: s.muted, display: 'flex', alignItems: 'flex-start', gap: 8 }}>
               <span style={{ color: s.sky, fontWeight: 800, flexShrink: 0 }}>→</span> {idea}
             </div>
           ))}
@@ -434,21 +429,13 @@ export function IndependenceDayChallenge() {
         <p style={{ fontSize: 16, color: s.muted, marginBottom: 32 }}>
           Every great startup started with one build. Today, yours could win ₹1 lakh.
         </p>
-        <Link href="/signup" style={{ display: 'inline-block', padding: '16px 48px', borderRadius: 14, background: s.sky, color: '#03111c', fontSize: 17, fontWeight: 900, textDecoration: 'none', boxShadow: '0 0 50px rgba(14,165,233,0.3)' }}>
+        <Link href="/signup" style={{ display: 'inline-block', padding: '16px 48px', borderRadius: 14, background: s.sky, color: 'var(--app-on-solid)', fontSize: 17, fontWeight: 900, textDecoration: 'none', boxShadow: '0 0 50px rgba(14,165,233,0.3)' }}>
           Start Building Free →
         </Link>
         <div style={{ fontSize: 12, color: s.muted, marginTop: 16 }}>Sign up · Build · Submit by 11:59 PM IST</div>
       </section>
 
-      {/* Footer */}
-      <footer style={{ padding: '24px clamp(20px,4vw,48px)', borderTop: `1px solid ${s.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <WyberLogo markSize={20} wordmarkSize={13} />
-        <div style={{ display: 'flex', gap: 20, fontSize: 12, color: s.muted }}>
-          <Link href="/terms" style={{ color: s.muted, textDecoration: 'none' }}>Terms</Link>
-          <Link href="/privacy" style={{ color: s.muted, textDecoration: 'none' }}>Privacy</Link>
-          <Link href="/contact" style={{ color: s.muted, textDecoration: 'none' }}>Contact</Link>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }

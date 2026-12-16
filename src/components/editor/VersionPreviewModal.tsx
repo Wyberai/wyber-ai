@@ -62,32 +62,32 @@ export function VersionPreviewModal({ label, createdAt, files, projectId, onClos
   }, [files, projectId])
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 1000, display: 'flex', flexDirection: 'column', padding: 24 }}>
+    <div style={{ position: 'fixed', inset: 0, background: 'color-mix(in srgb, var(--app-bg) 60%, transparent)', zIndex: 1000, display: 'flex', flexDirection: 'column', padding: 24 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexShrink: 0 }}>
         <div>
-          <div style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>Previewing: {label}</div>
-          <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)' }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--app-text)' }}>Previewing: {label}</div>
+          <div style={{ fontSize: 11, color: 'var(--app-text-2)' }}>
             {new Date(createdAt).toLocaleString()} — your current draft is untouched
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={onRestore} disabled={restoring}
-            style={{ padding: '7px 14px', borderRadius: 7, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 12, fontWeight: 600, cursor: restoring ? 'wait' : 'pointer' }}>
+            style={{ padding: '7px 14px', borderRadius: 7, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 600, cursor: restoring ? 'wait' : 'pointer' }}>
             {restoring ? 'Restoring…' : 'Restore this version'}
           </button>
           <button onClick={onClose}
-            style={{ padding: '7px 14px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.25)', background: 'transparent', color: '#fff', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+            style={{ padding: '7px 14px', borderRadius: 7, border: '1px solid color-mix(in srgb, var(--app-text) 25%, transparent)', background: 'transparent', color: 'var(--app-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
             Close
           </button>
         </div>
       </div>
       <div style={{ flex: 1, borderRadius: 10, overflow: 'hidden', background: '#fff' }}>
         {error ? (
-          <div style={{ padding: 20, fontSize: 13, color: '#f87171' }}>{error}</div>
+          <div style={{ padding: 20, fontSize: 13, color: 'var(--app-bad)' }}>{error}</div>
         ) : html ? (
           <iframe src={html} title="Version preview" sandbox={EDITOR_PREVIEW_SANDBOX} style={{ width: '100%', height: '100%', border: 'none' }} />
         ) : (
-          <div style={{ padding: 20, fontSize: 13, color: '#6b7280' }}>Building preview…</div>
+          <div style={{ padding: 20, fontSize: 13, color: 'var(--app-text-3)' }}>Building preview…</div>
         )}
       </div>
     </div>

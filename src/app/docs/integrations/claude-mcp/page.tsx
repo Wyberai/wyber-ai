@@ -7,12 +7,12 @@ export const metadata = {
 }
 
 const codeStyle: React.CSSProperties = {
-  display: 'block', padding: '12px 14px', borderRadius: 9, background: '#111118',
-  border: '1px solid rgba(255,255,255,0.08)', fontSize: 12.5, color: '#0EA5E9',
+  display: 'block', padding: '12px 14px', borderRadius: 9, background: 'var(--app-surface)',
+  border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', fontSize: 12.5, color: 'var(--app-accent)',
   fontFamily: 'monospace', whiteSpace: 'pre-wrap', wordBreak: 'break-all', lineHeight: 1.6,
 }
-const p: React.CSSProperties = { fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }
-const inlineCode: React.CSSProperties = { background: 'rgba(255,255,255,0.08)', padding: '1px 5px', borderRadius: 4, fontSize: 12, fontFamily: 'monospace' }
+const p: React.CSSProperties = { fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7 }
+const inlineCode: React.CSSProperties = { background: 'color-mix(in srgb, var(--app-text) 8%, transparent)', padding: '1px 5px', borderRadius: 4, fontSize: 12, fontFamily: 'monospace' }
 
 const TOOLS = [
   { name: 'get_account', kind: 'Read-only', desc: 'Your remaining credits and plan.' },
@@ -88,12 +88,12 @@ export default function Page() {
       </DocSection>
 
       <DocSection title="Available tools">
-        <div style={{ border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, overflow: 'hidden' }}>
+        <div style={{ border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 10, overflow: 'hidden' }}>
           {TOOLS.map((t, i) => (
-            <div key={t.name} style={{ display: 'flex', gap: 12, padding: '10px 14px', borderBottom: i < TOOLS.length - 1 ? '1px solid rgba(255,255,255,0.06)' : 'none', alignItems: 'baseline', flexWrap: 'wrap' }}>
-              <code style={{ ...inlineCode, color: '#0EA5E9', flexShrink: 0 }}>{t.name}</code>
-              <span style={{ fontSize: 11, color: t.kind === 'Read-only' ? '#10b981' : '#f59e0b', fontWeight: 700, flexShrink: 0 }}>{t.kind}</span>
-              <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)' }}>{t.desc}</span>
+            <div key={t.name} style={{ display: 'flex', gap: 12, padding: '10px 14px', borderBottom: i < TOOLS.length - 1 ? '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)' : 'none', alignItems: 'baseline', flexWrap: 'wrap' }}>
+              <code style={{ ...inlineCode, color: 'var(--app-accent)', flexShrink: 0 }}>{t.name}</code>
+              <span style={{ fontSize: 11, color: t.kind === 'Read-only' ? '#10b981' : 'var(--app-warn)', fontWeight: 700, flexShrink: 0 }}>{t.kind}</span>
+              <span style={{ fontSize: 13, color: 'var(--app-text-2)' }}>{t.desc}</span>
             </div>
           ))}
         </div>
@@ -102,14 +102,14 @@ export default function Page() {
       <DocSection title="Billing, limits & availability">
         <p style={p}>
           Builds queued via <code style={inlineCode}>start_build</code> consume credits from the connected WyberAi account at the same rates as building in the web editor (see{' '}
-          <Link href="/docs/getting-started/how-credits-work" style={{ color: '#0EA5E9' }}>how credits work</Link>). Listing, reading, and status tools are free. Builds run asynchronously and typically finish in under two minutes. The service is available globally wherever WyberAi operates.
+          <Link href="/docs/getting-started/how-credits-work" style={{ color: 'var(--app-accent)' }}>how credits work</Link>). Listing, reading, and status tools are free. Builds run asynchronously and typically finish in under two minutes. The service is available globally wherever WyberAi operates.
         </p>
       </DocSection>
 
       <DocSection title="Privacy & support">
         <p style={p}>
           The MCP server only accesses projects owned by the API key's account, and never reads your Claude conversation — it sees only the tool calls Claude makes. See our{' '}
-          <Link href="/privacy" style={{ color: '#0EA5E9' }}>privacy policy</Link>. Questions or issues: <a href="mailto:hello@wyberai.com" style={{ color: '#0EA5E9' }}>hello@wyberai.com</a> or the in-app support chat.
+          <Link href="/privacy" style={{ color: 'var(--app-accent)' }}>privacy policy</Link>. Questions or issues: <a href="mailto:hello@wyberai.com" style={{ color: 'var(--app-accent)' }}>hello@wyberai.com</a> or the in-app support chat.
         </p>
       </DocSection>
 

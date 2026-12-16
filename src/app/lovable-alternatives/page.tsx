@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { DEFAULT_OG_IMAGES } from '@/lib/og-default'
+import { Navbar } from '@/components/shared/Navbar';
+import { Footer } from '@/components/shared/Footer';
 
 export const metadata: Metadata = {
   title: '7 best Lovable alternatives in 2026',
@@ -119,6 +121,7 @@ export default function LovableAlternatives() {
   return (
     <div style={{ background: s.bg, color: s.text, minHeight: '100vh', fontFamily: 'var(--font-sans)' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <Navbar />
       <main style={{ maxWidth: 880, margin: '0 auto', padding: '64px 20px 96px' }}>
 
         <p style={{ fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.12em', color: s.sky, marginBottom: 14 }}>UPDATED JULY 2026</p>
@@ -182,6 +185,7 @@ export default function LovableAlternatives() {
         </section>
 
       </main>
+    <Footer />
     </div>
   )
 }

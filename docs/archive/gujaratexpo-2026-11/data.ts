@@ -1,8 +1,8 @@
 export type AudienceId = 'software' | 'business' | 'student'
 
 export const AUDIENCES: { id: AudienceId; label: string; name: string; color: string; start: string; end: string }[] = [
-  { id: 'software', label: 'I run a software company', name: 'Software companies', color: '#0ea5e9', start: 'Month-end. Hours in five sheets.', end: 'Delivered. Real code, security-scanned.' },
-  { id: 'business', label: 'I run a business', name: 'Business owners', color: '#a855f7', start: 'Return week. GSTR-2B and a long Excel.', end: 'Running. Nobody chases a spreadsheet.' },
+  { id: 'software', label: 'I run a software company', name: 'Software companies', color: 'var(--app-accent)', start: 'Month-end. Hours in five sheets.', end: 'Delivered. Real code, security-scanned.' },
+  { id: 'business', label: 'I run a business', name: 'Business owners', color: 'var(--app-violet)', start: 'Return week. GSTR-2B and a long Excel.', end: 'Running. Nobody chases a spreadsheet.' },
   { id: 'student', label: "I'm a student", name: 'Students', color: '#e6edf6', start: 'Placement season starts Monday.', end: 'In your portfolio. Ready for a first client.' },
 ]
 

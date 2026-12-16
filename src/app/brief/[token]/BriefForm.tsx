@@ -4,8 +4,8 @@ import { useState } from 'react'
 interface Q { id: string; label: string; type: 'select' | 'text' | 'long'; required?: boolean; options?: string[]; max: number; hint?: string }
 
 const field: React.CSSProperties = {
-  width: '100%', boxSizing: 'border-box', background: '#0a1018', border: '1px solid #1b2a3b', borderRadius: 9,
-  padding: '11px 13px', fontSize: 15, color: '#e8eef7', outline: 'none', fontFamily: 'inherit',
+  width: '100%', boxSizing: 'border-box', background: 'var(--app-surface)', border: '1px solid var(--app-line)', borderRadius: 9,
+  padding: '11px 13px', fontSize: 15, color: 'var(--app-text)', outline: 'none', fontFamily: 'inherit',
 }
 
 export function BriefForm({ token, questions, initial, brand, ink }: { token: string; questions: Q[]; initial: Record<string, string>; brand: string; ink: string }) {
@@ -30,9 +30,9 @@ export function BriefForm({ token, questions, initial, brand, ink }: { token: st
 
   if (done) {
     return (
-      <div role="status" style={{ background: '#0d141e', border: '1px solid #1b2a3b', borderRadius: 14, padding: 28 }}>
-        <div style={{ fontSize: 20, fontWeight: 800, color: '#fff', marginBottom: 6 }}>Thank you, that is everything we need</div>
-        <p style={{ color: '#9aa8bb', fontSize: 15, lineHeight: 1.65, margin: 0 }}>We have your answers and will be in touch. You can come back to this link and change anything until we start.</p>
+      <div role="status" style={{ background: 'var(--app-surface)', border: '1px solid var(--app-line)', borderRadius: 14, padding: 28 }}>
+        <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--app-text)', marginBottom: 6 }}>Thank you, that is everything we need</div>
+        <p style={{ color: 'var(--app-text-2)', fontSize: 15, lineHeight: 1.65, margin: 0 }}>We have your answers and will be in touch. You can come back to this link and change anything until we start.</p>
       </div>
     )
   }
@@ -41,10 +41,10 @@ export function BriefForm({ token, questions, initial, brand, ink }: { token: st
     <form onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       {questions.map(q => (
         <div key={q.id}>
-          <label htmlFor={`q-${q.id}`} style={{ display: 'block', fontSize: 15, fontWeight: 700, color: '#fff', marginBottom: 4 }}>
+          <label htmlFor={`q-${q.id}`} style={{ display: 'block', fontSize: 15, fontWeight: 700, color: 'var(--app-text)', marginBottom: 4 }}>
             {q.label}{q.required && <span aria-hidden style={{ color: brand }}> *</span>}
           </label>
-          {q.hint && <div id={`h-${q.id}`} style={{ fontSize: 13, color: '#8797ab', marginBottom: 8 }}>{q.hint}</div>}
+          {q.hint && <div id={`h-${q.id}`} style={{ fontSize: 13, color: 'var(--app-text-3)', marginBottom: 8 }}>{q.hint}</div>}
           {q.type === 'select' ? (
             <select id={`q-${q.id}`} value={answers[q.id] ?? ''} onChange={e => set(q.id, e.target.value)} aria-invalid={!!errors[q.id]} style={field}>
               <option value="">Choose…</option>
@@ -55,10 +55,10 @@ export function BriefForm({ token, questions, initial, brand, ink }: { token: st
           ) : (
             <input id={`q-${q.id}`} maxLength={q.max} value={answers[q.id] ?? ''} onChange={e => set(q.id, e.target.value)} aria-invalid={!!errors[q.id]} style={field} />
           )}
-          {errors[q.id] && <div role="alert" style={{ fontSize: 13, color: '#f87171', marginTop: 6 }}>{errors[q.id]}</div>}
+          {errors[q.id] && <div role="alert" style={{ fontSize: 13, color: 'var(--app-bad)', marginTop: 6 }}>{errors[q.id]}</div>}
         </div>
       ))}
-      {fail && <div role="alert" style={{ fontSize: 14, color: '#f87171' }}>{fail}</div>}
+      {fail && <div role="alert" style={{ fontSize: 14, color: 'var(--app-bad)' }}>{fail}</div>}
       <button type="submit" disabled={busy} style={{ alignSelf: 'flex-start', padding: '12px 26px', borderRadius: 10, border: 'none', background: brand, color: ink, fontSize: 15, fontWeight: 700, cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.7 : 1, fontFamily: 'inherit' }}>
         {busy ? 'Sending…' : 'Send my answers'}
       </button>

@@ -79,7 +79,7 @@ async function checkServices(): Promise<ServiceResult[]> {
 
 const STATUS_META: Record<ServiceStatus, { color: string; label: string }> = {
   operational: { color: 'var(--green)', label: 'Operational' },
-  degraded: { color: '#f59e0b', label: 'Degraded' },
+  degraded: { color: 'var(--app-warn)', label: 'Degraded' },
   outage: { color: 'var(--red)', label: 'Outage' },
   unknown: { color: 'var(--text3)', label: 'Checking' },
 };

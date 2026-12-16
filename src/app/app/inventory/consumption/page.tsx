@@ -153,13 +153,13 @@ export default function ConsumptionPage() {
 
             <div style={{ background: "#fff", borderRadius: 12, padding: "20px", border: "1.5px solid #e2e8f0", marginBottom: 16 }}>
               <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a", marginBottom: 4 }}>{sel.material} — {sel.description} (Aug 2026)</div>
-              <div style={{ display: "flex", gap: 16, marginBottom: 12, fontSize: 11, color: "#94a3b8" }}>
+              <div style={{ display: "flex", gap: 16, marginBottom: 12, fontSize: 11, color: "#64748b" }}>
                 <span style={{ display: "flex", alignItems: "center", gap: 4 }}><span style={{ width: 20, height: 2, background: "#cbd5e1", display: "inline-block", borderStyle: "dashed" }} />Plan</span>
                 <span style={{ display: "flex", alignItems: "center", gap: 4 }}><span style={{ width: 20, height: 2, background: "#0070f2", display: "inline-block" }} />Actual</span>
                 {sel.anomaly && <span style={{ display: "flex", alignItems: "center", gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: "#ef4444", display: "inline-block" }} />Anomaly</span>}
               </div>
               <SparkLine plan={sel.plan} actual={sel.actual} anomalyDays={sel.anomalyDays} height={120} width={isMobile ? 260 : 520} />
-              <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, fontSize: 11, color: "#94a3b8" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, fontSize: 11, color: "#64748b" }}>
                 <span>Aug 1</span><span>Aug 8</span><span>Aug 15</span><span>Aug 22</span><span>Aug 30</span>
               </div>
             </div>
@@ -198,8 +198,8 @@ export default function ConsumptionPage() {
                   <tr key={`${d.department}-${d.material}`} style={{ background: i % 2 === 0 ? "#fff" : "#f8fafc", borderBottom: "1px solid #f1f5f9" }}>
                     <td style={{ padding: "10px 14px", fontWeight: 600, color: "#0f172a" }}>{d.department}</td>
                     <td style={{ padding: "10px 14px" }}>
-                      <div style={{ fontWeight: 600, fontSize: 12, color: "#0070f2" }}>{d.material}</div>
-                      <div style={{ fontSize: 11, color: "#94a3b8" }}>{d.description.slice(0, 20)}</div>
+                      <div style={{ fontWeight: 600, fontSize: 12, color: "#0058c0" }}>{d.material}</div>
+                      <div style={{ fontSize: 11, color: "#64748b" }}>{d.description.slice(0, 20)}</div>
                     </td>
                     <td style={{ padding: "10px 14px", fontWeight: 600 }}>{d.dailyAvg} {d.unit}</td>
                     <td style={{ padding: "10px 14px", color: "#475569" }}>{d.weeklyTotal} {d.unit}</td>
@@ -236,15 +236,15 @@ export default function ConsumptionPage() {
               <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3,1fr)", gap: 12 }}>
                 {p.materials.map(m => (
                   <div key={m.material} style={{ background: "#f8fafc", borderRadius: 8, padding: "12px" }}>
-                    <div style={{ fontWeight: 600, fontSize: 12, color: "#0070f2" }}>{m.material}</div>
+                    <div style={{ fontWeight: 600, fontSize: 12, color: "#0058c0" }}>{m.material}</div>
                     <div style={{ fontSize: 11, color: "#64748b", marginBottom: 8 }}>{m.description.slice(0, 22)}</div>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4 }}>
                       <div>
-                        <div style={{ fontSize: 11, color: "#94a3b8" }}>Actual</div>
+                        <div style={{ fontSize: 11, color: "#64748b" }}>Actual</div>
                         <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{m.monthlyTotal} {m.unit}</div>
                       </div>
                       <div>
-                        <div style={{ fontSize: 11, color: "#94a3b8" }}>Planned</div>
+                        <div style={{ fontSize: 11, color: "#64748b" }}>Planned</div>
                         <div style={{ fontWeight: 700, fontSize: 14, color: "#64748b" }}>{m.plan} {m.unit}</div>
                       </div>
                     </div>
@@ -275,7 +275,7 @@ export default function ConsumptionPage() {
               <div key={x.l} style={{ background: "#fff", borderRadius: 10, padding: "14px 16px", border: "1.5px solid #e2e8f0" }}>
                 <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>{x.l}</div>
                 <div style={{ fontSize: 20, fontWeight: 800, color: x.c }}>{x.v}</div>
-                <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{x.sub}</div>
+                <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>{x.sub}</div>
               </div>
             ))}
           </div>
@@ -283,7 +283,7 @@ export default function ConsumptionPage() {
           {/* Bar Chart */}
           <div style={{ background: "#fff", borderRadius: 12, padding: "20px", border: "1.5px solid #e2e8f0", marginBottom: 20 }}>
             <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a", marginBottom: 6 }}>Actual Scrap Rate vs Target Rate</div>
-            <div style={{ display: "flex", gap: 16, fontSize: 11, color: "#94a3b8", marginBottom: 14 }}>
+            <div style={{ display: "flex", gap: 16, fontSize: 11, color: "#64748b", marginBottom: 14 }}>
               <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
                 <span style={{ width: 14, height: 10, background: "#ef4444", borderRadius: 2, display: "inline-block" }} />Over Target
               </span>
@@ -291,7 +291,7 @@ export default function ConsumptionPage() {
                 <span style={{ width: 14, height: 10, background: "#22c55e", borderRadius: 2, display: "inline-block" }} />Within Target
               </span>
               <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                <span style={{ width: 20, borderTop: "1.5px dashed #94a3b8", display: "inline-block" }} />Target Rate
+                <span style={{ width: 20, borderTop: "1.5px dashed #64748b", display: "inline-block" }} />Target Rate
               </span>
             </div>
             <svg width="100%" viewBox="0 0 580 290" style={{ display: "block" }}>
@@ -300,7 +300,7 @@ export default function ConsumptionPage() {
                 return (
                   <g key={t}>
                     <line x1={tx} y1={18} x2={tx} y2={272} stroke="#e2e8f0" strokeWidth={1} />
-                    <text x={tx} y={13} textAnchor="middle" fontSize={9} fill="#94a3b8">{t}%</text>
+                    <text x={tx} y={13} textAnchor="middle" fontSize={9} fill="#64748b">{t}%</text>
                   </g>
                 );
               })}
@@ -313,7 +313,7 @@ export default function ConsumptionPage() {
                 return (
                   <g key={w.material}>
                     <text x={149} y={cy + 5} textAnchor="end" fontSize={11} fontWeight="bold" fill="#0070f2">{w.material}</text>
-                    <text x={149} y={cy + 18} textAnchor="end" fontSize={9} fill="#94a3b8">{w.line}</text>
+                    <text x={149} y={cy + 18} textAnchor="end" fontSize={9} fill="#64748b">{w.line}</text>
                     <rect x={155} y={cy - 9} width={390} height={18} fill="#f1f5f9" rx={4} />
                     <rect x={155} y={cy - 9} width={Math.max(2, barW)} height={18} fill={barColor} rx={4} fillOpacity={0.85} />
                     <line x1={targetX} y1={cy - 13} x2={targetX} y2={cy + 13} stroke="#64748b" strokeWidth={1.5} strokeDasharray="3,2" />
@@ -350,7 +350,7 @@ export default function ConsumptionPage() {
                     const statusLabel = !isOver ? "Within Target" : is2x ? "Action Required" : "Over Target";
                     return (
                       <tr key={w.material} style={{ background: i % 2 === 0 ? "#fff" : "#f8fafc", borderBottom: "1px solid #f1f5f9" }}>
-                        <td style={{ padding: "10px 12px", fontWeight: 700, color: "#0070f2" }}>{w.material}</td>
+                        <td style={{ padding: "10px 12px", fontWeight: 700, color: "#0058c0" }}>{w.material}</td>
                         <td style={{ padding: "10px 12px", color: "#374151" }}>{w.description}</td>
                         <td style={{ padding: "10px 12px", color: "#64748b" }}>{w.line}</td>
                         <td style={{ padding: "10px 12px", fontWeight: 600 }}>{w.planned} {w.unit}</td>

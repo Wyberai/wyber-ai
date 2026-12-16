@@ -40,7 +40,7 @@ function Bubble({ msg }: { msg: ChatMessage & { typing?: boolean } }) {
           <span style={{ display: "flex", gap: 4, alignItems: "center" }}>
             {[0, 1, 2].map(i => (
               <span key={i} style={{
-                width: 6, height: 6, borderRadius: "50%", background: "#94a3b8",
+                width: 6, height: 6, borderRadius: "50%", background: "#64748b",
                 animation: `bounce 1.2s ease ${i * 0.2}s infinite`,
               }} />
             ))}
@@ -107,7 +107,7 @@ export default function AssistantPage() {
       <div style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 4 }}>
           <h1 style={{ fontSize: 22, fontWeight: 700, color: "#0f172a", margin: 0 }}>AI Inventory Assistant</h1>
-          <span style={{ padding: "3px 10px", borderRadius: 20, background: "#fffbeb", color: "#d97706", fontSize: 11, fontWeight: 600, border: "1px solid #fde68a" }}>
+          <span style={{ padding: "3px 10px", borderRadius: 20, background: "#fffbeb", color: "#b45309", fontSize: 11, fontWeight: 600, border: "1px solid #fde68a" }}>
             Demo Mode — set OLLAMA_BASE_URL for live inference
           </span>
         </div>
@@ -161,7 +161,7 @@ export default function AssistantPage() {
           style={{
             padding: "12px 24px", borderRadius: 10, border: "none", cursor: "pointer",
             background: loading || !input.trim() ? "#e2e8f0" : "#0070f2",
-            color: loading || !input.trim() ? "#94a3b8" : "#fff",
+            color: loading || !input.trim() ? "#64748b" : "#fff",
             fontWeight: 600, fontSize: 14, transition: "background 0.15s",
           }}
         >

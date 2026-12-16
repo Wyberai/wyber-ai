@@ -161,28 +161,28 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(4px)' }}>
-      <div style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: 28, width: 480, boxShadow: '0 24px 48px rgba(0,0,0,0.5)' }}>
+    <div style={{ position: 'fixed', inset: 0, background: 'color-mix(in srgb, var(--app-bg) 70%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(4px)' }}>
+      <div style={{ background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', borderRadius: 16, padding: 28, width: 480, boxShadow: '0 24px 48px color-mix(in srgb, var(--app-bg) 50%, transparent)' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
           <div style={{ width: 36, height: 36, borderRadius: 8, background: 'rgba(62,207,142,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>⚡</div>
           <div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: '#f0f0f5' }}>{t('connectSupabaseModalTitle')}</div>
-            <div style={{ fontSize: 12, color: '#52526a' }}>{t('connectSupabaseModalSubtitle')}</div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--app-text)' }}>{t('connectSupabaseModalTitle')}</div>
+            <div style={{ fontSize: 12, color: 'var(--app-text-3)' }}>{t('connectSupabaseModalSubtitle')}</div>
           </div>
-          <button onClick={onClose} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#52526a', cursor: 'pointer', fontSize: 18 }}>×</button>
+          <button onClick={onClose} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--app-text-3)', cursor: 'pointer', fontSize: 18 }}>×</button>
         </div>
 
         {connected ? (
           <div>
             <div style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                <span style={{ color: '#22c55e', fontSize: 14 }}>✓</span>
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#22c55e' }}>{t('supabaseConnectedLabel')}</span>
+                <span style={{ color: 'var(--app-ok)', fontSize: 14 }}>✓</span>
+                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--app-ok)' }}>{t('supabaseConnectedLabel')}</span>
               </div>
-              <div style={{ fontSize: 12, color: '#52526a', fontFamily: 'monospace' }}>{connected.config?.url}</div>
+              <div style={{ fontSize: 12, color: 'var(--app-text-3)', fontFamily: 'monospace' }}>{connected.config?.url}</div>
             </div>
-            <div style={{ fontSize: 12, color: '#8b8b9a', marginBottom: 16 }}>
+            <div style={{ fontSize: 12, color: 'var(--app-text-3)', marginBottom: 16 }}>
               {t('connectedExplainer')}
             </div>
             <button
@@ -196,36 +196,36 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
               <span style={{ fontSize: 16 }}>⚡</span> {t('wireAppNowBtn')}
             </button>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={disconnect} style={{ flex: 1, padding: '9px 0', borderRadius: 8, border: '1px solid rgba(239,68,68,0.3)', background: 'rgba(239,68,68,0.08)', color: '#ef4444', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+              <button onClick={disconnect} style={{ flex: 1, padding: '9px 0', borderRadius: 8, border: '1px solid rgba(239,68,68,0.3)', background: 'rgba(239,68,68,0.08)', color: 'var(--app-bad)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
                 {t('disconnect')}
               </button>
-              <button onClick={onClose} style={{ flex: 2, padding: '9px 0', borderRadius: 8, border: '1px solid rgba(255,255,255,0.08)', background: 'transparent', color: '#8b8b9a', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+              <button onClick={onClose} style={{ flex: 2, padding: '9px 0', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', background: 'transparent', color: 'var(--app-text-3)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
                 {tc('close')}
               </button>
             </div>
           </div>
         ) : picker ? (
           <div>
-            <div style={{ fontSize: 13, color: '#8b8b9a', marginBottom: 8 }}>
+            <div style={{ fontSize: 13, color: 'var(--app-text-3)', marginBottom: 8 }}>
               {t('pickerIntro')}
             </div>
-            <div style={{ fontSize: 12, color: '#a78bfa', background: 'rgba(167,139,250,0.08)', border: '1px solid rgba(167,139,250,0.18)', borderRadius: 8, padding: '8px 10px', marginBottom: 12 }}>
+            <div style={{ fontSize: 12, color: 'var(--app-violet)', background: 'rgba(167,139,250,0.08)', border: '1px solid rgba(167,139,250,0.18)', borderRadius: 8, padding: '8px 10px', marginBottom: 12 }}>
               {t('pickerAccountNoticePrefix')} <strong>{t('pickerAccountNoticeBold')}</strong> {t('pickerAccountNoticeSuffix')}
             </div>
-            {pickerBusy && <div style={{ fontSize: 12, color: '#52526a', marginBottom: 10 }}>{t('workingEllipsis')}</div>}
-            {error && <div style={{ fontSize: 12, color: '#ef4444', marginBottom: 10 }}>{error}</div>}
+            {pickerBusy && <div style={{ fontSize: 12, color: 'var(--app-text-3)', marginBottom: 10 }}>{t('workingEllipsis')}</div>}
+            {error && <div style={{ fontSize: 12, color: 'var(--app-bad)', marginBottom: 10 }}>{error}</div>}
             <div style={{ maxHeight: 220, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 12 }}>
               {projects.map(p => (
                 <button key={p.id} onClick={() => linkExisting(p.id)} disabled={pickerBusy}
-                  style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.08)', background: '#1a1a24', color: '#f0f0f5', fontSize: 13, cursor: pickerBusy ? 'not-allowed' : 'pointer' }}>
+                  style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', background: 'var(--app-raised)', color: 'var(--app-text)', fontSize: 13, cursor: pickerBusy ? 'not-allowed' : 'pointer' }}>
                   <div style={{ fontWeight: 600 }}>{p.name}</div>
-                  <div style={{ fontSize: 12, color: '#52526a', fontFamily: 'monospace' }}>{p.id} · {p.region}</div>
+                  <div style={{ fontSize: 12, color: 'var(--app-text-3)', fontFamily: 'monospace' }}>{p.id} · {p.region}</div>
                 </button>
               ))}
-              {!pickerBusy && projects.length === 0 && <div style={{ fontSize: 12, color: '#52526a' }}>{t('noExistingProjectsMsg')}</div>}
+              {!pickerBusy && projects.length === 0 && <div style={{ fontSize: 12, color: 'var(--app-text-3)' }}>{t('noExistingProjectsMsg')}</div>}
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={() => setPicker(false)} disabled={pickerBusy} style={{ flex: 1, padding: '9px 0', borderRadius: 8, border: '1px solid rgba(255,255,255,0.08)', background: 'transparent', color: '#8b8b9a', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{tc('back')}</button>
+              <button onClick={() => setPicker(false)} disabled={pickerBusy} style={{ flex: 1, padding: '9px 0', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', background: 'transparent', color: 'var(--app-text-3)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{tc('back')}</button>
               <button onClick={createNew} disabled={pickerBusy} style={{ flex: 2, padding: '9px 0', borderRadius: 8, border: 'none', background: '#3ecf8e', color: '#06281c', fontSize: 13, fontWeight: 700, cursor: pickerBusy ? 'not-allowed' : 'pointer' }}>{t('newProjectBtn')}</button>
             </div>
           </div>
@@ -237,30 +237,30 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
               <span style={{ fontSize: 16 }}>⚡</span> {t('connectWithSupabaseBtn')}
             </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-              <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.08)' }} />
-              <span style={{ fontSize: 12, color: '#52526a', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('orPasteKeysManually')}</span>
-              <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.08)' }} />
+              <div style={{ flex: 1, height: 1, background: 'color-mix(in srgb, var(--app-text) 8%, transparent)' }} />
+              <span style={{ fontSize: 12, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('orPasteKeysManually')}</span>
+              <div style={{ flex: 1, height: 1, background: 'color-mix(in srgb, var(--app-text) 8%, transparent)' }} />
             </div>
             <div style={{ marginBottom: 14 }}>
-              <label style={{ fontSize: 12, fontWeight: 600, color: '#8b8b9a', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('projectUrlLabel')}</label>
+              <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--app-text-3)', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('projectUrlLabel')}</label>
               <input aria-label="https://xxxxxxxxxxxx.supabase.co" value={url} onChange={e => setUrl(e.target.value)}
                 placeholder="https://xxxxxxxxxxxx.supabase.co"
-                style={{ width: '100%', background: '#1a1a24', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '10px 12px', color: '#f0f0f5', fontSize: 13, outline: 'none', fontFamily: 'monospace' }} />
+                style={{ width: '100%', background: 'var(--app-raised)', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 8, padding: '10px 12px', color: 'var(--app-text)', fontSize: 13, outline: 'none', fontFamily: 'monospace' }} />
             </div>
             <div style={{ marginBottom: 8 }}>
-              <label style={{ fontSize: 12, fontWeight: 600, color: '#8b8b9a', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('anonKeyLabel')}</label>
+              <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--app-text-3)', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('anonKeyLabel')}</label>
               <input aria-label="eyJhbGciOiJIUzI1NiIs..." value={anonKey} onChange={e => setAnonKey(e.target.value)} type="password"
                 placeholder="eyJhbGciOiJIUzI1NiIs..."
-                style={{ width: '100%', background: '#1a1a24', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '10px 12px', color: '#f0f0f5', fontSize: 13, outline: 'none', fontFamily: 'monospace' }} />
+                style={{ width: '100%', background: 'var(--app-raised)', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 8, padding: '10px 12px', color: 'var(--app-text)', fontSize: 13, outline: 'none', fontFamily: 'monospace' }} />
             </div>
-            {error && <div style={{ fontSize: 12, color: '#ef4444', marginBottom: 10 }}>{error}</div>}
-            <div style={{ fontSize: 12, color: '#52526a', marginBottom: 16 }}>
+            {error && <div style={{ fontSize: 12, color: 'var(--app-bad)', marginBottom: 10 }}>{error}</div>}
+            <div style={{ fontSize: 12, color: 'var(--app-text-3)', marginBottom: 16 }}>
               {t('findKeysHint')}
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={onClose} style={{ flex: 1, padding: '9px 0', borderRadius: 8, border: '1px solid rgba(255,255,255,0.08)', background: 'transparent', color: '#8b8b9a', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{tc('cancel')}</button>
+              <button onClick={onClose} style={{ flex: 1, padding: '9px 0', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', background: 'transparent', color: 'var(--app-text-3)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{tc('cancel')}</button>
               <button onClick={connect} disabled={saving}
-                style={{ flex: 2, padding: '9px 0', borderRadius: 8, border: 'none', background: saving ? '#3f3f6e' : '#6366f1', color: 'white', fontSize: 13, fontWeight: 600, cursor: saving ? 'not-allowed' : 'pointer' }}>
+                style={{ flex: 2, padding: '9px 0', borderRadius: 8, border: 'none', background: saving ? '#3f3f6e' : 'var(--app-violet)', color: 'var(--app-text)', fontSize: 13, fontWeight: 600, cursor: saving ? 'not-allowed' : 'pointer' }}>
                 {saving ? t('connectingEllipsis') : t('connectSupabaseCta')}
               </button>
             </div>

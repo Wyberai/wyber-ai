@@ -49,19 +49,19 @@ export default async function PublicProjectPage({ params }: Props) {
   const previewUrl = project.deployed_url || project.published_url || null
 
   return (
-    <div style={{ minHeight: '100vh', background: '#05080d', color: '#fafafa', fontFamily: 'var(--font-display)' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-text)', fontFamily: 'var(--font-sans)' }}>
 
       {/* Nav */}
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.06)', background: 'rgba(9,9,11,0.9)', backdropFilter: 'blur(16px)', position: 'sticky', top: 0, zIndex: 100 }}>
+      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', background: 'color-mix(in srgb, var(--app-surface) 90%, transparent)', backdropFilter: 'blur(16px)', position: 'sticky', top: 0, zIndex: 100 }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
           <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
-            <rect width="32" height="32" rx="8" fill="#0EA5E9"/>
+            <rect width="32" height="32" rx="8" fill="var(--app-accent)"/>
             <path d="M20 7L11 16L20 25" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/>
             <path d="M23 11L28 16L23 21" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.4"/>
           </svg>
-          <span style={{ fontSize: 15, fontWeight: 700, color: '#fafafa', letterSpacing: '-0.03em' }}>WyberAi</span>
+          <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--app-text)', letterSpacing: '-0.03em' }}>WyberAi</span>
         </Link>
-        <Link href="/signup" style={{ padding: '7px 16px', borderRadius: 8, background: '#0EA5E9', color: '#03111c', fontSize: 13, fontWeight: 700, textDecoration: 'none', boxShadow: '0 2px 12px rgba(14,165,233,0.35)' }}>
+        <Link href="/signup" style={{ padding: '7px 16px', borderRadius: 8, background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, textDecoration: 'none', boxShadow: '0 2px 12px rgba(14,165,233,0.35)' }}>
           Build your own free →
         </Link>
       </nav>
@@ -69,30 +69,30 @@ export default async function PublicProjectPage({ params }: Props) {
       {/* Hero */}
       <div style={{ maxWidth: 900, margin: '0 auto', padding: 'clamp(32px,5vw,64px) clamp(16px,4vw,48px) 0' }}>
         <div style={{ marginBottom: 28 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 20, background: 'rgba(14,165,233,0.08)', border: '1px solid rgba(14,165,233,0.2)', fontSize: 11, fontWeight: 700, color: '#0EA5E9', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 14 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 20, background: 'rgba(14,165,233,0.08)', border: '1px solid rgba(14,165,233,0.2)', fontSize: 11, fontWeight: 700, color: 'var(--app-accent)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 14 }}>
             ⚡ Built with WyberAi
           </div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,4vw,40px)', fontWeight: 800, letterSpacing: '-0.04em', marginBottom: 12, lineHeight: 1.1, color: '#fafafa' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,4vw,40px)', fontWeight: 800, letterSpacing: '-0.04em', marginBottom: 12, lineHeight: 1.1, color: 'var(--app-text)' }}>
             {project.name}
           </h1>
-          <p style={{ fontSize: 15, color: '#8797ab', lineHeight: 1.65 }}>
+          <p style={{ fontSize: 15, color: 'var(--app-text-3)', lineHeight: 1.65 }}>
             This app was built in minutes using WyberAi — no coding required.
           </p>
         </div>
 
         {/* Preview */}
         {previewUrl ? (
-          <div style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', boxShadow: '0 24px 64px rgba(0,0,0,0.5)', marginBottom: 32, background: '#111118' }}>
+          <div style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', boxShadow: '0 24px 64px color-mix(in srgb, var(--app-bg) 50%, transparent)', marginBottom: 32, background: 'var(--app-surface)' }}>
             {/* Browser chrome */}
-            <div style={{ padding: '10px 14px', background: '#0d0d0f', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ padding: '10px 14px', background: 'var(--app-surface)', borderBottom: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', display: 'flex', alignItems: 'center', gap: 8 }}>
               <div style={{ display: 'flex', gap: 5 }}>
-                {['#ef4444','#f59e0b','#22c55e'].map(c => <div key={c} style={{ width: 10, height: 10, borderRadius: '50%', background: c, opacity: 0.7 }} />)}
+                {['var(--app-bad)','var(--app-warn)','var(--app-ok)'].map(c => <div key={c} style={{ width: 10, height: 10, borderRadius: '50%', background: c, opacity: 0.7 }} />)}
               </div>
-              <div style={{ flex: 1, background: 'rgba(255,255,255,0.05)', borderRadius: 6, padding: '4px 12px', fontSize: 11, color: '#8797ab', textAlign: 'center', maxWidth: 300, margin: '0 auto' }}>
+              <div style={{ flex: 1, background: 'color-mix(in srgb, var(--app-text) 5%, transparent)', borderRadius: 6, padding: '4px 12px', fontSize: 11, color: 'var(--app-text-3)', textAlign: 'center', maxWidth: 300, margin: '0 auto' }}>
                 {previewUrl.replace('https://', '')}
               </div>
               <a href={previewUrl} target="_blank" rel="noopener noreferrer"
-                style={{ fontSize: 11, color: '#0EA5E9', textDecoration: 'none', fontWeight: 600, padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(14,165,233,0.3)', background: 'rgba(14,165,233,0.06)' }}>
+                style={{ fontSize: 11, color: 'var(--app-accent)', textDecoration: 'none', fontWeight: 600, padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(14,165,233,0.3)', background: 'rgba(14,165,233,0.06)' }}>
                 Open ↗
               </a>
             </div>
@@ -104,28 +104,28 @@ export default async function PublicProjectPage({ params }: Props) {
             />
           </div>
         ) : project.thumbnail_url ? (
-          <div style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', marginBottom: 32 }}>
+          <div style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', marginBottom: 32 }}>
             <img src={project.thumbnail_url} alt={project.name} style={{ width: '100%', display: 'block' }} />
           </div>
         ) : (
-          <div style={{ borderRadius: 16, border: '1px solid rgba(255,255,255,0.08)', background: '#111118', marginBottom: 32, height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 12 }}>
+          <div style={{ borderRadius: 16, border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', background: 'var(--app-surface)', marginBottom: 32, height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 12 }}>
             <div style={{ fontSize: 48 }}>⚡</div>
-            <div style={{ fontSize: 15, color: '#8797ab' }}>Preview not available</div>
+            <div style={{ fontSize: 15, color: 'var(--app-text-3)' }}>Preview not available</div>
           </div>
         )}
 
         {/* CTA */}
         <div style={{ textAlign: 'center', padding: '40px 24px', borderRadius: 16, background: 'rgba(14,165,233,0.04)', border: '1px solid rgba(14,165,233,0.12)', marginBottom: 48 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#0EA5E9', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 12 }}>Want to build something like this?</div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(20px,3vw,28px)', fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 8, color: '#fafafa' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--app-accent)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 12 }}>Want to build something like this?</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(20px,3vw,28px)', fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 8, color: 'var(--app-text)' }}>
             Build your own app in 60 seconds
           </div>
-          <div style={{ fontSize: 14, color: '#8797ab', marginBottom: 24 }}>No code required. 30 free credits. No card needed.</div>
+          <div style={{ fontSize: 14, color: 'var(--app-text-3)', marginBottom: 24 }}>No code required. 30 free credits. No card needed.</div>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/signup" style={{ padding: '13px 28px', borderRadius: 10, background: '#0EA5E9', color: '#03111c', fontSize: 14, fontWeight: 700, textDecoration: 'none', boxShadow: '0 4px 20px rgba(14,165,233,0.35)' }}>
+            <Link href="/signup" style={{ padding: '13px 28px', borderRadius: 10, background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 14, fontWeight: 700, textDecoration: 'none', boxShadow: '0 4px 20px rgba(14,165,233,0.35)' }}>
               Start building free →
             </Link>
-            <Link href="/gallery" style={{ padding: '13px 22px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.1)', color: '#9aa8bb', fontSize: 14, textDecoration: 'none' }}>
+            <Link href="/gallery" style={{ padding: '13px 22px', borderRadius: 10, border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', color: 'var(--app-text-2)', fontSize: 14, textDecoration: 'none' }}>
               Browse gallery
             </Link>
           </div>

@@ -31,11 +31,11 @@ export function ChatSandbox() {
     }
   }, [])
   return (
-    <div className="ide-root" style={{ height: '100dvh', display: 'flex', background: '#05080d', color: '#e8eef7' }}>
-      <div style={{ width: w === 'full' ? '100%' : 380, borderRight: '1px solid #1b2a3b', display: 'flex', flexDirection: 'column', minWidth: 0 }} data-sandbox-state={state}>
+    <div className="ide-root" style={{ height: '100dvh', display: 'flex', background: 'var(--app-surface)', color: '#e8eef7' }}>
+      <div style={{ width: w === 'full' ? '100%' : 380, borderRight: '1px solid var(--app-line)', display: 'flex', flexDirection: 'column', minWidth: 0 }} data-sandbox-state={state}>
         <ChatPanel projectId="sandbox" userId="sandbox" projectType="web" />
       </div>
-      {w !== 'full' && <div style={{ flex: 1, display: 'grid', placeItems: 'center', color: '#8797ab', fontSize: 14 }}>Preview area (sandbox)</div>}
+      {w !== 'full' && <div style={{ flex: 1, display: 'grid', placeItems: 'center', color: 'var(--app-text-3)', fontSize: 14 }}>Preview area (sandbox)</div>}
     </div>
   )
 }

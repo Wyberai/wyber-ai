@@ -48,7 +48,7 @@ export function LanguageToggle({ locale, onChange }: { locale: Locale; onChange:
           style={{
             position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 50,
             minWidth: 140, borderRadius: 10, border: '1px solid var(--brand-border-strong)',
-            background: 'var(--brand-bg-raised)', boxShadow: '0 12px 32px rgba(0,0,0,0.4)',
+            background: 'var(--brand-bg-raised)', boxShadow: '0 12px 32px color-mix(in srgb, var(--app-bg) 40%, transparent)',
             padding: 4, display: 'flex', flexDirection: 'column', gap: 1,
           }}
         >

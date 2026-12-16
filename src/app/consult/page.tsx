@@ -59,7 +59,7 @@ export default async function ConsultPage() {
   const usd = (await resolveRegion()) !== 'INR'
 
   return (
-    <SignalFrame bare>
+    <SignalFrame>
       <div className="sg-wrap">
         <section className="sg-question" aria-labelledby="sg-cons">
           <span className="sg-mono sg-eyebrow">Free · 30 minutes · Google Meet</span>

@@ -144,7 +144,7 @@ export default function RecommendationsPage() {
             {p}
           </button>
         ))}
-        <span style={{ marginLeft: "auto", fontSize: 12, color: "#94a3b8", display: "flex", alignItems: "center" }}>
+        <span style={{ marginLeft: "auto", fontSize: 12, color: "#64748b", display: "flex", alignItems: "center" }}>
           {filtered.length} recommendations
         </span>
       </div>
@@ -159,7 +159,7 @@ export default function RecommendationsPage() {
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <span style={{ padding: "3px 10px", borderRadius: 6, background: pri.bg, color: pri.text, fontWeight: 700, fontSize: 12 }}>{rec.priority}</span>
                 <span style={{ padding: "3px 10px", borderRadius: 6, background: "#f8fafc", color: "#475569", fontWeight: 500, fontSize: 12 }}>{rec.category}</span>
-                <span style={{ fontWeight: 700, fontSize: 13, color: "#0070f2" }}>{rec.material}</span>
+                <span style={{ fontWeight: 700, fontSize: 13, color: "#0058c0" }}>{rec.material}</span>
                 <span style={{ fontSize: 12, color: "#64748b" }}>{rec.description.slice(0, 30)}</span>
               </div>
               {rec.savingsINR && (

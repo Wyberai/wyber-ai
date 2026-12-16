@@ -1,11 +1,11 @@
 import React from 'react'
 
-const SKY = '#0EA5E9'
-const TEXT = '#fafafa'
-const TEXT2 = '#9aa8bb'
-const TEXT3 = '#8797ab'
-const BORDER = 'rgba(255,255,255,0.06)'
-const CARD = '#111118'
+const SKY = 'var(--app-accent)'
+const TEXT = 'var(--app-text)'
+const TEXT2 = 'var(--app-text-2)'
+const TEXT3 = 'var(--app-text-3)'
+const BORDER = 'color-mix(in srgb, var(--app-text) 6%, transparent)'
+const CARD = 'var(--app-surface)'
 
 interface Requirement {
   label: string
@@ -89,7 +89,7 @@ export function Step({ n, title, children }: { n: number; title: string; childre
   return (
     <li style={{ display: 'flex', gap: 16, paddingBottom: 28, position: 'relative' }}>
       {/* Connector line */}
-      <div style={{ position: 'absolute', left: 15, top: 32, bottom: 0, width: 2, background: 'rgba(255,255,255,0.04)' }} />
+      <div style={{ position: 'absolute', left: 15, top: 32, bottom: 0, width: 2, background: 'color-mix(in srgb, var(--app-text) 4%, transparent)' }} />
       {/* Number bubble */}
       <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'rgba(14,165,233,0.12)', border: `1px solid rgba(14,165,233,0.3)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 12, fontWeight: 700, color: SKY, zIndex: 1 }}>
         {n}
@@ -109,12 +109,12 @@ export function ScreenshotPlaceholder(_props: { label: string }) {
 
 export function TodoBlock({ note }: { note: string }) {
   return (
-    <div style={{ background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: 8, padding: '10px 14px', margin: '8px 0 16px', display: 'flex', alignItems: 'flex-start', gap: 9, fontSize: 13, color: '#9aa8bb' }}>
+    <div style={{ background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: 8, padding: '10px 14px', margin: '8px 0 16px', display: 'flex', alignItems: 'flex-start', gap: 9, fontSize: 13, color: 'var(--app-text-2)' }}>
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0, marginTop: 1 }}>
-        <circle cx="8" cy="8" r="7" stroke="#f59e0b" strokeWidth="1.4"/>
-        <path d="M8 5v4M8 11v.5" stroke="#f59e0b" strokeWidth="1.6" strokeLinecap="round"/>
+        <circle cx="8" cy="8" r="7" stroke="var(--app-warn)" strokeWidth="1.4"/>
+        <path d="M8 5v4M8 11v.5" stroke="var(--app-warn)" strokeWidth="1.6" strokeLinecap="round"/>
       </svg>
-      <span><strong style={{ color: '#f59e0b' }}>TODO</strong> — {note}</span>
+      <span><strong style={{ color: 'var(--app-warn)' }}>TODO</strong> — {note}</span>
     </div>
   )
 }

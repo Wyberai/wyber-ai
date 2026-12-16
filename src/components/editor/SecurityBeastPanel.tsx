@@ -47,23 +47,23 @@ export function SecurityBeastPanel({ projectId, onSwitchToChat }: { projectId: s
 
   return (
     <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ background: 'rgba(240,82,75,0.06)', border: '1px solid rgba(240,82,75,0.2)', borderRadius: 8, padding: '10px 12px', fontSize: 12, color: 'var(--ide-text2, #9aa)', lineHeight: 1.6 }}>
+      <div style={{ background: 'rgba(240,82,75,0.06)', border: '1px solid rgba(240,82,75,0.2)', borderRadius: 8, padding: '10px 12px', fontSize: 12, color: 'var(--ide-text2, var(--app-text-2))', lineHeight: 1.6 }}>
         🛡️ <strong>Security Beast scan.</strong> 16 real, static checks against your actual code — hardcoded secrets, XSS, SQL injection, CORS, rate limiting, admin-route auth, cookie handling, webhook verification, and more. No LLM guessing.
       </div>
 
       {phase === 'idle' && (
         <button onClick={showPreview}
-          style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderRadius: 8, border: 'none', background: '#F0524B', color: '#03111c', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+          style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderRadius: 8, border: 'none', background: 'var(--app-bad)', color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
           🛡️ Run Security Beast scan — 100 credits
         </button>
       )}
 
       {phase !== 'idle' && (
         <div style={{ border: '1px solid var(--ide-border)', borderRadius: 10, overflow: 'hidden' }}>
-          <div style={{ padding: '10px 12px', fontSize: 12, fontWeight: 700, color: 'var(--ide-text)', background: 'var(--bg-surface, #16181d)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ padding: '10px 12px', fontSize: 12, fontWeight: 700, color: 'var(--ide-text)', background: 'var(--bg-surface, var(--app-surface))', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span>{phase === 'preview' ? "We'll check all of this:" : phase === 'scanning' ? 'Scanning…' : 'Security Beast scan'}</span>
             {phase === 'done' && report && (
-              <span style={{ fontSize: 16, fontWeight: 700, color: report.score >= 85 ? '#34D399' : report.score >= 50 ? '#F5A623' : '#F0524B' }}>{report.score}/100</span>
+              <span style={{ fontSize: 16, fontWeight: 700, color: report.score >= 85 ? 'var(--app-ok)' : report.score >= 50 ? 'var(--app-warn)' : 'var(--app-bad)' }}>{report.score}/100</span>
             )}
           </div>
           <div style={{ padding: '12px', maxHeight: phase === 'done' && !expandedAllDone ? 0 : 420, overflow: 'auto', transition: 'max-height 0.2s' }}>
@@ -72,7 +72,7 @@ export function SecurityBeastPanel({ projectId, onSwitchToChat }: { projectId: s
 
           {phase === 'preview' && (
             <div style={{ display: 'flex', gap: 8, padding: '10px 12px', borderTop: '1px solid var(--ide-border)' }}>
-              <button onClick={goAhead} style={{ flex: 1, padding: '8px 12px', borderRadius: 7, fontSize: 12.5, fontWeight: 700, background: '#F0524B', color: '#03111c', border: 'none', cursor: 'pointer' }}>
+              <button onClick={goAhead} style={{ flex: 1, padding: '8px 12px', borderRadius: 7, fontSize: 12.5, fontWeight: 700, background: 'var(--app-bad)', color: 'var(--app-on-solid)', border: 'none', cursor: 'pointer' }}>
                 🛡️ Go ahead — charge 100 credits
               </button>
               <button onClick={cancelPreview} style={{ padding: '8px 12px', borderRadius: 7, fontSize: 12.5, fontWeight: 600, background: 'transparent', color: 'var(--ide-text2)', border: '1px solid var(--ide-border)', cursor: 'pointer' }}>
@@ -97,7 +97,7 @@ export function SecurityBeastPanel({ projectId, onSwitchToChat }: { projectId: s
       {phase === 'done' && report && report.checks.some(c => c.status !== 'pass') && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <button onClick={applyAllFixes}
-            style={{ alignSelf: 'flex-start', fontSize: 12.5, padding: '8px 14px', borderRadius: 8, border: 'none', background: '#F0524B', color: '#03111c', cursor: 'pointer', fontWeight: 700 }}>
+            style={{ alignSelf: 'flex-start', fontSize: 12.5, padding: '8px 14px', borderRadius: 8, border: 'none', background: 'var(--app-bad)', color: 'var(--app-on-solid)', cursor: 'pointer', fontWeight: 700 }}>
             🔧 Apply all fixes ({report.checks.filter(c => c.status !== 'pass').length})
           </button>
           {applyResult && (
@@ -113,7 +113,7 @@ export function SecurityBeastPanel({ projectId, onSwitchToChat }: { projectId: s
                 const label = SECURITY_BEAST_CHECKLIST.find(x => x.id === c.id)?.label ?? c.id;
                 return (
                   <button key={c.id} onClick={() => fixWithAi(c.id, label)}
-                    style={{ alignSelf: 'flex-start', fontSize: 12.5, padding: '5px 10px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'var(--bg-base, #0d0e12)', color: '#F0524B', cursor: 'pointer', fontWeight: 600 }}>
+                    style={{ alignSelf: 'flex-start', fontSize: 12.5, padding: '5px 10px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'var(--bg-base, var(--app-surface))', color: 'var(--app-bad)', cursor: 'pointer', fontWeight: 600 }}>
                     ✨ Fix &quot;{label}&quot; with AI
                   </button>
                 );
@@ -124,7 +124,7 @@ export function SecurityBeastPanel({ projectId, onSwitchToChat }: { projectId: s
       )}
 
       {error && (
-        <div style={{ fontSize: 12, color: '#F0524B', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{error}</div>
+        <div style={{ fontSize: 12, color: 'var(--app-bad)', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{error}</div>
       )}
     </div>
   );

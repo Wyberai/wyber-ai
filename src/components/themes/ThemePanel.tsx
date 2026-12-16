@@ -138,7 +138,7 @@ export function ThemePanel() {
                   onMouseLeave={e => { if (!done) (e.currentTarget as HTMLElement).style.borderColor = 'var(--ide-border)'; }}
                 >
                   {/* mini mockup painted from the palette's own tokens */}
-                  <div style={{ borderRadius: 6, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.07)', background: sw(pal.tokens.background), padding: 7 }}>
+                  <div style={{ borderRadius: 6, overflow: 'hidden', border: '1px solid color-mix(in srgb, var(--app-text) 7%, transparent)', background: sw(pal.tokens.background), padding: 7 }}>
                     <div style={{ height: 5, width: '55%', borderRadius: 3, background: sw(pal.tokens.foreground), opacity: 0.9 }} />
                     <div style={{ height: 4, width: '80%', borderRadius: 2, background: sw(pal.tokens['muted-foreground']), opacity: 0.55, marginTop: 4 }} />
                     <div style={{ display: 'flex', gap: 4, marginTop: 7 }}>

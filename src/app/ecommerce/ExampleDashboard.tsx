@@ -26,14 +26,14 @@ const fmt = (n: number) => `$${n.toLocaleString()}`;
 
 export function ExampleDashboard() {
   const s = { card: 'var(--brand-bg-raised)', border: 'var(--brand-border)', text: 'var(--brand-text)', muted: 'var(--brand-text-dim)', dim: 'var(--brand-text-faint)' };
-  const color = '#0EA5E9';
+  const color = 'var(--app-accent)';
   const maxChannel = SAMPLE_CHANNELS[0].revenue;
   const totalRevenue = SAMPLE_CHANNELS.reduce((a, c) => a + c.revenue, 0);
   const totalMargin = Math.round(totalRevenue * 0.37);
 
   return (
     <div>
-      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 20, background: `${color}18`, border: `1px solid ${color}30`, fontSize: 11, fontWeight: 700, color, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 18 }}>
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 20, background: `color-mix(in srgb, ${color} 9%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 19%, transparent)`, fontSize: 11, fontWeight: 700, color, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 18 }}>
         Example data — not your numbers yet
       </div>
 
@@ -42,7 +42,7 @@ export function ExampleDashboard() {
           <div style={{ fontSize: 11, color: s.dim, marginBottom: 6 }}>Total revenue</div>
           <div style={{ fontSize: 22, fontWeight: 800 }}>{fmt(totalRevenue)}</div>
         </div>
-        <div style={{ background: s.card, border: `1px solid ${color}40`, borderRadius: 12, padding: '16px 18px' }}>
+        <div style={{ background: s.card, border: `1px solid color-mix(in srgb, ${color} 25%, transparent)`, borderRadius: 12, padding: '16px 18px' }}>
           <div style={{ fontSize: 11, color: s.dim, marginBottom: 6 }}>Net margin</div>
           <div style={{ fontSize: 22, fontWeight: 800, color }}>{fmt(totalMargin)}</div>
         </div>
@@ -74,7 +74,7 @@ export function ExampleDashboard() {
             {SAMPLE_LOW_STOCK.map(item => (
               <div key={item.product} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: '#ef444410', border: '1px solid #ef444430', borderRadius: 10, fontSize: 12 }}>
                 <span style={{ color: s.text }}>{item.product}</span>
-                <span style={{ color: '#fca5a5' }}>{item.qty} left (reorder at {item.threshold})</span>
+                <span style={{ color: 'var(--app-bad)' }}>{item.qty} left (reorder at {item.threshold})</span>
               </div>
             ))}
           </div>

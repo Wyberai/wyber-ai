@@ -12,7 +12,7 @@
 
 .sg {
   --sg-bg: #14120e; --sg-bg2: #1d1b16; --sg-card: #1b1915; --sg-card2: #24211b;
-  --sg-ink: #f1ece0; --sg-ink2: #bdb6a6; --sg-ink3: #8f8979;
+  --sg-ink: #f1ece0; --sg-ink2: #bdb6a6; --sg-ink3: #9c9686;
   --sg-line: rgba(241, 236, 224, .16);
   --sg-brand: #5cb8f0; --sg-hot: #7cc7f5; --sg-soft: rgba(92, 184, 240, .13); --sg-glow: transparent;
   --sg-btn-ink: #0b1a26; --sg-on-brand: #0b1a26; --sg-ok: #4ade80; --sg-warn: #fbbf24; --sg-bad: #f87171;
@@ -23,10 +23,10 @@
 }
 .sg[data-sg-theme="light"] {
   --sg-bg: #f3efe5; --sg-bg2: #ebe5d8; --sg-card: #fbf9f3; --sg-card2: #ebe5d8;
-  --sg-ink: #15130f; --sg-ink2: #4b463c; --sg-ink3: #6b6558;
+  --sg-ink: #15130f; --sg-ink2: #4b463c; --sg-ink3: #5f594c;
   --sg-line: rgba(21, 19, 15, .16);
   --sg-brand: #0369a1; --sg-hot: #0369a1; --sg-soft: rgba(3, 105, 161, .09); --sg-btn-ink: #f3efe5; --sg-on-brand: #fff;
-  --sg-ok: #047857; --sg-warn: #a16207; --sg-bad: #b91c1c;
+  --sg-ok: #047857; --sg-warn: #854d0e; --sg-bad: #b91c1c;
   color-scheme: light;
 }
 /* A dark island inside a page that can be light. For content that was designed dark-only and uses fixed light text
@@ -111,7 +111,7 @@
 
 /* ---- doors ---- */
 .sg .sg-doors { margin-top: clamp(16px, 3vh, 32px); display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; text-align: left; max-width: 1040px; margin-left: auto; margin-right: auto; }
-.sg .sg-door { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(150px, 19vh, 230px); padding: 20px 24px; border-radius: 18px; overflow: hidden; isolation: isolate; background: var(--sg-card); border: 1px solid var(--sg-line); color: #e8eef7; text-decoration: none; transition: transform .35s var(--sg-ease), border-color .3s, box-shadow .35s; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+.sg .sg-door { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(150px, 19vh, 230px); padding: 20px 24px; border-radius: 18px; overflow: hidden; isolation: isolate; background: #14120e; border: 1px solid var(--sg-line); color: #f1ece0; text-decoration: none; transition: transform .35s var(--sg-ease), border-color .3s, box-shadow .35s; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
 .sg .sg-door video, .sg .sg-door img.sg-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; filter: saturate(1.05) brightness(.7); transition: transform 1.2s var(--sg-ease), filter .6s; }
 .sg .sg-door::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20, 18, 14, 0) 28%, rgba(20, 18, 14, .92) 82%); }
 .sg .sg-door:hover, .sg .sg-door:focus-visible { transform: translateY(-4px); border-color: var(--sg-ink); }
@@ -119,7 +119,7 @@
 .sg .sg-door .sg-key, .sg .sg-door .sg-go { position: absolute; top: 20px; display: grid; place-items: center; width: 38px; height: 38px; background: rgba(5, 8, 13, .55); backdrop-filter: blur(10px); border: 1px solid rgba(150, 190, 235, .2); color: #38bdf8; }
 .sg .sg-door .sg-key { left: 22px; border-radius: 12px; font: 14px var(--font-mono, monospace); }
 .sg .sg-door .sg-go { right: 22px; border-radius: 50%; transition: background .25s, transform .25s; }
-.sg .sg-door:hover .sg-go { background: var(--sg-brand); color: #03111c; transform: rotate(-45deg); }
+.sg .sg-door:hover .sg-go { background: var(--sg-brand); color: var(--app-on-solid); transform: rotate(-45deg); }
 .sg .sg-door .sg-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font: 11.5px var(--font-mono, monospace); letter-spacing: .1em; text-transform: uppercase; color: #b6c3d4; }
 .sg .sg-door .sg-meta::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
 .sg .sg-door h2 { font-size: clamp(24px, 2.4vw, 32px); color: #fff; }
@@ -300,14 +300,14 @@
  * Muted text is raised to Signal's ink-3 (the editor's #44445A is below 3:1 on these backgrounds).
  */
 .sg-dash {
-  --bg-base: #05080d; --bg-surface: #0a1018; --bg-elevated: #0d141e;
-  --ide-border: rgba(150, 190, 235, .16); --ide-border2: rgba(150, 190, 235, .26);
-  --ide-text: #e8eef7; --ide-text2: #9aa8bb; --ide-text3: #8797ab;
-  --accent: #0ea5e9;
-  background: #05080d; color: #e8eef7; -webkit-font-smoothing: antialiased;
+  --bg-base: var(--app-bg); --bg-surface: var(--app-surface); --bg-elevated: var(--app-raised);
+  --ide-border: var(--app-line); --ide-border2: var(--app-line-2);
+  --ide-text: var(--app-text); --ide-text2: var(--app-text-2); --ide-text3: var(--app-text-3);
+  --accent: var(--app-accent);
+  background: var(--app-bg); color: var(--app-text); -webkit-font-smoothing: antialiased;
 }
 .sg-dash h1, .sg-dash h2, .sg-dash h3 { letter-spacing: -.02em; }
-.sg-dash :focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+.sg-dash :focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
 .sg-dash .dash-project-card { transition: border-color .2s, transform .2s; }
 .sg-dash .dash-project-card:hover { border-color: rgba(56, 189, 248, .6) !important; transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) { .sg-dash .dash-project-card { transition: none; } .sg-dash .dash-project-card:hover { transform: none; } }

@@ -15,7 +15,7 @@ interface Props {
 
 const field: React.CSSProperties = {
   width: '100%', padding: '11px 13px', borderRadius: 10, fontSize: 14, fontFamily: 'inherit', outline: 'none',
-  background: 'var(--bg-base, #05060a)', color: 'var(--ide-text)', border: '1px solid var(--ide-border)',
+  background: 'var(--bg-base, var(--app-bg))', color: 'var(--ide-text)', border: '1px solid var(--ide-border)',
 };
 const label: React.CSSProperties = { display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--ide-text2)', marginBottom: 6 };
 
@@ -57,7 +57,7 @@ export function WebsiteFactsModal({ open, onBuild, onSkip, busy }: Props) {
           <button
             type="submit"
             disabled={busy}
-            style={{ flex: '1 1 200px', padding: '12px 18px', borderRadius: 10, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 14, fontWeight: 800, cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1 }}
+            style={{ flex: '1 1 200px', padding: '12px 18px', borderRadius: 10, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 14, fontWeight: 800, cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1 }}
           >
             Build my website
           </button>

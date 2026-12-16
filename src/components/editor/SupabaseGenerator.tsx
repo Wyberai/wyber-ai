@@ -26,7 +26,7 @@ export function SupabaseGenerator() {
       <div style={{ padding: '12px 12px 8px', borderBottom: '1px solid var(--ide-border)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
           <div style={{ width: 22, height: 22, borderRadius: 6, background: 'rgba(63,207,142,0.15)', border: '1px solid rgba(63,207,142,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>🗄</div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: '#3FCF8E' }}>{t('supabaseIntegrationTitle')}</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-ok)' }}>{t('supabaseIntegrationTitle')}</div>
         </div>
         <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.5 }}>
           {t('supabaseGeneratorIntro')}
@@ -46,7 +46,7 @@ export function SupabaseGenerator() {
                 <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>{tpl.name}</div>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{tpl.desc}</div>
               </div>
-              <div style={{ fontSize: 10, color: adding === tpl.id ? '#3FCF8E' : 'var(--text-muted)', flexShrink: 0, fontWeight: 600 }}>
+              <div style={{ fontSize: 10, color: adding === tpl.id ? 'var(--app-ok)' : 'var(--text-muted)', flexShrink: 0, fontWeight: 600 }}>
                 {adding === tpl.id ? `✓ ${t('addedLabel')}` : `${t('generateLabel')} →`}
               </div>
             </button>
@@ -54,7 +54,7 @@ export function SupabaseGenerator() {
         </div>
 
         <div style={{ marginTop: 16, padding: '10px 12px', borderRadius: 9, background: 'rgba(63,207,142,0.05)', border: '1px solid rgba(63,207,142,0.15)' }}>
-          <div style={{ fontSize: 11, fontWeight: 600, color: '#3FCF8E', marginBottom: 4 }}>{t('howItWorksTitle')}</div>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--app-ok)', marginBottom: 4 }}>{t('howItWorksTitle')}</div>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6 }}>
             {t('howItWorksBody')}
           </div>

@@ -5,6 +5,8 @@ import { WyberLogo } from '@/components/shared/WyberLogo'
 import { NON_ENGLISH_LOCALES, isLocale, type Locale } from '@/lib/i18n/locales'
 import { localeAlternates, localePath } from '@/lib/i18n/hreflang'
 import { VS_INDEX_CONTENT } from '@/lib/i18n/dict/vs-index'
+import { Navbar } from '@/components/shared/Navbar';
+import { Footer } from '@/components/shared/Footer';
 
 // Locale-prefixed sibling of app/vs/page.tsx — see that file's English
 // version for the canonical (unprefixed) route. Only 'hi'|'kn'|'te'|'ta'
@@ -56,15 +58,10 @@ export default async function LocalizedVsIndex({ params }: { params: Promise<{ l
   }
 
   return (
-    <div lang={locale} style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
+    <div lang={locale} style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}`, position: 'sticky', top: 0, zIndex: 100, background: 'rgba(9,9,11,0.9)', backdropFilter: 'blur(16px)' }}>
-        <Link href={lp('/')} style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}>
-          <WyberLogo markSize={22} wordmarkSize={14} />
-        </Link>
-        <Link href={lp('/signup')} style={{ padding: '7px 16px', borderRadius: 8, background: s.sky, color: '#03111c', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>{c.ctaButton}</Link>
-      </nav>
+      <Navbar />
 
       <div style={{ maxWidth: 960, margin: '0 auto', padding: 'clamp(40px,6vw,72px) clamp(16px,4vw,48px)' }}>
         <header style={{ textAlign: 'center', marginBottom: 56 }}>
@@ -103,7 +100,7 @@ export default async function LocalizedVsIndex({ params }: { params: Promise<{ l
                       <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 800, letterSpacing: '-0.02em', margin: 0, color: s.text }}>
                         WyberAi vs {comp.name}
                       </h2>
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: 'rgba(255,255,255,0.05)', color: s.muted, border: `1px solid ${s.border}` }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: 'color-mix(in srgb, var(--app-text) 5%, transparent)', color: s.muted, border: `1px solid ${s.border}` }}>
                         {comp.tag}
                       </span>
                     </div>
@@ -129,12 +126,13 @@ export default async function LocalizedVsIndex({ params }: { params: Promise<{ l
         <div style={{ textAlign: 'center', padding: 'clamp(24px,4vw,40px)', background: s.card, borderRadius: 14, border: `1px solid ${s.border}` }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, margin: '0 0 8px' }}>{c.ctaHeading}</h2>
           <p style={{ fontSize: 14, color: s.muted, margin: '0 0 20px' }}>{c.ctaBody}</p>
-          <Link href={lp('/signup')} style={{ display: 'inline-block', padding: '12px 28px', borderRadius: 10, background: s.sky, color: '#03111c', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+          <Link href={lp('/signup')} style={{ display: 'inline-block', padding: '12px 28px', borderRadius: 10, background: s.sky, color: 'var(--app-on-solid)', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
             {c.ctaButton}
           </Link>
         </div>
       </div>
 
+    <Footer />
     </div>
   )
 }

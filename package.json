@@ -10,7 +10,11 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "ui:watch": "node scripts/ui-watch.mjs",
+    "ui:snap": "node scripts/ui-snap.mjs",
+    "ui:perf": "node scripts/ui-perf.mjs",
+    "ui:contrast": "node scripts/ui-contrast.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.78",

@@ -41,7 +41,7 @@ export function SecurityChrome({ securityByProject }: Props) {
       }}
     >
       <div className="wy-sec-sweep" />
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, color: worst === 'red' ? '#F0524B' : '#34D399' }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, color: worst === 'red' ? 'var(--app-bad)' : 'var(--app-ok)' }}>
         <path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" />
       </svg>
       <motion.span

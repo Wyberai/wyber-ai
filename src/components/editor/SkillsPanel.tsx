@@ -61,7 +61,7 @@ export function SkillsPanel({ onApply }: Props) {
           <textarea value={newSkill.content} onChange={e => setNewSkill(p => ({ ...p, content: e.target.value }))} placeholder={t('skillsInstructionsPlaceholder')} rows={3}
             style={{ padding: '6px 8px', borderRadius: 7, border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text)', fontSize: 11, fontFamily: 'inherit', resize: 'vertical', outline: 'none' }} />
           <div style={{ display: 'flex', gap: 6 }}>
-            <button onClick={createSkill} disabled={loading} style={{ flex: 1, padding: '7px', borderRadius: 7, background: 'var(--sky)', color: '#03111c', fontWeight: 700, fontSize: 11, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
+            <button onClick={createSkill} disabled={loading} style={{ flex: 1, padding: '7px', borderRadius: 7, background: 'var(--sky)', color: 'var(--app-on-solid)', fontWeight: 700, fontSize: 11, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
               {loading ? tc('saving') : t('skillsSaveButton')}
             </button>
             <button onClick={() => setCreating(false)} style={{ padding: '7px 12px', borderRadius: 7, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text2)', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit' }}>
@@ -79,7 +79,7 @@ export function SkillsPanel({ onApply }: Props) {
               <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{s.name}</div>
               <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.description}</div>
             </div>
-            <button onClick={() => apply(s)} style={{ padding: '5px 10px', borderRadius: 7, background: applying === s.id ? '#34D399' : 'var(--sky)', color: '#fff', fontWeight: 600, fontSize: 10, border: 'none', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }}>
+            <button onClick={() => apply(s)} style={{ padding: '5px 10px', borderRadius: 7, background: applying === s.id ? 'var(--app-ok)' : 'var(--sky)', color: 'var(--app-on-solid)', fontWeight: 600, fontSize: 10, border: 'none', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }}>
               {applying === s.id ? t('skillsApplied') : t('skillsApplyButton')}
             </button>
           </div>

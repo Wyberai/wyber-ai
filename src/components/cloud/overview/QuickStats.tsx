@@ -24,7 +24,7 @@ export function QuickStats({ stats }: { stats: DatabaseStats }) {
       icon: <Database className="w-5 h-5" />,
       color: 'from-blue-500/20 to-cyan-500/20',
       borderColor: 'border-blue-500/30',
-      textColor: 'text-blue-300',
+      textColor: 'text-[color:var(--app-accent)]',
       bgIcon: 'bg-blue-500/10'
     },
     {
@@ -33,7 +33,7 @@ export function QuickStats({ stats }: { stats: DatabaseStats }) {
       icon: <HardDrive className="w-5 h-5" />,
       color: 'from-purple-500/20 to-pink-500/20',
       borderColor: 'border-purple-500/30',
-      textColor: 'text-purple-300',
+      textColor: 'text-[color:var(--app-violet)]',
       bgIcon: 'bg-purple-500/10'
     },
     {
@@ -42,7 +42,7 @@ export function QuickStats({ stats }: { stats: DatabaseStats }) {
       icon: <Users className="w-5 h-5" />,
       color: 'from-green-500/20 to-emerald-500/20',
       borderColor: 'border-green-500/30',
-      textColor: 'text-green-300',
+      textColor: 'text-[color:var(--app-ok)]',
       bgIcon: 'bg-green-500/10'
     },
     {
@@ -51,7 +51,7 @@ export function QuickStats({ stats }: { stats: DatabaseStats }) {
       icon: <TrendingUp className="w-5 h-5" />,
       color: 'from-amber-500/20 to-orange-500/20',
       borderColor: 'border-amber-500/30',
-      textColor: 'text-amber-300',
+      textColor: 'text-[color:var(--app-warn)]',
       bgIcon: 'bg-amber-500/10'
     }
   ]
@@ -72,19 +72,19 @@ export function QuickStats({ stats }: { stats: DatabaseStats }) {
             </div>
           </div>
 
-          <p className="text-slate-400 text-sm mb-2">{card.label}</p>
+          <p className="text-[color:var(--app-text-2)] text-sm mb-2">{card.label}</p>
           <div className="flex items-baseline gap-2">
-            <h3 className="text-2xl font-bold text-white">{card.value}</h3>
+            <h3 className="text-2xl font-bold text-[color:var(--app-text)]">{card.value}</h3>
             {idx === 0 && stats.tableCount > 0 && (
-              <span className="text-xs text-slate-400">tables</span>
+              <span className="text-xs text-[color:var(--app-text-2)]">tables</span>
             )}
             {idx === 2 && stats.activeConnections > 0 && (
-              <span className="text-xs text-green-400 animate-pulse">●</span>
+              <span className="text-xs text-[color:var(--app-ok)] animate-pulse">●</span>
             )}
           </div>
 
           {/* Hover indicator */}
-          <div className="mt-4 h-1 w-full bg-slate-700/30 rounded-full overflow-hidden">
+          <div className="mt-4 h-1 w-full bg-[color:var(--app-accent-soft)] rounded-full overflow-hidden">
             <div
               className={`h-full bg-gradient-to-r ${card.color} group-hover:w-full w-1/3 transition-all duration-300`}
             ></div>

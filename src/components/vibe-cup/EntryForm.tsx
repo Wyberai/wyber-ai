@@ -3,16 +3,16 @@
 import { useState } from 'react'
 import Link from 'next/link'
 
-const BRAND = '#0EA5E9'
+const BRAND = 'var(--app-accent)'
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
-  background: 'rgba(255,255,255,0.06)',
-  border: '1px solid rgba(255,255,255,0.1)',
+  background: 'color-mix(in srgb, var(--app-text) 6%, transparent)',
+  border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)',
   borderRadius: 8,
   padding: '12px 14px',
   fontSize: 14,
-  color: '#fafafa',
+  color: 'var(--app-text)',
   outline: 'none',
   boxSizing: 'border-box',
   fontFamily: 'inherit',
@@ -22,7 +22,7 @@ const labelStyle: React.CSSProperties = {
   display: 'block',
   fontSize: 12,
   fontWeight: 600,
-  color: 'rgba(255,255,255,0.5)',
+  color: 'var(--app-text-3)',
   marginBottom: 8,
   letterSpacing: '0.04em',
   textTransform: 'uppercase',
@@ -63,8 +63,8 @@ export function EntryForm() {
     return (
       <div style={{ background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: 16, padding: '40px 32px', textAlign: 'center' }}>
         <div style={{ fontSize: 48, marginBottom: 16 }}>🎉</div>
-        <div style={{ fontSize: 20, fontWeight: 700, color: '#fafafa', marginBottom: 10 }}>You&apos;re in!</div>
-        <div style={{ fontSize: 15, color: 'rgba(255,255,255,0.55)', lineHeight: 1.65 }}>
+        <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--app-text)', marginBottom: 10 }}>You&apos;re in!</div>
+        <div style={{ fontSize: 15, color: 'var(--app-text-3)', lineHeight: 1.65 }}>
           Entry received. We&apos;ll review your submission and list it in the marketplace once approved. Winners announced November 7, 2026.
         </div>
       </div>
@@ -72,7 +72,7 @@ export function EntryForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)', borderRadius: 20, padding: 'clamp(24px,4vw,40px)', display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <form onSubmit={handleSubmit} style={{ background: 'color-mix(in srgb, var(--app-text) 4%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 9%, transparent)', borderRadius: 20, padding: 'clamp(24px,4vw,40px)', display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
         <div>
           <label style={labelStyle}>Your name *</label>
@@ -92,31 +92,31 @@ export function EntryForm() {
       <div>
         <label style={labelStyle}>Live demo URL *</label>
         <input required style={inputStyle} placeholder="https://your-app.wyberai.com" value={form.demo_url} onChange={e => setForm(f => ({ ...f, demo_url: e.target.value }))} />
-        <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.3)', marginTop: 6 }}>Share the live URL of your WyberAi-built app so the community can try it.</div>
+        <div style={{ fontSize: 12, color: 'var(--app-text-3)', marginTop: 6 }}>Share the live URL of your WyberAi-built app so the community can try it.</div>
       </div>
 
       <div>
         <label style={labelStyle}>WyberAi project URL *</label>
         <input required style={inputStyle} placeholder="https://wyberai.com/app/your-project" value={form.project_url} onChange={e => setForm(f => ({ ...f, project_url: e.target.value }))} />
-        <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.3)', marginTop: 6 }}>The link to your project inside WyberAi (so we can verify it was built here).</div>
+        <div style={{ fontSize: 12, color: 'var(--app-text-3)', marginTop: 6 }}>The link to your project inside WyberAi (so we can verify it was built here).</div>
       </div>
 
       <div>
-        <label style={labelStyle}>What does your app do? <span style={{ color: 'rgba(255,255,255,0.3)', fontWeight: 400 }}>(optional)</span></label>
+        <label style={labelStyle}>What does your app do? <span style={{ color: 'var(--app-text-3)', fontWeight: 400 }}>(optional)</span></label>
         <textarea style={{ ...inputStyle, minHeight: 90, resize: 'vertical' }} placeholder="Describe the problem your app solves in 2-3 sentences..." value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} />
       </div>
 
       {status === 'error' && (
-        <div style={{ fontSize: 13, color: '#f87171', background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.2)', borderRadius: 8, padding: '10px 14px' }}>
+        <div style={{ fontSize: 13, color: 'var(--app-bad)', background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.2)', borderRadius: 8, padding: '10px 14px' }}>
           {errorMsg}
         </div>
       )}
 
-      <button type="submit" disabled={status === 'loading'} style={{ padding: '16px', borderRadius: 10, background: status === 'loading' ? `rgba(14,165,233,0.4)` : BRAND, color: '#fff', fontSize: 15, fontWeight: 800, border: 'none', cursor: status === 'loading' ? 'not-allowed' : 'pointer', letterSpacing: '-0.01em', transition: 'opacity 0.15s' }}>
+      <button type="submit" disabled={status === 'loading'} style={{ padding: '16px', borderRadius: 10, background: status === 'loading' ? `rgba(14,165,233,0.4)` : BRAND, color: 'var(--app-text)', fontSize: 15, fontWeight: 800, border: 'none', cursor: status === 'loading' ? 'not-allowed' : 'pointer', letterSpacing: '-0.01em', transition: 'opacity 0.15s' }}>
         {status === 'loading' ? 'Submitting…' : 'Submit My Entry →'}
       </button>
 
-      <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.25)', textAlign: 'center', lineHeight: 1.6 }}>
+      <div style={{ fontSize: 12, color: 'var(--app-text-3)', textAlign: 'center', lineHeight: 1.6 }}>
         By entering you agree to WyberAi&apos;s <Link href="/terms" style={{ color: BRAND, textDecoration: 'none' }}>Terms</Link>. One entry per person. Deadline: October 31, 2026.
       </div>
     </form>

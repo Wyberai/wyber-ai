@@ -3,8 +3,9 @@ import Link from 'next/link'
 import { use, useState, useRef, useEffect, useCallback } from 'react'
 import { getRoleBySlug } from '@/lib/employee-roles'
 import { WyberLogo } from '@/components/shared/WyberLogo'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
-const s = { bg: '#05080d', card: '#0d141e', border: '#1b2a3b', text: '#e8eef7', muted: '#8797ab', dim: '#8797ab' }
+const s = { bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'var(--app-line)', text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: 'var(--app-text-3)' }
 
 type Msg = { role: 'user' | 'assistant'; content: string }
 
@@ -18,7 +19,7 @@ export default function InterviewPage({ params }: { params: Promise<{ slug: stri
   const scrollRef = useRef<HTMLDivElement>(null)
   const startedRef = useRef(false)
 
-  const accent = role?.color ?? '#0EA5E9'
+  const accent = role?.color ?? 'var(--app-accent)'
 
   const send = useCallback(async (history: Msg[]) => {
     setStreaming(true)
@@ -64,11 +65,11 @@ export default function InterviewPage({ params }: { params: Promise<{ slug: stri
 
   if (!role) {
     return (
-      <div style={{ minHeight: '100vh', background: s.bg, color: s.text, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)' }}>
+      <div style={{ minHeight: '100vh', background: s.bg, color: s.text, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sans)' }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 48, marginBottom: 16 }}>🤖</div>
           <h1 style={{ fontSize: 24, fontWeight: 800, marginBottom: 8 }}>Role not found</h1>
-          <Link href="/ai-employees" style={{ color: '#0EA5E9', textDecoration: 'none' }}>← Browse all roles</Link>
+          <Link href="/ai-employees" style={{ color: 'var(--app-accent)', textDecoration: 'none' }}>← Browse all roles</Link>
         </div>
       </div>
     )
@@ -87,20 +88,17 @@ export default function InterviewPage({ params }: { params: Promise<{ slug: stri
   const suggestions = role.examplePrompts.slice(0, 3)
 
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)', display: 'flex', flexDirection: 'column' }}>
-      <nav style={{ borderBottom: `1px solid ${s.border}`, padding: '0 24px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 50, background: 'rgba(11,13,18,0.95)', backdropFilter: 'blur(12px)' }}>
-        <Link href={`/ai-employees/roles/${slug}`} style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none' }}>
-          <WyberLogo markSize={24} wordmarkSize={14} />
-        </Link>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)', display: 'flex', flexDirection: 'column' }}>
+      <AppTopBar>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <Link href={`/ai-employees/roles/${slug}`} style={{ fontSize: 12, color: s.muted, textDecoration: 'none', padding: '5px 12px', borderRadius: 7, border: `1px solid ${s.border}` }}>← Back to role</Link>
-          <Link href={hireUrl} style={{ fontSize: 13, fontWeight: 700, color: '#fff', textDecoration: 'none', padding: '8px 18px', borderRadius: 8, background: accent }}>Hire {role.title} →</Link>
+          <Link href={hireUrl} style={{ fontSize: 13, fontWeight: 700, color: 'var(--app-on-solid)', textDecoration: 'none', padding: '8px 18px', borderRadius: 8, background: accent }}>Hire {role.title} →</Link>
         </div>
-      </nav>
+      </AppTopBar>
 
       {/* Candidate header */}
       <div style={{ maxWidth: 760, width: '100%', margin: '0 auto', padding: '20px 24px 0', display: 'flex', alignItems: 'center', gap: 14 }}>
-        <div style={{ width: 48, height: 48, borderRadius: 14, background: accent + '15', border: `2px solid ${accent}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, flexShrink: 0 }}>{role.emoji}</div>
+        <div style={{ width: 48, height: 48, borderRadius: 14, background: accent + '15', border: `2px solid color-mix(in srgb, ${accent} 19%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, flexShrink: 0 }}>{role.emoji}</div>
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, color: accent, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Interviewing · {role.department}</div>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 800, letterSpacing: '-0.02em', margin: '2px 0 0' }}>{role.title}</h1>
@@ -115,7 +113,7 @@ export default function InterviewPage({ params }: { params: Promise<{ slug: stri
               <div style={{
                 maxWidth: '80%', padding: '12px 16px', borderRadius: 14, fontSize: 14, lineHeight: 1.6, whiteSpace: 'pre-wrap',
                 background: m.role === 'user' ? accent : s.card,
-                color: m.role === 'user' ? '#fff' : s.text,
+                color: m.role === 'user' ? 'var(--app-text)' : s.text,
                 border: m.role === 'user' ? 'none' : `1px solid ${s.border}`,
                 borderBottomRightRadius: m.role === 'user' ? 4 : 14,
                 borderBottomLeftRadius: m.role === 'user' ? 14 : 4,
@@ -128,7 +126,7 @@ export default function InterviewPage({ params }: { params: Promise<{ slug: stri
       </div>
 
       {/* Composer */}
-      <div style={{ borderTop: `1px solid ${s.border}`, background: 'rgba(11,13,18,0.95)', backdropFilter: 'blur(12px)', padding: '14px 24px 22px' }}>
+      <div style={{ borderTop: `1px solid ${s.border}`, background: 'color-mix(in srgb, var(--app-surface) 95%, transparent)', backdropFilter: 'blur(12px)', padding: '14px 24px 22px' }}>
         <div style={{ maxWidth: 760, margin: '0 auto' }}>
           {messages.length <= 1 && (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
@@ -148,7 +146,7 @@ export default function InterviewPage({ params }: { params: Promise<{ slug: stri
               disabled={streaming}
               style={{ flex: 1, boxSizing: 'border-box', background: s.card, border: `1px solid ${s.border}`, borderRadius: 10, padding: '12px 14px', fontSize: 14, color: s.text, outline: 'none', fontFamily: 'inherit' }}
             />
-            <button type="submit" disabled={streaming || !input.trim()} style={{ padding: '0 20px', borderRadius: 10, background: streaming || !input.trim() ? '#14202e' : accent, border: 'none', color: streaming || !input.trim() ? s.dim : '#fff', fontSize: 14, fontWeight: 700, cursor: streaming || !input.trim() ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>
+            <button type="submit" disabled={streaming || !input.trim()} style={{ padding: '0 20px', borderRadius: 10, background: streaming || !input.trim() ? 'var(--app-raised)' : accent, border: 'none', color: streaming || !input.trim() ? s.dim : '#fff', fontSize: 14, fontWeight: 700, cursor: streaming || !input.trim() ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>
               {streaming ? '…' : 'Send'}
             </button>
           </form>

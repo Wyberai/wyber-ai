@@ -3743,7 +3743,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                 setPendingPlanOffer(null);
                 setPendingPlan({ prompt, image: img });
               }}
-              style={{ flex:1, padding:'7px 0', borderRadius:7, border:'none', background:'var(--accent)', color:'#03111c', fontSize:12, fontWeight:700, cursor:'pointer' }}
+              style={{ flex:1, padding:'7px 0', borderRadius:7, border:'none', background:'var(--accent)', color:'var(--app-on-solid)', fontSize:12, fontWeight:700, cursor:'pointer' }}
             >
               {t('showPlanButton').replace('{credits}', String(creditCost('plan', 'default')))}
             </button>
@@ -3769,12 +3769,12 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
             <div style={{ fontSize: 20, lineHeight: 1, marginTop: 1 }}>⚠️</div>
             <div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#fbbf24', letterSpacing: '-0.01em', marginBottom: 3 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-warn)', letterSpacing: '-0.01em', marginBottom: 3 }}>
                 {t('regulatedTitle')}
               </div>
-              <div style={{ fontSize: 12, color: '#a3a3a3', lineHeight: 1.6 }}>
+              <div style={{ fontSize: 12, color: 'var(--app-text-2)', lineHeight: 1.6 }}>
                 {t('regulatedIntroPrefix')}{' '}
-                <strong style={{ color: '#fef3c7' }}>
+                <strong style={{ color: 'var(--app-warn)' }}>
                   {pendingRegulated.domains.map(d => d.label).join(' and ')}
                 </strong>
                 {' '}{t('regulatedIntroSuffix')}
@@ -3784,13 +3784,13 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5, paddingLeft: 29 }}>
             {pendingRegulated.domains.map(d => (
-              <div key={d.label} style={{ fontSize: 12, color: '#fef3c7', background: 'rgba(251,191,36,0.06)', border: '1px solid rgba(251,191,36,0.15)', borderRadius: 6, padding: '5px 9px', lineHeight: 1.5 }}>
+              <div key={d.label} style={{ fontSize: 12, color: 'var(--app-warn)', background: 'rgba(251,191,36,0.06)', border: '1px solid rgba(251,191,36,0.15)', borderRadius: 6, padding: '5px 9px', lineHeight: 1.5 }}>
                 <strong>{d.label}:</strong> {d.requirement}
               </div>
             ))}
           </div>
 
-          <div style={{ fontSize: 12, color: '#8797ab', lineHeight: 1.6, paddingLeft: 29 }}>
+          <div style={{ fontSize: 12, color: 'var(--app-text-3)', lineHeight: 1.6, paddingLeft: 29 }}>
             {t('regulatedFooterNotice')}
           </div>
 
@@ -3827,7 +3827,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                 }
                 await executeGeneration(prompt, img)
               }}
-              style={{ flex: 1, padding: '7px 0', borderRadius: 7, border: 'none', background: 'rgba(251,191,36,0.15)', color: '#fbbf24', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+              style={{ flex: 1, padding: '7px 0', borderRadius: 7, border: 'none', background: 'rgba(251,191,36,0.15)', color: 'var(--app-warn)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
             >
               {t('regulatedProceedButton')}
             </button>
@@ -3862,7 +3862,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             <div style={{ background:'rgba(63,207,142,0.06)', border:'1px solid rgba(63,207,142,0.2)', borderRadius:8, padding:'10px 12px' }}>
               <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:8 }}>
                 <span style={{ fontSize:14 }}>🗄</span>
-                <span style={{ fontSize:12, fontWeight:700, color:'#3FCF8E' }}>Supabase</span>
+                <span style={{ fontSize:12, fontWeight:700, color:'var(--app-ok)' }}>Supabase</span>
                 <span style={{ fontSize: 12, color:'var(--ide-text3)' }}>{t('supabaseSectionDesc')}</span>
               </div>
               <div style={{ display:'flex', flexDirection:'column', gap:5 }}>
@@ -3903,7 +3903,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
 
           {/* Generic connector (from the Connectors panel) */}
           {pendingGenArgs.customGroup && (
-            <div style={{ background:`${pendingGenArgs.customGroup.color}0f`, border:`1px solid ${pendingGenArgs.customGroup.color}33`, borderRadius:8, padding:'10px 12px' }}>
+            <div style={{ background:`color-mix(in srgb, ${pendingGenArgs.customGroup.color} 6%, transparent)`, border:`1px solid color-mix(in srgb, ${pendingGenArgs.customGroup.color} 20%, transparent)`, borderRadius:8, padding:'10px 12px' }}>
               <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:8 }}>
                 <span style={{ fontSize:14 }}>{pendingGenArgs.customGroup.icon}</span>
                 <span style={{ fontSize:12, fontWeight:700, color:pendingGenArgs.customGroup.color }}>{pendingGenArgs.customGroup.label}</span>
@@ -3938,7 +3938,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             <button
               onClick={saveSecretsAndBuild}
               disabled={secretSaving}
-              style={{ flex:1, padding:'7px 0', borderRadius:7, border:'none', background:'var(--accent)', color:'#03111c', fontSize:12, fontWeight:700, cursor:'pointer', opacity: secretSaving ? 0.7 : 1 }}
+              style={{ flex:1, padding:'7px 0', borderRadius:7, border:'none', background:'var(--accent)', color:'var(--app-on-solid)', fontSize:12, fontWeight:700, cursor:'pointer', opacity: secretSaving ? 0.7 : 1 }}
             >
               {secretSaving ? tc('saving') : t('saveKeysAndBuildButton')}
             </button>
@@ -3988,7 +3988,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                     />
                     <div style={{ display:'flex', gap:6, justifyContent:'flex-end' }}>
                       <button onClick={handleCancelEdit} style={{ fontSize: 12, padding:'4px 10px', borderRadius:6, border:'1px solid var(--ide-border)', background:'transparent', color:'var(--ide-text3)', cursor:'pointer', fontWeight:600 }}>{tc('cancel')}</button>
-                      <button onClick={handleSaveEdit} disabled={!editingText.trim()} style={{ fontSize: 12, padding:'4px 10px', borderRadius:6, border:'none', background:'var(--accent)', color:'#03111c', cursor: editingText.trim() ? 'pointer' : 'not-allowed', fontWeight:600, opacity: editingText.trim() ? 1 : 0.5 }}>{t('saveRegenerateButton')}</button>
+                      <button onClick={handleSaveEdit} disabled={!editingText.trim()} style={{ fontSize: 12, padding:'4px 10px', borderRadius:6, border:'none', background:'var(--accent)', color:'var(--app-on-solid)', cursor: editingText.trim() ? 'pointer' : 'not-allowed', fontWeight:600, opacity: editingText.trim() ? 1 : 0.5 }}>{t('saveRegenerateButton')}</button>
                     </div>
                   </div>
                 </div>
@@ -4003,7 +4003,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                     </button>
                   )}
-                  <div style={{ background:'var(--accent)', borderRadius:'12px 12px 3px 12px', padding:'9px 13px', fontSize:13, lineHeight:1.55, color:'#03111c', maxWidth:'85%', letterSpacing:'-0.01em' }}>
+                  <div style={{ background:'var(--accent)', borderRadius:'22px 22px 6px 22px', padding:'12px 17px', fontSize:14, lineHeight:1.55, color:'var(--app-on-solid)', maxWidth:'85%', letterSpacing:'-0.01em' }}>
                     {msg.content.startsWith('[Image:') ? (
                       <div style={{ display:'flex', alignItems:'center', gap:5 }}>
                         <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style={{opacity:0.8}}><rect x="1" y="1" width="14" height="14" rx="2" stroke="currentColor" strokeWidth="1.5" fill="none"/><circle cx="5.5" cy="5.5" r="1.5"/><path d="M1 11l4-4 3 3 2-2 5 5" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -4125,9 +4125,9 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                     <div style={{ marginTop:10, padding:'12px 14px', borderRadius:10, border:'1px solid rgba(14,165,233,0.18)', background:'linear-gradient(135deg,rgba(14,165,233,0.06),rgba(14,165,233,0.02))' }}>
                       <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:8 }}>
                         <div>
-                          <div style={{ fontSize:12, fontWeight:700, color:'#38bdf8', marginBottom:4 }}>Build more, faster.</div>
+                          <div style={{ fontSize:12, fontWeight:700, color:'var(--app-accent)', marginBottom:4 }}>Build more, faster.</div>
                           <div style={{ fontSize:12, color:'var(--ide-text2)', lineHeight:1.5 }}>
-                            You're on free — {credits} credit{credits === 1 ? '' : 's'} left. Go annual from {creditsCurrency === 'INR' ? '₹399/mo' : '$23/mo'} and <span style={{ color:'#22c55e', fontWeight:700 }}>save 20%</span> — {PLAN_FACTS.starter.credits} credits/mo.
+                            You're on free — {credits} credit{credits === 1 ? '' : 's'} left. Go annual from {creditsCurrency === 'INR' ? '₹399/mo' : '$23/mo'} and <span style={{ color:'var(--app-ok)', fontWeight:700 }}>save 20%</span> — {PLAN_FACTS.starter.credits} credits/mo.
                           </div>
                         </div>
                         <button onClick={() => setBuildNudgeDismissed(true)} style={{ background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', fontSize:16, lineHeight:1, padding:2, flexShrink:0 }}>×</button>
@@ -4135,11 +4135,11 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                       <div style={{ display:'flex', gap:8, marginTop:10 }}>
                         <button
                           onClick={() => { track('editor_post_build_nudge_upgrade_clicked', { billing: 'annual' }); setUpgradeTrigger('nudge'); setUpgradeModalOpen(true); }}
-                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:7, border:'none', background:'linear-gradient(135deg,#0ea5e9,#7c3aed)', color:'#fff', cursor:'pointer', fontFamily:'inherit' }}
+                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:7, border:'none', background:'linear-gradient(135deg,var(--app-accent),var(--app-violet))', color:'var(--app-on-solid)', cursor:'pointer', fontFamily:'inherit' }}
                         >Upgrade — Save 20%</button>
                         <button
                           onClick={() => setBuildNudgeDismissed(true)}
-                          style={{ fontSize:12, padding:'6px 14px', borderRadius:7, border:'1px solid rgba(255,255,255,0.1)', background:'transparent', color:'var(--ide-text3)', cursor:'pointer', fontFamily:'inherit' }}
+                          style={{ fontSize:12, padding:'6px 14px', borderRadius:7, border:'1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', background:'transparent', color:'var(--ide-text3)', cursor:'pointer', fontFamily:'inherit' }}
                         >Maybe later</button>
                       </div>
                     </div>
@@ -4158,7 +4158,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                     <div style={{ marginTop:10, padding:'12px 14px', borderRadius:10, border:'1px solid rgba(249,115,22,0.2)', background:'linear-gradient(135deg,rgba(249,115,22,0.07),rgba(249,115,22,0.02))' }}>
                       <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:8 }}>
                         <div>
-                          <div style={{ fontSize:12, fontWeight:700, color:'#f97316', marginBottom:4 }}>Running low on credits.</div>
+                          <div style={{ fontSize:12, fontWeight:700, color:'var(--app-warn)', marginBottom:4 }}>Running low on credits.</div>
                           <div style={{ fontSize:12, color:'var(--ide-text2)', lineHeight:1.5 }}>
                             Only {credits} credit{credits === 1 ? '' : 's'} left — top up now so your next message doesn't get blocked mid-build.
                           </div>
@@ -4168,11 +4168,11 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                       <div style={{ display:'flex', gap:8, marginTop:10 }}>
                         <button
                           onClick={() => { track('editor_low_credit_nudge_upgrade_clicked'); setUpgradeTrigger('low-credit'); setUpgradeModalOpen(true); fetchNextFeatureSuggestions(); }}
-                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:7, border:'none', background:'linear-gradient(135deg,#f97316,#ea580c)', color:'#fff', cursor:'pointer', fontFamily:'inherit' }}
+                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:7, border:'none', background:'linear-gradient(135deg,var(--app-warn),#ea580c)', color:'var(--app-on-solid)', cursor:'pointer', fontFamily:'inherit' }}
                         >Top up →</button>
                         <button
                           onClick={() => setLowCreditNudgeDismissed(true)}
-                          style={{ fontSize:12, padding:'6px 14px', borderRadius:7, border:'1px solid rgba(255,255,255,0.1)', background:'transparent', color:'var(--ide-text3)', cursor:'pointer', fontFamily:'inherit' }}
+                          style={{ fontSize:12, padding:'6px 14px', borderRadius:7, border:'1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', background:'transparent', color:'var(--ide-text3)', cursor:'pointer', fontFamily:'inherit' }}
                         >Maybe later</button>
                       </div>
                     </div>
@@ -4221,12 +4221,12 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                             setDismissedNext(true);
                             setTimeout(() => (document.querySelector('[data-send-button]') as HTMLButtonElement | null)?.click(), 120);
                           }}
-                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'none', background:'#0EA5E9', color:'#03111c', cursor:'pointer', fontFamily:'var(--font-sans)' }}>{label} →</button>
+                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'none', background:'var(--app-accent)', color:'var(--app-on-solid)', cursor:'pointer', fontFamily:'var(--font-sans)' }}>{label} →</button>
                       ))}
                       {projectType !== 'mobile' && heroImageUrl && (
                         <button type="button" disabled={heroStage === 'busy'}
                           onClick={() => { if (heroStage === 'confirm') void upgradeHero(); else { setHeroStage('confirm'); track('hero_upgrade_offer_clicked', { projectType: projectType || 'unknown' }); } }}
-                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'1px solid #0EA5E9', background: heroStage === 'confirm' ? '#0EA5E9' : 'transparent', color: heroStage === 'confirm' ? '#03111c' : '#0EA5E9', cursor: heroStage === 'busy' ? 'wait' : 'pointer', fontFamily:'var(--font-sans)' }}>
+                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'1px solid var(--app-accent)', background: heroStage === 'confirm' ? 'var(--app-accent)' : 'transparent', color: heroStage === 'confirm' ? 'var(--app-on-solid)' : 'var(--app-accent)', cursor: heroStage === 'busy' ? 'wait' : 'pointer', fontFamily:'var(--font-sans)' }}>
                           {heroStage === 'busy' ? 'Creating your hero…' : heroStage === 'confirm' ? `Confirm: spend ${heroCost} credits` : `✨ Premium hero image · ${heroCost} credits`}
                         </button>
                       )}
@@ -4248,7 +4248,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                         updateMessage(msg.id, { simpleBuildOffer: undefined });
                         runAgenticBuild(offer.prompt, null, offer.paletteId, { maxFiles: offer.maxFiles, echoedUser: true });
                       }}
-                      style={{ marginTop:8, marginRight:8, display:'inline-flex', alignItems:'center', gap:6, fontSize:12, fontWeight:700, padding:'7px 13px', borderRadius:8, border:'1px solid rgba(34,197,94,0.35)', background:'linear-gradient(135deg, rgba(34,197,94,0.16), rgba(34,197,94,0.06))', color:'#4ade80', cursor: isGenerating ? 'default' : 'pointer', opacity: isGenerating ? 0.5 : 1, fontFamily:'inherit' }}
+                      style={{ marginTop:8, marginRight:8, display:'inline-flex', alignItems:'center', gap:6, fontSize:12, fontWeight:700, padding:'7px 13px', borderRadius:8, border:'1px solid rgba(34,197,94,0.35)', background:'linear-gradient(135deg, rgba(34,197,94,0.16), rgba(34,197,94,0.06))', color:'var(--app-ok)', cursor: isGenerating ? 'default' : 'pointer', opacity: isGenerating ? 0.5 : 1, fontFamily:'inherit' }}
                     >
                       Build simpler version · {msg.simpleBuildOffer.cost} credits →
                     </button>
@@ -4256,7 +4256,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                   {msg.status === 'error' && msg.content.includes('Not enough credits') && (
                     <button
                       onClick={() => { track('editor_out_of_credits_upgrade_clicked'); setUpgradeTrigger('out-of-credits'); setUpgradeModalOpen(true); fetchNextFeatureSuggestions(); }}
-                      style={{ marginTop:8, display:'inline-flex', alignItems:'center', gap:6, fontSize:12, fontWeight:700, padding:'7px 13px', borderRadius:8, border:'1px solid rgba(14,165,233,0.35)', background:'linear-gradient(135deg, rgba(14,165,233,0.16), rgba(14,165,233,0.06))', color:'#38bdf8', cursor:'pointer', fontFamily:'inherit' }}
+                      style={{ marginTop:8, display:'inline-flex', alignItems:'center', gap:6, fontSize:12, fontWeight:700, padding:'7px 13px', borderRadius:8, border:'1px solid rgba(14,165,233,0.35)', background:'linear-gradient(135deg, rgba(14,165,233,0.16), rgba(14,165,233,0.06))', color:'var(--app-accent)', cursor:'pointer', fontFamily:'inherit' }}
                     >
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 11-14h-7l1-6z"/></svg>
                       Add credits & keep building →
@@ -4391,8 +4391,8 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       )}
 
       {/* Input */}
-      <div style={{ padding:'8px 10px', borderTop:'1px solid var(--ide-border)', background:'var(--bg-base)', flexShrink:0 }}>
-        <div style={{ background:'var(--bg-elevated)', borderRadius:10, border:`1px solid ${input.trim() ? 'var(--ide-border-light)' : 'var(--ide-border)'}`, overflow:'visible', position:'relative', transition:'border-color 0.15s', display:'flex', flexDirection:'column' }}>{mentionQuery !== null && (
+      <div className="ed-composer" style={{ padding:'10px 14px 16px', borderTop:'none', background:'transparent', flexShrink:0 }}>
+        <div style={{ background:'var(--bg-elevated)', borderRadius:22, border:`1px solid ${input.trim() ? 'color-mix(in srgb, var(--app-accent) 55%, transparent)' : 'var(--ide-border)'}`, boxShadow: input.trim() ? '0 0 0 4px var(--app-accent-soft)' : 'none', overflow:'visible', position:'relative', transition:'border-color 0.15s', display:'flex', flexDirection:'column' }}>{mentionQuery !== null && (
             <FileMentionDropdown
               query={mentionQuery}
               files={Object.keys(files ?? {})}
@@ -4441,13 +4441,13 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                     }
                   }}
                   style={isWyberCloud ? {
-                    fontSize: 12, padding: '3px 9px', borderRadius: 6, cursor: 'pointer', fontFamily: 'var(--font-sans)',
+                    fontSize: 12.5, padding: '6px 13px', borderRadius: 999, cursor: 'pointer', fontFamily: 'var(--font-sans)',
                     transition: 'all 0.15s', whiteSpace: 'nowrap', border: '1px solid transparent',
-                    background: 'linear-gradient(135deg, #60a5fa, #2563eb)', color: 'white', fontWeight: 600,
+                    background: 'linear-gradient(135deg, var(--app-accent), #2563eb)', color: 'var(--app-on-solid)', fontWeight: 600,
                   } : {
-                    fontSize: 12, padding: '3px 9px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text3)', cursor: 'pointer', fontFamily: 'var(--font-sans)', transition: 'all 0.15s', whiteSpace: 'nowrap',
+                    fontSize: 12.5, padding: '6px 13px', borderRadius: 999, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text2)', cursor: 'pointer', fontFamily: 'var(--font-sans)', transition: 'all 0.15s', whiteSpace: 'nowrap',
                   }}
-                  onMouseEnter={e => { if (!isWyberCloud) { (e.target as HTMLElement).style.borderColor = '#0EA5E9'; (e.target as HTMLElement).style.color = '#0EA5E9'; } else { (e.target as HTMLElement).style.opacity = '0.9'; } }}
+                  onMouseEnter={e => { if (!isWyberCloud) { (e.target as HTMLElement).style.borderColor = 'var(--app-accent)'; (e.target as HTMLElement).style.color = 'var(--app-accent)'; } else { (e.target as HTMLElement).style.opacity = '0.9'; } }}
                   onMouseLeave={e => { if (!isWyberCloud) { (e.target as HTMLElement).style.borderColor = 'var(--ide-border)'; (e.target as HTMLElement).style.color = 'var(--ide-text3)'; } else { (e.target as HTMLElement).style.opacity = '1'; } }}
                 >{s.label}</button>
                 );
@@ -4516,7 +4516,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               style={{
                 width: 30, height: 30, borderRadius: 8, border: 'none', flexShrink: 0,
                 background: showStop ? 'var(--ide-red)' : (!input.trim() && !attachedImage && attachedFiles.length === 0) ? 'var(--bg-overlay)' : 'var(--accent)',
-                color: showStop ? 'white' : (!input.trim() && !attachedImage && attachedFiles.length === 0) ? 'var(--ide-text3)' : 'white',
+                color: showStop ? 'var(--app-on-solid)' : (!input.trim() && !attachedImage && attachedFiles.length === 0) ? 'var(--ide-text3)' : 'var(--app-on-solid)',
                 cursor: showStop ? 'pointer' : (!input.trim() && !attachedImage && attachedFiles.length === 0) ? 'not-allowed' : 'pointer',
                 boxShadow: !showStop && (input.trim() || attachedImage || attachedFiles.length > 0) ? '0 0 12px var(--brand-glow, rgba(14,165,233,0.35))' : 'none',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',

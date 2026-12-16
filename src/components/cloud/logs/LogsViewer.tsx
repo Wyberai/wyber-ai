@@ -82,13 +82,13 @@ export function LogsViewer({ projectId }: { projectId: string }) {
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-xl font-bold text-white mb-2">Logs Viewer</h3>
-          <p className="text-slate-400">Real-time database query execution logs</p>
+          <h3 className="text-xl font-bold text-[color:var(--app-text)] mb-2">Logs Viewer</h3>
+          <p className="text-[color:var(--app-text-2)]">Real-time database query execution logs</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={fetchLogs}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-slate-300 hover:text-white transition-all duration-200"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[color:var(--app-accent-soft)] hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] hover:text-[color:var(--app-text)] transition-all duration-200"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Refresh</span>
@@ -100,13 +100,13 @@ export function LogsViewer({ projectId }: { projectId: string }) {
       <div className="flex flex-col md:flex-row items-center gap-4">
         {/* Search */}
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-3 w-5 h-5 text-slate-500" />
+          <Search className="absolute left-3 top-3 w-5 h-5 text-[color:var(--app-text-3)]" />
           <input
             type="text"
             placeholder="Search logs..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-colors"
+            className="w-full pl-10 pr-4 py-2 rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] text-[color:var(--app-text)] placeholder-[color:var(--app-text-3)] focus:outline-none focus:border-cyan-500 transition-colors"
           />
         </div>
 
@@ -114,7 +114,7 @@ export function LogsViewer({ projectId }: { projectId: string }) {
         <select
           value={filterType}
           onChange={(e) => setFilterType(e.target.value)}
-          className="px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 focus:outline-none focus:border-cyan-500 transition-colors"
+          className="px-4 py-2 rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] text-[color:var(--app-text-2)] focus:outline-none focus:border-cyan-500 transition-colors"
         >
           <option value="all">All Types</option>
           <option value="SELECT">SELECT</option>
@@ -125,20 +125,20 @@ export function LogsViewer({ projectId }: { projectId: string }) {
 
         {/* Export */}
         <div className="relative group">
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-slate-300 hover:text-white transition-all duration-200">
+          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[color:var(--app-accent-soft)] hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] hover:text-[color:var(--app-text)] transition-all duration-200">
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>
-          <div className="absolute right-0 mt-1 w-32 bg-slate-800 border border-slate-700 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none group-hover:pointer-events-auto">
+          <div className="absolute right-0 mt-1 w-32 bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none group-hover:pointer-events-auto">
             <button
               onClick={() => exportLogs('csv')}
-              className="w-full text-left px-4 py-2 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
+              className="w-full text-left px-4 py-2 text-[color:var(--app-text-2)] hover:bg-[color:var(--app-raised)] hover:text-[color:var(--app-text)] transition-colors"
             >
               CSV
             </button>
             <button
               onClick={() => exportLogs('json')}
-              className="w-full text-left px-4 py-2 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors border-t border-slate-700"
+              className="w-full text-left px-4 py-2 text-[color:var(--app-text-2)] hover:bg-[color:var(--app-raised)] hover:text-[color:var(--app-text)] transition-colors border-t border-[color:var(--app-line-2)]"
             >
               JSON
             </button>
@@ -148,19 +148,19 @@ export function LogsViewer({ projectId }: { projectId: string }) {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="rounded-lg bg-slate-800/40 border border-slate-700 p-4">
-          <div className="text-sm text-slate-400 mb-1">Total Logs</div>
-          <div className="text-2xl font-bold text-white">{logs.length}</div>
+        <div className="rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] p-4">
+          <div className="text-sm text-[color:var(--app-text-2)] mb-1">Total Logs</div>
+          <div className="text-2xl font-bold text-[color:var(--app-text)]">{logs.length}</div>
         </div>
-        <div className="rounded-lg bg-slate-800/40 border border-slate-700 p-4">
-          <div className="text-sm text-slate-400 mb-1">Total Rows Affected</div>
-          <div className="text-2xl font-bold text-white">
+        <div className="rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] p-4">
+          <div className="text-sm text-[color:var(--app-text-2)] mb-1">Total Rows Affected</div>
+          <div className="text-2xl font-bold text-[color:var(--app-text)]">
             {logs.reduce((sum, log) => sum + (log.rows_affected || 0), 0)}
           </div>
         </div>
-        <div className="rounded-lg bg-slate-800/40 border border-slate-700 p-4">
-          <div className="text-sm text-slate-400 mb-1">Errors</div>
-          <div className="text-2xl font-bold text-red-400">
+        <div className="rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] p-4">
+          <div className="text-sm text-[color:var(--app-text-2)] mb-1">Errors</div>
+          <div className="text-2xl font-bold text-[color:var(--app-bad)]">
             {logs.filter(l => l.error).length}
           </div>
         </div>
@@ -170,44 +170,44 @@ export function LogsViewer({ projectId }: { projectId: string }) {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map(i => (
-            <div key={i} className="h-20 bg-slate-700/50 rounded-lg animate-pulse"></div>
+            <div key={i} className="h-20 bg-[color:var(--app-accent-soft)] rounded-lg animate-pulse"></div>
           ))}
         </div>
       ) : (
         <div className="space-y-2">
           {filteredLogs.length === 0 ? (
             <div className="text-center py-12">
-              <FileText className="w-12 h-12 text-slate-600 mx-auto mb-4" />
-              <p className="text-slate-400">No logs found</p>
+              <FileText className="w-12 h-12 text-[color:var(--app-text-3)] mx-auto mb-4" />
+              <p className="text-[color:var(--app-text-2)]">No logs found</p>
             </div>
           ) : (
             filteredLogs.map(log => (
               <div
                 key={log.id}
-                className="rounded-lg bg-slate-800/40 border border-slate-700 hover:border-slate-600 transition-all duration-200"
+                className="rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] hover:border-[color:var(--app-line-2)] transition-all duration-200"
               >
                 <button
                   onClick={() => setExpandedLog(expandedLog === log.id ? null : log.id)}
-                  className="w-full text-left p-4 hover:bg-slate-800/50 transition-colors"
+                  className="w-full text-left p-4 hover:bg-[color:var(--app-raised)] transition-colors"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
                         {log.error ? (
-                          <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
+                          <AlertCircle className="w-5 h-5 text-[color:var(--app-bad)] flex-shrink-0" />
                         ) : (
-                          <CheckCircle2 className="w-5 h-5 text-green-400 flex-shrink-0" />
+                          <CheckCircle2 className="w-5 h-5 text-[color:var(--app-ok)] flex-shrink-0" />
                         )}
-                        <code className="text-sm text-slate-300 truncate">{log.query.slice(0, 100)}</code>
-                        {log.query.length > 100 && <span className="text-xs text-slate-500">...</span>}
+                        <code className="text-sm text-[color:var(--app-text-2)] truncate">{log.query.slice(0, 100)}</code>
+                        {log.query.length > 100 && <span className="text-xs text-[color:var(--app-text-3)]">...</span>}
                       </div>
-                      <div className="flex items-center gap-4 text-xs text-slate-400">
+                      <div className="flex items-center gap-4 text-xs text-[color:var(--app-text-2)]">
                         <span>{log.rows_affected} rows affected</span>
                         <span>{new Date(log.executed_at).toLocaleTimeString()}</span>
                       </div>
                     </div>
                     {log.error && (
-                      <span className="text-xs text-red-400 bg-red-500/10 px-2 py-1 rounded flex-shrink-0">
+                      <span className="text-xs text-[color:var(--app-bad)] bg-red-500/10 px-2 py-1 rounded flex-shrink-0">
                         Error
                       </span>
                     )}
@@ -216,29 +216,29 @@ export function LogsViewer({ projectId }: { projectId: string }) {
 
                 {/* Expanded Details */}
                 {expandedLog === log.id && (
-                  <div className="border-t border-slate-700 p-4 bg-slate-900/50 space-y-3">
+                  <div className="border-t border-[color:var(--app-line-2)] p-4 bg-[color:var(--app-surface)] space-y-3">
                     <div>
-                      <h4 className="text-sm font-semibold text-slate-300 mb-2">Query</h4>
-                      <pre className="bg-slate-900 rounded p-3 text-xs text-cyan-300 overflow-x-auto font-mono">
+                      <h4 className="text-sm font-semibold text-[color:var(--app-text-2)] mb-2">Query</h4>
+                      <pre className="bg-[color:var(--app-surface)] rounded p-3 text-xs text-[color:var(--app-accent)] overflow-x-auto font-mono">
                         {log.query}
                       </pre>
                     </div>
                     {log.error && (
                       <div>
-                        <h4 className="text-sm font-semibold text-red-400 mb-2">Error</h4>
-                        <pre className="bg-slate-900 rounded p-3 text-xs text-red-300 overflow-x-auto font-mono">
+                        <h4 className="text-sm font-semibold text-[color:var(--app-bad)] mb-2">Error</h4>
+                        <pre className="bg-[color:var(--app-surface)] rounded p-3 text-xs text-[color:var(--app-bad)] overflow-x-auto font-mono">
                           {log.error}
                         </pre>
                       </div>
                     )}
-                    <div className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-700">
+                    <div className="grid grid-cols-2 gap-4 pt-2 border-t border-[color:var(--app-line-2)]">
                       <div>
-                        <div className="text-xs text-slate-400">Rows Affected</div>
-                        <div className="text-sm font-semibold text-white">{log.rows_affected}</div>
+                        <div className="text-xs text-[color:var(--app-text-2)]">Rows Affected</div>
+                        <div className="text-sm font-semibold text-[color:var(--app-text)]">{log.rows_affected}</div>
                       </div>
                       <div>
-                        <div className="text-xs text-slate-400">Executed At</div>
-                        <div className="text-sm font-semibold text-white">
+                        <div className="text-xs text-[color:var(--app-text-2)]">Executed At</div>
+                        <div className="text-sm font-semibold text-[color:var(--app-text)]">
                           {new Date(log.executed_at).toLocaleString()}
                         </div>
                       </div>

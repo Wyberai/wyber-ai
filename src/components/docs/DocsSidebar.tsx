@@ -3,12 +3,12 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { DOC_NAV } from '@/app/docs/_nav'
 
-const SKY = '#0EA5E9'
-const BG = '#05080d'
-const SIDEBAR_BG = '#0d0d0f'
-const BORDER = 'rgba(255,255,255,0.06)'
-const TEXT = '#fafafa'
-const MUTED = '#8797ab'
+const SKY = 'var(--app-accent)'
+const BG = 'var(--app-bg)'
+const SIDEBAR_BG = 'var(--app-surface)'
+const BORDER = 'color-mix(in srgb, var(--app-text) 6%, transparent)'
+const TEXT = 'var(--app-text)'
+const MUTED = 'var(--app-text-3)'
 const ACTIVE_BG = 'rgba(14,165,233,0.10)'
 
 function SectionIcon({ icon }: { icon: string }) {
@@ -58,7 +58,7 @@ export function DocsSidebar({ onNav }: { onNav?: () => void }) {
                   borderRadius: 7,
                   fontSize: 13,
                   fontWeight: active ? 600 : 400,
-                  color: active ? SKY : '#9aa8bb',
+                  color: active ? SKY : 'var(--app-text-2)',
                   background: active ? ACTIVE_BG : 'transparent',
                   textDecoration: 'none',
                   transition: 'all 0.12s',
@@ -66,7 +66,7 @@ export function DocsSidebar({ onNav }: { onNav?: () => void }) {
                   marginLeft: 2,
                 }}
                 onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.color = TEXT }}
-                onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.color = '#9aa8bb' }}
+                onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.color = 'var(--app-text-2)' }}
               >
                 {link.label}
               </Link>

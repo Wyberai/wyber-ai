@@ -50,7 +50,7 @@ const IcoBlank = () => (
   </svg>
 )
 const IcoCheck = () => (
-  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2.5" strokeLinecap="round">
+  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--app-ok)" strokeWidth="2.5" strokeLinecap="round">
     <polyline points="20,6 9,17 4,12"/>
   </svg>
 )
@@ -61,7 +61,7 @@ function ToolLogo({ toolkit, size = 20 }: { toolkit: string; size?: number }) {
   const slug = toolkit.toLowerCase()
   if (err) {
     return (
-      <div style={{ width: size, height: size, borderRadius: 5, background: 'rgba(14,165,233,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: size * 0.55, color: '#0EA5E9', fontWeight: 700 }}>
+      <div style={{ width: size, height: size, borderRadius: 5, background: 'rgba(14,165,233,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: size * 0.55, color: 'var(--app-accent)', fontWeight: 700 }}>
         {slug.charAt(0).toUpperCase()}
       </div>
     )
@@ -114,7 +114,7 @@ function ConnectToolButton({ toolkit, onConnected }: { toolkit: string; onConnec
     <button
       onClick={handleConnect}
       disabled={connecting}
-      style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(14,165,233,0.3)', background: 'rgba(14,165,233,0.06)', color: '#0EA5E9', fontSize: 12, fontWeight: 600, cursor: connecting ? 'wait' : 'pointer', width: '100%' }}
+      style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(14,165,233,0.3)', background: 'rgba(14,165,233,0.06)', color: 'var(--app-accent)', fontSize: 12, fontWeight: 600, cursor: connecting ? 'wait' : 'pointer', width: '100%' }}
     >
       <ToolLogo toolkit={toolkit} size={16} />
       {connecting ? t('openingOauthEllipsis') : `${t('connectWord')} ${toolkit} →`}
@@ -341,26 +341,26 @@ export function CanvasChat({ projectId, canvasType }: Props) {
   const allToolsConnected = pendingPrompt !== null && stillMissing.length === 0 && missingTools.length > 0
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#0d0d0f', fontFamily: 'var(--font-display)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--app-surface)', fontFamily: 'var(--font-display)' }}>
       {/* Header */}
-      <div style={{ padding: '12px 14px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+      <div style={{ padding: '12px 14px', borderBottom: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
         <div style={{ width: 30, height: 30, borderRadius: 9, background: 'rgba(14,165,233,0.12)', border: '1px solid rgba(14,165,233,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <svg width="16" height="16" viewBox="0 0 32 32" fill="none">
-            <rect width="32" height="32" rx="8" fill="#0EA5E9"/>
+            <rect width="32" height="32" rx="8" fill="var(--app-accent)"/>
             <path d="M20 7L11 16L20 25" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: '#fafafa' }}>{t('agentBuilderTitle')}</div>
-          <div style={{ fontSize: 10, color: '#22c55e', display: 'flex', alignItems: 'center', gap: 4 }}>
-            <div style={{ width: 5, height: 5, borderRadius: '50%', background: '#22c55e' }} />
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--app-text)' }}>{t('agentBuilderTitle')}</div>
+          <div style={{ fontSize: 10, color: 'var(--app-ok)', display: 'flex', alignItems: 'center', gap: 4 }}>
+            <div style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--app-ok)' }} />
             {t('describeItBuildItTagline')}
           </div>
         </div>
         <button
           onClick={startBlank}
           title={t('blankCanvasTooltip')}
-          style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.08)', background: 'transparent', color: '#8797ab', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 7, border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', background: 'transparent', color: 'var(--app-text-3)', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
         >
           <IcoBlank />
           {t('blankButton')}
@@ -373,17 +373,17 @@ export function CanvasChat({ projectId, canvasType }: Props) {
           <div key={i}>
             <div style={{ display: 'flex', justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
               {msg.role === 'assistant' && (
-                <div style={{ width: 22, height: 22, borderRadius: 6, background: '#0EA5E9', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginRight: 7, marginTop: 2 }}>
+                <div style={{ width: 22, height: 22, borderRadius: 6, background: 'var(--app-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginRight: 7, marginTop: 2 }}>
                   <IcoWyber />
                 </div>
               )}
               <div style={{
                 maxWidth: '88%', padding: '9px 12px',
                 borderRadius: msg.role === 'user' ? '12px 12px 2px 12px' : '12px 12px 12px 2px',
-                background: msg.role === 'user' ? '#0EA5E9' : 'rgba(255,255,255,0.05)',
-                color: msg.role === 'user' ? '#fff' : '#e8eef7',
+                background: msg.role === 'user' ? 'var(--app-accent)' : 'color-mix(in srgb, var(--app-text) 5%, transparent)',
+                color: msg.role === 'user' ? 'var(--app-text)' : 'var(--app-text)',
                 fontSize: 13, lineHeight: 1.55,
-                border: msg.role === 'assistant' ? '1px solid rgba(255,255,255,0.06)' : 'none',
+                border: msg.role === 'assistant' ? '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)' : 'none',
                 whiteSpace: 'pre-wrap',
               }}>
                 {cleanText(msg.content) || (loading && i === messages.length - 1 ? <span style={{ opacity: 0.4 }}>▋</span> : '')}
@@ -394,21 +394,21 @@ export function CanvasChat({ projectId, canvasType }: Props) {
             {msg.card === 'agent_match' && msg.meta && (
               <div style={{ marginTop: 8, marginLeft: 29, padding: 14, borderRadius: 12, background: 'rgba(14,165,233,0.06)', border: '1px solid rgba(14,165,233,0.2)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: '#0EA5E9' }}>{t('catalogMatchLabel')}</div>
-                  <div style={{ marginLeft: 'auto', padding: '2px 8px', borderRadius: 20, background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.2)', fontSize: 10, fontWeight: 700, color: '#22c55e' }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-accent)' }}>{t('catalogMatchLabel')}</div>
+                  <div style={{ marginLeft: 'auto', padding: '2px 8px', borderRadius: 20, background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.2)', fontSize: 10, fontWeight: 700, color: 'var(--app-ok)' }}>
                     {String(msg.meta.confidence)}% {t('matchWord')}
                   </div>
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#fafafa', marginBottom: 4 }}>{String(msg.meta.name)}</div>
-                <div style={{ fontSize: 11, color: '#8797ab', marginBottom: 10, lineHeight: 1.45 }}>{String(msg.meta.reason)}</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--app-text)', marginBottom: 4 }}>{String(msg.meta.name)}</div>
+                <div style={{ fontSize: 11, color: 'var(--app-text-3)', marginBottom: 10, lineHeight: 1.45 }}>{String(msg.meta.reason)}</div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button
                     onClick={() => applyFromCatalog(String(msg.meta!.agent_id))}
                     disabled={applying}
-                    style={{ flex: 1, padding: '8px', borderRadius: 8, border: 'none', background: applying ? '#1a1a24' : '#0EA5E9', color: applying ? '#8797ab' : '#fff', fontSize: 12, fontWeight: 700, cursor: applying ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                    style={{ flex: 1, padding: '8px', borderRadius: 8, border: 'none', background: applying ? 'var(--app-raised)' : 'var(--app-accent)', color: applying ? 'var(--app-text-3)' : 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, cursor: applying ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                   >
                     {applying
-                      ? <><div style={{ width: 10, height: 10, border: '1.5px solid rgba(14,165,233,0.3)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />{t('loadingEllipsis')}</>
+                      ? <><div style={{ width: 10, height: 10, border: '1.5px solid rgba(14,165,233,0.3)', borderTopColor: 'var(--app-accent)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />{t('loadingEllipsis')}</>
                       : t('loadToCanvasButton')
                     }
                   </button>
@@ -417,7 +417,7 @@ export function CanvasChat({ projectId, canvasType }: Props) {
                       const lastUserMsg = [...messages].filter(m => m.role === 'user').pop()?.content || ''
                       if (lastUserMsg) await generateCanvas(lastUserMsg)
                     }}
-                    style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(14,165,233,0.3)', background: 'transparent', color: '#0EA5E9', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5 }}
+                    style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(14,165,233,0.3)', background: 'transparent', color: 'var(--app-accent)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5 }}
                   >
                     <IcoSparkle />
                     {t('generateFreshButton')}
@@ -429,23 +429,23 @@ export function CanvasChat({ projectId, canvasType }: Props) {
             {/* Generated canvas card */}
             {msg.card === 'canvas_generated' && msg.meta && (
               <div style={{ marginTop: 8, marginLeft: 29, padding: 14, borderRadius: 12, background: 'rgba(34,197,94,0.05)', border: '1px solid rgba(34,197,94,0.2)' }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: '#22c55e', marginBottom: 8 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-ok)', marginBottom: 8 }}>
                   {t('agentReadyPrefix')} {(msg.meta.nodes as unknown[]).length} {t('stepsWord')}
                 </div>
                 {(msg.meta.requiredToolkits as string[]).length > 0 && (
-                  <div style={{ fontSize: 11, color: '#8797ab', marginBottom: 10, lineHeight: 1.5 }}>
-                    <span style={{ color: '#f59e0b', fontWeight: 600 }}>{t('beforeYouRunLabel')}</span>{' '}
+                  <div style={{ fontSize: 11, color: 'var(--app-text-3)', marginBottom: 10, lineHeight: 1.5 }}>
+                    <span style={{ color: 'var(--app-warn)', fontWeight: 600 }}>{t('beforeYouRunLabel')}</span>{' '}
                     {t('connectPrefixWord')} {(msg.meta.requiredToolkits as string[]).map(tk => tk.charAt(0).toUpperCase() + tk.slice(1)).join(', ')} {t('inWord')}{' '}
-                    <a href="/settings?tab=integrations" target="_blank" rel="noopener noreferrer" style={{ color: '#0EA5E9' }}>{t('settingsIntegrationsLinkText')}</a>.
+                    <a href="/settings?tab=integrations" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--app-accent)' }}>{t('settingsIntegrationsLinkText')}</a>.
                   </div>
                 )}
                 <button
                   onClick={() => applyCanvas(msg.meta!.nodes as unknown[], msg.meta!.edges as unknown[])}
                   disabled={applying}
-                  style={{ width: '100%', padding: '9px', borderRadius: 8, border: 'none', background: applying ? '#1a1a24' : '#22c55e', color: applying ? '#8797ab' : '#05080d', fontSize: 12, fontWeight: 700, cursor: applying ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                  style={{ width: '100%', padding: '9px', borderRadius: 8, border: 'none', background: applying ? 'var(--app-raised)' : 'var(--app-ok)', color: applying ? 'var(--app-text-3)' : 'var(--app-bg)', fontSize: 12, fontWeight: 700, cursor: applying ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                 >
                   {applying
-                    ? <><div style={{ width: 10, height: 10, border: '1.5px solid rgba(34,197,94,0.3)', borderTopColor: '#22c55e', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />{t('loadingEllipsis')}</>
+                    ? <><div style={{ width: 10, height: 10, border: '1.5px solid rgba(34,197,94,0.3)', borderTopColor: 'var(--app-ok)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />{t('loadingEllipsis')}</>
                     : t('loadToCanvasButton')
                   }
                 </button>
@@ -457,12 +457,12 @@ export function CanvasChat({ projectId, canvasType }: Props) {
         {/* Pre-gen tool connect gate */}
         {pendingPrompt && missingTools.length > 0 && (
           <div style={{ marginLeft: 29, padding: 16, borderRadius: 12, background: 'rgba(245,158,11,0.05)', border: '1px solid rgba(245,158,11,0.25)' }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#f59e0b', marginBottom: 6 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-warn)', marginBottom: 6 }}>
               {t('connectToolsBeforeBuildingTitle')}
             </div>
-            <div style={{ fontSize: 12, color: '#9aa8bb', marginBottom: 12, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 12, color: 'var(--app-text-2)', marginBottom: 12, lineHeight: 1.5 }}>
               {t('automationNeedsAccessPrefix')}{' '}
-              <span style={{ color: '#fafafa', fontWeight: 600 }}>{missingTools.join(', ')}</span>.
+              <span style={{ color: 'var(--app-text)', fontWeight: 600 }}>{missingTools.join(', ')}</span>.
               {' '}{t('connectThemRunRealSuffix')}
             </div>
 
@@ -472,7 +472,7 @@ export function CanvasChat({ projectId, canvasType }: Props) {
                 return (
                   <div key={tool}>
                     {isConnected ? (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(34,197,94,0.3)', background: 'rgba(34,197,94,0.06)', color: '#22c55e', fontSize: 12, fontWeight: 600 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(34,197,94,0.3)', background: 'rgba(34,197,94,0.06)', color: 'var(--app-ok)', fontSize: 12, fontWeight: 600 }}>
                         <IcoCheck />
                         {tool} {t('toolConnectedSuffix')}
                       </div>
@@ -491,14 +491,14 @@ export function CanvasChat({ projectId, canvasType }: Props) {
               {allToolsConnected && (
                 <button
                   onClick={() => generateCanvas(pendingPrompt)}
-                  style={{ flex: 1, padding: '9px', borderRadius: 8, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+                  style={{ flex: 1, padding: '9px', borderRadius: 8, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
                 >
                   {t('buildNowButton')}
                 </button>
               )}
               <button
                 onClick={() => generateCanvas(pendingPrompt)}
-                style={{ flex: allToolsConnected ? 'unset' : 1, padding: '9px 14px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: '#8797ab', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                style={{ flex: allToolsConnected ? 'unset' : 1, padding: '9px 14px', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', background: 'transparent', color: 'var(--app-text-3)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
               >
                 {t('buildWithoutConnectionsButton')}
               </button>
@@ -509,17 +509,17 @@ export function CanvasChat({ projectId, canvasType }: Props) {
         {/* Typing / progress indicator */}
         {loading && (
           <div style={{ display: 'flex', gap: 5, padding: '4px 0', alignItems: 'center' }}>
-            <div style={{ width: 22, height: 22, borderRadius: 6, background: '#0EA5E9', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <div style={{ width: 22, height: 22, borderRadius: 6, background: 'var(--app-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <IcoWyber />
             </div>
             {progressMsg ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 8, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)' }}>
-                <div style={{ width: 10, height: 10, border: '1.5px solid rgba(14,165,233,0.3)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.8s linear infinite', flexShrink: 0 }} />
-                <span style={{ fontSize: 12, color: '#9aa8bb' }}>{progressMsg}</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 8, background: 'color-mix(in srgb, var(--app-text) 4%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)' }}>
+                <div style={{ width: 10, height: 10, border: '1.5px solid rgba(14,165,233,0.3)', borderTopColor: 'var(--app-accent)', borderRadius: '50%', animation: 'spin 0.8s linear infinite', flexShrink: 0 }} />
+                <span style={{ fontSize: 12, color: 'var(--app-text-2)' }}>{progressMsg}</span>
               </div>
             ) : (
               [0, 1, 2].map(i => (
-                <div key={i} style={{ width: 6, height: 6, borderRadius: '50%', background: '#0EA5E9', animation: `bounce 1s ease infinite ${i * 0.15}s`, opacity: 0.7 }} />
+                <div key={i} style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--app-accent)', animation: `bounce 1s ease infinite ${i * 0.15}s`, opacity: 0.7 }} />
               ))
             )}
           </div>
@@ -528,12 +528,12 @@ export function CanvasChat({ projectId, canvasType }: Props) {
         {/* Suggestions — show only at start */}
         {messages.length === 1 && !loading && !pendingPrompt && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 2 }}>{t('tryDescribingLabel')}</div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 2 }}>{t('tryDescribingLabel')}</div>
             {SUGGESTIONS.map(s => (
               <button key={s} onClick={() => send(s)}
-                style={{ textAlign: 'left', padding: '8px 12px', borderRadius: 9, border: '1px solid rgba(255,255,255,0.07)', background: 'rgba(255,255,255,0.02)', color: '#9aa8bb', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', lineHeight: 1.45, transition: 'all 0.15s' }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(14,165,233,0.3)'; (e.currentTarget as HTMLElement).style.color = '#fafafa' }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.07)'; (e.currentTarget as HTMLElement).style.color = '#9aa8bb' }}>
+                style={{ textAlign: 'left', padding: '8px 12px', borderRadius: 9, border: '1px solid color-mix(in srgb, var(--app-text) 7%, transparent)', background: 'color-mix(in srgb, var(--app-text) 2%, transparent)', color: 'var(--app-text-2)', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', lineHeight: 1.45, transition: 'all 0.15s' }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(14,165,233,0.3)'; (e.currentTarget as HTMLElement).style.color = 'var(--app-text)' }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'color-mix(in srgb, var(--app-text) 7%, transparent)'; (e.currentTarget as HTMLElement).style.color = 'var(--app-text-2)' }}>
                 {s}
               </button>
             ))}
@@ -544,8 +544,8 @@ export function CanvasChat({ projectId, canvasType }: Props) {
       </div>
 
       {/* Input */}
-      <div style={{ padding: '10px 12px', borderTop: '1px solid rgba(255,255,255,0.06)', flexShrink: 0 }}>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', background: 'rgba(255,255,255,0.04)', borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)', padding: '8px 10px' }}>
+      <div style={{ padding: '10px 12px', borderTop: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', flexShrink: 0 }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', background: 'color-mix(in srgb, var(--app-text) 4%, transparent)', borderRadius: 10, border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', padding: '8px 10px' }}>
           <textarea
             ref={inputRef}
             value={input}
@@ -554,21 +554,21 @@ export function CanvasChat({ projectId, canvasType }: Props) {
             placeholder={t('describeAutomatePlaceholder')}
             disabled={loading || pendingPrompt !== null}
             rows={1}
-            style={{ flex: 1, background: 'none', border: 'none', color: '#fafafa', fontSize: 13, outline: 'none', fontFamily: 'inherit', resize: 'none', maxHeight: 80, lineHeight: 1.5, opacity: pendingPrompt ? 0.4 : 1 }}
+            style={{ flex: 1, background: 'none', border: 'none', color: 'var(--app-text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', resize: 'none', maxHeight: 80, lineHeight: 1.5, opacity: pendingPrompt ? 0.4 : 1 }}
             onInput={e => { const t = e.target as HTMLTextAreaElement; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 80) + 'px' }}
           />
           <button onClick={() => send()} disabled={loading || !input.trim() || pendingPrompt !== null}
-            style={{ width: 30, height: 30, borderRadius: 8, border: 'none', background: loading || !input.trim() || pendingPrompt ? 'rgba(255,255,255,0.06)' : '#0EA5E9', color: '#fff', cursor: loading || !input.trim() || pendingPrompt ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            style={{ width: 30, height: 30, borderRadius: 8, border: 'none', background: loading || !input.trim() || pendingPrompt ? 'color-mix(in srgb, var(--app-text) 6%, transparent)' : 'var(--app-accent)', color: 'var(--app-text)', cursor: loading || !input.trim() || pendingPrompt ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
             <IcoSend />
           </button>
         </div>
-        <div style={{ fontSize: 10, color: '#8797ab', marginTop: 6, textAlign: 'center' }}>{t('enterToSendHint')}</div>
+        <div style={{ fontSize: 10, color: 'var(--app-text-3)', marginTop: 6, textAlign: 'center' }}>{t('enterToSendHint')}</div>
       </div>
 
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }
         @keyframes bounce { 0%,80%,100%{transform:translateY(0);opacity:0.4} 40%{transform:translateY(-5px);opacity:1} }
-        textarea::placeholder { color: #8797ab; }
+        textarea::placeholder { color: var(--app-text-3); }
       `}</style>
     </div>
   )

@@ -82,7 +82,7 @@ export function SocialShare({
             rel="noopener noreferrer"
             aria-label={`Share on ${b.label}`}
             title={`Share on ${b.label}`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 14px', borderRadius: 9, background: b.bg, color: '#fff', fontSize: 12.5, fontWeight: 700, textDecoration: 'none', fontFamily: 'inherit' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 14px', borderRadius: 9, background: b.bg, color: 'var(--app-text)', fontSize: 12.5, fontWeight: 700, textDecoration: 'none', fontFamily: 'inherit' }}
           >
             {ICONS[b.key]}{b.label}
           </a>
@@ -92,7 +92,7 @@ export function SocialShare({
             onClick={b.onClick}
             aria-label={`Share on ${b.label}`}
             title={`Share on ${b.label}`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 14px', borderRadius: 9, background: b.bg, color: '#fff', fontSize: 12.5, fontWeight: 700, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 14px', borderRadius: 9, background: b.bg, color: 'var(--app-text)', fontSize: 12.5, fontWeight: 700, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
           >
             {ICONS[b.key]}{b.label}
           </button>
@@ -100,11 +100,11 @@ export function SocialShare({
       )}
       <button
         onClick={copyCaption}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 9, background: 'rgba(255,255,255,0.06)', color: '#e8eef7', fontSize: 12.5, fontWeight: 700, border: '1px solid rgba(255,255,255,0.14)', cursor: 'pointer', fontFamily: 'inherit' }}
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 9, background: 'color-mix(in srgb, var(--app-text) 6%, transparent)', color: 'var(--app-text)', fontSize: 12.5, fontWeight: 700, border: '1px solid color-mix(in srgb, var(--app-text) 14%, transparent)', cursor: 'pointer', fontFamily: 'inherit' }}
       >
         {copied ? 'Copied ✓' : 'Copy link'}
       </button>
-      <span style={{ fontSize: 12, color: '#8797ab', fontWeight: 600 }}>#{WYBER_HASHTAG}</span>
+      <span style={{ fontSize: 12, color: 'var(--app-text-3)', fontWeight: 600 }}>#{WYBER_HASHTAG}</span>
     </div>
   )
 }

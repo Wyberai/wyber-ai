@@ -109,22 +109,22 @@ export function DeviceFrame({ device, js, platform }: Props) {
             width: frameW, height: frameH,
             transform: `scale(${scale})`, transformOrigin: 'top left',
             borderRadius: device.radius + BEZEL,
-            background: '#0a0a0a',
-            boxShadow: '0 0 0 2px #2a2a2e, 0 30px 80px rgba(0,0,0,0.6)',
+            background: 'var(--app-surface)',
+            boxShadow: '0 0 0 2px #2a2a2e, 0 30px 80px color-mix(in srgb, var(--app-bg) 60%, transparent)',
             padding: BEZEL,
             position: 'absolute', top: 0, left: 0,
           }}
         >
-          <div style={{ position: 'relative', width: device.width, height: device.height, borderRadius: device.radius, overflow: 'hidden', background: '#0f0f14' }}>
+          <div style={{ position: 'relative', width: device.width, height: device.height, borderRadius: device.radius, overflow: 'hidden', background: 'var(--app-surface)' }}>
             {/* App surface — always renders SOMETHING (app, spinner, or error) */}
             {runtimeError ? (
               <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 20, textAlign: 'center', gap: 8, overflow: 'auto' }}>
-                <div style={{ fontSize: 15, fontWeight: 600, color: '#F5F5F7' }}>{t('deviceFramePreviewUnavailableTitle')}</div>
-                <div style={{ fontSize: 12, color: '#9A9AA5', lineHeight: 1.5, maxWidth: 240 }}>{t('deviceFramePreviewUnavailableHint')}</div>
+                <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--app-text)' }}>{t('deviceFramePreviewUnavailableTitle')}</div>
+                <div style={{ fontSize: 12, color: 'var(--app-text-2)', lineHeight: 1.5, maxWidth: 240 }}>{t('deviceFramePreviewUnavailableHint')}</div>
                 {runtimeError.message && (
-                  <div style={{ marginTop: 8, padding: '8px 10px', background: 'rgba(0,0,0,0.35)', borderRadius: 8, maxWidth: 260, textAlign: 'left' }}>
-                    <div style={{ fontFamily: 'monospace', fontSize: 12, color: '#ff8a8a', wordBreak: 'break-word', lineHeight: 1.5 }}>{runtimeError.message}</div>
-                    {runtimeError.detail && <div style={{ fontFamily: 'monospace', fontSize: 12, color: '#6b7280', marginTop: 4, wordBreak: 'break-word', maxHeight: 80, overflow: 'hidden' }}>{runtimeError.detail}</div>}
+                  <div style={{ marginTop: 8, padding: '8px 10px', background: 'color-mix(in srgb, var(--app-bg) 35%, transparent)', borderRadius: 8, maxWidth: 260, textAlign: 'left' }}>
+                    <div style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--app-bad)', wordBreak: 'break-word', lineHeight: 1.5 }}>{runtimeError.message}</div>
+                    {runtimeError.detail && <div style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--app-text-3)', marginTop: 4, wordBreak: 'break-word', maxHeight: 80, overflow: 'hidden' }}>{runtimeError.detail}</div>}
                   </div>
                 )}
               </div>
@@ -134,13 +134,13 @@ export function DeviceFrame({ device, js, platform }: Props) {
                 src={blobUrl}
                 ref={frameRef}
                 sandbox={EDITOR_PREVIEW_SANDBOX}
-                style={{ width: '100%', height: '100%', border: 'none', display: 'block', background: '#0A0A0B' }}
+                style={{ width: '100%', height: '100%', border: 'none', display: 'block', background: 'var(--app-surface)' }}
                 title={`${device.name} ${t('deviceFramePreviewTitleSuffix')}`}
               />
             ) : (
               <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-                <div style={{ width: 24, height: 24, border: '2px solid rgba(14,165,233,0.2)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-                <div style={{ fontSize: 12, color: '#8797ab' }}>{t('deviceFrameLoadingPreview')}</div>
+                <div style={{ width: 24, height: 24, border: '2px solid rgba(14,165,233,0.2)', borderTopColor: 'var(--app-accent)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+                <div style={{ fontSize: 12, color: 'var(--app-text-3)' }}>{t('deviceFrameLoadingPreview')}</div>
               </div>
             )}
 

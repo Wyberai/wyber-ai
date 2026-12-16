@@ -99,3 +99,6 @@ scripts/template-gen/_pilot-output*/
 
 # github design corpus raw cache (local only)
 /.cache/
+
+# visual regression screenshots (npm run ui:snap)
+ui-snapshots/

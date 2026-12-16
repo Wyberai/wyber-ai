@@ -27,7 +27,7 @@ export function TwoFactorGate({ appName }: { appName: string }) {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F6F8FB', fontFamily: 'var(--font-sans)', padding: 24 }}>
-      <div style={{ maxWidth: 400, width: '100%', background: '#fff', border: '1px solid #E5E9F0', borderRadius: 16, padding: '32px', textAlign: 'center', boxShadow: '0 8px 40px rgba(11,22,39,0.06)' }}>
+      <div style={{ maxWidth: 400, width: '100%', background: '#fff', border: '1px solid #E5E9F0', borderRadius: 16, padding: '32px', textAlign: 'center', boxShadow: '0 8px 40px color-mix(in srgb, var(--app-raised) 6%, transparent)' }}>
         <div style={{ fontSize: 28, marginBottom: 8 }}>🔒</div>
         <h1 style={{ fontSize: 18, fontWeight: 700, color: '#0B1627', margin: '0 0 6px' }}>Confirm it's you</h1>
         <p style={{ fontSize: 13.5, color: '#5A6472', margin: '0 0 20px', lineHeight: 1.6 }}>
@@ -44,7 +44,7 @@ export function TwoFactorGate({ appName }: { appName: string }) {
         />
         {error && <div style={{ fontSize: 12.5, color: '#DC2626', marginBottom: 12 }}>{error}</div>}
         <button onClick={submit} disabled={busy || code.length !== 6}
-          style={{ width: '100%', padding: '12px', borderRadius: 10, background: '#0EA5E9', color: '#03111c', fontWeight: 700, fontSize: 14, border: 'none', cursor: busy || code.length !== 6 ? 'default' : 'pointer', opacity: busy || code.length !== 6 ? 0.5 : 1, fontFamily: 'inherit' }}>
+          style={{ width: '100%', padding: '12px', borderRadius: 10, background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontWeight: 700, fontSize: 14, border: 'none', cursor: busy || code.length !== 6 ? 'default' : 'pointer', opacity: busy || code.length !== 6 ? 0.5 : 1, fontFamily: 'inherit' }}>
           {busy ? 'Verifying…' : 'Verify'}
         </button>
       </div>

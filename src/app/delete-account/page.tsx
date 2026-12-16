@@ -43,7 +43,7 @@ export default function DeleteAccountPage() {
           Your account and all associated data have been permanently deleted.
         </p>
       ) : state === 'signin' ? (
-        <div className="mt-4 space-y-3 text-sm text-neutral-600">
+        <div className="mt-4 space-y-3 text-sm text-[color:var(--app-text-3)]">
           <p>
             You need to be signed in to delete your account. Sign in at{' '}
             <a className="underline" href="/login">
@@ -62,7 +62,7 @@ export default function DeleteAccountPage() {
         </div>
       ) : (
         <>
-          <p className="mt-4 text-sm text-neutral-600">
+          <p className="mt-4 text-sm text-[color:var(--app-text-3)]">
             This permanently deletes your account, every app you&apos;ve built, and all associated
             data (projects, credits, and profile). <strong>This cannot be undone.</strong>
           </p>
@@ -87,7 +87,7 @@ export default function DeleteAccountPage() {
             {state === 'working' ? 'Deleting…' : 'Delete my account'}
           </button>
 
-          <p className="mt-6 text-xs text-neutral-500">
+          <p className="mt-6 text-xs text-[color:var(--app-text-3)]">
             You can also delete your account from the WyberAi mobile app: Account → Delete account.
             Questions? <a className="underline" href="mailto:support@wyberai.com">support@wyberai.com</a>
           </p>

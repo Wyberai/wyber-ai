@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
 import { Footer } from '@/components/shared/FooterClient'
 import { track } from '@/lib/track'
+import { Navbar } from '@/components/shared/Navbar';
 
 // /websites — "Your Instagram page isn't your business. Your website is."
 // Rented (a social profile) vs owned (your website). India-first, in the
@@ -98,16 +99,7 @@ export function WebsitesClient({ currency, estimate }: { currency: 'INR' | 'USD'
     <div className="mk-page ws" data-theme="dark">
       <style>{CSS}</style>
 
-      <nav className="ws-nav">
-        <Link href="/" aria-label="WyberAi home" style={{ display: 'flex', textDecoration: 'none' }}><WyberLogo markSize={24} wordmarkSize={15} /></Link>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-          <Link href="/pricing" className="ws-navlink">Pricing</Link>
-          {signedIn
-            ? <Link href="/dashboard" className="mk-btn" style={{ padding: '7px 16px', fontSize: 13 }}>Dashboard</Link>
-            : <Link href="/login" className="ws-navlink">Sign in</Link>}
-          <a href="#start" className="mk-btn ws-hide-sm" style={{ padding: '7px 16px', fontSize: 13 }}>Plan my website</a>
-        </div>
-      </nav>
+      <Navbar />
 
       {/* ── HERO ─────────────────────────────────────────────── */}
       <header className="ws-hero" id="start">
@@ -148,7 +140,7 @@ export function WebsitesClient({ currency, estimate }: { currency: 'INR' | 'USD'
 
           {/* Rented → owned. Illustration, not a real business. */}
           <div className="ws-visual" aria-hidden="true">
-            <div className="ws-phone">
+            <div className="ws-phone sg-island-dark">
               <div className="ws-phone-notch" />
               <div className="ws-prof">
                 <div className="ws-avatar">{sample.initials}</div>
@@ -368,7 +360,7 @@ function CostTable({ estimate, currency }: { estimate: Estimate; currency: 'INR'
 }
 
 const CSS = `
-.ws-nav{position:sticky;top:0;z-index:100;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,48px);background:rgba(5,6,10,.85);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid rgba(255,255,255,.06)}
+.ws-nav{position:sticky;top:0;z-index:100;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,48px);background:color-mix(in srgb, var(--app-bg) 85%, transparent);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid color-mix(in srgb, var(--app-text) 6%, transparent)}
 .ws-navlink{padding:7px 12px;border-radius:8px;font-size:13px;color:var(--brand-text-dim);text-decoration:none;font-weight:500}
 .ws-navlink:hover{color:var(--brand-text)}
 .ws-hero{position:relative;overflow:hidden;border-bottom:1px solid var(--brand-border)}
@@ -379,24 +371,24 @@ const CSS = `
 .ws-h2{margin:14px 0 18px}
 .ws-hindi{margin:-6px 0 4px;color:var(--brand-text-faint);font-size:16px}
 .ws-tool{padding:12px;display:flex;flex-direction:column;gap:10px}
-.ws-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--brand-border)}
+.ws-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb, var(--app-text) 3%, transparent);border:1px solid var(--brand-border)}
 .ws-tabs button{flex:1;border:none;background:none;padding:9px 10px;border-radius:9px;font:600 13.5px var(--font-display);color:var(--brand-text-dim);cursor:pointer}
 .ws-tabs button.on{background:var(--brand-bg-overlay);color:var(--brand-text);box-shadow:inset 0 0 0 1px var(--brand-border-strong)}
 .ws-row{display:flex;gap:8px}
 .ws-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ws-span{grid-column:1/-1}
-.ws-input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.03);border:1px solid var(--brand-border-strong);border-radius:12px;padding:12px 14px;font:16px var(--font-display);color:var(--brand-text);outline:none;resize:vertical}
+.ws-input{width:100%;box-sizing:border-box;background:color-mix(in srgb, var(--app-text) 3%, transparent);border:1px solid var(--brand-border-strong);border-radius:12px;padding:12px 14px;font:16px var(--font-display);color:var(--brand-text);outline:none;resize:vertical}
 .ws-input::placeholder{color:var(--brand-text-faint)}
 .ws-input:focus{border-color:var(--brand-border-accent);box-shadow:0 0 0 3px var(--brand-glow-soft)}
 .ws-submit{justify-content:center}
 .ws-submit:disabled{opacity:.6;cursor:wait;transform:none}
-.ws-error{color:#f87171;font-size:13.5px}
+.ws-error{color:var(--app-bad);font-size:13.5px}
 .ws-fine{font-size:10px;padding:0 4px}
 .ws-visual{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) 28px minmax(0,1.2fr);align-items:center;gap:10px;min-width:0}
-.ws-phone{position:relative;background:#0b0d16;border:1px solid var(--brand-border-strong);border-radius:28px;padding:22px 12px 14px;transform:rotate(-3deg);box-shadow:0 20px 50px rgba(0,0,0,.5);filter:saturate(.75)}
+.ws-phone{color-scheme:dark;position:relative;background:#0b0d16;border:1px solid var(--brand-border-strong);border-radius:28px;padding:22px 12px 14px;transform:rotate(-3deg);box-shadow:0 20px 50px color-mix(in srgb, var(--app-bg) 50%, transparent);filter:saturate(.75)}
 .ws-phone-notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:44px;height:6px;border-radius:9px;background:#1b1f2c}
 .ws-prof{display:flex;align-items:center;gap:12px}
-.ws-avatar{width:44px;height:44px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;background:conic-gradient(#f59e0b,#ec4899,#8b5cf6,#f59e0b);box-shadow:inset 0 0 0 3px #0b0d16}
+.ws-avatar{width:44px;height:44px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--app-on-solid);background:conic-gradient(var(--app-warn),#ec4899,var(--app-violet),var(--app-warn));box-shadow:inset 0 0 0 3px #0b0d16}
 .ws-stats{display:grid;grid-template-columns:auto auto;gap:0 8px;font-size:11px;color:var(--brand-text-dim);align-items:baseline}
 .ws-stats b{color:var(--brand-text);font-size:12px}
 .ws-prof-name{margin-top:10px;font-size:12px;font-weight:700;color:var(--brand-text)}
@@ -406,10 +398,10 @@ const CSS = `
 .ws-tiles i:nth-child(3n+1){background:linear-gradient(135deg,#3b2a1a,#1e1712)}
 .ws-tiles i:nth-child(4n){background:linear-gradient(135deg,#2a1830,#161220)}
 .ws-tag{position:absolute;left:50%;transform:translateX(-50%);bottom:-30px;white-space:nowrap;font-size:9px;padding:4px 8px;border-radius:99px}
-.ws-tag-rent{background:rgba(255,255,255,.04);border:1px solid var(--brand-border-strong);color:var(--brand-text-faint)}
+.ws-tag-rent{background:color-mix(in srgb, var(--app-text) 4%, transparent);border:1px solid var(--brand-border-strong);color:var(--brand-text-faint)}
 .ws-tag-own{background:rgba(14,165,233,.1);border:1px solid var(--brand-border-accent);color:var(--brand-accent-hot)}
 .ws-arrow{color:var(--brand-accent);font-size:24px;text-align:center}
-.ws-site{position:relative;padding:12px 14px 16px;transform:rotate(1.5deg);box-shadow:0 24px 64px rgba(0,0,0,.55),0 0 0 1px var(--brand-border-accent),0 0 60px var(--brand-glow-soft)}
+.ws-site{position:relative;padding:12px 14px 16px;transform:rotate(1.5deg);box-shadow:0 24px 64px color-mix(in srgb, var(--app-bg) 55%, transparent),0 0 0 1px var(--brand-border-accent),0 0 60px var(--brand-glow-soft)}
 .ws-chrome{display:flex;align-items:center;gap:6px;margin-bottom:12px;min-width:0}
 .ws-chrome i{width:9px;height:9px;border-radius:50%;background:#ff5f57;flex-shrink:0}.ws-chrome i:nth-child(2){background:#ffbd2e}.ws-chrome i:nth-child(3){background:#28c840}
 .ws-chrome span{margin-left:8px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -419,7 +411,7 @@ const CSS = `
 .ws-chips span{font-size:10.5px;color:var(--brand-text-dim);border:1px solid var(--brand-border-strong);border-radius:99px;padding:3px 9px}
 .ws-wa{display:inline-block;background:#25D366;color:#052e16;font-size:11.5px;font-weight:700;border-radius:99px;padding:6px 12px}
 .ws-found{margin-top:12px;display:flex;flex-direction:column;gap:6px}
-.ws-found div{font-size:11px;color:var(--brand-text-dim);background:rgba(255,255,255,.03);border:1px solid var(--brand-border);border-radius:8px;padding:7px 9px;line-height:1.4}
+.ws-found div{font-size:11px;color:var(--brand-text-dim);background:color-mix(in srgb, var(--app-text) 3%, transparent);border:1px solid var(--brand-border);border-radius:8px;padding:7px 9px;line-height:1.4}
 .ws-found .mk-mono{display:block;font-size:9px;color:var(--brand-accent);margin-bottom:2px}
 .ws-plan{max-width:1120px;margin:0 auto;padding:clamp(40px,6vw,72px) clamp(20px,5vw,48px);scroll-margin-top:72px;border-bottom:1px solid var(--brand-border)}
 .ws-plan-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
@@ -434,13 +426,13 @@ const CSS = `
 .ws-pages{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;color:var(--brand-text)}
 .ws-pages span{display:block;font-size:13px;color:var(--brand-text-faint);margin-top:2px}
 .ws-faqs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ws-faqs div{background:rgba(255,255,255,.02);border:1px solid var(--brand-border);border-radius:12px;padding:12px 14px}
+.ws-faqs div{background:color-mix(in srgb, var(--app-text) 2%, transparent);border:1px solid var(--brand-border);border-radius:12px;padding:12px 14px}
 .ws-faqs b{display:block;font-size:14px;margin-bottom:4px;color:var(--brand-text)}.ws-faqs span{font-size:13.5px;color:var(--brand-text-dim);line-height:1.55}
 .ws-tight{padding-top:clamp(48px,7vw,96px);padding-bottom:clamp(48px,7vw,96px)}
 .ws-lead-narrow{max-width:680px}
 .ws-rvo{margin-top:28px;border:1px solid var(--brand-border);border-radius:18px;overflow:hidden;background:var(--brand-bg-raised)}
 .ws-rvo-row{display:grid;grid-template-columns:1.1fr 1fr 1.25fr;gap:16px;padding:16px 22px;border-top:1px solid var(--brand-border);align-items:baseline}
-.ws-rvo-head{border-top:none;padding-top:14px;padding-bottom:14px;background:rgba(255,255,255,.015)}
+.ws-rvo-head{border-top:none;padding-top:14px;padding-bottom:14px;background:color-mix(in srgb, var(--app-text) 2%, transparent)}
 .ws-rvo-head .mk-mono{font-size:10px}
 .ws-rvo-row b{font-size:15px;color:var(--brand-text);font-weight:600}
 .ws-rent{color:var(--brand-text-dim);font-size:14.5px;text-decoration:line-through;text-decoration-color:rgba(248,113,113,.45);text-decoration-thickness:1px}

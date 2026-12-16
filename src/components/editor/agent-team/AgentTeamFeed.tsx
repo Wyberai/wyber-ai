@@ -13,8 +13,8 @@ import { useT } from '@/lib/i18n/useT'
 import { EDITOR_AGENTTEAM_STRINGS } from '@/lib/i18n/dict/editor-agentteam'
 
 const SEVERITY_COLOR: Record<string, string> = {
-  critical: '#ef4444',
-  high: '#f59e0b',
+  critical: 'var(--app-bad)',
+  high: 'var(--app-warn)',
   medium: '#eab308',
   low: '#64748b',
 }
@@ -26,7 +26,7 @@ export function AgentAvatar({ id, working }: { id: string; working: boolean }) {
       title={`${meta.name} — ${meta.role}`}
       style={{
         width: 16, height: 16, borderRadius: 5, flexShrink: 0,
-        background: `${meta.color}22`, border: `1px solid ${meta.color}55`,
+        background: `color-mix(in srgb, ${meta.color} 13%, transparent)`, border: `1px solid color-mix(in srgb, ${meta.color} 33%, transparent)`,
         color: meta.color, fontSize: 12, fontWeight: 800,
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
         animation: working ? 'pulse 1.6s ease-in-out infinite' : undefined,
@@ -40,14 +40,14 @@ export function AgentAvatar({ id, working }: { id: string; working: boolean }) {
 export function AgentFindingChip({ finding }: { finding: AgentLaneFinding }) {
   const t = useT(EDITOR_AGENTTEAM_STRINGS)
   const fixed = finding.resolution === 'fixed'
-  const color = fixed ? 'var(--ide-green, #22C55E)' : SEVERITY_COLOR[finding.severity] || '#64748b'
+  const color = fixed ? 'var(--ide-green, var(--app-ok))' : SEVERITY_COLOR[finding.severity] || '#64748b'
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: 4,
       fontSize: 12, lineHeight: 1.4, padding: '2px 7px', borderRadius: 5,
-      border: `1px solid ${fixed ? 'rgba(34,197,94,0.35)' : `${color}55`}`,
-      background: fixed ? 'rgba(34,197,94,0.08)' : `${color}14`,
-      color: fixed ? 'var(--ide-green, #22C55E)' : color,
+      border: `1px solid ${fixed ? 'rgba(34,197,94,0.35)' : `color-mix(in srgb, ${color} 33%, transparent)`}`,
+      background: fixed ? 'rgba(34,197,94,0.08)' : `color-mix(in srgb, ${color} 8%, transparent)`,
+      color: fixed ? 'var(--ide-green, var(--app-ok))' : color,
       maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis',
     }}>
       <span style={{ flexShrink: 0 }}>{fixed ? '🛡' : '⚠'}</span>
@@ -71,7 +71,7 @@ function LaneRow({ lane, statusOverride }: { lane: AgentLane; statusOverride?: s
         {working && (
           <span style={{ width: 8, height: 8, borderRadius: '50%', border: `1.5px solid ${meta.color}`, borderTopColor: 'transparent', animation: 'spin 0.8s linear infinite', display: 'inline-block', flexShrink: 0 }} />
         )}
-        {lane.state === 'done' && <span style={{ color: 'var(--ide-green, #22C55E)', fontSize: 12, flexShrink: 0 }}>✓</span>}
+        {lane.state === 'done' && <span style={{ color: 'var(--ide-green, var(--app-ok))', fontSize: 12, flexShrink: 0 }}>✓</span>}
         {lane.state === 'blocked' && <span style={{ fontSize: 12, flexShrink: 0 }}>⚠</span>}
         {status && (
           <span style={{ color: working ? 'var(--ide-text2)' : 'var(--ide-text3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
@@ -123,7 +123,7 @@ export function AgentTeamFeed({ elapsed, progressSteps }: { elapsed: number; pro
           style={{
             fontSize: 12.5, fontWeight: 700, padding: '1px 7px', borderRadius: 8,
             border: '1px solid var(--ide-border)', background: 'transparent',
-            color: autonomy === 'auto' ? 'var(--ide-green, #22C55E)' : 'var(--ide-text3)',
+            color: autonomy === 'auto' ? 'var(--ide-green, var(--app-ok))' : 'var(--ide-text3)',
             cursor: 'pointer', flexShrink: 0,
           }}
         >

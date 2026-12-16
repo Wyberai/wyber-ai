@@ -23,8 +23,8 @@ export function OwnerRegionSwitcher({ current }: { current: Currency }) {
         fontSize: 12.5,
         fontWeight: 700,
         textDecoration: 'none',
-        color: active ? '#fff' : '#9aa8bb',
-        background: active ? '#0EA5E9' : 'transparent',
+        color: active ? 'var(--app-text)' : 'var(--app-text-2)',
+        background: active ? 'var(--app-accent)' : 'transparent',
         transition: 'all .15s',
       }}
     >
@@ -44,13 +44,13 @@ export function OwnerRegionSwitcher({ current }: { current: Currency }) {
         gap: 4,
         padding: 4,
         borderRadius: 999,
-        background: 'rgba(9,9,11,0.92)',
-        border: '1px solid rgba(255,255,255,0.12)',
-        boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+        background: 'color-mix(in srgb, var(--app-surface) 92%, transparent)',
+        border: '1px solid color-mix(in srgb, var(--app-text) 12%, transparent)',
+        boxShadow: '0 8px 24px color-mix(in srgb, var(--app-bg) 40%, transparent)',
         backdropFilter: 'blur(8px)',
       }}
     >
-      <span style={{ fontSize: 11, fontWeight: 700, color: '#8797ab', padding: '0 6px 0 8px' }}>
+      <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--app-text-3)', padding: '0 6px 0 8px' }}>
         OWNER
       </span>
       {btn('🇺🇸 US', current === 'USD', 'US')}
@@ -58,7 +58,7 @@ export function OwnerRegionSwitcher({ current }: { current: Currency }) {
       <a
         href={go('off')}
         title="Back to IP-based (see what real visitors see)"
-        style={{ fontSize: 11, color: '#8797ab', textDecoration: 'none', padding: '0 8px 0 4px' }}
+        style={{ fontSize: 11, color: 'var(--app-text-3)', textDecoration: 'none', padding: '0 8px 0 4px' }}
       >
         auto
       </a>

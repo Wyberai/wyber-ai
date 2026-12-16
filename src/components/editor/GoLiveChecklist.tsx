@@ -67,7 +67,7 @@ export function GoLiveChecklist({ projectId, projectName }: { projectId: string;
   };
 
   const input: React.CSSProperties = { width: '100%', padding: '6px 9px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'var(--bg-surface)', color: 'var(--text-primary)', fontSize: 11.5, fontFamily: 'monospace', outline: 'none' };
-  const chip = (ok: boolean): React.CSSProperties => ({ fontSize: 10, fontWeight: 700, borderRadius: 4, padding: '1px 6px', color: ok ? '#22c55e' : '#f59e0b', background: ok ? 'rgba(34,197,94,0.12)' : 'rgba(245,158,11,0.12)' });
+  const chip = (ok: boolean): React.CSSProperties => ({ fontSize: 10, fontWeight: 700, borderRadius: 4, padding: '1px 6px', color: ok ? 'var(--app-ok)' : 'var(--app-warn)', background: ok ? 'rgba(34,197,94,0.12)' : 'rgba(245,158,11,0.12)' });
 
   return (
     <section aria-label="Go live checklist" style={{ marginBottom: 16, padding: '12px', borderRadius: 10, border: '1px solid rgba(14,165,233,0.35)', background: 'rgba(14,165,233,0.05)' }}>
@@ -89,7 +89,7 @@ export function GoLiveChecklist({ projectId, projectName }: { projectId: string;
               <>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', margin: '4px 0 6px', lineHeight: 1.5 }}>
                   {service.where}{' '}
-                  <a href={service.keyUrl} target="_blank" rel="noreferrer" style={{ color: '#0EA5E9' }}>Open provider</a>
+                  <a href={service.keyUrl} target="_blank" rel="noreferrer" style={{ color: 'var(--app-accent)' }}>Open provider</a>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                   {missing.map(v => (
@@ -118,18 +118,18 @@ export function GoLiveChecklist({ projectId, projectName }: { projectId: string;
 
       <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
         {pending.length > 0 && (
-          <button onClick={save} disabled={busy !== null} style={{ padding: '7px 12px', borderRadius: 7, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+          <button onClick={save} disabled={busy !== null} style={{ padding: '7px 12px', borderRadius: 7, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
             {busy === 'saving' ? 'Saving…' : `Save ${pending.length} setting${pending.length === 1 ? '' : 's'}`}
           </button>
         )}
         <button onClick={goLive} disabled={busy !== null || !projectId || pending.length > 0 || !allConnected}
           title={!allConnected ? 'Add the settings above first' : pending.length ? 'Save your settings first' : ''}
-          style={{ padding: '7px 12px', borderRadius: 7, border: '1px solid var(--ide-border)', background: allConnected && !pending.length ? '#22c55e' : 'transparent', color: allConnected && !pending.length ? '#04210f' : 'var(--text-muted)', fontSize: 12, fontWeight: 600, cursor: allConnected && !pending.length ? 'pointer' : 'not-allowed', fontFamily: 'inherit' }}>
+          style={{ padding: '7px 12px', borderRadius: 7, border: '1px solid var(--ide-border)', background: allConnected && !pending.length ? 'var(--app-ok)' : 'transparent', color: allConnected && !pending.length ? '#04210f' : 'var(--text-muted)', fontSize: 12, fontWeight: 600, cursor: allConnected && !pending.length ? 'pointer' : 'not-allowed', fontFamily: 'inherit' }}>
           {busy === 'deploying' ? 'Deploying…' : 'Deploy with my settings'}
         </button>
       </div>
       {message && <div role="status" style={{ fontSize: 11.5, color: 'var(--text-secondary)', marginTop: 8 }}>{message}</div>}
-      {liveUrl && <a href={liveUrl} target="_blank" rel="noreferrer" style={{ fontSize: 11.5, color: '#0EA5E9', display: 'block', marginTop: 4, wordBreak: 'break-all' }}>{liveUrl}</a>}
+      {liveUrl && <a href={liveUrl} target="_blank" rel="noreferrer" style={{ fontSize: 11.5, color: 'var(--app-accent)', display: 'block', marginTop: 4, wordBreak: 'break-all' }}>{liveUrl}</a>}
     </section>
   );
 }

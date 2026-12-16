@@ -41,7 +41,7 @@ export function ProjectSecurityBadge({ info }: { info?: ProjectSecurityInfo }) {
             style={{
               background: 'var(--bg-overlay)', color: 'var(--ide-text)', border: '1px solid var(--ide-border)',
               borderRadius: 6, padding: '6px 10px', fontSize: 11, maxWidth: 220, lineHeight: 1.5, zIndex: 300,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+              boxShadow: '0 8px 24px color-mix(in srgb, var(--app-bg) 40%, transparent)',
             }}
           >
             {labelFor(info, t)}

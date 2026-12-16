@@ -222,16 +222,16 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
                 onClick={() => setMobileView(key)}
                 style={{
                   flex: 1, padding: '12px 0', fontSize: 13, fontWeight: 600, border: 'none', cursor: 'pointer',
-                  background: mobileView === key ? 'var(--bg-elevated, rgba(255,255,255,0.06))' : 'transparent',
-                  color: mobileView === key ? 'var(--accent, #0EA5E9)' : 'var(--text-muted, #8797ab)',
-                  borderTop: mobileView === key ? '2px solid var(--accent, #0EA5E9)' : '2px solid transparent',
+                  background: mobileView === key ? 'var(--bg-elevated, color-mix(in srgb, var(--app-text) 6%, transparent))' : 'transparent',
+                  color: mobileView === key ? 'var(--accent, var(--app-accent))' : 'var(--text-muted, var(--app-text-3))',
+                  borderTop: mobileView === key ? '2px solid var(--accent, var(--app-accent))' : '2px solid transparent',
                 }}
               >{label}</button>
             ))}
           </div>
         </div>
       ) : (
-      <div style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0 }}>
+      <div className="ed-stage" style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0, padding: '0 14px 14px' }}>
         <div style={{ flex: 1, minWidth: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           {showCode && (
             <div style={{ height: '40%', borderBottom: '1px solid var(--ide-border)', display: 'flex', flexDirection: 'column' }}>
@@ -239,12 +239,12 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
               <div style={{ flex: 1, overflow: 'hidden' }}><CodeEditor /></div>
             </div>
           )}
-          <div role="main" aria-label="Preview" style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          <div role="main" aria-label="Preview" className="ed-canvas" style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
             <PreviewPanel />
           </div>
         </div>
         <ResizableDivider onResize={resizeRight} />
-        <div role="complementary" aria-label="Assistant and tools" style={{ width: rightPanelWidth, flexShrink: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', borderLeft: '1px solid var(--ide-border)' }}>
+        <div role="complementary" aria-label="Assistant and tools" className="ed-side" style={{ width: rightPanelWidth, flexShrink: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           <RightPanel
             projectId={initialProject?.id}
             userId={initialProfile?.id}

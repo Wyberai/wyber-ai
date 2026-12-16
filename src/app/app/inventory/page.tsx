@@ -85,7 +85,7 @@ function KPICard({ label, value, sub, color = "#0070f2", alert = false, icon }: 
       </div>
       <div style={{ fontSize: 12, color: "#64748b", fontWeight: 500, marginBottom: 8, paddingRight: 52 }}>{label}</div>
       <div style={{ fontSize: 32, fontWeight: 800, color: alert ? color : "#0f172a", lineHeight: 1 }}>{value}</div>
-      {sub && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6, paddingRight: 52 }}>{sub}</div>}
+      {sub && <div style={{ fontSize: 11, color: "#64748b", marginTop: 6, paddingRight: 52 }}>{sub}</div>}
     </div>
   );
 }
@@ -103,7 +103,7 @@ const DUP_POS = [
 ];
 
 const CAT_DATA = [
-  { label: "Raw Materials", sub: "WH-01", value: 3990000, pct: 72, color: "#0070f2" },
+  { label: "Raw Materials", sub: "WH-01", value: 3990000, pct: 72, color: "#0058c0" },
   { label: "Finished Goods", sub: "WH-03", value: 39850000, pct: 85, color: "#7c3aed" },
   { label: "Packaging & Spares", sub: "WH-02", value: 5040000, pct: 58, color: "#0891b2" },
 ];
@@ -117,7 +117,7 @@ const PRIORITY_ACTIONS = [
 const HEALTH_DEDUCTIONS = [
   { label: "Critical Stock", pct: 30, color: "#ef4444" },
   { label: "Duplicates", pct: 15, color: "#f59e0b" },
-  { label: "Slow-Moving", pct: 8, color: "#94a3b8" },
+  { label: "Slow-Moving", pct: 8, color: "#64748b" },
   { label: "Waste Alerts", pct: 6, color: "#fb923c" },
 ];
 
@@ -155,7 +155,7 @@ export default function InventoryOverview() {
           <span style={{ padding: "6px 14px", background: "#fee2e2", color: "#dc2626", borderRadius: 8, fontSize: 13, fontWeight: 600 }}>
             🔴 {kpis.criticalCount ?? 2} Critical
           </span>
-          <span style={{ padding: "6px 14px", background: "#fef3c7", color: "#d97706", borderRadius: 8, fontSize: 13, fontWeight: 600 }}>
+          <span style={{ padding: "6px 14px", background: "#fef3c7", color: "#92400e", borderRadius: 8, fontSize: 13, fontWeight: 600 }}>
             ⚠️ {kpis.duplicatePOs ?? 2} Duplicate POs
           </span>
         </div>
@@ -209,7 +209,7 @@ export default function InventoryOverview() {
                 { l: "Critical", v: kpis.criticalCount ?? 2, c: "#ef4444" },
                 { l: "Low Stock", v: kpis.lowCount ?? 2, c: "#f59e0b" },
                 { l: "Overstock", v: kpis.overstockCount ?? 3, c: "#8b5cf6" },
-                { l: "Dead Stock", v: kpis.deadStockCount ?? 1, c: "#94a3b8" },
+                { l: "Dead Stock", v: kpis.deadStockCount ?? 1, c: "#64748b" },
               ].map(x => (
                 <div key={x.l} style={{ padding: "4px 10px", background: x.c + "22", border: `1px solid ${x.c}33`, borderRadius: 6, fontSize: 11, color: x.c, fontWeight: 600 }}>
                   {x.l}: {x.v}
@@ -298,7 +298,7 @@ export default function InventoryOverview() {
           <KPICard label="AI Recommendations" value={String(kpis.aiRecommendations ?? 5)} sub="3 require action today" color="#7c3aed" icon="✨" />
           <KPICard label="Duplicate PO Exposure" value="₹38.6L" sub="2 POs can be blocked now" color="#d97706" alert icon="⚠️" />
           <KPICard label="Slow-Moving Items" value={String(kpis.slowMovingCount ?? 1)} sub="SP-0088 — 56 days no movement" color="#64748b" icon="🐢" />
-          <KPICard label="Dead Stock" value="₹54,000" sub="SP-0145 V-Belt — since Mar 2026" color="#94a3b8" icon="💀" />
+          <KPICard label="Dead Stock" value="₹54,000" sub="SP-0145 V-Belt — since Mar 2026" color="#64748b" icon="💀" />
           <KPICard label="Waste / Scrap Alerts" value={String(kpis.wasteAlerts ?? 2)} sub="RM-1042 & RM-5520 excess" color="#f59e0b" alert icon="♻️" />
           <KPICard label="At-Risk Count" value={String((kpis.criticalCount ?? 2) + (kpis.lowCount ?? 2))} sub="critical + low combined" color="#ef4444" alert icon="⚡" />
         </div>
@@ -311,7 +311,7 @@ export default function InventoryOverview() {
           <SectionHeader title="Active Alerts" badge="4 alerts" badgeColor="#dc2626" />
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {ALERTS.map((a, i) => {
-              const sevColor = a.sev === "critical" ? "#ef4444" : a.sev === "high" ? "#f59e0b" : "#94a3b8";
+              const sevColor = a.sev === "critical" ? "#ef4444" : a.sev === "high" ? "#f59e0b" : "#64748b";
               const sevBg = a.sev === "critical" ? "#fef2f2" : a.sev === "high" ? "#fffbeb" : "#f8fafc";
               return (
                 <div key={i} style={{
@@ -406,8 +406,8 @@ export default function InventoryOverview() {
                 }} />
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}>
-                <span style={{ fontSize: 11, color: "#94a3b8" }}>0%</span>
-                <span style={{ fontSize: 11, color: "#94a3b8" }}>Capacity 100%</span>
+                <span style={{ fontSize: 11, color: "#64748b" }}>0%</span>
+                <span style={{ fontSize: 11, color: "#64748b" }}>Capacity 100%</span>
               </div>
             </div>
           ))}

@@ -158,9 +158,9 @@ export function MosaicStrip({ data, defaultColor }: { data: BarDatum[]; defaultC
               }}
             >
               {d.icon && <span aria-hidden style={{ fontSize: 13 }}>{d.icon}</span>}
-              <div style={{ fontFamily: 'var(--brand-mono)', fontWeight: 700, fontSize: 15, color: '#fff', lineHeight: 1 }}>{d.value}</div>
+              <div style={{ fontFamily: 'var(--brand-mono)', fontWeight: 700, fontSize: 15, color: 'var(--app-on-solid)', lineHeight: 1 }}>{d.value}</div>
               {showLabel && (
-                <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.9)', textAlign: 'center', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', maxWidth: '100%' }}>{d.label}</div>
+                <div style={{ fontSize: 11.5, color: 'var(--app-on-solid)', textAlign: 'center', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', maxWidth: '100%' }}>{d.label}</div>
               )}
             </div>
           )

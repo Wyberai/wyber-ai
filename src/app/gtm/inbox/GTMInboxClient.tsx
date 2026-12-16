@@ -2,9 +2,9 @@
 import { useState } from 'react'
 
 const s = {
-  bg: '#05080d', card: '#0d141e', border: 'rgba(255,255,255,0.07)',
-  text: '#fafafa', muted: '#8797ab', dim: '#8797ab',
-  orange: '#f97316', green: '#10b981', yellow: '#f59e0b', sky: '#0EA5E9', violet: '#8b5cf6',
+  bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
+  text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: 'var(--app-text-3)',
+  orange: 'var(--app-warn)', green: '#10b981', yellow: 'var(--app-warn)', sky: 'var(--app-accent)', violet: 'var(--app-violet)',
 }
 
 const EVENT_CONFIG: Record<string, { icon: string; color: string; label: string }> = {
@@ -60,7 +60,7 @@ export default function GTMInboxClient({ initialEvents }: { initialEvents: any[]
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 800, letterSpacing: '-0.02em', marginBottom: 10 }}>Inbox</h1>
           <div style={{ display: 'flex', gap: 4 }}>
             {['all', 'replied', 'call done', 'meeting'].map(f => (
-              <button key={f} onClick={() => setFilter(f)} style={{ padding: '4px 10px', borderRadius: 20, border: 'none', background: filter === f ? s.violet : 'rgba(255,255,255,0.05)', color: filter === f ? '#fff' : s.muted, fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>
+              <button key={f} onClick={() => setFilter(f)} style={{ padding: '4px 10px', borderRadius: 20, border: 'none', background: filter === f ? s.violet : 'color-mix(in srgb, var(--app-text) 5%, transparent)', color: filter === f ? 'var(--app-on-solid)' : s.muted, fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>
                 {f}
               </button>
             ))}
@@ -81,7 +81,7 @@ export default function GTMInboxClient({ initialEvents }: { initialEvents: any[]
               <div
                 key={event.id}
                 onClick={() => { setSelected(event); setReply(''); setSent(false) }}
-                style={{ padding: '14px 16px', borderBottom: `1px solid ${s.border}`, cursor: 'pointer', background: isSelected ? 'rgba(255,255,255,0.04)' : 'transparent' }}
+                style={{ padding: '14px 16px', borderBottom: `1px solid ${s.border}`, cursor: 'pointer', background: isSelected ? 'color-mix(in srgb, var(--app-text) 4%, transparent)' : 'transparent' }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                   <span style={{ fontSize: 16 }}>{cfg.icon}</span>
@@ -90,7 +90,7 @@ export default function GTMInboxClient({ initialEvents }: { initialEvents: any[]
                 </div>
                 <div style={{ fontSize: 12, color: s.muted, paddingLeft: 24 }}>{lead?.company_name || lead?.email}</div>
                 <div style={{ fontSize: 11, paddingLeft: 24, marginTop: 3 }}>
-                  <span style={{ padding: '2px 7px', borderRadius: 10, background: cfg.color + '15', border: `1px solid ${cfg.color}30`, color: cfg.color, fontWeight: 700 }}>{cfg.label}</span>
+                  <span style={{ padding: '2px 7px', borderRadius: 10, background: cfg.color + '15', border: `1px solid color-mix(in srgb, ${cfg.color} 19%, transparent)`, color: cfg.color, fontWeight: 700 }}>{cfg.label}</span>
                 </div>
               </div>
             )
@@ -108,12 +108,12 @@ export default function GTMInboxClient({ initialEvents }: { initialEvents: any[]
               <>
                 <div style={{ marginBottom: 24 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
-                    <div style={{ width: 44, height: 44, borderRadius: '50%', background: cfg.color + '18', border: `1.5px solid ${cfg.color}40`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>{cfg.icon}</div>
+                    <div style={{ width: 44, height: 44, borderRadius: '50%', background: cfg.color + '18', border: `1.5px solid color-mix(in srgb, ${cfg.color} 25%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>{cfg.icon}</div>
                     <div>
                       <div style={{ fontSize: 17, fontWeight: 800 }}>{lead?.first_name} {lead?.last_name}</div>
                       <div style={{ fontSize: 13, color: s.muted }}>{lead?.title} at {lead?.company_name}</div>
                     </div>
-                    <span style={{ marginLeft: 'auto', fontSize: 11, padding: '3px 9px', borderRadius: 20, background: cfg.color + '15', border: `1px solid ${cfg.color}30`, color: cfg.color, fontWeight: 700 }}>{cfg.label}</span>
+                    <span style={{ marginLeft: 'auto', fontSize: 11, padding: '3px 9px', borderRadius: 20, background: cfg.color + '15', border: `1px solid color-mix(in srgb, ${cfg.color} 19%, transparent)`, color: cfg.color, fontWeight: 700 }}>{cfg.label}</span>
                   </div>
                   <div style={{ fontSize: 12, color: s.dim }}>{new Date(selected.created_at).toLocaleString()}</div>
                 </div>
@@ -122,7 +122,7 @@ export default function GTMInboxClient({ initialEvents }: { initialEvents: any[]
                 {selected.metadata?.content && (
                   <div style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: 10, padding: '14px 16px', marginBottom: 24 }}>
                     <div style={{ fontSize: 11, fontWeight: 700, color: s.muted, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Their message</div>
-                    <p style={{ fontSize: 13, color: '#e8eef7', lineHeight: 1.7, margin: 0 }}>{selected.metadata.content}</p>
+                    <p style={{ fontSize: 13, color: 'var(--app-text)', lineHeight: 1.7, margin: 0 }}>{selected.metadata.content}</p>
                   </div>
                 )}
 
@@ -149,7 +149,7 @@ export default function GTMInboxClient({ initialEvents }: { initialEvents: any[]
                         <button
                           onClick={() => { navigator.clipboard.writeText(reply); setSent(true) }}
                           disabled={!reply}
-                          style={{ padding: '10px 20px', borderRadius: 8, background: s.green, color: '#03111c', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none', opacity: reply ? 1 : 0.4 }}
+                          style={{ padding: '10px 20px', borderRadius: 8, background: s.green, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none', opacity: reply ? 1 : 0.4 }}
                         >
                           Copy reply
                         </button>

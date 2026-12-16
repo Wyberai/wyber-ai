@@ -2,9 +2,10 @@
 import Link from 'next/link'
 import { useState, useEffect, useCallback } from 'react'
 import { WyberLogo } from '@/components/shared/WyberLogo'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
-const s = { bg: '#05080d', card: '#0d141e', border: '#1b2a3b', text: '#e8eef7', muted: '#8797ab', dim: '#8797ab' }
-const SKY = '#0EA5E9', GREEN = '#22c55e'
+const s = { bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'var(--app-line)', text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: 'var(--app-text-3)' }
+const SKY = 'var(--app-accent)', GREEN = 'var(--app-ok)'
 
 interface Doc { title: string; source?: string; chunks: number; embedded: number; created_at: string }
 
@@ -48,11 +49,10 @@ export default function KnowledgePage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
-      <nav style={{ borderBottom: `1px solid ${s.border}`, padding: '0 32px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/ai-employees" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none' }}><WyberLogo markSize={24} wordmarkSize={14} /></Link>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
+      <AppTopBar>
         <Link href="/ai-employees" style={{ fontSize: 12, color: s.muted, textDecoration: 'none' }}>← AI Employees</Link>
-      </nav>
+      </AppTopBar>
 
       <div style={{ maxWidth: 720, margin: '0 auto', padding: '40px 32px 80px' }}>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 800, margin: '0 0 6px' }}>Company knowledge</h1>
@@ -69,9 +69,9 @@ export default function KnowledgePage() {
               <input type="file" accept=".txt,.md,.csv,.json" onChange={onFile} style={{ display: 'none' }} />📎 Upload a file
             </label>
             <span style={{ fontSize: 11, color: s.dim }}>{content.length.toLocaleString()} chars</span>
-            <button onClick={save} disabled={saving} style={{ marginLeft: 'auto', padding: '10px 22px', borderRadius: 9, background: saving ? '#14202e' : SKY, border: 'none', color: saving ? s.dim : '#fff', fontSize: 14, fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>{saving ? 'Saving…' : 'Add to knowledge'}</button>
+            <button onClick={save} disabled={saving} style={{ marginLeft: 'auto', padding: '10px 22px', borderRadius: 9, background: saving ? 'var(--app-raised)' : SKY, border: 'none', color: saving ? s.dim : '#fff', fontSize: 14, fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>{saving ? 'Saving…' : 'Add to knowledge'}</button>
           </div>
-          {msg && <p style={{ fontSize: 12.5, color: msg.startsWith('Saved') ? GREEN : '#ef4444', margin: '12px 0 0' }}>{msg}</p>}
+          {msg && <p style={{ fontSize: 12.5, color: msg.startsWith('Saved') ? GREEN : 'var(--app-bad)', margin: '12px 0 0' }}>{msg}</p>}
         </div>
 
         {/* Docs */}
@@ -83,10 +83,10 @@ export default function KnowledgePage() {
             {docs.map(d => (
               <div key={d.title} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', background: s.card, border: `1px solid ${s.border}`, borderRadius: 10 }}>
                 <div>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: '#fff' }}>{d.title}</div>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--app-text)' }}>{d.title}</div>
                   <div style={{ fontSize: 11.5, color: s.dim, marginTop: 2 }}>{d.chunks} chunks · {d.embedded === d.chunks ? 'semantic recall ready' : `${d.embedded}/${d.chunks} embedded`}</div>
                 </div>
-                <button onClick={() => del(d.title)} style={{ fontSize: 12, color: '#ef4444', background: 'none', border: `1px solid rgba(239,68,68,0.3)`, borderRadius: 7, padding: '5px 12px', cursor: 'pointer', fontFamily: 'inherit' }}>Remove</button>
+                <button onClick={() => del(d.title)} style={{ fontSize: 12, color: 'var(--app-bad)', background: 'none', border: `1px solid rgba(239,68,68,0.3)`, borderRadius: 7, padding: '5px 12px', cursor: 'pointer', fontFamily: 'inherit' }}>Remove</button>
               </div>
             ))}
           </div>
@@ -97,4 +97,4 @@ export default function KnowledgePage() {
   )
 }
 
-const inp: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: '#0a1018', border: '1px solid #2a2a35', borderRadius: 9, padding: '11px 13px', fontSize: 13.5, color: '#e8eef7', outline: 'none', fontFamily: 'inherit' }
+const inp: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: 'var(--app-surface)', border: '1px solid var(--app-line-2)', borderRadius: 9, padding: '11px 13px', fontSize: 13.5, color: 'var(--app-text)', outline: 'none', fontFamily: 'inherit' }

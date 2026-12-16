@@ -18,25 +18,25 @@ export default function Page() {
       <DocSection title="Step-by-step">
         <Steps>
           <Step n={1} title="Create a Supabase project">
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
+            <p style={{ fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7 }}>
               Go to <strong>supabase.com</strong>, sign in, and create a new project. Choose a region close to your users and wait ~1 minute for provisioning.
             </p>
             <ScreenshotPlaceholder label="Supabase new project screen" />
           </Step>
           <Step n={2} title="Copy your project credentials">
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
+            <p style={{ fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7 }}>
               In the Supabase dashboard, go to <strong>Settings → API</strong>. Copy the <strong>Project URL</strong> and the <strong>anon/public key</strong>.
             </p>
             <ScreenshotPlaceholder label="Supabase API settings" />
           </Step>
           <Step n={3} title="Connect in Wyber">
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
+            <p style={{ fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7 }}>
               In the Wyber editor, click the <strong>Supabase</strong> button in the top bar (or Settings → Database). Paste your Project URL and anon key and click <strong>Connect</strong>.
             </p>
             <ScreenshotPlaceholder label="Supabase connect panel in Wyber editor" />
           </Step>
           <Step n={4} title="Verify the connection">
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
+            <p style={{ fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7 }}>
               Wyber confirms the connection with a green status indicator. Your next generation will automatically use your Supabase project for database queries, auth, and storage.
             </p>
             <ScreenshotPlaceholder label="Connected status" />
@@ -46,9 +46,9 @@ export default function Page() {
 
       <Note>Supabase credentials are stored encrypted and are never included in generated code exports.</Note>
 
-      <div style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between' }}>
-        <Link href="/docs/web-apps/generating" style={{ fontSize: 13, color: '#0EA5E9', textDecoration: 'none', fontWeight: 600 }}>← Generating a web app</Link>
-        <Link href="/docs/web-apps/publishing" style={{ fontSize: 13, color: '#0EA5E9', textDecoration: 'none', fontWeight: 600 }}>Next: Publishing →</Link>
+      <div style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', display: 'flex', justifyContent: 'space-between' }}>
+        <Link href="/docs/web-apps/generating" style={{ fontSize: 13, color: 'var(--app-accent)', textDecoration: 'none', fontWeight: 600 }}>← Generating a web app</Link>
+        <Link href="/docs/web-apps/publishing" style={{ fontSize: 13, color: 'var(--app-accent)', textDecoration: 'none', fontWeight: 600 }}>Next: Publishing →</Link>
       </div>
     </DocsPage>
   )

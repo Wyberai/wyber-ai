@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
 const s = {
-  bg: '#05080d', card: '#0d141e', border: 'rgba(255,255,255,0.07)',
-  text: '#fafafa', muted: '#8797ab', dim: '#8797ab', sky: '#0EA5E9', orange: '#f97316',
+  bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
+  text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: 'var(--app-text-3)', sky: 'var(--app-accent)', orange: 'var(--app-warn)',
 }
 
 const COMPANY_SIZES = ['1–10', '11–50', '51–200', '201–500', '500–1000', '1000+']
@@ -53,7 +54,7 @@ export default function GTMSetupPage() {
   }
 
   const Chip = ({ label, selected, onClick }: { label: string; selected: boolean; onClick: () => void }) => (
-    <button onClick={onClick} style={{ padding: '6px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: `1px solid ${selected ? s.orange : 'rgba(255,255,255,0.1)'}`, background: selected ? s.orange + '18' : 'transparent', color: selected ? s.orange : s.muted }}>
+    <button onClick={onClick} style={{ padding: '6px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: `1px solid ${selected ? s.orange : 'color-mix(in srgb, var(--app-text) 10%, transparent)'}`, background: selected ? s.orange + '18' : 'transparent', color: selected ? s.orange : s.muted }}>
       {label}
     </button>
   )
@@ -71,11 +72,10 @@ export default function GTMSetupPage() {
   const steps = ['Company', 'ICP', 'Messaging']
 
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}`, background: 'rgba(9,9,11,0.92)', backdropFilter: 'blur(16px)', position: 'sticky', top: 0, zIndex: 100 }}>
-        <Link href="/gtm" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}><WyberLogo markSize={24} wordmarkSize={14} /></Link>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
+      <AppTopBar>
         <Link href="/gtm" style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>← Back to GTM</Link>
-      </nav>
+      </AppTopBar>
 
       <div style={{ maxWidth: 640, margin: '0 auto', padding: 'clamp(40px,6vw,72px) clamp(16px,4vw,48px)' }}>
         <div style={{ marginBottom: 32, textAlign: 'center' }}>
@@ -91,7 +91,7 @@ export default function GTMSetupPage() {
         {/* Progress */}
         <div style={{ display: 'flex', gap: 4, marginBottom: 32 }}>
           {steps.map((s2, i) => (
-            <div key={s2} style={{ flex: 1, height: 3, borderRadius: 2, background: i <= step ? s.orange : 'rgba(255,255,255,0.08)' }} />
+            <div key={s2} style={{ flex: 1, height: 3, borderRadius: 2, background: i <= step ? s.orange : 'color-mix(in srgb, var(--app-text) 8%, transparent)' }} />
           ))}
         </div>
 
@@ -101,7 +101,7 @@ export default function GTMSetupPage() {
               <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: s.muted, marginBottom: 6 }}>Company URL</label>
               <div style={{ display: 'flex', gap: 8 }}>
                 <input value={form.company_url} onChange={e => up('company_url', e.target.value)} placeholder="https://yourcompany.com" style={{ flex: 1, background: s.card, border: `1px solid ${s.border}`, borderRadius: 8, padding: '10px 12px', fontSize: 13, color: s.text, fontFamily: 'inherit', outline: 'none' }} />
-                <button onClick={aiScrape} disabled={aiLoading || !form.company_url} style={{ padding: '10px 16px', borderRadius: 8, background: s.orange, color: '#03111c', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none', opacity: !form.company_url ? 0.5 : 1 }}>
+                <button onClick={aiScrape} disabled={aiLoading || !form.company_url} style={{ padding: '10px 16px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none', opacity: !form.company_url ? 0.5 : 1 }}>
                   {aiLoading ? 'Analysing...' : 'AI extract →'}
                 </button>
               </div>
@@ -174,8 +174,8 @@ export default function GTMSetupPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 28 }}>
           {step > 0 ? <button onClick={() => setStep(s => s - 1)} style={{ padding: '10px 20px', borderRadius: 8, background: 'transparent', border: `1px solid ${s.border}`, color: s.muted, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Back</button> : <div />}
           {step < 2
-            ? <button onClick={() => setStep(s => s + 1)} style={{ padding: '10px 24px', borderRadius: 8, background: s.orange, color: '#03111c', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none' }}>Continue →</button>
-            : <button onClick={save} disabled={loading} style={{ padding: '10px 24px', borderRadius: 8, background: s.orange, color: '#03111c', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none' }}>
+            ? <button onClick={() => setStep(s => s + 1)} style={{ padding: '10px 24px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none' }}>Continue →</button>
+            : <button onClick={save} disabled={loading} style={{ padding: '10px 24px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none' }}>
                 {loading ? 'Saving...' : 'Save & see my market →'}
               </button>
           }

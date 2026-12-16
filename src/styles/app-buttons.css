@@ -1,0 +1,75 @@
+/*
+ * APP BUTTONS. Two layers.
+ *  1) .app-btn: the button system for the signed-in app (dashboard, clients, editor, chat). Colours come from the --app-* tokens, so it
+ *     reads correctly in both themes; text on a solid fill uses --app-on-solid. Same family as the homepage buttons (rounded, accent chip
+ *     with an arrow that slides on hover) at a calmer size.
+ *  2) the interaction layer, which gives every existing inline-styled <button> inside an app surface the same feel without rewriting
+ *     it: press feedback, a visible focus ring, hover lift, smooth state changes. Inline styles set colour and shape; this only adds
+ *     motion and focus, so nothing is overridden.
+ * Motion is transform/opacity only, and is switched off for people who ask for reduced motion.
+ */
+@property --app-press { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+.app-btn {
+  --h: 38px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--h); padding: 0 16px;
+  border-radius: 11px; border: 1px solid transparent; cursor: pointer; white-space: nowrap; user-select: none;
+  font: 600 13.5px/1 var(--font-sans, system-ui); letter-spacing: -.005em; text-decoration: none;
+  background: var(--app-accent); color: var(--app-on-solid);
+  transition: background .2s ease, border-color .2s ease, translate .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, opacity .2s ease;
+}
+.app-btn svg { width: 15px; height: 15px; flex: none; }
+.app-btn:hover { background: color-mix(in srgb, var(--app-accent) 88%, var(--app-text)); translate: 0 -1px; box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--app-accent) 70%, transparent); }
+.app-btn:active { translate: 0 1px; box-shadow: none; transition-duration: .06s; }
+.app-btn.app-sm { --h: 30px; padding: 0 12px; font-size: 12.5px; border-radius: 9px; }
+.app-btn.app-lg { --h: 46px; padding: 0 22px; font-size: 15px; border-radius: 13px; }
+.app-btn.app-block { display: flex; width: 100%; }
+.app-btn.app-secondary { background: var(--app-raised); color: var(--app-text); border-color: var(--app-line-2); }
+.app-btn.app-secondary:hover { background: color-mix(in srgb, var(--app-raised) 85%, var(--app-text)); box-shadow: none; }
+.app-btn.app-ghost { background: transparent; color: var(--app-text-2); }
+.app-btn.app-ghost:hover { background: color-mix(in srgb, var(--app-text) 7%, transparent); color: var(--app-text); box-shadow: none; }
+.app-btn.app-danger { background: var(--app-bad); color: var(--app-on-solid); }
+.app-btn.app-danger:hover { background: color-mix(in srgb, var(--app-bad) 88%, var(--app-text)); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--app-bad) 70%, transparent); }
+.app-btn:disabled, .app-btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; pointer-events: none; }
+.app-btn .app-arr { display: grid; place-items: center; width: 22px; height: 22px; margin-right: -8px; border-radius: 7px; background: color-mix(in srgb, var(--app-on-solid) 16%, transparent); overflow: hidden; }
+.app-btn.app-secondary .app-arr, .app-btn.app-ghost .app-arr { background: var(--app-accent); color: var(--app-on-solid); }
+.app-btn .app-arr svg { width: 13px; height: 13px; transition: translate .25s cubic-bezier(.2,.8,.2,1); }
+.app-btn:hover .app-arr svg { translate: 2px 0; }
+.app-btn[data-loading="true"] { pointer-events: none; }
+.app-btn[data-loading="true"] .app-spin { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; animation: app-spin .7s linear infinite; }
+@keyframes app-spin { to { rotate: 1turn; } }
+
+/* 2) interaction layer for existing inline-styled buttons */
+:is(.ide-root, .sg-dash, [data-app-surface]) :is(button, [role="button"], summary):not(:disabled) {
+  transition: translate .18s cubic-bezier(.2,.8,.2,1), filter .18s ease, box-shadow .18s ease;
+}
+@media (hover: hover) {
+  :is(.ide-root, .sg-dash, [data-app-surface]) :is(button, [role="button"]):not(:disabled):hover { filter: brightness(1.06); }
+}
+:is(.ide-root, .sg-dash, [data-app-surface]) :is(button, [role="button"]):not(:disabled):active { translate: 0 1px; filter: brightness(.96); transition-duration: .05s; }
+:is(.ide-root, .sg-dash, [data-app-surface]) :is(button, [role="button"], a, input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--app-accent); outline-offset: 2px; border-radius: inherit;
+}
+:is(.ide-root, .sg-dash, [data-app-surface]) :is(input, textarea, select):focus { border-color: var(--app-accent); }
+@media (prefers-reduced-motion: reduce) {
+  .app-btn, .app-btn svg, :is(.ide-root, .sg-dash, [data-app-surface]) :is(button, [role="button"]) { transition: none !important; translate: none !important; }
+  .app-btn[data-loading="true"] .app-spin { animation-duration: 1.6s; }
+}
+
+/* 3) Older panels use `className="btn btn-primary|btn-ghost|btn-solid|btn-outline"` with no definition behind it, so they rendered as bare text.
+   Give them the app button look inside the app only (editor, dashboard, signed-in pages). */
+:is(.ide-root, .sg-dash, body[data-app-surface]) .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 18px;
+  border-radius: 999px; border: 1px solid var(--app-line-2); cursor: pointer; white-space: nowrap;
+  font: 600 13.5px/1 var(--font-sans, system-ui); text-decoration: none;
+  background: var(--app-raised); color: var(--app-text);
+  transition: background .2s ease, translate .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, opacity .2s ease;
+}
+:is(.ide-root, .sg-dash, body[data-app-surface]) .btn:hover { translate: 0 -1px; background: color-mix(in srgb, var(--app-raised) 85%, var(--app-text)); }
+:is(.ide-root, .sg-dash, body[data-app-surface]) .btn:active { translate: 0 1px; }
+:is(.ide-root, .sg-dash, body[data-app-surface]) :is(.btn-primary, .btn-solid) { background: var(--app-accent); color: var(--app-on-solid); border-color: transparent; }
+:is(.ide-root, .sg-dash, body[data-app-surface]) :is(.btn-primary, .btn-solid):hover { background: color-mix(in srgb, var(--app-accent) 88%, var(--app-text)); box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--app-accent) 70%, transparent); }
+:is(.ide-root, .sg-dash, body[data-app-surface]) .btn-ghost { background: transparent; border-color: transparent; color: var(--app-text-2); }
+:is(.ide-root, .sg-dash, body[data-app-surface]) .btn-outline { background: transparent; }
+:is(.ide-root, .sg-dash, body[data-app-surface]) .btn:disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
+:is(.ide-root, .sg-dash, body[data-app-surface]) :is(.btn-lg, .btn-xl) { min-height: 46px; padding: 0 24px; font-size: 15px; }

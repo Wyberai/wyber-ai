@@ -6,7 +6,10 @@ import "@/styles/signal.css";
 import "@/styles/blog.css";
 import "@/styles/motion.css";
 import "@/styles/tokens.css";
+import "@/styles/app-buttons.css";
+import "@/styles/app-redesign.css";
 import { ThemeProvider } from '@/lib/theme';
+import { LIGHT_READY_PREFIXES } from '@/lib/theme-routes';
 import { MainLandmark } from '@/components/shared/MainLandmark';
 import { LocaleProvider } from '@/lib/i18n/LocaleProvider';
 import { DEFAULT_LOCALE, LOCALE_STORAGE_KEY } from '@/lib/i18n/locales';
@@ -55,7 +58,7 @@ export const metadata: Metadata = {
   alternates: { canonical: './' },
 }
 
-export const viewport = { themeColor: '#0EA5E9' };
+export const viewport = { themeColor: 'var(--app-accent)' };
 
 // Entity schema — tells search/answer engines exactly who makes WyberAi
 // (SignalPulse Technologies) and what it is, overriding stale Knowledge Graph data.
@@ -181,9 +184,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `
               (function(){
                 try {
-                  var t = typeof localStorage !== 'undefined' ? localStorage.getItem('wyber-theme') : null;
-                  var p = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-                  document.documentElement.setAttribute('data-theme', t || p);
+                  var ok = ${JSON.stringify(LIGHT_READY_PREFIXES)}.some(function(x){ return location.pathname === x || location.pathname.indexOf(x + '/') === 0; });
+                  var t = ok && typeof localStorage !== 'undefined' ? (localStorage.getItem('wyber-sg-theme') || localStorage.getItem('wyber-theme')) : null;
+                  document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
                 } catch(e) {}
                 try {
                   var l = typeof localStorage !== 'undefined' ? localStorage.getItem('${LOCALE_STORAGE_KEY}') : null;
@@ -212,6 +215,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <MainLandmark />
           </LocaleProvider>
         </PostHogProvider>
+        {/* Speculation rules: the browser fetches a page the moment a visitor hovers or presses a link, so the next page is
+            already there when they click. Prefetch only (no prerender, so no analytics or side effects run early); never
+            for API, auth or sign-out routes. Chrome and Edge; ignored elsewhere. */}
+        <script type="speculationrules" dangerouslySetInnerHTML={{ __html: JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/api/*', '/auth/*', '/oauth/*', '/logout*', '/*?*logout*'] } }] }, eagerness: 'moderate' }] }) }} />
         <Analytics />
       </body>
     </html>

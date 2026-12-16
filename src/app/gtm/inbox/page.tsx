@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
 import GTMInboxClient from './GTMInboxClient'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
 export default async function GTMInboxPage() {
   const supabase = await createClient()
@@ -19,11 +20,10 @@ export default async function GTMInboxPage() {
     .limit(100) : { data: [] }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#05080d', color: '#fafafa', fontFamily: 'var(--font-display)' }}>
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.07)', background: 'rgba(9,9,11,0.92)', backdropFilter: 'blur(16px)', position: 'sticky', top: 0, zIndex: 100 }}>
-        <Link href="/gtm" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}><WyberLogo markSize={24} wordmarkSize={14} /></Link>
-        <Link href="/gtm" style={{ fontSize: 13, color: '#8797ab', textDecoration: 'none' }}>← GTM</Link>
-      </nav>
+    <div style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-text)', fontFamily: 'var(--font-sans)' }}>
+      <AppTopBar>
+        <Link href="/gtm" style={{ fontSize: 13, color: 'var(--app-text-3)', textDecoration: 'none' }}>← GTM</Link>
+      </AppTopBar>
       <GTMInboxClient initialEvents={events || []} />
 
     </div>

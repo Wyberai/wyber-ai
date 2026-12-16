@@ -52,7 +52,7 @@ export function PaymentsPanel({ projectId, onSwitchToChat }: { projectId: string
       </div>
 
       {anyConnected && (
-        <div style={{ fontSize: 12, color: '#22c55e', background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: 8, padding: '8px 10px' }}>
+        <div style={{ fontSize: 12, color: 'var(--app-ok)', background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: 8, padding: '8px 10px' }}>
           ✓ A payment provider is already connected on this project.
         </div>
       )}
@@ -62,11 +62,11 @@ export function PaymentsPanel({ projectId, onSwitchToChat }: { projectId: string
           const connected = isConnected(p);
           return (
             <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, border: p.recommended ? '1px solid rgba(99,91,255,0.35)' : '1px solid var(--ide-border)', background: 'var(--bg-surface)' }}>
-              <div style={{ width: 32, height: 32, borderRadius: 8, background: p.color + '18', border: `1px solid ${p.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0 }}>{p.icon}</div>
+              <div style={{ width: 32, height: 32, borderRadius: 8, background: p.color + '18', border: `1px solid color-mix(in srgb, ${p.color} 19%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0 }}>{p.icon}</div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ide-text)' }}>{p.name}</span>
-                  {p.recommended && <span style={{ fontSize: 12, fontWeight: 700, color: '#635BFF', background: 'rgba(99,91,255,0.12)', borderRadius: 4, padding: '1px 6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Recommended</span>}
+                  {p.recommended && <span style={{ fontSize: 12, fontWeight: 700, color: 'color-mix(in srgb, #635BFF 60%, var(--app-text))', background: 'rgba(99,91,255,0.12)', borderRadius: 4, padding: '1px 6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Recommended</span>}
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--ide-text3)', marginTop: 1 }}>{p.desc}</div>
               </div>
@@ -75,7 +75,7 @@ export function PaymentsPanel({ projectId, onSwitchToChat }: { projectId: string
                 style={{
                   padding: '6px 12px', borderRadius: 7, border: 'none', flexShrink: 0, fontFamily: 'inherit',
                   background: connected ? 'rgba(34,197,94,0.12)' : p.color,
-                  color: connected ? '#22c55e' : '#fff',
+                  color: connected ? 'var(--app-ok)' : (p.id === 'lemonsqueezy' ? '#1a1400' : '#fff'),
                   fontSize: 12.5, fontWeight: 600, cursor: 'pointer',
                 }}
               >
@@ -86,7 +86,7 @@ export function PaymentsPanel({ projectId, onSwitchToChat }: { projectId: string
         })}
       </div>
 
-      <div style={{ fontSize: 12.5, color: 'var(--ide-text3)', opacity: 0.75, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 12.5, color: 'var(--ide-text3)', lineHeight: 1.5 }}>
         Your API key is stored encrypted in your secrets vault and injected into every deploy — never exposed to the browser or committed to your repo.
       </div>
     </div>

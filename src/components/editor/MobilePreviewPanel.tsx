@@ -441,24 +441,24 @@ export function MobilePreviewPanel({ projectId }: Props) {
             ? t('statusPreviewReady')
             : t('statusDescribeApp')
 
-  const dotColor = isGenerating ? '#f59e0b'
+  const dotColor = isGenerating ? 'var(--app-warn)'
     : mode === 'appetize'
-      ? appetizeStatus === 'ready' ? '#22c55e'
-        : (appetizeStatus === 'queued' || appetizeStatus === 'building') ? '#f59e0b'
-        : appetizeStatus === 'error' ? '#ef4444'
-        : '#8797ab'
+      ? appetizeStatus === 'ready' ? 'var(--app-ok)'
+        : (appetizeStatus === 'queued' || appetizeStatus === 'building') ? 'var(--app-warn)'
+        : appetizeStatus === 'error' ? 'var(--app-bad)'
+        : 'var(--app-text-3)'
       : mode === 'wyberaigo'
-        ? deviceBundleUrl ? '#22c55e' : deviceBundling ? '#f59e0b' : '#8797ab'
-        : ready ? '#22c55e'
-          : (loading || isGenerating) ? '#f59e0b'
-          : '#8797ab'
+        ? deviceBundleUrl ? 'var(--app-ok)' : deviceBundling ? 'var(--app-warn)' : 'var(--app-text-3)'
+        : ready ? 'var(--app-ok)'
+          : (loading || isGenerating) ? 'var(--app-warn)'
+          : 'var(--app-text-3)'
 
   const phoneHeight = Math.min(812, (typeof window !== 'undefined' ? window.innerHeight : 780) - 80)
 
   return (
-    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: '#05080d' }}>
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'var(--app-bg)' }}>
       {/* Toolbar */}
-      <div style={{ minHeight: 36, display: 'flex', alignItems: 'center', flexWrap: 'wrap', padding: '0 10px', gap: 8, borderBottom: '1px solid rgba(255,255,255,0.06)', background: '#111118', flexShrink: 0 }}>
+      <div style={{ minHeight: 36, display: 'flex', alignItems: 'center', flexWrap: 'wrap', padding: '0 10px', gap: 8, borderBottom: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', background: 'var(--app-surface)', flexShrink: 0 }}>
         <div style={{ width: 7, height: 7, borderRadius: '50%', background: dotColor, transition: 'all 0.3s', flexShrink: 0 }} />
 
         <Segmented
@@ -487,17 +487,17 @@ export function MobilePreviewPanel({ projectId }: Props) {
             <select
               value={deviceId}
               onChange={e => setDeviceId(e.target.value)}
-              style={{ background: '#14202e', color: '#d4d4d8', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 5, fontSize: 11, padding: '3px 6px', cursor: 'pointer', outline: 'none' }}
+              style={{ background: 'var(--app-raised)', color: 'var(--app-text-2)', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 5, fontSize: 11, padding: '3px 6px', cursor: 'pointer', outline: 'none' }}
             >
               {devicesForOS(platform).map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </>
         )}
 
-        <span style={{ flex: 1, fontSize: 11, color: '#8797ab', fontFamily: 'monospace', minWidth: 80, textAlign: 'right' }}>{statusText}</span>
+        <span style={{ flex: 1, fontSize: 11, color: 'var(--app-text-3)', fontFamily: 'monospace', minWidth: 80, textAlign: 'right' }}>{statusText}</span>
 
         {shouldBuildPreview && !isGenerating && !loading && mode !== 'appetize' && (
-          <button onClick={refresh} title={t('rebuildPreviewTitle')} style={{ background: 'none', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 5, color: '#8797ab', cursor: 'pointer', padding: '2px 8px', fontSize: 11 }}>⟳</button>
+          <button onClick={refresh} title={t('rebuildPreviewTitle')} style={{ background: 'none', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 5, color: 'var(--app-text-3)', cursor: 'pointer', padding: '2px 8px', fontSize: 11 }}>⟳</button>
         )}
 
         {mode === 'appetize' && (appetizeStatus === 'ready' || appetizeStatus === 'error') && (
@@ -505,7 +505,7 @@ export function MobilePreviewPanel({ projectId }: Props) {
             onClick={triggerAppetizeBuild}
             disabled={appetizeTriggerLoading}
             title="Rebuild with latest code"
-            style={{ background: 'none', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 5, color: '#8797ab', cursor: 'pointer', padding: '2px 8px', fontSize: 11 }}
+            style={{ background: 'none', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 5, color: 'var(--app-text-3)', cursor: 'pointer', padding: '2px 8px', fontSize: 11 }}
           >⟳</button>
         )}
       </div>
@@ -520,16 +520,16 @@ export function MobilePreviewPanel({ projectId }: Props) {
               <rect x="20" y="6" width="8" height="2" rx="1" fill="rgba(14,165,233,0.4)" />
               <circle cx="24" cy="42" r="2" fill="rgba(14,165,233,0.3)" />
             </svg>
-            <div style={{ fontSize: 14, fontWeight: 600, color: '#e8eef7' }}>{t('mobilePreviewEmptyTitle')}</div>
-            <div style={{ fontSize: 12, color: '#9aa8bb', maxWidth: 220, textAlign: 'center', lineHeight: 1.5 }}>{t('mobilePreviewEmptyDesc')}</div>
+            <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--app-text)' }}>{t('mobilePreviewEmptyTitle')}</div>
+            <div style={{ fontSize: 12, color: 'var(--app-text-2)', maxWidth: 220, textAlign: 'center', lineHeight: 1.5 }}>{t('mobilePreviewEmptyDesc')}</div>
           </div>
         )}
 
         {/* Generating overlay */}
         {isGenerating && (
-          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, background: '#05080d', zIndex: 5 }}>
-            <div style={{ width: 28, height: 28, border: '2px solid rgba(14,165,233,0.15)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-            <div style={{ fontSize: 13, color: '#8797ab', fontWeight: 500 }}>{t('statusWritingApp')}</div>
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, background: 'var(--app-bg)', zIndex: 5 }}>
+            <div style={{ width: 28, height: 28, border: '2px solid rgba(14,165,233,0.15)', borderTopColor: 'var(--app-accent)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+            <div style={{ fontSize: 13, color: 'var(--app-text-3)', fontWeight: 500 }}>{t('statusWritingApp')}</div>
           </div>
         )}
 
@@ -548,7 +548,7 @@ export function MobilePreviewPanel({ projectId }: Props) {
 
         {/* ── WyberAi Go ── */}
         {!isGenerating && mode === 'wyberaigo' && (
-          <div style={{ position: 'absolute', inset: 0, overflowY: 'auto', background: '#05080d' }}>
+          <div style={{ position: 'absolute', inset: 0, overflowY: 'auto', background: 'var(--app-bg)' }}>
             <WyberAiGoCta
               projectId={projectId}
               hasApp={shouldBuildPreview}
@@ -563,7 +563,7 @@ export function MobilePreviewPanel({ projectId }: Props) {
 
         {/* ── Cloud Device (Appetize) ── */}
         {!isGenerating && mode === 'appetize' && (
-          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: '#05080d' }}>
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: 'var(--app-bg)' }}>
             {appetizeStatus === 'ready' && appetizeBuildId ? (
               <AppetizeEmbed buildId={appetizeBuildId} />
             ) : appetizeStatus === 'queued' || appetizeStatus === 'building' ? (
@@ -578,7 +578,7 @@ export function MobilePreviewPanel({ projectId }: Props) {
 
         {/* ── APK Build ── */}
         {!isGenerating && mode === 'apk' && (
-          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: '#05080d' }}>
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: 'var(--app-bg)' }}>
             {apkStatus === 'ready' && apkUrl ? (
               <MobileBuildReady platform="apk" buildUrl={apkUrl} />
             ) : apkStatus === 'queued' || apkStatus === 'building' ? (
@@ -601,7 +601,7 @@ export function MobilePreviewPanel({ projectId }: Props) {
 
         {/* ── IPA Build ── */}
         {!isGenerating && mode === 'ipa' && (
-          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: '#05080d' }}>
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: 'var(--app-bg)' }}>
             {ipaStatus === 'ready' && ipaUrl ? (
               <MobileBuildReady platform="ipa" buildUrl={ipaUrl} />
             ) : ipaStatus === 'queued' || ipaStatus === 'building' ? (
@@ -660,8 +660,8 @@ function WyberAiGoCta({
         {/* Status badge */}
         {hasApp ? (
           <div style={{ background: bundleUrl ? 'rgba(34,197,94,0.1)' : bundling ? 'rgba(245,158,11,0.1)' : 'rgba(14,165,233,0.1)', border: `1px solid ${bundleUrl ? 'rgba(34,197,94,0.25)' : bundling ? 'rgba(245,158,11,0.25)' : 'rgba(14,165,233,0.25)'}`, borderRadius: 20, padding: '5px 14px', display: 'flex', alignItems: 'center', gap: 7 }}>
-            <div style={{ width: 7, height: 7, borderRadius: '50%', background: bundleUrl ? '#22c55e' : bundling ? '#f59e0b' : '#0EA5E9' }} />
-            <span style={{ color: bundleUrl ? '#86efac' : bundling ? '#fcd34d' : '#7dd3fc', fontSize: 11, fontWeight: 700, letterSpacing: '0.04em' }}>
+            <div style={{ width: 7, height: 7, borderRadius: '50%', background: bundleUrl ? 'var(--app-ok)' : bundling ? 'var(--app-warn)' : 'var(--app-accent)' }} />
+            <span style={{ color: bundleUrl ? '#86efac' : bundling ? '#fcd34d' : 'var(--app-accent)', fontSize: 11, fontWeight: 700, letterSpacing: '0.04em' }}>
               {bundleUrl ? 'READY ON DEVICE' : bundling ? 'PRE-BUNDLING…' : 'APP BUILT'}
             </span>
           </div>
@@ -669,10 +669,10 @@ function WyberAiGoCta({
 
         {/* Heading */}
         <div style={{ textAlign: 'center' }}>
-          <div style={{ color: '#f4f4f5', fontSize: 20, fontWeight: 700, letterSpacing: '-0.03em', marginBottom: 8 }}>
+          <div style={{ color: 'var(--app-text)', fontSize: 20, fontWeight: 700, letterSpacing: '-0.03em', marginBottom: 8 }}>
             Preview on your phone
           </div>
-          <div style={{ color: '#8797ab', fontSize: 13, lineHeight: 1.6, maxWidth: 260 }}>
+          <div style={{ color: 'var(--app-text-3)', fontSize: 13, lineHeight: 1.6, maxWidth: 260 }}>
             {hasApp
               ? 'Open WyberAi on your phone — your project is ready to preview.'
               : 'Describe your app above to build it, then preview it on your real device.'}
@@ -687,22 +687,22 @@ function WyberAiGoCta({
                 can't cover it. Blurred placeholder instead of a QR that 402s. */}
             <div style={{ position: 'relative', width: 180, height: 180, borderRadius: 14, background: '#fff', filter: 'blur(6px)', opacity: 0.35 }} />
             <div style={{ position: 'absolute', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginTop: -140 }}>
-              <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'color-mix(in srgb, var(--app-bg) 55%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <rect x="5" y="11" width="14" height="9" rx="2" stroke="#f4f4f5" strokeWidth="1.8" />
-                  <path d="M8 11V7a4 4 0 018 0v4" stroke="#f4f4f5" strokeWidth="1.8" />
+                  <rect x="5" y="11" width="14" height="9" rx="2" stroke="var(--app-text)" strokeWidth="1.8" />
+                  <path d="M8 11V7a4 4 0 018 0v4" stroke="var(--app-text)" strokeWidth="1.8" />
                 </svg>
               </div>
             </div>
-            <div style={{ color: '#f4f4f5', fontSize: 13, fontWeight: 700, textAlign: 'center', marginTop: 4 }}>
+            <div style={{ color: 'var(--app-text)', fontSize: 13, fontWeight: 700, textAlign: 'center', marginTop: 4 }}>
               Add credits to share previews
             </div>
-            <div style={{ color: '#8797ab', fontSize: 11.5, textAlign: 'center', maxWidth: 240, lineHeight: 1.5 }}>
+            <div style={{ color: 'var(--app-text-3)', fontSize: 11.5, textAlign: 'center', maxWidth: 240, lineHeight: 1.5 }}>
               Each preview scan costs {previewAccessCost} credits from your balance — top up to let people open this on their phone again.
             </div>
             <a
               href="/pricing"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none', background: '#0EA5E9', borderRadius: 10, padding: '10px 18px', color: '#03111c', fontSize: 13, fontWeight: 700 }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none', background: 'var(--app-accent)', borderRadius: 10, padding: '10px 18px', color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700 }}
             >
               Add Credits
             </a>
@@ -710,18 +710,18 @@ function WyberAiGoCta({
         ) : hasApp && deepLink && qrData && (
           <>
             {/* QR */}
-            <div style={{ background: '#fff', padding: 10, borderRadius: 14, lineHeight: 0, boxShadow: '0 4px 24px rgba(0,0,0,0.5)' }}>
+            <div style={{ background: '#fff', padding: 10, borderRadius: 14, lineHeight: 0, boxShadow: '0 4px 24px color-mix(in srgb, var(--app-bg) 50%, transparent)' }}>
               <img src={qrData} width={160} height={160} alt="Scan to open in WyberAi" style={{ display: 'block', borderRadius: 6 }} loading="lazy" />
             </div>
-            <div style={{ color: '#8797ab', fontSize: 11, textAlign: 'center' }}>
+            <div style={{ color: 'var(--app-text-3)', fontSize: 11, textAlign: 'center' }}>
               Scan with your phone's camera to open this project directly
             </div>
 
             {/* Divider */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%' }}>
-              <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.07)' }} />
-              <span style={{ color: '#8797ab', fontSize: 10, letterSpacing: '0.08em', fontWeight: 600 }}>OR</span>
-              <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.07)' }} />
+              <div style={{ flex: 1, height: 1, background: 'color-mix(in srgb, var(--app-text) 7%, transparent)' }} />
+              <span style={{ color: 'var(--app-text-3)', fontSize: 10, letterSpacing: '0.08em', fontWeight: 600 }}>OR</span>
+              <div style={{ flex: 1, height: 1, background: 'color-mix(in srgb, var(--app-text) 7%, transparent)' }} />
             </div>
 
             {/* Steps */}
@@ -733,9 +733,9 @@ function WyberAiGoCta({
               ].map(([n, label]) => (
                 <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <div style={{ width: 22, height: 22, borderRadius: '50%', background: 'rgba(14,165,233,0.1)', border: '1px solid rgba(14,165,233,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <span style={{ color: '#0EA5E9', fontSize: 11, fontWeight: 700 }}>{n}</span>
+                    <span style={{ color: 'var(--app-accent)', fontSize: 11, fontWeight: 700 }}>{n}</span>
                   </div>
-                  <span style={{ color: '#9aa8bb', fontSize: 12 }}>{label}</span>
+                  <span style={{ color: 'var(--app-text-2)', fontSize: 12 }}>{label}</span>
                 </div>
               ))}
             </div>
@@ -745,25 +745,25 @@ function WyberAiGoCta({
         {/* Download CTA — real APK, not yet on Google Play */}
         <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginTop: 4 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(14,165,233,0.08)', border: '1px solid rgba(14,165,233,0.18)', borderRadius: 20, padding: '4px 12px' }}>
-            <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#0EA5E9' }} />
-            <span style={{ color: '#7dd3fc', fontSize: 11, fontWeight: 600, letterSpacing: '0.04em' }}>COMING TO GOOGLE PLAY</span>
+            <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--app-accent)' }} />
+            <span style={{ color: 'var(--app-accent)', fontSize: 11, fontWeight: 600, letterSpacing: '0.04em' }}>COMING TO GOOGLE PLAY</span>
           </div>
           <a
             href={WYBERAI_APP_APK_URL}
             download
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, textDecoration: 'none', background: '#111b28', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 9, padding: '8px 16px', color: '#e8eef7', fontSize: 12.5, fontWeight: 600 }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, textDecoration: 'none', background: 'var(--app-raised)', border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', borderRadius: 9, padding: '8px 16px', color: 'var(--app-text)', fontSize: 12.5, fontWeight: 600 }}
           >
             <PlayStoreIcon />
             Download the app (Android APK)
           </a>
-          <div style={{ color: '#8797ab', fontSize: 10.5, textAlign: 'center', lineHeight: 1.5, maxWidth: 260 }}>
+          <div style={{ color: 'var(--app-text-3)', fontSize: 10.5, textAlign: 'center', lineHeight: 1.5, maxWidth: 260 }}>
             Not on Google Play yet — this installs directly. Your phone may ask you to allow installs from this source once.
           </div>
         </div>
 
         {/* Pre-bundle info */}
         {bundling && (
-          <div style={{ color: '#8797ab', fontSize: 10, textAlign: 'center', fontStyle: 'italic' }}>
+          <div style={{ color: 'var(--app-text-3)', fontSize: 10, textAlign: 'center', fontStyle: 'italic' }}>
             Pre-bundling your app for instant loading on device…
           </div>
         )}
@@ -812,13 +812,13 @@ function AppetizeBuilding({ status }: { status: 'queued' | 'building' }) {
           <circle cx="32" cy="55" r="2.5" fill="rgba(14,165,233,0.4)" />
           <rect x="20" y="16" width="24" height="30" rx="2" fill="rgba(14,165,233,0.08)" stroke="rgba(14,165,233,0.2)" strokeWidth="0.8" />
         </svg>
-        <div style={{ position: 'absolute', bottom: -4, right: -4, width: 22, height: 22, border: '2px solid rgba(14,165,233,0.15)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.9s linear infinite' }} />
+        <div style={{ position: 'absolute', bottom: -4, right: -4, width: 22, height: 22, border: '2px solid rgba(14,165,233,0.15)', borderTopColor: 'var(--app-accent)', borderRadius: '50%', animation: 'spin 0.9s linear infinite' }} />
       </div>
       <div style={{ textAlign: 'center' }}>
-        <div style={{ color: '#e8eef7', fontSize: 16, fontWeight: 700, letterSpacing: '-0.02em', marginBottom: 8 }}>
+        <div style={{ color: 'var(--app-text)', fontSize: 16, fontWeight: 700, letterSpacing: '-0.02em', marginBottom: 8 }}>
           {status === 'queued' ? 'Build queued' : 'Building your app…'}
         </div>
-        <div style={{ color: '#8797ab', fontSize: 12, lineHeight: 1.6, maxWidth: 240 }}>
+        <div style={{ color: 'var(--app-text-3)', fontSize: 12, lineHeight: 1.6, maxWidth: 240 }}>
           Compiling to a real Android APK. Takes about 3–5 minutes.
         </div>
       </div>
@@ -831,9 +831,9 @@ function AppetizeBuilding({ status }: { status: 'queued' | 'building' }) {
               border: `1px solid ${s.done ? 'rgba(34,197,94,0.4)' : 'rgba(14,165,233,0.25)'}`,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-              {s.done && <span style={{ fontSize: 10, color: '#22c55e' }}>✓</span>}
+              {s.done && <span style={{ fontSize: 10, color: 'var(--app-ok)' }}>✓</span>}
             </div>
-            <span style={{ fontSize: 12, color: s.done ? '#86efac' : '#8797ab' }}>{s.label}</span>
+            <span style={{ fontSize: 12, color: s.done ? '#86efac' : 'var(--app-text-3)' }}>{s.label}</span>
           </div>
         ))}
       </div>
@@ -854,11 +854,11 @@ function AppetizeIdle({ onBuild, loading, hasProject }: {
           <rect x="22" y="18" width="28" height="36" rx="3" fill="rgba(14,165,233,0.07)" stroke="rgba(14,165,233,0.18)" strokeWidth="0.8" />
           <path d="M36 26 L37.5 31 L42 32 L37.5 33 L36 38 L34.5 33 L30 32 L34.5 31 Z" fill="rgba(14,165,233,0.6)" />
         </svg>
-        <div style={{ position: 'absolute', top: -4, right: -8, background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)', borderRadius: 8, padding: '2px 7px', fontSize: 9, fontWeight: 800, color: '#fff', letterSpacing: '0.06em' }}>PRO</div>
+        <div style={{ position: 'absolute', top: -4, right: -8, background: 'linear-gradient(135deg, var(--app-violet) 0%, #4f46e5 100%)', borderRadius: 8, padding: '2px 7px', fontSize: 9, fontWeight: 800, color: 'var(--app-on-solid)', letterSpacing: '0.06em' }}>PRO</div>
       </div>
       <div style={{ textAlign: 'center' }}>
-        <div style={{ color: '#f4f4f5', fontSize: 18, fontWeight: 700, letterSpacing: '-0.03em', marginBottom: 8 }}>Cloud Device Preview</div>
-        <div style={{ color: '#8797ab', fontSize: 12, lineHeight: 1.7, maxWidth: 230 }}>
+        <div style={{ color: 'var(--app-text)', fontSize: 18, fontWeight: 700, letterSpacing: '-0.03em', marginBottom: 8 }}>Cloud Device Preview</div>
+        <div style={{ color: 'var(--app-text-3)', fontSize: 12, lineHeight: 1.7, maxWidth: 230 }}>
           Run your app on a real Pixel 7 (Android 14) — streamed from an actual device.
         </div>
       </div>
@@ -866,18 +866,18 @@ function AppetizeIdle({ onBuild, loading, hasProject }: {
         {[{ icon: '⚡', label: 'Real hardware — not a simulator' }, { icon: '👆', label: 'Tap, swipe, scroll, type' }, { icon: '📸', label: 'Screenshot & share' }].map(f => (
           <div key={f.icon} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ fontSize: 14 }}>{f.icon}</span>
-            <span style={{ fontSize: 12, color: '#9aa8bb' }}>{f.label}</span>
+            <span style={{ fontSize: 12, color: 'var(--app-text-2)' }}>{f.label}</span>
           </div>
         ))}
       </div>
       {hasProject ? (
-        <button onClick={onBuild} disabled={loading} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', maxWidth: 260, padding: '14px 20px', borderRadius: 14, border: 'none', background: loading ? '#1c1c2e' : 'linear-gradient(135deg, #7c3aed 0%, #0EA5E9 100%)', color: loading ? '#8797ab' : '#fff', fontSize: 14, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', letterSpacing: '-0.02em', boxShadow: loading ? 'none' : '0 8px 28px rgba(14,165,233,0.3)' }}>
-          {loading ? (<><div style={{ width: 14, height: 14, border: '2px solid rgba(255,255,255,0.15)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />Starting build…</>) : '✦ Build Cloud Preview'}
+        <button onClick={onBuild} disabled={loading} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', maxWidth: 260, padding: '14px 20px', borderRadius: 14, border: 'none', background: loading ? '#1c1c2e' : 'linear-gradient(135deg, var(--app-violet) 0%, var(--app-accent) 100%)', color: loading ? 'var(--app-text-3)' : 'var(--app-on-solid)', fontSize: 14, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', letterSpacing: '-0.02em', boxShadow: loading ? 'none' : '0 8px 28px rgba(14,165,233,0.3)' }}>
+          {loading ? (<><div style={{ width: 14, height: 14, border: '2px solid color-mix(in srgb, var(--app-text) 15%, transparent)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />Starting build…</>) : '✦ Build Cloud Preview'}
         </button>
       ) : (
-        <div style={{ color: '#8797ab', fontSize: 11, textAlign: 'center' }}>Save your project first to build a cloud preview</div>
+        <div style={{ color: 'var(--app-text-3)', fontSize: 11, textAlign: 'center' }}>Save your project first to build a cloud preview</div>
       )}
-      <div style={{ color: '#8797ab', fontSize: 10, textAlign: 'center' }}>~3–5 min build · Appetize.io</div>
+      <div style={{ color: 'var(--app-text-3)', fontSize: 10, textAlign: 'center' }}>~3–5 min build · Appetize.io</div>
     </div>
   )
 }
@@ -888,9 +888,9 @@ function AppetizeError({ error, onRetry, loading }: { error: string | null; onRe
       <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>✕</div>
       <div style={{ textAlign: 'center' }}>
         <div style={{ color: '#fca5a5', fontSize: 14, fontWeight: 600, marginBottom: 6 }}>Build failed</div>
-        {error && <div style={{ color: '#8797ab', fontSize: 11, fontFamily: 'monospace', maxWidth: 260, whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{error}</div>}
+        {error && <div style={{ color: 'var(--app-text-3)', fontSize: 11, fontFamily: 'monospace', maxWidth: 260, whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{error}</div>}
       </div>
-      <button onClick={onRetry} disabled={loading} style={{ background: '#0EA5E9', color: '#03111c', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: 12, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer' }}>
+      <button onClick={onRetry} disabled={loading} style={{ background: 'var(--app-accent)', color: 'var(--app-on-solid)', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: 12, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer' }}>
         {loading ? 'Retrying…' : 'Retry Build'}
       </button>
     </div>
@@ -925,11 +925,11 @@ function MobileBuildIdle({
           <circle cx="36" cy="63" r="3" fill="rgba(14,165,233,0.3)" />
           <rect x="22" y="18" width="28" height="36" rx="3" fill="rgba(14,165,233,0.07)" stroke="rgba(14,165,233,0.18)" strokeWidth="0.8" />
         </svg>
-        <div style={{ position: 'absolute', top: -4, right: -8, background: 'linear-gradient(135deg, #8b5cf6 0%, #0EA5E9 100%)', borderRadius: 8, padding: '2px 7px', fontSize: 9, fontWeight: 800, color: '#fff', letterSpacing: '0.06em' }}>PREMIUM</div>
+        <div style={{ position: 'absolute', top: -4, right: -8, background: 'linear-gradient(135deg, var(--app-violet) 0%, var(--app-accent) 100%)', borderRadius: 8, padding: '2px 7px', fontSize: 9, fontWeight: 800, color: 'var(--app-on-solid)', letterSpacing: '0.06em' }}>PREMIUM</div>
       </div>
       <div style={{ textAlign: 'center' }}>
-        <div style={{ color: '#f4f4f5', fontSize: 18, fontWeight: 700, letterSpacing: '-0.03em', marginBottom: 8 }}>{platformIcon} {platformName} Build</div>
-        <div style={{ color: '#8797ab', fontSize: 12, lineHeight: 1.7, maxWidth: 240 }}>
+        <div style={{ color: 'var(--app-text)', fontSize: 18, fontWeight: 700, letterSpacing: '-0.03em', marginBottom: 8 }}>{platformIcon} {platformName} Build</div>
+        <div style={{ color: 'var(--app-text-3)', fontSize: 12, lineHeight: 1.7, maxWidth: 240 }}>
           {platform === 'apk'
             ? 'Compile to a real, installable Android APK.'
             : 'Compile to a real iOS IPA. Requires TestFlight or Apple Developer account.'}
@@ -942,7 +942,7 @@ function MobileBuildIdle({
         ).map(f => (
           <div key={f.icon} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ fontSize: 14 }}>{f.icon}</span>
-            <span style={{ fontSize: 12, color: '#9aa8bb' }}>{f.label}</span>
+            <span style={{ fontSize: 12, color: 'var(--app-text-2)' }}>{f.label}</span>
           </div>
         ))}
       </div>
@@ -961,8 +961,8 @@ function MobileBuildIdle({
               padding: '14px 20px',
               borderRadius: 14,
               border: 'none',
-              background: loading || !hasCredits || !backendEnabled ? '#1c1c2e' : 'linear-gradient(135deg, #8b5cf6 0%, #0EA5E9 100%)',
-              color: loading || !hasCredits || !backendEnabled ? '#8797ab' : '#fff',
+              background: loading || !hasCredits || !backendEnabled ? '#1c1c2e' : 'linear-gradient(135deg, var(--app-violet) 0%, var(--app-accent) 100%)',
+              color: loading || !hasCredits || !backendEnabled ? 'var(--app-text-3)' : 'var(--app-on-solid)',
               fontSize: 14,
               fontWeight: 700,
               cursor: loading || !hasCredits || !backendEnabled ? 'not-allowed' : 'pointer',
@@ -972,7 +972,7 @@ function MobileBuildIdle({
           >
             {loading ? (
               <>
-                <div style={{ width: 14, height: 14, border: '2px solid rgba(255,255,255,0.15)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
+                <div style={{ width: 14, height: 14, border: '2px solid color-mix(in srgb, var(--app-text) 15%, transparent)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
                 Starting build…
               </>
             ) : (
@@ -984,7 +984,7 @@ function MobileBuildIdle({
               off, and telling someone otherwise just sends them to buy
               credits that won't fix anything. */}
           {!backendEnabled ? (
-            <div style={{ color: '#9aa8bb', fontSize: 11, textAlign: 'center', maxWidth: 240 }}>
+            <div style={{ color: 'var(--app-text-2)', fontSize: 11, textAlign: 'center', maxWidth: 240 }}>
               {disabledMessage}
             </div>
           ) : !hasCredits ? (
@@ -992,9 +992,9 @@ function MobileBuildIdle({
           ) : null}
         </>
       ) : (
-        <div style={{ color: '#8797ab', fontSize: 11, textAlign: 'center' }}>Save your project first to build</div>
+        <div style={{ color: 'var(--app-text-3)', fontSize: 11, textAlign: 'center' }}>Save your project first to build</div>
       )}
-      <div style={{ color: '#8797ab', fontSize: 10, textAlign: 'center' }}>~5–10 min build time · Uses Expo EAS</div>
+      <div style={{ color: 'var(--app-text-3)', fontSize: 10, textAlign: 'center' }}>~5–10 min build time · Uses Expo EAS</div>
     </div>
   )
 }
@@ -1014,13 +1014,13 @@ function MobileBuildProgress({ status }: { status: 'queued' | 'building' }) {
           <circle cx="32" cy="55" r="2.5" fill="rgba(14,165,233,0.4)" />
           <rect x="20" y="16" width="24" height="30" rx="2" fill="rgba(14,165,233,0.08)" stroke="rgba(14,165,233,0.2)" strokeWidth="0.8" />
         </svg>
-        <div style={{ position: 'absolute', bottom: -4, right: -4, width: 22, height: 22, border: '2px solid rgba(14,165,233,0.15)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.9s linear infinite' }} />
+        <div style={{ position: 'absolute', bottom: -4, right: -4, width: 22, height: 22, border: '2px solid rgba(14,165,233,0.15)', borderTopColor: 'var(--app-accent)', borderRadius: '50%', animation: 'spin 0.9s linear infinite' }} />
       </div>
       <div style={{ textAlign: 'center' }}>
-        <div style={{ color: '#e8eef7', fontSize: 16, fontWeight: 700, letterSpacing: '-0.02em', marginBottom: 8 }}>
+        <div style={{ color: 'var(--app-text)', fontSize: 16, fontWeight: 700, letterSpacing: '-0.02em', marginBottom: 8 }}>
           {status === 'queued' ? 'Build queued' : 'Compiling your app…'}
         </div>
-        <div style={{ color: '#8797ab', fontSize: 12, lineHeight: 1.6, maxWidth: 240 }}>
+        <div style={{ color: 'var(--app-text-3)', fontSize: 12, lineHeight: 1.6, maxWidth: 240 }}>
           Building a native executable. This takes about 5–10 minutes.
         </div>
       </div>
@@ -1033,9 +1033,9 @@ function MobileBuildProgress({ status }: { status: 'queued' | 'building' }) {
               border: `1px solid ${s.done ? 'rgba(34,197,94,0.4)' : 'rgba(14,165,233,0.25)'}`,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-              {s.done && <span style={{ fontSize: 10, color: '#22c55e' }}>✓</span>}
+              {s.done && <span style={{ fontSize: 10, color: 'var(--app-ok)' }}>✓</span>}
             </div>
-            <span style={{ fontSize: 12, color: s.done ? '#86efac' : '#8797ab' }}>{s.label}</span>
+            <span style={{ fontSize: 12, color: s.done ? '#86efac' : 'var(--app-text-3)' }}>{s.label}</span>
           </div>
         ))}
       </div>
@@ -1053,13 +1053,13 @@ function MobileBuildReady({ platform, buildUrl }: { platform: 'apk' | 'ipa'; bui
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 24, padding: '24px 28px', overflowY: 'auto' }}>
       <div style={{ width: 360, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20 }}>
         <div style={{ background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: 20, padding: '8px 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#22c55e' }} />
+          <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--app-ok)' }} />
           <span style={{ color: '#86efac', fontSize: 12, fontWeight: 700, letterSpacing: '0.04em' }}>BUILD COMPLETE</span>
         </div>
 
         <div style={{ textAlign: 'center' }}>
-          <div style={{ color: '#f4f4f5', fontSize: 20, fontWeight: 700, letterSpacing: '-0.03em', marginBottom: 8 }}>Ready to download</div>
-          <div style={{ color: '#8797ab', fontSize: 13, lineHeight: 1.6 }}>Your {platformName} is compiled and ready for installation.</div>
+          <div style={{ color: 'var(--app-text)', fontSize: 20, fontWeight: 700, letterSpacing: '-0.03em', marginBottom: 8 }}>Ready to download</div>
+          <div style={{ color: 'var(--app-text-3)', fontSize: 13, lineHeight: 1.6 }}>Your {platformName} is compiled and ready for installation.</div>
         </div>
 
         <a
@@ -1070,10 +1070,10 @@ function MobileBuildReady({ platform, buildUrl }: { platform: 'apk' | 'ipa'; bui
             alignItems: 'center',
             gap: 8,
             textDecoration: 'none',
-            background: 'linear-gradient(135deg, #8b5cf6 0%, #0EA5E9 100%)',
+            background: 'linear-gradient(135deg, var(--app-violet) 0%, var(--app-accent) 100%)',
             borderRadius: 12,
             padding: '14px 24px',
-            color: '#fff',
+            color: 'var(--app-on-solid)',
             fontSize: 14,
             fontWeight: 700,
             boxShadow: '0 8px 24px rgba(14,165,233,0.3)',
@@ -1084,17 +1084,17 @@ function MobileBuildReady({ platform, buildUrl }: { platform: 'apk' | 'ipa'; bui
           Download {platformName}
         </a>
 
-        <div style={{ width: '100%', height: 1, background: 'rgba(255,255,255,0.07)', marginTop: 8 }} />
+        <div style={{ width: '100%', height: 1, background: 'color-mix(in srgb, var(--app-text) 7%, transparent)', marginTop: 8 }} />
 
         <div style={{ width: '100%' }}>
-          <div style={{ color: '#9aa8bb', fontSize: 12, fontWeight: 600, marginBottom: 12, letterSpacing: '0.05em' }}>INSTALLATION STEPS</div>
+          <div style={{ color: 'var(--app-text-2)', fontSize: 12, fontWeight: 600, marginBottom: 12, letterSpacing: '0.05em' }}>INSTALLATION STEPS</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {instructions.map((step, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
                 <div style={{ width: 22, height: 22, borderRadius: '50%', background: 'rgba(14,165,233,0.1)', border: '1px solid rgba(14,165,233,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2 }}>
-                  <span style={{ color: '#0EA5E9', fontSize: 11, fontWeight: 700 }}>{i + 1}</span>
+                  <span style={{ color: 'var(--app-accent)', fontSize: 11, fontWeight: 700 }}>{i + 1}</span>
                 </div>
-                <span style={{ color: '#9aa8bb', fontSize: 12, lineHeight: 1.5 }}>{step}</span>
+                <span style={{ color: 'var(--app-text-2)', fontSize: 12, lineHeight: 1.5 }}>{step}</span>
               </div>
             ))}
           </div>
@@ -1110,9 +1110,9 @@ function MobileBuildError({ error, onRetry, loading }: { error: string | null; o
       <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>✕</div>
       <div style={{ textAlign: 'center' }}>
         <div style={{ color: '#fca5a5', fontSize: 14, fontWeight: 600, marginBottom: 6 }}>Build failed</div>
-        {error && <div style={{ color: '#8797ab', fontSize: 11, fontFamily: 'monospace', maxWidth: 260, whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{error}</div>}
+        {error && <div style={{ color: 'var(--app-text-3)', fontSize: 11, fontFamily: 'monospace', maxWidth: 260, whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{error}</div>}
       </div>
-      <button onClick={onRetry} disabled={loading} style={{ background: '#0EA5E9', color: '#03111c', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: 12, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer' }}>
+      <button onClick={onRetry} disabled={loading} style={{ background: 'var(--app-accent)', color: 'var(--app-on-solid)', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: 12, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer' }}>
         {loading ? 'Retrying…' : 'Retry Build'}
       </button>
     </div>
@@ -1125,19 +1125,19 @@ function Segmented({ value, onChange, options }: {
   value: string; onChange: (v: string) => void; options: { v: string; label: string; badge?: string }[]
 }) {
   return (
-    <div style={{ display: 'inline-flex', background: '#0c0c12', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 6, padding: 2, gap: 2, flexWrap: 'wrap' }}>
+    <div style={{ display: 'inline-flex', background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 6, padding: 2, gap: 2, flexWrap: 'wrap' }}>
       {options.map(o => (
         <div key={o.v} style={{ position: 'relative' }}>
           <button onClick={() => onChange(o.v)} style={{
             fontSize: 11, fontWeight: 600, padding: '3px 9px', borderRadius: 4, border: 'none', cursor: 'pointer',
             background: value === o.v
-              ? (o.v === 'appetize' ? 'linear-gradient(135deg, #7c3aed 0%, #0EA5E9 100%)' : '#0EA5E9')
+              ? (o.v === 'appetize' ? 'linear-gradient(135deg, var(--app-violet) 0%, var(--app-accent) 100%)' : 'var(--app-accent)')
               : 'transparent',
-            color: value === o.v ? '#fff' : '#8797ab',
+            color: value === o.v ? 'var(--app-on-solid)' : 'var(--app-text-3)',
           }}>{o.label}</button>
           {o.badge && (
             <div style={{
-              position: 'absolute', top: -6, right: -6, background: '#f59e0b', color: '#000', fontSize: 8, fontWeight: 700,
+              position: 'absolute', top: -6, right: -6, background: 'var(--app-warn)', color: 'var(--app-on-solid)', fontSize: 8, fontWeight: 700,
               borderRadius: 10, padding: '2px 5px', letterSpacing: '0.05em', whiteSpace: 'nowrap',
             }}>
               {o.badge}
@@ -1157,7 +1157,7 @@ function PreviewError({ error, onRetry }: { error: string; onRetry: () => void }
       <div style={{ fontFamily: 'monospace', fontSize: 11, color: '#ff6b6b', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
         <strong style={{ display: 'block', marginBottom: 8 }}>{t('previewErrorLabel')}</strong>{error}
       </div>
-      <button onClick={onRetry} style={{ alignSelf: 'flex-start', background: '#0EA5E9', color: '#03111c', border: 'none', borderRadius: 6, padding: '5px 12px', cursor: 'pointer', fontSize: 11, fontFamily: 'monospace' }}>{tc('retry')} ⟳</button>
+      <button onClick={onRetry} style={{ alignSelf: 'flex-start', background: 'var(--app-accent)', color: 'var(--app-on-solid)', border: 'none', borderRadius: 6, padding: '5px 12px', cursor: 'pointer', fontSize: 11, fontFamily: 'monospace' }}>{tc('retry')} ⟳</button>
     </div>
   )
 }

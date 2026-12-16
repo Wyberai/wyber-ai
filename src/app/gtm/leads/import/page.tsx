@@ -3,11 +3,12 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
 import { useRouter } from 'next/navigation'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
 const s = {
-  bg: '#05080d', card: '#0d141e', border: 'rgba(255,255,255,0.07)',
-  text: '#fafafa', muted: '#8797ab', dim: '#8797ab',
-  orange: '#f97316', green: '#10b981', yellow: '#f59e0b', sky: '#0EA5E9', violet: '#8b5cf6',
+  bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
+  text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: 'var(--app-text-3)',
+  orange: 'var(--app-warn)', green: '#10b981', yellow: 'var(--app-warn)', sky: 'var(--app-accent)', violet: 'var(--app-violet)',
 }
 
 export default function ImportLeadsPage() {
@@ -146,11 +147,10 @@ export default function ImportLeadsPage() {
   const estimatedCost = results.length * CREDIT_COST
 
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}`, background: 'rgba(9,9,11,0.92)', backdropFilter: 'blur(16px)', position: 'sticky', top: 0, zIndex: 100 }}>
-        <Link href="/gtm" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}><WyberLogo markSize={24} wordmarkSize={14} /></Link>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
+      <AppTopBar>
         <Link href="/gtm/leads" style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>← Leads</Link>
-      </nav>
+      </AppTopBar>
 
       <div style={{ maxWidth: 840, margin: '0 auto', padding: 'clamp(40px,6vw,72px) clamp(16px,4vw,48px)' }}>
         <div style={{ marginBottom: 28 }}>
@@ -197,7 +197,7 @@ export default function ImportLeadsPage() {
             </div>
 
             <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
-              <button onClick={searchApollo} disabled={searching || !apolloConnected} style={{ padding: '10px 20px', borderRadius: 8, background: s.sky, color: '#03111c', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none', opacity: apolloConnected ? 1 : 0.5 }}>
+              <button onClick={searchApollo} disabled={searching || !apolloConnected} style={{ padding: '10px 20px', borderRadius: 8, background: s.sky, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none', opacity: apolloConnected ? 1 : 0.5 }}>
                 {searching ? 'Searching...' : 'Search Apollo'}
               </button>
               <button onClick={() => {
@@ -219,14 +219,14 @@ export default function ImportLeadsPage() {
                   <div style={{ fontSize: 13, color: s.muted }}>Showing {results.length} of {total.toLocaleString()} matches</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <span style={{ fontSize: 12, color: s.yellow, fontWeight: 700 }}>Cost: {estimatedCost} credits</span>
-                    <button onClick={importSelected} disabled={importing} style={{ padding: '8px 16px', borderRadius: 8, background: s.orange, color: '#03111c', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none' }}>
+                    <button onClick={importSelected} disabled={importing} style={{ padding: '8px 16px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none' }}>
                       {importing ? 'Importing...' : `Import ${results.length} contacts →`}
                     </button>
                   </div>
                 </div>
                 <div style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: 10, overflow: 'hidden' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                    <thead><tr style={{ borderBottom: `1px solid ${s.border}`, background: 'rgba(255,255,255,0.02)' }}>
+                    <thead><tr style={{ borderBottom: `1px solid ${s.border}`, background: 'color-mix(in srgb, var(--app-text) 2%, transparent)' }}>
                       {['Name', 'Title', 'Company', 'Location'].map(h => (
                         <th key={h} style={{ padding: '9px 14px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: s.dim, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</th>
                       ))}
@@ -255,13 +255,13 @@ export default function ImportLeadsPage() {
                 <div style={{ fontSize: 13, color: s.muted, marginBottom: 20 }}>Free for your own data. We auto-map columns like email, first_name, company…</div>
               </>}
               <input type="file" accept=".csv,text/csv" onChange={e => onCsvFile(e.target.files?.[0] || null)} style={{ display: 'none' }} id="csv-upload" />
-              <label htmlFor="csv-upload" style={{ display: 'inline-block', padding: '10px 20px', borderRadius: 8, background: s.sky, color: '#03111c', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+              <label htmlFor="csv-upload" style={{ display: 'inline-block', padding: '10px 20px', borderRadius: 8, background: s.sky, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
                 {csvFile ? `📄 ${csvFile.name}` : 'Choose CSV file'}
               </label>
               {csvRows.length > 0 && <span style={{ marginLeft: 12, fontSize: 13, color: s.muted }}>{csvRows.length.toLocaleString()} rows parsed</span>}
             </div>
 
-            {csvError && <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 8, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', color: '#f87171', fontSize: 13 }}>{csvError}</div>}
+            {csvError && <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 8, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', color: 'var(--app-bad)', fontSize: 13 }}>{csvError}</div>}
 
             {csvRows.length > 0 && !csvResult && (
               <div style={{ marginTop: 20 }}>
@@ -285,7 +285,7 @@ export default function ImportLeadsPage() {
                 </div>
                 <div style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: 10, overflow: 'auto', marginBottom: 16 }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                    <thead><tr style={{ borderBottom: `1px solid ${s.border}`, background: 'rgba(255,255,255,0.02)' }}>
+                    <thead><tr style={{ borderBottom: `1px solid ${s.border}`, background: 'color-mix(in srgb, var(--app-text) 2%, transparent)' }}>
                       {LEAD_FIELDS.filter(f => csvMap[f]).map(f => <th key={f} style={{ padding: '8px 12px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: s.dim, textTransform: 'uppercase', letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>{f}</th>)}
                     </tr></thead>
                     <tbody>
@@ -297,7 +297,7 @@ export default function ImportLeadsPage() {
                     </tbody>
                   </table>
                 </div>
-                <button onClick={importCsv} disabled={importing || !csvMap.email} style={{ padding: '10px 20px', borderRadius: 8, background: s.orange, color: '#03111c', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none', opacity: csvMap.email ? 1 : 0.5 }}>
+                <button onClick={importCsv} disabled={importing || !csvMap.email} style={{ padding: '10px 20px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none', opacity: csvMap.email ? 1 : 0.5 }}>
                   {csvProgress ? `Importing… ${csvProgress.done.toLocaleString()} / ${csvProgress.total.toLocaleString()}` : importing ? 'Importing…' : `Import ${csvRows.length.toLocaleString()} leads (free) →`}
                 </button>
               </div>
@@ -310,7 +310,7 @@ export default function ImportLeadsPage() {
                   {csvResult.imported.toLocaleString()} imported · {csvResult.duplicates.toLocaleString()} already existed · {csvResult.invalid.toLocaleString()} invalid/blank emails
                 </div>
                 <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
-                  <Link href="/gtm/leads" style={{ padding: '8px 16px', borderRadius: 8, background: s.sky, color: '#03111c', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>View leads →</Link>
+                  <Link href="/gtm/leads" style={{ padding: '8px 16px', borderRadius: 8, background: s.sky, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>View leads →</Link>
                   <button onClick={() => onCsvFile(null)} style={{ padding: '8px 16px', borderRadius: 8, background: 'transparent', border: `1px solid ${s.border}`, color: s.muted, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>Import another</button>
                 </div>
               </div>

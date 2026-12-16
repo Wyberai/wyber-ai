@@ -84,7 +84,7 @@ const TRACKS: Track[] = [
   {
     id: 'web',
     title: 'Web Apps',
-    color: '#0EA5E9',
+    color: 'var(--app-accent)',
     accent: 'rgba(14,165,233,0.12)',
     icon: <IconWeb />,
     tagline: 'Build, iterate, and ship production-ready web apps in plain English.',
@@ -134,7 +134,7 @@ const TRACKS: Track[] = [
   {
     id: 'mobile',
     title: 'Mobile Apps',
-    color: '#a78bfa',
+    color: 'var(--app-violet)',
     accent: 'rgba(139,92,246,0.12)',
     icon: <IconPhone />,
     tagline: 'Generate full React Native apps that run on iOS and Android via Expo.',
@@ -212,9 +212,9 @@ function CopyButton({ text }: { text: string }) {
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 5,
         padding: '5px 10px', borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: 'pointer',
-        border: `1px solid ${copied ? 'rgba(16,185,129,0.4)' : 'rgba(255,255,255,0.12)'}`,
-        background: copied ? 'rgba(16,185,129,0.1)' : 'rgba(255,255,255,0.05)',
-        color: copied ? '#10b981' : 'var(--text3, #8797ab)',
+        border: `1px solid ${copied ? 'rgba(16,185,129,0.4)' : 'color-mix(in srgb, var(--app-text) 12%, transparent)'}`,
+        background: copied ? 'rgba(16,185,129,0.1)' : 'color-mix(in srgb, var(--app-text) 5%, transparent)',
+        color: copied ? '#10b981' : 'var(--text3, var(--app-text-3))',
         transition: 'all 0.15s',
         fontFamily: 'inherit',
       }}
@@ -243,14 +243,14 @@ function CertificateCard({ name, date }: { name: string; date: string }) {
       <div style={{
         width: 80, height: 80, margin: '0 auto 20px',
         borderRadius: '50%',
-        background: 'linear-gradient(135deg, #6366f1, #0EA5E9)',
+        background: 'linear-gradient(135deg, var(--app-violet), var(--app-accent))',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         boxShadow: '0 0 0 8px rgba(99,102,241,0.12)',
       }}>
         <span style={{ fontSize: 36 }}>🎓</span>
       </div>
 
-      <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#a5b4fc', marginBottom: 10 }}>
+      <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--app-violet)', marginBottom: 10 }}>
         Certificate of Completion
       </div>
       <h2 style={{
@@ -260,16 +260,16 @@ function CertificateCard({ name, date }: { name: string; date: string }) {
       }}>
         Wyber Certified
       </h2>
-      <div style={{ fontSize: 14, color: 'var(--text2, #8b8b9a)', marginBottom: 4 }}>Web Apps and Mobile Apps</div>
-      <div style={{ fontSize: 13, color: 'var(--text3, #52526a)', marginBottom: 6 }}>Build · Iterate · Connect a database · Deploy · Export</div>
+      <div style={{ fontSize: 14, color: 'var(--text2, var(--app-text-3))', marginBottom: 4 }}>Web Apps and Mobile Apps</div>
+      <div style={{ fontSize: 13, color: 'var(--text3, var(--app-text-3))', marginBottom: 6 }}>Build · Iterate · Connect a database · Deploy · Export</div>
 
-      <div style={{ margin: '20px auto', padding: '12px 24px', background: 'rgba(255,255,255,0.03)', borderRadius: 10, border: '1px solid rgba(255,255,255,0.06)', display: 'inline-block' }}>
+      <div style={{ margin: '20px auto', padding: '12px 24px', background: 'color-mix(in srgb, var(--app-text) 3%, transparent)', borderRadius: 10, border: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', display: 'inline-block' }}>
         <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text, #f0f0f5)' }}>{name}</div>
-        <div style={{ fontSize: 12, color: 'var(--text3, #52526a)', marginTop: 2 }}>{date}</div>
+        <div style={{ fontSize: 12, color: 'var(--text3, var(--app-text-3))', marginTop: 2 }}>{date}</div>
       </div>
 
       {/* Stars */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 4, marginBottom: 24, color: '#f59e0b' }}>
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 4, marginBottom: 24, color: 'var(--app-warn)' }}>
         {[0,1,2,3,4].map(i => <IconStar key={i} />)}
       </div>
 
@@ -278,8 +278,8 @@ function CertificateCard({ name, date }: { name: string; date: string }) {
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 7,
             padding: '10px 18px', borderRadius: 9, fontSize: 13, fontWeight: 600,
-            background: 'linear-gradient(135deg, #6366f1, #0EA5E9)',
-            color: '#fff', textDecoration: 'none', border: 'none', cursor: 'pointer',
+            background: 'linear-gradient(135deg, var(--app-violet), var(--app-accent))',
+            color: 'var(--app-on-solid)', textDecoration: 'none', border: 'none', cursor: 'pointer',
             transition: 'opacity 0.15s',
           }}>
           <IconDownload /> Download Certificate
@@ -382,17 +382,17 @@ export default function LearnPage() {
       <Navbar />
       <style>{`
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-        .learn-track-btn:focus-visible { outline: 2px solid var(--focus, #6366f1); outline-offset: 2px; }
-        .learn-step-check:focus-visible { outline: 2px solid var(--focus, #6366f1); outline-offset: 2px; }
+        .learn-track-btn:focus-visible { outline: 2px solid var(--focus, var(--app-violet)); outline-offset: 2px; }
+        .learn-step-check:focus-visible { outline: 2px solid var(--focus, var(--app-violet)); outline-offset: 2px; }
         .learn-step-check { cursor: pointer; }
-        @media (max-width: 767px) { .learn-layout { flex-direction: column !important; } .learn-sidebar { width: 100% !important; border-right: none !important; border-bottom: 1px solid var(--border, rgba(255,255,255,0.06)) !important; flex-direction: row !important; gap: 4px !important; padding: 12px !important; overflow-x: auto !important; } .learn-sidebar-inner { flex-direction: row !important; gap: 4px !important; } .learn-track-btn { flex-direction: column !important; align-items: center !important; min-width: 80px !important; padding: 10px 8px !important; font-size: 11px !important; gap: 4px !important; } }
+        @media (max-width: 767px) { .learn-layout { flex-direction: column !important; } .learn-sidebar { width: 100% !important; border-right: none !important; border-bottom: 1px solid var(--border, color-mix(in srgb, var(--app-text) 6%, transparent)) !important; flex-direction: row !important; gap: 4px !important; padding: 12px !important; overflow-x: auto !important; } .learn-sidebar-inner { flex-direction: row !important; gap: 4px !important; } .learn-track-btn { flex-direction: column !important; align-items: center !important; min-width: 80px !important; padding: 10px 8px !important; font-size: 11px !important; gap: 4px !important; } }
       `}</style>
 
-      <main style={{ minHeight: '100vh', background: 'var(--bg, #0a0a0f)', color: 'var(--text, #f0f0f5)', fontFamily: 'var(--font-sans)' }}>
+      <main style={{ minHeight: '100vh', background: 'var(--bg, var(--app-surface))', color: 'var(--text, #f0f0f5)', fontFamily: 'var(--font-sans)' }}>
 
         {/* Hero */}
-        <section style={{ textAlign: 'center', padding: 'clamp(48px,8vw,80px) clamp(20px,5vw,40px) clamp(32px,5vw,56px)', borderBottom: '1px solid var(--border, rgba(255,255,255,0.06))' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#a5b4fc', marginBottom: 14 }}>
+        <section style={{ textAlign: 'center', padding: 'clamp(48px,8vw,80px) clamp(20px,5vw,40px) clamp(32px,5vw,56px)', borderBottom: '1px solid var(--border, color-mix(in srgb, var(--app-text) 6%, transparent))' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--app-violet)', marginBottom: 14 }}>
             Interactive Learning
           </div>
           <h1 style={{
@@ -402,22 +402,22 @@ export default function LearnPage() {
           }}>
             Learn to build with Wyber
           </h1>
-          <p style={{ fontSize: 'clamp(14px,2vw,18px)', color: 'var(--text2, #8b8b9a)', maxWidth: 520, margin: '0 auto 28px', lineHeight: 1.65 }}>
+          <p style={{ fontSize: 'clamp(14px,2vw,18px)', color: 'var(--text2, var(--app-text-3))', maxWidth: 520, margin: '0 auto 28px', lineHeight: 1.65 }}>
             Two tracks. Copy a prompt, open the builder, mark it done. Finish both and earn your Wyber Certified certificate.
           </p>
 
           {/* Overall progress bar */}
           <div style={{ maxWidth: 320, margin: '0 auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span style={{ fontSize: 12, color: 'var(--text3, #52526a)', fontWeight: 600 }}>Overall progress</span>
-              <span style={{ fontSize: 12, fontWeight: 700, color: completedCount === totalSteps ? '#10b981' : 'var(--text2, #8b8b9a)' }}>
+              <span style={{ fontSize: 12, color: 'var(--text3, var(--app-text-3))', fontWeight: 600 }}>Overall progress</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: completedCount === totalSteps ? '#10b981' : 'var(--text2, var(--app-text-3))' }}>
                 {completedCount}/{totalSteps} steps
               </span>
             </div>
-            <div style={{ height: 6, borderRadius: 9999, background: 'rgba(255,255,255,0.06)' }}>
+            <div style={{ height: 6, borderRadius: 9999, background: 'color-mix(in srgb, var(--app-text) 6%, transparent)' }}>
               <div style={{
                 height: '100%', borderRadius: 9999,
-                background: 'linear-gradient(90deg, #6366f1, #0EA5E9)',
+                background: 'linear-gradient(90deg, var(--app-violet), var(--app-accent))',
                 width: `${(completedCount / totalSteps) * 100}%`,
                 transition: 'width 0.4s ease',
               }} />
@@ -431,7 +431,7 @@ export default function LearnPage() {
           {/* Track sidebar */}
           <aside className="learn-sidebar" style={{
             width: 240, flexShrink: 0,
-            borderRight: '1px solid var(--border, rgba(255,255,255,0.06))',
+            borderRight: '1px solid var(--border, color-mix(in srgb, var(--app-text) 6%, transparent))',
             padding: '24px 12px',
             position: 'sticky', top: 0, alignSelf: 'flex-start', maxHeight: '100vh', overflowY: 'auto',
           }}>
@@ -451,7 +451,7 @@ export default function LearnPage() {
                       padding: '10px 12px', borderRadius: 10, cursor: 'pointer',
                       background: isActive ? t.accent : 'transparent',
                       border: `1px solid ${isActive ? t.color + '40' : 'transparent'}`,
-                      color: isActive ? t.color : 'var(--text2, #8b8b9a)',
+                      color: isActive ? t.color : 'var(--text2, var(--app-text-3))',
                       fontWeight: isActive ? 600 : 400,
                       fontSize: 13, transition: 'all 0.15s', textAlign: 'left', fontFamily: 'inherit',
                       width: '100%',
@@ -460,7 +460,7 @@ export default function LearnPage() {
                     <span style={{ flexShrink: 0, opacity: isActive ? 1 : 0.6 }}>{t.icon}</span>
                     <span style={{ flex: 1 }}>{t.title}</span>
                     {trackComplete
-                      ? <span style={{ width: 18, height: 18, borderRadius: '50%', background: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#03111c' }}><IconCheck /></span>
+                      ? <span style={{ width: 18, height: 18, borderRadius: '50%', background: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'var(--app-text)' }}><IconCheck /></span>
                       : trackStepsDone > 0
                         ? <span style={{ fontSize: 11, fontWeight: 700, color: t.color, flexShrink: 0 }}>{trackStepsDone}/{t.steps.length}</span>
                         : null
@@ -486,12 +486,12 @@ export default function LearnPage() {
                   {track.title}
                 </h2>
                 {progress.completedTracks.includes(track.id) && (
-                  <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 20, background: 'rgba(16,185,129,0.12)', color: '#34d399', border: '1px solid rgba(16,185,129,0.25)' }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 20, background: 'rgba(16,185,129,0.12)', color: 'var(--app-ok)', border: '1px solid rgba(16,185,129,0.25)' }}>
                     Complete ✓
                   </span>
                 )}
               </div>
-              <p style={{ fontSize: 14, color: 'var(--text2, #8b8b9a)', margin: 0, lineHeight: 1.65 }}>{track.tagline}</p>
+              <p style={{ fontSize: 14, color: 'var(--text2, var(--app-text-3))', margin: 0, lineHeight: 1.65 }}>{track.tagline}</p>
             </div>
 
             {/* Steps list */}
@@ -502,8 +502,8 @@ export default function LearnPage() {
                   <article
                     key={step.id}
                     style={{
-                      background: done ? `${track.color}08` : 'rgba(255,255,255,0.02)',
-                      border: `1px solid ${done ? track.color + '30' : 'rgba(255,255,255,0.06)'}`,
+                      background: done ? `color-mix(in srgb, ${track.color} 3%, transparent)` : 'color-mix(in srgb, var(--app-text) 2%, transparent)',
+                      border: `1px solid ${done ? track.color + '30' : 'color-mix(in srgb, var(--app-text) 6%, transparent)'}`,
                       borderRadius: 14, padding: 'clamp(16px,3vw,24px)',
                       transition: 'all 0.2s',
                     }}
@@ -518,10 +518,10 @@ export default function LearnPage() {
                         role="checkbox"
                         style={{
                           width: 24, height: 24, borderRadius: 7, flexShrink: 0, marginTop: 2,
-                          border: `2px solid ${done ? track.color : 'rgba(255,255,255,0.2)'}`,
+                          border: `2px solid ${done ? track.color: 'var(--app-text-3)'}`,
                           background: done ? track.color : 'transparent',
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          color: '#fff', transition: 'all 0.15s', fontFamily: 'inherit',
+                          color: 'var(--app-text)', transition: 'all 0.15s', fontFamily: 'inherit',
                         }}
                       >
                         {done && <IconCheck />}
@@ -534,29 +534,29 @@ export default function LearnPage() {
                           </span>
                           <h3 style={{
                             fontSize: 'clamp(14px,2vw,16px)', fontWeight: 700, letterSpacing: '-0.01em',
-                            color: done ? 'var(--text2, #8b8b9a)' : 'var(--text, #f0f0f5)', margin: 0,
-                            textDecoration: done ? 'line-through' : 'none', textDecorationColor: 'rgba(255,255,255,0.2)',
+                            color: done ? 'var(--text2, var(--app-text-3))' : 'var(--text, #f0f0f5)', margin: 0,
+                            textDecoration: done ? 'line-through' : 'none', textDecorationColor: 'color-mix(in srgb, var(--app-text) 20%, transparent)',
                           }}>
                             {step.title}
                           </h3>
                         </div>
 
-                        <p style={{ fontSize: 13, color: 'var(--text2, #8b8b9a)', lineHeight: 1.65, margin: '0 0 16px' }}>
+                        <p style={{ fontSize: 13, color: 'var(--text2, var(--app-text-3))', lineHeight: 1.65, margin: '0 0 16px' }}>
                           {step.description}
                         </p>
 
                         {step.prompt && (
                           <div style={{
-                            background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.08)',
+                            background: 'color-mix(in srgb, var(--app-bg) 25%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)',
                             borderRadius: 10, padding: '12px 14px', marginBottom: 14,
                           }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8, flexWrap: 'wrap' }}>
-                              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text3, #52526a)' }}>
+                              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text3, var(--app-text-3))' }}>
                                 Try this prompt
                               </span>
                               <CopyButton text={step.prompt} />
                             </div>
-                            <p style={{ fontSize: 13, color: 'var(--text2, #8b8b9a)', lineHeight: 1.6, margin: 0, fontStyle: 'italic' }}>
+                            <p style={{ fontSize: 13, color: 'var(--text2, var(--app-text-3))', lineHeight: 1.6, margin: 0, fontStyle: 'italic' }}>
                               &ldquo;{step.prompt}&rdquo;
                             </p>
                           </div>
@@ -568,7 +568,7 @@ export default function LearnPage() {
                             style={{
                               display: 'inline-flex', alignItems: 'center', gap: 6,
                               padding: '8px 14px', borderRadius: 8, fontSize: 12, fontWeight: 600,
-                              background: track.accent, border: `1px solid ${track.color}35`,
+                              background: track.accent, border: `1px solid color-mix(in srgb, ${track.color} 21%, transparent)`,
                               color: track.color, textDecoration: 'none', transition: 'all 0.15s',
                             }}
                           >
@@ -580,8 +580,8 @@ export default function LearnPage() {
                               style={{
                                 display: 'inline-flex', alignItems: 'center', gap: 5,
                                 padding: '8px 14px', borderRadius: 8, fontSize: 12, fontWeight: 600,
-                                background: 'transparent', border: '1px solid rgba(255,255,255,0.1)',
-                                color: 'var(--text3, #52526a)', cursor: 'pointer', transition: 'all 0.15s', fontFamily: 'inherit',
+                                background: 'transparent', border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)',
+                                color: 'var(--text3, var(--app-text-3))', cursor: 'pointer', transition: 'all 0.15s', fontFamily: 'inherit',
                               }}
                             >
                               Mark complete
@@ -600,8 +600,8 @@ export default function LearnPage() {
               <div style={{ marginTop: 24, padding: '16px 20px', borderRadius: 12, background: 'rgba(16,185,129,0.06)', border: '1px solid rgba(16,185,129,0.2)', display: 'flex', alignItems: 'center', gap: 12 }}>
                 <span style={{ fontSize: 20 }}>🎉</span>
                 <div>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: '#34d399', marginBottom: 2 }}>{track.title} complete!</div>
-                  <div style={{ fontSize: 13, color: 'var(--text2, #8b8b9a)' }}>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--app-ok)', marginBottom: 2 }}>{track.title} complete!</div>
+                  <div style={{ fontSize: 13, color: 'var(--text2, var(--app-text-3))' }}>
                     {progress.completedTracks.length < 5
                       ? `${5 - progress.completedTracks.length} track${5 - progress.completedTracks.length !== 1 ? 's' : ''} to go for your certificate.`
                       : 'All six tracks done — you earned the certificate!'}
@@ -617,7 +617,7 @@ export default function LearnPage() {
           <section style={{
             maxWidth: 700, margin: '0 auto',
             padding: 'clamp(32px,5vw,60px) clamp(20px,5vw,40px)',
-            borderTop: '1px solid var(--border, rgba(255,255,255,0.06))',
+            borderTop: '1px solid var(--border, color-mix(in srgb, var(--app-text) 6%, transparent))',
           }}>
             <CertificateCard
               name={progress.userName || 'Wyber Builder'}
@@ -631,7 +631,7 @@ export default function LearnPage() {
           <section style={{
             textAlign: 'center',
             padding: 'clamp(32px,5vw,60px) clamp(20px,5vw,40px)',
-            borderTop: '1px solid var(--border, rgba(255,255,255,0.06))',
+            borderTop: '1px solid var(--border, color-mix(in srgb, var(--app-text) 6%, transparent))',
           }}>
             <div style={{ fontSize: 32, marginBottom: 12 }}>🎓</div>
             <h3 style={{
@@ -641,7 +641,7 @@ export default function LearnPage() {
             }}>
               Complete all six tracks to earn your certificate
             </h3>
-            <p style={{ fontSize: 13, color: 'var(--text2, #8b8b9a)', margin: 0 }}>
+            <p style={{ fontSize: 13, color: 'var(--text2, var(--app-text-3))', margin: 0 }}>
               {TRACKS.filter(t => !progress.completedTracks.includes(t.id)).map(t => t.title).join(', ')} remaining
             </p>
           </section>

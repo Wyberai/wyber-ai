@@ -48,16 +48,16 @@ export function FileMentionDropdown({ query, files, onSelect, onClose }: Props) 
       left: 10,
       right: 10,
       marginBottom: 6,
-      background: 'var(--bg-elevated, #111b28)',
-      border: '1px solid var(--ide-border, rgba(255,255,255,0.1))',
+      background: 'var(--bg-elevated, var(--app-raised))',
+      border: '1px solid var(--ide-border, color-mix(in srgb, var(--app-text) 10%, transparent))',
       borderRadius: 10,
-      boxShadow: '0 12px 32px rgba(0,0,0,0.4)',
+      boxShadow: '0 12px 32px color-mix(in srgb, var(--app-bg) 40%, transparent)',
       overflow: 'hidden',
       zIndex: 50,
       maxHeight: 240,
       overflowY: 'auto',
     }}>
-      <div style={{ padding: '6px 10px', fontSize: 10, color: 'var(--ide-text3, #8797ab)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid var(--ide-border, rgba(255,255,255,0.06))' }}>
+      <div style={{ padding: '6px 10px', fontSize: 10, color: 'var(--ide-text3, var(--app-text-3))', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid var(--ide-border, color-mix(in srgb, var(--app-text) 6%, transparent))' }}>
         {t('fileMentionHeader')}
       </div>
       {matches.map(path => {
@@ -70,14 +70,14 @@ export function FileMentionDropdown({ query, files, onSelect, onClose }: Props) 
             style={{
               display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left',
               padding: '8px 10px', border: 'none', background: 'transparent', cursor: 'pointer',
-              color: 'var(--ide-text, #fafafa)', fontFamily: 'var(--font-mono, monospace)', fontSize: 12,
+              color: 'var(--ide-text, var(--app-text))', fontFamily: 'var(--font-mono, monospace)', fontSize: 12,
             }}
             onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'rgba(14,165,233,0.1)'}
             onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" strokeWidth="2" style={{ flexShrink: 0 }}><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--app-accent)" strokeWidth="2" style={{ flexShrink: 0 }}><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             <span style={{ fontWeight: 600 }}>{base}</span>
-            {dir && <span style={{ color: 'var(--ide-text3, #8797ab)', fontSize: 11 }}>{dir}</span>}
+            {dir && <span style={{ color: 'var(--ide-text3, var(--app-text-3))', fontSize: 11 }}>{dir}</span>}
           </button>
         );
       })}

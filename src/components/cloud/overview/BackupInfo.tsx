@@ -19,15 +19,15 @@ export function BackupInfo({ database, lastUpdated }: { database: CloudDatabase;
   }
 
   return (
-    <div className="rounded-xl bg-slate-800/40 border border-slate-700 p-6 hover:border-slate-600 transition-all duration-200">
+    <div className="rounded-xl bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] p-6 hover:border-[color:var(--app-line-2)] transition-all duration-200">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-blue-500/10">
-            <Shield className="w-5 h-5 text-blue-400" />
+            <Shield className="w-5 h-5 text-[color:var(--app-accent)]" />
           </div>
-          <h3 className="font-semibold text-white">Backup Status</h3>
+          <h3 className="font-semibold text-[color:var(--app-text)]">Backup Status</h3>
         </div>
-        <button className="flex items-center gap-2 px-3 py-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 text-sm transition-all duration-200">
+        <button className="flex items-center gap-2 px-3 py-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-[color:var(--app-accent)] text-sm transition-all duration-200">
           <RotateCcw className="w-4 h-4" />
           <span>Restore</span>
         </button>
@@ -35,17 +35,17 @@ export function BackupInfo({ database, lastUpdated }: { database: CloudDatabase;
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-slate-400 text-sm">Last Backup</span>
-          <span className="text-white font-medium">{getTimeAgo(database.last_backup_at)}</span>
+          <span className="text-[color:var(--app-text-2)] text-sm">Last Backup</span>
+          <span className="text-[color:var(--app-text)] font-medium">{getTimeAgo(database.last_backup_at)}</span>
         </div>
 
-        <div className="flex items-center gap-2 text-sm text-green-300">
+        <div className="flex items-center gap-2 text-sm text-[color:var(--app-ok)]">
           <div className="w-2 h-2 bg-green-400 rounded-full"></div>
           <span>Automatic daily backups enabled</span>
         </div>
 
-        <div className="pt-3 border-t border-slate-700">
-          <p className="text-xs text-slate-500">Retention: 7 days</p>
+        <div className="pt-3 border-t border-[color:var(--app-line-2)]">
+          <p className="text-xs text-[color:var(--app-text-3)]">Retention: 7 days</p>
         </div>
       </div>
     </div>

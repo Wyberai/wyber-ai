@@ -13,13 +13,14 @@ import { ShareTab } from './ShareTab'
 import { BusinessPanel } from './BusinessPanel'
 import { Checklist, checklistSteps } from './Checklist'
 import type { AgencyProfile } from '@/lib/agency/profile'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
 type Tab = 'work' | 'brief' | 'quotes' | 'share'
 const TABS: Array<[Tab, string]> = [['work', 'Work'], ['brief', 'Brief'], ['quotes', 'Quotes'], ['share', 'Share']]
 
 const STAGE_COLOR: Record<string, string> = {
-  not_started: '#8797ab', brief_waiting: '#8797ab', brief_ready: '#0EA5E9', in_review: '#9aa8bb', changes: '#F59E0B', fixed: '#0EA5E9',
-  approved: '#22c55e', delivered: '#22c55e', lead: '#8797ab', paused: '#F59E0B', archived: '#8797ab',
+  not_started: 'var(--app-text-3)', brief_waiting: 'var(--app-text-3)', brief_ready: 'var(--app-accent)', in_review: 'var(--app-text-2)', changes: 'var(--app-warn)', fixed: 'var(--app-accent)',
+  approved: 'var(--app-ok)', delivered: 'var(--app-ok)', lead: 'var(--app-text-3)', paused: 'var(--app-warn)', archived: 'var(--app-text-3)',
 }
 
 export function ClientsPageClient({ initialClients, projects, workspaces: initialWorkspaces, pins: initialPins = [], feedbackModes: initialModes = {}, profiles: initialProfiles = {}, welcome = false }: {
@@ -111,27 +112,26 @@ export function ClientsPageClient({ initialClients, projects, workspaces: initia
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#05080d', fontFamily: 'var(--font-display)', color: '#e8eef7' }}>
+    <div data-app-surface style={{ minHeight: '100vh', background: 'var(--app-bg)', fontFamily: 'var(--font-sans)', color: 'var(--app-text)' }}>
       {toast && (
         <div role="status" style={{ position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)', background: toast.ok ? '#0f2a1a' : '#2a0f0f', border: `1px solid ${toast.ok ? '#22c55e33' : '#ef444433'}`, color: toast.ok ? '#86efac' : '#fca5a5', padding: '10px 18px', borderRadius: 10, fontSize: 13, zIndex: 50, maxWidth: '90vw' }}>{toast.msg}</div>
       )}
 
-      <nav style={{ borderBottom: '1px solid #14202e', background: '#0a1018', padding: '0 32px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 10 }}>
-        <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none' }}><WyberLogo markSize={24} wordmarkSize={14} /></Link>
-        <button onClick={() => setShowCreate(s => !s)} style={{ ...primaryBtn, padding: '7px 16px' }}>+ New client</button>
-      </nav>
+      <AppTopBar>
+        <button onClick={() => setShowCreate(s => !s)} className="app-btn">+ New client</button>
+      </AppTopBar>
 
-      <div role="main" style={{ maxWidth: 920, margin: '0 auto', padding: '40px 32px 80px' }}>
-        <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.04em', color: '#fff', margin: '0 0 6px' }}>Clients</h1>
-        <p style={{ color: '#8797ab', fontSize: 14, margin: '0 0 20px', maxWidth: 620, lineHeight: 1.6 }}>Run the whole job from one place: their brief, the build, their feedback, the handover and the quote.</p>
+      <div role="main" style={{ maxWidth: 1040, margin: '0 auto', padding: '64px 40px 110px' }}>
+        <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.04em', color: 'var(--app-text)', margin: '0 0 6px' }}>Clients</h1>
+        <p style={{ color: 'var(--app-text-2)', fontSize: 17, margin: '0 0 30px', maxWidth: 640, lineHeight: 1.6 }}>Run the whole job from one place: their brief, the build, their feedback, the handover and the quote.</p>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', margin: '0 0 22px' }} role="tablist" aria-label="Filter clients">
           {([['all', 'All'], ['needs', `Needs you${needsCount ? ` (${needsCount})` : ''}`], ...(workspaces.length ? [['personal', 'Just me'], ...workspaces.map(w => [w.id, w.name])] : [])] as Array<[string, string]>).map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={filter === id} onClick={() => setFilter(id)} style={{ ...ghostBtn, padding: '6px 14px', borderRadius: 20, color: filter === id ? '#03111c' : id === 'needs' && needsCount ? '#F59E0B' : '#9aa8bb', background: filter === id ? SKY : 'none', borderColor: filter === id ? SKY : '#1b2a3b', fontWeight: 600 }}>{label}</button>
+            <button key={id} role="tab" aria-selected={filter === id} onClick={() => setFilter(id)} style={{ ...ghostBtn, padding: '6px 14px', borderRadius: 20, color: filter === id ? 'var(--app-on-solid)' : id === 'needs' && needsCount ? 'var(--app-warn)' : 'var(--app-text-2)', background: filter === id ? SKY : 'none', borderColor: filter === id ? SKY : '#1b2a3b', fontWeight: 600 }}>{label}</button>
           ))}
           <span style={{ flex: 1 }} />
-          <button onClick={() => setShowBiz(s => !s)} aria-expanded={showBiz} style={{ ...ghostBtn, border: 'none', color: '#9aa8bb' }}>Your business</button>
-          <button onClick={() => setShowTeam(s => !s)} aria-expanded={showTeam} style={{ ...ghostBtn, border: 'none', color: '#5d6d82' }}>Team</button>
+          <button onClick={() => setShowBiz(s => !s)} aria-expanded={showBiz} style={{ ...ghostBtn, border: 'none', color: 'var(--app-text-2)' }}>Your business</button>
+          <button onClick={() => setShowTeam(s => !s)} aria-expanded={showTeam} style={{ ...ghostBtn, border: 'none', color: 'var(--app-text-3)' }}>Team</button>
         </div>
 
         {showBiz && <BusinessPanel profiles={profiles} workspaces={workspaces} onSaved={(k, p) => setProfiles(prev => ({ ...prev, [k]: p }))} toast={showToast} onClose={() => setShowBiz(false)} />}
@@ -139,9 +139,9 @@ export function ClientsPageClient({ initialClients, projects, workspaces: initia
         <Checklist force={welcome} steps={checklistSteps(clients, !!profiles.me?.business_name || Object.values(profiles).some(p => !!p?.business_name), { business: () => setShowBiz(true), newClient: () => setShowCreate(true) })} />
 
         {showTeam && (
-          <div style={{ background: '#0d141e', border: '1px solid #1b2a3b', borderRadius: 14, padding: 20, marginBottom: 24 }}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>Working with someone?</div>
-            <p style={{ fontSize: 13, color: '#8797ab', margin: '4px 0 14px', lineHeight: 1.6 }}>Create a workspace and add a teammate. You both see the same clients. If you work alone, ignore this.</p>
+          <div style={{ background: 'var(--app-surface)', border: '1px solid var(--app-line)', borderRadius: 24, padding: 20, marginBottom: 24 }}>
+            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--app-text)' }}>Working with someone?</div>
+            <p style={{ fontSize: 13, color: 'var(--app-text-3)', margin: '4px 0 14px', lineHeight: 1.6 }}>Create a workspace and add a teammate. You both see the same clients. If you work alone, ignore this.</p>
             <form onSubmit={createWorkspace} style={{ display: 'flex', gap: 10, marginBottom: workspaces.length ? 14 : 0 }}>
               <input aria-label="Workspace name" value={wsName} onChange={e => setWsName(e.target.value)} placeholder="Studio name" style={{ ...inputStyle, flex: 1 }} />
               <button type="submit" disabled={!wsName.trim()} style={{ ...primaryBtn, opacity: wsName.trim() ? 1 : 0.5 }}>Create workspace</button>
@@ -159,7 +159,7 @@ export function ClientsPageClient({ initialClients, projects, workspaces: initia
         )}
 
         {showCreate && (
-          <form onSubmit={handleCreate} style={{ background: '#0d141e', border: `1px solid ${SKY}33`, borderRadius: 14, padding: 24, marginBottom: 24 }}>
+          <form onSubmit={handleCreate} style={{ background: 'var(--app-surface)', border: `1px solid color-mix(in srgb, ${SKY} 20%, transparent)`, borderRadius: 24, padding: 24, marginBottom: 24 }}>
             <label style={labelStyle} htmlFor="new-client">Client or company name</label>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <input id="new-client" value={newName} onChange={e => setNewName(e.target.value)} required autoFocus placeholder="Northwind Interiors" style={{ ...inputStyle, flex: '1 1 220px' }} />
@@ -176,8 +176,8 @@ export function ClientsPageClient({ initialClients, projects, workspaces: initia
 
         {shown.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '56px 0' }}>
-            <p style={{ color: '#e8eef7', fontSize: 16, fontWeight: 600, marginBottom: 6 }}>{clients.length === 0 ? 'No clients yet' : filter === 'needs' ? 'Nothing needs you right now' : 'No clients here yet'}</p>
-            <p style={{ color: '#9aa8bb', fontSize: 14, margin: '0 auto 20px', maxWidth: 460, lineHeight: 1.6 }}>
+            <p style={{ color: 'var(--app-text)', fontSize: 16, fontWeight: 600, marginBottom: 6 }}>{clients.length === 0 ? 'No clients yet' : filter === 'needs' ? 'Nothing needs you right now' : 'No clients here yet'}</p>
+            <p style={{ color: 'var(--app-text-2)', fontSize: 14, margin: '0 auto 20px', maxWidth: 460, lineHeight: 1.6 }}>
               {clients.length === 0 ? 'Add a client, send them an intake link, build from their answers, and share one page where they review, approve and accept your quote.' : 'Clients show up here when they send a brief, ask for changes, or approve your work.'}
             </p>
             {clients.length === 0 && <button onClick={() => setShowCreate(true)} style={{ ...primaryBtn, padding: '10px 22px' }}>Add your first client</button>}
@@ -197,20 +197,20 @@ export function ClientsPageClient({ initialClients, projects, workspaces: initia
                 pins, setPins, feedbackModes: modes, setFeedbackModes: setModes, removeClient: () => { setClients(prev => prev.filter(c => c.id !== client.id)); showToast('Client deleted') },
               }
               return (
-                <div key={client.id} style={{ background: '#0d141e', border: `1px solid ${stage.needsYou ? `${STAGE_COLOR[stage.key]}55` : '#1b2a3b'}`, borderRadius: 14, padding: 22 }}>
+                <div key={client.id} style={{ background: 'var(--app-surface)', border: `1px solid ${stage.needsYou ? `${STAGE_COLOR[stage.key]}55` : '#1b2a3b'}`, borderRadius: 24, padding: 22 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
                     <div style={{ minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4, flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: 16, fontWeight: 700, color: '#fff' }}>{client.name}</span>
+                        <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--app-text)' }}>{client.name}</span>
                         <span title={stage.hint} style={{ fontSize: 12, fontWeight: 700, padding: '2px 9px', borderRadius: 10, background: `${STAGE_COLOR[stage.key]}1f`, color: STAGE_COLOR[stage.key] }}>{stage.label}</span>
-                        {space && <span style={{ fontSize: 12, color: '#8797ab' }}>{space}</span>}
-                        {client.has_passcode && <span style={{ fontSize: 12, color: '#8797ab' }}>Locked</span>}
-                        {!client._canEdit && <span style={{ fontSize: 12, color: '#8797ab' }}>View only</span>}
+                        {space && <span style={{ fontSize: 12, color: 'var(--app-text-3)' }}>{space}</span>}
+                        {client.has_passcode && <span style={{ fontSize: 12, color: 'var(--app-text-3)' }}>Locked</span>}
+                        {!client._canEdit && <span style={{ fontSize: 12, color: 'var(--app-text-3)' }}>View only</span>}
                       </div>
-                      <div style={{ fontSize: 12, color: '#8797ab', lineHeight: 1.7 }}>
+                      <div style={{ fontSize: 12, color: 'var(--app-text-3)', lineHeight: 1.7 }}>
                         {stage.hint}
                         {dels.length > 0 && <> · {dels.length} project{dels.length !== 1 ? 's' : ''}, {approved} approved</>}
-                        {client._open > 0 && <span style={{ color: '#F59E0B' }}> · {client._open} to fix</span>}
+                        {client._open > 0 && <span style={{ color: 'var(--app-warn)' }}> · {client._open} to fix</span>}
                         {live && <> · {live.number} {formatMoney(Number(live.total), live.currency)} {live.status}</>}
                         {client.view_count ? <> · opened {client.view_count}×, last {ago(client.last_viewed_at)}</> : client.status === 'active' && dels.length > 0 ? <> · not opened yet</> : null}
                         {client.credits_used > 0 && <> · {client.credits_used} credits used</>}
@@ -223,10 +223,10 @@ export function ClientsPageClient({ initialClients, projects, workspaces: initia
                   </div>
 
                   {isOpen && (
-                    <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid #14202e' }}>
-                      <div role="tablist" aria-label={`${client.name} sections`} style={{ display: 'flex', gap: 4, marginBottom: 18, borderBottom: '1px solid #14202e' }}>
+                    <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid var(--app-line)' }}>
+                      <div role="tablist" aria-label={`${client.name} sections`} style={{ display: 'flex', gap: 4, marginBottom: 18, borderBottom: '1px solid var(--app-line)' }}>
                         {TABS.map(([id, label]) => (
-                          <button key={id} role="tab" aria-selected={activeTab === id} onClick={() => setTab(t => ({ ...t, [client.id]: id }))} style={{ background: 'none', border: 'none', borderBottom: `2px solid ${activeTab === id ? SKY : 'transparent'}`, color: activeTab === id ? '#fff' : '#8797ab', fontSize: 13, fontWeight: 600, padding: '8px 14px', cursor: 'pointer', fontFamily: 'inherit', marginBottom: -1 }}>{label}</button>
+                          <button key={id} role="tab" aria-selected={activeTab === id} onClick={() => setTab(t => ({ ...t, [client.id]: id }))} style={{ background: 'none', border: 'none', borderBottom: `2px solid ${activeTab === id ? SKY : 'transparent'}`, color: activeTab === id ? 'var(--app-on-solid)' : 'var(--app-text-3)', fontSize: 13, fontWeight: 600, padding: '8px 14px', cursor: 'pointer', fontFamily: 'inherit', marginBottom: -1 }}>{label}</button>
                         ))}
                       </div>
                       {activeTab === 'work' && <WorkTab ctx={ctx} />}

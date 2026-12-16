@@ -7,6 +7,8 @@ import { LIBRARY_TOOLS, toolBySlug } from '@/lib/byos/slug'
 import { INFRA, featureFit, productVerdict, requiredInfra } from '@/lib/byos/infra'
 import { FIT_STYLE, VERDICT_COPY } from '@/lib/byos/fit-copy'
 import { fitTitle } from '@/lib/seo-title'
+import { Navbar } from '@/components/shared/Navbar';
+import { Footer } from '@/components/shared/Footer';
 
 /**
  * Static "replace {tool}" pages, one per library entry. Everything on them is
@@ -37,9 +39,9 @@ export async function generateMetadata({ params }: { params: Promise<{ tool: str
   }
 }
 
-const s = { bg: 'var(--brand-bg)', card: 'var(--brand-bg-raised)', border: 'var(--brand-border)', text: 'var(--brand-text)', muted: 'var(--brand-text-dim)', dim: 'var(--brand-text-faint)', accent: '#0EA5E9' }
+const s = { bg: 'var(--brand-bg)', card: 'var(--brand-bg-raised)', border: 'var(--brand-border)', text: 'var(--brand-text)', muted: 'var(--brand-text-dim)', dim: 'var(--brand-text-faint)', accent: 'var(--app-accent)' }
 const eyebrow: React.CSSProperties = { fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: s.dim, margin: '0 0 10px' }
-const cta: React.CSSProperties = { display: 'inline-block', padding: '13px 28px', borderRadius: 10, background: s.accent, color: '#03111c', fontSize: 15, fontWeight: 700, textDecoration: 'none' }
+const cta: React.CSSProperties = { display: 'inline-block', padding: '13px 28px', borderRadius: 10, background: s.accent, color: 'var(--app-on-solid)', fontSize: 15, fontWeight: 700, textDecoration: 'none' }
 
 export default async function ReplaceToolPage({ params }: { params: Promise<{ tool: string }> }) {
   const found = load((await params).tool)
@@ -54,11 +56,8 @@ export default async function ReplaceToolPage({ params }: { params: Promise<{ to
   const start = `/byos?tool=${encodeURIComponent(a.domain)}`
 
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}` }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}><WyberLogo markSize={22} wordmarkSize={14} /></Link>
-        <Link href="/pricing" style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>Pricing</Link>
-      </nav>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
+      <Navbar />
 
       <main style={{ maxWidth: 880, margin: '0 auto', padding: 'clamp(32px,6vw,72px) clamp(16px,4vw,32px) 96px' }}>
         <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: s.accent, margin: '0 0 14px' }}>Replace {a.product}</p>
@@ -80,9 +79,9 @@ export default async function ReplaceToolPage({ params }: { params: Promise<{ to
           {a.fitSummary && <p style={{ fontSize: 15, color: s.muted, lineHeight: 1.55, margin: '0 0 12px' }}>{a.fitSummary}</p>}
           <div style={{ fontSize: 13, color: s.dim, display: 'flex', gap: 18, flexWrap: 'wrap' }}>
             <span>{counts.build} we build fully</span>
-            <span style={{ color: '#f59e0b' }}>{counts.provider} need an outside service</span>
-            <span style={{ color: '#38bdf8' }}>{counts.lite} simplified</span>
-            <span style={{ color: '#f87171' }}>{counts.cant} we can&rsquo;t build</span>
+            <span style={{ color: 'var(--app-warn)' }}>{counts.provider} need an outside service</span>
+            <span style={{ color: 'var(--app-accent)' }}>{counts.lite} simplified</span>
+            <span style={{ color: 'var(--app-bad)' }}>{counts.cant} we can&rsquo;t build</span>
           </div>
         </section>
 
@@ -153,6 +152,7 @@ export default async function ReplaceToolPage({ params }: { params: Promise<{ to
           </div>
         </nav>
       </main>
+    <Footer />
     </div>
   )
 }

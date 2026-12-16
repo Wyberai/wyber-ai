@@ -27,7 +27,7 @@ function Field({ label, hint, error, children }: { label: string; hint?: string;
       <MicroLabel>{label}</MicroLabel>
       {children}
       {(error || hint) && (
-        <span style={{ fontSize: 12.5, color: error ? 'var(--ide-error, #ef4444)' : 'var(--ide-text3)' }}>{error || hint}</span>
+        <span style={{ fontSize: 12.5, color: error ? 'var(--ide-error, var(--app-bad))' : 'var(--ide-text3)' }}>{error || hint}</span>
       )}
     </label>
   );

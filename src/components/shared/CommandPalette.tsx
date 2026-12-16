@@ -87,7 +87,7 @@ export function CommandPalette() {
       onClick={() => setOpen(false)}
       style={{
         position: 'fixed', inset: 0, zIndex: 99999,
-        background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)',
+        background: 'color-mix(in srgb, var(--app-bg) 60%, transparent)', backdropFilter: 'blur(8px)',
         display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
         paddingTop: 'clamp(80px, 15vh, 160px)',
         animation: 'cmdFadeIn 0.15s ease',
@@ -97,15 +97,15 @@ export function CommandPalette() {
         onClick={e => e.stopPropagation()}
         style={{
           width: '100%', maxWidth: 560,
-          background: '#0d141e', border: '1px solid rgba(255,255,255,0.1)',
+          background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)',
           borderRadius: 16, overflow: 'hidden',
-          boxShadow: '0 24px 80px rgba(0,0,0,0.5)',
+          boxShadow: '0 24px 80px color-mix(in srgb, var(--app-bg) 50%, transparent)',
           animation: 'cmdSlideIn 0.2s ease',
         }}
       >
         {/* Search input */}
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8797ab" strokeWidth="2" strokeLinecap="round">
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--app-text-3)" strokeWidth="2" strokeLinecap="round">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
           <input
@@ -116,12 +116,12 @@ export function CommandPalette() {
             placeholder="Search commands, pages, templates..."
             style={{
               flex: 1, background: 'none', border: 'none', outline: 'none',
-              color: '#fafafa', fontSize: 15, fontFamily: 'var(--font-display)',
+              color: 'var(--app-text)', fontSize: 15, fontFamily: 'var(--font-display)',
             }}
           />
           <kbd style={{
-            fontSize: 11, color: '#8797ab', background: 'rgba(255,255,255,0.06)',
-            border: '1px solid rgba(255,255,255,0.08)', borderRadius: 5,
+            fontSize: 11, color: 'var(--app-text-3)', background: 'color-mix(in srgb, var(--app-text) 6%, transparent)',
+            border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 5,
             padding: '2px 6px', fontFamily: 'monospace',
           }}>ESC</kbd>
         </div>
@@ -129,7 +129,7 @@ export function CommandPalette() {
         {/* Results */}
         <div style={{ maxHeight: 400, overflowY: 'auto', padding: '8px 0' }}>
           {filtered.length === 0 && (
-            <div style={{ padding: '24px 20px', textAlign: 'center', color: '#8797ab', fontSize: 13 }}>
+            <div style={{ padding: '24px 20px', textAlign: 'center', color: 'var(--app-text-3)', fontSize: 13 }}>
               No results for "{query}"
             </div>
           )}
@@ -137,7 +137,7 @@ export function CommandPalette() {
             const catItems = filtered.filter(i => i.category === cat)
             return (
               <div key={cat}>
-                <div style={{ padding: '8px 20px 4px', fontSize: 11, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                <div style={{ padding: '8px 20px 4px', fontSize: 11, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                   {cat}
                 </div>
                 {catItems.map(item => {
@@ -159,11 +159,11 @@ export function CommandPalette() {
                     >
                       <span style={{ fontSize: 18, width: 28, textAlign: 'center', flexShrink: 0 }}>{item.icon}</span>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 13, fontWeight: 600, color: isSelected ? '#0EA5E9' : '#e8eef7' }}>{item.label}</div>
-                        {item.desc && <div style={{ fontSize: 11, color: '#8797ab', marginTop: 1 }}>{item.desc}</div>}
+                        <div style={{ fontSize: 13, fontWeight: 600, color: isSelected ? 'var(--app-accent)' : 'var(--app-text)' }}>{item.label}</div>
+                        {item.desc && <div style={{ fontSize: 11, color: 'var(--app-text-3)', marginTop: 1 }}>{item.desc}</div>}
                       </div>
                       {isSelected && (
-                        <span style={{ fontSize: 11, color: '#8797ab', fontFamily: 'monospace' }}>Enter ↵</span>
+                        <span style={{ fontSize: 11, color: 'var(--app-text-3)', fontFamily: 'monospace' }}>Enter ↵</span>
                       )}
                     </button>
                   )
@@ -175,9 +175,9 @@ export function CommandPalette() {
 
         {/* Footer */}
         <div style={{
-          padding: '10px 20px', borderTop: '1px solid rgba(255,255,255,0.06)',
+          padding: '10px 20px', borderTop: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          fontSize: 11, color: '#8797ab',
+          fontSize: 11, color: 'var(--app-text-3)',
         }}>
           <div style={{ display: 'flex', gap: 12 }}>
             <span>↑↓ navigate</span>
@@ -185,8 +185,8 @@ export function CommandPalette() {
             <span>esc close</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <kbd style={{ fontSize: 11, padding: '1px 4px', borderRadius: 3, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)' }}>⌘</kbd>
-            <kbd style={{ fontSize: 11, padding: '1px 4px', borderRadius: 3, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)' }}>K</kbd>
+            <kbd style={{ fontSize: 11, padding: '1px 4px', borderRadius: 3, border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', background: 'color-mix(in srgb, var(--app-text) 4%, transparent)' }}>⌘</kbd>
+            <kbd style={{ fontSize: 11, padding: '1px 4px', borderRadius: 3, border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', background: 'color-mix(in srgb, var(--app-text) 4%, transparent)' }}>K</kbd>
           </div>
         </div>
       </div>

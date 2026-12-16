@@ -64,7 +64,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F6F8FB', fontFamily: 'var(--font-sans)', padding: 24 }}>
-      <div style={{ maxWidth: 440, width: '100%', background: '#fff', border: '1px solid #E5E9F0', borderRadius: 16, padding: '36px 32px', boxShadow: '0 8px 40px rgba(11,22,39,0.06)' }}>
+      <div style={{ maxWidth: 440, width: '100%', background: '#fff', border: '1px solid #E5E9F0', borderRadius: 16, padding: '36px 32px', boxShadow: '0 8px 40px color-mix(in srgb, var(--app-raised) 6%, transparent)' }}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}><WyberLogo theme="onLight" /></div>
         <h1 style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: '#0B1627', textAlign: 'center', margin: '0 0 6px' }}>Connect to WyberAi</h1>
         <p style={{ fontSize: 14, color: '#5A6472', textAlign: 'center', margin: '0 0 24px', lineHeight: 1.6 }}>
@@ -75,7 +75,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
           <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8A94A6', marginBottom: 10 }}>This will allow it to</div>
           {['Create, build, and edit your projects', 'Read your project files and account credits', 'Publish projects and run security scans'].map(t => (
             <div key={t} style={{ display: 'flex', gap: 8, fontSize: 13.5, marginBottom: 7, alignItems: 'flex-start' }}>
-              <span style={{ color: '#0EA5E9', fontWeight: 700 }}>✓</span><span style={{ color: '#2A3542' }}>{t}</span>
+              <span style={{ color: 'var(--app-accent)', fontWeight: 700 }}>✓</span><span style={{ color: '#2A3542' }}>{t}</span>
             </div>
           ))}
         </div>
@@ -91,7 +91,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
           <input type="hidden" name="scope" value={scope} />
           <input type="hidden" name="state" value={state} />
           <button type="submit" name="decision" value="approve"
-            style={{ padding: '12px 16px', borderRadius: 10, background: '#0EA5E9', color: '#03111c', fontWeight: 700, fontSize: 14, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
+            style={{ padding: '12px 16px', borderRadius: 10, background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontWeight: 700, fontSize: 14, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
             Authorize
           </button>
           <button type="submit" name="decision" value="deny"

@@ -3,12 +3,12 @@ import { Footer } from '@/components/shared/FooterClient';
 import type { Metadata } from 'next';
 export const metadata: Metadata = { title: 'WyberAi changelog: every feature and fix', description: 'Every feature, fix and improvement to WyberAi, logged as we ship. See what is new in the AI app builder, from builds to deploys and security.', alternates: { canonical: 'https://wyberai.com/changelog' } };
 const RELEASES = [
-  { date:'November 10, 2026', version:'v1.3', tag:'WyberCode 1.0', color:'#0EA5E9', items:[
+  { date:'November 10, 2026', version:'v1.3', tag:'WyberCode 1.0', color:'var(--app-accent)', items:[
     { type:'new', text:'WyberCode 1.0 — our new coding engine now builds every app, with faster, more consistent output' },
     { type:'improved', text:'3x the credits on every paid plan at the same price: Spark 150, Starter 450, Builder 1,500, Pro 4,500 a month' },
     { type:'improved', text:'Top-up packs now give 120, 300 and 600 credits at the same prices' },
   ] },
-  { date:'July 17, 2026', version:'v1.2', tag:'Security-first', color:'#0EA5E9', items:[
+  { date:'July 17, 2026', version:'v1.2', tag:'Security-first', color:'var(--app-accent)', items:[
     { type:'new', text:'Live RLS Trust Scan on every publish — probes your real database with the public anon key (an attacker\'s exact view); critical data leaks are flagged straight away' },
     { type:'new', text:'Security dashboard — per-project security status, scan history, and publish badges' },
     { type:'new', text:'Interactive mobile preview — React Native apps run live in an embedded Expo Snack, tap and scroll like a real device' },
@@ -21,7 +21,7 @@ const RELEASES = [
     { type:'improved', text:'ErrorBoundary + crash-guard injection in every generated app, expanded secret-pattern detection, rate limits on publish/deploy/export' },
     { type:'fixed', text:'Instant signup — no confirmation-email wait; magic-link sign-in delivers in seconds' },
   ]},
-  { date:'July 10, 2026', version:'v1.1', tag:'Design engine', color:'#a78bfa', items:[
+  { date:'July 10, 2026', version:'v1.1', tag:'Design engine', color:'var(--app-violet)', items:[
     { type:'new', text:'Wyber UI kit — 31 premium components injected into every build, with 30 curated palettes' },
     { type:'new', text:'Visual edits without AI — click any text or color in preview and change it directly, 0 credits' },
     { type:'new', text:'Themes panel — restyle your whole app in one click, 0 credits' },
@@ -30,7 +30,7 @@ const RELEASES = [
     { type:'improved', text:'Smart model routing — the strongest AI model for builds, faster models for edits, chosen automatically' },
     { type:'improved', text:'Design seeds — every app gets a distinct visual identity, not the same AI-generated look' },
   ]},
-  { date:'June 20, 2026', version:'v1.0', tag:'The AI Business Platform', color:'#34d399', items:[
+  { date:'June 20, 2026', version:'v1.0', tag:'The AI Business Platform', color:'var(--app-ok)', items:[
     { type:'new', text:'Auto error fix — build errors detected and resolved automatically, 0 credits charged' },
     { type:'new', text:'Command palette (Cmd+K) — instant access to any page, template, or action' },
     { type:'new', text:'Persona onboarding — solo founder, team, agency, or enterprise' },
@@ -61,7 +61,7 @@ const RELEASES = [
     { type:'fixed', text:'RLS audit — fixed AI Employee permission errors, auto-create profiles on signup' },
     { type:'fixed', text:'GTM sequence enrollments table — migration 020 fixed' },
   ]},
-  { date:'May 28, 2026', version:'v0.9', tag:'Major release', color:'#0EA5E9', items:[
+  { date:'May 28, 2026', version:'v0.9', tag:'Major release', color:'var(--app-accent)', items:[
     { type:'new', text:'MCP server — connect to Claude Desktop, Cursor at wyberai.com/api/mcp' },
     { type:'new', text:'Wyber API + API key management — build on top of WyberAi' },
     { type:'new', text:'35 app connectors — Airtable, Notion, HubSpot, Slack, Anthropic, ElevenLabs, BigQuery, Snowflake and 27 more' },
@@ -76,7 +76,7 @@ const RELEASES = [
     { type:'improved', text:'PreviewPanel — live indicator, glass overlay, premium empty state' },
     { type:'improved', text:'Design system — consistent tokens, skeleton loading, smooth transitions' },
   ]},
-  { date:'May 23, 2026', version:'v0.8', tag:'IDE overhaul', color:'#a78bfa', items:[
+  { date:'May 23, 2026', version:'v0.8', tag:'IDE overhaul', color:'var(--app-violet)', items:[
     { type:'new', text:'Agent Mode — describe a full feature, Agent builds each step autonomously' },
     { type:'new', text:'Version history — auto-commit on every generation, restore any state' },
     { type:'new', text:'GitHub sync — push to any repo, branch management, commit history' },
@@ -85,7 +85,7 @@ const RELEASES = [
     { type:'new', text:'33 starter templates — dashboard, auth, landing page, CRM, and more' },
     { type:'improved', text:'Deploy to Vercel — one-click production deployment from the IDE' },
   ]},
-  { date:'May 15, 2026', version:'v0.7', tag:'Launch', color:'#34d399', items:[
+  { date:'May 15, 2026', version:'v0.7', tag:'Launch', color:'var(--app-ok)', items:[
     { type:'new', text:'Public launch — WyberAi is live at wyberai.com' },
     { type:'new', text:'Core AI generation — React, Vue, Next.js, Vanilla JS from plain English' },
     { type:'new', text:'E2B sandbox — live preview of every generation' },
@@ -95,9 +95,9 @@ const RELEASES = [
   ]},
 ];
 const TS: Record<string, { bg:string; color:string; label:string }> = {
-  new: { bg:'rgba(5,150,105,0.1)', color:'#34d399', label:'New' },
-  improved: { bg:'rgba(14,165,233,0.1)', color:'#0EA5E9', label:'Improved' },
-  fixed: { bg:'rgba(245,158,11,0.1)', color:'#F59E0B', label:'Fixed' },
+  new: { bg:'rgba(5,150,105,0.1)', color:'var(--app-ok)', label:'New' },
+  improved: { bg:'rgba(14,165,233,0.1)', color:'var(--app-accent)', label:'Improved' },
+  fixed: { bg:'rgba(245,158,11,0.1)', color:'var(--app-warn)', label:'Fixed' },
 };
 export default function ChangelogPage() {
   return (
@@ -111,7 +111,7 @@ export default function ChangelogPage() {
           {RELEASES.map(r=>(
             <div key={r.version} className="wy-card" style={{ padding:'28px 32px' }}>
               <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:24 }}>
-                <div style={{ display:'inline-flex', alignItems:'center', padding:'3px 12px', borderRadius:20, background:`${r.color}15`, border:`1px solid ${r.color}30`, fontSize:11, fontWeight:700, color:r.color }}>{r.version} — {r.tag}</div>
+                <div style={{ display:'inline-flex', alignItems:'center', padding:'3px 12px', borderRadius:20, background:`color-mix(in srgb, ${r.color} 8%, transparent)`, border:`1px solid color-mix(in srgb, ${r.color} 19%, transparent)`, fontSize:11, fontWeight:700, color:r.color }}>{r.version} — {r.tag}</div>
                 <span style={{ fontSize:12, color:'var(--text3)' }}>{r.date}</span>
               </div>
               <div style={{ display:'flex', flexDirection:'column', gap:8 }}>

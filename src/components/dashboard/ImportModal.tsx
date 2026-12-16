@@ -16,15 +16,15 @@ type InputMode = 'zip' | 'github' | 'json';
 
 const TAB_META: { id: Tab; labelKey: keyof typeof DASHBOARD_STRINGS['en']; color: string; icon: React.ReactNode }[] = [
   {
-    id: 'web', labelKey: 'tabWebApp', color: '#0EA5E9',
+    id: 'web', labelKey: 'tabWebApp', color: 'var(--app-accent)',
     icon: <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>,
   },
   {
-    id: 'mobile', labelKey: 'tabMobileApp', color: '#f97316',
+    id: 'mobile', labelKey: 'tabMobileApp', color: 'var(--app-warn)',
     icon: <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>,
   },
   {
-    id: 'website', labelKey: 'tabWebsite', color: '#a5b4fc',
+    id: 'website', labelKey: 'tabWebsite', color: 'var(--app-violet)',
     icon: <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>,
   },
   {
@@ -32,7 +32,7 @@ const TAB_META: { id: Tab; labelKey: keyof typeof DASHBOARD_STRINGS['en']; color
     icon: <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>,
   },
   {
-    id: 'workflow', labelKey: 'tabN8nWorkflow', color: '#f59e0b',
+    id: 'workflow', labelKey: 'tabN8nWorkflow', color: 'var(--app-warn)',
     icon: <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6a3 3 0 013 3v6"/></svg>,
   },
 ];
@@ -65,7 +65,7 @@ export function ImportModal({ open, onClose }: Props) {
   const [cloning, setCloning] = useState(false);
   const [cloneError, setCloneError] = useState<string | null>(null);
 
-  const activeColor = TAB_META.find(m => m.id === tab)?.color ?? '#0EA5E9';
+  const activeColor = TAB_META.find(m => m.id === tab)?.color ?? 'var(--app-accent)';
   const isWorkflow = tab === 'workflow';
   const accept = isWorkflow ? '.json,application/json' : '.zip,application/zip';
 
@@ -221,7 +221,7 @@ export function ImportModal({ open, onClose }: Props) {
             <span style={{
               fontSize: 12, fontWeight: 800, letterSpacing: '0.12em',
               padding: '2px 7px', borderRadius: 4,
-              background: 'rgba(99,102,241,0.22)', color: '#a5b4fc',
+              background: 'rgba(99,102,241,0.22)', color: 'var(--app-violet)',
               textTransform: 'uppercase' as const, flexShrink: 0,
             }}>FEATURED</span>
             <span style={{ fontSize: 16 }}>🌐</span>
@@ -247,7 +247,7 @@ export function ImportModal({ open, onClose }: Props) {
                 style={{
                   width: '100%', padding: '9px 12px 9px 30px', borderRadius: 8,
                   border: `1px solid ${cloneError ? 'rgba(239,68,68,0.5)' : 'rgba(99,102,241,0.38)'}`,
-                  background: 'rgba(0,0,0,0.18)',
+                  background: 'color-mix(in srgb, var(--app-bg) 18%, transparent)',
                   color: TEXT, fontSize: 13, outline: 'none', boxSizing: 'border-box' as const,
                   fontFamily: 'monospace',
                   transition: 'border-color 0.15s',
@@ -262,8 +262,8 @@ export function ImportModal({ open, onClose }: Props) {
                 cursor: cloning ? 'not-allowed' : 'pointer',
                 background: cloning
                   ? 'rgba(99,102,241,0.35)'
-                  : 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-                color: '#fff', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' as const,
+                  : 'linear-gradient(135deg, var(--app-violet) 0%, var(--app-violet) 100%)',
+                color: 'var(--app-text)', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' as const,
                 transition: 'all 0.2s', opacity: cloning ? 0.7 : 1,
                 boxShadow: cloning ? 'none' : '0 2px 12px rgba(99,102,241,0.4)',
               }}
@@ -280,7 +280,7 @@ export function ImportModal({ open, onClose }: Props) {
               placeholder="Project name (optional — auto-set from URL)"
               style={{
                 width: '100%', padding: '7px 11px', borderRadius: 7,
-                border: '1px solid rgba(99,102,241,0.2)', background: 'rgba(0,0,0,0.12)',
+                border: '1px solid rgba(99,102,241,0.2)', background: 'color-mix(in srgb, var(--app-bg) 12%, transparent)',
                 color: TEXT, fontSize: 12, outline: 'none', boxSizing: 'border-box' as const,
                 fontFamily: 'var(--font-sans)',
               }}
@@ -289,7 +289,7 @@ export function ImportModal({ open, onClose }: Props) {
 
           {cloneError && (
             <div style={{
-              marginTop: 9, fontSize: 12, color: '#f87171',
+              marginTop: 9, fontSize: 12, color: 'var(--app-bad)',
               padding: '7px 10px', borderRadius: 6,
               background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)',
             }}>
@@ -322,9 +322,9 @@ export function ImportModal({ open, onClose }: Props) {
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
                 padding: '7px 2px', borderRadius: 7, border: 'none', cursor: 'pointer',
                 fontSize: 12, fontWeight: 600, transition: 'all 0.15s',
-                background: tab === m.id ? `${m.color}18` : 'transparent',
+                background: tab === m.id ? `color-mix(in srgb, ${m.color} 9%, transparent)` : 'transparent',
                 color: tab === m.id ? m.color : MUTED,
-                outline: tab === m.id ? `1px solid ${m.color}40` : 'none',
+                outline: tab === m.id ? `1px solid color-mix(in srgb, ${m.color} 25%, transparent)` : 'none',
               }}
             >
               {m.icon}
@@ -345,7 +345,7 @@ export function ImportModal({ open, onClose }: Props) {
                 style={{
                   flex: 1, padding: '7px 0', borderRadius: 8,
                   border: `1px solid ${mode === m ? activeColor + '60' : BORDER}`,
-                  background: mode === m ? `${activeColor}10` : 'transparent',
+                  background: mode === m ? `color-mix(in srgb, ${activeColor} 6%, transparent)` : 'transparent',
                   color: mode === m ? activeColor : MUTED,
                   fontSize: 12.5, fontWeight: 600, cursor: 'pointer',
                 }}
@@ -387,7 +387,7 @@ export function ImportModal({ open, onClose }: Props) {
               style={{
                 border: `2px dashed ${dragging ? activeColor : file ? activeColor + '80' : BORDER}`,
                 borderRadius: 10, padding: '22px 20px', textAlign: 'center' as const, cursor: 'pointer',
-                background: dragging ? `${activeColor}08` : file ? `${activeColor}06` : 'transparent',
+                background: dragging ? `color-mix(in srgb, ${activeColor} 3%, transparent)` : file ? `color-mix(in srgb, ${activeColor} 2%, transparent)` : 'transparent',
                 transition: 'all 0.15s',
               }}
             >
@@ -437,7 +437,7 @@ export function ImportModal({ open, onClose }: Props) {
           <div style={{
             padding: '9px 13px', borderRadius: 8, marginBottom: 13,
             background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)',
-            fontSize: 12, color: '#fbbf24', lineHeight: 1.6,
+            fontSize: 12, color: 'var(--app-warn)', lineHeight: 1.6,
           }}>
             {t('n8nExportNotePrefix')} <strong>File → Download</strong> {t('n8nExportNoteSuffix')}
           </div>
@@ -448,7 +448,7 @@ export function ImportModal({ open, onClose }: Props) {
           <div style={{
             padding: '9px 13px', borderRadius: 8, marginBottom: 13,
             background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)',
-            fontSize: 12.5, color: '#f87171',
+            fontSize: 12.5, color: 'var(--app-bad)',
           }}>
             {error}
           </div>
@@ -472,7 +472,7 @@ export function ImportModal({ open, onClose }: Props) {
             style={{
               flex: 1, padding: '10px 18px', borderRadius: 9, border: 'none',
               background: loading ? DIM : activeColor,
-              color: '#fff', fontSize: 13.5, fontWeight: 700,
+              color: 'var(--app-text)', fontSize: 13.5, fontWeight: 700,
               cursor: loading ? 'not-allowed' : 'pointer',
               transition: 'background 0.15s',
             }}

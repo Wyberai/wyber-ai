@@ -1,0 +1,160 @@
+/*
+ * APP REDESIGN: the signed-in screens in the homepage's language (warm paper and ink, large soft shapes, one accent, calm motion).
+ * Only structure and surfaces live here; every colour is an --app-* token, so both themes are covered. Class hooks are added in
+ * the components (dash-*, ed-*); inline styles still carry the logic-specific bits.
+ */
+.sg-dash { background: var(--app-bg); }
+.sg-dash .dash-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(60% 70% at 85% 0%, color-mix(in srgb, var(--app-accent) 10%, transparent), transparent 70%), radial-gradient(50% 60% at 5% 100%, color-mix(in srgb, var(--app-violet) 7%, transparent), transparent 70%); }
+.sg-dash .dash-h1 { position: relative; z-index: 1; margin: 0 0 12px; text-align: center; font-family: var(--font-display); font-weight: 640; letter-spacing: -.04em; line-height: 1.04; font-size: clamp(34px, 4.6vw, 62px); text-wrap: balance; }
+.sg-dash .dash-h1-name { color: var(--app-accent); }
+.sg-dash .dash-sub { position: relative; z-index: 1; margin: 0 0 30px; text-align: center; color: var(--app-text-2); font-size: clamp(15px, 1.4vw, 18px); max-width: 52ch; }
+.sg-dash .dash-nav-row { transition: background .18s ease, color .18s ease, translate .18s ease; }
+.sg-dash .dash-nav-row:hover { background: color-mix(in srgb, var(--app-text) 6%, transparent); color: var(--app-text); }
+.sg-dash .dash-nav-row[data-active="true"] { background: var(--app-accent-soft) !important; box-shadow: inset 3px 0 0 var(--app-accent); }
+.sg-dash .dash-project-card { box-shadow: 0 1px 0 color-mix(in srgb, var(--app-text) 4%, transparent), 0 22px 40px -32px color-mix(in srgb, var(--app-text) 45%, transparent); transition: translate .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease, border-color .2s ease; }
+.sg-dash .dash-project-card:hover { translate: 0 -5px; transform: none; border-color: color-mix(in srgb, var(--app-accent) 55%, transparent) !important; box-shadow: 0 1px 0 transparent, 0 34px 50px -30px color-mix(in srgb, var(--app-accent) 55%, transparent); }
+.sg-dash .dash-chip { transition: background .18s ease, border-color .18s ease, translate .18s ease; }
+.sg-dash .dash-chip:hover { background: var(--app-accent-soft) !important; border-color: color-mix(in srgb, var(--app-accent) 50%, transparent) !important; color: var(--app-text) !important; translate: 0 -1px; }
+.sg-dash [data-tour="build"] > div:first-child { transition: box-shadow .25s ease, border-color .25s ease; }
+.sg-dash [data-tour="build"] > div:first-child:focus-within { border-color: color-mix(in srgb, var(--app-accent) 60%, transparent) !important; box-shadow: 0 0 0 5px var(--app-accent-soft), 0 30px 60px -36px color-mix(in srgb, var(--app-accent) 60%, transparent) !important; }
+@media (prefers-reduced-motion: reduce) { .sg-dash .dash-project-card:hover, .sg-dash .dash-chip:hover { translate: none; } }
+
+/* ---- Editor: the preview and the assistant become two soft cards on the paper, instead of full-bleed panes ---- */
+.ide-root { background: var(--app-bg); }
+.ide-root .ed-top { gap: 10px; }
+.ide-root .ed-top [role="img"], .ide-root .ed-top svg { flex: none; }
+.ide-root .ed-canvas { border-radius: 24px; border: 1px solid var(--app-line); background: var(--app-surface);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-text) 4%, transparent), 0 40px 70px -48px color-mix(in srgb, var(--app-text) 55%, transparent); }
+.ide-root .ed-side { border-radius: 24px; border: 1px solid var(--app-line); background: var(--app-surface); margin-left: 12px;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-text) 4%, transparent), 0 40px 70px -48px color-mix(in srgb, var(--app-text) 55%, transparent); }
+.ide-root .ed-dock { background: color-mix(in srgb, var(--app-raised) 60%, transparent) !important; }
+.ide-root .ed-dock button { transition: background .18s ease, color .18s ease, translate .18s ease; }
+.ide-root .ed-dock button:hover { translate: 0 -1px; }
+.ide-root .ed-top button { border-radius: 12px; }
+@media (max-width: 900px) { .ide-root .ed-canvas, .ide-root .ed-side { border-radius: 0; border: none; box-shadow: none; margin: 0; } }
+.ide-root .ed-stage > .divider { background: transparent !important; width: 12px !important; }
+.ide-root .ed-stage > .divider:hover, .ide-root .ed-stage > .divider:focus-visible { background: linear-gradient(90deg, transparent 5px, var(--app-accent) 5px, var(--app-accent) 7px, transparent 7px) !important; }
+.sg-dash .dash-upgrade-card { white-space: normal; }
+
+/* ---- Dashboard motion: the heading, sub line, prompt box and chips arrive one after another with a rack-focus, like the homepage ---- */
+@keyframes app-rise { from { opacity: 0; translate: 0 18px; filter: blur(8px); } to { opacity: 1; translate: none; filter: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sg-dash .dash-h1 { animation: app-rise .9s cubic-bezier(.2,.8,.2,1) backwards; }
+  .sg-dash .dash-sub { animation: app-rise .9s .12s cubic-bezier(.2,.8,.2,1) backwards; }
+  .sg-dash [data-tour="build"] { animation: app-rise .9s .24s cubic-bezier(.2,.8,.2,1) backwards; }
+  .sg-dash .dash-chip { animation: app-rise .7s cubic-bezier(.2,.8,.2,1) backwards; }
+  .sg-dash .dash-chip:nth-child(1) { animation-delay: .4s; } .sg-dash .dash-chip:nth-child(2) { animation-delay: .48s; } .sg-dash .dash-chip:nth-child(3) { animation-delay: .56s; } .sg-dash .dash-chip:nth-child(4) { animation-delay: .64s; }
+  .sg-dash .dash-hero::before { animation: app-drift 18s ease-in-out infinite alternate; }
+  .sg-dash .dash-project-card { animation: app-rise .7s cubic-bezier(.2,.8,.2,1) backwards; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+}
+@keyframes app-drift { from { translate: -2% 0; scale: 1; } to { translate: 2% 3%; scale: 1.08; } }
+.sg-dash textarea::placeholder { transition: opacity .3s; opacity: .55; }
+
+/* ---- Editor chat ---- */
+.ide-root .wy-chat-input { font-size: 15px; line-height: 1.5; }
+.ide-root .ed-composer { background: linear-gradient(to top, var(--app-surface) 70%, transparent) !important; }
+@keyframes ed-pop { from { opacity: 0; translate: 0 10px; scale: .98; } to { opacity: 1; translate: none; scale: none; } }
+@media (prefers-reduced-motion: no-preference) { .ide-root .typeset-chat, .ide-root .ed-side [role="log"] > div { animation: ed-pop .35s cubic-bezier(.2,.8,.2,1) backwards; } }
+.ide-root .ed-side h1, .ide-root .ed-side h2 { font-family: var(--font-display); letter-spacing: -.02em; }
+
+/* ---- Editor empty preview: two slow rings breathe behind the mark ---- */
+.ide-root .ed-empty { overflow: hidden; }
+.ide-root .ed-ring { position: absolute; left: 50%; top: 50%; width: 360px; height: 360px; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--app-accent) 28%, transparent); background: radial-gradient(closest-side, color-mix(in srgb, var(--app-accent) 8%, transparent), transparent); }
+.ide-root .ed-ring-2 { width: 560px; height: 560px; border-color: color-mix(in srgb, var(--app-accent) 14%, transparent); background: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ide-root .ed-ring { animation: ed-breathe 6s ease-in-out infinite; } .ide-root .ed-ring-2 { animation-delay: -3s; }
+}
+@keyframes ed-breathe { 0%, 100% { scale: .94; opacity: .7; } 50% { scale: 1.04; opacity: 1; } }
+
+/* ---- Every signed-in page (body[data-app-surface], set from src/lib/theme-routes.ts): display headings, soft surfaces, calm entrance ---- */
+body[data-app-surface] { background: var(--app-bg); }
+body[data-app-surface] :is(main, div) > h1 { font-family: var(--font-display); font-weight: 640 !important; letter-spacing: -.04em !important; font-size: clamp(30px, 3.6vw, 46px) !important; line-height: 1.05 !important; text-wrap: balance; }
+body[data-app-surface] :is(main, div) > h2 { font-family: var(--font-display); font-weight: 640 !important; letter-spacing: -.03em !important; }
+body[data-app-surface] :is(input, textarea, select) { border-radius: 14px; transition: border-color .2s ease, box-shadow .2s ease; }
+body[data-app-surface] :is(input, textarea, select):focus { outline: none; border-color: var(--app-accent) !important; box-shadow: 0 0 0 4px var(--app-accent-soft); }
+@media (prefers-reduced-motion: no-preference) {
+  body[data-app-surface] main > *, body[data-app-surface] [data-app-surface] > div > * { animation: app-rise .7s cubic-bezier(.2,.8,.2,1) backwards; }
+}
+
+/* ---- Older public pages (the .wy-* classes from globals.css, used by ~60 pages): same language as the homepage, no per-page edits ---- */
+html[data-theme] .wy-h1 { font-family: var(--font-display); font-weight: 640; letter-spacing: -.04em; line-height: 1.04; text-wrap: balance; }
+html[data-theme] .wy-h2 { font-family: var(--font-display); font-weight: 640; letter-spacing: -.035em; line-height: 1.08; text-wrap: balance; }
+html[data-theme] .wy-sec-tag { font-family: var(--brand-mono, ui-monospace, monospace); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--app-accent); }
+html[data-theme] .wy-card { border-radius: 24px; background: var(--app-surface); border-color: var(--app-line);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-text) 4%, transparent), 0 30px 50px -40px color-mix(in srgb, var(--app-text) 45%, transparent);
+  transition: translate .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease, border-color .25s ease; }
+html[data-theme] .wy-card:hover { translate: 0 -4px; border-color: color-mix(in srgb, var(--app-accent) 50%, transparent);
+  box-shadow: 0 1px 0 transparent, 0 40px 60px -36px color-mix(in srgb, var(--app-accent) 50%, transparent); }
+html[data-theme] .wy-btn-primary { border-radius: 999px; min-height: 48px; padding: 0 26px; font-size: 15px; font-weight: 650; box-shadow: none;
+  transition: translate .25s cubic-bezier(.2,.8,.2,1), background .2s ease, box-shadow .25s ease; }
+html[data-theme] .wy-btn-primary:hover { translate: 0 -2px; box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--app-accent) 70%, transparent); }
+html[data-theme] .wy-btn-primary:active { translate: 0 1px; }
+html[data-theme] .wy-btn-ghost { border-radius: 999px; min-height: 48px; padding: 0 24px; transition: translate .25s cubic-bezier(.2,.8,.2,1), background .2s ease; }
+html[data-theme] .wy-btn-ghost:hover { translate: 0 -2px; }
+html[data-theme] .wy-badge { border-radius: 999px; }
+html[data-theme] .wy-input { border-radius: 14px; }
+html[data-theme] .wy-input:focus { box-shadow: 0 0 0 4px var(--app-accent-soft); }
+@media (prefers-reduced-motion: reduce) { html[data-theme] .wy-card:hover, html[data-theme] .wy-btn-primary:hover, html[data-theme] .wy-btn-ghost:hover { translate: none; } }
+
+/* ---- Phones ---- */
+@media (max-width: 640px) {
+  .ide-root .ed-top { overflow-x: auto; scrollbar-width: none; gap: 6px; padding-inline: 10px !important; }
+  .ide-root .ed-top::-webkit-scrollbar { display: none; }
+  .ide-root .ed-top > *, .ide-root .ed-top button { flex-shrink: 0; white-space: nowrap; }
+  .sg-dash .dash-h1 { font-size: clamp(30px, 9vw, 40px); }
+}
+
+/* ---- Tool panels and settings-style pages: soft cards, round controls, no per-file edits.
+   These files use inline styles, so the rules key on the radius they set. Cards (>=10px) get
+   a larger radius and a soft lift; small controls become pills or rounded fields. ---- */
+.ed-side :is(div, section, a)[style*="border-radius: 10px"],
+.ed-side :is(div, section)[style*="border-radius: 12px"],
+body[data-app-surface] main :is(div, section)[style*="border-radius: 12px"],
+body[data-app-surface] main :is(div, section)[style*="border-radius: 10px"] { border-radius: 20px !important; }
+.ed-side :is(div, section)[style*="border-radius: 14px"],
+.ed-side :is(div, section)[style*="border-radius: 16px"],
+body[data-app-surface] main :is(div, section)[style*="border-radius: 14px"],
+body[data-app-surface] main :is(div, section)[style*="border-radius: 16px"] { border-radius: 24px !important; }
+.ed-side :is(div, section)[style*="border: 1px solid"][style*="padding"],
+body[data-app-surface] main :is(div, section)[style*="border: 1px solid"][style*="padding: 20"] {
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-text) 4%, transparent), 0 24px 40px -34px color-mix(in srgb, var(--app-text) 40%, transparent);
+  transition: border-color .25s ease, box-shadow .25s ease, translate .3s cubic-bezier(.2,.8,.2,1);
+}
+.ed-side :is(div, section)[style*="border: 1px solid"][style*="padding"]:hover { border-color: color-mix(in srgb, var(--app-accent) 35%, var(--app-line)) !important; }
+.ed-side :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select),
+body[data-app-surface] main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select) {
+  border-radius: 14px !important; transition: box-shadow .2s ease, border-color .2s ease;
+}
+.ed-side :is(input, textarea, select):focus,
+body[data-app-surface] main :is(input, textarea, select):focus { box-shadow: 0 0 0 4px var(--app-accent-soft); border-color: var(--app-accent) !important; outline: none; }
+.ed-side button[style*="border-radius: 7px"], .ed-side button[style*="border-radius: 8px"], .ed-side button[style*="border-radius: 9px"],
+body[data-app-surface] main button[style*="border-radius: 7px"], body[data-app-surface] main button[style*="border-radius: 8px"],
+body[data-app-surface] main :is(a)[style*="border-radius: 8px"] { border-radius: 999px !important; }
+.ed-side > div > div, .ed-side [data-panel-body] > * { animation: app-rise .55s cubic-bezier(.2,.8,.2,1) backwards; }
+@media (prefers-reduced-motion: reduce) { .ed-side *, body[data-app-surface] main * { animation: none !important; transition: none !important; } }
+.ed-side button:is([style*="border-radius: 6px"], [style*="border-radius: 10px"], [style*="border-radius: 11px"], [style*="border-radius: 12px"]):not([role=tab]):not([aria-label]) { border-radius: 999px !important; }
+
+/* ---- One type system across the site (Dec 2026): headlines in the homepage's display face, everywhere.
+   :where() keeps this at zero specificity, so any page that sets its own heading style still wins. ---- */
+:where(h1, h2, h3) { font-family: var(--font-display); font-weight: 600; letter-spacing: -.03em; text-wrap: balance; }
+:where(h1) { line-height: 1.06; }
+:where(code, kbd, samp, pre) { font-family: var(--font-mono); }
+
+/* ---- One headline weight everywhere. Pages were hard-coding 700, 800 and 900; the homepage's headlines are light and tight.
+   !important is deliberate: this is the single place that decides it. The homepage (.rf) and the generated-app preview are excluded. ---- */
+html[data-theme] body :is(h1, h2):not(.rf *, .rf, [data-keep-weight], [data-keep-weight] *) { font-weight: 620 !important; letter-spacing: -.035em !important; }
+html[data-theme] body h3:not(.rf *, [data-keep-weight], [data-keep-weight] *) { font-weight: 600 !important; letter-spacing: -.025em !important; }
+.sg .sg-nav .sg-wrap { min-height: 56px; padding-top: 0; padding-bottom: 0; }
+
+/* ---- The signed-in top bar (AppTopBar): same 56px, blur, no hard border as the public bar ---- */
+.app-topbar { position: sticky; top: 0; z-index: 50; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 clamp(16px, 4vw, 40px); background: color-mix(in srgb, var(--app-bg) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px);
+  box-shadow: 0 1px 0 var(--app-line); }
+.app-topbar-logo { display: inline-flex; text-decoration: none; color: var(--app-text); }
+.app-topbar-r { display: flex; align-items: center; gap: 10px; }
+.app-topbar-r > div { display: flex; align-items: center; gap: 10px; }
+/* editor top bar: full wordmark like every other page, mark only when the bar is tight */
+@media (max-width: 900px) { .ide-root .ed-logo span { display: none; } }
+.ide-root .ed-logo { display: inline-flex; color: var(--app-text); }

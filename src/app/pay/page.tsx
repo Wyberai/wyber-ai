@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
+import { Navbar } from '@/components/shared/Navbar';
+import { Footer } from '@/components/shared/Footer';
 
 export const metadata: Metadata = {
   title: 'Pay for your WyberAi Build',
@@ -13,7 +15,7 @@ const BUILDS = [
     name: 'Simple Build',
     price: '$199',
     delivery: '24 hours',
-    color: '#22c55e',
+    color: 'var(--app-ok)',
     icon: '⚡',
     link: 'https://checkout.dodopayments.com/buy/pdt_0Ng4nveFV1qZ31hP5cR2d',
     includes: ['Landing pages, portfolios, tools','No auth or database required','GitHub repo + Vercel deploy','7-day support window'],
@@ -22,7 +24,7 @@ const BUILDS = [
     name: 'Medium Build',
     price: '$399',
     delivery: '3 working days',
-    color: '#0EA5E9',
+    color: 'var(--app-accent)',
     icon: '🔧',
     badge: 'Most common',
     link: 'https://checkout.dodopayments.com/buy/pdt_0Ng4o4Slt7VZfJr1AS2mb',
@@ -32,7 +34,7 @@ const BUILDS = [
     name: 'Complex Build',
     price: '$799',
     delivery: '1 week',
-    color: '#a78bfa',
+    color: 'var(--app-violet)',
     icon: '🏗️',
     link: 'https://checkout.dodopayments.com/buy/pdt_0Ng4oEF3oofJnrbHmuuDO',
     includes: ['Full SaaS with payments + multi-roles','6+ screens, third-party integrations','GitHub repo + Vercel deploy','30-day support window'],
@@ -40,15 +42,11 @@ const BUILDS = [
 ]
 
 export default function PayPage() {
-  const s = { bg:'#05080d', card:'#0d141e', border:'rgba(255,255,255,0.08)', text:'#fafafa', muted:'#8797ab', sky:'#0EA5E9' }
+  const s = { bg:'var(--app-bg)', card:'var(--app-surface)', border:'color-mix(in srgb, var(--app-text) 8%, transparent)', text:'var(--app-text)', muted:'var(--app-text-3)', sky:'var(--app-accent)' }
 
   return (
-    <div style={{ minHeight:'100vh', background:s.bg, color:s.text, fontFamily: 'var(--font-display)' }}>
-      <nav style={{ padding:'0 clamp(16px,4vw,48px)', height:60, display:'flex', alignItems:'center', justifyContent:'space-between', borderBottom:`1px solid ${s.border}`, background:'rgba(9,9,11,0.95)', backdropFilter:'blur(16px)' }}>
-        <Link href="/" style={{ fontFamily: 'var(--font-display)', fontWeight:800, fontSize:14, textDecoration:'none', color:s.text, display:'flex', alignItems:'center', gap:8 }}>
-          <WyberLogo markSize={22} wordmarkSize={14} />
-        </Link>
-      </nav>
+    <div style={{ minHeight:'100vh', background:s.bg, color:s.text, fontFamily: 'var(--font-sans)' }}>
+      <Navbar />
 
       <div style={{ maxWidth:800, margin:'0 auto', padding:'clamp(40px,6vw,72px) clamp(16px,4vw,48px)' }}>
         <div style={{ textAlign:'center', marginBottom:48 }}>
@@ -60,7 +58,7 @@ export default function PayPage() {
           {BUILDS.map(b => (
             <div key={b.name} style={{ background:s.card, border:`1px solid ${b.badge ? b.color+'50' : s.border}`, borderRadius:16, padding:24, display:'flex', flexDirection:'column', position:'relative', borderTop:`3px solid ${b.color}` }}>
               {b.badge && (
-                <div style={{ position:'absolute', top:-11, right:16, padding:'2px 10px', borderRadius:20, background:b.color, color:'#03111c', fontSize: 11, fontWeight:700 }}>{b.badge}</div>
+                <div style={{ position:'absolute', top:-11, right:16, padding:'2px 10px', borderRadius:20, background:b.color, color: 'var(--app-on-solid)', fontSize: 11, fontWeight:700 }}>{b.badge}</div>
               )}
               <div style={{ marginBottom:16 }}>
                 <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:8 }}>
@@ -80,7 +78,7 @@ export default function PayPage() {
                   </div>
                 ))}
               </div>
-              <a href={b.link} target="_blank" rel="noopener noreferrer" style={{ display:'block', padding:'12px', borderRadius:9, background:b.badge ? b.color : 'transparent', border:`1px solid ${b.color}`, color:b.badge ? '#fff' : b.color, fontSize:13, fontWeight:700, textDecoration:'none', textAlign:'center' }}>
+              <a href={b.link} target="_blank" rel="noopener noreferrer" style={{ display:'block', padding:'12px', borderRadius:9, background:b.badge ? b.color : 'transparent', border:`1px solid ${b.color}`, color:b.badge ? 'var(--app-on-solid)' : b.color, fontSize:13, fontWeight:700, textDecoration:'none', textAlign:'center' }}>
                 Pay {b.price} →
               </a>
             </div>
@@ -94,6 +92,7 @@ export default function PayPage() {
         </div>
       </div>
 
+      <Footer />
     </div>
   )
 }

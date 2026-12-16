@@ -70,7 +70,7 @@ export function CrossProjectPanel({ projectId }: Props) {
               <div style={{ maxHeight: 200, overflowY: 'auto' }}>
                 {Object.keys(selected.files || {}).map(path => (
                   <label key={path} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', cursor: 'pointer', borderBottom: '0.5px solid var(--border)', background: selectedFiles.has(path) ? 'rgba(14,165,233,0.04)' : 'transparent' }}>
-                    <input type="checkbox" checked={selectedFiles.has(path)} onChange={() => toggleFile(path)} style={{ accentColor: '#0EA5E9', flexShrink: 0 }} />
+                    <input type="checkbox" checked={selectedFiles.has(path)} onChange={() => toggleFile(path)} style={{ accentColor: 'var(--app-accent)', flexShrink: 0 }} />
                     <span style={{ fontSize: 11, color: 'var(--text)', fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{path}</span>
                   </label>
                 ))}
@@ -79,12 +79,12 @@ export function CrossProjectPanel({ projectId }: Props) {
           )}
 
           {selectedFiles.size > 0 && (
-            <button onClick={copyFiles} disabled={copying} style={{ padding: '9px', borderRadius: 9, background: 'var(--sky)', color: '#03111c', fontWeight: 700, fontSize: 13, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
+            <button onClick={copyFiles} disabled={copying} style={{ padding: '9px', borderRadius: 9, background: 'var(--sky)', color: 'var(--app-on-solid)', fontWeight: 700, fontSize: 13, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
               {copying ? t('crossProjectCopyingButton') : t('crossProjectCopyButton').replace('{count}', String(selectedFiles.size)).replace('{plural}', selectedFiles.size > 1 ? 's' : '')}
             </button>
           )}
 
-          {msg && <div style={{ padding: '8px 10px', borderRadius: 8, background: msg.startsWith('✓') ? 'rgba(52,211,153,0.08)' : 'var(--bg2)', border: '1px solid var(--border)', fontSize: 12, color: msg.startsWith('✓') ? '#34D399' : 'var(--text2)' }}>{msg}</div>}
+          {msg && <div style={{ padding: '8px 10px', borderRadius: 8, background: msg.startsWith('✓') ? 'rgba(52,211,153,0.08)' : 'var(--bg2)', border: '1px solid var(--border)', fontSize: 12, color: msg.startsWith('✓') ? 'var(--app-ok)' : 'var(--text2)' }}>{msg}</div>}
         </>
       )}
     </div>

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { AUDIENCES, type AudienceId } from './data'
 
-const s = { card: '#0a0c14', border: 'rgba(255,255,255,0.16)', text: '#e6edf6', muted: '#8b94a7', sky: '#0EA5E9', bg: '#05060a' }
+const s = { card: '#0a0c14', border: 'rgba(255,255,255,0.16)', text: '#e6edf6', muted: '#8b94a7', sky: 'var(--app-accent)', bg: '#05060a' }
 
 const field: React.CSSProperties = {
   width: '100%', padding: '12px 14px', borderRadius: 10, background: s.bg, color: s.text,
@@ -135,11 +135,11 @@ export function ExpoForm({ audience, onAudienceChange }: { audience: AudienceId;
           <input id="expo-email" name="email" type="email" maxLength={120} autoComplete="email" style={field} />
         </div>
       </div>
-      {state === 'error' && <div role="alert" style={{ color: '#f87171', fontSize: 14 }}>{error}</div>}
-      <button type="submit" disabled={state === 'sending'} style={{ padding: '14px 22px', borderRadius: 10, border: 'none', background: s.sky, color: '#03111c', fontSize: 16, fontWeight: 800, cursor: state === 'sending' ? 'wait' : 'pointer', opacity: state === 'sending' ? 0.7 : 1 }}>
+      {state === 'error' && <div role="alert" style={{ color: 'var(--app-bad)', fontSize: 14 }}>{error}</div>}
+      <button type="submit" disabled={state === 'sending'} style={{ padding: '14px 22px', borderRadius: 10, border: 'none', background: s.sky, color: 'var(--app-on-solid)', fontSize: 16, fontWeight: 800, cursor: state === 'sending' ? 'wait' : 'pointer', opacity: state === 'sending' ? 0.7 : 1 }}>
         {state === 'sending' ? 'Sending…' : 'Book 15 minutes at the booth'}
       </button>
-      <p style={{ margin: 0, fontSize: 12, color: '#8797ab', lineHeight: 1.6 }}>
+      <p style={{ margin: 0, fontSize: 12, color: 'var(--app-text-3)', lineHeight: 1.6 }}>
         By booking you agree that we may message you on WhatsApp about your slot. We use your details only to confirm it and to follow up about the expo. If you add an email, you&apos;ll get a confirmation, a reminder before your day, and two short follow-ups after the expo. Every email has an unsubscribe link. We don&apos;t sell or share your details.
       </p>
     </form>

@@ -13,7 +13,7 @@ const ICON: Record<ProjectTarget, string> = { app: '🖥', mobile: '📱', websi
 export function PersonaBlocks({ door, lang, onPickProject }: { door: Door; lang: 'en' | 'hi' | 'gu'; onPickProject: (t: ProjectTarget) => void }) {
   const b = blocksFor(door, lang)
   if (!b) return null
-  const card: React.CSSProperties = { border: '1px solid var(--brand-border-strong)', borderRadius: 16, padding: '20px 22px', background: 'rgba(255,255,255,0.03)', textAlign: 'left', fontFamily: 'inherit', color: 'inherit' }
+  const card: React.CSSProperties = { border: '1px solid var(--brand-border-strong)', borderRadius: 16, padding: '20px 22px', background: 'color-mix(in srgb, var(--app-text) 3%, transparent)', textAlign: 'left', fontFamily: 'inherit', color: 'inherit' }
   return (
     <>
       <section data-sec="projects" className="mk-section" style={{ borderBottom: '1px solid var(--brand-border)' }}>

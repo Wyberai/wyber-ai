@@ -69,7 +69,7 @@ export function FeedbackPanel({ projectId }: { projectId: string }) {
         </p>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--bg-surface, #16181d)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--bg-surface, var(--app-surface))' }}>
         <div>
           <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ide-text)' }}>Feedback mode</div>
           <div style={{ fontSize: 12, color: 'var(--ide-text3)', marginTop: 2 }}>
@@ -77,7 +77,7 @@ export function FeedbackPanel({ projectId }: { projectId: string }) {
           </div>
         </div>
         <button type="button" role="switch" aria-checked={enabled} aria-label="Feedback mode" onClick={toggleFeedbackMode} disabled={toggling}
-          style={{ width: 40, height: 22, borderRadius: 999, border: 'none', cursor: toggling ? 'wait' : 'pointer', background: enabled ? '#0EA5E9' : 'var(--ide-border)', position: 'relative', flexShrink: 0 }}>
+          style={{ width: 40, height: 22, borderRadius: 999, border: 'none', cursor: toggling ? 'wait' : 'pointer', background: enabled ? 'var(--app-accent)' : 'var(--ide-border)', position: 'relative', flexShrink: 0 }}>
           <span style={{ position: 'absolute', top: 2, left: enabled ? 20 : 2, width: 18, height: 18, borderRadius: '50%', background: '#fff', transition: 'left 0.15s' }} />
         </button>
       </div>
@@ -107,7 +107,7 @@ export function FeedbackPanel({ projectId }: { projectId: string }) {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {visible.map(c => (
-            <div key={c.id} style={{ padding: '10px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--bg-surface, #16181d)', opacity: c.resolved ? 0.55 : 1 }}>
+            <div key={c.id} style={{ padding: '10px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--bg-surface, var(--app-surface))', opacity: c.resolved ? 0.55 : 1 }}>
               <div style={{ fontSize: 12, color: 'var(--ide-text)', lineHeight: 1.5, marginBottom: 6 }}>{c.body}</div>
               <div style={{ fontSize: 12, color: 'var(--ide-text3)', marginBottom: 8 }}>
                 {c.author_name || 'Anonymous'} · {c.page_path} · {new Date(c.created_at).toLocaleString()}
@@ -118,7 +118,7 @@ export function FeedbackPanel({ projectId }: { projectId: string }) {
                   {c.resolved ? 'Reopen' : 'Resolve'}
                 </button>
                 <button onClick={() => remove(c.id)}
-                  style={{ padding: '5px 10px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'transparent', color: '#EF4444', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+                  style={{ padding: '5px 10px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--app-bad)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
                   Delete
                 </button>
               </div>

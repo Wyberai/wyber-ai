@@ -2,11 +2,12 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
 const s = {
-  bg: '#05080d', card: '#0d141e', border: 'rgba(255,255,255,0.07)',
-  text: '#fafafa', muted: '#8797ab', dim: '#8797ab',
-  orange: '#f97316', green: '#10b981', yellow: '#f59e0b', sky: '#0EA5E9', red: '#ef4444',
+  bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
+  text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: 'var(--app-text-3)',
+  orange: 'var(--app-warn)', green: '#10b981', yellow: 'var(--app-warn)', sky: 'var(--app-accent)', red: 'var(--app-bad)',
 }
 
 type Draft = {
@@ -97,11 +98,10 @@ export default function OutreachQueuePage() {
   const toggle = (id: string) => setSelected(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
 
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}`, background: 'rgba(9,9,11,0.92)', backdropFilter: 'blur(16px)', position: 'sticky', top: 0, zIndex: 100 }}>
-        <Link href="/gtm" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}><WyberLogo markSize={24} wordmarkSize={14} /></Link>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
+      <AppTopBar>
         <Link href="/gtm" style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>← GTM</Link>
-      </nav>
+      </AppTopBar>
 
       <div style={{ maxWidth: 880, margin: '0 auto', padding: 'clamp(32px,5vw,56px) clamp(16px,4vw,48px)' }}>
         <div style={{ marginBottom: 24 }}>
@@ -117,12 +117,12 @@ export default function OutreachQueuePage() {
           ))}
         </div>
 
-        {notice && <div style={{ marginBottom: 14, padding: '9px 14px', borderRadius: 8, background: notice.startsWith('⚠') ? 'rgba(239,68,68,0.08)' : 'rgba(16,185,129,0.07)', border: `1px solid ${notice.startsWith('⚠') ? 'rgba(239,68,68,0.25)' : 'rgba(16,185,129,0.25)'}`, fontSize: 13, color: notice.startsWith('⚠') ? '#f87171' : s.green }}>{notice}</div>}
+        {notice && <div style={{ marginBottom: 14, padding: '9px 14px', borderRadius: 8, background: notice.startsWith('⚠') ? 'rgba(239,68,68,0.08)' : 'rgba(16,185,129,0.07)', border: `1px solid ${notice.startsWith('⚠') ? 'rgba(239,68,68,0.25)' : 'rgba(16,185,129,0.25)'}`, fontSize: 13, color: notice.startsWith('⚠') ? 'var(--app-bad)' : s.green }}>{notice}</div>}
 
         {tab === 'draft' && items.length > 0 && (
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 14, flexWrap: 'wrap' }}>
             <button onClick={() => setSelected(new Set(items.map(i => i.id)))} style={{ padding: '7px 12px', borderRadius: 7, background: 'transparent', border: `1px solid ${s.border}`, color: s.muted, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Select all</button>
-            <button onClick={() => act('approve', [...selected])} disabled={busy || !selected.size} style={{ padding: '7px 14px', borderRadius: 7, background: s.green, border: 'none', color: '#03111c', fontSize: 12, fontWeight: 700, cursor: 'pointer', opacity: selected.size ? 1 : 0.5 }}>✓ Approve {selected.size || ''}</button>
+            <button onClick={() => act('approve', [...selected])} disabled={busy || !selected.size} style={{ padding: '7px 14px', borderRadius: 7, background: s.green, border: 'none', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, cursor: 'pointer', opacity: selected.size ? 1 : 0.5 }}>✓ Approve {selected.size || ''}</button>
             <button onClick={() => act('reject', [...selected])} disabled={busy || !selected.size} style={{ padding: '7px 14px', borderRadius: 7, background: 'transparent', border: `1px solid rgba(239,68,68,0.4)`, color: s.red, fontSize: 12, fontWeight: 700, cursor: 'pointer', opacity: selected.size ? 1 : 0.5 }}>Reject</button>
             {campaigns.length > 0 && <>
               <select value={pushCampaign} onChange={e => setPushCampaign(e.target.value)} style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: 7, padding: '7px 10px', fontSize: 12, color: s.text, outline: 'none' }}>
@@ -138,7 +138,7 @@ export default function OutreachQueuePage() {
             <select value={pushCampaign} onChange={e => setPushCampaign(e.target.value)} style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, outline: 'none' }}>
               {campaigns.length ? campaigns.map(c => <option key={c.id} value={c.id}>{c.name}</option>) : <option value="">No campaigns yet</option>}
             </select>
-            <button onClick={push} disabled={busy || !pushCampaign} style={{ padding: '8px 16px', borderRadius: 7, background: s.orange, border: 'none', color: '#03111c', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+            <button onClick={push} disabled={busy || !pushCampaign} style={{ padding: '8px 16px', borderRadius: 7, background: s.orange, border: 'none', color: 'var(--app-text)', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
               {busy ? 'Pushing…' : 'Push approved → provider (paused)'}
             </button>
           </div>
@@ -163,7 +163,7 @@ export default function OutreachQueuePage() {
                           </div>
                           {tab === 'draft' && !isEditing && (
                             <div style={{ display: 'flex', gap: 6 }}>
-                              <button onClick={() => act('approve', [d.id])} style={{ padding: '5px 12px', borderRadius: 6, background: s.green, border: 'none', color: '#03111c', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>✓</button>
+                              <button onClick={() => act('approve', [d.id])} style={{ padding: '5px 12px', borderRadius: 6, background: s.green, border: 'none', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>✓</button>
                               <button onClick={() => { setEditing(d.id); setEditSubject(d.subject); setEditBody(d.body) }} style={{ padding: '5px 12px', borderRadius: 6, background: 'transparent', border: `1px solid ${s.border}`, color: s.muted, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Edit</button>
                               <button onClick={() => act('reject', [d.id])} style={{ padding: '5px 12px', borderRadius: 6, background: 'transparent', border: `1px solid rgba(239,68,68,0.35)`, color: s.red, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>✕</button>
                             </div>
@@ -172,10 +172,10 @@ export default function OutreachQueuePage() {
                         <div style={{ fontSize: 11, color: s.yellow, marginBottom: 8 }}>◈ Signal: {d.signal || '—'}</div>
                         {isEditing ? (
                           <div>
-                            <input value={editSubject} onChange={e => setEditSubject(e.target.value)} style={{ width: '100%', background: '#0c0c0e', border: `1px solid ${s.border}`, borderRadius: 8, padding: '8px 10px', fontSize: 13, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }} />
-                            <textarea value={editBody} onChange={e => setEditBody(e.target.value)} rows={6} style={{ width: '100%', background: '#0c0c0e', border: `1px solid ${s.border}`, borderRadius: 8, padding: '8px 10px', fontSize: 13, color: s.text, fontFamily: 'inherit', outline: 'none', resize: 'vertical' }} />
+                            <input value={editSubject} onChange={e => setEditSubject(e.target.value)} style={{ width: '100%', background: 'var(--app-surface)', border: `1px solid ${s.border}`, borderRadius: 8, padding: '8px 10px', fontSize: 13, color: s.text, fontFamily: 'inherit', outline: 'none', marginBottom: 8 }} />
+                            <textarea value={editBody} onChange={e => setEditBody(e.target.value)} rows={6} style={{ width: '100%', background: 'var(--app-surface)', border: `1px solid ${s.border}`, borderRadius: 8, padding: '8px 10px', fontSize: 13, color: s.text, fontFamily: 'inherit', outline: 'none', resize: 'vertical' }} />
                             <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-                              <button onClick={() => saveEdit(d.id)} disabled={busy} style={{ padding: '6px 14px', borderRadius: 6, background: s.green, border: 'none', color: '#03111c', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Save + approve</button>
+                              <button onClick={() => saveEdit(d.id)} disabled={busy} style={{ padding: '6px 14px', borderRadius: 6, background: s.green, border: 'none', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Save + approve</button>
                               <button onClick={() => setEditing(null)} style={{ padding: '6px 14px', borderRadius: 6, background: 'transparent', border: `1px solid ${s.border}`, color: s.muted, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Cancel</button>
                             </div>
                           </div>

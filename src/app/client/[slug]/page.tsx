@@ -67,7 +67,7 @@ export default async function ClientDeliveryPage({ params }: { params: Promise<{
   // engagement ends.
   if (!client || client.status !== 'active') notFound()
 
-  const brand = SAFE_COLOR.test(client.brand_color ?? '') ? client.brand_color : '#0EA5E9'
+  const brand = SAFE_COLOR.test(client.brand_color ?? '') ? client.brand_color : 'var(--app-accent)'
   const ink = readableOn(brand)
   const unlocked = isUnlocked(slug, client.portal_passcode_hash, (await cookies()).get(unlockCookieName(slug))?.value)
 
@@ -76,11 +76,11 @@ export default async function ClientDeliveryPage({ params }: { params: Promise<{
   const profile = publicProfile(await loadAgencyProfile(db, { owner_id: client.owner_id, org_id: client.org_id }))
 
   const header = (
-    <nav style={{ borderBottom: '1px solid #14202e', background: '#0a1018', borderTop: `3px solid ${brand}`, padding: '0 32px', minHeight: 64, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+    <nav style={{ borderBottom: '1px solid var(--app-line)', background: 'var(--app-surface)', borderTop: `3px solid ${brand}`, padding: '0 32px', minHeight: 64, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
       {client.logo_url && <img src={client.logo_url} alt="" style={{ height: 28, width: 'auto' }} />}
-      <div style={{ fontSize: 17, fontWeight: 800, color: '#fff', letterSpacing: '-0.03em' }}>{client.name}</div>
+      <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--app-text)', letterSpacing: '-0.03em' }}>{client.name}</div>
       {profile?.business_name && (
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#8797ab' }}>
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--app-text-3)' }}>
           {profile.logo_url && <img src={profile.logo_url} alt="" style={{ height: 20, width: 'auto' }} />}
           <span>Delivered by <strong style={{ color: '#c7d1de', fontWeight: 600 }}>{profile.business_name}</strong></span>
         </div>
@@ -89,11 +89,11 @@ export default async function ClientDeliveryPage({ params }: { params: Promise<{
   )
 
   const footer = profile && (profile.business_name || profile.support_email || profile.website) ? (
-    <footer style={{ borderTop: '1px solid #14202e', padding: '24px 32px 40px', textAlign: 'center', fontSize: 12, color: '#8797ab', lineHeight: 1.8 }}>
+    <footer style={{ borderTop: '1px solid var(--app-line)', padding: '24px 32px 40px', textAlign: 'center', fontSize: 12, color: 'var(--app-text-3)', lineHeight: 1.8 }}>
       {profile.business_name && <div style={{ color: '#c7d1de', fontWeight: 600 }}>{profile.business_name}</div>}
       <div>
-        {[profile.website && <a key="w" href={profile.website} target="_blank" rel="noreferrer noopener" style={{ color: '#8797ab' }}>{profile.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>,
-          profile.support_email && <a key="e" href={`mailto:${profile.support_email}`} style={{ color: '#8797ab' }}>{profile.support_email}</a>,
+        {[profile.website && <a key="w" href={profile.website} target="_blank" rel="noreferrer noopener" style={{ color: 'var(--app-text-3)' }}>{profile.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>,
+          profile.support_email && <a key="e" href={`mailto:${profile.support_email}`} style={{ color: 'var(--app-text-3)' }}>{profile.support_email}</a>,
           profile.phone && <span key="p">{profile.phone}</span>].filter(Boolean).reduce<React.ReactNode[]>((acc, el, i) => (i ? [...acc, ' · ', el] : [el]), [])}
       </div>
       {profile.address && <div style={{ whiteSpace: 'pre-line' }}>{profile.address}</div>}
@@ -103,11 +103,11 @@ export default async function ClientDeliveryPage({ params }: { params: Promise<{
 
   if (!unlocked) {
     return (
-      <div style={{ minHeight: '100vh', background: '#05080d', fontFamily: 'var(--font-display, system-ui)', color: '#e8eef7' }}>
+      <div style={{ minHeight: '100vh', background: 'var(--app-bg)', fontFamily: 'var(--font-display, system-ui)', color: 'var(--app-text)' }}>
         {header}
         <main style={{ maxWidth: 900, margin: '0 auto', padding: '72px 32px' }}>
-          <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.04em', color: '#fff', textAlign: 'center', margin: '0 0 8px' }}>This page is protected</h1>
-          <p style={{ color: '#9aa8bb', fontSize: 14, textAlign: 'center', margin: '0 0 28px' }}>Enter the passcode you were given to see your project.</p>
+          <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.04em', color: 'var(--app-text)', textAlign: 'center', margin: '0 0 8px' }}>This page is protected</h1>
+          <p style={{ color: 'var(--app-text-2)', fontSize: 14, textAlign: 'center', margin: '0 0 28px' }}>Enter the passcode you were given to see your project.</p>
           <PasscodeGate slug={slug} brand={brand} ink={ink} />
         </main>
       </div>
@@ -136,28 +136,28 @@ export default async function ClientDeliveryPage({ params }: { params: Promise<{
   const approved = deliverables.filter(d => d.review_status === 'approved').length
 
   return (
-    <div style={{ minHeight: '100vh', background: '#05080d', fontFamily: 'var(--font-display, system-ui)', color: '#e8eef7' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--app-bg)', fontFamily: 'var(--font-display, system-ui)', color: 'var(--app-text)' }}>
       <ViewBeacon slug={slug} />
       {header}
 
       <main style={{ maxWidth: 900, margin: '0 auto', padding: '56px 32px 80px' }}>
-        <h1 style={{ fontSize: 30, fontWeight: 800, letterSpacing: '-0.04em', color: '#fff', margin: '0 0 12px' }}>
+        <h1 style={{ fontSize: 30, fontWeight: 800, letterSpacing: '-0.04em', color: 'var(--app-text)', margin: '0 0 12px' }}>
           Your build{deliverables.length !== 1 ? 's' : ''}
         </h1>
         {client.intro_text && (
-          <p style={{ color: '#9aa8bb', fontSize: 15, lineHeight: 1.7, margin: '0 0 24px', maxWidth: 640 }}>{client.intro_text}</p>
+          <p style={{ color: 'var(--app-text-2)', fontSize: 15, lineHeight: 1.7, margin: '0 0 24px', maxWidth: 640 }}>{client.intro_text}</p>
         )}
         {deliverables.length > 1 && (
-          <p style={{ color: '#8797ab', fontSize: 13, margin: '0 0 32px' }}>{approved} of {deliverables.length} approved</p>
+          <p style={{ color: 'var(--app-text-3)', fontSize: 13, margin: '0 0 32px' }}>{approved} of {deliverables.length} approved</p>
         )}
 
         {(updates ?? []).length > 0 && (
           <section aria-labelledby="portal-updates" style={{ margin: '0 0 40px' }}>
-            <h2 id="portal-updates" style={{ fontSize: 12, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 14px' }}>Latest updates</h2>
-            <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 14, borderLeft: '1px solid #1b2a3b', paddingLeft: 18 }}>
+            <h2 id="portal-updates" style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 14px' }}>Latest updates</h2>
+            <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 14, borderLeft: '1px solid var(--app-line)', paddingLeft: 18 }}>
               {(updates ?? []).map(u => (
                 <li key={u.id}>
-                  <div style={{ fontSize: 12, color: '#5d6d82', marginBottom: 2 }}>{day(u.created_at)}</div>
+                  <div style={{ fontSize: 12, color: 'var(--app-text-3)', marginBottom: 2 }}>{day(u.created_at)}</div>
                   <div style={{ fontSize: 14, color: '#c7d1de', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{u.body}</div>
                 </li>
               ))}
@@ -167,7 +167,7 @@ export default async function ClientDeliveryPage({ params }: { params: Promise<{
 
         {(quotes ?? []).length > 0 && (
           <section aria-labelledby="portal-quotes" style={{ margin: '0 0 40px' }}>
-            <h2 id="portal-quotes" style={{ fontSize: 12, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 14px' }}>{(quotes ?? []).length > 1 ? 'Quotes' : 'Quote'}</h2>
+            <h2 id="portal-quotes" style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 14px' }}>{(quotes ?? []).length > 1 ? 'Quotes' : 'Quote'}</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {(quotes as unknown as QuoteView[]).map(q => (
                 <QuoteCard key={q.id} slug={slug} business={profile} clientName={client.name} quote={{ ...q, total: Number(q.total), payment_instructions: q.status === 'sent' || q.status === 'declined' ? null : q.payment_instructions, payment_url: q.status === 'sent' || q.status === 'declined' ? null : q.payment_url }} brand={brand} ink={ink} />
@@ -177,32 +177,32 @@ export default async function ClientDeliveryPage({ params }: { params: Promise<{
         )}
 
         {deliverables.length === 0 ? (
-          <p style={{ color: '#8797ab', fontSize: 14 }}>Nothing shared yet — check back soon.</p>
+          <p style={{ color: 'var(--app-text-3)', fontSize: 14 }}>Nothing shared yet — check back soon.</p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {deliverables.map(d => {
               const project = d.projects!
               const liveUrl = liveUrlFor(project)
               return (
-                <div key={d.id} style={{ background: '#0d141e', border: '1px solid #1b2a3b', borderRadius: 14, padding: 24, display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
+                <div key={d.id} style={{ background: 'var(--app-surface)', border: '1px solid var(--app-line)', borderRadius: 14, padding: 24, display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
                   {project.thumbnail_url && (
-                    <img src={project.thumbnail_url} alt="" style={{ width: 140, height: 90, objectFit: 'cover', borderRadius: 9, border: '1px solid #1b2a3b', flexShrink: 0 }} />
+                    <img src={project.thumbnail_url} alt="" style={{ width: 140, height: 90, objectFit: 'cover', borderRadius: 9, border: '1px solid var(--app-line)', flexShrink: 0 }} />
                   )}
                   <div style={{ flex: 1, minWidth: 220 }}>
-                    <div style={{ fontSize: 17, fontWeight: 700, color: '#fff', marginBottom: 4 }}>
+                    <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--app-text)', marginBottom: 4 }}>
                       {d.headline || project.name}
-                      {d.delivered_at && <span style={{ marginLeft: 10, fontSize: 12, fontWeight: 700, color: '#22c55e' }}>Delivered {day(d.delivered_at)}</span>}
+                      {d.delivered_at && <span style={{ marginLeft: 10, fontSize: 12, fontWeight: 700, color: 'var(--app-ok)' }}>Delivered {day(d.delivered_at)}</span>}
                     </div>
-                    {d.description && <p style={{ fontSize: 13, color: '#8797ab', lineHeight: 1.6, margin: 0 }}>{d.description}</p>}
+                    {d.description && <p style={{ fontSize: 13, color: 'var(--app-text-3)', lineHeight: 1.6, margin: 0 }}>{d.description}</p>}
                     {d.delivered_at && d.handover_note && client.portal_passcode_hash && (
-                      <div style={{ marginTop: 12, padding: '12px 14px', background: '#0a1018', border: '1px solid #14202e', borderRadius: 9 }}>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>Handover notes</div>
+                      <div style={{ marginTop: 12, padding: '12px 14px', background: 'var(--app-surface)', border: '1px solid var(--app-line)', borderRadius: 9 }}>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>Handover notes</div>
                         <div style={{ fontSize: 14, color: '#c7d1de', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{d.handover_note}</div>
                       </div>
                     )}
                   </div>
                   {d.preview_enabled && d.preview_token && (
-                    <a href={`/preview/${d.preview_token}`} target="_blank" rel="noopener" style={{ padding: '10px 20px', borderRadius: 9, background: liveUrl ? 'transparent' : brand, color: liveUrl ? '#e8eef7' : ink, border: liveUrl ? '1px solid #1b2a3b' : 'none', fontSize: 13, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+                    <a href={`/preview/${d.preview_token}`} target="_blank" rel="noopener" style={{ padding: '10px 20px', borderRadius: 9, background: liveUrl ? 'transparent' : brand, color: liveUrl ? 'var(--app-text)' : ink, border: liveUrl ? '1px solid #1b2a3b' : 'none', fontSize: 13, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>
                       View preview →
                     </a>
                   )}

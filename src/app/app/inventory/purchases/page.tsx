@@ -56,17 +56,17 @@ export default function PurchasesPage() {
         <div style={{ background: "#fff", borderRadius: 12, padding: "18px 20px", border: "1px solid #e2e8f0", borderTop: "3px solid #dc2626" }}>
           <div style={{ color: "#64748b", fontSize: 12, fontWeight: 500, marginBottom: 6, textTransform: "uppercase" }}>Duplicate POs</div>
           <div style={{ fontSize: 28, fontWeight: 700, color: "#dc2626" }}>{orders.filter(o => o.duplicate).length}</div>
-          <div style={{ color: "#94a3b8", fontSize: 12, marginTop: 4 }}>Flagged for review</div>
+          <div style={{ color: "#64748b", fontSize: 12, marginTop: 4 }}>Flagged for review</div>
         </div>
         <div style={{ background: "#fff", borderRadius: 12, padding: "18px 20px", border: "1px solid #e2e8f0", borderTop: "3px solid #f59e0b" }}>
           <div style={{ color: "#64748b", fontSize: 12, fontWeight: 500, marginBottom: 6, textTransform: "uppercase" }}>At-Risk Exposure</div>
-          <div style={{ fontSize: 28, fontWeight: 700, color: "#d97706" }}>{fmtINR(totalExposure)}</div>
-          <div style={{ color: "#94a3b8", fontSize: 12, marginTop: 4 }}>Potential excess spend</div>
+          <div style={{ fontSize: 28, fontWeight: 700, color: "#b45309" }}>{fmtINR(totalExposure)}</div>
+          <div style={{ color: "#64748b", fontSize: 12, marginTop: 4 }}>Potential excess spend</div>
         </div>
         <div style={{ background: "#fff", borderRadius: 12, padding: "18px 20px", border: "1px solid #e2e8f0", borderTop: "3px solid #16a34a" }}>
           <div style={{ color: "#64748b", fontSize: 12, fontWeight: 500, marginBottom: 6, textTransform: "uppercase" }}>Blocked / Saved</div>
-          <div style={{ fontSize: 28, fontWeight: 700, color: "#16a34a" }}>{fmtINR(savings)}</div>
-          <div style={{ color: "#94a3b8", fontSize: 12, marginTop: 4 }}>From blocked orders</div>
+          <div style={{ fontSize: 28, fontWeight: 700, color: "#15803d" }}>{fmtINR(savings)}</div>
+          <div style={{ color: "#64748b", fontSize: 12, marginTop: 4 }}>From blocked orders</div>
         </div>
       </div>
 
@@ -85,7 +85,7 @@ export default function PurchasesPage() {
       </div>
 
       {loading ? (
-        <div style={{ textAlign: "center", padding: 80, color: "#94a3b8" }}>Loading from SAP...</div>
+        <div style={{ textAlign: "center", padding: 80, color: "#64748b" }}>Loading from SAP...</div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {displayed.map(order => {
@@ -96,7 +96,7 @@ export default function PurchasesPage() {
                 background: "#fff",
                 borderRadius: 12,
                 border: `1px solid ${isDup && !state ? "#fed7aa" : state === "blocked" ? "#bbf7d0" : "#e2e8f0"}`,
-                borderLeft: isDup ? `4px solid ${state === "blocked" ? "#22c55e" : state === "overridden" ? "#94a3b8" : "#f97316"}` : "4px solid transparent",
+                borderLeft: isDup ? `4px solid ${state === "blocked" ? "#22c55e" : state === "overridden" ? "#64748b" : "#f97316"}` : "4px solid transparent",
                 padding: "18px 20px",
                 boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
                 opacity: state === "blocked" ? 0.7 : 1,
@@ -126,7 +126,7 @@ export default function PurchasesPage() {
                     <div style={{ fontWeight: 700, fontSize: 18, color: isDup && !state ? "#dc2626" : "#0f172a" }}>
                       {fmtINR(order.netPrice)}
                     </div>
-                    <div style={{ color: "#94a3b8", fontSize: 11, marginTop: 2 }}>Created: {order.createdAt}</div>
+                    <div style={{ color: "#64748b", fontSize: 11, marginTop: 2 }}>Created: {order.createdAt}</div>
                   </div>
                 </div>
 
@@ -155,7 +155,7 @@ export default function PurchasesPage() {
                       </div>
                     )}
                     {state === "blocked" && (
-                      <div style={{ marginTop: 10, color: "#16a34a", fontWeight: 600, fontSize: 13 }}>✓ This PO is blocked — procurement team notified.</div>
+                      <div style={{ marginTop: 10, color: "#15803d", fontWeight: 600, fontSize: 13 }}>✓ This PO is blocked — procurement team notified.</div>
                     )}
                     {state === "overridden" && (
                       <div style={{ marginTop: 10, color: "#64748b", fontSize: 13 }}>Override recorded. PO will proceed to approval workflow.</div>

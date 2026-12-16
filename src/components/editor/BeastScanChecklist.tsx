@@ -10,9 +10,9 @@ export type ChecklistItem = { id: string; label: string };
 export type ChecklistResult = { id: string; status: 'pass' | 'warn' | 'fail'; detail: string };
 
 const STATUS_STYLE: Record<ChecklistResult['status'], { color: string; icon: string }> = {
-  pass: { color: '#34D399', icon: '✓' },
-  warn: { color: '#F5A623', icon: '!' },
-  fail: { color: '#F0524B', icon: '✕' },
+  pass: { color: 'var(--app-ok)', icon: '✓' },
+  warn: { color: 'var(--app-warn)', icon: '!' },
+  fail: { color: 'var(--app-bad)', icon: '✕' },
 };
 
 /**
@@ -54,15 +54,15 @@ export function BeastScanChecklist({
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: compact ? 9 : 10, fontWeight: 700,
                 background: style ? style.color : 'transparent',
-                color: style ? '#000' : 'var(--ide-text3, #44445A)',
-                border: style ? 'none' : '1.5px solid var(--ide-border, #2A2A35)',
+                color: style ? 'var(--app-on-solid)' : 'var(--ide-text3, #44445A)',
+                border: style ? 'none' : '1.5px solid var(--ide-border, var(--app-raised))',
                 animation: isNext ? 'beast-checklist-pulse 0.9s ease-in-out infinite' : 'none',
               }}>
                 {style ? style.icon : ''}
               </span>
               <span style={{
                 fontSize: compact ? 11 : 12.5, fontWeight: result ? 600 : 400,
-                color: result ? 'var(--ide-text, #EEEEF4)' : 'var(--ide-text2, #7878A0)',
+                color: result ? 'var(--ide-text, var(--app-text))' : 'var(--ide-text2, var(--app-text-3))',
               }}>
                 {item.label}
               </span>

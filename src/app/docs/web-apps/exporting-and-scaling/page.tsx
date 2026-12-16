@@ -15,7 +15,7 @@ export default function Page() {
       ]}
     >
       <DocSection title="When to export">
-        <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
+        <p style={{ fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7 }}>
           Most projects run fine on Wyber indefinitely. Consider exporting when you need infrastructure
           Wyber doesn't provide directly — custom backend logic outside Supabase, a different hosting
           region, dedicated compute, or you simply want a second copy of the code under your own control.
@@ -25,32 +25,32 @@ export default function Page() {
       <DocSection title="Step-by-step">
         <Steps>
           <Step n={1} title="Export the project">
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
+            <p style={{ fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7 }}>
               From the editor, go to <strong>Settings → Export</strong> and choose <strong>Download ZIP</strong>.
               Every export is run through the same sanitization pass used before every Wyber publish, so the
-              ZIP is guaranteed to include a working entry point, complete <code style={{ background: 'rgba(255,255,255,0.08)', padding: '1px 5px', borderRadius: 4, fontSize: 12 }}>package.json</code>, and no missing imports.
+              ZIP is guaranteed to include a working entry point, complete <code style={{ background: 'color-mix(in srgb, var(--app-text) 8%, transparent)', padding: '1px 5px', borderRadius: 4, fontSize: 12 }}>package.json</code>, and no missing imports.
             </p>
           </Step>
           <Step n={2} title="Move Supabase credentials to env vars">
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
-              If your project uses Supabase, the exported <code style={{ background: 'rgba(255,255,255,0.08)', padding: '1px 5px', borderRadius: 4, fontSize: 12 }}>WYBER_EXPORT.md</code> tells
-              you exactly which values to move into <code style={{ background: 'rgba(255,255,255,0.08)', padding: '1px 5px', borderRadius: 4, fontSize: 12 }}>VITE_SUPABASE_URL</code> /{' '}
-              <code style={{ background: 'rgba(255,255,255,0.08)', padding: '1px 5px', borderRadius: 4, fontSize: 12 }}>VITE_SUPABASE_ANON_KEY</code>. The anon key is safe to ship to the
+            <p style={{ fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7 }}>
+              If your project uses Supabase, the exported <code style={{ background: 'color-mix(in srgb, var(--app-text) 8%, transparent)', padding: '1px 5px', borderRadius: 4, fontSize: 12 }}>WYBER_EXPORT.md</code> tells
+              you exactly which values to move into <code style={{ background: 'color-mix(in srgb, var(--app-text) 8%, transparent)', padding: '1px 5px', borderRadius: 4, fontSize: 12 }}>VITE_SUPABASE_URL</code> /{' '}
+              <code style={{ background: 'color-mix(in srgb, var(--app-text) 8%, transparent)', padding: '1px 5px', borderRadius: 4, fontSize: 12 }}>VITE_SUPABASE_ANON_KEY</code>. The anon key is safe to ship to the
               client — your Row Level Security policies are the real access boundary, not the key itself.
             </p>
           </Step>
           <Step n={3} title="Build locally to verify">
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
+            <p style={{ fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7 }}>
               Unzip, then run:
             </p>
-            <pre style={{ background: 'rgba(255,255,255,0.06)', padding: '12px 16px', borderRadius: 8, fontSize: 13, color: 'rgba(255,255,255,0.85)', overflowX: 'auto' }}>
+            <pre style={{ background: 'color-mix(in srgb, var(--app-text) 6%, transparent)', padding: '12px 16px', borderRadius: 8, fontSize: 13, color: 'color-mix(in srgb, var(--app-text) 85%, transparent)', overflowX: 'auto' }}>
 {`npm install
 npm run build   # should complete with no errors
 npm run dev`}
             </pre>
           </Step>
           <Step n={4} title="Deploy and cut over DNS">
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
+            <p style={{ fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7 }}>
               Deploy the built output to your host of choice (Vercel, Netlify, your own server). If you had
               a custom domain pointed at Wyber, update the DNS record at your registrar to point at the new
               host. There's no downtime requirement on Wyber's side — your old published URL keeps working
@@ -65,9 +65,9 @@ npm run dev`}
         same sanitized files directly to a repo under your account.
       </Note>
 
-      <div style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between' }}>
-        <Link href="/docs/web-apps/custom-domains" style={{ fontSize: 13, color: '#0EA5E9', textDecoration: 'none', fontWeight: 600 }}>← Custom domains</Link>
-        <Link href="/docs/mobile-apps/generating" style={{ fontSize: 13, color: '#0EA5E9', textDecoration: 'none', fontWeight: 600 }}>Next: Generating a mobile app →</Link>
+      <div style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', display: 'flex', justifyContent: 'space-between' }}>
+        <Link href="/docs/web-apps/custom-domains" style={{ fontSize: 13, color: 'var(--app-accent)', textDecoration: 'none', fontWeight: 600 }}>← Custom domains</Link>
+        <Link href="/docs/mobile-apps/generating" style={{ fontSize: 13, color: 'var(--app-accent)', textDecoration: 'none', fontWeight: 600 }}>Next: Generating a mobile app →</Link>
       </div>
     </DocsPage>
   )

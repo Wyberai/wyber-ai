@@ -6,6 +6,8 @@ import { ExampleDashboard } from './ExampleDashboard'
 import { WidgetPicker } from './WidgetPicker'
 import { CsvDashboardPreview } from './CsvDashboardPreview'
 import { buildCosts, editCost } from '@/lib/pricing-facts'
+import { Navbar } from '@/components/shared/Navbar';
+import { Footer } from '@/components/shared/Footer';
 
 // Standalone ad/outbound landing page — distinct from the /build/ecommerce-seller-dashboard
 // pSEO page. That page targets organic search; this one is built for paid traffic and cold
@@ -19,7 +21,7 @@ export const metadata: Metadata = {
 }
 
 const s = { bg: 'var(--brand-bg)', card: 'var(--brand-bg-raised)', border: 'var(--brand-border)', text: 'var(--brand-text)', muted: 'var(--brand-text-dim)', dim: 'var(--brand-text-faint)' }
-const color = '#0EA5E9'
+const color = 'var(--app-accent)'
 
 const DEFAULT_PROMPT =
   'Build an ecommerce seller dashboard web app: an Orders page to log sales from any channel (Amazon, Shopify, Etsy, or custom) with channel, sale price, fee, and cost attached; a Products page tracking stock shared across channels with a low-stock indicator; a Margin page showing profit per order by channel and month; and a Dashboard page summarizing revenue, margin, and channel breakdown.'
@@ -47,22 +49,17 @@ export default function EcommerceDashboardLanding() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* Minimal nav — no distracting exits on a paid-traffic landing page */}
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}` }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}>
-          <WyberLogo markSize={22} wordmarkSize={14} />
-        </Link>
-        <Link href="/signup" style={{ padding: '7px 16px', borderRadius: 8, background: color, color: '#03111c', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>Try free →</Link>
-      </nav>
+      <Navbar />
 
       <div style={{ maxWidth: 780, margin: '0 auto', padding: 'clamp(32px,6vw,72px) clamp(16px,4vw,48px) clamp(48px,8vw,96px)' }}>
 
         {/* Hero — leads with the pain point, not the tool */}
         <header style={{ textAlign: 'center', marginBottom: 44 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 20, background: `${color}18`, border: `1px solid ${color}30`, fontSize: 11, fontWeight: 700, color, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 20 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 20, background: `color-mix(in srgb, ${color} 9%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 19%, transparent)`, fontSize: 11, fontWeight: 700, color, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 20 }}>
             For sellers on Amazon, Shopify & Etsy
           </div>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(28px,5vw,46px)', fontWeight: 800, letterSpacing: '-0.04em', margin: '0 0 16px', lineHeight: 1.15 }}>
@@ -72,7 +69,7 @@ export default function EcommerceDashboardLanding() {
             See what one dashboard could look like below — then pick exactly what yours should track.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <a href="#example" style={{ padding: '13px 28px', borderRadius: 10, background: color, color: '#03111c', fontSize: 15, fontWeight: 700, textDecoration: 'none' }}>See it built out ↓</a>
+            <a href="#example" style={{ padding: '13px 28px', borderRadius: 10, background: color, color: 'var(--app-on-solid)', fontSize: 15, fontWeight: 700, textDecoration: 'none' }}>See it built out ↓</a>
             <a href="#build" style={{ padding: '13px 28px', borderRadius: 10, background: 'transparent', border: `1px solid ${s.border}`, color: s.muted, fontSize: 15, fontWeight: 600, textDecoration: 'none' }}>Skip to building →</a>
           </div>
         </header>
@@ -101,7 +98,7 @@ export default function EcommerceDashboardLanding() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 16 }}>
             {FEATURES.map((f, i) => (
               <div key={i} style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: 12, padding: '20px 22px' }}>
-                <div style={{ width: 28, height: 28, borderRadius: 8, background: `${color}18`, color, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12, fontSize: 14 }}>✓</div>
+                <div style={{ width: 28, height: 28, borderRadius: 8, background: `color-mix(in srgb, ${color} 9%, transparent)`, color, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12, fontSize: 14 }}>✓</div>
                 <div style={{ fontSize: 14, fontWeight: 700, color: s.text, marginBottom: 6 }}>{f.title}</div>
                 <div style={{ fontSize: 13, color: s.muted, lineHeight: 1.6 }}>{f.desc}</div>
               </div>
@@ -140,6 +137,7 @@ export default function EcommerceDashboardLanding() {
         </div>
       </div>
       <style>{` details summary::-webkit-details-marker{display:none}`}</style>
+    <Footer />
     </div>
   )
 }
