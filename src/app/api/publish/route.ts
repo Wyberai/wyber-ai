@@ -24,6 +24,9 @@ import { rateLimit } from '@/lib/rate-limit'
 import { injectPwa } from '@/lib/pwa/install-snippet'
 import { injectAnalytics } from '@/lib/analytics/track-snippet'
 import { injectFormSender } from '@/lib/app-connect/snippet'
+import { storeActionList, actionsPath, siteTools, storeFacts, factsPath } from '@/lib/agent-ready/store'
+import { conciergePath } from '@/lib/agent-ready/concierge/settings'
+import { injectWebMcp } from '@/lib/agent-ready/webmcp'
 import { readChoices, anyOn, FORMS_SERVICE } from '@/lib/app-connect/destinations'
 import { injectComments } from '@/lib/feedback/comment-snippet'
 import { extractThemeColor, BRAND_THEME_COLOR } from '@/lib/pwa/manifest'
@@ -367,9 +370,10 @@ export async function POST(req: NextRequest) {
     fixedHtml = injectPwa(fixedHtml, { themeColor: extractThemeColor(fixedHtml) || BRAND_THEME_COLOR })
     fixedHtml = injectAnalytics(fixedHtml, { projectId, publicPath: `/app/${subdomain}` })
     // Only when the owner has switched a service on does the app pass form entries anywhere.
+    let formsConnected = false
     try {
       const { data: forms } = await createServiceClient().from('project_connectors').select('config').eq('project_id', projectId).eq('user_id', project.user_id).eq('service', FORMS_SERVICE).maybeSingle()
-      if (anyOn(readChoices(forms?.config))) fixedHtml = injectFormSender(fixedHtml, projectId)
+      if (anyOn(readChoices(forms?.config))) { fixedHtml = injectFormSender(fixedHtml, projectId); formsConnected = true; fixedHtml = injectWebMcp(fixedHtml, projectId, siteTools(projectId, (projectFiles || {}) as Record<string, { content?: string }>, true)) }
     } catch (e) { console.error('[publish] form sender left out', e) }
     if (project.feedback_mode_enabled) {
       fixedHtml = injectComments(fixedHtml, { projectId, publicPath: `/app/${subdomain}` })
@@ -399,6 +403,9 @@ export async function POST(req: NextRequest) {
     }
 
     const publishedUrl = `https://wyberai.com/app/${subdomain}`
+
+    // What an assistant may do on this site, listed from its source. Best effort: never stops a publish.
+    await storeActionList(admin, { projectId, name: project.name || 'This site', url: publishedUrl, html: fixedHtml, files: (projectFiles || {}) as Record<string, { content?: string }>, connected: formsConnected })
 
     // Update project
     await admin
@@ -460,6 +467,8 @@ export async function POST(req: NextRequest) {
           if (snapshot) logSlopShadow(projectId, project.project_type, snapshot, publishedUrl) // log only, off unless SLOP_SHADOW=on
           if (snapshot) {
             await admin.storage.from('published-apps').upload(`${projectId}/snapshot.html`, snapshot, { contentType: 'text/html', upsert: true })
+            // What the page says about the business (contact, hours, prices), read from the same snapshot. Best effort.
+            await storeFacts(admin, { projectId, url: publishedUrl, html: htmlForSnapshot, snapshot })
           } else {
             // Rendered, but with too little text to be useful: say so instead of leaving nothing to read.
             console.error('[publish] snapshot empty: page rendered fewer than 80 characters of text')
@@ -511,6 +520,9 @@ export async function DELETE(req: NextRequest) {
       `${projectId}/previous.html`,
       `${projectId}/snapshot.html`,
       `${projectId}/snapshot.error.txt`,
+      actionsPath(projectId),
+      factsPath(projectId),
+      conciergePath(projectId),
       `${projectId}/icon-192.png`,
       `${projectId}/icon-512.png`,
     ])

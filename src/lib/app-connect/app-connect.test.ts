@@ -118,7 +118,7 @@ describe('the owner’s settings', () => {
   })
   it('puts the sender into a published app only when something is on', () => {
     const publish = readFileSync('src/app/api/publish/route.ts', 'utf8')
-    expect(publish).toContain('if (anyOn(readChoices(forms?.config))) fixedHtml = injectFormSender(')
+    expect(publish).toContain('if (anyOn(readChoices(forms?.config))) { fixedHtml = injectFormSender(fixedHtml, projectId); formsConnected = true;')
     expect(injectFormSender(injectFormSender('<body></body>', PID), PID).match(/wyber-forms/g)).toHaveLength(1)
     expect(DESTINATIONS).toHaveLength(4)
   })
