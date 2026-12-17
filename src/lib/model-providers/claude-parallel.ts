@@ -24,13 +24,15 @@
  * credits the request already deducted rather than introducing new pricing.
  */
 import Anthropic from '@anthropic-ai/sdk'
+import { ownKeyAware } from '@/lib/own-key-context'
 import { planPages, retrieve, fetchTemplateFiles } from '@/lib/template-library'
 import type { TemplateFramework, PageSpec, TemplateFiles } from '@/lib/template-library/types'
 import { toolCallToTag } from './openai-coding'
 import type { CodeGenInput, CodeGenResult } from './types'
 import { CODE_MODEL } from '@/lib/models'
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
+// ownKeyAware: a request running on the person's own Claude key uses that key here too (see src/lib/own-key-context.ts).
+const client = ownKeyAware(new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! }))
 
 // Sonnet, not Opus or Haiku. This used to default to Haiku 4.5, which ignored
 // the Wyber UI kit (bare Tailwind, plain cards, default font — build

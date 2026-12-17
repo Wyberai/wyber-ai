@@ -22,7 +22,16 @@ export const JOBS: Job[] = [
   { path: '/api/cron/ops-agents', cron: '15 */3 * * *', name: 'Company agents', what: 'The agents write new drafts for your approval. Nothing is sent.', touchesCustomers: false },
   { path: '/api/cron/security-rescan', cron: '0 3 * * *', name: 'Security rescan', what: 'Re-checks published apps for security problems.', touchesCustomers: true },
   { path: '/api/cron/consultation-reminders', cron: '*/15 * * * *', name: 'Consultation reminders', what: 'Reminds people about consultation calls they booked.', touchesCustomers: true },
+  { path: '/api/cron/domain-sweep', cron: '*/15 * * * *', name: 'Domain order sweep', what: 'Carries on any paid domain order that did not finish, finishes bought domains whose connection was not ready, and emails you when an order stays stuck.', touchesCustomers: true },
+  { path: '/api/cron/domain-reminders', cron: '0 5 * * *', name: 'Domain reminders', what: 'Emails people 30, 14, 7 and 1 days before a domain or Workspace order expires, and once after it has expired.', touchesCustomers: true },
   { path: '/api/cron/wpl-monthly-reminder', cron: '0 6 28-31 * *', name: 'Premier League reminder', what: 'Month-end reminder for the monthly contest.', touchesCustomers: true },
+  { path: '/api/cron/app-buyer-reminders', cron: '0 5 * * *', name: 'Buyer reorder reminders', what: 'Sends the one reorder reminder a buyer asked for (by pressing the button in their receipt) 30 days after their order (only while payments are switched on).', touchesCustomers: true },
+  { path: '/api/cron/app-unfinished-checkouts', cron: '45 4 * * *', name: 'Unfinished checkouts', what: 'Emails each shop owner (never the visitor) the checkouts started 24 to 48 hours ago and not paid (only while payments are switched on).', touchesCustomers: true },
+  { path: '/api/cron/app-sales-digest', cron: '30 4 * * 1', name: 'Shop sales summary', what: 'Emails each shop owner their last seven days of confirmed sales from published apps (only while payments are switched on).', touchesCustomers: true },
+  { path: '/api/cron/connection-health', cron: '0 4 * * *', name: 'Connection health', what: 'Checks that each signed-in service an app sends form entries to is still connected, and emails that app’s owner (at most every three days) if one has been cut off.', touchesCustomers: true },
+  { path: '/api/cron/app-uptime', cron: '*/30 * * * *', name: 'Published app check', what: 'Visits each published web app every 30 minutes and emails its owner (at most once a day per app) if it does not answer. Off until APP_UPTIME=on is set.', touchesCustomers: true },
+  { path: '/api/cron/data-snapshots', cron: '30 2 * * *', name: 'Daily data snapshots', what: 'Takes a snapshot of the connected database for each project whose owner switched on the daily snapshot (at most 15 a run). Nothing happens for anyone who has not switched it on.', touchesCustomers: true },
+  { path: '/api/cron/api-key-expiry', cron: '10 3 * * *', name: 'API key expiry warning', what: 'Tells each owner (in the bell) about an API key that is in use and expires within 7 days, once per key.', touchesCustomers: true },
 ]
 
 // ── a small cron matcher (minute hour day-of-month month day-of-week; * , - / supported) ──

@@ -18,6 +18,7 @@ export default function Page() {
         second: { href: '/blog/prompt-to-android-apk-what-the-build-involves', label: 'What the build step does' },
       }}
     >
+      <p><strong>Update, 6 December 2026.</strong> A mobile app you build here can now also be published at its own web address as an installable web app. Phone-only features such as the camera and push notifications do nothing in a browser, and the store version is still built with Expo. Every first mobile build also comes with 23 project files and a launch checklist.</p>
       <p>Making a mobile app used to begin with an afternoon of setup: pick a framework, install the toolchain, get a simulator running, wait for a first build that might not run. WyberAi skips that. It writes a React Native project using Expo from your description, and you see it on your phone by scanning a code.</p>
 
       <h2>Describe the screens and the data</h2>

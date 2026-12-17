@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { consumeRecoveryCode, disableMfa } from '@/lib/mfa/recovery'
+import { rateLimitDb } from '@/lib/rate-limit-db'
 
 // Lost-device recovery. The user is signed in (aal1) but can't complete the TOTP
 // step-up. A valid single-use recovery code REMOVES their authenticator factors
@@ -10,6 +11,9 @@ export async function POST(req: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  // Guesses are counted, so a code cannot be found by trying.
+  if (!(await rateLimitDb(`mfa-recovery:${user.id}`, 8, 900_000)).allowed) return NextResponse.json({ error: 'Too many tries. Wait a few minutes and try again.' }, { status: 429 })
 
   const { code } = await req.json().catch(() => ({ code: '' }))
   if (!code || typeof code !== 'string') return NextResponse.json({ error: 'Recovery code required' }, { status: 400 })

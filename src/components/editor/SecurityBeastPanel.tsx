@@ -6,7 +6,7 @@ import { BeastScanChecklist } from './BeastScanChecklist';
 import { useBeastScanRunner } from './useBeastScanRunner';
 import { applyBeastFixes } from './applyBeastFixes';
 
-// "Security Beast" scan — the comprehensive 16-check static-analysis pass
+// "Security Beast" scan — the comprehensive static-analysis checklist
 // (src/lib/security-beast-scan.ts) run against this project's real files.
 // Sibling to RlsScanPanel (which proves a live DB isn't leaking via a real
 // probe) — this instead checks the code itself for the classic vibe-coding

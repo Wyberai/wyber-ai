@@ -1,5 +1,11 @@
 ﻿'use client';
+import ProjectThumb from './ProjectThumb'
 import { useEffect } from 'react';
+import { OwnKeySwitch, OWN_KEY_EVENT } from '@/components/OwnKeySwitch';
+import { redactText } from '@/lib/redact-secrets';
+import { mentionedProject } from '@/lib/companion';
+import { companionConfirm, makeCompanion } from '@/lib/make-companion';
+import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { useState, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -20,7 +26,7 @@ import { SecurityChrome } from '@/components/dashboard/SecurityChrome';
 import { WyberLogo } from '@/components/shared/WyberLogo'
 import { NotificationBell } from '@/components/shared/NotificationBell';
 import { creditsLine } from '@/lib/plans';
-import { VoiceButton } from '@/components/editor/VoiceButton';
+import { VoiceBuildButton } from '@/components/voice/VoiceBuildButton';
 import { TemplatesShowcase } from '@/components/dashboard/TemplatesShowcase';
 import { useT } from '@/lib/i18n/useT';
 import { useLocale } from '@/lib/i18n/LocaleProvider';
@@ -29,6 +35,7 @@ import { DASHBOARD_STRINGS } from '@/lib/i18n/dict/dashboard';
 import { isLocale, LOCALE_SPEECH_CODE } from '@/lib/i18n/locales';
 import { WebsiteCreditGate } from '@/components/websites/WebsiteCreditGate';
 import { websiteLaunchEstimate } from '@/lib/credits';
+import { firstBuildPriceRange, firstBuildPriceText, FIRST_BUILD_PRICE_NOTE } from '@/lib/first-build-price';
 import { PLAN_FACTS, LARGE_PLAN_CREDITS } from '@/lib/plans';
 
 // Deterministic, timezone/locale-independent date label. toLocaleDateString()
@@ -48,6 +55,8 @@ interface Props {
   profile: Profile | null;
   projects: Partial<Project>[];
   securityByProject?: Record<string, ProjectSecurityInfo>;
+  /** True when buying domains is switched on: shows "Domains & email" in the sidebar. */
+  domainsEnabled?: boolean;
 }
 
 // SVG icons — no emojis
@@ -55,6 +64,7 @@ const IconHome = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="non
 const IconGrid = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>;
 const IconClients = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
 const IconTemplates = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>;
+const IconGlobe = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>;
 const IconSettings = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>;
 const IconBolt = () => <svg width="14" height="14" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="var(--app-accent)"/><path d="M20 7L11 16L20 25" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M23 11L28 16L23 21" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.4"/></svg>;
 const IconPhone = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>;
@@ -66,7 +76,6 @@ const IconChevronDown = ({ rotated }: { rotated?: boolean }) => <svg width="12" 
 const IconDot = () => <div style={{ width: 6, height: 6, borderRadius: 2, background: 'var(--app-accent)', flexShrink: 0 }} />;
 const IconTrash = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>;
 const IconCopy = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>;
-const IconPlaceholder = () => <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--app-text-3)" strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>;
 const IconEmpty = () => <svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="var(--app-text-3)" strokeWidth="1.5" strokeLinecap="round"><rect x="6" y="10" width="36" height="28" rx="4"/><path d="M16 10V6M32 10V6M6 18h36"/></svg>;
 const IconDocs = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>;
 const IconLearn = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>;
@@ -139,12 +148,14 @@ const DIM = 'var(--ide-text3)';
 const CARD_BG = 'var(--bg-elevated)';
 const BRAND = 'var(--accent)';
 
-export function DashboardClient({ profile, projects: initialProjects, securityByProject = {} }: Props) {
+export function DashboardClient({ profile, projects: initialProjects, securityByProject = {}, domainsEnabled = false }: Props) {
   const router = useRouter();
   const supabase = createClient();
   const { locale, setLocale } = useLocale();
   const t = useT(DASHBOARD_STRINGS);
   const tc = useT(COMMON_STRINGS);
+  const { developer } = useViewMode();
+  useViewFromAccount();
   const [projects, setProjects] = useState(initialProjects);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -160,6 +171,24 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
   const [factsGate, setFactsGate] = useState<{ prompt: string; nameOverride?: string } | null>(null);
   const [promptInput, setPromptInput] = useState('');
   const [buildMode, setBuildMode] = useState<'app' | 'mobile' | 'website' | 'saas'>('app');
+  // On their own AI key, building takes no credits, so the price label says that instead of a range. (The route answers 404 while the feature is off.)
+  // null until the check has answered, so a price range is never shown first and then swapped for "0 cr".
+  const [onOwnKey, setOnOwnKey] = useState<boolean | null>(null);
+  useEffect(() => {
+    let live = true;
+    const check = () => fetch('/api/own-key')
+      .then(async r => { if (live) setOnOwnKey(r.ok ? await r.json().then((j: { saved?: boolean; paused?: boolean }) => !!j.saved && !j.paused) : false); })
+      .catch(() => { if (live) setOnOwnKey(false); });
+    void check();
+    const changed = (e: Event) => {
+      const now = (e as CustomEvent<{ onOwnKey?: boolean }>).detail?.onOwnKey;
+      if (typeof now === 'boolean') setOnOwnKey(now); else void check();
+    };
+    window.addEventListener(OWN_KEY_EVENT, changed);
+    return () => { live = false; window.removeEventListener(OWN_KEY_EVENT, changed); };
+  }, []);
+  // True when the type chip came from a confirmed voice brief: the chip then wins over keyword guessing, so the type shown is the type built.
+  const [voiceLockedType, setVoiceLockedType] = useState(false);
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   // The empty prompt box cycles through plain-language examples (English only; other languages keep their translated hint).
@@ -384,6 +413,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
     if (buildMode === 'mobile') return 'mobile';
     if (buildMode === 'saas') return 'saas';
     if (buildMode === 'website') return 'website';
+    if (voiceLockedType) return 'app';
     // Keyword detection as fallback when user is in default 'app' mode
     if (MOBILE_KEYWORDS.test(prompt)) return 'mobile';
     if (SAAS_KEYWORDS.test(prompt)) return 'saas';
@@ -401,10 +431,19 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
   const submitPrompt = () => {
     const p = promptInput.trim();
     if (!p) { openChooser(); return; }
-    startProject(p, detectType(p));
+    // "A mobile app for Rane Traders", where Rane Traders is already a project: offer to start from what that project knows.
+    const type = detectType(p);
+    const known = mentionedProject(p, projects.flatMap(x => (x.id ? [{ id: x.id, name: x.name ?? null }] : [])));
+    if (known && (type === 'mobile' || type === 'app' || type === 'website') && window.confirm(companionConfirm(known.name || 'that app', type))) {
+      void makeCompanion(known.id, known.name || 'that app', type, redactText(p)).then(problem => { if (problem) setCreateError(problem); });
+      return;
+    }
+    startProject(p, type);
   };
-  const startProject = async (prompt?: string, type: ProjectType = 'app', nameOverride?: string, skipFacts = false) => {
+  const startProject = async (typed?: string, type: ProjectType = 'app', nameOverride?: string, skipFacts = false) => {
     if (!profile?.id || creating) return;
+    // A key typed into the build box is taken out here, before the project is named or saved with it.
+    const prompt = typed === undefined ? undefined : redactText(typed);
     // A typed website brief with no business facts in it: ask once for the four that matter (optional, both buttons build).
     if (!skipFacts && shouldAskWebsiteFacts(prompt, type)) { setFactsGate({ prompt: prompt as string, nameOverride }); return; }
     setCreating(true);
@@ -460,6 +499,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
     { label: 'Websites',          href: '/dashboard', icon: <IconDocs />,      view: 'website' as const },
     { label: 'SaaS',              href: '/dashboard', icon: <IconWorkflow />,  view: 'saas'    as const },
     { label: t('navMobileApps'), href: '/dashboard', icon: <IconPhone />,     view: 'mobile'  as const },
+    ...(domainsEnabled ? [{ label: 'Domains & email', href: '/dashboard/domains', icon: <IconGlobe /> }] : []),
     { label: 'Clients',           href: '/clients',   icon: <IconClients /> },
     { label: tc('settings'),     href: '/settings',  icon: <IconSettings /> },
   ];
@@ -524,9 +564,9 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
         overflowY: 'auto',
       }}>
         {/* Logo */}
-        <div style={{ padding: '22px 18px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <WyberLogo markSize={30} wordmarkSize={17} />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><ThemeToggle size={34} /><NotificationBell /></div>
+        <div style={{ padding: '22px 14px 16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <WyberLogo markSize={24} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><ThemeToggle size={30} /><NotificationBell /></div>
         </div>
 
         {/* User row */}
@@ -559,7 +599,8 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
 
         {/* Nav */}
         <nav style={{ padding: '8px', flex: 1, overflow: 'auto' }}>
-          {NAV.map((n: any) => {
+          {/* Unfinished products are listed only in Developer mode. */}
+          {NAV.filter((n: any) => developer || !n.soon).map((n: any) => {
             const isActive = n.view !== undefined && n.view === view;
             const rowStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 9, padding: '10px 12px', borderRadius: 12, color: isActive ? TEXT : MUTED, fontSize: 14, fontWeight: isActive ? 600 : 500, textDecoration: 'none', marginBottom: 1, opacity: n.soon ? 0.6 : 1, width: '100%', border: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' };
             // View-switcher items (Home / Web Apps / Mobile Apps) filter the grid in-place.
@@ -580,7 +621,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
             );
           })}
 
-          {COMING_SOON.length > 0 && (
+          {developer && COMING_SOON.length > 0 && (
             <div style={{ marginTop: 8, paddingTop: 8, borderTop: `1px solid ${BORDER}` }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', padding: '4px 10px 5px' }}>{tc('comingSoon')}</div>
               {COMING_SOON.map((n: any) => (
@@ -595,7 +636,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
           {projects.length > 0 && <>
             <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', padding: '12px 10px 5px' }}>{t('recentLabel')}</div>
             {projects.slice(0, 4).map(p => (
-              <Link key={p.id} href={`/project/${p.id}`} className="dash-recent-link"
+              <Link key={p.id} href={`/project/${p.id}`} prefetch={false} className="dash-recent-link"
                 style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 7, color: DIM, fontSize: 12, textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: 1 }}>
                 <IconDot />
                 {p.name || tc('untitled')}
@@ -677,21 +718,21 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
               <textarea ref={textareaRef} value={promptInput} aria-label={t('promptPlaceholder')} onChange={e => setPromptInput(e.target.value)} onKeyDown={handleKeyDown}
                 placeholder={locale === 'en' ? PROMPT_EXAMPLES[phIdx] : t('promptPlaceholder')} rows={3}
                 style={{ width: '100%', padding: '24px 26px 14px', border: 'none', background: 'transparent', color: TEXT, fontSize: 18, fontFamily: 'inherit', resize: 'none', outline: 'none', lineHeight: 1.55 }} />
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: isMobile ? 'wrap' : 'nowrap', padding: '10px 14px 14px', gap: 10, borderTop: `1px solid ${BORDER}` }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', padding: '10px 14px 14px', gap: 10, borderTop: `1px solid ${BORDER}` }}>
                 {/* On mobile this card clips overflow (see the wrapping div above),
                     and this whole toolbar row is wider than a phone screen — with
                     justify-content:flex-end + marginRight:auto pushing this picker
                     left, IT was the thing getting clipped off, taking Web App and
                     Mobile with it and leaving no way to scroll back to them. Full
                     width + its own scroll box on mobile keeps every option reachable. */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: '3px 4px', borderRadius: 8, background: 'color-mix(in srgb, var(--app-text) 5%, transparent)', border: `1px solid ${BORDER}`, marginRight: isMobile ? undefined : 'auto', width: isMobile ? '100%' : undefined, flexWrap: isMobile ? 'wrap' : undefined }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: '3px 4px', borderRadius: 8, background: 'color-mix(in srgb, var(--app-text) 5%, transparent)', border: `1px solid ${BORDER}`, marginRight: isMobile ? undefined : 'auto', width: isMobile ? '100%' : undefined, flexWrap: isMobile ? 'wrap' : undefined, flexShrink: 0 }}>
                   {([
                     { mode: 'app' as const, label: t('webAppLabel'), color: 'var(--app-accent)', icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg> },
                     { mode: 'mobile' as const, label: t('mobileAppLabel'), color: 'var(--app-warn)', icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> },
                     { mode: 'website' as const, label: t('websiteLabel'), color: 'var(--app-violet)', icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 9h20"/><path d="M7 3v6"/></svg> },
                     { mode: 'saas' as const, label: t('saasLabel'), color: '#ec4899', icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><rect x="2" y="3" width="7" height="18" rx="1.5"/><rect x="12" y="3" width="10" height="8" rx="1.5"/><rect x="12" y="14" width="10" height="7" rx="1.5"/></svg> },
                   ]).map(({ mode, label, color, icon }) => (
-                    <button key={mode} onClick={() => setBuildMode(mode)} aria-pressed={buildMode === mode}
+                    <button key={mode} onClick={() => { setBuildMode(mode); setVoiceLockedType(false); }} aria-pressed={buildMode === mode}
                       style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 6, border: buildMode === mode ? `1px solid color-mix(in srgb, ${color} 45%, transparent)` : '1px solid transparent', background: buildMode === mode ? `color-mix(in srgb, ${color} 9%, transparent)` : 'transparent', color: buildMode === mode ? `color-mix(in srgb, ${color} 70%, var(--app-text))` : 'var(--app-text-2)', fontSize: 12, fontWeight: 650, cursor: 'pointer', transition: 'all 0.15s', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
                       {icon}
                       {label}
@@ -699,9 +740,12 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                   ))}
                 </div>
                 <span style={{ fontSize: 12, color: credits <= 10 ? 'var(--app-bad)' : 'var(--app-text-3)', fontWeight: credits <= 10 ? 600 : 400 }}>{credits} {t('creditsWord')}</span>
-                <span style={{ fontSize: 12, color: 'var(--app-text-3)' }}>{t('enterToBuild')}</span>
-                <VoiceButton size={26} disabled={creating} lang={LOCALE_SPEECH_CODE[locale]}
-                  onTranscript={txt => { setPromptInput(prev => (prev ? prev + ' ' + txt : txt)); textareaRef.current?.focus(); track('dashboard_voice_used', { length: txt.length }); }} />
+                {onOwnKey === false && credits < firstBuildPriceRange(buildMode).low
+                  ? <Link href="/pricing" title={FIRST_BUILD_PRICE_NOTE} data-testid="build-short-of-credits" style={{ fontSize: 12, fontWeight: 600, color: 'var(--app-warn)' }}>A first build takes {firstBuildPriceText(buildMode)}. Add credits</Link>
+                  : <span title={FIRST_BUILD_PRICE_NOTE} style={{ fontSize: 12, color: 'var(--app-text-3)', whiteSpace: 'nowrap' }}>{onOwnKey === null ? '' : onOwnKey ? 'On your own key: 0 cr' : firstBuildPriceText(buildMode)} {onOwnKey === null ? '' : '·'} {t('enterToBuild')}</span>}
+                <OwnKeySwitch />
+                <VoiceBuildButton size={26} surface="dashboard" disabled={creating}
+                  onConfirm={({ prompt, type }) => { setPromptInput(prev => (prev.trim() ? prev.trim() + ' ' + prompt : prompt)); setBuildMode(type); setVoiceLockedType(true); textareaRef.current?.focus(); track('dashboard_voice_used', { length: prompt.length, type }); }} />
                 <button type="button" aria-label="Start building" onClick={submitPrompt} disabled={creating}
                   style={{ width: 46, height: 46, borderRadius: 15, border: 'none', background: creating ? '#162231' : BRAND, color: 'var(--app-on-solid)', cursor: creating ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.15s' }}>
                   {creating
@@ -757,7 +801,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
               <motion.div layout style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(300px, 1fr))', gap: 22 }}>
                 {visibleProjects.slice(0, 11).map(p => (
                   <motion.div key={p.id} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
-                  <Link href={`/project/${p.id}`} style={{ textDecoration: 'none' }}>
+                  <Link href={`/project/${p.id}`} prefetch={false} style={{ textDecoration: 'none' }}>
                     <div className="dash-project-card" style={{ height: 252, borderRadius: 22, border: `1px solid ${BORDER}`, background: CARD_BG, overflow: 'hidden', cursor: 'pointer', position: 'relative' }}>
 
                       {/* Action buttons */}
@@ -774,12 +818,17 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
 
                       {/* Thumbnail */}
                       <div style={{ height: 168, position: 'relative', overflow: 'hidden', background: `linear-gradient(135deg, ${accentFor(p.name)}18, color-mix(in srgb, var(--app-raised) 90%, transparent))` }}>
-                        {(p as any).thumbnail_url
-                          ? <img src={(p as any).thumbnail_url} alt={p.name || ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                          : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.6 }}>
-                              <IconPlaceholder />
+                        {(() => {
+                          const letter = (
+                            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.6 }}>
+                              <span aria-hidden style={{ fontSize: 40, fontWeight: 800, color: accentFor(p.name) }}>{(p.name || '?').trim().charAt(0).toUpperCase()}</span>
                             </div>
-                        }
+                          )
+                          if (p.id && (p as any).project_type !== 'mobile') return <ProjectThumb id={p.id} updatedAt={(p as any).updated_at} thumbnailUrl={(p as any).thumbnail_url} fallback={letter} />
+                          return (p as any).thumbnail_url
+                            ? <img src={(p as any).thumbnail_url} alt={p.name || ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            : letter
+                        })()}
                       </div>
 
                       {/* Footer */}
@@ -793,7 +842,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                           <TypeBadge type={(p as any).project_type} />
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <span style={{ fontSize: 12, color: DIM, flex: 1 }}>{p.framework || 'react'} · {fmtDate(p.updated_at)}</span>
+                          <span style={{ fontSize: 12, color: DIM, flex: 1 }}>{developer ? `${p.framework || 'react'} · ` : ''}{fmtDate(p.updated_at)}</span>
                           {p.id && <ProjectSecurityBadge info={securityByProject[p.id]} />}
                         </div>
                       </div>

@@ -35,7 +35,7 @@ export default function DeleteAccountPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-6 py-16">
+    <main className="wy-journey mx-auto flex min-h-screen max-w-xl flex-col justify-center px-6 py-16">
       <h1 className="text-2xl font-bold">Delete your WyberAi account</h1>
 
       {state === 'done' ? (
@@ -64,7 +64,7 @@ export default function DeleteAccountPage() {
         <>
           <p className="mt-4 text-sm text-[color:var(--app-text-3)]">
             This permanently deletes your account, every app you&apos;ve built, and all associated
-            data (projects, credits, and profile). <strong>This cannot be undone.</strong>
+            data (projects, credits, and profile). <strong>This cannot be undone.</strong> It does not cancel a paid plan: if you have one, email hello@wyberai.com to cancel it first.
           </p>
 
           <label className="mt-6 flex items-start gap-3 text-sm">

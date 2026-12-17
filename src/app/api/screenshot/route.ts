@@ -1,10 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { rateLimit } from '@/lib/rate-limit'
+import { normalizeUrl } from '@/lib/safe-url'
 
 export async function POST(req: NextRequest) {
   try {
-    const { url, projectId } = await req.json()
-    if (!url) return NextResponse.json({ error: 'URL required' }, { status: 400 })
+    // This uses a paid screenshot service, so it is for signed-in users only, a few times at a time.
+    const session = await createClient()
+    const { data: { user } } = await session.auth.getUser()
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    if (!rateLimit(`screenshot:${user.id}`, 10, 600_000).allowed) return NextResponse.json({ error: 'Too many requests. Wait a few minutes.' }, { status: 429 })
+
+    const { url: rawUrl, projectId } = await req.json()
+    if (!rawUrl) return NextResponse.json({ error: 'URL required' }, { status: 400 })
+    const url = normalizeUrl(String(rawUrl))?.toString()
+    if (!url) return NextResponse.json({ error: 'That address cannot be used' }, { status: 400 })
 
     const SHOT_KEY = process.env.SCREENSHOTONE_KEY
     if (!SHOT_KEY) return NextResponse.json({ error: 'Screenshot service not configured' }, { status: 503 })

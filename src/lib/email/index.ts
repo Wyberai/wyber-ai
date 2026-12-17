@@ -1,4 +1,5 @@
 import { memeImg } from './memes'
+import { plural } from '@/lib/plural'
 import { TOPUP_PACKS, PLAN_FACTS } from '@/lib/plans'
 import { readableOn } from '@/lib/color-contrast'
 import { formatPrice, type Currency } from '@/lib/currency'
@@ -959,13 +960,13 @@ export async function sendCreditLowEmail(to: string, remaining: number, currency
   const html = wrap(`
     ${memeImg('credits-low')}
     ${h1('This is fine. 🔥')}
-    ${p(`Everything is fine. Totally fine. You have <strong style="color:#f0a429">${remaining} credits</strong> left, which is roughly ${remaining >= 30 ? 'one build' : 'a few edits'} before the room is fully on fire.`)}
+    ${p(`Everything is fine. Totally fine. You have <strong style="color:#f0a429">${plural(remaining, 'credit')}</strong> left, which is roughly ${remaining >= 30 ? 'one build' : 'a few edits'} before the room is fully on fire.`)}
     ${p('Top up before the flames reach the desk — top-up credits never expire and are yours forever.')}
     ${topUpBlock(currency)}
     ${p('Or upgrade to the <a href="' + APP_URL + '/pricing" style="color:#0EA5E9">Builder plan</a> — 1,500 credits/month at ' + formatPrice(prices.builder_monthly, currency) + '.')}
-  `, `${remaining} credits remaining`)
+  `, `${plural(remaining, 'credit')} remaining`)
 
-  return sendMail({ from: FROM_NOTIF, to, subject: `This is fine — ${remaining} credits remaining 🔥`, html })
+  return sendMail({ from: FROM_NOTIF, to, subject: `This is fine — ${plural(remaining, 'credit')} remaining 🔥`, html })
 }
 
 // ── 7b. Out of credits — recurring drip (cron: /api/cron/email-drip) ─────────
@@ -1316,7 +1317,7 @@ export async function sendWeeklyDigestEmail(to: string, name: string, stats: {
       : ''}
   `, `Your WyberAi week in review`)
 
-  return sendMail({ from: FROM_NOTIF, to, subject: `Your WyberAi week — ${stats.appsBuilt} builds, ${stats.creditsRemaining} credits left`, html })
+  return sendMail({ from: FROM_NOTIF, to, subject: `Your WyberAi week — ${plural(stats.appsBuilt, 'build')}, ${plural(stats.creditsRemaining, 'credit')} left`, html })
 }
 
 // ── 20. AI Employee run digest ────────────────────────────────────────────────
@@ -1552,10 +1553,10 @@ export async function sendReferralNudgeEmail(to: string, name: string, referralC
 export async function sendEarlyCreditWarningEmail(to: string, remaining: number) {
   const html = wrap(`
     ${h1('Halfway there ⚡')}
-    ${p(`Just a heads up — you're down to <strong style="color:#f0f0f4">${remaining} credits</strong>. No action needed yet, but if you're mid-project it's worth knowing before you hit zero mid-build.`)}
+    ${p(`Just a heads up — you're down to <strong style="color:#f0f0f4">${plural(remaining, 'credit')}</strong>. No action needed yet, but if you're mid-project it's worth knowing before you hit zero mid-build.`)}
     ${p(`Top-up credits never expire, so buying ahead costs you nothing extra — <a href="${APP_URL}/pricing" style="color:#0EA5E9">see plans and top-ups</a> whenever you're ready.`)}
-  `, `${remaining} credits remaining`)
-  return sendMail({ from: FROM_NOTIF, to, subject: `Halfway there — ${remaining} credits remaining`, html })
+  `, `${plural(remaining, 'credit')} remaining`)
+  return sendMail({ from: FROM_NOTIF, to, subject: `Halfway there — ${plural(remaining, 'credit')} remaining`, html })
 }
 
 // ── 28. Paywall / feature-block hit — blocked from a specific model tier ────

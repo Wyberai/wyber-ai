@@ -51,7 +51,11 @@ export async function POST(req: NextRequest) {
   // returns).
   for (const m of messages) {
     after(() =>
-      handleInboundMessage(m).catch(e => console.error('[whatsapp/webhook] handleInboundMessage failed', e))
+      handleInboundMessage(m).catch(async e => {
+        console.error('[whatsapp/webhook] handleInboundMessage failed', e)
+        // The message is already recorded, so a redelivery would be ignored: tell the sender to send it again instead of leaving them waiting.
+        await sendWhatsAppText(m.from, 'Something went wrong on our side and that did not go through. Please send it again.').catch(() => {})
+      })
     )
   }
 

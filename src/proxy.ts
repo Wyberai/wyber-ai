@@ -77,6 +77,7 @@ export async function proxy(request: NextRequest) {
     path.startsWith('/pricing') ||
     path.startsWith('/websites') ||
     path.startsWith('/gallery') ||
+    path.startsWith('/components') ||
     path.startsWith('/agents') ||
     path.startsWith('/flows') ||
     path.startsWith('/templates') ||
@@ -119,6 +120,8 @@ export async function proxy(request: NextRequest) {
     // India layoff-anxiety carousel campaign's own tracking URL for the same
     // /consult page (scripts/meta-ad-india-layoff.mjs), must be public.
     path.startsWith('/india-consult') ||
+    // UAE campaign's own tracking URL for the same /consult page, must be public.
+    path.startsWith('/uae-consult') ||
     // Tech Expo Gujarat booth-meeting landing page — Meta/LinkedIn/email ad
     // traffic, must be public. Its form posts to /api/expo-lead.
     path.startsWith('/gujaratexpo') ||
@@ -129,6 +132,9 @@ export async function proxy(request: NextRequest) {
     path.startsWith('/brief/') ||
     // A client's private preview of a project (/preview/<unguessable token>): clients are not signed in.
     path.startsWith('/preview/') ||
+    path.startsWith('/try/') ||
+    // A sign-up email from a customer's app lands here: that person has no account with us.
+    path === '/email-confirmed' ||
     // Inventory intelligence demo — live under /app/inventory, public for customer demos.
     path.startsWith('/app/inventory') ||
     path.startsWith('/complexity-guide') ||
@@ -226,7 +232,10 @@ export async function proxy(request: NextRequest) {
     // (migration not applied) the read yields false and the gate stays off.
     // Everything here is fail-open: an MFA hiccup must never lock out the app.
     try {
-      const { data: prof } = await supabase.from('profiles').select('mfa_enabled').eq('id', user.id).single()
+      // Only someone with a verified second factor can be asked for it, so everyone else skips two extra lookups on every
+      // page they open. If the factor list is not on the user object, the check below runs as before.
+      const hasFactor = user.factors === undefined ? true : user.factors.some(f => f.status === 'verified')
+      const { data: prof } = hasFactor ? await supabase.from('profiles').select('mfa_enabled').eq('id', user.id).single() : { data: null }
       if (prof?.mfa_enabled) {
         const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
         if (aal && aal.currentLevel === 'aal1' && aal.nextLevel === 'aal2') {

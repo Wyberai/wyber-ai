@@ -13,7 +13,7 @@ export const LIGHT_READY_PREFIXES: string[] = [
   '/dashboard', '/project', '/clients', '/settings', '/onboarding', '/credits', '/org', '/api-keys', '/flows', '/employees', '/marketplace/sell', '/affiliate/dashboard',
   // Public pages crawled in both themes (Dec 2026): refreshed marketing pages and sign-up / payment flows.
   '/', '/about', '/pricing', '/agencies', '/blog', '/login', '/signup', '/setup-call', '/pay', '/quote', '/brief',
-  '/marketplace', '/create', '/byos', '/verify', '/delete-account', '/maintenance', '/unsubscribe',
+  '/marketplace', '/create', '/ai-employees', '/gtm', '/affiliate', '/vibe-cup', '/mfa', '/coming-soon', '/byos', '/verify', '/delete-account', '/maintenance', '/unsubscribe',
   '/what-is-wyberai', '/solve', '/tools', '/websites', '/workflows', '/showcase', '/independence-day', '/premier-league',
 ]
 

@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react'
 import { Activity, Database, HardDrive, Users, RefreshCw, AlertCircle, CheckCircle2, Clock } from 'lucide-react'
 import { DatabaseStatus } from './DatabaseStatus'
 import { QuickStats } from './QuickStats'
-import { BackupInfo } from './BackupInfo'
 import { ConnectionStatus } from './ConnectionStatus'
 
 interface CloudDatabase {
@@ -107,7 +106,6 @@ export function OverviewDashboard({ projectId }: { projectId: string }) {
       {database && <ConnectionStatus database={database} />}
 
       {/* Backup Information */}
-      {database && <BackupInfo database={database} lastUpdated={lastUpdated} />}
 
       {/* Info Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

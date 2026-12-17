@@ -1,3 +1,4 @@
+import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/server';
 import { sendUpgradeConfirmEmail } from '@/lib/email';
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
 
       const { data: profile } = await supabase.from('profiles').select('email').eq('id', userId).single();
       if (profile?.email) {
-        sendUpgradeConfirmEmail(profile.email, config.plan, config.credits).catch(() => {});
+        afterAnswer(sendUpgradeConfirmEmail(profile.email, config.plan, config.credits).catch(() => {}));
       }
     }
   }

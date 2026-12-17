@@ -1,3 +1,4 @@
+import { appUrl } from '@/lib/app-url'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { Composio } from '@composio/core'
@@ -124,14 +125,14 @@ export async function POST(req: NextRequest) {
         trigger_slug:    sub.trigger_slug,
         credits_balance: profile.credits,
         credits_needed:  MAX_RUN_COST,
-        upgrade_url:     `${process.env.NEXT_PUBLIC_APP_URL}/pricing`,
+        upgrade_url:     `${appUrl()}/pricing`,
       },
     })
 
     // Best-effort push to the companion app (never blocks the webhook).
     await notifyPush(admin, sub.user_id, 'scheduled_agent_skipped', {
       agent_id: sub.agent_id,
-      upgrade_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing`,
+      upgrade_url: `${appUrl()}/pricing`,
     })
 
     return NextResponse.json({ skipped: 'low_credits' })
@@ -139,7 +140,7 @@ export async function POST(req: NextRequest) {
 
   // ── Fire the agent ────────────────────────────────────────────────────────
   try {
-    const baseUrl  = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+    const baseUrl  = appUrl()
     const isFlow   = sub.agent_id.startsWith('flow:')
     const flowId   = isFlow ? sub.agent_id.slice(5) : null
     const endpoint = isFlow ? `${baseUrl}/api/canvas/run` : `${baseUrl}/api/agents/run`

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { describeNotice, isMuted } from '@/lib/notifications/catalog'
 
 // Server-side Expo push. Fans out a notification to every device the user has
 // registered in `device_tokens` (see migration 20260704160000). Entirely
@@ -53,6 +54,9 @@ function copyFor(type: string, payload?: Record<string, unknown> | null): { titl
       return { title: 'Your week on WyberAi', body: msg }
     }
     default: {
+      // The newer kinds (money, enquiries) are written once, in the catalog, and the bell reads the same words.
+      const known = describeNotice(type, payload)
+      if (known) return { title: known.title, body: known.body }
       const msg = payload && typeof payload.message === 'string' ? (payload.message as string) : 'You have a new update.'
       return { title: 'WyberAi', body: msg }
     }
@@ -135,6 +139,11 @@ export async function notify(
   type: string,
   payload?: Record<string, unknown> | null,
 ): Promise<void> {
+  // A kind the person has switched off neither rings the bell nor pushes. Absent means on.
+  try {
+    const { data: profile } = await admin.from('profiles').select('notification_prefs').eq('id', userId).maybeSingle()
+    if (isMuted((profile?.notification_prefs ?? {}) as Record<string, boolean>, type)) return
+  } catch { /* if the choices cannot be read, ring it */ }
   try {
     await admin.from('notifications').insert({ user_id: userId, type, payload: payload ?? null })
   } catch (e) {

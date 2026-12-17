@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { requireOrgCapability, type OrgRole } from '@/lib/orgs/rbac'
 import { logAuditEvent } from '@/lib/orgs/audit'
+import { memberChangeRefusal, countOwners } from '@/lib/orgs/guards'
 
 type Params = { params: Promise<{ orgId: string; memberId: string }> }
 
@@ -18,7 +19,10 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   }
 
   const db = createServiceClient()
-  const { data: before } = await db.from('organization_members').select('role').eq('id', memberId).eq('org_id', orgId).single()
+  const { data: before } = await db.from('organization_members').select('role').eq('id', memberId).eq('org_id', orgId).maybeSingle()
+  if (!before) return NextResponse.json({ error: 'Member not found' }, { status: 404 })
+  const refused = memberChangeRefusal({ actor: check.role, target: before.role as OrgRole, newRole: body.role, owners: await countOwners(db, orgId) })
+  if (refused) return NextResponse.json({ error: refused.error }, { status: refused.status })
   const { data, error } = await db
     .from('organization_members')
     .update({ role: body.role })
@@ -45,7 +49,10 @@ export async function DELETE(req: NextRequest, { params }: Params) {
   if (!check.ok) return NextResponse.json({ error: 'Forbidden' }, { status: check.status })
 
   const db = createServiceClient()
-  const { data: before } = await db.from('organization_members').select('*').eq('id', memberId).eq('org_id', orgId).single()
+  const { data: before } = await db.from('organization_members').select('*').eq('id', memberId).eq('org_id', orgId).maybeSingle()
+  if (!before) return NextResponse.json({ error: 'Member not found' }, { status: 404 })
+  const refused = memberChangeRefusal({ actor: check.role, target: before.role as OrgRole, newRole: null, owners: await countOwners(db, orgId) })
+  if (refused) return NextResponse.json({ error: refused.error }, { status: refused.status })
   const { error } = await db.from('organization_members').delete().eq('id', memberId).eq('org_id', orgId)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 

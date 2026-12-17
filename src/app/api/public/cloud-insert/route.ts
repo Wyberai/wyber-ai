@@ -4,6 +4,7 @@ import { decrypt } from '@/lib/secrets-crypto'
 import { checkRateLimit } from '@/lib/cloud/rate-limit'
 import { notifyOwnerOfLead } from '@/lib/cloud/lead-notify'
 import { Pool } from 'pg'
+import { trustedConnector } from '@/lib/trusted-connector'
 
 // Public, unauthenticated insert endpoint for WyberCloud — called from an
 // anonymous visitor's browser (a form on a published static site has no
@@ -81,12 +82,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'No WyberCloud database is ready for this project' }, { status: 404, headers: CORS_HEADERS })
     }
 
-    const { data: connector } = await admin
-      .from('project_connectors')
-      .select('config')
-      .eq('project_id', projectId)
-      .eq('service', 'cloud-database')
-      .maybeSingle()
+    const connector = await trustedConnector(admin, projectId, 'cloud-database', 'config')
     if (!connector?.config?.url) {
       return NextResponse.json({ success: false, error: 'Database credentials unavailable' }, { status: 500, headers: CORS_HEADERS })
     }

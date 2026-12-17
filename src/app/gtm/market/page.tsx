@@ -5,8 +5,8 @@ import { WyberLogo } from '@/components/shared/WyberLogo'
 import { AppTopBar } from '@/components/shared/AppTopBar';
 
 const s = {
-  bg: '#09090b', card: '#111113', border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
-  text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: '#52525b',
+  bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
+  text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: 'var(--app-text-3)',
   sky: 'var(--app-accent)', orange: 'var(--app-warn)', green: '#10b981', violet: 'var(--app-violet)',
 }
 
@@ -51,7 +51,7 @@ export default function GTMMarketPage() {
             <div style={{ fontSize: 32, marginBottom: 12 }}>🎯</div>
             <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>Set up your ICP first</div>
             <p style={{ fontSize: 13, color: s.muted, marginBottom: 20 }}>We need your ideal customer profile to calculate your market.</p>
-            <Link href="/gtm/setup" style={{ padding: '10px 20px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>Set up ICP →</Link>
+            <Link href="/gtm/setup" style={{ padding: '10px 20px', borderRadius: 8, background: s.orange, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>Set up ICP →</Link>
           </div>
         )}
 
@@ -135,7 +135,7 @@ export default function GTMMarketPage() {
             )}
 
             <div style={{ display: 'flex', gap: 10 }}>
-              <Link href="/gtm/leads/import" style={{ flex: 1, padding: '12px 20px', borderRadius: 9, background: s.orange, color: 'var(--app-text)', fontSize: 14, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>Import leads from this market →</Link>
+              <Link href="/gtm/leads/import" style={{ flex: 1, padding: '12px 20px', borderRadius: 9, background: s.orange, color: 'var(--app-on-solid)', fontSize: 14, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>Import leads from this market →</Link>
               <Link href="/gtm/campaigns/new" style={{ padding: '12px 20px', borderRadius: 9, background: s.card, border: `1px solid ${s.border}`, color: s.text, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Build campaign</Link>
             </div>
           </>

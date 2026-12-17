@@ -185,8 +185,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               (function(){
                 try {
                   var ok = ${JSON.stringify(LIGHT_READY_PREFIXES)}.some(function(x){ return location.pathname === x || location.pathname.indexOf(x + '/') === 0; });
-                  var t = ok && typeof localStorage !== 'undefined' ? (localStorage.getItem('wyber-sg-theme') || localStorage.getItem('wyber-theme')) : null;
-                  document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+                  var t = typeof localStorage !== 'undefined' ? (localStorage.getItem('wyber-sg-theme') || localStorage.getItem('wyber-theme')) : null;
+                  document.documentElement.setAttribute('data-theme', ok && t !== 'dark' ? 'light' : 'dark');
                 } catch(e) {}
                 try {
                   var l = typeof localStorage !== 'undefined' ? localStorage.getItem('${LOCALE_STORAGE_KEY}') : null;

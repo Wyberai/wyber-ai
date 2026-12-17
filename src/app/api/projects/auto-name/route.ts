@@ -1,9 +1,12 @@
+import { overAiAllowance } from '@/lib/ai-allowance'
+import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
 import { createClient } from '@/lib/supabase/server'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 import { cleanAppName } from '@/lib/app-name'
+import { extractFactsFromText } from '@/lib/build-spec/facts'
 
 const client = createAnthropic('app/api/projects/auto-name', { apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeholder' })
 
@@ -25,8 +28,10 @@ export async function POST(req: NextRequest) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const tooMany = await overAiAllowance(user.id)
+    if (tooMany) return tooMany
 
-    const { projectId, prompt } = await req.json()
+    const { projectId, prompt } = redactDeep(await req.json())
     const promptStr = String(prompt ?? '').trim()
     if (!projectId || !promptStr) {
       return NextResponse.json({ error: 'projectId and prompt required' }, { status: 400 })
@@ -50,6 +55,12 @@ export async function POST(req: NextRequest) {
     ].filter(Boolean)
     const stillAuto = autoNames.includes(project.name) || /^New Project( |$)/.test(project.name ?? '')
     if (!stillAuto) return NextResponse.json({ name: project.name, skipped: true })
+
+    const given = extractFactsFromText(promptStr).name
+    if (given) {
+      await supabase.from('projects').update({ name: given }).eq('id', projectId).eq('user_id', user.id)
+      return NextResponse.json({ name: given })
+    }
 
     const res = await client.messages.create({
       model: CHEAP_MODEL,

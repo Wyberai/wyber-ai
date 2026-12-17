@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { readCtx, briefBelongsTo, type SignalCtx } from '@/lib/signal/handoff'
+import { safeReturnPath } from '@/lib/safe-path'
 
 /**
  * Sign-up and sign-in in the Signal design. The auth logic is the same as before: Google and GitHub OAuth, an email
@@ -76,7 +77,7 @@ export function AuthForm({ mode }: { mode: 'signup' | 'login' }) {
       setDigits(emptyDigits()); boxes.current[0]?.focus()
       return
     }
-    const next = new URLSearchParams(window.location.search).get('next') || '/dashboard'
+    const next = safeReturnPath(new URLSearchParams(window.location.search).get('next'))
     try {
       const res = await fetch('/api/auth/complete-otp', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },

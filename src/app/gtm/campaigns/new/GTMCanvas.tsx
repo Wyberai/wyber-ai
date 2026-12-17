@@ -33,14 +33,14 @@ function GTMNode({ data, selected }: NodeProps) {
   const d = data as any
   return (
     <div style={{
-      background: s.card, border: `1.5px solid ${selected ? color : color + '50'}`,
+      background: s.card, border: `1.5px solid ${selected ? color : `color-mix(in srgb, ${color} 31%, transparent)`}`,
       borderRadius: 10, minWidth: 180, boxShadow: selected ? `0 0 0 2px color-mix(in srgb, ${color} 19%, transparent)` : '0 2px 12px color-mix(in srgb, var(--app-bg) 50%, transparent)',
       fontFamily: 'var(--font-display)',
     }}>
       <Handle type="target" position={Position.Top} style={{ background: color, border: 'none', width: 10, height: 10 }} />
-      <div style={{ padding: '10px 14px 8px', borderBottom: `1px solid color-mix(in srgb, var(--app-text) 5%, transparent)`, display: 'flex', alignItems: 'center', gap: 8, background: color + '12', borderRadius: '8px 8px 0 0' }}>
+      <div style={{ padding: '10px 14px 8px', borderBottom: `1px solid color-mix(in srgb, var(--app-text) 5%, transparent)`, display: 'flex', alignItems: 'center', gap: 8, background: `color-mix(in srgb, ${color} 8%, transparent)`, borderRadius: '8px 8px 0 0' }}>
         <span style={{ fontSize: 16 }}>{d.icon}</span>
-        <span style={{ fontSize: 12, fontWeight: 700, color }}>{d.label}</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: `color-mix(in srgb, ${color} 55%, var(--app-text))` }}>{d.label}</span>
       </div>
       <div style={{ padding: '8px 14px 12px', fontSize: 11, color: s.muted, lineHeight: 1.5 }}>
         {d.subtitle && <div style={{ color: 'var(--app-text)', fontWeight: 600, marginBottom: 2 }}>{d.subtitle}</div>}
@@ -182,11 +182,11 @@ export default function GTMCanvas() {
         />
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
           {estimatedCredits > 0 && <div style={{ fontSize: 11, color: s.yellow, fontWeight: 600 }}>~{estimatedCredits} cr est.</div>}
-          <button onClick={generateAI} disabled={aiLoading} style={{ padding: '7px 14px', borderRadius: 7, background: 'rgba(139,92,246,0.15)', border: '1px solid rgba(139,92,246,0.3)', color: '#c4b5fd', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+          <button onClick={generateAI} disabled={aiLoading} style={{ padding: '7px 14px', borderRadius: 7, background: 'rgba(139,92,246,0.15)', border: '1px solid rgba(139,92,246,0.3)', color: 'var(--app-violet)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
             {aiLoading ? '✦ Generating...' : '✦ AI suggest flow'}
           </button>
           <Link href="/gtm/campaigns" style={{ padding: '7px 14px', borderRadius: 7, background: 'transparent', border: `1px solid ${s.border}`, color: s.muted, fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>Cancel</Link>
-          <button onClick={saveCampaign} disabled={saving} style={{ padding: '7px 16px', borderRadius: 7, background: s.orange, color: 'var(--app-text)', fontSize: 12, fontWeight: 700, cursor: 'pointer', border: 'none' }}>
+          <button onClick={saveCampaign} disabled={saving} style={{ padding: '7px 16px', borderRadius: 7, background: s.orange, color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, cursor: 'pointer', border: 'none' }}>
             {saving ? 'Saving...' : 'Save campaign →'}
           </button>
         </div>
@@ -201,8 +201,8 @@ export default function GTMCanvas() {
               {group.items.map(item => (
                 <button key={item.type} onClick={() => addNode(item)} style={{
                   display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '7px 10px',
-                  borderRadius: 7, marginBottom: 4, cursor: 'pointer', border: `1px solid ${NODE_COLORS[item.type] || s.border}30`,
-                  background: (NODE_COLORS[item.type] || s.sky) + '0a', color: NODE_COLORS[item.type] || s.muted,
+                  borderRadius: 7, marginBottom: 4, cursor: 'pointer', border: `1px solid color-mix(in srgb, ${NODE_COLORS[item.type] || s.sky} 19%, transparent)`,
+                  background: `color-mix(in srgb, ${NODE_COLORS[item.type] || s.sky} 4%, transparent)`, color: `color-mix(in srgb, ${NODE_COLORS[item.type] || s.sky} 55%, var(--app-text))`,
                   fontSize: 11, fontWeight: 600, textAlign: 'left',
                 }}>
                   <span style={{ fontSize: 14 }}>{item.icon}</span>{item.label}
@@ -409,7 +409,7 @@ function NodeEditor({ node, onClose, onChange, onDelete }: { node: any; onClose:
       )}
 
       {(d.type === 'email' || d.type === 'call') && (
-        <button onClick={generateContent} disabled={aiGen} style={{ width: '100%', padding: '9px', borderRadius: 8, background: 'rgba(139,92,246,0.15)', border: '1px solid rgba(139,92,246,0.3)', color: '#c4b5fd', fontSize: 12, fontWeight: 700, cursor: 'pointer', marginTop: 4 }}>
+        <button onClick={generateContent} disabled={aiGen} style={{ width: '100%', padding: '9px', borderRadius: 8, background: 'rgba(139,92,246,0.15)', border: '1px solid rgba(139,92,246,0.3)', color: 'var(--app-violet)', fontSize: 12, fontWeight: 700, cursor: 'pointer', marginTop: 4 }}>
           {aiGen ? '✦ Generating...' : `✦ AI write ${d.type === 'call' ? 'script' : 'email'}`}
         </button>
       )}

@@ -17,6 +17,7 @@ export default function Page() {
         second: { href: '/pricing', label: 'Compare plans' },
       }}
     >
+      <p><strong>Update, 6 December 2026.</strong> You can now push a project to a private GitHub repository with its project files included, download it as a ZIP or as one HTML file, and publish a mobile app at its own web address. Each plan includes some live sites, an extra live site costs 40 credits once, and updating a site that is already live is free.</p>
       <p>A preview is a rehearsal. It has pages, navigation and maybe a chart, but it is running on example data in a sandbox, and the only person who can see it is you. Going live is a handful of separate jobs, and most of the lost time comes from doing them in the wrong order. This is the order we would do them in.</p>
 
       <h2>Decide what needs a database</h2>

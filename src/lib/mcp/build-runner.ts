@@ -1,3 +1,4 @@
+import { appUrl } from '@/lib/app-url'
 import { createServiceClient } from '@/lib/supabase/server'
 import { parseGenerationOutput, parseEditBlocks } from '@/lib/file-parser'
 import { applyEdits } from '@/lib/patch-applier'
@@ -118,7 +119,7 @@ export async function processQueuedMessage(messageId: string): Promise<void> {
     const fileContext = isFirstBuild ? '' : serializeFileContext(files)
 
     // ── Run the build via /api/generate (internal, cookie-less bypass) ──
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+    const baseUrl = appUrl()
     const res = await fetch(`${baseUrl}/api/generate`, {
       method: 'POST',
       headers: {

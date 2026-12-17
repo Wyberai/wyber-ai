@@ -1,5 +1,5 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { normalizeUrl, safeFetch } from '@/lib/safe-url'
 import { gradeVisibility, type Fetched } from '@/lib/ai-visibility'
 
@@ -26,7 +26,7 @@ async function get(url: string, ms: number, maxBytes: number): Promise<Fetched> 
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown'
-  const { allowed } = rateLimit(`pub-ai-vis:${ip}`, 12, 3_600_000)
+  const { allowed } = await rateLimitDb(`pub-ai-vis:${ip}`, 12, 3_600_000)
   if (!allowed) return NextResponse.json({ error: 'That is a lot of checks. Please wait a bit before trying again.' }, { status: 429 })
 
   const body = await req.json().catch(() => ({}))

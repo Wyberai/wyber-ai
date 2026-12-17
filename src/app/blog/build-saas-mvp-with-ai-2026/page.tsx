@@ -17,6 +17,7 @@ export default function Page() {
         second: { href: '/signup', label: 'Start free' },
       }}
     >
+      <p><strong>Update, 6 December 2026.</strong> A first SaaS build now comes with 23 project files (plan, flows, design, architecture, decisions, handover), a build score, security notes, a launch checklist, and privacy and terms drafts. They say plainly what was checked in the code and what only you can do. A standard SaaS build still keeps its data in the browser until you connect Supabase or WyberCloud, and the checklist says so.</p>
       <p>Most of the old advice on building a software product assumed the hard part was writing code. That part is now fast. What is still slow is knowing who you are building for and what they will pay for, and no tool shortens that. So the honest version of “build a SaaS in an afternoon” is: get a real first version in an afternoon, then spend the rest of the week finding out if anyone wants it.</p>
 
       <h2>Write one paragraph first</h2>

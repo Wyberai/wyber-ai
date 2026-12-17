@@ -17,50 +17,65 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) /
 export function AutoPlay() {
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let raf = 0
-    let busy = false
+    let raf = 0, idle = 0, chain = 0
+    let current: Element | null = null
     const played = new WeakSet<Element>()
     let lastY = scrollY - 1
-    let startedAt = 0
-    const cancel = () => { if (busy && performance.now() - startedAt > 700) { cancelAnimationFrame(raf); busy = false } } // ignore the tail of the wheel that brought them here
+    let startedAt = 0, holdUntil = 0
+    // Their own input always wins. A scene interrupted this way is not marked as seen: it picks up again once they pause.
+    const cancel = () => {
+      clearTimeout(chain)
+      if (!current || performance.now() - startedAt < 700) return // the tail of the wheel that brought them here
+      cancelAnimationFrame(raf); played.delete(current); current = null
+      holdUntil = performance.now() + 1200
+    }
     const events = ['wheel', 'touchstart', 'keydown', 'mousedown', 'pointerdown'] as const
     events.forEach(e => addEventListener(e, cancel, { passive: true }))
 
-    const run = (el: HTMLElement, ms: number) => {
-      const top = el.offsetTop, end = top + el.offsetHeight - innerHeight
+    const find = (sel: string) => document.querySelector<HTMLElement>(sel)
+    const bounds = (el: HTMLElement) => { const top = el.getBoundingClientRect().top + scrollY; return { top, end: top + el.offsetHeight - innerHeight } }
+    const run = (index: number) => {
+      const el = find(SCENES[index].sel)
+      if (!el) return
+      const { top, end } = bounds(el)
       const from = scrollY, dist = end - from
       if (dist < 40) return
-      busy = true; startedAt = performance.now(); played.add(el)
-      const t0 = performance.now()
+      current = el; startedAt = performance.now(); played.add(el)
+      const t0 = performance.now(), ms = SCENES[index].ms * Math.max(0.3, Math.min(1.2, dist / (end - top)))
       const step = (now: number) => {
-        if (!busy) return
-        const p = Math.min(1, (now - t0) / (ms * Math.min(1, dist / (end - top))))
+        if (current !== el) return
+        const p = Math.min(1, (now - t0) / ms)
         scrollTo({ top: from + dist * ease(p), behavior: 'instant' }) // html has scroll-behavior:smooth, which would lag every frame
-        if (p < 1) raf = requestAnimationFrame(step); else busy = false
+        if (p < 1) { raf = requestAnimationFrame(step); return }
+        current = null; lastY = scrollY
+        // The opening runs straight on into the six steps, so nobody has to scroll between them.
+        if (index === 0) chain = window.setTimeout(() => run(1), 700)
       }
       raf = requestAnimationFrame(step)
     }
 
-    let idle = 0
+    const check = () => {
+      if (current) return
+      const wait = holdUntil - performance.now()
+      if (wait > 0) { idle = window.setTimeout(check, wait + 20); return }
+      const y = scrollY, down = y >= lastY; lastY = y
+      for (let i = 0; i < SCENES.length; i++) {
+        const el = find(SCENES[i].sel)
+        if (!el) continue
+        const { top, end } = bounds(el)
+        // Start a little before a scene is pinned: stopping just short of it should still play it.
+        const early = i === 0 ? -4 : innerHeight * 0.4
+        if (y < top - innerHeight * 0.8 || y > end + innerHeight * 0.6) played.delete(el) // left the scene: may play again
+        else if (down && !played.has(el) && y >= top - early && y < end - 40) { run(i); break }
+      }
+    }
     const onScroll = () => {
-      if (busy) return
+      if (current) return
       clearTimeout(idle)
       idle = window.setTimeout(check, 180) // start once their own scrolling has settled
     }
-    const check = () => {
-      const y = scrollY, down = y > lastY; lastY = y
-      if (busy) return
-      for (const { sel, ms } of SCENES) {
-        const el = document.querySelector<HTMLElement>(sel)
-        if (!el) continue
-        const top = el.getBoundingClientRect().top + y
-        const end = top + el.offsetHeight - innerHeight
-        if (y < top - innerHeight * 0.6 || y > end + innerHeight * 0.6) played.delete(el) // left the scene: may play again
-        else if (down && !played.has(el) && y >= top + 4 && y < end - 40) { run(el, ms); break }
-      }
-    }
     addEventListener('scroll', onScroll, { passive: true })
-    return () => { clearTimeout(idle); cancel(); removeEventListener('scroll', onScroll); events.forEach(e => removeEventListener(e, cancel)) }
+    return () => { clearTimeout(idle); clearTimeout(chain); cancelAnimationFrame(raf); current = null; removeEventListener('scroll', onScroll); events.forEach(e => removeEventListener(e, cancel)) }
   }, [])
   return null
 }

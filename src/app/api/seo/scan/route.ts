@@ -99,11 +99,12 @@ export async function POST(req: NextRequest) {
     })
 
     const hasCanonical = /rel=["']canonical["']/i.test(html)
+    const madeUp = /rel=["']canonical["'][^>]*href=["']https?:\/\/[^"']*example\.(com|org|net)/i.test(html)
     checks.push({
       id: 'canonical',
       label: 'Canonical URL tag',
-      status: hasCanonical ? 'pass' : 'warn',
-      detail: hasCanonical ? 'A canonical <link> tag is present.' : 'No canonical URL tag — without one, search engines may treat query-string variants of the same page as duplicates.',
+      status: hasCanonical && !madeUp ? 'pass' : 'warn',
+      detail: madeUp ? 'The canonical tag points at a made-up example address. Publishing here replaces it; set your own before hosting elsewhere.' : hasCanonical ? 'A canonical <link> tag is present.' : 'No canonical URL tag — without one, search engines may treat query-string variants of the same page as duplicates.',
     })
 
     const hasViewport = /name=["']viewport["']/i.test(html)

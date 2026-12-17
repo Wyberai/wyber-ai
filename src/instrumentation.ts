@@ -17,4 +17,11 @@ export async function register() {
   }
 }
 
-export const onRequestError = Sentry.captureRequestError
+export const onRequestError: typeof Sentry.captureRequestError = async (error, request, context) => {
+  Sentry.captureRequestError(error, request, context)
+  if (process.env.NEXT_RUNTIME !== 'nodejs') return
+  try {
+    const { alertFounder } = await import('./lib/ops/alert')
+    await alertFounder({ source: 'server', message: error instanceof Error ? error.message : String(error), path: `${request.method} ${request.path}`, digest: (error as { digest?: string })?.digest })
+  } catch (e) { console.error('[alert] not sent', e) }
+}

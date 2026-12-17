@@ -41,6 +41,8 @@ US8 MOTION: transition only color, background, border, opacity and transform, an
 US9 NO REPLACEMENT DECORATION: do not swap one trend for another (no glass, grain, noise, neon or bento grids to fill the space). Dashboards and tools rarely need generated images: their moments come from the product's own content.
 
 US10 TEMPLATE CHECK before the "Built:" line: if you swapped this product's name for another product's, would the screen still fit? If yes, push the direction harder in the copy, the data and the signature detail. Confirm silently: no hue gradients, glows or emoji; one ramp, three text roles, one accent; spacing on the scale; weights 400 to 600; sentence case; no exclamation marks; tabular numbers; one icon set; one easing curve.
+
+US11 STRUCTURE FROM THE KIT: build navigation, tables, forms, dialogs, toasts, tabs, cards and empty states from the Wyber UI kit structural components (import them; do not hand-write equivalents). The kit takes this product's tokens, so it will look like this product. The kit's effect components (aurora, mesh, glow orbs, holographic, gradient text, spotlight, tilt, marquee, glass, noise) stay off.
 `
 
 // ── Source check ─────────────────────────────────────────────────────────────
@@ -84,7 +86,7 @@ const RULES: Rule[] = [
     find: c => matches(/\bblur-(?:2xl|3xl)\b|\bblur-\[\d{2,}px\]|mesh-orb|radial-gradient\(/g, c) },
   { id: 'grain-glass', label: 'Grain, noise or glass effects', weight: 3,
     fix: 'Remove grain, noise and glass (backdrop-blur cards); use a plain raised surface with a hairline.',
-    find: c => matches(/\bgrain\b|feTurbulence|backdrop-blur-(?:md|lg|xl|2xl)|noise-overlay/g, c) },
+    find: c => matches(/(?:class(?:Name)?=["'`{][^"'`]*\bgrain\b)|\.grain\b|\bgrain-(?:overlay|layer|bg)\b|feTurbulence|backdrop-blur-(?:md|lg|xl|2xl)|noise-overlay/g, c) },
   { id: 'emoji', label: 'Emoji in the interface', weight: 8,
     fix: 'Replace every emoji with a lucide icon (16 or 18px, stroke 1.5, muted color) or nothing.',
     find: c => matches(EMOJI, c) },
@@ -122,7 +124,7 @@ const RULES: Rule[] = [
 
 export function scanSlopSource(files: Record<string, FileVal>): SlopResult {
   const code = Object.entries(files || {})
-    .filter(([p]) => /\.(tsx?|jsx?|css)$/.test(p) && !/wyber-ui|wyber-grow|node_modules/.test(p))
+    .filter(([p]) => /\.(tsx?|jsx?|css)$/.test(p) && !/wyber-ui|wyber-immersive|wyber-grow|node_modules/.test(p))
     .map(([, v]) => contentOf(v))
     .join('\n')
   const issues: SlopIssue[] = []

@@ -109,7 +109,7 @@ export default function OutreachQueuePage() {
           <p style={{ fontSize: 13, color: s.muted }}>Every message is a draft until you approve it. Approved drafts push to your send provider as a <b>paused</b> campaign.</p>
         </div>
 
-        <div style={{ display: 'flex', gap: 4, marginBottom: 20, background: '#111', borderRadius: 10, padding: 4, width: 'fit-content' }}>
+        <div style={{ display: 'flex', gap: 4, marginBottom: 20, background: 'var(--app-surface)', borderRadius: 10, padding: 4, width: 'fit-content' }}>
           {TABS.map(t => (
             <button key={t} onClick={() => setTab(t)} style={{ padding: '7px 14px', borderRadius: 7, border: 'none', background: tab === t ? s.card : 'transparent', color: tab === t ? s.text : s.muted, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
               {TAB_LABEL[t]}
@@ -138,7 +138,7 @@ export default function OutreachQueuePage() {
             <select value={pushCampaign} onChange={e => setPushCampaign(e.target.value)} style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 10px', fontSize: 12, color: s.text, outline: 'none' }}>
               {campaigns.length ? campaigns.map(c => <option key={c.id} value={c.id}>{c.name}</option>) : <option value="">No campaigns yet</option>}
             </select>
-            <button onClick={push} disabled={busy || !pushCampaign} style={{ padding: '8px 16px', borderRadius: 7, background: s.orange, border: 'none', color: 'var(--app-text)', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+            <button onClick={push} disabled={busy || !pushCampaign} style={{ padding: '8px 16px', borderRadius: 7, background: s.orange, border: 'none', color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
               {busy ? 'Pushing…' : 'Push approved → provider (paused)'}
             </button>
           </div>

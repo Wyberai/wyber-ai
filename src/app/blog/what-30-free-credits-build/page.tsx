@@ -18,6 +18,7 @@ export default function Page() {
         second: { href: '/gallery', label: 'Browse free apps first' },
       }}
     >
+      <p><strong>Update, 6 December 2026.</strong> If you use your own Claude key, app and website builds cost 0 credits and only pictures cost 1 credit each. You save the key in Settings, which shows that tab in Developer mode. The free 30 credits are unchanged. Every first build now also comes with 23 project files and a launch checklist, which are included in the price.</p>
       <p>Every new account gets 30 credits and no card is asked for. A small first build starts at {buildCosts().small}. Do that sum and you can see what the free balance is: not a whole app. It pays for a handful of small edits ({editCost()} credits each) and for trying the builder, and it is the reason the estimate appears before anything is charged.</p>
       <p>To finish a first build you buy a credit pack or take a plan. That is not a trick, but it is the kind of detail that is annoying to discover halfway through, so here it is up front.</p>
 

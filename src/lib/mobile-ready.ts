@@ -1,4 +1,5 @@
 import { readyMessage } from './ready-message'
+import { isOpenShape } from './open-shape'
 // Launch-ready mobile apps: the contract, the price floor, a source check and the store pack. Off unless NEXT_PUBLIC_MOBILE_LAUNCH_READY=true.
 // The existing mobile prompt already has a strong first-build block (four states, destructive confirms, brand moment, app identity,
 // account deletion, accessibility). This adds what was missing: nothing fake (no invented "AI insights"), real data paths, store readiness,
@@ -46,6 +47,8 @@ M9 OFFLINE AND ERRORS: every data screen has loading, empty, error (with Try aga
 M10 ACCESS: every Pressable has accessibilityRole and accessibilityLabel, touch targets at least 44x44, text containers have no fixed heights so larger system text never clips, contrast passes in light and dark, respect reduce-motion.
 M11 STORE READINESS: set name, slug, icon, splash, adaptive icon and primary color in app.json; a Settings screen with About (version), Privacy policy and Terms links built from lib/owner-details.ts (leave empty where unknown); no placeholder text anywhere. Declare what data is collected in lib/owner-details.ts so the store forms can be filled truthfully.
 M12 DEFINITION OF DONE (confirm silently before the "Built:" line): empty first run with labelled demo data; lib/db.ts with honest storage wording; export and delete data; account deletion if accounts; permissions asked in context with a denied path; every swipe has a visible alternative; four states on data screens; accessibility labels; app identity in app.json; no invented insights or claims.
+
+WORKED-OUT AMOUNTS: if people are charged for what they take or use (meals, litres, jars, classes, hours), keep each person’s price, record what they took, and work every bill out from those records with one button. Never ask the owner to type a total the app can calculate, and never bill the same person twice for one period.
 `
 
 type FileVal = { content?: string } | string | undefined
@@ -108,13 +111,19 @@ const CHECKS: Check[] = [
     test: c => !/(soc ?2|iso ?27001|gdpr[- ]compliant|hipaa|#1 app|trusted by \d|\b\d{1,3},\d{3}\+ (users|downloads))/i.test(c) },
 ]
 
+// What still applies to an app that is not about records (see open-shape.ts).
+const OPEN_SHAPE_CHECKS = new Set(['honest-storage', 'no-fake-insights', 'account-deletion', 'no-fake-sso', 'permission-denied', 'swipe-alternative', 'a11y', 'safe-area', 'no-invented-claims'])
+
 export function checkMobileReady(files: Record<string, FileVal>): MobileResult {
+  const open = isOpenShape(files)
   const code = Object.entries(files || {})
     .filter(([p]) => /\.(tsx?|jsx?|json)$/.test(p) && !/package-lock|node_modules/.test(p))
     .map(([p, v]) => `// FILE ${p}\n${contentOf(v)}`)
     .join('\n')
   const items: MobileItem[] = []
   for (const c of CHECKS) {
+    if (open && !OPEN_SHAPE_CHECKS.has(c.id)) continue
+    if (open && c.id === 'honest-storage' && !/AsyncStorage/.test(code)) continue
     if (c.applies && !c.applies(code)) continue
     items.push({ id: c.id, label: c.label, ok: c.test(code), fix: c.fix })
   }

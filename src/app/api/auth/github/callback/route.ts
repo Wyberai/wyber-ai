@@ -1,3 +1,5 @@
+import { sealToken } from '@/lib/github/token'
+import { createServiceClient } from '@/lib/supabase/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
@@ -33,14 +35,16 @@ export async function GET(req: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.redirect(new URL('/login', req.url))
 
-    await supabase.from('github_connections').upsert({
+    // Written by the server: the browser never needs to touch this table's token.
+    const { error: saveError } = await createServiceClient().from('github_connections').upsert({
       user_id: user.id,
       github_user_id: githubUser.id,
       github_username: githubUser.login,
       github_avatar: githubUser.avatar_url,
-      access_token: accessToken,
+      access_token: sealToken(accessToken),
       connected_at: new Date().toISOString(),
     }, { onConflict: 'user_id' })
+    if (saveError) throw new Error('could not save the GitHub connection: ' + saveError.message)
 
     // Parse state for project redirect
     let projectId = ''

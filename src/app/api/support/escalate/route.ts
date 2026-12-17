@@ -1,5 +1,7 @@
+import { redactDeep } from '@/lib/redact-secrets'
+import { afterAnswer } from '@/lib/after-answer'
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
-import { rateLimit } from '@/lib/rate-limit'
 
 // Human-support escalation: posts the user's request (plus the AI-chat
 // transcript for context) into the team Slack via an incoming webhook.
@@ -9,10 +11,10 @@ import { rateLimit } from '@/lib/rate-limit'
 export async function POST(req: NextRequest) {
   try {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0] ?? 'unknown'
-    const { allowed } = rateLimit(`support-escalate:${ip}`, 5, 60_000)
+    const { allowed } = await rateLimitDb(`support-escalate:${ip}`, 5, 60_000)
     if (!allowed) return NextResponse.json({ error: 'Too many requests — please wait a minute.' }, { status: 429 })
 
-    const { email, message, transcript, page } = await req.json() as {
+    const { email, message, transcript, page } = redactDeep(await req.json()) as {
       email?: string; message?: string; transcript?: { role: string; content: string }[]; page?: string
     }
     if (!email?.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
@@ -79,13 +81,20 @@ export async function POST(req: NextRequest) {
 
     // Confirmation to the customer: "we got it, reply lands with a human" —
     // best-effort, never blocks the escalation itself.
+    // SECURITY: only to the signed-in person's own address. The address is typed into a public form, and this email repeats the typed message, so
+    // sending it to any address would let anyone send their own words to anyone from wyberai.com.
     try {
-      const { sendSupportAckEmail } = await import('@/lib/email')
-      sendSupportAckEmail(cleanEmail, cleanEmail.split('@')[0], cleanMessage).catch(() => {})
+      const { createClient } = await import('@/lib/supabase/server')
+      const { data: { user } } = await (await createClient()).auth.getUser()
+      if (user?.email && user.email.toLowerCase() === cleanEmail.toLowerCase()) {
+        const { sendSupportAckEmail } = await import('@/lib/email')
+        afterAnswer(sendSupportAckEmail(cleanEmail, cleanEmail.split('@')[0], cleanMessage).catch(() => {}))
+      }
     } catch { /* ack is a nicety */ }
 
     return NextResponse.json({ ok: true })
   } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    console.error('[support-escalate]', err)
+    return NextResponse.json({ error: 'Something went wrong. Email hello@wyberai.com directly.' }, { status: 500 })
   }
 }

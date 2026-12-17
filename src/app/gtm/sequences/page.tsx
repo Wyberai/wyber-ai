@@ -6,7 +6,7 @@ import { AppTopBar } from '@/components/shared/AppTopBar';
 const s = {
   bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
   text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: 'var(--app-text-3)',
-  orange: 'var(--app-warn)', green: '#10b981', yellow: 'var(--app-warn)', sky: 'var(--app-accent)', violet: 'var(--app-violet)',
+  orange: 'var(--app-warn)', green: 'var(--app-ok)', yellow: 'var(--app-warn)', sky: 'var(--app-accent)', violet: 'var(--app-violet)',
 }
 
 const STEP_TYPE_ICONS: Record<string, { icon: string; color: string; label: string }> = {
@@ -22,7 +22,7 @@ export default function SequencesPage() {
     <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
       <AppTopBar>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <Link href="/gtm/campaigns/new" style={{ padding: '7px 14px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 12, fontWeight: 700, textDecoration: 'none' }}>Build on canvas →</Link>
+          <Link href="/gtm/campaigns/new" style={{ padding: '7px 14px', borderRadius: 8, background: s.orange, color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, textDecoration: 'none' }}>Build on canvas →</Link>
           <Link href="/gtm" style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>← GTM</Link>
         </div>
       </AppTopBar>
@@ -86,7 +86,7 @@ export default function SequencesPage() {
                       const meta = STEP_TYPE_ICONS[type]
                       if (!meta) return null
                       return (
-                        <div key={type} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 8px', borderRadius: 20, background: meta.color + '12', border: `1px solid color-mix(in srgb, ${meta.color} 15%, transparent)`, fontSize: 11, color: meta.color, fontWeight: 700 }}>
+                        <div key={type} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 8px', borderRadius: 20, background: `color-mix(in srgb, ${meta.color} 8%, transparent)`, border: `1px solid color-mix(in srgb, ${meta.color} 15%, transparent)`, fontSize: 11, color: meta.color, fontWeight: 700 }}>
                           {meta.icon} {count} {meta.label}
                         </div>
                       )
@@ -117,7 +117,7 @@ export default function SequencesPage() {
         <div style={{ marginTop: 48, background: `linear-gradient(135deg, rgba(249,115,22,0.08) 0%, rgba(139,92,246,0.08) 100%)`, border: `1px solid rgba(249,115,22,0.2)`, borderRadius: 16, padding: '32px', textAlign: 'center' }}>
           <div style={{ fontSize: 20, fontWeight: 800, fontFamily: 'var(--font-display)', marginBottom: 8 }}>Want a custom sequence?</div>
           <p style={{ fontSize: 14, color: s.muted, marginBottom: 20 }}>Describe your ICP and goal — our AI will generate a personalised multi-channel sequence in seconds.</p>
-          <Link href="/gtm/campaigns/new" style={{ display: 'inline-block', padding: '12px 28px', borderRadius: 10, background: s.orange, color: 'var(--app-text)', fontSize: 14, fontWeight: 800, textDecoration: 'none' }}>
+          <Link href="/gtm/campaigns/new" style={{ display: 'inline-block', padding: '12px 28px', borderRadius: 10, background: s.orange, color: 'var(--app-on-solid)', fontSize: 14, fontWeight: 800, textDecoration: 'none' }}>
             ✦ Build on canvas →
           </Link>
         </div>

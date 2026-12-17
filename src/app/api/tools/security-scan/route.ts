@@ -1,6 +1,6 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { scanRls } from '@/lib/rls-scan'
-import { rateLimit } from '@/lib/rate-limit'
 
 // PUBLIC, no-auth RLS scanner — the free wedge tool. It reuses the same
 // attacker's-eye probe as the in-app Security tab (src/lib/rls-scan.ts): given a
@@ -35,7 +35,7 @@ function validSupabaseUrl(raw: string): string | null {
 
 export async function POST(req: NextRequest) {
   const ip = clientIp(req)
-  const { allowed } = rateLimit(`pub-rls:${ip}`, 8, 3_600_000) // 8/hour/IP
+  const { allowed } = await rateLimitDb(`pub-rls:${ip}`, 8, 3_600_000) // 8/hour/IP
   if (!allowed) {
     return NextResponse.json(
       { error: 'That’s a lot of scans. Please wait a bit before trying again.' },

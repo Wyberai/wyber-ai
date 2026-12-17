@@ -1,7 +1,7 @@
 import type { QuoteStatus } from '@/lib/agency/quote'
 
 export interface ProjectLite {
-  id: string; name: string; thumbnail_url: string | null; org_id?: string | null; project_type?: string | null
+  id: string; name: string; thumbnail_url: string | null; org_id?: string | null; project_type?: string | null; updated_at?: string | null
   published_url?: string | null; deployed_url?: string | null; custom_domain?: string | null; custom_domain_verified?: boolean | null
 }
 export type Review = 'pending' | 'approved' | 'changes_requested'

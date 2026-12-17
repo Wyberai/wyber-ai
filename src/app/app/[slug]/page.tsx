@@ -1,8 +1,12 @@
+import { safeSnapshot } from '@/lib/seo/safe-snapshot'
 import { createServiceClient } from '@/lib/supabase/server'
 import { fixPlaceholderDomains } from '@/lib/seo/placeholder-domains'
 import { headers } from 'next/headers'
+import { notFound } from 'next/navigation'
 import { logDemoEvent } from '@/lib/gtm/events'
 import { Metadata } from 'next'
+import { cache } from 'react'
+import { createTtlMemo } from '@/lib/ttl-memo'
 import ReportButton from './ReportButton'
 import InstallPrompt from './InstallPrompt'
 import { SandboxedApp } from './SandboxedApp'
@@ -55,60 +59,86 @@ function extractSeo(html: string): AppSeo {
   }
 }
 
-async function loadHtml(slug: string): Promise<{ id: string; name: string; html: string; ownerPlan: string; isDemo: boolean; snapshot: string | null } | null> {
+// Why there is nothing to show. "missing": no published page at this address (never published, or unpublished).
+// "unreachable": we could not read it this time. Visitors are told which, and never that something is on its way.
+type NoPage = 'missing' | 'unreachable'
+
+// cache(): the title/description pass and the page itself share one load per visit, so each visit costs the database and
+// storage half as much.
+//
+// Under a crowd that is still three reads per visitor, from the same database the editor runs on. So a successful load is also
+// remembered in this server instance for a few seconds, and a burst of visits to one address shares a single load. Only a found page
+// is kept (never "missing" or "unreachable"), so publishing shows at once and a recovered page returns on the next visit. The
+// cost is that a republish or an unpublish can take up to PAGE_MEMO_SECONDS to reach a visitor served by an instance that already holds the page.
+const PAGE_MEMO_SECONDS = 10
+type Loaded = { id: string; name: string; html: string; ownerPlan: string; isDemo: boolean; snapshot: string | null } | NoPage
+const pageMemo = createTtlMemo<Loaded>({ ttlMs: PAGE_MEMO_SECONDS * 1000, max: 40, keep: v => typeof v !== 'string', enabled: process.env.NODE_ENV !== 'test' })
+const loadHtml = cache(async (slug: string): Promise<Loaded> => {
   try {
-    return await loadHtmlInner(slug)
+    return await pageMemo.get(slug, () => loadHtmlInner(slug))
   } catch {
     // A Supabase/storage failure must never crash the public page into the
     // platform error boundary (which bounces visitors to /login). Fall through
-    // to the calm "Building your app…" state instead.
-    return null
+    // to a calm "try again" message instead.
+    return 'unreachable'
   }
-}
+})
 
-async function loadHtmlInner(slug: string): Promise<{ id: string; name: string; html: string; ownerPlan: string; isDemo: boolean; snapshot: string | null } | null> {
+async function loadHtmlInner(slug: string): Promise<{ id: string; name: string; html: string; ownerPlan: string; isDemo: boolean; snapshot: string | null } | NoPage> {
   // Service client, not the session client: this is a PUBLIC page (anonymous
   // visitors, shared links, the mobile app's in-app browser). The `projects`
   // RLS policy doesn't grant anon SELECT on is_public rows, so the session
   // client returned null for everyone but the logged-in owner — the app then
-  // showed the "Building your app…" fallback forever. Still filtered to
+  // showed its fallback message forever. Still filtered to
   // is_public=true, so no private project is ever readable here.
   const supabase = await createServiceClient()
-  const { data: project } = await supabase
+  // maybeSingle: no matching row is an answer, so an error here means the lookup itself failed.
+  const { data: project, error } = await supabase
     .from('projects')
     .select('id, name, user_id, is_demo')
     .eq('subdomain', slug)
     .eq('is_public', true)
-    .single()
-  if (!project) return null
-  const { data: fileData } = await supabase.storage.from('published-apps').download(`${project.id}/index.html`)
-  if (!fileData) return null
-  // Owner's plan decides the "Built with WyberAi" badge (free = badge, paid =
-  // clean app). RLS hides other users' profile rows from the session client,
-  // so this lookup needs the service client; a failed lookup falls back to
-  // 'free' — matching the profiles schema default — so the badge fails toward
-  // showing, never toward silently removing a free-tier attribution.
-  let ownerPlan = 'free'
-  try {
-    const { data: owner } = await supabase
-      .from('profiles').select('plan').eq('id', project.user_id).single()
-    if (owner?.plan) ownerPlan = String(owner.plan)
-  } catch { /* fall back to free */ }
-  // AI-search snapshot (Website projects, written by /api/publish) — the
-  // rendered content as clean HTML for crawlers that don't run JS.
-  let snapshot: string | null = null
-  try {
-    const { data: snap } = await supabase.storage.from('published-apps').download(`${project.id}/snapshot.html`)
-    if (snap) snapshot = await snap.text()
-  } catch { /* none yet */ }
+    .maybeSingle()
+  if (error) return 'unreachable'
+  if (!project) return 'missing'
+  // The three reads do not depend on each other, so they run together.
+  const [{ data: fileData }, ownerPlan, snapshot] = await Promise.all([
+    supabase.storage.from('published-apps').download(`${project.id}/index.html`),
+    // Owner's plan decides the "Built with WyberAi" badge (free = badge, paid =
+    // clean app). RLS hides other users' profile rows from the session client,
+    // so this lookup needs the service client; a failed lookup falls back to
+    // 'free' — matching the profiles schema default — so the badge fails toward
+    // showing, never toward silently removing a free-tier attribution.
+    (async () => {
+      try {
+        const { data: owner } = await supabase.from('profiles').select('plan').eq('id', project.user_id).single()
+        return owner?.plan ? String(owner.plan) : 'free'
+      } catch { return 'free' }
+    })(),
+    // AI-search snapshot (Website projects, written by /api/publish) — the
+    // rendered content as clean HTML for crawlers that don't run JS.
+    (async (): Promise<string | null> => {
+      try {
+        const { data: snap } = await supabase.storage.from('published-apps').download(`${project.id}/snapshot.html`)
+        // Checked before it goes into our own page: see lib/seo/safe-snapshot.ts.
+        return snap ? safeSnapshot(await snap.text()) : null
+      } catch { return null }
+    })(),
+  ])
+  if (!fileData) return 'unreachable'
   return { id: project.id, name: project.name, html: fixPlaceholderDomains(await fileData.text(), slug), ownerPlan, isDemo: !!project.is_demo, snapshot }
+}
+
+const NO_PAGE: Record<NoPage, { title: string; detail: string }> = {
+  missing: { title: 'This page isn’t available', detail: 'There is no published page at this address. It may have been unpublished, or the address may be wrong.' },
+  unreachable: { title: 'This page can’t be loaded right now', detail: 'Please wait a moment, then reload.' },
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const loaded = await loadHtml(slug)
-  // A slug that is not a published app: keep it out of the index (it answers 200, so it would otherwise look like a real page).
-  if (!loaded) return { title: 'App not found', description: 'This app is not available.', robots: { index: false, follow: false } }
+  // Nothing to show: keep it out of the index (it answers 200, so it would otherwise look like a real page).
+  if (typeof loaded === 'string') return { title: NO_PAGE[loaded].title, description: NO_PAGE[loaded].detail, robots: { index: false, follow: false } }
 
   const seo = extractSeo(loaded.html)
   const title = seo.title || `${loaded.name} — Built with WyberAi`
@@ -158,14 +188,16 @@ export default async function PublishedAppPage({ params }: Props) {
   const { slug } = await params
   const loaded = await loadHtml(slug)
 
-  if (!loaded) {
-    // App not built yet — show a building page
+  // Nothing is published here (never was, or it was unpublished): a real 404, so crawlers and caches drop it. The words come from
+  // not-found.tsx beside this file. "Could not load it right now" stays a normal page below, because that is temporary.
+  if (loaded === 'missing') notFound()
+
+  if (typeof loaded === 'string') {
     return (
-      <div style={{ minHeight: '100vh', background: '#05080d', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sans)', gap: 16 }}>
-        <div style={{ width: 32, height: 32, border: '3px solid rgba(14,165,233,0.2)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-        <div style={{ color: '#8797ab', fontSize: 14 }}>Building your app...</div>
-        <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-      </div>
+      <main style={{ minHeight: '100vh', background: '#05080d', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 24, fontFamily: 'var(--font-sans)', gap: 10 }}>
+        <h1 style={{ color: '#e8eef7', fontSize: 20, fontWeight: 700, margin: 0 }}>{NO_PAGE[loaded].title}</h1>
+        <p style={{ color: '#9aa8bb', fontSize: 14, lineHeight: 1.6, margin: 0, maxWidth: 360 }}>{NO_PAGE[loaded].detail}</p>
+      </main>
     )
   }
 

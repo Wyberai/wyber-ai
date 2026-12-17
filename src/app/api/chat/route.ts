@@ -1,11 +1,13 @@
+import { redactDeep } from '@/lib/redact-secrets'
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { randomUUID } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
 import { createClient } from '@/lib/supabase/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 import { pricingFactsBlock, estimateRubric } from '@/lib/pricing-facts'
+import { ASSISTANT_FACTS } from '@/lib/assistant-facts'
 
 const PRICING_BLOCK = pricingFactsBlock()
 const ESTIMATE_RUBRIC = estimateRubric()
@@ -13,7 +15,7 @@ const ESTIMATE_RUBRIC = estimateRubric()
 const anthropic = createAnthropic('app/api/chat', { apiKey: process.env.ANTHROPIC_API_KEY! })
 const ANON_COOKIE = 'wyb_anon_id'
 
-const SYSTEM = `You are the WyberAi assistant — a helpful companion that helps users build, ship, and automate with the platform. If asked which model or engine powers you, say WyberCode 1.0. Do not name any other AI provider or model.
+const SYSTEM = `You are the WyberAi assistant — a helpful companion that helps users build, ship, and automate with the platform.
 
 You serve TWO roles:
 1. ON THE WEBSITE (pre-signup): Answer questions about pricing, features, and how to get started
@@ -91,10 +93,10 @@ export async function POST(req: NextRequest) {
 
     const rateLimitKey = user ? `chat:${user.id}` : `chat:anon:${anonId}`
     const rateLimitMax = user ? 20 : 8
-    const { allowed } = rateLimit(rateLimitKey, rateLimitMax, 60000)
+    const { allowed } = await rateLimitDb(rateLimitKey, rateLimitMax, 60000)
     if (!allowed) return NextResponse.json({ error: 'Too many requests. Please wait a minute.' }, { status: 429 })
 
-    const { messages } = await req.json()
+    const { messages } = redactDeep(await req.json())
     if (!messages?.length) {
       return new Response('Messages required', { status: 400 })
     }
@@ -107,7 +109,7 @@ export async function POST(req: NextRequest) {
       thinking: CHEAP_THINKING,
       // 400 truncated any answer with real steps in it mid-sentence.
       max_tokens: 1000,
-      system: SYSTEM,
+      system: `${SYSTEM}\n\n${ASSISTANT_FACTS}`,
       messages: recentMessages,
     })
 

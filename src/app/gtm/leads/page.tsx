@@ -47,7 +47,7 @@ export default async function LeadsPage() {
             <div style={{ fontSize: 40, marginBottom: 16 }}>👥</div>
             <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>No leads yet</div>
             <div style={{ fontSize: 14, color: s.muted, marginBottom: 24 }}>Import from Apollo or upload a CSV to get started</div>
-            <Link href="/gtm/leads/import" style={{ padding: '12px 24px', borderRadius: 10, background: s.orange, color: 'var(--app-text)', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>Import leads →</Link>
+            <Link href="/gtm/leads/import" style={{ padding: '12px 24px', borderRadius: 10, background: s.orange, color: 'var(--app-on-solid)', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>Import leads →</Link>
           </div>
         ) : (
           <div style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: 12, overflow: 'hidden' }}>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { decrypt } from '@/lib/secrets-crypto'
 import { Pool } from 'pg'
+import { sqlRisks } from '@/lib/sql-safety'
 
 /**
  * Apply schema SQL to a WyberAI Cloud (Railway Postgres) database.
@@ -23,6 +24,10 @@ export async function POST(req: NextRequest) {
   if (sql.length > 20_000) {
     return NextResponse.json({ error: 'SQL too large' }, { status: 400 })
   }
+
+  // Hold back anything that destroys data or weakens protection. Nothing runs, and the client explains why.
+  const risks = sqlRisks(sql)
+  if (risks.length) return NextResponse.json({ applied: false, reason: 'needs-confirmation', risks })
 
   const admin = await createAdminClient()
 

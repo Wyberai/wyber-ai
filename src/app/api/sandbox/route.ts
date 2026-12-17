@@ -1,93 +1,81 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { canEditRole, projectRole } from '@/lib/project-access'
+import { rateLimitDb } from '@/lib/rate-limit-db'
+import { parseCommand, LIMITS } from '@/lib/sandbox/policy'
+import { runInBox } from '@/lib/sandbox/box'
+import { createBox, getBox } from '@/lib/sandbox/vercel'
 
-// Simple preview generator - no E2B, no VM, no npm install
-// Renders generated HTML/React directly in an iframe using srcdoc
+// The editor's terminal: one command at a time in an isolated Vercel Sandbox, output streamed back, and the files the command changed
+// returned for the change review. OFF until SANDBOX_TERMINAL=on is set (each box costs real money while it runs). No project secrets
+// are ever put in the box; the box can reach the package registries and nothing else. Limits are per person per day.
+export const maxDuration = 300
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const NO_STORE = { 'Cache-Control': 'no-store' }
+const enabled = () => process.env.SANDBOX_TERMINAL === 'on'
+const fail = (error: string, status = 400) => NextResponse.json({ ok: false, error }, { status, headers: NO_STORE })
+
+export async function GET() {
+  return NextResponse.json({ ok: true, enabled: enabled() }, { headers: NO_STORE })
+}
+
 export async function POST(req: NextRequest) {
-  try {
-    const { files, framework } = await req.json();
+  if (!enabled()) return fail('The terminal is not switched on yet.', 404)
+  const body = (await req.json().catch(() => ({}))) as { projectId?: string; action?: string; name?: string; command?: string; overrides?: Record<string, unknown> }
+  const projectId = String(body.projectId ?? '')
+  if (!UUID.test(projectId)) return fail('That project was not found.', 404)
+  const { data: { user } } = await (await createClient()).auth.getUser()
+  if (!user) return fail('Sign in to continue.', 401)
+  const db = createServiceClient()
+  const { exists, role } = await projectRole(db, user.id, projectId)
+  if (!exists) return fail('That project was not found.', 404)
+  if (!canEditRole(role)) return fail('You can run commands on projects you can edit.', 403)
+  const who = { userId: user.id, projectId }
 
-    // Build a preview HTML from the generated files
-    let previewHtml = '';
-
-    if (framework === 'vanilla') {
-      // Pure HTML - use directly
-      const htmlFile = files['index.html'];
-      if (htmlFile?.content) {
-        previewHtml = htmlFile.content;
-      }
-    } else {
-      // For React/Vue/Next - extract CSS and render a styled placeholder
-      // that shows the app structure
-      const cssFiles = Object.entries(files as Record<string, { content: string }>)
-        .filter(([path]) => path.endsWith('.css'))
-        .map(([, f]) => f.content)
-        .join('\n');
-
-      const appFile = files['app.tsx'] || files['App.tsx'] || files['src/App.tsx'] ||
-        files['app/page.tsx'] || files['src/app/page.tsx'] ||
-        Object.entries(files as Record<string, { content: string }>).find(([p]) => p.endsWith('.tsx') || p.endsWith('.jsx'))?.[1];
-
-      const appContent = typeof appFile === 'object' ? appFile?.content : '';
-
-      // Extract component structure for preview hint
-      const hasNav = appContent?.includes('nav') || appContent?.includes('navbar') || appContent?.includes('header');
-      const hasSidebar = appContent?.includes('sidebar') || appContent?.includes('Sidebar');
-      const hasChart = appContent?.includes('chart') || appContent?.includes('Chart') || appContent?.includes('recharts');
-      const hasTable = appContent?.includes('table') || appContent?.includes('Table');
-      const hasForm = appContent?.includes('form') || appContent?.includes('Form') || appContent?.includes('input');
-
-      const fileList = Object.keys(files as object).join(', ');
-
-      previewHtml = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WyberAi Preview</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Inter', -apple-system, sans-serif; background: #0A0A0A; color: #F5F5F5; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
-  .icon { width: 56px; height: 56px; background: rgba(14,165,233,0.1); border: 1px solid rgba(14,165,233,0.3); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-  h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.03em; }
-  p { font-size: 13px; color: rgba(255,255,255,0.4); text-align: center; max-width: 320px; line-height: 1.6; }
-  .files { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 400px; }
-  .file { font-size: 10px; padding: 2px 8px; border-radius: 4px; background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5); font-family: monospace; }
-  .features { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  .feat { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: rgba(14,165,233,0.08); border: 1px solid rgba(14,165,233,0.2); color: #38BDF8; }
-  .btn { margin-top: 8px; padding: 10px 24px; border-radius: 9px; background: #0EA5E9; color: #fff; font-size: 13px; font-weight: 700; border: none; cursor: pointer; }
-  .btn:hover { background: #0284C7; }
-</style>
-</head>
-<body>
-  <div class="icon">⚡</div>
-  <h2>App generated successfully</h2>
-  <div class="features">
-    ${hasNav ? '<span class="feat">Navigation</span>' : ''}
-    ${hasSidebar ? '<span class="feat">Sidebar</span>' : ''}
-    ${hasChart ? '<span class="feat">Charts</span>' : ''}
-    ${hasTable ? '<span class="feat">Data table</span>' : ''}
-    ${hasForm ? '<span class="feat">Forms</span>' : ''}
-    <span class="feat">${framework === 'next' ? 'Next.js SSR' : framework === 'react-vite' ? 'React' : framework}</span>
-  </div>
-  <p>Your app has been generated. Export as ZIP to run locally, or deploy to Vercel with one click.</p>
-  <div class="files">
-    ${Object.keys(files as object).slice(0, 12).map((f: string) => `<span class="file">${f}</span>`).join('')}
-    ${Object.keys(files as object).length > 12 ? `<span class="file">+${Object.keys(files as object).length - 12} more</span>` : ''}
-  </div>
-  <button class="btn" onclick="window.parent.postMessage('export', '*')">Export ZIP</button>
-</body>
-</html>`;
+  if (body.action === 'start') {
+    if (!(await rateLimitDb(`sandbox-start:${user.id}`, 20, 86_400_000)).allowed) return fail('You have used today\'s terminal sessions. Try again tomorrow.', 429)
+    try {
+      const box = await createBox(who)
+      return NextResponse.json({ ok: true, name: box.name, minutes: Math.round(LIMITS.sandboxMs / 60_000) }, { headers: NO_STORE })
+    } catch (e) {
+      console.error('[sandbox] start failed', String(e).slice(0, 300))
+      return fail('The terminal could not start just now. Nothing was changed. Try again in a minute.', 502)
     }
-
-    // Return a data URL that can be used directly in iframe srcdoc
-    return NextResponse.json({
-      previewUrl: null,
-      srcdoc: previewHtml,
-      sandboxId: 'static',
-    });
-
-  } catch (err) {
-    console.error('Preview error:', err);
-    return NextResponse.json({ error: String(err) }, { status: 500 });
   }
+
+  const name = String(body.name ?? '')
+  if (!name || name.length > 120) return fail('Start the terminal first.')
+  const box = await getBox(name, who)
+  if (body.action === 'stop') {
+    if (box) await box.stop().catch(() => {})
+    return NextResponse.json({ ok: true }, { headers: NO_STORE })
+  }
+  if (body.action !== 'run') return fail('Unknown action.')
+  if (!box) return fail('This terminal session has ended. Start a new one.', 410)
+
+  const parsed = parseCommand(String(body.command ?? ''))
+  if (!parsed.ok) return fail(parsed.error)
+  if (!(await rateLimitDb(`sandbox-run:${user.id}`, 200, 86_400_000)).allowed) return fail('You have used today\'s terminal commands. Try again tomorrow.', 429)
+
+  // The project as saved, with the editor's unsaved edits on top.
+  const { data: row } = await db.from('projects').select('files').eq('id', projectId).maybeSingle()
+  const project: Record<string, string> = {}
+  for (const [p, f] of Object.entries((row?.files ?? {}) as Record<string, { content?: string }>)) if (typeof f?.content === 'string') project[p] = f.content
+  for (const [p, c] of Object.entries(body.overrides ?? {}).slice(0, 60)) if (typeof c === 'string' && c.length <= LIMITS.fileBytes) project[p] = c
+
+  const enc = new TextEncoder()
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (ev: Record<string, unknown>) => { try { controller.enqueue(enc.encode(JSON.stringify(ev) + '\n')) } catch { /* the page went away */ } }
+      try {
+        const r = await runInBox(box, project, parsed.cmd, parsed.args, { signal: req.signal, onOutput: o => send({ type: 'output', ...o }) })
+        send({ type: 'done', exitCode: r.exitCode, timedOut: r.timedOut, changed: r.changed, deleted: r.deleted, skipped: r.skipped })
+      } catch (e) {
+        console.error('[sandbox] run failed', String(e).slice(0, 300))
+        send({ type: 'error', message: 'The command could not be run just now. Nothing in your project was changed.' })
+      } finally { try { controller.close() } catch { /* already closed */ } }
+    },
+  })
+  return new Response(stream, { headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store' } })
 }

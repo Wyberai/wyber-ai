@@ -17,6 +17,7 @@
 
 import { createAdminClient } from '@/lib/supabase/server'
 import { decrypt } from '@/lib/secrets-crypto'
+import { trustedConnector } from '@/lib/trusted-connector'
 
 export async function getDeployEnvVars(
   projectId: string,
@@ -48,12 +49,7 @@ export async function getDeployEnvVars(
 
   // 2. Supabase connector (per-project)
   try {
-    const { data: connector } = await admin
-      .from('project_connectors')
-      .select('api_key, config')
-      .eq('project_id', projectId)
-      .eq('service', 'supabase')
-      .maybeSingle()
+    const connector = await trustedConnector(admin, projectId, 'supabase', 'api_key, config')
 
     if (connector) {
       const cfg = (connector.config ?? {}) as Record<string, string>

@@ -1,3 +1,4 @@
+import { fetchPublicPage } from '@/lib/websites/safe-fetch';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 
@@ -21,26 +22,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Only http/https URLs are supported' }, { status: 400 });
   }
 
-  // Fetch the page HTML server-side to avoid CORS
+  // Fetch the page HTML server-side to avoid CORS. Only public addresses, checked again at every redirect.
   let html = '';
   try {
-    const controller = new AbortController();
-    const id = setTimeout(() => controller.abort(), 10_000);
-    const res = await fetch(targetUrl.toString(), {
-      signal: controller.signal,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; WyberAI/1.0; +https://wyberai.com)',
-        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-      },
-    });
-    clearTimeout(id);
-    if (res.ok) {
-      const raw = await res.text();
-      // Truncate at 60 KB — keeps the prompt manageable while covering most landing pages
-      html = raw.length > 60_000 ? raw.slice(0, 60_000) + '\n<!-- [HTML truncated at 60KB] -->' : raw;
-    }
+    const page = (await fetchPublicPage(targetUrl.toString())).html;
+    // Truncate at 60 KB — keeps the prompt manageable while covering most landing pages
+    html = page.length > 60_000 ? page.slice(0, 60_000) + '\n<!-- [HTML truncated at 60KB] -->' : page;
   } catch {
-    // Fetch failed (timeout, DNS, etc.) — proceed with URL-only context
+    // Fetch failed (not public, timeout, DNS, etc.) — proceed with URL-only context
   }
 
   const projectName = name?.trim() || `Clone of ${targetUrl.hostname}`;

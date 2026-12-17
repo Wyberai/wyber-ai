@@ -7,7 +7,6 @@
 // wyber-apply-theme <style> upsert, then a normal setFiles rebuild + project
 // save. Publish parity is automatic — index.css is the publish source.
 import { useMemo, useState } from 'react';
-import { useTheme } from '@/lib/theme';
 import { useEditorStore } from '@/store/editor';
 import { PALETTES, type Palette } from '@/lib/design-palettes';
 import {
@@ -17,17 +16,16 @@ import {
 } from '@/lib/app-theme';
 import { GlowButton, MicroLabel, EmptyState } from '@/components/editor/ui';
 import { previewTheme, applyThemeToProject } from '@/lib/theme-apply';
-
-const sw = (channels: string | undefined): string => channels ? `hsl(${channels})` : 'transparent';
+import { PaletteCard } from './PaletteCard';
 
 export function ThemePanel() {
-  const { theme: ideTheme, toggle: toggleIde } = useTheme();
   const { files } = useEditorStore();
 
   const indexCssFile = files['src/index.css'] as { content?: string } | undefined;
   const hasApp = Object.keys(files).length >= 2 && indexCssFile !== undefined;
   const current = useMemo(() => parseAppTheme(indexCssFile?.content ?? ''), [indexCssFile?.content]);
 
+  const [mode, setMode] = useState<'all' | 'light' | 'dark'>('all');
   const [saving, setSaving] = useState<string | null>(null); // palette id / 'custom' being applied
   const [savedFlash, setSavedFlash] = useState<string | null>(null);
   // Custom builder draft — starts from whatever the app currently uses.
@@ -89,19 +87,10 @@ export function ThemePanel() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--bg-base)' }}>
-      {/* IDE appearance (unchanged behavior) */}
-      <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--ide-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-        <div>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ide-text)' }}>IDE Appearance</div>
-          <MicroLabel>Editor chrome only</MicroLabel>
-        </div>
-        <button
-          onClick={toggleIde}
-          style={{ padding: '5px 12px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'var(--bg-surface)', color: 'var(--ide-text)', fontSize: 12, fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit' }}
-        >
-          {ideTheme === 'dark' ? '☀ Light' : '◑ Dark'}
-        </button>
-      </div>
+      {/* The live gallery of page designs (headers, heroes, features and more). Browsing is free. */}
+      <a href="/components" target="_blank" rel="noreferrer" style={{ padding: '8px 12px', borderBottom: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--app-accent)', textDecoration: 'none', flexShrink: 0 }}>
+        Browse page design options ↗
+      </a>
 
       {!hasApp ? (
         <EmptyState
@@ -116,45 +105,19 @@ export function ThemePanel() {
             <MicroLabel color="var(--brand-accent)">0 credits</MicroLabel>
           </div>
 
-          {/* Palette grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
-            {PALETTES.map((pal: Palette) => {
-              const busy = saving === pal.id;
-              const done = savedFlash === pal.id;
-              return (
-                <button
-                  key={pal.id}
-                  onClick={() => { setDraft(null); applyTheme(paletteToTheme(pal), pal.id); }}
-                  disabled={!!saving}
-                  title={pal.vibe}
-                  style={{
-                    display: 'flex', flexDirection: 'column', gap: 7, padding: 9, borderRadius: 10, textAlign: 'left',
-                    border: `1px solid ${done ? 'var(--brand-border-accent)' : 'var(--ide-border)'}`,
-                    background: 'var(--bg-surface)', cursor: saving ? 'wait' : 'pointer',
-                    transition: 'all var(--brand-dur-fast) var(--brand-ease)',
-                    boxShadow: done ? '0 0 10px var(--brand-glow-soft)' : 'none',
-                  }}
-                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--brand-border-accent)'; }}
-                  onMouseLeave={e => { if (!done) (e.currentTarget as HTMLElement).style.borderColor = 'var(--ide-border)'; }}
-                >
-                  {/* mini mockup painted from the palette's own tokens */}
-                  <div style={{ borderRadius: 6, overflow: 'hidden', border: '1px solid color-mix(in srgb, var(--app-text) 7%, transparent)', background: sw(pal.tokens.background), padding: 7 }}>
-                    <div style={{ height: 5, width: '55%', borderRadius: 3, background: sw(pal.tokens.foreground), opacity: 0.9 }} />
-                    <div style={{ height: 4, width: '80%', borderRadius: 2, background: sw(pal.tokens['muted-foreground']), opacity: 0.55, marginTop: 4 }} />
-                    <div style={{ display: 'flex', gap: 4, marginTop: 7 }}>
-                      <div style={{ height: 9, width: 26, borderRadius: 3, background: sw(pal.tokens.primary) }} />
-                      <div style={{ height: 9, width: 26, borderRadius: 3, background: sw(pal.tokens.secondary), border: '1px solid rgba(128,128,128,0.25)' }} />
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
-                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ide-text)', letterSpacing: '-0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {busy ? 'Applying…' : done ? '✓ Applied' : pal.label}
-                    </span>
-                    <MicroLabel style={{ flexShrink: 0 }}>{pal.mode}</MicroLabel>
-                  </div>
-                </button>
-              );
-            })}
+          <div role="group" aria-label="Show" style={{ display: 'flex', gap: 6 }}>
+            {(['all', 'light', 'dark'] as const).map(m => (
+              <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
+                style={{ padding: '6px 14px', borderRadius: 999, border: '1px solid var(--app-line-2)', background: mode === m ? 'var(--app-text)' : 'transparent', color: mode === m ? 'var(--app-bg)' : 'var(--app-text-2)', fontSize: 12, fontWeight: 650, cursor: 'pointer', fontFamily: 'inherit', textTransform: 'capitalize' }}>
+                {m}
+              </button>
+            ))}
+          </div>
+          <div className="pal-grid">
+            {PALETTES.filter(p => mode === 'all' || p.mode === mode).map((pal: Palette) => (
+              <PaletteCard key={pal.id} pal={pal} disabled={!!saving} state={saving === pal.id ? 'busy' : savedFlash === pal.id ? 'done' : 'idle'}
+                onPick={() => { setDraft(null); applyTheme(paletteToTheme(pal), pal.id); }} />
+            ))}
           </div>
 
           {/* Custom builder */}

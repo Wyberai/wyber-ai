@@ -1,3 +1,5 @@
+import { overAiAllowance } from '@/lib/ai-allowance'
+import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 import { createAnthropic } from '@/lib/ai-usage'
@@ -19,6 +21,8 @@ export async function POST(req: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const tooMany = await overAiAllowance(user.id)
+  if (tooMany) return tooMany
 
   const { projectId, files } = await req.json();
 
@@ -73,7 +77,7 @@ Respond ONLY with JSON, no markdown:
           const { data: prof } = await supabase
             .from('profiles').select('email').eq('id', proj.user_id).single();
           if (prof?.email) {
-            sendSecurityAlertEmail(prof.email, proj.name, result.flags).catch(() => {});
+            afterAnswer(sendSecurityAlertEmail(prof.email, proj.name, result.flags).catch(() => {}));
           }
         }
       } catch { /* non-critical */ }

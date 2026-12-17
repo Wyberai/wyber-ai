@@ -25,19 +25,19 @@ export interface SlopCheck {
 
 export interface SlopReport { url: string; score: number; verdict: string; checks: SlopCheck[]; checkedAt: string }
 
-const CLICHES = [
+export const CLICHES = [
   'revolutionize', 'revolutionise', 'seamless', 'seamlessly', 'unlock the power', 'unleash', 'elevate your', 'cutting-edge', 'cutting edge',
   'game-changer', 'game changer', 'supercharge', 'next-generation', 'next generation', 'all-in-one', 'effortless', 'effortlessly',
   'in today\'s fast-paced', 'delve', 'tapestry', 'world-class', 'state-of-the-art', 'take your .{0,20} to the next level', 'harness the power',
   'empower your', 'robust solution', 'streamline your', 'transform the way', 'reimagine', 'one-stop', 'ai-powered',
 ]
 
-const PLACEHOLDERS = [
+export const PLACEHOLDERS = [
   'lorem ipsum', 'john doe', 'jane doe', 'jane smith', 'john smith', 'acme', 'example.com', 'your company', 'your name here', 'sample text', 'coming soon',
 ]
 
 // Statements that look like proof and are usually invented on a generated page.
-const FAKE_PROOF = [
+export const FAKE_PROOF = [
   /\b99\.9+%\s*(uptime|satisfaction)/i,
   /\b(trusted|loved)\s+by\s+(over\s+)?\d[\d,]*\+?/i,
   /\b\d[\d,]*\+?\s+(happy\s+)?(customers|clients|users|teams|businesses)\b/i,

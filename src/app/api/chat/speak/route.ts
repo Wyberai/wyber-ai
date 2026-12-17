@@ -1,7 +1,7 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { randomUUID } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { generateAudio } from '@/lib/audio-gen'
 
 // Text-to-speech for the anonymous voice chatbot — reuses the same
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     }
 
     const rateLimitKey = user ? `speak:${user.id}` : `speak:anon:${anonId}`
-    const { allowed } = rateLimit(rateLimitKey, user ? 30 : 12, 60000)
+    const { allowed } = await rateLimitDb(rateLimitKey, user ? 30 : 12, 60000)
     if (!allowed) return NextResponse.json({ error: 'Too many requests. Please wait a minute.' }, { status: 429 })
 
     const { text } = await req.json()

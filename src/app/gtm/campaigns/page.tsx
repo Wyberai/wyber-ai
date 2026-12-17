@@ -25,7 +25,7 @@ export default async function CampaignsPage() {
   return (
     <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
       <AppTopBar>
-        <Link href="/gtm/campaigns/new" style={{ padding: '8px 16px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>+ New campaign</Link>
+        <Link href="/gtm/campaigns/new" style={{ padding: '8px 16px', borderRadius: 8, background: s.orange, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>+ New campaign</Link>
       </AppTopBar>
 
       <div style={{ maxWidth: 900, margin: '0 auto', padding: 'clamp(40px,6vw,72px) clamp(16px,4vw,48px)' }}>
@@ -36,7 +36,7 @@ export default async function CampaignsPage() {
             <div style={{ fontSize: 40, marginBottom: 16 }}>🗺️</div>
             <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>No campaigns yet</div>
             <div style={{ fontSize: 14, color: s.muted, marginBottom: 24 }}>Build your first campaign on the visual canvas</div>
-            <Link href="/gtm/campaigns/new" style={{ padding: '12px 24px', borderRadius: 10, background: s.orange, color: 'var(--app-text)', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>Create campaign →</Link>
+            <Link href="/gtm/campaigns/new" style={{ padding: '12px 24px', borderRadius: 10, background: s.orange, color: 'var(--app-on-solid)', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>Create campaign →</Link>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

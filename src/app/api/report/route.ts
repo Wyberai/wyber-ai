@@ -1,9 +1,9 @@
 export const runtime = 'nodejs'
 
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { createHash } from 'crypto'
 import { createServiceClient } from '@/lib/supabase/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { sendAdminContentReport } from '@/lib/email'
 
 // Public abuse-report endpoint for published apps (App Store 1.2 / Google Play
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
       req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
       req.headers.get('x-real-ip') ||
       'unknown'
-    const { allowed } = rateLimit(`report:${ip}`, 5, 60_000)
+    const { allowed } = await rateLimitDb(`report:${ip}`, 5, 60_000)
     if (!allowed) {
       return NextResponse.json({ error: 'Too many reports. Try again shortly.' }, { status: 429 })
     }

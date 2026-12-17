@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import semver from 'semver'
+import { buildExpoProject } from '@/lib/expo-project'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 
 // Real dependency vulnerability scan — queries the free OSV.dev database
@@ -79,7 +80,7 @@ export async function POST(req: NextRequest) {
     const admin = await createAdminClient()
     const { data: project, error } = await admin
       .from('projects')
-      .select('files')
+      .select('files, project_type, name')
       .eq('id', projectId)
       .eq('user_id', user.id)
       .single()
@@ -88,7 +89,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 })
     }
 
-    const pkgFile = project.files?.['package.json']
+    // A stored mobile app has no package.json of its own: scan the one its export and GitHub push are given.
+    const files = project.project_type === 'mobile' ? buildExpoProject(project.files, { name: project.name ?? '' }).files : project.files
+    const pkgFile = files?.['package.json']
     if (!pkgFile?.content) {
       return NextResponse.json({ error: 'No package.json found in this project' }, { status: 404 })
     }

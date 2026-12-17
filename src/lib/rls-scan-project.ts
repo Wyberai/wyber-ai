@@ -3,15 +3,13 @@
 // publish-time gate so both judge "is this project leaking data?" identically.
 
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { platformRef } from './platform-ref'
 import { decrypt, encrypt } from '@/lib/secrets-crypto'
 import { refreshTokens, listTablesWithoutRls, listAnonWritableTables, runSql } from '@/lib/supabase-management'
 import { scanRls, enumerateTables, ownerFixSql, type RlsScanReport } from '@/lib/rls-scan'
 
 // Never let a scan/fix touch WyberAi's own platform database.
-const PLATFORM_REF = (() => {
-  const m = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').match(/https:\/\/([a-z0-9]+)\.supabase/i)
-  return m ? m[1] : ''
-})()
+const PLATFORM_REF = platformRef()
 
 function refFromUrl(url: string): string {
   const m = url.match(/https:\/\/([a-z0-9]+)\.supabase/i)

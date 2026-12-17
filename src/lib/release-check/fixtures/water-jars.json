@@ -1,0 +1,366 @@
+{
+ "spec": {
+  "look": {
+   "hue": 201.3,
+   "family": "sky",
+   "type": "geometric",
+   "fonts": {
+    "display": "Clash Display",
+    "body": "Satoshi",
+    "displayWeight": 500,
+    "displayTracking": "-0.01em"
+   },
+   "radius": "1rem",
+   "why": "A water-jar supplier's daily delivery log and monthly billing is a quick, repetitive working tool, so it needs a clean, precise, light interface with a fresh water-like blue that signals reliability without feeling corporate or cold."
+  },
+  "version": 1,
+  "brief": {
+   "intent": "tracker",
+   "confidence": 0.46,
+   "industry": "billing",
+   "facts": {
+    "city": "Hyderabad"
+   },
+   "secondary": "billing",
+   "notBuilt": []
+  },
+  "direction": {
+   "id": "app-owned-tool",
+   "name": "Owned-personality tool",
+   "group": "tool",
+   "mode": "light"
+  },
+  "layout": {
+   "list": "table",
+   "density": "compact",
+   "home": "shortcuts-first",
+   "sidebar": "icons",
+   "nav": "side"
+  },
+  "blueprint": "tracker"
+ },
+ "model": {
+  "appName": "Jar Book",
+  "tagline": "Daily jar deliveries and monthly bills for each office",
+  "homeIntro": "Log the jars you drop at each office every day. Each office has its own price per jar, and the monthly bill is worked out from the deliveries. Check which bills are still unpaid or past their due date.",
+  "entities": [
+   {
+    "id": "offices",
+    "label": "Offices",
+    "singular": "Office",
+    "title": "name",
+    "blurb": "The offices you supply, with the price each one pays per jar.",
+    "contact": "phone",
+    "fields": [
+     {
+      "id": "name",
+      "label": "Office name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "area",
+      "label": "Area",
+      "type": "text"
+     },
+     {
+      "id": "contactPerson",
+      "label": "Contact person",
+      "type": "text"
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "rate",
+      "label": "Price per jar",
+      "type": "money",
+      "required": true
+     },
+     {
+      "id": "note",
+      "label": "Delivery note",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "name": "Sai Tech Solutions",
+      "area": "Madhapur",
+      "contactPerson": "Ramesh",
+      "phone": "90000 00001",
+      "rate": 40,
+      "note": "Deliver before 10 am, third floor pantry"
+     },
+     {
+      "name": "Banjara Law Chambers",
+      "area": "Banjara Hills",
+      "contactPerson": "Fatima",
+      "phone": "90000 00002",
+      "rate": 45,
+      "note": "Ask for reception"
+     },
+     {
+      "name": "Green Leaf Clinic",
+      "area": "Kondapur",
+      "contactPerson": "Dr. Anil",
+      "phone": "90000 00003",
+      "rate": 35,
+      "note": ""
+     },
+     {
+      "name": "Charminar Traders",
+      "area": "Abids",
+      "contactPerson": "Imran",
+      "phone": "90000 00004",
+      "rate": 38,
+      "note": "Collect empty jars at each visit"
+     }
+    ]
+   },
+   {
+    "id": "deliveries",
+    "label": "Deliveries",
+    "singular": "Delivery",
+    "title": "slip",
+    "blurb": "One row for each drop of jars at an office.",
+    "fields": [
+     {
+      "id": "slip",
+      "label": "Delivery slip",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "office",
+      "label": "Office",
+      "type": "ref",
+      "ref": "offices",
+      "required": true
+     },
+     {
+      "id": "date",
+      "label": "Date",
+      "type": "date",
+      "required": true
+     },
+     {
+      "id": "jars",
+      "label": "Jars delivered",
+      "type": "number",
+      "required": true
+     },
+     {
+      "id": "empties",
+      "label": "Empty jars taken back",
+      "type": "number"
+     },
+     {
+      "id": "note",
+      "label": "Note",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "slip": "Slip 101",
+      "office": "Sai Tech Solutions",
+      "date": "-4d",
+      "jars": 12,
+      "empties": 10,
+      "note": ""
+     },
+     {
+      "slip": "Slip 102",
+      "office": "Banjara Law Chambers",
+      "date": "-3d",
+      "jars": 6,
+      "empties": 6,
+      "note": ""
+     },
+     {
+      "slip": "Slip 103",
+      "office": "Green Leaf Clinic",
+      "date": "-2d",
+      "jars": 8,
+      "empties": 5,
+      "note": "3 empties still at the clinic"
+     },
+     {
+      "slip": "Slip 104",
+      "office": "Charminar Traders",
+      "date": "-1d",
+      "jars": 10,
+      "empties": 10,
+      "note": ""
+     },
+     {
+      "slip": "Slip 105",
+      "office": "Sai Tech Solutions",
+      "date": "today",
+      "jars": 12,
+      "empties": 12,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "id": "bills",
+    "label": "Bills",
+    "singular": "Bill",
+    "title": "billName",
+    "blurb": "The monthly bill for each office, with due date and payment status.",
+    "status": "status",
+    "due": "due",
+    "amount": "total",
+    "finalStatuses": [
+     "Paid"
+    ],
+    "fields": [
+     {
+      "id": "billName",
+      "label": "Bill",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "office",
+      "label": "Office",
+      "type": "ref",
+      "ref": "offices",
+      "required": true
+     },
+     {
+      "id": "date",
+      "label": "Bill date",
+      "type": "date",
+      "required": true
+     },
+     {
+      "id": "due",
+      "label": "Due date",
+      "type": "date"
+     },
+     {
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Unpaid",
+       "Part paid",
+       "Paid"
+      ],
+      "required": true
+     },
+     {
+      "id": "total",
+      "label": "Bill total",
+      "type": "money",
+      "required": true
+     },
+     {
+      "id": "received",
+      "label": "Received so far",
+      "type": "money"
+     }
+    ],
+    "sample": [
+     {
+      "billName": "Sai Tech Solutions - last month",
+      "office": "Sai Tech Solutions",
+      "date": "-20d",
+      "due": "-5d",
+      "status": "Unpaid",
+      "total": 10400,
+      "received": 0
+     },
+     {
+      "billName": "Banjara Law Chambers - last month",
+      "office": "Banjara Law Chambers",
+      "date": "-20d",
+      "due": "-2d",
+      "status": "Part paid",
+      "total": 5400,
+      "received": 3000
+     },
+     {
+      "billName": "Green Leaf Clinic - last month",
+      "office": "Green Leaf Clinic",
+      "date": "-20d",
+      "due": "+8d",
+      "status": "Unpaid",
+      "total": 4200,
+      "received": 0
+     },
+     {
+      "billName": "Charminar Traders - last month",
+      "office": "Charminar Traders",
+      "date": "-20d",
+      "due": "-5d",
+      "status": "Paid",
+      "total": 6840,
+      "received": 6840
+     }
+    ]
+   }
+  ],
+  "metrics": [
+   {
+    "id": "jarsDelivered",
+    "label": "Jars delivered (all logged)",
+    "kind": "sum",
+    "entity": "deliveries",
+    "field": "jars"
+   },
+   {
+    "id": "notPaid",
+    "label": "Billed, not yet marked Paid",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "total",
+    "money": true,
+    "where": {
+     "field": "status",
+     "op": "neq",
+     "value": "Paid"
+    }
+   },
+   {
+    "id": "overdueBills",
+    "label": "Bills past due date",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "overdueAmount",
+    "label": "Amount on bills past due date",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "total",
+    "money": true,
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   }
+  ],
+  "billRun": {
+   "party": "offices",
+   "rate": "rate",
+   "source": "deliveries",
+   "sourceParty": "office",
+   "sourceDate": "date",
+   "quantity": "jars",
+   "bills": "bills",
+   "billParty": "office",
+   "billDate": "date",
+   "billAmount": "total"
+  }
+ }
+}

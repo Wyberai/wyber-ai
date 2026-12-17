@@ -1,7 +1,7 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { generateAudio } from '@/lib/audio-gen'
-import { rateLimit } from '@/lib/rate-limit'
 import { creditCost } from '@/lib/credits'
 
 // Builder-facing voiceover/narration generation — same ElevenLabs/OpenAI-TTS
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    const limited = rateLimit(`audio-gen:${user.id}`, 10, 10 * 60 * 1000)
+    const limited = await rateLimitDb(`audio-gen:${user.id}`, 10, 10 * 60 * 1000)
     if (!limited.allowed) return NextResponse.json({ error: 'Too many audio generations — try again in a few minutes.' }, { status: 429 })
 
     const { projectId, text } = await req.json()

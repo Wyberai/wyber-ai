@@ -1,0 +1,345 @@
+{
+ "spec": {
+  "look": {
+   "hue": 201.5,
+   "family": "sky",
+   "type": "humanist",
+   "fonts": {
+    "display": "Fredoka",
+    "body": "Nunito",
+    "displayWeight": 600,
+    "displayTracking": "0em"
+   },
+   "radius": "1.5rem",
+   "why": "A dairy owner logging litres each morning on a phone needs a fast, legible, low-clutter working tool with a friendly, fresh milk-white and soft-blue feel, not a warm earthy look or a cold finance dashboard."
+  },
+  "version": 1,
+  "brief": {
+   "intent": "tracker",
+   "confidence": 0.83,
+   "industry": "dairy",
+   "facts": {
+    "city": "Nashik"
+   },
+   "secondary": "billing",
+   "notBuilt": []
+  },
+  "direction": {
+   "id": "app-sales-desk",
+   "name": "Quiet sales desk",
+   "group": "tool",
+   "mode": "light"
+  },
+  "layout": {
+   "list": "table",
+   "density": "compact",
+   "home": "shortcuts-first",
+   "sidebar": "full",
+   "nav": "side"
+  },
+  "blueprint": "tracker"
+ },
+ "model": {
+  "appName": "Milk Round",
+  "tagline": "Daily litres for every house, and a monthly bill for each one.",
+  "homeIntro": "Add each house with its rate per litre. Note the litres given every morning. At the end of the month, make each house its bill from the litres you logged and mark it paid as the money comes in.",
+  "entities": [
+   {
+    "id": "houses",
+    "label": "Houses",
+    "singular": "House",
+    "title": "name",
+    "blurb": "Every house you deliver to, with its own rate per litre.",
+    "contact": "phone",
+    "fields": [
+     {
+      "id": "name",
+      "label": "House",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "address",
+      "label": "Address or lane",
+      "type": "text"
+     },
+     {
+      "id": "rate",
+      "label": "Rate per litre",
+      "type": "money",
+      "required": true
+     },
+     {
+      "id": "usual",
+      "label": "Usual litres per day",
+      "type": "number"
+     },
+     {
+      "id": "note",
+      "label": "Note",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "name": "Kulkarni",
+      "phone": "90000 00001",
+      "address": "Gangapur Road",
+      "rate": 62,
+      "usual": 1.5,
+      "note": "Bell at the gate"
+     },
+     {
+      "name": "Patil",
+      "phone": "90000 00002",
+      "address": "College Road",
+      "rate": 60,
+      "usual": 1
+     },
+     {
+      "name": "Deshmukh",
+      "phone": "90000 00003",
+      "address": "Panchavati",
+      "rate": 64,
+      "usual": 2
+     },
+     {
+      "name": "Joshi",
+      "phone": "90000 00004",
+      "address": "Indira Nagar",
+      "rate": 60,
+      "usual": 0.5
+     }
+    ]
+   },
+   {
+    "id": "deliveries",
+    "label": "Deliveries",
+    "singular": "Delivery",
+    "title": "delivery",
+    "blurb": "Litres given to a house on a day.",
+    "fields": [
+     {
+      "id": "delivery",
+      "label": "Delivery",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "house",
+      "label": "House",
+      "type": "ref",
+      "ref": "houses",
+      "required": true
+     },
+     {
+      "id": "date",
+      "label": "Date",
+      "type": "date",
+      "required": true
+     },
+     {
+      "id": "litres",
+      "label": "Litres",
+      "type": "number",
+      "required": true
+     },
+     {
+      "id": "note",
+      "label": "Note",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "delivery": "Kulkarni morning",
+      "house": "Kulkarni",
+      "date": "today",
+      "litres": 1.5
+     },
+     {
+      "delivery": "Patil morning",
+      "house": "Patil",
+      "date": "today",
+      "litres": 1
+     },
+     {
+      "delivery": "Deshmukh morning",
+      "house": "Deshmukh",
+      "date": "-1d",
+      "litres": 2.5,
+      "note": "Guests at home, extra half litre"
+     },
+     {
+      "delivery": "Joshi morning",
+      "house": "Joshi",
+      "date": "-1d",
+      "litres": 0.5
+     },
+     {
+      "delivery": "Kulkarni morning",
+      "house": "Kulkarni",
+      "date": "-2d",
+      "litres": 1.5
+     }
+    ]
+   },
+   {
+    "id": "bills",
+    "label": "Bills",
+    "singular": "Bill",
+    "title": "title",
+    "blurb": "Monthly bill for each house, with its due date and status.",
+    "status": "status",
+    "due": "due",
+    "amount": "amount",
+    "finalStatuses": [
+     "Paid"
+    ],
+    "fields": [
+     {
+      "id": "title",
+      "label": "Bill",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "house",
+      "label": "House",
+      "type": "ref",
+      "ref": "houses",
+      "required": true
+     },
+     {
+      "id": "date",
+      "label": "Bill date",
+      "type": "date"
+     },
+     {
+      "id": "due",
+      "label": "Due date",
+      "type": "date"
+     },
+     {
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Unpaid",
+       "Part paid",
+       "Paid"
+      ],
+      "required": true
+     },
+     {
+      "id": "amount",
+      "label": "Amount",
+      "type": "money",
+      "required": true
+     },
+     {
+      "id": "note",
+      "label": "Note",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "title": "Kulkarni, previous month",
+      "house": "Kulkarni",
+      "date": "-20d",
+      "due": "-5d",
+      "status": "Unpaid",
+      "amount": 2790
+     },
+     {
+      "title": "Patil, previous month",
+      "house": "Patil",
+      "date": "-20d",
+      "due": "-5d",
+      "status": "Paid",
+      "amount": 1860
+     },
+     {
+      "title": "Deshmukh, previous month",
+      "house": "Deshmukh",
+      "date": "-20d",
+      "due": "+5d",
+      "status": "Part paid",
+      "amount": 3968,
+      "note": "Part amount received in cash"
+     },
+     {
+      "title": "Joshi, previous month",
+      "house": "Joshi",
+      "date": "-20d",
+      "due": "+5d",
+      "status": "Unpaid",
+      "amount": 930
+     }
+    ]
+   }
+  ],
+  "metrics": [
+   {
+    "id": "unpaidAmount",
+    "label": "Unpaid amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "amount",
+    "money": true,
+    "where": {
+     "field": "status",
+     "op": "neq",
+     "value": "Paid"
+    }
+   },
+   {
+    "id": "overdueAmount",
+    "label": "Overdue amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "amount",
+    "money": true,
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "overdueBills",
+    "label": "Overdue bills",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "litresLogged",
+    "label": "Litres logged",
+    "kind": "sum",
+    "entity": "deliveries",
+    "field": "litres"
+   }
+  ],
+  "billRun": {
+   "party": "houses",
+   "rate": "rate",
+   "source": "deliveries",
+   "sourceParty": "house",
+   "sourceDate": "date",
+   "quantity": "litres",
+   "bills": "bills",
+   "billParty": "house",
+   "billDate": "date",
+   "billAmount": "amount"
+  }
+ }
+}

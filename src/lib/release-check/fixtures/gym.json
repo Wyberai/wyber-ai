@@ -1,0 +1,385 @@
+{
+ "spec": {
+  "look": {
+   "hue": 154.8,
+   "family": "forest",
+   "type": "grotesk",
+   "fonts": {
+    "display": "Inter Tight",
+    "body": "Inter Tight",
+    "displayWeight": 600,
+    "displayTracking": "-0.035em"
+   },
+   "radius": "0.125rem",
+   "why": "A gym owner needs a quick, scannable working tool for members, plans, expiry dates and dues, so a dense, light layout with bold, confident type and a fresh green accent (signalling active/paid status) keeps it energetic without feeling like a dark nightclub or a formal finance app."
+  },
+  "version": 1,
+  "brief": {
+   "intent": "register",
+   "confidence": 0.75,
+   "industry": "gym",
+   "facts": {
+    "city": "Kochi"
+   },
+   "secondary": "billing",
+   "notBuilt": []
+  },
+  "direction": {
+   "id": "app-calm-ledger",
+   "name": "Calm ledger",
+   "group": "tool",
+   "mode": "light"
+  },
+  "layout": {
+   "list": "table",
+   "density": "compact",
+   "home": "shortcuts-first",
+   "sidebar": "icons",
+   "nav": "top"
+  },
+  "blueprint": "register"
+ },
+ "model": {
+  "appName": "Gym Members and Fees",
+  "tagline": "Who joined, which plan, when it expires and who owes money.",
+  "homeIntro": "Keep every member with their plan and expiry date in Members. Raise a Bill when fees are due, add its lines, and watch what is unpaid and overdue.",
+  "entities": [
+   {
+    "id": "members",
+    "label": "Members",
+    "singular": "Member",
+    "title": "name",
+    "blurb": "Everyone who has joined the gym, with plan and expiry date.",
+    "status": "status",
+    "due": "expires",
+    "contact": "phone",
+    "finalStatuses": [
+     "Left"
+    ],
+    "fields": [
+     {
+      "id": "name",
+      "label": "Name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "plan",
+      "label": "Plan",
+      "type": "select",
+      "options": [
+       "Monthly",
+       "Quarterly",
+       "Half-yearly",
+       "Yearly"
+      ]
+     },
+     {
+      "id": "joined",
+      "label": "Joined on",
+      "type": "date"
+     },
+     {
+      "id": "expires",
+      "label": "Expires on",
+      "type": "date"
+     },
+     {
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Active",
+       "On hold",
+       "Left"
+      ]
+     },
+     {
+      "id": "notes",
+      "label": "Notes",
+      "type": "longtext"
+     }
+    ],
+    "sample": [
+     {
+      "name": "Anil Kumar",
+      "phone": "90000 00001",
+      "plan": "Quarterly",
+      "joined": "-100d",
+      "expires": "-10d",
+      "status": "Active",
+      "notes": "Morning batch."
+     },
+     {
+      "name": "Sneha Joseph",
+      "phone": "90000 00002",
+      "plan": "Monthly",
+      "joined": "-20d",
+      "expires": "+10d",
+      "status": "Active",
+      "notes": "Takes personal training sessions."
+     },
+     {
+      "name": "Rahul Menon",
+      "phone": "90000 00003",
+      "plan": "Yearly",
+      "joined": "-60d",
+      "expires": "+300d",
+      "status": "Active",
+      "notes": ""
+     },
+     {
+      "name": "Fathima Nazar",
+      "phone": "90000 00004",
+      "plan": "Monthly",
+      "joined": "-3d",
+      "expires": "+27d",
+      "status": "Active",
+      "notes": "Evening batch."
+     },
+     {
+      "name": "Joseph Thomas",
+      "phone": "90000 00005",
+      "plan": "Half-yearly",
+      "joined": "-250d",
+      "expires": "-70d",
+      "status": "Left",
+      "notes": "Moved out of Kochi."
+     }
+    ]
+   },
+   {
+    "id": "bills",
+    "label": "Bills",
+    "singular": "Bill",
+    "title": "customer",
+    "blurb": "Fees billed to members and how much is still owed.",
+    "status": "status",
+    "due": "due",
+    "amount": "amountOwed",
+    "contact": "phone",
+    "finalStatuses": [
+     "Paid"
+    ],
+    "fields": [
+     {
+      "id": "customer",
+      "label": "Customer",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "phone",
+      "label": "Phone",
+      "type": "phone"
+     },
+     {
+      "id": "member",
+      "label": "Member",
+      "type": "ref",
+      "ref": "members"
+     },
+     {
+      "id": "date",
+      "label": "Date",
+      "type": "date"
+     },
+     {
+      "id": "due",
+      "label": "Due date",
+      "type": "date"
+     },
+     {
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+       "Unpaid",
+       "Part paid",
+       "Paid"
+      ]
+     },
+     {
+      "id": "amountOwed",
+      "label": "Amount owed",
+      "type": "money"
+     }
+    ],
+    "computed": [
+     {
+      "id": "total",
+      "label": "Total",
+      "kind": "sumChild",
+      "entity": "billLines",
+      "field": "amount",
+      "ref": "bill"
+     }
+    ],
+    "sample": [
+     {
+      "customer": "Anil Kumar",
+      "phone": "90000 00001",
+      "member": "Anil Kumar",
+      "date": "-40d",
+      "due": "-10d",
+      "status": "Unpaid",
+      "amountOwed": 3000
+     },
+     {
+      "customer": "Sneha Joseph",
+      "phone": "90000 00002",
+      "member": "Sneha Joseph",
+      "date": "-20d",
+      "due": "-5d",
+      "status": "Part paid",
+      "amountOwed": 1700
+     },
+     {
+      "customer": "Rahul Menon",
+      "phone": "90000 00003",
+      "member": "Rahul Menon",
+      "date": "-60d",
+      "due": "-45d",
+      "status": "Paid",
+      "amountOwed": 0
+     },
+     {
+      "customer": "Fathima Nazar",
+      "phone": "90000 00004",
+      "member": "Fathima Nazar",
+      "date": "-3d",
+      "due": "+7d",
+      "status": "Unpaid",
+      "amountOwed": 1200
+     }
+    ]
+   },
+   {
+    "id": "billLines",
+    "label": "Bill lines",
+    "singular": "Line",
+    "title": "item",
+    "blurb": "What each bill is made up of.",
+    "fields": [
+     {
+      "id": "bill",
+      "label": "Bill",
+      "type": "ref",
+      "ref": "bills",
+      "required": true
+     },
+     {
+      "id": "item",
+      "label": "Item",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "quantity",
+      "label": "Quantity",
+      "type": "number"
+     },
+     {
+      "id": "rate",
+      "label": "Rate",
+      "type": "money"
+     },
+     {
+      "id": "amount",
+      "label": "Amount",
+      "type": "money"
+     }
+    ],
+    "sample": [
+     {
+      "bill": "Anil Kumar",
+      "item": "Quarterly plan",
+      "quantity": 1,
+      "rate": 3000,
+      "amount": 3000
+     },
+     {
+      "bill": "Sneha Joseph",
+      "item": "Monthly plan",
+      "quantity": 1,
+      "rate": 1200,
+      "amount": 1200
+     },
+     {
+      "bill": "Sneha Joseph",
+      "item": "Personal training session",
+      "quantity": 4,
+      "rate": 500,
+      "amount": 2000
+     },
+     {
+      "bill": "Rahul Menon",
+      "item": "Yearly plan",
+      "quantity": 1,
+      "rate": 9000,
+      "amount": 9000
+     },
+     {
+      "bill": "Fathima Nazar",
+      "item": "Monthly plan",
+      "quantity": 1,
+      "rate": 1200,
+      "amount": 1200
+     }
+    ]
+   }
+  ],
+  "metrics": [
+   {
+    "id": "unpaidAmount",
+    "label": "Unpaid amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "amountOwed",
+    "money": true,
+    "where": {
+     "field": "status",
+     "op": "neq",
+     "value": "Paid"
+    }
+   },
+   {
+    "id": "overdueAmount",
+    "label": "Overdue amount",
+    "kind": "sumWhere",
+    "entity": "bills",
+    "field": "amountOwed",
+    "money": true,
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "overdueBills",
+    "label": "Overdue bills",
+    "kind": "countWhere",
+    "entity": "bills",
+    "where": {
+     "field": "due",
+     "op": "overdue"
+    }
+   },
+   {
+    "id": "expiredMembers",
+    "label": "Memberships past expiry",
+    "kind": "countWhere",
+    "entity": "members",
+    "where": {
+     "field": "expires",
+     "op": "overdue"
+    }
+   }
+  ]
+ }
+}

@@ -94,7 +94,7 @@ export function Step({ n, title, children }: { n: number; title: string; childre
       <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'rgba(14,165,233,0.12)', border: `1px solid rgba(14,165,233,0.3)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 12, fontWeight: 700, color: SKY, zIndex: 1 }}>
         {n}
       </div>
-      <div style={{ paddingTop: 6, flex: 1 }}>
+      <div style={{ paddingTop: 6, flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 15, fontWeight: 600, color: TEXT, marginBottom: children ? 8 : 0 }}>{title}</div>
         {children && <div style={{ fontSize: 14, color: TEXT2, lineHeight: 1.65 }}>{children}</div>}
       </div>

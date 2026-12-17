@@ -1,9 +1,9 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 import { createAdminClient } from '@/lib/supabase/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { intentAvailable, clientIp, ANON_ID_RE } from '@/lib/intent/server'
 import { sanitizeVisitorText, isClassifiable } from '@/lib/intent/classify'
 import { detectScriptLang, isIntentLang } from '@/lib/intent/lang'
@@ -18,7 +18,7 @@ const client = createAnthropic('app/api/intent/plan', { apiKey: process.env.ANTH
 export async function POST(req: NextRequest) {
   if (!(await intentAvailable(req))) return new NextResponse(null, { status: 404 })
 
-  if (!rateLimit(`intent-plan:${clientIp(req)}`, 10, 60_000).allowed) {
+  if (!(await rateLimitDb(`intent-plan:${clientIp(req)}`, 10, 60_000)).allowed) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
   }
 

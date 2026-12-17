@@ -1,4 +1,6 @@
+import { appUrl } from '@/lib/app-url'
 import Anthropic from '@anthropic-ai/sdk'
+import { internalCallHeaders } from '@/lib/internal-auth'
 import { createAnthropic } from '@/lib/ai-usage'
 import { Composio } from '@composio/core'
 import { createServiceClient } from '@/lib/supabase/server'
@@ -302,7 +304,7 @@ async function handleWyberTool(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   db?: any,
 ): Promise<{ result: string; kpiResult?: KpiResult; creditsUsed?: number }> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+  const baseUrl = appUrl()
 
   if (toolName === 'WYBERAI_escalate' && db && employeeId) {
     const question = input.question as string
@@ -619,7 +621,7 @@ async function handleWyberTool(
     try {
       const res = await fetch(`${baseUrl}/api/ai-employees/voice`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Internal-User-Id': userId },
+        headers: { 'Content-Type': 'application/json', ...internalCallHeaders(userId) },
         body: JSON.stringify({ text: input.text, label: input.label, employee_id: employeeId }),
       })
       const d = await res.json()
@@ -677,7 +679,7 @@ async function handleWyberTool(
     try {
       const res = await fetch(`${baseUrl}/api/ai-employees/browser`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Internal-User-Id': userId },
+        headers: { 'Content-Type': 'application/json', ...internalCallHeaders(userId) },
         body: JSON.stringify(input),
       })
       const d = await res.json()

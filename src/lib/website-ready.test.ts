@@ -4,7 +4,7 @@ import path from 'node:path'
 import { creditCost } from './credits'
 import {
   WEBSITE_LAUNCH_READY_CONTRACT, WEBSITE_MIN_TIER, checkWebsiteReady, floorWebsiteTier, isLaunchReadyWebsite,
-  websiteLaunchReadyCost, websiteLaunchReadyCostText, websiteReadyIssues, websiteReadySummary, sectionCount, englishWordCount,
+  websiteLaunchReadyCost, websiteLaunchReadyCostText, websiteReadyIssues, websiteReadySummary, sectionCount, englishWordCount, kitImportCount,
 } from './website-ready'
 import { UNSLOP_WEBSITE_RULES } from './unslop-website'
 import { runQaChecks } from './agents/qa-checks'
@@ -59,6 +59,7 @@ const GOOD: Record<string, string> = {
   'index.html': `<title>Asha Dental, Ahmedabad</title><meta name="description" content="x"/><link rel="canonical" href="https://ashadental.example/"/><script type="application/ld+json">{"@type":"LocalBusiness"}</script>`,
   'public/robots.txt': 'User-agent: *', 'public/sitemap.xml': '<urlset/>',
   'src/App.tsx': `
+    import { Navbar, Footer, SectionHeading, FeatureCard } from './wyber-ui'
     <h1>Gentle dental care in Ahmedabad</h1>
     {OWNER.whatsapp ? <a href={'https://wa.me/' + OWNER.whatsapp}>WhatsApp</a> : null}
     <form onSubmit={submit}><label htmlFor="n">Name</label><input id="n" className="focus-visible:ring-2"/><input name="company_website" tabIndex={-1} aria-hidden/>
@@ -73,6 +74,18 @@ const GOOD: Record<string, string> = {
     ${LONG_COPY}
   `,
 }
+
+describe('kit import check (quiet craft)', () => {
+  it('fails a site that hand-wrote its header, footer and FAQ instead of using the kit', () => {
+    const files = { ...GOOD, 'src/App.tsx': GOOD['src/App.tsx'].replace(/import \{[^}]*\} from '\.\/wyber-ui'/, '') }
+    expect(checkWebsiteReady(files).items.filter(i => !i.ok).map(i => i.id)).toEqual(['uses-kit'])
+    expect(websiteReadyIssues(files)[0].fixPrompt).toMatch(/Wyber UI kit/)
+  })
+  it('counts distinct imports, with aliases, across files', () => {
+    expect(kitImportCount(`import { A, B as C } from './wyber-ui'\nimport { A, D } from '../wyber-ui'`)).toBe(3)
+    expect(kitImportCount(`import { A } from 'react'`)).toBe(0)
+  })
+})
 
 describe('content depth (W16)', () => {
   it('is in the contract and in the definition of done', () => {
@@ -186,7 +199,8 @@ describe('contact path fix (14 Nov): no dead buttons, no notes to the owner', ()
 
   it('nudges once when no WhatsApp, phone or email is set, and stays quiet when one is', () => {
     const empty = { 'src/owner-details.ts': `export const OWNER = { name: "Smilecraft", whatsapp: "", phone: "", email: "" }` }
-    expect(contactNudge(empty)).toMatch(/visitors cannot reach you yet/)
+    expect(contactNudge(empty)).toMatch(/visitors cannot reach you yet/i)
+    expect(contactNudge(empty)!.length).toBeLessThan(200) // one short sentence pair, not a paragraph
     expect(contactNudge(empty)).toMatch(/Grow tab/)
     expect(contactNudge({ 'src/owner-details.ts': `export const OWNER = { whatsapp: "919999999999", phone: "" }` })).toBeNull()
     expect(contactNudge({ 'src/owner-details.ts': `export const OWNER = { phone: '+91 99999 99999' }` })).toBeNull()
@@ -272,7 +286,7 @@ describe('no invented facts (15 Nov)', () => {
     expect(inventedPeople(owner + `// FILE src/App.tsx\n<h2>Teachers</h2>{OWNER.team && <p>{OWNER.team}</p>}`)).toEqual([])
   })
   it('the nudge also says staff, timetable and prices were left out', () => {
-    expect(contactNudge({ 'src/owner-details.ts': 'export const OWNER = { whatsapp: "", phone: "", email: "", team: "", timetable: "" }' })).toMatch(/staff names, the timetable and prices/)
+    expect(contactNudge({ 'src/owner-details.ts': 'export const OWNER = { whatsapp: "", phone: "", email: "", team: "", timetable: "" }' })).toMatch(/staff names, the timetable and prices/i)
   })
 })
 
@@ -286,7 +300,7 @@ describe('post-build check is wired without the agent team (15 Nov)', () => {
     expect(src).toMatch(/const qaFirstBuild = !hasGeneratedFiles \|\| \(opts\?\.stage === 'fill' && !!opts\?\.finalPass\)/)
   })
   it('a launch-ready fix pass names what it added; continuation passes never claim the build is complete (16 Nov)', () => {
-    expect(src).toMatch(/Added what was missing:/)
+    expect(src).toMatch(/Finished the last checks/)
     const dict = fs.readFileSync(path.join(process.cwd(), 'src/lib/i18n/dict/editor-chatpanel.ts'), 'utf8')
     expect(dict).not.toMatch(/continuationDoneMsg: '[^']*build is complete/i)
   })
@@ -383,6 +397,33 @@ describe('edit pass handing off to a follow-up pass (16 Nov)', () => {
   it('closes its own bubble instead of leaving an orphaned "Working on your changes..." spinner', () => {
     const src = fs.readFileSync(path.join(process.cwd(), 'src/components/editor/ChatPanel.tsx'), 'utf8')
     expect(src).not.toMatch(/ownsBubble && completenessRetryFired\) \{\s*updateMessage\(assistantId, \{ status: 'streaming' \}\)/)
-    expect(src).toMatch(/finishing the rest now, a few more updates coming below/)
+    expect(src).toMatch(/Finishing the rest./)
+  })
+})
+
+import { contactWordsWithoutContact } from './website-ready'
+describe('no WhatsApp or call wording while no contact detail is set (2 Dec, live dental site)', () => {
+  const emptyOwner = `// FILE src/owner-details.ts\nexport const OWNER = { name: "", whatsapp: "", phone: "", email: "" }\n`
+  const filledOwner = `// FILE src/owner-details.ts\nexport const OWNER = { name: "", whatsapp: "919999999999", phone: "", email: "" }\n`
+  const dental = `// FILE src/App.tsx\n<p>A small clinic where you can ask questions. Call, message on WhatsApp or book a time that suits you.</p>\n<a className="btn">Message on WhatsApp</a>\n`
+
+  it('flags the hero line and the button from the dental build, and the check fails', () => {
+    const flagged = contactWordsWithoutContact(emptyOwner + dental)
+    expect(flagged).toHaveLength(2)
+    expect(flagged[0]).toMatch(/^A small clinic where you can ask questions. Call, message on/)
+    expect(flagged[1]).toBe('Message on WhatsApp')
+    const r = checkWebsiteReady({ 'src/owner-details.ts': emptyOwner, 'src/App.tsx': dental })
+    expect(r.items.find(i => i.id === 'no-contact-words-without-contact')?.ok).toBe(false)
+  })
+  it('allows the wording once a contact detail exists', () => {
+    expect(contactWordsWithoutContact(filledOwner + dental)).toEqual([])
+  })
+  it('allows a line that sits inside a condition on the contact detail', () => {
+    const guarded = `// FILE src/App.tsx\n{OWNER.whatsapp && <a className="btn">Message on WhatsApp</a>}\n`
+    expect(contactWordsWithoutContact(emptyOwner + guarded)).toEqual([])
+  })
+  it('ignores links and class names', () => {
+    const links = `// FILE src/App.tsx\n<a href="https://wa.me/">Home</a>\n<div className="whatsapp-icon"></div>\n`
+    expect(contactWordsWithoutContact(emptyOwner + links)).toEqual([])
   })
 })

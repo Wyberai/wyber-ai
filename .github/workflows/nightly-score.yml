@@ -1,0 +1,40 @@
+name: nightly build score
+
+# Builds the fixed set of 20 briefs with the real model and posts the score table. MANUAL ONLY for now: it spends model credits, so it is started
+# by a person ("Run workflow"). To run it every night, add a schedule here once the cost is agreed:
+#   schedule:
+#     - cron: '0 20 * * *'
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'One type only: website, webapp, saas or mobile (empty = all 20)'
+        required: false
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Check the key is set
+        run: test -n "$ANTHROPIC_API_KEY" || (echo "Add the ANTHROPIC_API_KEY repository secret first" && exit 1)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Build and score
+        run: node scripts/score-briefs.mjs ${{ github.event.inputs.only }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Show the table
+        if: always()
+        run: cat verify-out/nightly-*.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-score
+          path: verify-out/nightly-*.md

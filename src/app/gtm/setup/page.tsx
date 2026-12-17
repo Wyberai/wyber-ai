@@ -101,7 +101,7 @@ export default function GTMSetupPage() {
               <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: s.muted, marginBottom: 6 }}>Company URL</label>
               <div style={{ display: 'flex', gap: 8 }}>
                 <input value={form.company_url} onChange={e => up('company_url', e.target.value)} placeholder="https://yourcompany.com" style={{ flex: 1, background: s.card, border: `1px solid ${s.border}`, borderRadius: 8, padding: '10px 12px', fontSize: 13, color: s.text, fontFamily: 'inherit', outline: 'none' }} />
-                <button onClick={aiScrape} disabled={aiLoading || !form.company_url} style={{ padding: '10px 16px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none', opacity: !form.company_url ? 0.5 : 1 }}>
+                <button onClick={aiScrape} disabled={aiLoading || !form.company_url} style={{ padding: '10px 16px', borderRadius: 8, background: s.orange, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none', opacity: !form.company_url ? 0.5 : 1 }}>
                   {aiLoading ? 'Analysing...' : 'AI extract →'}
                 </button>
               </div>
@@ -174,8 +174,8 @@ export default function GTMSetupPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 28 }}>
           {step > 0 ? <button onClick={() => setStep(s => s - 1)} style={{ padding: '10px 20px', borderRadius: 8, background: 'transparent', border: `1px solid ${s.border}`, color: s.muted, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Back</button> : <div />}
           {step < 2
-            ? <button onClick={() => setStep(s => s + 1)} style={{ padding: '10px 24px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none' }}>Continue →</button>
-            : <button onClick={save} disabled={loading} style={{ padding: '10px 24px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none' }}>
+            ? <button onClick={() => setStep(s => s + 1)} style={{ padding: '10px 24px', borderRadius: 8, background: s.orange, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none' }}>Continue →</button>
+            : <button onClick={save} disabled={loading} style={{ padding: '10px 24px', borderRadius: 8, background: s.orange, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none' }}>
                 {loading ? 'Saving...' : 'Save & see my market →'}
               </button>
           }

@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { platformRef } from '@/lib/platform-ref'
 import { createClient } from '@/lib/supabase/server'
 import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
 import { runSql } from '@/lib/supabase-management'
+import { sqlRisks } from '@/lib/sql-safety'
+import { applySql } from '@/lib/apply-sql'
 
 /**
  * Auto-apply the schema SQL a build emits ("SQL TO RUN IN SUPABASE DASHBOARD"
@@ -18,10 +21,7 @@ import { runSql } from '@/lib/supabase-management'
 export const maxDuration = 60
 
 // Never run customer SQL against WyberAi's own platform database.
-const PLATFORM_REF = (() => {
-  const m = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').match(/https:\/\/([a-z0-9]+)\.supabase/i)
-  return m ? m[1] : ''
-})()
+const PLATFORM_REF = platformRef()
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
@@ -35,6 +35,10 @@ export async function POST(req: NextRequest) {
   if (sql.length > 20_000) {
     return NextResponse.json({ error: 'SQL too large' }, { status: 400 })
   }
+
+  // Hold back anything that destroys data or weakens protection. Nothing runs, and the client explains why.
+  const risks = sqlRisks(sql)
+  if (risks.length) return NextResponse.json({ applied: false, reason: 'needs-confirmation', risks })
 
   // Ownership is enforced by the user_id match inside these lookups.
   const conn = await getAnonConnector(supabase, projectId, user.id)
@@ -59,16 +63,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ applied: false, reason: oauthRow ? 'oauth-expired' : 'no-oauth' })
   }
 
-  try {
-    await runSql(token, conn.ref, sql)
-    return NextResponse.json({ applied: true })
-  } catch (e) {
-    const msg = String(e)
-    // Re-running non-idempotent statements (e.g. `create policy` that already
-    // exists) is a benign no-op from the user's perspective — the schema is
-    // already in place. Report it as applied so the client stays quiet.
-    if (/already exists/i.test(msg)) return NextResponse.json({ applied: true, note: 'already-exists' })
-    console.error('[apply-schema] failed:', msg.slice(0, 300))
-    return NextResponse.json({ applied: false, reason: 'sql-error', error: msg.slice(0, 500) })
-  }
+  const out = await applySql(q => runSql(token, conn.ref!, q), sql)
+  if (out.applied) return NextResponse.json(out.note ? { applied: true, note: out.note } : { applied: true })
+  console.error('[apply-schema] failed:', out.error.slice(0, 300))
+  return NextResponse.json({ applied: false, reason: 'sql-error', error: out.error })
 }

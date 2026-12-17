@@ -24,7 +24,8 @@
 export const GOOGLE_FONTS_LINKS = `<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700,800&f[]=switzer@400,500,600,700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700,800&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Lora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Fraunces:opsz,wght@9..144,400..700&display=swap" rel="stylesheet">`
 
 // Default token values — a dark theme (+ matching light) used only as a
@@ -86,6 +87,9 @@ export const BASE_LAYER_CSS = `* { border-color: hsl(var(--border)); }
 body { background-color: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font-sans, 'Switzer', ui-sans-serif, system-ui, sans-serif); -webkit-font-smoothing: antialiased; }`
 
 // Full default block injected into index.css as a fallback when tokens are absent.
+const INDIC = ['hi', 'mr', 'bn', 'gu', 'kn', 'ml', 'pa', 'ta', 'te']
+export const INDIC_TEXT_CSS = `${INDIC.map(l => `html[lang="${l}"] :is(h1,h2,h3)`).join(', ')} { line-height: 1.35 !important; letter-spacing: 0 !important; }`
+
 export const DEFAULT_TOKENS_CSS = `${TOKEN_VARS_CSS}\n${BASE_LAYER_CSS}`
 
 // The theme.extend object — the SINGLE source of truth shared by the preview

@@ -1,4 +1,5 @@
 import { readyMessage } from './ready-message'
+import { isIndianPrompt } from './build-spec/locale'
 // Launch-ready websites: the contract, the price floor and a source check. Off unless NEXT_PUBLIC_WEBSITE_LAUNCH_READY=true.
 // Same pattern as launch-ready.ts (web apps). A website exists to bring in enquiries and to be trusted, so the contract is about:
 // facts that are true, a contact path that works, forms that really deliver, search basics, speed and language.
@@ -6,6 +7,7 @@ import { readyMessage } from './ready-message'
 
 import { creditCost, type BuildSizeTier } from './credits'
 import { scanSlopSource } from './unslop'
+import { kitImportCount } from './kit-imports'
 
 export const WEBSITE_MIN_TIER: BuildSizeTier = 'medium'
 const TIER_ORDER: BuildSizeTier[] = ['small', 'medium', 'large', 'xl']
@@ -51,7 +53,7 @@ W7 SEARCH BASICS: unique title (60 characters or fewer) and description (140 to 
 
 W8 SPEED: width and height on every image, lazy-load below the fold, no animation or chart library on a brochure site, fonts from the preloaded set only. Aim for LCP under 2.5 s and layout shift under 0.1.
 
-W9 LANGUAGE: when the business is in India, add a language toggle (English plus Hindi, plus Gujarati for Gujarat) covering the headline, navigation, primary action, contact block and form labels, from one translations object, remembered between visits. English is the default. If you are not confident in a translation, leave that string in English instead of guessing.
+W9 LANGUAGE: when the business is in India, add a language toggle (English plus Hindi; add Gujarati ONLY when the business is in Gujarat, never for a business anywhere else) covering the headline, navigation, primary action, contact block and form labels, from one translations object, remembered between visits. English is the default. If you are not confident in a translation, leave that string in English instead of guessing.
 
 W10 PRIVACY: footer links to Privacy and Terms pages (short and plain; the reminder to have them reviewed goes in a code comment and the build summary, never on the page, see W13). Beside any form say what the details are used for ("We use your details only to reply to your enquiry"). Add a cookie notice only if you add analytics or third-party scripts. Never claim legal compliance.
 
@@ -110,10 +112,9 @@ export function contactNudge(files: Record<string, FileVal>): string | null {
   const src = contentOf(entry[1])
   const val = (k: string) => (src.match(new RegExp(`${k}\\s*:\\s*(['"\`])((?:\\\\.|(?!\\1).)*)\\1`))?.[2] ?? '').trim()
   if (val('whatsapp') || val('phone') || val('email')) return null
-  const how = 'Add your WhatsApp number, phone and opening hours: in the Grow tab if you have it (0 credits), or just tell me in the chat and I will add them.'
-  const people = /\bteam\s*:|\btimetable\s*:/.test(src) ? ' I also left out staff names, the timetable and prices because you did not give them; tell me who works there and when, and I will add them.' : ''
-  const named = /\bname\s*:\s*(["'`])\s*\1/.test(src) ? ' Your business name is not set either, so the site is called by what it is and where; tell me the name and I will use it.' : ''
-  return `Your site is built, but visitors cannot reach you yet: no WhatsApp number, phone or email is set, so the contact button and enquiry form are left out. ${how}${people}${named}`
+  const people = /\bteam\s*:|\btimetable\s*:/.test(src) ? ' Staff names, the timetable and prices are left out because you did not give them.' : ''
+  const named = /\bname\s*:\s*(["'`])\s*\1/.test(src) ? ' Your business name is not set; tell me it.' : ''
+  return `Visitors cannot reach you yet: no WhatsApp number, phone or email is set, so the contact button is left out. Add them in the Grow tab (0 credits) or tell me here.${people}${named}`
 }
 
 const ROLE_WORDS = /teacher|trainer|instructor|doctor|dentist|team|faculty|founder|therapist|stylist|chef|photographer|lawyer|accountant|surgeon|coach|mentor/i
@@ -170,6 +171,36 @@ export function deadActionButtons(code: string): string[] {
   return [...found]
 }
 
+const CONTACT_WORDS = /\b(?:on|via|through)\s+whatsapp\b|\bwhatsapp\s+(?:us|button|me)\b|\b(?:call|text|message|ring)\s+us\b|\bcall\s+now\b|\bwhatsapp\b/i
+
+/**
+ * Visible text that points a visitor at WhatsApp or a phone call (a button, a line in the hero, an "Ask us" answer) while the owner gave
+ * no WhatsApp, phone or email. Live example: a dental site showed "Message on WhatsApp" with no number set, while the chat said the
+ * contact button had been left out. A line that sits inside a condition on OWNER.whatsapp, OWNER.phone or OWNER.email is fine.
+ */
+export function contactWordsWithoutContact(code: string): string[] {
+  if (ownerHasContact(code)) return []
+  const found = new Set<string>()
+  for (const src of stripped(code)) {
+    for (const m of src.matchAll(/>\s*([^<>{}\n]{3,160}?)\s*</g)) {
+      if (!CONTACT_WORDS.test(m[1])) continue
+      const before = src.slice(Math.max(0, (m.index ?? 0) - 240), m.index ?? 0)
+      if (/OWNER\.(whatsapp|phone|email)\b[^;{}]*(&&|\?)/.test(before) || /\b(has|show)(WhatsApp|Phone|Contact)\b/.test(before)) continue
+      found.add(m[1].trim().slice(0, 60))
+    }
+    for (const m of src.matchAll(/(["'`])([^"'`\n]{3,200}?)\1/g)) {
+      if (!CONTACT_WORDS.test(m[2]) || /^(?:https?:|tel:|mailto:)/.test(m[2])) continue
+      const before = src.slice(Math.max(0, (m.index ?? 0) - 240), m.index ?? 0)
+      // An attribute value (a class name, an id, a link) is not text a visitor reads.
+      if (/\b(?:className|class|id|key|src|href|type|rel|target|name|htmlFor|data-[\w-]+|aria-[\w-]+)=\{?$/.test(before)) continue
+      if (/OWNER\.(whatsapp|phone|email)\b[^;{}]*(&&|\?)/.test(before) || /\b(has|show)(WhatsApp|Phone|Contact)\b/.test(before)) continue
+      if (/wa\.me|href=|className=|import |from /.test(m[2])) continue
+      found.add(m[2].trim().slice(0, 60))
+    }
+  }
+  return [...found]
+}
+
 /** Privacy or form text that talks about a form the site does not have. */
 export function formTextWithoutForm(code: string): boolean {
   if (ownerHasContact(code)) return false
@@ -185,7 +216,7 @@ const NAME_GENERIC = new Set([
   'photography', 'supplier', 'suppliers', 'exporter', 'exporters', 'broker', 'cleaning', 'dental', 'dentist', 'yoga', 'rice', 'steel',
   'interior', 'interiors', 'designer', 'design', 'wedding', 'cake', 'cakes', 'classes', 'class', 'tutorials', 'real', 'estate', 'home',
   'salon', 'gym', 'fitness', 'restaurant', 'cafe', 'kitchen', 'legal', 'law', 'lawyer', 'lawyers', 'medical', 'care', 'repair', 'repairs',
-  'trading', 'traders', 'export', 'import', 'packaging', 'education', 'tuition', 'portfolio', 'website', 'site', 'business', 'local',
+  'family', 'meetup', 'startup', 'event', 'conference', 'summit', 'workshop', 'festival', 'expo', 'trading', 'traders', 'export', 'import', 'packaging', 'education', 'tuition', 'portfolio', 'website', 'site', 'business', 'local',
 ])
 
 function ownerValue(code: string, key: string): string {
@@ -258,10 +289,15 @@ export function englishWordCount(code: string): number {
   return words
 }
 
+export { kitImportCount }
+
 const CHECKS: Check[] = [
   { id: 'sections-depth', label: 'At least six content sections',
     fix: 'The site is too thin. Build at least six sections between header and footer: services (each with its own description), how it works, what we care about, FAQ, area and a closing contact band, all written from general knowledge of this kind of business with no invented facts.',
     test: c => sectionCount(c) >= 6 },
+  { id: 'uses-kit', label: 'Built from the Wyber UI kit',
+    fix: "Replace the hand-written header, footer, section headings, cards and FAQ with the Wyber UI kit's components: import { Navbar, Footer, SectionHeading, FeatureCard, FAQAccordionIcon, CTASection, Button, Input, Textarea, Reveal } from './wyber-ui' (use only the ones this site needs) and delete the hand-written copies. Do not add gradients, glow or blur.",
+    test: c => kitImportCount(c) >= 4 },
   { id: 'faq', label: 'A FAQ with real questions',
     fix: 'Add a FAQ section with 5 to 6 questions people actually ask this kind of business, answered carefully and generally (no guarantees, no prices, no medical, legal or financial promises).',
     test: c => /faq|frequently asked|common questions/i.test(stripCode(c)) },
@@ -290,6 +326,9 @@ const CHECKS: Check[] = [
   { id: 'actions-have-action', label: 'No Book / Demo / Enquire button without a way to act',
     fix: 'Remove every Book, Demo class, Free trial, Enquire or Get a quote button and link while the site has no form, no WhatsApp number, no phone and no email: a button that only scrolls to a section with nothing to do is a dead end. Render it only inside the same condition as the contact fact or form it leads to.',
     test: c => deadActionButtons(c).length === 0 },
+  { id: 'no-contact-words-without-contact', label: 'No "WhatsApp" or "call us" wording while no contact detail is set',
+    fix: 'The owner gave no WhatsApp number, phone or email, so remove every visible mention of WhatsApp or calling (buttons, hero lines, the Ask us answers). Show such a line only inside the same condition as OWNER.whatsapp, OWNER.phone or OWNER.email.',
+    test: c => contactWordsWithoutContact(c).length === 0 },
   { id: 'privacy-matches-form', label: 'Privacy text does not mention a form the site lacks',
     fix: 'Remove every mention of an enquiry, contact, booking or demo-class form from privacy and page text while the site has no form. Say the privacy line beside the form only when the form is rendered.',
     test: c => !formTextWithoutForm(c) },
@@ -324,19 +363,19 @@ const CHECKS: Check[] = [
     test: c => /<title>[^<]{5,}/.test(c) && /name=["']description["']/.test(c) && /rel=["']canonical["'][^>]*https:\/\//.test(c) },
   { id: 'json-ld', label: 'JSON-LD business markup',
     fix: 'Add a LocalBusiness or Organization JSON-LD block in index.html, built only from owner-details facts.',
-    test: c => /application\/ld\+json/.test(c) && /LocalBusiness|Organization|Person|Product/.test(c) },
+    test: c => /application\/ld\+json/.test(c) && /"@type"\s*:\s*"(?:LocalBusiness|Organization|Person|Product|Dentist|Bakery|Restaurant|CafeOrCoffeeShop|Store|Event|Blog|WebSite|[A-Z]\w*(?:Business|Service|Location|Agent|Agency|Organization|Application))"/.test(c) },
   { id: 'h1', label: 'A page heading (h1)',
     fix: 'Give each page exactly one <h1> stating what the business does and where.',
-    test: c => /<h1[\s>]/.test(c) },
+    test: c => /<h1[\s>]|<HeroHeadline[\s>]|<EditorialHeadline[^>]*\bas="h1"/.test(c) },
   { id: 'alt', label: 'Every image has alt text',
     fix: 'Add descriptive alt text to every <img> (alt="" only for decoration).',
     test: c => !/<img(?![^>]*\balt=)[^>]*>/i.test(c) },
   { id: 'robots-sitemap', label: 'robots.txt and sitemap.xml',
     fix: 'Add public/robots.txt and public/sitemap.xml listing the site\'s pages.',
     test: c => /\/\/ FILE public\/robots\.txt/.test(c) && /\/\/ FILE public\/sitemap\.xml/.test(c) },
-  { id: 'language-toggle', label: 'Hindi or Gujarati toggle for an Indian business',
-    fix: 'Add a language toggle (English, Hindi, plus Gujarati for Gujarat) driven by one translations object and remembered between visits.',
-    applies: c => /ahmedabad|surat|vadodara|rajkot|pune|mumbai|delhi|bengaluru|bangalore|hyderabad|chennai|kolkata|india|₹|\+91/i.test(c),
+  { id: 'language-toggle', label: 'Hindi language toggle for an Indian business',
+    fix: 'Add a language toggle (English and Hindi) driven by one translations object and remembered between visits. Add Gujarati only if the business is in Gujarat (Ahmedabad, Surat, Vadodara, Rajkot, Gandhinagar and the rest of the state); never add Gujarati anywhere else.',
+    applies: c => isIndianPrompt(c),
     test: c => /translations|i18n|हिन्दी|हिंदी|ગુજરાતી|\bhindi\b|\bgujarati\b/i.test(c) },
   { id: 'privacy-terms', label: 'Privacy and Terms links',
     fix: 'Add Privacy and Terms pages or anchored sections linked in the footer, with a "have this reviewed" note for the owner.',
@@ -381,3 +420,6 @@ export function websiteReadyIssues(files: Record<string, FileVal>): { kind: 'lau
     .map(i => ({ kind: 'launch-ready' as const, detail: `Design: ${i.label}`, fixPrompt: `DESIGN CRAFT item: ${i.label} (${i.count} found, for example "${i.sample.replace(/"/g, "'")}"). ${i.fix} Change only what is needed.` }))
   return [...mine, ...slop]
 }
+
+// Exposed for tests that pin the wording of individual checks.
+export const WEBSITE_READY_ITEMS_FOR_TEST = CHECKS

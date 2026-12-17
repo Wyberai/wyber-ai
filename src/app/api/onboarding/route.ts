@@ -1,3 +1,4 @@
+import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { sendWelcomeEmail, sendAdminSignupAlert } from '@/lib/email'
@@ -33,8 +34,8 @@ export async function POST(req: NextRequest) {
 
   const fullName = user.user_metadata?.full_name as string | undefined
   const provider = user.app_metadata?.provider as string | undefined
-  sendWelcomeEmail(user.email, fullName).catch(() => {})
-  sendAdminSignupAlert(user.email, provider ? `${provider} · mobile` : 'mobile').catch(() => {})
+  afterAnswer(sendWelcomeEmail(user.email, fullName).catch(() => {}))
+  afterAnswer(sendAdminSignupAlert(user.email, provider ? `${provider} · mobile` : 'mobile').catch(() => {}))
 
   // Meta signup conversion — same eventId scheme as the web pixel/CAPI so it
   // dedupes rather than double-counts. Tracking must never block onboarding.

@@ -1,5 +1,5 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { normalizeUrl, safeFetch } from '@/lib/safe-url'
 import { gradeSlop } from '@/lib/slop-scan'
 
@@ -28,7 +28,7 @@ const unescapeAttr = (s: string) => s.replace(/&quot;/g, '"').replace(/&#39;|&#x
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown'
-  const { allowed } = rateLimit(`pub-slop:${ip}`, 12, 3_600_000)
+  const { allowed } = await rateLimitDb(`pub-slop:${ip}`, 12, 3_600_000)
   if (!allowed) return NextResponse.json({ error: 'That is a lot of scans. Please wait a bit before trying again.' }, { status: 429 })
 
   const body = await req.json().catch(() => ({}))

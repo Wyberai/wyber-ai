@@ -4,12 +4,13 @@ import { useState, useEffect, Suspense } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { SignalFrame } from '@/components/signal/SignalFrame'
+import { safeReturnPath } from '@/lib/safe-path'
 
 function MfaChallenge() {
   const supabase = createClient()
   const router = useRouter()
   const params = useSearchParams()
-  const next = params.get('next') || '/dashboard'
+  const next = safeReturnPath(params.get('next'))
 
   const [ready, setReady] = useState(false)
   const [mode, setMode] = useState<'totp' | 'recovery'>('totp')
@@ -66,7 +67,7 @@ function MfaChallenge() {
             <p className="sg-sub2">{isRecovery ? 'Enter one of your recovery codes. This turns off 2FA so you can sign in and set it up again.' : 'Enter the 6 digit code from your authenticator app.'}</p>
             <label className="sg-lb" htmlFor="sg-mfa">{isRecovery ? 'Recovery code' : 'Code'}</label>
             <input id="sg-mfa" className="sg-field" value={code} autoFocus autoComplete="one-time-code"
-              onChange={e => setCode(isRecovery ? e.target.value : e.target.value.replace(/D/g, '').slice(0, 6))}
+              onChange={e => setCode(isRecovery ? e.target.value : e.target.value.replace(/\D/g, '').slice(0, 6))}
               placeholder={isRecovery ? 'xxxxx-xxxxx' : '000000'} inputMode={isRecovery ? 'text' : 'numeric'}
               style={{ textAlign: 'center', fontFamily: 'var(--font-mono, monospace)', letterSpacing: isRecovery ? '0.1em' : '0.4em', fontSize: isRecovery ? 17 : 24 }} />
             <p className="sg-ferr" role="alert">{error}</p>

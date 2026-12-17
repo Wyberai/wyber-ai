@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { bundleRnApp } from '@/app/api/rn-web-bundle/route'
 import { buildPreviewHtml } from '@/lib/rnw-preview/shell'
+import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan'
 
 const BUCKET = 'mobile-bundles'
 
@@ -42,6 +43,10 @@ export async function POST(req: NextRequest) {
     if (!files || Object.keys(files).length === 0) {
       return NextResponse.json({ error: 'No files yet — build something first' }, { status: 422 })
     }
+
+    // The bundle goes to a public storage bucket. Checked before the cached copy is offered.
+    const secrets = scanForExposedSecrets(files as Record<string, { content?: string }>)
+    if (!secrets.ok) return NextResponse.json({ error: secretBlockedMessage('Phone preview', secrets.findings) }, { status: 422 })
 
     // Return cached URL if it's less than 30 min old and not a forced rebuild
     if (!force && project.mobile_bundle_url && project.mobile_bundled_at) {

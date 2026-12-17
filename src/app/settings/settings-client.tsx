@@ -1,19 +1,32 @@
 'use client'
 export const dynamic = 'force-dynamic';
+import { INTEGRATIONS_NOTE, PROJECT_SIGNIN } from '@/lib/connection-notes'
 import { useState, useEffect } from 'react';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
+import { DeveloperModeSetting } from '@/components/editor/ViewChoice';
+import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
+import { SETTINGS_TABS, isShown } from '@/lib/view-features';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
+import { buildRowPriceRange } from '@/lib/first-build-price';
+import { creditChange, friendlyCreditReason } from '@/lib/credit-reason';
+
+const CHANGE_COLOUR = { spent: 'var(--app-bad)', back: 'var(--app-ok)', free: 'var(--app-text-3)' } as const;
 import { MODEL_META, MODEL_MULTIPLIERS, estimateCost, tierAllowedForPlan, type ModelTier } from '@/lib/credits';
 import { WyberLogo } from '@/components/shared/WyberLogo';
 import { PLAN_FACTS, creditsLine } from '@/lib/plans';
 import { TwoFactorPanel } from '@/components/settings/TwoFactorPanel';
+import { APIKeysPanel } from '@/components/settings/APIKeysPanel';
+import { OwnAiKeyPanel } from '@/components/settings/OwnAiKeyPanel';
+import { OwnHostingPanel } from '@/components/settings/OwnHostingPanel';
+import { OwnNetlifyPanel } from '@/components/settings/OwnNetlifyPanel';
 import { useT } from '@/lib/i18n/useT';
 import { useLocale } from '@/lib/i18n/LocaleProvider';
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common';
 import { SETTINGS_STRINGS } from '@/lib/i18n/dict/settings';
 import { LOCALES, LOCALE_LABEL, I18N_ENABLED, isLocale, type Locale } from '@/lib/i18n/locales';
 import { AutoTranslateNotice } from '@/components/shared/AutoTranslateNotice';
+import { DeleteAllProjects, DeleteAccount, DisconnectGitHub, hasPaidPlan } from './account-actions';
 
 type Tab = 'profile' | 'billing' | 'models' | 'api-keys' | 'secrets' | 'integrations' | 'github' | 'notifications' | 'security' | 'danger';
 
@@ -102,10 +115,10 @@ function CreditHistory() {
           {history.slice(0, 20).map((h, i) => (
             <div key={h.id || i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--app-surface)', borderRadius: 8, fontSize: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span>{reasonLabels[h.reason] || h.reason}</span>
+                <span>{reasonLabels[h.reason] || friendlyCreditReason(h.reason)}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ color: 'var(--app-bad)', fontWeight: 600 }}>-{h.amount}</span>
+                <span style={{ color: CHANGE_COLOUR[creditChange(h.amount).tone], fontWeight: 600 }}>{creditChange(h.amount).text}</span>
                 <span style={{ color: 'var(--app-text-3)', fontSize: 11 }}>{new Date(h.created_at).toLocaleDateString()}</span>
               </div>
             </div>
@@ -215,7 +228,8 @@ function IntegrationsTab() {
   return (
     <>
       <h1 style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 4px' }}>{t('integrationsTitle')}</h1>
-      <p style={{ fontSize: 13, color: 'var(--app-text-3)', marginBottom: 24 }}>{t('integrationsSub')}</p>
+      <p style={{ fontSize: 13, color: 'var(--app-text-3)', marginBottom: 12 }}>{t('integrationsSub')}</p>
+      <div role="note" style={{ fontSize: 12.5, lineHeight: 1.55, color: 'var(--app-text-2)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: '10px 14px', marginBottom: 20 }}>{INTEGRATIONS_NOTE}</div>
 
       {/* Connected accounts */}
       <div style={{ marginBottom: 28 }}>
@@ -233,6 +247,7 @@ function IntegrationsTab() {
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--app-text)' }}>{DISPLAY_NAMES[c.toolkit] ?? c.toolkit}</div>
                 <div style={{ fontSize: 11, color: 'var(--app-text-3)' }}>{c.authScheme} · Connected {new Date(c.connectedAt).toLocaleDateString()}</div>
+                {PROJECT_SIGNIN[c.toolkit] && c.status === 'ACTIVE' && <div style={{ fontSize: 11, color: 'var(--app-warn)', marginTop: 2 }}>{PROJECT_SIGNIN[c.toolkit].where}</div>}
               </div>
               <span style={S.badge(c.status === 'ACTIVE')}>{c.status}</span>
               <button
@@ -303,6 +318,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
   const { locale, setLocale } = useLocale();
   const t = useT(SETTINGS_STRINGS);
   const tc = useT(COMMON_STRINGS);
+  const { view } = useViewMode();
+  useViewFromAccount();
   const [tab, setTab] = useState<Tab>(() => {
     if (typeof window !== 'undefined') {
       const p = new URLSearchParams(window.location.search).get('tab') as Tab | null
@@ -315,12 +332,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [name, setName] = useState('');
-  const [apiKey, setApiKey] = useState('');
-  const [newApiKey, setNewApiKey] = useState('');
-  const [showKey, setShowKey] = useState(false);
   const [githubConnected, setGithubConnected] = useState(false);
   const [notifications, setNotifications] = useState({ email: true, credits: true, deploy: false });
-  const [deleteConfirm, setDeleteConfirm] = useState('');
   // Secrets vault state
   const [secrets, setSecrets] = useState<{ id: string; name: string; preview: string; created_at: string }[]>([]);
   const [secretsLoaded, setSecretsLoaded] = useState(false);
@@ -332,7 +345,10 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
   const [recentSpend, setRecentSpend] = useState<{ reason: string; amount: number; created_at: string }[]>([]);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
+    // The saved sign-in is read from this browser, with no round trip, so the page does not sit on "Loading" while the sign-in server answers.
+    // It only decides which rows to ask for: the database and the server routes still check the sign-in on every request.
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      const user = session?.user;
       if (!user) { router.push('/login'); return; }
       supabase.from('profiles').select('*').eq('id', user.id).single().then(({ data }) => {
         setProfile({ ...data, email: user.email });
@@ -354,8 +370,6 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
       supabase.from('credit_usage').select('reason, amount, created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(5)
         .then(({ data }) => { if (data) setRecentSpend(data); });
     });
-    // Generate fake API key for display
-    setApiKey('wai-' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -422,7 +436,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           <WyberLogo markSize={22} wordmarkSize={14} />
         </a>
         <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8, padding: '0 12px' }}>{tc('settings')}</div>
-        {TAB_META.map(tm => (
+        {/* General lists the everyday sections. One that was opened by a direct link stays listed while open. */}
+        {TAB_META.filter(tm => tm.id === tab || isShown(SETTINGS_TABS[tm.id], view)).map(tm => (
           <button key={tm.id} onClick={() => setTab(tm.id)} style={{ ...S.tabBtn(tab === tm.id), color: tm.id === 'danger' ? (tab === tm.id ? 'var(--app-bad)' : 'var(--app-text-3)') : undefined }}>
             <span style={{ fontSize: 14 }}>{tm.icon}</span>{t(tm.labelKey)}
           </button>
@@ -481,6 +496,10 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                 <ThemeToggle size={36} />
               </div>
             </div>
+          </div>
+
+          <div style={S.card}>
+            <DeveloperModeSetting />
           </div>
 
           {/* Language — gated to India/INR users, same signal the homepage toggle uses.
@@ -555,13 +574,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           </div>
 
           <div style={S.card}>
-            <div style={{ ...S.row }}>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 2 }}>{t('paymentMethodTitle')}</div>
-                <div style={{ fontSize: 12, color: 'var(--app-text-3)' }}>{t('paymentMethodDesc')}</div>
-              </div>
-              <button style={S.ghost}>{t('manageBillingBtn')}</button>
-            </div>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 2 }}>{t('paymentMethodTitle')}</div>
+            <div style={{ fontSize: 12, color: 'var(--app-text-3)' }}>{t('billingHelpDesc')} <a href="mailto:hello@wyberai.com" style={{ color: 'var(--app-accent)' }}>hello@wyberai.com</a></div>
           </div>
 
           <a href="/credits" style={{ fontSize: 13, color: 'var(--app-accent)', display: 'inline-block', marginTop: 4, marginBottom: 20 }}>{t('viewFullCreditsLink')}</a>
@@ -605,10 +619,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                   ? <div style={{ fontSize: 12, color: 'var(--app-text-3)' }}>{t('noRecentActivity')}</div>
                   : recentSpend.map((row, i) => (
                     <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--app-text-2)', marginBottom: 3 }}>
-                      <span style={{ textTransform: 'capitalize' }}>{row.reason.replace(/-/g, ' ')}</span>
-                      {row.amount < 0
-                        ? <span style={{ color: 'var(--app-ok)', fontWeight: 600 }}>+{Math.abs(row.amount)} cr</span>
-                        : <span style={{ color: 'var(--app-bad)', fontWeight: 600 }}>−{row.amount} cr</span>}
+                      <span>{friendlyCreditReason(row.reason)}</span>
+                      <span style={{ color: CHANGE_COLOUR[creditChange(row.amount).tone], fontWeight: 600 }}>{creditChange(row.amount).text}</span>
                     </div>
                   ))
                 }
@@ -665,7 +677,9 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                   <div style={{ color: 'var(--app-text-2)' }}>{t(row.labelKey)}</div>
                   {tiers.map(tier => (
                     <div key={tier} style={{ textAlign: 'center', color: tierAllowedForPlan(tier, plan) ? 'var(--app-text)' : 'var(--app-text-3)', fontWeight: 500 }}>
-                      {estimateCost(tier, row.hint)} cr
+                      {row.hint === 'build' || row.hint === 'mobile'
+                        ? (() => { const r = buildRowPriceRange(row.hint === 'build' ? 'app' : 'mobile', tier); return `${r.low}–${r.high}` })()
+                        : estimateCost(tier, row.hint)} cr
                     </div>
                   ))}
                 </div>
@@ -678,40 +692,15 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           </>
         })()}
 
-        {/* API KEYS */}
+        {/* API KEYS: the real keys, and how to connect an AI agent. (This tab used to show a random string made in the
+            browser and hard-coded zero counters; it never held a real key.) */}
         {tab === 'api-keys' && <>
           <h1 style={S.h2}>{t('apiKeysTitle')}</h1>
           <p style={S.sub}>{t('apiKeysSub')}</p>
-
-          <div style={S.card}>
-            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 12 }}>{t('yourApiKeyLabel')}</div>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-              <div style={{ flex: 1, padding: '9px 12px', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', background: 'var(--app-raised)', fontSize: 13, fontFamily: 'monospace', color: 'var(--app-accent)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {showKey ? apiKey : '•'.repeat(32)}
-              </div>
-              <button onClick={() => setShowKey(v => !v)} style={S.ghost}>{showKey ? t('hideLabel') : t('showLabel')}</button>
-              <button onClick={() => { navigator.clipboard.writeText(apiKey) }} style={S.btn()}>{tc('copy')}</button>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={() => setApiKey('wai-' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10))} style={{ ...S.ghost, fontSize: 12 }}>{t('regenerateKeyBtn')}</button>
-            </div>
-            <div style={{ marginTop: 14, padding: 12, borderRadius: 8, background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.2)', fontSize: 12, color: 'var(--app-warn)' }}>
-              {t('apiKeyWarning')}
-            </div>
-          </div>
-
-          <div style={S.card}>
-            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{t('usageThisMonthTitle')}</div>
-            <div style={{ fontSize: 12, color: 'var(--app-text-3)', marginBottom: 12 }}>{t('usageThisMonthDesc')}</div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
-              {[[t('apiCallsLabel'), '0'], [t('creditsUsedLabel'), '0'], [t('errorsLabel'), '0']].map(([l, v]) => (
-                <div key={l} style={{ padding: '12px', background: 'var(--app-raised)', borderRadius: 8, textAlign: 'center' }}>
-                  <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700 }}>{v}</div>
-                  <div style={{ fontSize: 11, color: 'var(--app-text-3)', marginTop: 2 }}>{l}</div>
-                </div>
-              ))}
-            </div>
-          </div>
+          {/*: the panel is built on the site's theme colours, and this page paints its own dark surfaces. */}
+          <div style={S.card}><APIKeysPanel /></div>
+          <div><OwnAiKeyPanel /></div>
+          <div><OwnHostingPanel /><OwnNetlifyPanel /></div>
         </>}
 
         {/* GITHUB */}
@@ -731,8 +720,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                 </div>
               </div>
               {githubConnected
-                ? <button style={{ ...S.ghost, color: 'var(--app-bad)', borderColor: 'rgba(239,68,68,0.3)', fontSize: 12 }}>{t('disconnectBtn')}</button>
-                : <a href="/api/auth/github" style={{ padding: '9px 20px', borderRadius: 8, border: 'none', background: 'var(--app-text)', color: 'var(--app-bg)', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>{t('connectGithubBtn')}</a>
+                ? <DisconnectGitHub label={t('disconnectBtn')} onDone={() => setGithubConnected(false)} />
+                : <a href="/api/auth/github" style={{ padding: '9px 20px', borderRadius: 8, border: 'none', background: '#fafafa', color: '#000', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>{t('connectGithubBtn')}</a>
               }
             </div>
             {githubConnected && (
@@ -861,8 +850,8 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
             ))}
           </div>
 
-          <div style={{ padding: '12px 14px', borderRadius: 8, background: 'rgba(14,165,233,0.04)', border: '1px solid rgba(14,165,233,0.12)', fontSize: 12, color: 'var(--app-text-3)', lineHeight: 1.6 }}>
-            <span style={{ color: 'var(--app-accent)', fontWeight: 700 }}>{t('secretsHowItWorksLabel')}</span> {t('secretsHowItWorksDesc')} <code style={{ fontFamily: 'monospace', color: 'var(--app-text-2)' }}>getDecryptedSecret(userId, name)</code>.
+          <div style={{ padding: '12px 14px', borderRadius: 8, background: 'var(--sg-soft)', border: '1px solid rgba(14,165,233,0.12)', fontSize: 12, color: 'var(--app-text-3)', lineHeight: 1.6 }}>
+            <span style={{ color: 'var(--app-accent)', fontWeight: 700 }}>{t('secretsHowItWorksLabel')}</span> {t('secretsHowItWorksDesc')}
           </div>
         </>}
 
@@ -880,22 +869,13 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           <div style={{ ...S.card, border: '1px solid rgba(239,68,68,0.2)', background: 'rgba(239,68,68,0.03)' }}>
             <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>{t('deleteAllProjectsTitle')}</div>
             <div style={{ fontSize: 13, color: 'var(--app-text-3)', marginBottom: 14 }}>{t('deleteAllProjectsDesc')}</div>
-            <button style={{ ...S.btn('var(--app-bad)'), fontSize: 12 }}>{t('deleteAllProjectsBtn')}</button>
+            <DeleteAllProjects label={t('deleteAllProjectsBtn')} />
           </div>
 
           <div style={{ ...S.card, border: '1px solid rgba(239,68,68,0.2)', background: 'rgba(239,68,68,0.03)' }}>
             <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>{t('deleteAccountTitle')}</div>
             <div style={{ fontSize: 13, color: 'var(--app-text-3)', marginBottom: 14 }}>{t('deleteAccountDesc')}</div>
-            <label style={S.label}>{t('typeEmailToConfirm')}</label>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <input value={deleteConfirm} onChange={e => setDeleteConfirm(e.target.value)} placeholder={profile?.email || 'your@email.com'} style={{ ...S.input, flex: 1 }} />
-              <button
-                disabled={deleteConfirm !== profile?.email}
-                style={{ ...S.btn('var(--app-bad)'), opacity: deleteConfirm !== profile?.email ? 0.4 : 1, cursor: deleteConfirm !== profile?.email ? 'not-allowed' : 'pointer' }}
-              >
-                {t('deleteAccountBtn')}
-              </button>
-            </div>
+            <DeleteAccount email={profile?.email ?? ''} paidPlan={hasPaidPlan(profile)} label={t('deleteAccountBtn')} confirmLabel={t('typeEmailToConfirm')} />
           </div>
         </>}
       </div>

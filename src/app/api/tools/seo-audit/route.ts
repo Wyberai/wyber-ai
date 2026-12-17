@@ -1,6 +1,6 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { analyzeHtml } from '@/lib/seo-audit'
-import { rateLimit } from '@/lib/rate-limit'
 import { safeFetch } from '@/lib/safe-url'
 
 // PUBLIC, no-auth SEO auditor. Fetches a marketing/app URL server-side and grades
@@ -92,7 +92,7 @@ async function head200(url: string, ms: number): Promise<boolean> {
 
 export async function POST(req: NextRequest) {
   const ip = clientIp(req)
-  const { allowed } = rateLimit(`pub-seo:${ip}`, 12, 3_600_000) // 12/hour/IP
+  const { allowed } = await rateLimitDb(`pub-seo:${ip}`, 12, 3_600_000) // 12/hour/IP
   if (!allowed) {
     return NextResponse.json({ error: 'That’s a lot of audits. Please wait a bit before trying again.' }, { status: 429 })
   }

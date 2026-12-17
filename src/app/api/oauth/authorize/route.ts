@@ -7,6 +7,11 @@ import { getClient, createAuthCode } from '@/lib/oauth/store'
 // code bound to the logged-in user + PKCE challenge and redirect back to the
 // client's registered redirect URI.
 export async function POST(req: NextRequest) {
+  // The approval must come from our own consent page, not from a form on another site.
+  const origin = req.headers.get('origin')
+  if (origin && origin !== 'null' && new URL(origin).host !== req.headers.get('host')) {
+    return NextResponse.json({ error: 'invalid_request', error_description: 'Approve from the WyberAi page.' }, { status: 403 })
+  }
   const form = await req.formData()
   const decision = String(form.get('decision') ?? '')
   const clientId = String(form.get('client_id') ?? '')
@@ -33,6 +38,9 @@ export async function POST(req: NextRequest) {
   if (!user) return back({ error: 'access_denied', state })
 
   if (decision !== 'approve') return back({ error: 'access_denied', state })
+  // The consent page asks for the second step; it is enforced here too, so posting straight to this address cannot skip it.
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+  if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') return back({ error: 'access_denied', state })
   if (!codeChallenge) return back({ error: 'invalid_request', state })
 
   try {

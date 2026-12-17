@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { useCookieConsent } from '@/lib/cookie-consent'
 import { track } from '@/lib/track'
 
 interface BeforeInstallPromptEvent extends Event {
@@ -31,6 +32,7 @@ export function InstallPrompt() {
   const [isIos] = useState(() => typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent))
   const [dismissed, setDismissed] = useState(alreadyHandled)
   const [showIosSheet, setShowIosSheet] = useState(false)
+  const consent = useCookieConsent()
 
   useEffect(() => {
     if (dismissed) return
@@ -47,7 +49,8 @@ export function InstallPrompt() {
     }
   }, [dismissed])
 
-  if (dismissed || (!deferred && !isIos)) return null
+  // Wait until the cookie question is answered: on phones the pill sat on top of the banner's Accept button.
+  if (dismissed || consent === 'unknown' || (!deferred && !isIos)) return null
 
   const install = () => {
     track('pwa_install_clicked', { platform: isIos ? 'ios' : 'android_desktop' })

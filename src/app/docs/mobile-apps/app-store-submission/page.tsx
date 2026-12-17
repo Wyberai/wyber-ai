@@ -8,7 +8,7 @@ const CODE = (s: string) => (
 )
 
 const cmd = (s: string) => (
-  <pre style={{ background: 'color-mix(in srgb, var(--app-text) 5%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 8, padding: '10px 14px', fontSize: 12, fontFamily: 'monospace', color: '#a3e635', overflowX: 'auto', marginTop: 8 }}>{s}</pre>
+  <pre style={{ background: 'color-mix(in srgb, var(--app-text) 5%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 8, padding: '10px 14px', fontSize: 12, fontFamily: 'monospace', color: 'var(--app-ok)', overflowX: 'auto', marginTop: 8 }}>{s}</pre>
 )
 
 export default function Page() {

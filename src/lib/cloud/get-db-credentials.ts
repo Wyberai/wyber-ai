@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { decrypt } from '@/lib/secrets-crypto'
+import { trustedConnector } from '@/lib/trusted-connector'
 
 export interface CloudDatabaseCredentials {
   host: string
@@ -33,15 +34,10 @@ export async function getCloudDatabaseCredentials(
   }
 
   // Get encrypted password from project_connectors table
-  const { data: connector, error: connError } = await admin
-    .from('project_connectors')
-    .select('config, api_key')
-    .eq('project_id', projectId)
-    .eq('service', 'cloud-database')
-    .single()
+  const connector = await trustedConnector(admin, projectId, 'cloud-database', 'config, api_key')
 
-  if (connError || !connector?.config) {
-    console.error('[get-db-credentials] Connector not found:', connError)
+  if (!connector?.config) {
+    console.error('[get-db-credentials] Connector not found for project', projectId)
     return null
   }
 

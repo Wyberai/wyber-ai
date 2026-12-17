@@ -1,4 +1,5 @@
 'use client'
+import { redactText } from '@/lib/redact-secrets'
 import { useState, useRef, useEffect } from 'react'
 import { WyberLogo } from '@/components/shared/WyberLogo'
 
@@ -104,7 +105,7 @@ export function SupportChat() {
 
   const send = async () => {
     if (!input.trim() || loading) return
-    const userMsg: Message = { role: 'user', content: input.trim() }
+    const userMsg: Message = { role: 'user', content: redactText(input.trim()) }
     const newMessages = [...messages, userMsg]
     setMessages(newMessages)
     setInput('')

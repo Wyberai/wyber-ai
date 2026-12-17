@@ -88,6 +88,7 @@ const brochure = async () => {
         ${POWERS.map(([a, b], i) => `<div style="${CARD}"><div class="mono sky" style="font-size:10px">0${i + 1}</div><div style="font-size:17px;font-weight:900;letter-spacing:-.03em;margin-top:6px">${a}</div><div style="font-size:12px;line-height:1.5;color:#9aa4b5;margin-top:6px">${b}</div></div>`).join('')}
       </div>
       <p style="font-size:10px;color:#6b7488;margin:10px 0 0">The data leak test runs right after you publish. SEO + AEO applies to websites. Free public checks at wyberai.com/tools.</p>
+      <p style="font-size:11px;line-height:1.5;color:#9aa4b5;margin:8px 0 0">WyberAi analysed 3,903 public, open-licensed GitHub repositories (design tokens, fonts and component names) to study how modern web and mobile interfaces are built.</p>
       <div style="margin-top:10mm">
         <div class="mono" style="font-size:11px;color:#6b7488">AND THE BASICS</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;margin-top:10px">

@@ -17,6 +17,7 @@
 // conflict is NOT a transient failure, so it does not enter the retry loop —
 // retrying with the same stale expectedUpdatedAt would just 409 forever.
 import { useEditorStore } from '@/store/editor'
+import { jsonRequestBody } from '@/lib/compressed-body'
 
 let warned = false
 let conflictWarned = false
@@ -82,8 +83,7 @@ export async function persistProjectFiles(
     try {
       const res = await fetch('/api/projects', {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId, files, userId: userId || 'auto', expectedUpdatedAt }),
+        ...(await jsonRequestBody({ projectId, files, userId: userId || 'auto', expectedUpdatedAt })),
       })
       if (res.status === 409) {
         // The row's updated_at moved since we last cached it. In practice

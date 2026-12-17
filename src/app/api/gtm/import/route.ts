@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
@@ -89,11 +89,8 @@ export async function POST(req: NextRequest) {
 
     await supabase.from('gtm_leads').upsert(rows, { onConflict: 'user_id,email', ignoreDuplicates: true })
 
-    // Deduct credits
-    await supabase
-      .from('profiles')
-      .update({ credits: (profile?.credits || 0) - creditCost })
-      .eq('id', user.id)
+    // Deduct credits, as the server and in one step: a person's own sign-in may not write their balance.
+    await (await createAdminClient()).rpc('deduct_credits', { p_user_id: user.id, p_amount: creditCost })
 
     return NextResponse.json({ imported: rows.length, credits_used: creditCost })
   }

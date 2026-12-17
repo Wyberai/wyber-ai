@@ -159,7 +159,7 @@ export default function ImportLeadsPage() {
         </div>
 
         {/* Tab switcher */}
-        <div style={{ display: 'flex', gap: 4, marginBottom: 24, background: '#111', borderRadius: 10, padding: 4, width: 'fit-content' }}>
+        <div style={{ display: 'flex', gap: 4, marginBottom: 24, background: 'var(--app-surface)', borderRadius: 10, padding: 4, width: 'fit-content' }}>
           {(['apollo', 'csv'] as const).map(t => (
             <button key={t} onClick={() => setTab(t)} style={{ padding: '7px 18px', borderRadius: 7, border: 'none', background: tab === t ? s.card : 'transparent', color: tab === t ? s.text : s.muted, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
               {t === 'apollo' ? '🔍 Apollo search' : '📄 CSV upload'}
@@ -219,7 +219,7 @@ export default function ImportLeadsPage() {
                   <div style={{ fontSize: 13, color: s.muted }}>Showing {results.length} of {total.toLocaleString()} matches</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <span style={{ fontSize: 12, color: s.yellow, fontWeight: 700 }}>Cost: {estimatedCost} credits</span>
-                    <button onClick={importSelected} disabled={importing} style={{ padding: '8px 16px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none' }}>
+                    <button onClick={importSelected} disabled={importing} style={{ padding: '8px 16px', borderRadius: 8, background: s.orange, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none' }}>
                       {importing ? 'Importing...' : `Import ${results.length} contacts →`}
                     </button>
                   </div>
@@ -297,7 +297,7 @@ export default function ImportLeadsPage() {
                     </tbody>
                   </table>
                 </div>
-                <button onClick={importCsv} disabled={importing || !csvMap.email} style={{ padding: '10px 20px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none', opacity: csvMap.email ? 1 : 0.5 }}>
+                <button onClick={importCsv} disabled={importing || !csvMap.email} style={{ padding: '10px 20px', borderRadius: 8, background: s.orange, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none', opacity: csvMap.email ? 1 : 0.5 }}>
                   {csvProgress ? `Importing… ${csvProgress.done.toLocaleString()} / ${csvProgress.total.toLocaleString()}` : importing ? 'Importing…' : `Import ${csvRows.length.toLocaleString()} leads (free) →`}
                 </button>
               </div>

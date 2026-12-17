@@ -112,7 +112,7 @@ export function EntryForm() {
         </div>
       )}
 
-      <button type="submit" disabled={status === 'loading'} style={{ padding: '16px', borderRadius: 10, background: status === 'loading' ? `rgba(14,165,233,0.4)` : BRAND, color: 'var(--app-text)', fontSize: 15, fontWeight: 800, border: 'none', cursor: status === 'loading' ? 'not-allowed' : 'pointer', letterSpacing: '-0.01em', transition: 'opacity 0.15s' }}>
+      <button type="submit" disabled={status === 'loading'} style={{ padding: '16px', borderRadius: 10, background: status === 'loading' ? 'color-mix(in srgb, var(--app-accent) 45%, transparent)' : 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 15, fontWeight: 800, border: 'none', cursor: status === 'loading' ? 'not-allowed' : 'pointer', letterSpacing: '-0.01em', transition: 'opacity 0.15s' }}>
         {status === 'loading' ? 'Submitting…' : 'Submit My Entry →'}
       </button>
 

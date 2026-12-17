@@ -8,7 +8,7 @@ export function ThemeToggle({ size = 32 }: { size?: number }) {
   useEffect(() => {
     setMounted(true)
     const saved = localStorage.getItem('wyber-sg-theme') || localStorage.getItem('wyber-theme')
-    const isDark = saved !== 'light'
+    const isDark = saved === 'dark'
     setDark(isDark)
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light')
   }, [])

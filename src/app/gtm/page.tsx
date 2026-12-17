@@ -27,7 +27,7 @@ export default async function GTMPage() {
           Describe who you sell to. Wyber finds matching leads via Apollo, enriches them with verified emails and buying signals, and runs multi-step email, call, and LinkedIn sequences — all from a visual canvas.
         </p>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 48 }}>
-          <Link href="/signup" style={{ padding: '13px 28px', borderRadius: 10, background: '#10b981', color: 'var(--app-text)', fontSize: 14, fontWeight: 700, textDecoration: 'none', boxShadow: '0 4px 20px rgba(16,185,129,0.3)' }}>
+          <Link href="/signup" style={{ padding: '13px 28px', borderRadius: 10, background: '#10b981', color: '#04130d', fontSize: 14, fontWeight: 700, textDecoration: 'none', boxShadow: '0 4px 20px rgba(16,185,129,0.3)' }}>
             Start for free →
           </Link>
           <Link href="/login" style={{ padding: '13px 22px', borderRadius: 10, border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', background: 'color-mix(in srgb, var(--app-text) 4%, transparent)', color: 'var(--app-text-2)', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>

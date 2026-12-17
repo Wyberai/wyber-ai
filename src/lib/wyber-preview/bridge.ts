@@ -20,7 +20,10 @@
 //     { type: 'wyber-inline-text' }                   make selected element contentEditable
 //     { type: 'wyber-set-class', selector?, className } live DOM class swap (optimistic)
 //     { type: 'wyber-set-text', selector?, text }       live DOM text swap (optimistic)
+//     { type: 'wyber-sample-colors', id }                 reply: wyber-colors {sample}
+//     { type: 'wyber-set-scheme', mode: 'light'|'dark' } preview the site in light or dark
 //   iframe → parent:
+//     { type: 'wyber-selected-rect', rect } / { type: 'wyber-escape' }
 //     { type: 'wyber-element-selected', selector, tag, text, classes, loc }
 //     { type: 'wyber-text-committed', loc, selector, oldText, newText }
 
@@ -124,29 +127,65 @@ export function injectWyberLoc<T extends Record<string, FileVal>>(files: T): T {
 // Plain ES5 non-module script: registers a message listener and nothing else
 // until told to. Every handler body is try/caught — a bridge bug must never
 // break a user's app.
+// The element's OWN words: its text nodes plus inline children (span, strong, a, br as a space).
+// Block-level children are skipped, so a picked container never reports its neighbours' sentences,
+// and runs are joined with a space, never glued. Exported as source so tests can run it on a fake tree.
+export const WYBER_OWN_TEXT_SRC = `function wyberOwnText(el,isInline){var s='',hasBlock=false;for(var n=el.firstChild;n;n=n.nextSibling){if(n.nodeType===3){s+=n.nodeValue}else if(n.nodeType===1){var tg=String(n.tagName).toUpperCase();if(tg==='BR'){s+=' ';continue}if(tg==='SCRIPT'||tg==='STYLE'||tg==='SVG'||tg==='NOSCRIPT')continue;if(isInline(n)){s+=wyberOwnText(n,isInline).text}else{hasBlock=true;s+=' '}}}return{text:s.replace(/\\s+/g,' ').trim(),hasBlock:hasBlock}}`
+
+// What the preview reports about a picked element for the live page-health checks (lib/page-health.ts): the REAL computed colours, the colour
+// actually behind the text (semi-transparent layers combined; a picture or gradient means it cannot be known), size, and accessible name.
+// Plain ES5, exported as source so a test can run it on a fake tree.
+export const WYBER_HEALTH_SRC = `function wyberRgb(s){if(!s||s==='transparent')return{r:0,g:0,b:0,a:0};var m=/^rgba?\\(([^)]+)\\)$/.exec(String(s).trim());if(!m)return null;var p=m[1].split(/[\\s,\\/]+/).filter(Boolean);var r=parseFloat(p[0]),g=parseFloat(p[1]),b=parseFloat(p[2]),a=p.length>3?parseFloat(p[3]):1;if(p.length>3&&String(p[3]).indexOf('%')>0)a=a/100;if(!isFinite(r)||!isFinite(g)||!isFinite(b))return null;if(!isFinite(a))a=1;return{r:r,g:g,b:b,a:a}}
+function wyberUnder(el){try{var r=el.getBoundingClientRect();if(!(r.width>0&&r.height>0)||!document.elementsFromPoint)return false;var list=document.elementsFromPoint(r.left+r.width/2,r.top+r.height/2),seen=false;for(var i=0;i<list.length;i++){var u=list[i];if(u===el||(el.contains&&el.contains(u))){seen=true;continue}if(!seen)continue;if(u.contains&&u.contains(el))continue;var tg=u.tagName;if(tg==='IMG'||tg==='VIDEO'||tg==='CANVAS'||tg==='PICTURE'||tg==='svg'||tg==='SVG')return true;var us=getComputedStyle(u);if(us.backgroundImage&&us.backgroundImage!=='none')return true}}catch(e){}return false}
+function wyberBackdrop(el){if(wyberUnder(el))return{bg:null,image:true};var layers=[],n=el,i=0;while(n&&n.nodeType===1&&i++<40){var s;try{s=getComputedStyle(n)}catch(e){return{bg:null,image:false}}var bi=s.backgroundImage;if(bi&&bi!=='none')return{bg:null,image:true};var c=wyberRgb(s.backgroundColor);if(c===null)return{bg:null,image:false};if(c.a>0){layers.push(c);if(c.a>=0.99)break}n=n.parentElement}
+var base={r:255,g:255,b:255,a:1};if(layers.length&&layers[layers.length-1].a>=0.99){base=layers.pop()}
+for(var k=layers.length-1;k>=0;k--){var t=layers[k];base={r:t.r*t.a+base.r*(1-t.a),g:t.g*t.a+base.g*(1-t.a),b:t.b*t.a+base.b*(1-t.a),a:1}}
+return{bg:'rgb('+Math.round(base.r)+', '+Math.round(base.g)+', '+Math.round(base.b)+')',image:false}}
+function wyberHealth(el){var o={tag:'',fg:null,bg:null,bgImage:false,fontSize:null,bold:false,w:0,h:0,interactive:false,inline:false,name:'',isImg:false,hasAlt:false,inputType:null,inputName:null};try{var cs=getComputedStyle(el),tag=el.tagName.toLowerCase(),r=el.getBoundingClientRect();o.tag=tag;o.fg=cs.color;o.fontSize=parseFloat(cs.fontSize)||null;o.bold=(parseInt(cs.fontWeight,10)||400)>=700;o.w=Math.round(r.width*10)/10;o.h=Math.round(r.height*10)/10;var bd=wyberBackdrop(el);o.bg=bd.bg;o.bgImage=bd.image;var role=el.getAttribute('role')||'';o.interactive=(tag==='a'&&el.hasAttribute('href'))||tag==='button'||tag==='select'||tag==='textarea'||tag==='summary'||(tag==='input'&&el.getAttribute('type')!=='hidden')||role==='button'||role==='link'||role==='checkbox'||role==='tab';o.inline=cs.display==='inline';o.isImg=tag==='img';o.hasAlt=el.hasAttribute('alt');var nm=el.getAttribute('aria-label')||el.getAttribute('title')||'';if(!nm&&el.innerText)nm=el.innerText;if(!nm){var im=el.querySelector&&el.querySelector('img[alt]');if(im)nm=im.getAttribute('alt')||''}o.name=String(nm||'').trim().slice(0,80);if(tag==='input'||tag==='textarea'){o.inputType=(el.getAttribute('type')||'text').toLowerCase();o.inputName=(el.getAttribute('name')||el.getAttribute('id')||el.getAttribute('autocomplete')||'').slice(0,40)}}catch(e){}return o}`
+
 export const WYBER_BRIDGE_SNIPPET = `/* wyber-select-bridge */(function(){
+${WYBER_OWN_TEXT_SRC}
+${WYBER_HEALTH_SRC}
+function inl(n){try{var d=getComputedStyle(n).display;return d.indexOf('inline')===0||d==='contents'}catch(e){return true}}
 if(window.parent===window)return;
 // Heartbeat: a genuine infinite-loop/render-loop hang blocks this single JS
 // thread just like everything else in the page, so a missed heartbeat IS the
 // signal — no separate crash detection needed. setInterval callbacks queue
 // but never run while the thread is busy-looping, so the parent seeing a gap
 // reliably means "frozen", not "briefly slow".
-setInterval(function(){try{window.parent.postMessage({type:'wyber-heartbeat'},'*')}catch(e){}},2000);
+function beat(){try{window.parent.postMessage({type:'wyber-heartbeat',selecting:!!selecting},'*')}catch(e){}}
+beat();setInterval(beat,2000);
 var selecting=false,hoverBox=null,selEl=null,editing=false;
 function box(){if(hoverBox)return hoverBox;hoverBox=document.createElement('div');hoverBox.setAttribute('style','position:fixed;z-index:2147483646;pointer-events:none;border:1.5px solid #0EA5E9;background:rgba(14,165,233,0.08);border-radius:3px;display:none;transition:all 60ms linear');document.documentElement.appendChild(hoverBox);return hoverBox}
 function place(el){try{var r=el.getBoundingClientRect();var b=box();b.style.display='block';b.style.left=r.left+'px';b.style.top=r.top+'px';b.style.width=r.width+'px';b.style.height=r.height+'px'}catch(e){}}
 function hide(){if(hoverBox)hoverBox.style.display='none'}
 function cssPath(el){try{var parts=[];var n=el;while(n&&n.nodeType===1&&parts.length<6){var s=n.tagName.toLowerCase();if(n.id){parts.unshift(s+'#'+n.id);break}var cls=(typeof n.className==='string'?n.className:'').trim().split(/\\s+/).filter(Boolean).slice(0,2);if(cls.length)s+='.'+cls.join('.');var p=n.parentElement;if(p){var sib=Array.prototype.filter.call(p.children,function(c){return c.tagName===n.tagName});if(sib.length>1)s+=':nth-of-type('+(Array.prototype.indexOf.call(sib,n)+1)+')'}parts.unshift(s);n=p}return parts.join(' > ')}catch(e){return''}}
-function describe(el){var locEl=el.closest?el.closest('[data-wyber-loc]'):null;return{type:'wyber-element-selected',selector:cssPath(el),tag:el.tagName?el.tagName.toLowerCase():'',text:(el.innerText||'').trim().slice(0,300),classes:typeof el.className==='string'?el.className:'',loc:locEl?locEl.getAttribute('data-wyber-loc'):null,locText:locEl?(locEl.innerText||'').trim().slice(0,300):null}}
+function px(v){var n=parseFloat(v);return isFinite(n)?Math.round(n*10)/10:null}
+function geom(el){try{var r=el.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height,vw:window.innerWidth,vh:window.innerHeight}}catch(e){return null}}
+function describe(el){var locEl=el.closest?el.closest('[data-wyber-loc]'):null;var loc=locEl?locEl.getAttribute('data-wyber-loc'):null;var cnt=0;try{if(loc)cnt=document.querySelectorAll('[data-wyber-loc="'+loc.replace(/"/g,'')+'"]').length}catch(e){}var ot=wyberOwnText(el,inl);var cs=null;try{cs=getComputedStyle(el)}catch(e){}return{type:'wyber-element-selected',selector:cssPath(el),tag:el.tagName?el.tagName.toLowerCase():'',text:ot.text.slice(0,300),textHasBlockChildren:ot.hasBlock,classes:typeof el.className==='string'?el.className:'',loc:loc,locIsSelf:!!(locEl&&locEl===el),locCount:cnt,locText:locEl?(locEl.innerText||'').trim().slice(0,300):null,rect:geom(el),metrics:cs?{fontSize:px(cs.fontSize),padding:px(cs.paddingTop),radius:px(cs.borderTopLeftRadius)}:null,health:wyberHealth(el)}}
 function onMove(e){if(!selecting||editing)return;var el=e.target;if(!el||el===hoverBox)return;place(el)}
 function onClick(e){if(!selecting||editing)return;try{e.preventDefault();e.stopPropagation();var el=e.target;if(!el||el===hoverBox)return;selEl=el;place(el);window.parent.postMessage(describe(el),'*')}catch(err){}}
-function setSelecting(on){selecting=!!on;if(!on){hide();stopEdit(false)}if(on){document.addEventListener('mousemove',onMove,true);document.addEventListener('click',onClick,true)}else{document.removeEventListener('mousemove',onMove,true);document.removeEventListener('click',onClick,true)}}
+function sendRect(){if(!selecting||!selEl)return;try{place(selEl);window.parent.postMessage({type:'wyber-selected-rect',rect:geom(selEl)},'*')}catch(e){}}
+var rectT=0;function onMoveRect(){if(rectT)return;rectT=setTimeout(function(){rectT=0;sendRect()},50)}
+function onKey(e){if(selecting&&!editing&&e.key==='Escape'){try{window.parent.postMessage({type:'wyber-escape'},'*')}catch(x){}}}
+function setSelecting(on){selecting=!!on;if(!on){hide();stopEdit(false)}if(on){document.addEventListener('mousemove',onMove,true);document.addEventListener('click',onClick,true);document.addEventListener('keydown',onKey,true);window.addEventListener('scroll',onMoveRect,true);window.addEventListener('resize',onMoveRect)}else{document.removeEventListener('mousemove',onMove,true);document.removeEventListener('click',onClick,true);document.removeEventListener('keydown',onKey,true);window.removeEventListener('scroll',onMoveRect,true);window.removeEventListener('resize',onMoveRect)}}
 var editOld='';
-function commit(){if(!selEl||!editing)return;try{var nt=(selEl.innerText||'').trim();window.parent.postMessage({type:'wyber-text-committed',loc:selEl.closest&&selEl.closest('[data-wyber-loc]')?selEl.closest('[data-wyber-loc]').getAttribute('data-wyber-loc'):null,selector:cssPath(selEl),oldText:editOld,newText:nt},'*')}catch(e){}stopEdit(true)}
+function commit(){if(!selEl||!editing)return;try{var nt=wyberOwnText(selEl,inl).text,dd=describe(selEl);window.parent.postMessage({type:'wyber-text-committed',loc:dd.loc,tag:dd.tag,locIsSelf:dd.locIsSelf,locCount:dd.locCount,selector:cssPath(selEl),oldText:editOld,newText:nt},'*')}catch(e){}stopEdit(true)}
 function stopEdit(committed){if(!editing)return;editing=false;try{if(selEl){selEl.removeAttribute('contenteditable');selEl.removeEventListener('blur',commit);selEl.removeEventListener('keydown',onEditKey)}}catch(e){}}
 function onEditKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();commit()}if(e.key==='Escape'){try{if(selEl)selEl.innerText=editOld}catch(err){}stopEdit(false)}}
-function startEdit(){if(!selEl||editing)return;try{editing=true;editOld=(selEl.innerText||'').trim();selEl.setAttribute('contenteditable','true');selEl.addEventListener('blur',commit);selEl.addEventListener('keydown',onEditKey);selEl.focus()}catch(e){editing=false}}
+function startEdit(){if(!selEl||editing)return;try{var o=wyberOwnText(selEl,inl);if(o.hasBlock||!o.text)return;editing=true;editOld=o.text;selEl.setAttribute('contenteditable','true');selEl.addEventListener('blur',commit);selEl.addEventListener('keydown',onEditKey);selEl.focus()}catch(e){editing=false}}
 function applyTheme(css){try{var st=document.getElementById('wyber-theme-override');if(!st){st=document.createElement('style');st.id='wyber-theme-override';document.head.appendChild(st)}st.textContent=String(css||'')}catch(e){}}
+/* real colours the page uses, and which design tokens actually resolve */
+function sampleColors(id){try{var root=document.documentElement,rs=getComputedStyle(root),names=['foreground','muted-foreground','primary','accent-foreground','destructive','background','card','muted','secondary','accent'],tokens={},probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
+for(var i=0;i<names.length;i++){var raw=(rs.getPropertyValue('--'+names[i])||'').trim(),val=null;if(raw){var tries=['hsl('+raw+')','oklch('+raw+')',raw];for(var j=0;j<tries.length&&!val;j++){probe.style.color='';probe.style.color=tries[j];if(probe.style.color){val=getComputedStyle(probe).color}}}tokens[names[i]]=val}
+document.body.removeChild(probe);
+var tc={},bc={},all=document.body.getElementsByTagName('*'),lim=Math.min(all.length,1500);
+for(var k=0;k<lim;k++){var n=all[k];if(n.offsetWidth===0&&n.offsetHeight===0)continue;var c=getComputedStyle(n);var hasText=false;for(var m=n.firstChild;m;m=m.nextSibling){if(m.nodeType===3&&m.nodeValue.replace(/\\s+/g,'')){hasText=true;break}}if(hasText){tc[c.color]=(tc[c.color]||0)+1}var bg=c.backgroundColor;if(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent'){bc[bg]=(bc[bg]||0)+n.offsetWidth*n.offsetHeight/1000+1}}
+function top(o){return Object.keys(o).map(function(c){return{css:c,n:o[c]}}).sort(function(a,b){return b.n-a.n}).slice(0,12)}
+window.parent.postMessage({type:'wyber-colors',id:id,sample:{tokens:tokens,text:top(tc),bg:top(bc)}},'*')}catch(e){try{window.parent.postMessage({type:'wyber-colors',id:id,sample:null},'*')}catch(x){}}}
+/* light/dark preview: flip the .dark class, and any prefers-color-scheme rules on same-origin sheets */
+function setScheme(mode){try{var dark=mode==='dark',root=document.documentElement;root.classList.toggle('dark',dark);root.style.colorScheme=dark?'dark':'light';var sheets=document.styleSheets;for(var i=0;i<sheets.length;i++){var rules=null;try{rules=sheets[i].cssRules}catch(e){continue}if(!rules)continue;walk(rules,dark)}}catch(e){}}
+function walk(rules,dark){for(var j=0;j<rules.length;j++){var r=rules[j];if(r.type===4&&r.media){var mt=r.media.mediaText||'';if(/prefers-color-scheme:\\s*dark/.test(mt)){if(!r.__wm)r.__wm=mt;r.media.mediaText=dark?'all':'not all'}else if(/prefers-color-scheme:\\s*light/.test(mt)){if(!r.__wm)r.__wm=mt;r.media.mediaText=dark?'not all':'all'}}if(r.cssRules&&r.type!==4)walk(r.cssRules,dark)}}
 /* first-build probe: read-mostly walk of the nav; only runs when asked */
 var probeErrs=[],probing=false;
 try{window.addEventListener('error',function(ev){try{probeErrs.push(String(ev&&ev.message||'error').slice(0,300))}catch(x){}});
@@ -161,8 +200,11 @@ window.addEventListener('message',function(e){var d=e.data;if(!d||typeof d!=='ob
 if(d.type==='wyber-probe')runProbe(d.id);
 else if(d.type==='wyber-edit-mode')setSelecting(!!d.on);
 else if(d.type==='wyber-apply-theme')applyTheme(d.css);
+else if(d.type==='wyber-sample-colors')sampleColors(d.id);
+else if(d.type==='wyber-set-scheme')setScheme(d.mode);
+else if(d.type==='wyber-measure')sendRect();
 else if(d.type==='wyber-inline-text')startEdit();
-else if(d.type==='wyber-set-class'){var el2=null;try{el2=d.selector?document.querySelector(d.selector):selEl}catch(qe){el2=selEl}if(el2)el2.className=String(d.className||'');if(el2&&selecting&&el2===selEl)place(el2)}
+else if(d.type==='wyber-set-class'){var el2=null;try{el2=d.selector?document.querySelector(d.selector):selEl}catch(qe){el2=selEl}if(el2){el2.className=String(d.className||'');if(d.paint&&d.paint.prop){try{el2.style[d.paint.prop]=String(d.paint.value||'')}catch(pe){}}}if(el2&&selecting&&el2===selEl){place(el2);sendRect()}}
 else if(d.type==='wyber-set-text'){var el3=null;try{el3=d.selector?document.querySelector(d.selector):selEl}catch(qe2){el3=selEl}if(el3)el3.innerText=String(d.text==null?'':d.text)}
 }catch(err){}});
 })()`

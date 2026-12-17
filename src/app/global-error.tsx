@@ -1,6 +1,6 @@
 'use client'
 
-import * as Sentry from '@sentry/nextjs'
+import { reportCrash } from '@/lib/report-crash'
 import NextError from 'next/error'
 import { useEffect } from 'react'
 
@@ -10,7 +10,7 @@ export default function GlobalError({
   error: Error & { digest?: string }
 }) {
   useEffect(() => {
-    Sentry.captureException(error)
+    reportCrash(error)
   }, [error])
 
   return (

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { Composio } from '@composio/core'
+import { composioMessage, withTimeout } from '@/lib/composio-safe'
 
 // GET /api/composio/connections
 // Returns all connected accounts for the current user
@@ -14,7 +15,7 @@ export async function GET() {
 
   try {
     const composio = new Composio({ apiKey: adminKey })
-    const result = await composio.connectedAccounts.list({ userIds: [user.id] })
+    const result = await withTimeout(composio.connectedAccounts.list({ userIds: [user.id] }))
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const connections = (result.items ?? []).map((a: any) => ({
@@ -28,7 +29,8 @@ export async function GET() {
 
     return NextResponse.json({ connections })
   } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    console.error('[composio/connections] failed:', String(err).slice(0, 300))
+    return NextResponse.json({ error: composioMessage(err) }, { status: 502 })
   }
 }
 
@@ -47,13 +49,14 @@ export async function DELETE(req: NextRequest) {
   try {
     const composio = new Composio({ apiKey: adminKey })
     // Verify ownership before deleting
-    const account = await composio.connectedAccounts.get(accountId)
+    const account = await withTimeout(composio.connectedAccounts.get(accountId))
     if ((account as { wordId?: string }).wordId !== user.id && (account as { userId?: string }).userId !== user.id) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
-    await composio.connectedAccounts.delete(accountId)
+    await withTimeout(composio.connectedAccounts.delete(accountId))
     return NextResponse.json({ ok: true })
   } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    console.error('[composio/connections] failed:', String(err).slice(0, 300))
+    return NextResponse.json({ error: composioMessage(err) }, { status: 502 })
   }
 }

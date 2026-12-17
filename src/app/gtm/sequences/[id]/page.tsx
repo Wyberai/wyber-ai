@@ -7,7 +7,7 @@ import { AppTopBar } from '@/components/shared/AppTopBar';
 const s = {
   bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
   text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: 'var(--app-text-3)',
-  orange: 'var(--app-warn)', green: '#10b981', yellow: 'var(--app-warn)', sky: 'var(--app-accent)', violet: 'var(--app-violet)',
+  orange: 'var(--app-warn)', green: 'var(--app-ok)', yellow: 'var(--app-warn)', sky: 'var(--app-accent)', violet: 'var(--app-violet)',
 }
 
 const STEP_CONFIG: Record<string, { icon: string; color: string; label: string; pill: string }> = {
@@ -43,7 +43,7 @@ export default async function SequenceDetailPage({ params }: { params: Promise<{
     <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
       <AppTopBar>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <Link href="/gtm/campaigns/new" style={{ padding: '7px 14px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 12, fontWeight: 700, textDecoration: 'none' }}>Use on canvas →</Link>
+          <Link href="/gtm/campaigns/new" style={{ padding: '7px 14px', borderRadius: 8, background: s.orange, color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, textDecoration: 'none' }}>Use on canvas →</Link>
           <Link href="/gtm/sequences" style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>← Sequences</Link>
         </div>
       </AppTopBar>
@@ -183,7 +183,7 @@ export default async function SequenceDetailPage({ params }: { params: Promise<{
           <div style={{ background: s.card, border: `1px solid rgba(249,115,22,0.2)`, borderRadius: 12, padding: '20px' }}>
             <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 6 }}>Automate on canvas</div>
             <p style={{ fontSize: 12, color: s.muted, marginBottom: 14, lineHeight: 1.5 }}>Drag these steps onto the visual canvas and connect them to your outreach tools.</p>
-            <Link href="/gtm/campaigns/new" style={{ display: 'block', padding: '9px 16px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>
+            <Link href="/gtm/campaigns/new" style={{ display: 'block', padding: '9px 16px', borderRadius: 8, background: s.orange, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>
               Open canvas →
             </Link>
           </div>

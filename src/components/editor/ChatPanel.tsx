@@ -1,12 +1,27 @@
 'use client'
+import { hasSignIn } from '@/lib/has-sign-in';
+import { codeText } from '@/lib/data-mode';
+import { notBuiltSentence } from '@/lib/not-built-note';
+import { compactProgress } from '@/lib/progress-lines';
+import { useViewMode } from '@/lib/view-mode';
+import { PLAIN_CHAT_KEYS } from '@/lib/plain-words';
+import { explainableNoChange } from '@/lib/no-change-reply';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
+import { useLeaveWarning } from '@/lib/use-leave-warning';
+import { isRepeatSend, type LastSend } from '@/lib/repeat-send';
+import { isPlanLimitResponse, PLAN_LIMIT_NOTE } from '@/lib/plan-limit-note';
 import { findHeroImage, heroPrompt } from '@/lib/hero-upsell';
 import { replaceTokenInFiles } from '@/lib/image-directives';
 import { persistProjectFiles } from '@/lib/persist-project';
 import { track } from '@/lib/track';
 import { useEditorStore } from '@/store/editor';
 import { useRef, useEffect, useState, useCallback, memo, useMemo, type ReactNode } from 'react';
+import { shouldOfferDatabase } from '@/lib/data-mode';
+import { AutoCheckBanner } from './AutoCheckBanner';
+import { redactSecrets, isSecretFileName, HIDDEN_KEY_NOTICE } from '@/lib/redact-secrets';
+import { riskMessage, sqlRisks, backupFirstSql, type SqlRisk } from '@/lib/sql-safety';
+import { mergeSchemaFile, SCHEMA_PATH } from '@/lib/schema-file';
 import { parseGenerationOutput, parseEditBlocks, cleanStreamingDisplay, extractProgressLines, extractReasoning } from '@/lib/file-parser';
 import { applyEdits } from '@/lib/patch-applier';
 import { STARTER_TEMPLATES, isPlaceholderApp } from '@/lib/starter-templates';
@@ -20,12 +35,16 @@ import { extractAgentEvents, deriveAgentLanes, stripAgentEvents, type AgentEvent
 const AGENT_TEAM_ENABLED = false;
 import { LoopGuard } from '@/lib/agents/loop-guard';
 import { runQaChecks } from '@/lib/agents/qa-checks';
+import { isOpenShape, openShapeFile, openShapeMarker } from '@/lib/open-shape';
 import { parsePlanManifest, buildStagedPlan, capPlannedFiles, pickRouterFile, forgeLine, diffPlannedAgainstWritten, wireLooksApplied, type PlannedFile, EDIT_COMPLETENESS_MIN_FILES, FILL_BATCH_SIZE } from '@/lib/staged-plan';
 import { isImportedButMissing } from '@/lib/stub-missing-imports';
+import { withTimeout, isBuildStuck } from '@/lib/stuck-build';
+import { classifyEditTurn, buildEditRetryPrompt, buildNoChangeRetryPrompt, ALREADY_THERE_MSG, EDIT_RETRY_MSG, EDIT_GAVE_UP_MSG } from '@/lib/edit-outcome';
 import { scrubCopy } from '@/lib/customer-copy-rules';
 import { deterministicWire } from '@/lib/deterministic-wire';
 import { resolveBuildTier, largestAffordableSmallerBuild } from '@/lib/credits';
 import { isLaunchReadyApp, floorBuildTier, launchReadyCostText, checkLaunchReady, launchReadySummary } from '@/lib/launch-ready';
+import { isBooksRequest, BOOKS_WARNING } from '@/lib/books-warning';
 import { isLaunchReadyWebsite, floorWebsiteTier, websiteLaunchReadyCostText, checkWebsiteReady, websiteReadySummary, contactNudge } from '@/lib/website-ready';
 import { isLaunchReadySaas, floorSaasTier, saasLaunchReadyCostText, checkSaasReady, saasReadySummary } from '@/lib/saas-ready';
 import { checkReplacement, replacementSummary, hasReplacementChecklist } from '@/lib/byos/acceptance';
@@ -34,7 +53,10 @@ import { useAgentTurnStore } from '@/store/agent-turn';
 import type { ChatMessage } from '@/store/editor';
 import { AgentTeamFeed, AgentFeedBoundary } from './agent-team/AgentTeamFeed';
 import { LiveErrorsBanner } from './LiveErrorsBanner';
+import { jsonRequestBody } from '@/lib/compressed-body';
+import { isExactRequest } from '@/lib/exact-request';
 import { WebsiteLaunchChecklist } from './WebsiteLaunchChecklist';
+import { PluginTray } from './PluginTray';
 import { TurnReceipt } from './agent-team/TurnReceipt';
 import { SecurityReportCard } from './agent-team/SecurityReportCard';
 import { LoopStopCard } from './agent-team/LoopStopCard';
@@ -43,7 +65,7 @@ import { UpgradeModal, type NextFeatureSuggestion } from './UpgradeModal';
 import { PLAN_FACTS } from '@/lib/plans';
 import { PlanMode } from './PlanMode';
 import { DirectionCards } from './DirectionCards';
-import { VoiceButton } from './VoiceButton';
+import { VoiceBuildButton } from '@/components/voice/VoiceBuildButton';
 import { FileMentionDropdown } from './FileMentionDropdown';
 import { useT } from '@/lib/i18n/useT';
 import { useLocale } from '@/lib/i18n/LocaleProvider';
@@ -66,6 +88,8 @@ import sqlLang from 'react-syntax-highlighter/dist/esm/languages/prism/sql';
 import pythonLang from 'react-syntax-highlighter/dist/esm/languages/prism/python';
 import yamlLang from 'react-syntax-highlighter/dist/esm/languages/prism/yaml';
 import markdownLang from 'react-syntax-highlighter/dist/esm/languages/prism/markdown';
+import { wyberCloudCreationPaused } from '@/lib/wybercloud-pause'
+import { day100Path, copyWasTaken } from '@/lib/day100/path'
 
 // Register only the languages this app actually generates/discusses — keeps the
 // async-light bundle small instead of shipping every Prism grammar.
@@ -407,12 +431,13 @@ const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 // Next-step prompts for the latest finished build. The first one is shown as the single recommended step and runs on one
 // click (owner decision, 18 Nov 2026: one line, one button). The list is the same for everyone of that project type, so
 // nothing here claims to know the user's project.
-function nextStepsFor(projectType?: string): string[] {
+function nextStepsFor(projectType?: string, signedIn = false, hasForm = false): string[] {
   switch (projectType) {
-    case 'website': return ['Add a contact form', 'Add a pricing section', 'Improve it for search (SEO)'];
+    // A site that already has a form (hidden until a number or email is given) must not be sold another.
+    case 'website': return [...(hasForm ? [] : ['Add a contact form']), 'Add a pricing section', 'Improve it for search (SEO)'];
     case 'mobile': return ['Add a profile screen', 'Add an empty state for each list', 'Make the buttons bigger and easier to tap'];
     case 'saas': return ['Add a billing page', 'Add team members and roles', 'Add a first-time setup checklist'];
-    default: return ['Add sign-in and user accounts', 'Make it work well on a phone', 'Add a settings page'];
+    default: return [...(signedIn ? [] : ['Add sign-in and user accounts']), 'Make it work well on a phone', 'Add a settings page'];
   }
 }
 
@@ -433,11 +458,14 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     setFiles, files, framework, consumeCredit, credits, hasGeneratedFiles, setHasGeneratedFiles,
     project, setProject, hydrated, knowledge, pushCheckpoint, restoreCheckpoint, checkpoints, initialPrompt,
   } = useEditorStore();
+  // A build is driven from this page; leaving it part-way loses the build after it was charged, so the browser asks first.
+  useLeaveWarning(isGenerating);
 
   const projectType = projectTypeProp ?? project?.project_type;
   const resolvedProjectId = projectId || project?.id;
   const resolvedUserId = userId || project?.userId;
   const t = useT(EDITOR_CHATPANEL_STRINGS);
+  const { developer: developerView } = useViewMode();
   const tc = useT(COMMON_STRINGS);
   const { locale } = useLocale();
 
@@ -445,6 +473,8 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   // A message typed while a build/edit is running; sent once it finishes.
   const [queuedMsg, setQueuedMsg] = useState<string | null>(null);
   const autoSendQueuedRef = useRef<string | null>(null);
+  // The last message the box sent, so an identical one cannot go out twice within a few seconds.
+  const lastSendRef = useRef<LastSend | null>(null);
   // Agency mode "Fix with AI": the Clients page leaves a drafted prompt for this project. It fills the box so you can
   // read and edit it, and is never sent for you (every build and edit costs credits).
   useEffect(() => {
@@ -580,6 +610,23 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     }, 1000);
     return () => clearInterval(t);
   }, [isGenerating]);
+  // Safety net: if nothing is running and nothing has moved for a few minutes while the build still shows as working, close it
+  // ourselves. The build is saved on the server, so the honest state is "built, check the preview", never an endless timer.
+  useEffect(() => {
+    if (!isGenerating) return;
+    const timer = setInterval(() => {
+      if (!isBuildStuck({ isGenerating: true, inflight: inflightGenRef.current, lastActivityAt: lastActivityRef.current, now: Date.now() })) return;
+      const st = useEditorStore.getState();
+      const hasFiles = Object.keys(st.files ?? {}).length > 0 && st.hasGeneratedFiles;
+      const stuck = (st.messages ?? []).filter(m => m.role === 'assistant' && m.status === 'streaming');
+      const text = hasFiles ? 'Built it. Open the preview and tell me what to change next.' : "That took longer than it should. Nothing more is running. Please try again.";
+      for (const m of stuck) st.updateMessage(m.id, hasFiles ? { content: text, status: 'done' } : { content: text, status: 'error' });
+      st.setIsGenerating(false);
+      setProgressSteps([]);
+      clearStreamingContent();
+    }, 15_000);
+    return () => clearInterval(timer);
+  }, [isGenerating, clearStreamingContent]);
   // Phase label derived from elapsed time: one phase per ~10s, CLAMPED at the
   // last entry. The old version advanced every second and wrapped with %, so
   // the label cycled the whole list every few seconds — users watched builds
@@ -673,6 +720,8 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   const connectors = useEditorStore(s => s.connectors);
   const supabaseConnected = connectors.some(c => c.service === 'supabase');
   const wyberCloudConnected = connectors.some(c => c.service === 'cloud-database');
+  // After a build: an app with sign-in or business records whose data would be lost on reload gets a plain offer to connect a database.
+  const databaseOffer = useMemo(() => (hasGeneratedFiles ? shouldOfferDatabase(files as Record<string, { content?: string }>, supabaseConnected).offer : false), [files, hasGeneratedFiles, supabaseConnected]);
   const [pendingRegulated, setPendingRegulated] = useState<{ prompt: string; img: AttachedImage | null; domains: RegulatedDomain[] } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -681,6 +730,8 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   const executeGenerationRef = useRef<((msg: string, img: AttachedImage | null, opts?: { silent?: boolean; continuation?: boolean; echoedUser?: boolean; displayContent?: string; paletteId?: string | null; stage?: 'scaffold' | 'fill' | 'wire' | 'agentFix'; stageFiles?: string[]; stagePurposes?: string[]; internalPass?: boolean; finalPass?: boolean; quietRetryEligible?: boolean; qaFix?: boolean; preserveAgentTurn?: boolean; completenessRetryFor?: PlannedFile[]; completenessRetryCount?: number; knownPlan?: PlannedFile[]; totalPlannedFiles?: number; buildId?: string; buildComplexity?: 'HIGH' | 'LOW'; sharedBubbleId?: string; autoRetry?: boolean }) => Promise<boolean>) | null>(null);
   // Cap consecutive self-heal (autofix) runs so a broken build can't loop and drain credits.
   const autofixCountRef = useRef(0);
+  // One automatic retry per user turn when the reply changed nothing and explained nothing.
+  const noChangeRetriedRef = useRef(false);
   // Set by executeGeneration whenever ITS OWN completeness check (4c) just
   // dispatched a repair pass for files this turn never wrote — mirrors the
   // ownsBubble-gated `completenessRetryFired` local var below, but exposed
@@ -782,6 +833,9 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   // Distinguishes a user-pressed Stop from the 320s auto-timeout hitting the
   // same AbortController, so the resulting message can be honest about which.
   const userStoppedRef = useRef(false);
+  // Stuck-bubble safety net (see src/lib/stuck-build.ts): how many generate requests run on this page, and when anything last moved.
+  const inflightGenRef = useRef(0);
+  const lastActivityRef = useRef(Date.now());
   // Whether the tab was backgrounded at any point during the CURRENT
   // generation attempt — the only real corroborating signal for "the
   // computer slept / tab was backgrounded", which is what
@@ -875,10 +929,9 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
           // new build (live: a dark-mode toggle charged web-build, Oct 28).
           setHasGeneratedFiles(true);
           if (Object.keys(merged).length > Object.keys(saved).length) {
-            fetch('/api/projects', {
-              method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ projectId: resolvedProjectId, files: merged, userId: resolvedUserId || 'auto' }),
-            }).catch(() => {});
+            void (async () => fetch('/api/projects', {
+              method: 'PATCH', ...(await jsonRequestBody({ projectId: resolvedProjectId, files: merged, userId: resolvedUserId || 'auto' })),
+            }))().catch(() => {});
           }
           return Object.keys(saved).filter(p => snapshot({ [p]: saved[p] }) !== snapshot({ [p]: storeFiles[p] }));
         }
@@ -1035,6 +1088,11 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
           })
           return
         }
+      }
+      // A failed-edit retry that cannot run (budget spent) must still tell the user, never vanish.
+      if (detail.editRetry && (totalRepairPassesRef.current >= MAX_TOTAL_REPAIR_PASSES || (autofixCountRef.current >= MAX_AUTOFIX && !detail.completenessRetryFor?.length))) {
+        useEditorStore.getState().addMessage({ id: uid(), role: 'assistant', content: EDIT_GAVE_UP_MSG, timestamp: Date.now(), status: 'done' })
+        return
       }
       // Combined ceiling across every repair mechanism (see MAX_TOTAL_REPAIR_PASSES
       // above) — checked first, before either mechanism's own per-type cap, since
@@ -1227,11 +1285,19 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     } else if (kind === 'text') {
       const tr = new FileReader();
       tr.onload = (e) => {
-        const text = (e.target?.result as string || '').slice(0, 20000);
-        setAttachedFiles(prev => [...prev, { localId, name: file.name, mimeType: file.type || 'text/plain', kind, size: file.size, text, uploading: true }]);
-        uploadAsset(file, localId);
+        const raw = (e.target?.result as string || '');
+        const clean = redactSecrets(raw);
+        const text = clean.text.slice(0, 20000);
+        // Uploaded files get a public link, so a file that holds keys is read (with the keys hidden) but never uploaded.
+        const hasSecrets = clean.found.length > 0 || isSecretFileName(file.name);
+        setAttachedFiles(prev => [...prev, { localId, name: file.name, mimeType: file.type || 'text/plain', kind, size: file.size, text, uploading: !hasSecrets }]);
+        if (hasSecrets) addMessage({ id: uid(), role: 'assistant', content: HIDDEN_KEY_NOTICE, timestamp: Date.now(), status: 'done' });
+        else uploadAsset(file, localId);
       };
       tr.readAsText(file);
+    } else if (isSecretFileName(file.name)) {
+      // A key or certificate file is refused outright: uploading would give it a public link.
+      addMessage({ id: uid(), role: 'assistant', content: HIDDEN_KEY_NOTICE, timestamp: Date.now(), status: 'done' });
     } else {
       setAttachedFiles(prev => [...prev, { localId, name: file.name, mimeType: file.type, kind, size: file.size, uploading: true }]);
       uploadAsset(file, localId);
@@ -1312,8 +1378,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
       if (!toSave) return 'ok';
       try {
         const res = await fetch('/api/projects', {
-          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ projectId: resolvedProjectId, files: toSave, userId: resolvedUserId || 'auto' }),
+          method: 'PATCH', ...(await jsonRequestBody({ projectId: resolvedProjectId, files: toSave, userId: resolvedUserId || 'auto' })),
         });
         if (res.status === 409) return 'conflict';
         if (!res.ok) return 'fail';
@@ -1384,7 +1449,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     completenessRetryFiredRef.current = false;
     streamCutRef.current = false;
     // A fresh user-initiated turn resets the self-heal budget (silent autofix runs do not).
-    if (!opts?.silent && !opts?.autoRetry) { autofixCountRef.current = 0; loopGuardRef.current.reset(); buildAutoRetryCountRef.current = 0; totalRepairPassesRef.current = 0; repairBudgetNotifiedRef.current = false; }
+    if (!opts?.silent && !opts?.autoRetry) { autofixCountRef.current = 0; noChangeRetriedRef.current = false; loopGuardRef.current.reset(); buildAutoRetryCountRef.current = 0; totalRepairPassesRef.current = 0; repairBudgetNotifiedRef.current = false; }
     // A genuinely fresh visible turn — not a staged pass (stage set), not a
     // self-heal/autofix rerun (silent), not a truncated-stream continuation,
     // not runAgenticBuild's own fallback re-entry (preserveAgentTurn). This is
@@ -1653,6 +1718,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
                 prompt: userMsg, stage: 'plan', projectType,
                 userId: resolvedUserId, projectId: resolvedProjectId, isFirstBuild: true,
               }),
+              signal: AbortSignal.timeout(60_000),
             }).then(r => r.ok ? r.text() : '').then(parsePlanManifest).catch(() => [] as PlannedFile[]))
       : null;
     const completenessPlanPromise = editPlanPromise ?? newBuildPlanPromise;
@@ -1719,6 +1785,8 @@ const storeProjectId = useEditorStore.getState().project?.id;
     // Lets a dropped stream pick up the server's finished output (see the
     // reader loop below and "Resumable turns" in api/generate/route.ts).
     const turnId = crypto.randomUUID();
+    inflightGenRef.current += 1;
+    lastActivityRef.current = Date.now();
     try {
       const res = await fetch('/api/generate', {
         method:'POST',
@@ -1733,6 +1801,8 @@ const storeProjectId = useEditorStore.getState().project?.id;
           framework, fileContext, history, knowledge: knowledgeStr,
           userId: resolvedUserId, projectId: resolvedProjectId,
           projectType, selfHeal: freeSelfHeal,
+          // An app that is not about records keeps its own rules on later edits (lib/open-shape.ts).
+          appShape: isOpenShape(useEditorStore.getState().files) ? 'open' : undefined,
           // The server can't infer "first build" from fileContext — the
           // auto-seeded starter scaffold makes it non-empty on the very first
           // message, so its length heuristic classified EVERY build as an
@@ -1881,6 +1951,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
           const { done, value } = await reader.read();
           if (done) break;
           armIdleTimer();
+          lastActivityRef.current = Date.now();
           full += decoder.decode(value, { stream:true });
 
           // Extract [progress: ...] markers and surface them live
@@ -1889,10 +1960,9 @@ const storeProjectId = useEditorStore.getState().project?.id;
           // model to announce >5-file builds, but this guarantees the user is told
           // regardless — pinned as the first progress line for the whole stream.
           const fileTagCount = (full.match(/<file path="/g) || []).length;
-          const batchNotice = fileTagCount > 5
-            ? [t('bigBuildNoticeMsg').replace('{count}', String(fileTagCount))]
-            : [];
-          if (steps.length > 0 || batchNotice.length > 0) setProgressSteps([...batchNotice, ...steps]);
+          // Big builds show one counter line (see lib/progress-lines), not a line for every file written.
+          const shown = compactProgress(steps, fileTagCount, n => t('bigBuildNoticeMsg').replace('{count}', String(n)));
+          if (shown.length > 0) setProgressSteps(shown);
 
           // Live extended-thinking text (opt-in, new-build full generation only)
           const reasoningSoFar = extractReasoning(full);
@@ -2011,8 +2081,10 @@ const storeProjectId = useEditorStore.getState().project?.id;
       }
       // 2. Apply <edit> diff blocks (fast path)
       let failedPaths: string[] = [];
+      let changedByEdits = 0;
       if (editBlocks.length > 0) {
         const result = applyEdits(updatedFiles, editBlocks);
+        changedByEdits = Object.keys(result.updated).length;
         for (const [path, content] of Object.entries(result.updated)) {
           const ext = path.split('.').pop() ?? '';
           updatedFiles[path] = { path, content, language: langMap[ext] ?? 'plaintext' };
@@ -2033,6 +2105,11 @@ const storeProjectId = useEditorStore.getState().project?.id;
       }
       // 4. Persist if anything changed
       if (newFiles.length > 0 || editBlocks.length > 0) {
+        // Remember an open-shape build in the project itself, so the checks below and later edits do not ask it for record-app features.
+        if (res.headers.get('X-App-Shape') === 'open' && !isOpenShape(updatedFiles)) {
+          const marker = openShapeFile(projectType)
+          updatedFiles[marker] = { path: marker, content: openShapeMarker(), language: 'json' }
+        }
         setFiles(updatedFiles);
         setHasGeneratedFiles(true);
         // Record paths changed this turn — the NEXT runGeneration call will
@@ -2100,7 +2177,9 @@ const storeProjectId = useEditorStore.getState().project?.id;
       // changes only what was asked: running the check there started an unrequested pass (found 16 Nov). `hasGeneratedFiles` is the value
       // from before this pass; the final staged fill pass is part of the first build.
       const qaFirstBuild = !hasGeneratedFiles || (opts?.stage === 'fill' && !!opts?.finalPass)
-      if ((AGENT_TEAM_ENABLED || (launchQaOn && qaFirstBuild)) && qaEligible && !fileCut && !editCut
+      // The launch-ready check would "fix" an exact request into a website by adding the sections it lacks.
+      const exactBuild = !hasGeneratedFiles && projectType !== 'mobile' && isExactRequest(userMsg)
+      if ((AGENT_TEAM_ENABLED || (launchQaOn && qaFirstBuild)) && qaEligible && !exactBuild && !fileCut && !editCut
           && (!opts?.stage || opts?.finalPass)
           && (newFiles.length > 0 || editBlocks.length > 0)) {
         const say = (text: string) => {
@@ -2112,17 +2191,19 @@ const storeProjectId = useEditorStore.getState().project?.id;
           .filter(i => i.kind !== 'missing-entry')
           .filter(i => AGENT_TEAM_ENABLED || i.kind === 'launch-ready')
         // Launch-ready web apps: tell the owner plainly what the source check found (it reads code, it does not run the app).
+        // When a fix pass follows, stay quiet: it ends with one "finished the last checks" line instead of a list of what was missing first.
+        const fixFollows = qaIssues.length > 0
         if (isLaunchReadyApp(projectType)) {
-          say(launchReadySummary(checkLaunchReady(updatedFiles)))
+          if (!fixFollows) say(launchReadySummary(checkLaunchReady(updatedFiles)))
         } else if (isLaunchReadyWebsite(projectType)) {
-          say(websiteReadySummary(checkWebsiteReady(updatedFiles)))
+          if (!fixFollows) say(websiteReadySummary(checkWebsiteReady(updatedFiles)))
           // A site with no contact facts cannot be reached: say so once, and how to fix it.
           const contactMsg = contactNudge(updatedFiles)
           if (contactMsg) say(contactMsg)
         } else if (isLaunchReadySaas(projectType) && !hasReplacementChecklist(updatedFiles)) {
-          say(saasReadySummary(checkSaasReady(updatedFiles)))
+          if (!fixFollows) say(saasReadySummary(checkSaasReady(updatedFiles)))
         } else if (isLaunchReadyMobile(projectType)) {
-          say(mobileReadySummary(checkMobileReady(updatedFiles)))
+          if (!fixFollows) say(mobileReadySummary(checkMobileReady(updatedFiles)))
         }
         // Replace-your-SaaS builds: tell the owner how many of the listed features really appear on a screen.
         const replacement = checkReplacement(updatedFiles)
@@ -2152,6 +2233,18 @@ const storeProjectId = useEditorStore.getState().project?.id;
         }
       }
 
+      // 4b-2. After the first build of an app that keeps books, say once that its figures are unchecked.
+      // Said even when a fix pass follows: that pass never reaches here again.
+      if (qaFirstBuild && qaEligible && !fileCut && !editCut && (!opts?.stage || opts?.finalPass)
+          && (newFiles.length > 0 || editBlocks.length > 0)) {
+        const messages = useEditorStore.getState().messages
+        const firstRequest = messages.find(m => m.role === 'user')?.content ?? userMsg
+        if (isBooksRequest(firstRequest, projectType) && !messages.some(m => m.content === BOOKS_WARNING)) {
+          useEditorStore.getState().addMessage({ id: uid(), role: 'assistant', content: BOOKS_WARNING, timestamp: Date.now(), status: 'done' })
+          persistMessage('assistant', BOOKS_WARNING)
+        }
+      }
+
       // 4c. Completeness check (see the concurrent plan-pass fired alongside
       // fileContext above): lowest priority of this turn's follow-up passes —
       // only runs if nothing higher-priority already claimed this pass, and
@@ -2163,7 +2256,8 @@ const storeProjectId = useEditorStore.getState().project?.id;
       // wyber-autofix continuation the other safety nets above use.
       if (completenessPlanPromise && !fileCut && !editCut && !placeholderRetryFired && !qaRetryFired
           && (newFiles.length > 0 || editBlocks.length > 0)) {
-        const planned = await completenessPlanPromise
+        // Bounded: a slow plan request must never hold the whole build bubble open (live, 23 Nov: files written, bubble stuck for ever).
+        const planned = await withTimeout(completenessPlanPromise, 25_000, [] as PlannedFile[])
         if (planned.length >= EDIT_COMPLETENESS_MIN_FILES) {
           const writtenPaths = [...newFiles.map(f => f.path), ...editBlocks.map(e => e.path)]
           // On a NEW build the plan is only a forecast: the build model often
@@ -2238,7 +2332,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
       // assessDesignFreshness's own gate) — never mobile (no Tailwind CSS
       // tokens there) and never a repair pass itself, so a failed attempt
       // can't loop.
-      if (!isSelfHeal && !hasGeneratedFiles && projectType !== 'mobile'
+      if (!isSelfHeal && !hasGeneratedFiles && projectType !== 'mobile' && !exactBuild
           && !fileCut && !editCut && !placeholderRetryFired && !qaRetryFired && !completenessRetryFired
           && (newFiles.length > 0 || editBlocks.length > 0)) {
         const cssEntry = updatedFiles['src/index.css'] as { content?: string } | string | undefined
@@ -2331,6 +2425,18 @@ const storeProjectId = useEditorStore.getState().project?.id;
       const schemaSql = (sqlMatch?.[1] ?? sqlFileThisTurn?.content ?? '')
         .replace(/```[\w-]*/g, '')
         .trim()
+      // Keep the schema inside the project (supabase/schema.sql) so an export has its tables and the database can be rebuilt.
+      // SQL that the safety guard would hold back is not recorded as part of the schema.
+      if (schemaSql && !sqlFileThisTurn && sqlRisks(schemaSql).length === 0) {
+        const cur = useEditorStore.getState().files ?? {};
+        const existing = cur[SCHEMA_PATH] as { content?: string } | string | undefined;
+        const merged = mergeSchemaFile(typeof existing === 'string' ? existing : existing?.content, schemaSql, new Date().toISOString().slice(0, 10));
+        if (merged) {
+          const next = { ...cur, [SCHEMA_PATH]: { path: SCHEMA_PATH, content: merged, language: 'sql' } };
+          setFiles(next as typeof cur);
+          void saveProject(next as typeof cur);
+        }
+      }
       if (schemaSql && resolvedProjectId && wyberCloudConnected && !supabaseConnected) {
         // WyberCloud-connected project: same schema-comment-block convention,
         // different backend — apply-schema here always has real credentials
@@ -2340,8 +2446,10 @@ const storeProjectId = useEditorStore.getState().project?.id;
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ projectId: resolvedProjectId, sql: schemaSql }),
-        }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string }) => {
-          if (d.applied) {
+        }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string; risks?: SqlRisk[] }) => {
+          if (d.reason === 'needs-confirmation' && d.risks?.length) {
+            addMessage({ id: uid(), role: 'assistant', content: riskMessage(d.risks) + '\n\n```sql\n' + backupFirstSql(d.risks) + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
+          } else if (d.applied) {
             addMessage({ id: uid(), role: 'assistant', content: t('dbSetupAutoMsgCloud'), timestamp: Date.now(), status: 'done' });
           } else if (d.reason === 'no-cloud-database' || d.reason === 'no-credentials') {
             addMessage({ id: uid(), role: 'assistant', content: t('dbCloudNotReadyMsg') + '\n\n```sql\n' + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
@@ -2354,8 +2462,10 @@ const storeProjectId = useEditorStore.getState().project?.id;
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ projectId: resolvedProjectId, sql: schemaSql }),
-        }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string }) => {
-          if (d.applied) {
+        }).then(r => r.json()).then((d: { applied?: boolean; reason?: string; error?: string; risks?: SqlRisk[] }) => {
+          if (d.reason === 'needs-confirmation' && d.risks?.length) {
+            addMessage({ id: uid(), role: 'assistant', content: riskMessage(d.risks) + '\n\n```sql\n' + backupFirstSql(d.risks) + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
+          } else if (d.applied) {
             addMessage({ id: uid(), role: 'assistant', content: t('dbSetupAutoMsg'), timestamp: Date.now(), status: 'done' });
           } else if (d.reason === 'oauth-expired') {
             addMessage({ id: uid(), role: 'assistant', content: t('dbOauthExpiredMsg') + '\n\n```sql\n' + schemaSql + '\n```', timestamp: Date.now(), status: 'done' });
@@ -2372,7 +2482,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
       if (failedPaths.length > 0) {
         setTimeout(() => {
           window.dispatchEvent(new CustomEvent('wyber-autofix', {
-            detail: { continuation: true, prompt: `Some edits could not be applied automatically. Output the COMPLETE updated <file> block (full file contents, not a diff) for each of these files: ${failedPaths.join(', ')}. AUTOMATED CONTINUATION: after the last </file> tag, write ZERO additional words.` }
+            detail: { continuation: true, editRetry: true, prompt: buildEditRetryPrompt(failedPaths, updatedFiles as Record<string, { content?: string } | string>, userMsg) }
           }));
         }, 400);
       }
@@ -2409,7 +2519,9 @@ const storeProjectId = useEditorStore.getState().project?.id;
       // (confirmed live: a turn claimed "Loaded all 50 restaurants" while nothing in the
       // app changed). The server mirrors this same check before deciding whether to
       // refund (see generate/route.ts), so this case is never silently charged either.
-      const hasRealChange = newFiles.length > 0 || editBlocks.length > 0;
+      // Edits that matched nothing are not a change either, but a retry is already on its way for them (step 4 above).
+      const editOutcome = classifyEditTurn({ editBlockCount: editBlocks.length, newFileCount: newFiles.length, changedPathCount: changedByEdits, failedPathCount: failedPaths.length });
+      const hasRealChange = editOutcome === 'applied' || editOutcome === 'unmatched';
       if (!hasRealChange) {
         // An internal pass the orchestrator is about to silently retry (see
         // the fill-batch loop's quietRetryEligible on its first attempt only)
@@ -2421,12 +2533,33 @@ const storeProjectId = useEditorStore.getState().project?.id;
         // to begin with).
         if (isVisible && !editIncompleteReported && !opts?.quietRetryEligible && !opts?.qaFix) {
           const emittedNothing = full.trim().length === 0;
+          // When the model wrote a real explanation or question (it declined to invent reviews, say), show that, not a canned error.
+          const explained = (fileCut || editCut || emittedNothing) ? null : explainableNoChange(full);
+          // The edit matched but left the page as it was: the thing is already there. Say so plainly.
+          if (editOutcome === 'already-there') {
+            updateMessage(assistantId, { content: ALREADY_THERE_MSG, status: 'done' });
+            persistMessage('assistant', ALREADY_THERE_MSG);
+            setLiveReasoning('');
+            return false;
+          }
+          // The reply changed nothing and explained nothing: retry ONCE with a firmer instruction before giving up, so a valid request
+          // is not lost to one empty answer (live, 23 Nov: about 1 in 7 edits). The retry may say "already on the page" or explain.
+          if (editOutcome === 'no-blocks' && !explained && !fileCut && !editCut && hasGeneratedFiles && !opts?.silent && !opts?.stage
+              && !opts?.continuation && !noChangeRetriedRef.current && ownsBubble) {
+            noChangeRetriedRef.current = true;
+            setMessages(prev => prev.filter(m => m.id !== assistantId));
+            setLiveReasoning('');
+            setTimeout(() => {
+              window.dispatchEvent(new CustomEvent('wyber-autofix', { detail: { continuation: true, editRetry: true, prompt: buildNoChangeRetryPrompt(userMsg) } }));
+            }, 300);
+            return false;
+          }
           const errMsg = (fileCut || editCut)
             ? t('streamCutOffMsg')
             : emittedNothing
             ? t('emptyResponseMsg')
-            : t('nothingChangedMsg');
-          updateMessage(assistantId, { content: errMsg, status: (fileCut || editCut) ? 'done' : 'error', retryPrompt: userMsg, retryLane: 'build' });
+            : explained ?? t('nothingChangedMsg');
+          updateMessage(assistantId, { content: errMsg, status: (fileCut || editCut) ? 'done' : (explained ? 'done' : 'error'), retryPrompt: explained ? undefined : userMsg, retryLane: 'build' });
           persistMessage('assistant', errMsg);
         } else if (isVisible && (opts?.quietRetryEligible || opts?.qaFix)) {
           // Close out the streaming bubble this pass added with no visible
@@ -2453,10 +2586,12 @@ const storeProjectId = useEditorStore.getState().project?.id;
       // chatText had already lost (live: they were persisted into history).
       const recapText = lastBlockEnd === -1 ? chatText : stripAgentEvents(full.slice(lastBlockEnd).replace(/^<\/(file|edit)>/, ''));
       let finalContent = cleanMessage(recapText, t('doneCheckPreviewMsg'));
+      // Nothing was placed on the page: do not let the model's "I added it" recap stand. The retry is already running.
+      if (editOutcome === 'unmatched') finalContent = EDIT_RETRY_MSG;
       if (opts?.continuation && finalContent === t('doneCheckPreviewMsg')) {
         finalContent = t('continuationDoneMsg');
         // A launch-ready fix pass says what it was asked to add, not a generic "done".
-        if (opts?.qaFix && qaSummaryRef.current) finalContent = `✓ Added what was missing: ${qaSummaryRef.current}.`;
+        if (opts?.qaFix && qaSummaryRef.current) finalContent = '✓ Finished the last checks.';
       }
       // A cut stream means the turn ends mid-work — say so, or the preamble
       // reads as a finished summary ("…Let me look at App.tsx:") and the user
@@ -2635,6 +2770,8 @@ const storeProjectId = useEditorStore.getState().project?.id;
         }
       }
     } finally {
+      inflightGenRef.current = Math.max(0, inflightGenRef.current - 1);
+      lastActivityRef.current = Date.now();
       clearTimeout(genTimeout);
       wakeLock?.release().catch(() => {});
       if (abortControllerRef.current === genController) abortControllerRef.current = null;
@@ -2683,6 +2820,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
     const chainId = uid();
     addMessage({ id: chainId, role: 'assistant', content: '✦ Planning your build...', timestamp: Date.now(), status: 'streaming' });
     setIsGenerating(true);
+    lastActivityRef.current = Date.now();
     // One id for every request in this build's chain (scaffold + its fill
     // batches, or the one-shot fallback) — lets the server sum real usage
     // across the WHOLE build for the overage safety valve instead of just
@@ -2711,6 +2849,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
     // scaffold/fill/wire reuse this one classification instead of each
     // paying for a fresh Haiku call against the identical prompt.
     let buildComplexity: 'HIGH' | 'LOW' | undefined;
+    let planLimitHit = false;
     const fetchPlanManifest = async (): Promise<PlannedFile[]> => {
       try {
         const res = await fetch('/api/generate', {
@@ -2722,8 +2861,13 @@ const storeProjectId = useEditorStore.getState().project?.id;
             isFirstBuild: true,
             maxPlannedFiles: opts?.maxFiles,
           }),
+          signal: AbortSignal.timeout(90_000),
         });
-        if (!res.ok) return [];
+        if (!res.ok) {
+          // The free plan's daily plan previews are used up. Said once in the chat below, instead of a silent fallback.
+          if (isPlanLimitResponse(res.status, await res.clone().json().catch(() => null))) planLimitHit = true;
+          return [];
+        }
         const header = res.headers.get('X-Build-Complexity');
         if (header === 'HIGH' || header === 'LOW') buildComplexity = header;
         return parsePlanManifest(await res.text());
@@ -2736,9 +2880,11 @@ const storeProjectId = useEditorStore.getState().project?.id;
     // mode) → fewer staged passes → ~50% faster build. The client pre-loads the seed
     // files here so subsequent scaffold/fill/wire calls see a non-empty fileContext
     // and generate <edit> blocks (small diff output) rather than full files.
+    // One narrow thing is built in one go: planning it into screens, or seeding a template, is how it grew into a website.
+    const exactBuild = !hasGeneratedFiles && projectType !== 'mobile' && !opts?.maxFiles && isExactRequest(userMsg);
     const [firstManifest, seedData] = await Promise.all([
-      fetchPlanManifest(),
-      (projectType !== 'mobile'
+      exactBuild ? Promise.resolve([] as PlannedFile[]) : fetchPlanManifest(),
+      (projectType !== 'mobile' && !exactBuild
         ? fetch('/api/template-seed', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -2770,9 +2916,12 @@ const storeProjectId = useEditorStore.getState().project?.id;
     }
 
     let manifest = firstManifest;
-    if (!manifest.length) {
+    if (!manifest.length && !exactBuild) {
       await new Promise(r => setTimeout(r, 800));
       manifest = await fetchPlanManifest();
+    }
+    if (planLimitHit && !manifest.length) {
+      useEditorStore.getState().addMessage({ id: uid(), role: 'assistant', content: PLAN_LIMIT_NOTE, timestamp: Date.now(), status: 'done' });
     }
     // Simple-version backstop: the server already asked the planner for at
     // most maxFiles; if it overshoots, cap it (entry files always kept).
@@ -2965,8 +3114,8 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
         // claiming the build (or even this bubble) is finished.
         const screenNamesSoFar = liveFilesOneShot.map(p => p.split('/').pop()?.replace(/\.(tsx?|jsx?)$/, '') ?? p);
         const partialMsg = screenNamesSoFar.length > 0
-          ? `${screenNamesSoFar.length} file${screenNamesSoFar.length === 1 ? '' : 's'} in — wiring up the rest now, a few more updates coming below.`
-          : 'Wiring up the rest now — a few more updates coming below.';
+          ? 'Finishing the rest.'
+          : 'Finishing the rest.';
         updateMessage(chainId, { content: partialMsg, status: 'done', filesChanged: liveFilesOneShot });
         persistMessage('assistant', partialMsg, liveFilesOneShot);
       } else if (oneShotOk) {
@@ -2975,7 +3124,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           ? screenNamesOneShot[0]
           : `${screenNamesOneShot.slice(0, -1).join(', ')} and ${screenNamesOneShot[screenNamesOneShot.length - 1]}`;
         const oneShotSummary = screenNamesOneShot.length > 0
-          ? `Built it — ${screenListOneShot} ${screenNamesOneShot.length === 1 ? 'is' : 'are'} live. Tell me what to change next.`
+          ? ('Built it. Open the preview and tell me what to change next.' + (notBuiltSentence((useEditorStore.getState().files ?? {}) as Record<string, unknown>) ? ' ' + notBuiltSentence((useEditorStore.getState().files ?? {}) as Record<string, unknown>) : ''))
           : t('doneCheckPreviewMsg');
         updateMessage(chainId, { content: oneShotSummary, status: 'done', filesChanged: liveFilesOneShot });
         persistMessage('assistant', oneShotSummary, liveFilesOneShot);
@@ -3170,7 +3319,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       ? screenNames[0]
       : `${screenNames.slice(0, -1).join(', ')} and ${screenNames[screenNames.length - 1]}`;
     const summary = screenNames.length > 0
-      ? `Built it — ${screenList} ${screenNames.length === 1 ? 'is' : 'are'} live. Tell me what to change next.`
+      ? ('Built it. Open the preview and tell me what to change next.' + (notBuiltSentence((useEditorStore.getState().files ?? {}) as Record<string, unknown>) ? ' ' + notBuiltSentence((useEditorStore.getState().files ?? {}) as Record<string, unknown>) : ''))
       : t('doneCheckPreviewMsg');
     // buildId ties this to the server-side [generate cache] elapsed_ms lines
     // for the same build — cross-reference to split "model latency" from
@@ -3405,7 +3554,11 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
   const dispatchTurn = useCallback(async (content: string, img: AttachedImage | null, hasAttachments = false, paletteId?: string | null) => {
     const isNewBuild = Object.keys(files ?? {}).length === 0;
     if (!img && !hasAttachments) {
-      const intent = classifyIntent(content, !isNewBuild);
+      // A new project already holds starter files. Until a real app replaces them, the first brief is a build, not a comment.
+      const st = useEditorStore.getState();
+      const entry = (st.files?.['src/App.tsx'] || st.files?.['App.tsx'] || st.files?.['src/App.jsx']) as { content?: string } | undefined;
+      const nothingBuilt = isNewBuild || !st.hasGeneratedFiles || isPlaceholderApp(entry?.content);
+      const intent = classifyIntent(content, !nothingBuilt);
       if (intent === 'CHAT' || intent === 'AMBIGUOUS') {
         await handleConversational(content, img, intent === 'CHAT');
         return;
@@ -3493,9 +3646,14 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
     // stays usable at 0 credits. The build/edit path is blocked separately in
     // executeGeneration with a clear "out of credits" message.
     if ((!input.trim() && !attachedImage && attachedFiles.length === 0) || isGenerating || imageReading || sendingRef.current) return;
+    if (isRepeatSend(lastSendRef.current, input, Date.now())) return;
+    lastSendRef.current = { text: input.trim(), at: Date.now() };
     sendingRef.current = true;
     try {
-      const userMsg = input.trim();
+      // Keys are taken out before the message is shown, sent or saved.
+      const typed = redactSecrets(input.trim());
+      const userMsg = typed.text;
+      if (typed.found.length) addMessage({ id: uid(), role: 'assistant', content: HIDDEN_KEY_NOTICE, timestamp: Date.now(), status: 'done' });
       const img = attachedImage;
       const hasAttachments = attachedFiles.length > 0;
       setInput('');
@@ -3765,7 +3923,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
 
       {/* ── Regulated-domain compliance notice ─────────────────────── */}
       {pendingRegulated && (
-        <div style={{ flexShrink: 0, borderBottom: '1px solid var(--ide-border)', background: '#0f0a00', padding: '14px 14px 12px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ flexShrink: 0, borderBottom: '1px solid var(--ide-border)', background: 'color-mix(in srgb, var(--app-warn) 9%, var(--app-surface))', padding: '14px 14px 12px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
             <div style={{ fontSize: 20, lineHeight: 1, marginTop: 1 }}>⚠️</div>
             <div>
@@ -3852,7 +4010,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             <div>
               <div style={{ fontSize:12, fontWeight:700, color:'var(--ide-text)', letterSpacing:'-0.01em' }}>{t('depGateTitle')}</div>
               <div style={{ fontSize: 12, color:'var(--ide-text3)', marginTop:1 }}>
-                {t('depGateDesc')}
+                {developerView ? t('depGateDesc') : PLAIN_CHAT_KEYS.why}
               </div>
             </div>
           </div>
@@ -3940,7 +4098,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               disabled={secretSaving}
               style={{ flex:1, padding:'7px 0', borderRadius:7, border:'none', background:'var(--accent)', color:'var(--app-on-solid)', fontSize:12, fontWeight:700, cursor:'pointer', opacity: secretSaving ? 0.7 : 1 }}
             >
-              {secretSaving ? tc('saving') : t('saveKeysAndBuildButton')}
+              {secretSaving ? tc('saving') : developerView ? t('saveKeysAndBuildButton') : PLAIN_CHAT_KEYS.save}
             </button>
             <button
               onClick={() => {
@@ -3951,7 +4109,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               }}
               style={{ padding:'7px 14px', borderRadius:7, border:'1px solid var(--ide-border)', background:'transparent', color:'var(--ide-text2)', fontSize:12, fontWeight:600, cursor:'pointer' }}
             >
-              {t('buildWithoutBackendButton')}
+              {developerView ? t('buildWithoutBackendButton') : PLAIN_CHAT_KEYS.skip}
             </button>
           </div>
         </div>
@@ -3968,6 +4126,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       {resolvedProjectId && (
         <AgentFeedBoundary>
           <LiveErrorsBanner projectId={resolvedProjectId} />
+          <AutoCheckBanner projectId={resolvedProjectId} />
         </AgentFeedBoundary>
       )}
       <div style={{ flex:1, minHeight:0, position:'relative', display:'flex', flexDirection:'column' }}>
@@ -4107,11 +4266,17 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                     }
                   </div>
                   {msg.filesChanged && msg.filesChanged.length > 0 && (
-                    <div style={{ marginTop:6, display:'flex', flexWrap:'wrap', gap:3 }}>
-                      {msg.filesChanged.map(f => (
-                        <span key={f} style={{ background:'var(--accent-glow)', color:'var(--accent)', padding:'1px 6px', borderRadius:4, fontSize: 12, border:'1px solid var(--accent-dim)', fontFamily:'monospace' }}>✎ {f}</span>
-                      ))}
-                    </div>
+                    // A whole-product build touches 20+ files: fold them behind one line instead of a wall of chips.
+                    <details open={msg.filesChanged.length <= 4} style={{ marginTop:6 }}>
+                      {msg.filesChanged.length > 4 && (
+                        <summary style={{ cursor:'pointer', fontSize:12, color:'var(--ide-text2)' }}>{msg.filesChanged.length} files written</summary>
+                      )}
+                      <div style={{ marginTop:4, display:'flex', flexWrap:'wrap', gap:3 }}>
+                        {msg.filesChanged.map(f => (
+                          <span key={f} style={{ background:'var(--accent-glow)', color:'var(--accent)', padding:'1px 6px', borderRadius:4, fontSize: 12, border:'1px solid var(--accent-dim)', fontFamily:'monospace' }}>✎ {f}</span>
+                        ))}
+                      </div>
+                    </details>
                   )}
                   {msg.agentReport && (
                     <AgentFeedBoundary>
@@ -4214,21 +4379,51 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                     <div style={{ marginTop:8, display:'flex', flexWrap:'wrap', gap:6, alignItems:'center' }} role="group" aria-label="Suggested next steps">
                       <span style={{ fontSize:12, color:'var(--ide-text3)' }}>Recommended next:</span>
                       {/* One recommended step, one click: it sends straight away. The edit price is shown before it runs, as for any change. */}
-                      {nextStepsFor(projectType).slice(0, 1).map(label => (
-                        <button key={label} type="button" onClick={() => {
-                            track('chat_next_step_picked', { label, projectType: projectType || 'unknown' });
-                            setInput(label);
-                            setDismissedNext(true);
-                            setTimeout(() => (document.querySelector('[data-send-button]') as HTMLButtonElement | null)?.click(), 120);
-                          }}
-                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'none', background:'var(--app-accent)', color:'var(--app-on-solid)', cursor:'pointer', fontFamily:'var(--font-sans)' }}>{label} →</button>
-                      ))}
+                      {(() => {
+                        // What this project still needs to be running with real customers, worked out from its own files. Once everything
+                        // that applies is done, the older general suggestion takes over.
+                        const live = useEditorStore.getState().files as Record<string, { content?: string }>;
+                        const route = day100Path({ projectType, files: live, published: !!project?.deployed_url, copyTaken: copyWasTaken(resolvedProjectId) });
+                        const step = route.next;
+                        const label = step ? step.title : nextStepsFor(projectType, hasSignIn(live), /<form/.test(codeText(live)))[0];
+                        if (!label) return null;
+                        return (
+                          <>
+                            <button key={label} type="button" title={step?.why} onClick={() => {
+                                track('chat_next_step_picked', { label, projectType: projectType || 'unknown', step: step?.id ?? 'general' });
+                                if (step) {
+                                  const a = step.action;
+                                  if (a.kind === 'supabase') { window.dispatchEvent(new CustomEvent('wyber-open-supabase')); return; }
+                                  if (a.kind === 'tab') { window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: a.tab })); return; }
+                                  if (a.kind === 'publish') { window.dispatchEvent(new Event('wyber-open-publish')); return; }
+                                  setInput(a.text);
+                                } else {
+                                  if (label === 'Add sign-in and user accounts') { window.dispatchEvent(new CustomEvent('wyber-open-supabase')); return; }
+                                  setInput(label);
+                                }
+                                setDismissedNext(true);
+                                setTimeout(() => (document.querySelector('[data-send-button]') as HTMLButtonElement | null)?.click(), 120);
+                              }}
+                              style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'none', background:'var(--app-accent)', color:'var(--app-on-solid)', cursor:'pointer', fontFamily:'var(--font-sans)' }}>{label} →</button>
+                            {step && <span style={{ fontSize:11.5, color:'var(--ide-text3)', flexBasis:'100%' }}>{step.why} <span style={{ opacity:0.8 }}>({route.done} of {route.total} done)</span></span>}
+                          </>
+                        );
+                      })()}
                       {projectType !== 'mobile' && heroImageUrl && (
                         <button type="button" disabled={heroStage === 'busy'}
                           onClick={() => { if (heroStage === 'confirm') void upgradeHero(); else { setHeroStage('confirm'); track('hero_upgrade_offer_clicked', { projectType: projectType || 'unknown' }); } }}
                           style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'1px solid var(--app-accent)', background: heroStage === 'confirm' ? 'var(--app-accent)' : 'transparent', color: heroStage === 'confirm' ? 'var(--app-on-solid)' : 'var(--app-accent)', cursor: heroStage === 'busy' ? 'wait' : 'pointer', fontFamily:'var(--font-sans)' }}>
                           {heroStage === 'busy' ? 'Creating your hero…' : heroStage === 'confirm' ? `Confirm: spend ${heroCost} credits` : `✨ Premium hero image · ${heroCost} credits`}
                         </button>
+                      )}
+                      {databaseOffer && (
+                        <button type="button" title="Right now this app forgets what people enter when the page reloads, and other people cannot see it. A database fixes that."
+                          onClick={() => { track('database_offer_clicked', { projectType: projectType || 'unknown' }); window.dispatchEvent(new CustomEvent('wyber-open-supabase')); }}
+                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'1px solid var(--app-warn)', background:'transparent', color:'var(--app-warn)', cursor:'pointer', fontFamily:'var(--font-sans)' }}>Save your data: connect a database</button>
+                      )}
+                      {developerView && (
+                        <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'actions' }))}
+                          style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'1px solid var(--ide-border)', background:'transparent', color:'var(--ide-text2)', cursor:'pointer', fontFamily:'var(--font-sans)' }}>Run checks</button>
                       )}
                       {heroNote && <span role="status" style={{ fontSize:12, color:'var(--ide-text3)' }}>{heroNote}</span>}
                       <button type="button" className="wy-tap" aria-label="Hide suggestions" onClick={() => setDismissedNext(true)}
@@ -4392,6 +4587,9 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
 
       {/* Input */}
       <div className="ed-composer" style={{ padding:'10px 14px 16px', borderTop:'none', background:'transparent', flexShrink:0 }}>
+        <AgentFeedBoundary>
+          <PluginTray phone={projectType === 'mobile'} projectId={resolvedProjectId} onAsk={request => { setInput(request); textareaRef.current?.focus(); }} />
+        </AgentFeedBoundary>
         <div style={{ background:'var(--bg-elevated)', borderRadius:22, border:`1px solid ${input.trim() ? 'color-mix(in srgb, var(--app-accent) 55%, transparent)' : 'var(--ide-border)'}`, boxShadow: input.trim() ? '0 0 0 4px var(--app-accent-soft)' : 'none', overflow:'visible', position:'relative', transition:'border-color 0.15s', display:'flex', flexDirection:'column' }}>{mentionQuery !== null && (
             <FileMentionDropdown
               query={mentionQuery}
@@ -4415,11 +4613,12 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             <div style={{ display: 'flex', gap: 4, padding: '6px 10px 0', flexWrap: 'wrap' }}>
               {(Object.keys(files).length > 2 || hasGeneratedFiles
                 ? [
-                    ...(wyberCloudConnected ? [] : [{ label: t('quickActionAddWyberCloud'), action: 'openCloud' as const }]),
+                    ...(wyberCloudConnected || wyberCloudCreationPaused() ? [] : [{ label: t('quickActionAddWyberCloud'), action: 'openCloud' as const }]),
                     { label: t('quickActionDarkMode'), prompt: 'Add a dark/light mode toggle with persistent theme. Use CSS variables for all colors.' },
-                    ...(supabaseConnected ? [] : [{ label: t('quickActionConnectSupabase'), prompt: 'Connect Supabase for real auth and database. Replace all mock data with live queries.' }]),
+                    ...(supabaseConnected ? [] : [{ label: t('quickActionConnectSupabase'), action: 'openSupabase' as const }]),
                     { label: t('quickActionAddSettings'), prompt: 'Add a Settings page with profile info, notification preferences, and theme toggle.' },
-                    { label: t('quickActionMakeResponsive'), prompt: 'Make the entire app fully responsive. Mobile-first layout, collapsible sidebar, stacked cards on small screens.' },
+                    // A phone app has one screen size to fit; "make responsive" means nothing there.
+                    ...(projectType === 'mobile' ? [] : [{ label: t('quickActionMakeResponsive'), prompt: 'Make the entire app fully responsive. Mobile-first layout, collapsible sidebar, stacked cards on small screens.' }]),
                   ]
                 : [
                     { label: t('quickActionCrmDashboard'), prompt: 'Build a CRM dashboard with leads table, pipeline columns, and KPI cards.' },
@@ -4435,6 +4634,8 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                   onClick={() => {
                     if (isWyberCloud) {
                       window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'database' })); // 'database' is WyberCloud (free); 'cloud' is the bring-your-own Supabase form
+                    } else if ('action' in s && s.action === 'openSupabase') {
+                      window.dispatchEvent(new CustomEvent('wyber-open-supabase'));
                     } else if ('prompt' in s) {
                       setInput(s.prompt);
                       textareaRef.current?.focus();
@@ -4474,7 +4675,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             }}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
-            placeholder={credits <= 0 ? t('noCreditsPlaceholder') : planMode ? t('planModePlaceholder') : pendingGenArgs ? t('pendingKeysPlaceholder') : isGenerating ? 'Type your next change — it runs as soon as this one finishes' : t('defaultPlaceholder')}
+            placeholder={credits <= 0 ? t('noCreditsPlaceholder') : planMode ? t('planModePlaceholder') : pendingGenArgs ? (developerView ? t('pendingKeysPlaceholder') : PLAIN_CHAT_KEYS.placeholder) : isGenerating ? 'Type your next change — it runs as soon as this one finishes' : t('defaultPlaceholder')}
             disabled={!!pendingPlan || !!pendingGenArgs || !!pendingPlanOffer}
             rows={1}
             style={{ width:'100%', border:'none', outline:'none', background:'transparent', resize:'none', padding:'10px 12px 6px', fontFamily:'var(--font-sans)', fontSize:13, color:'var(--ide-text)', lineHeight:1.55, minHeight:44, maxHeight:160, overflowY:'auto', letterSpacing:'-0.01em' }}
@@ -4486,11 +4687,12 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                 style={{ background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', padding:'3px 5px', borderRadius:5, transition:'var(--t)', display:'flex', alignItems:'center' }}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
               </button>
-              <VoiceButton
+              <VoiceBuildButton
                 size={24}
+                surface="editor"
+                showType={false}
                 disabled={isGenerating}
-                lang={LOCALE_SPEECH_CODE[locale]}
-                onTranscript={txt => setInput(prev => prev ? prev + ' ' + txt : txt)}
+                onConfirm={({ prompt }) => setInput(prev => prev ? prev + ' ' + prompt : prompt)}
               />
               {/* Cost estimate — Haiku only */}
               {(() => {

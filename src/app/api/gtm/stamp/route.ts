@@ -5,7 +5,7 @@ import { randomBytes } from 'crypto'
 import { replaceTokenInFiles } from '@/lib/image-directives'
 import { SECURITY_COCKPIT_FILES } from '@/lib/templates/gtm/security-cockpit'
 import { ITSERVICES_COCKPIT_FILES } from '@/lib/templates/gtm/itservices-cockpit'
-import { internalSecret, internalCallHeaders } from '@/lib/internal-auth'
+import { internalCallHeaders, isInternalSecret } from '@/lib/internal-auth'
 
 const COCKPIT_TEMPLATES: Record<string, Record<string, string>> = {
   security: SECURITY_COCKPIT_FILES,
@@ -38,7 +38,7 @@ export const maxDuration = 300
  */
 export async function POST(req: NextRequest) {
   const schedulerSecret = req.headers.get('x-scheduler-secret')
-  const isInternalCall = !!schedulerSecret && schedulerSecret === internalSecret()
+  const isInternalCall = !!schedulerSecret && isInternalSecret(schedulerSecret)
 
   if (!isInternalCall) {
     const supabase = await createClient()

@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { platformRef } from '@/lib/platform-ref'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { encrypt, decrypt } from '@/lib/secrets-crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { clearUntrustedConnector } from '@/lib/trusted-connector'
+import { syncSupabaseAuthUrl } from '@/lib/sync-supabase-auth-url'
 import {
   listOrganizations, listProjects, getApiKeys, createProject, projectUrl,
   refreshTokens, getProject, listTablesWithoutRls,
+  supabaseMessage,
 } from '@/lib/supabase-management'
 
 /**
@@ -14,13 +18,13 @@ import {
  * untouched.
  */
 
+// A project made a moment ago takes a while to hand out its keys.
+export const maxDuration = 60
+
 // WyberAi's OWN platform Supabase project ref — derived from the app's URL.
 // It must NEVER be linkable to a generated app (that would point a customer app
 // at our production database). We hide it from the picker and reject linking it.
-const PLATFORM_REF = (() => {
-  const m = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').match(/https:\/\/([a-z0-9]+)\.supabase/i)
-  return m ? m[1] : ''
-})()
+const PLATFORM_REF = platformRef()
 
 // Read the stored OAuth tokens for this project, refreshing if near expiry.
 async function getValidToken(supabase: SupabaseClient, projectId: string, userId: string): Promise<string> {
@@ -51,17 +55,18 @@ async function getValidToken(supabase: SupabaseClient, projectId: string, userId
 
 // Write the standard supabase connector (url + anon key) that codegen reads.
 async function linkProject(supabase: SupabaseClient, projectId: string, userId: string, token: string, ref: string) {
-  // anon key may take a moment after creation — retry a few times.
+  // A new project can take the better part of a minute before its keys exist. It used to give up after seven seconds.
   let anon = ''
-  for (let i = 0; i < 5 && !anon; i++) {
+  for (let i = 0; i < 18 && !anon; i++) {
     try {
       const keys = await getApiKeys(token, ref)
       anon = keys.find(k => k.name === 'anon')?.api_key ?? ''
     } catch { /* provisioning — retry */ }
-    if (!anon) await new Promise(r => setTimeout(r, 1500))
+    if (!anon) await new Promise(r => setTimeout(r, 2500))
   }
-  if (!anon) throw new Error('Project is still provisioning — try linking again in a moment.')
+  if (!anon) throw new Error('Supabase is still setting this project up. Wait a minute, then press it again.')
 
+  await clearUntrustedConnector(await createAdminClient(), projectId, 'supabase', userId)
   await supabase.from('project_connectors').upsert({
     project_id: projectId,
     user_id: userId,
@@ -70,6 +75,9 @@ async function linkProject(supabase: SupabaseClient, projectId: string, userId: 
     config: { url: projectUrl(ref), ref, via: 'oauth' },
     connected_at: new Date().toISOString(),
   }, { onConflict: 'project_id,service' })
+  // So that the first sign-up email does not point at localhost, published or not.
+  const { data: app } = await supabase.from('projects').select('published_url').eq('id', projectId).maybeSingle()
+  await syncSupabaseAuthUrl(projectId, app?.published_url ?? null)
 }
 
 export async function GET(req: NextRequest) {
@@ -88,7 +96,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ orgs, projects: safe })
   } catch (e) {
     console.error('[supabase/projects GET] failed:', String(e))
-    return NextResponse.json({ error: String(e) }, { status: 400 })
+    return NextResponse.json({ error: supabaseMessage(e) }, { status: 400 })
   }
 }
 
@@ -127,6 +135,14 @@ export async function POST(req: NextRequest) {
     } catch { /* non-fatal — surfaced as empty warning */ }
     return NextResponse.json({ linked: true, ref, url: projectUrl(ref), tablesWithoutRls: rlsWarning })
   } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 400 })
+    console.error('[supabase/projects POST] failed:', String(e))
+    // Our own sentences are shown as they are. Anything from Supabase is turned into what to do next.
+    const raw = e instanceof Error ? e.message : String(e)
+    const error = /Management API|token (exchange|refresh)/.test(raw)
+      ? /already|limit|maximum|quota/i.test(raw)
+        ? 'Supabase would not create another project: your free plan may be full. Pick one of your existing projects instead.'
+        : 'Supabase did not accept that. Press Disconnect, connect again, then pick your project.'
+      : raw
+    return NextResponse.json({ error }, { status: 400 })
   }
 }

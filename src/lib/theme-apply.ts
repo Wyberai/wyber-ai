@@ -24,6 +24,13 @@ export async function applyThemeToProject(theme: AppTheme): Promise<boolean> {
   const indexCssFile = files['src/index.css'] as { content?: string } | undefined;
   if (!indexCssFile) return false;
 
+  // A theme changes the whole look, so keep the look it replaces: in Undo now, and in version history after a reload.
+  useEditorStore.getState().pushCheckpoint('Before a theme change');
+  if (project?.id) {
+    const kept = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, (v as { content?: string }).content ?? v]));
+    fetch('/api/snapshots', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project_id: project.id, label: 'Before: theme change', files: kept }) }).catch(() => {});
+  }
+
   previewTheme(theme);
   const nextCss = writeAppTheme(indexCssFile.content ?? '', theme);
   const updated = {

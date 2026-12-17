@@ -13,7 +13,7 @@ const saved = (): Theme | null => {
 };
 
 /**
- * Pages that have been migrated to the app colour tokens (src/lib/theme-routes.ts) follow the visitor's saved choice (dark by
+ * Pages that have been migrated to the app colour tokens (src/lib/theme-routes.ts) follow the visitor's saved choice (light by
  * default); every other page stays dark, because it was designed dark-only. One saved choice (wyber-sg-theme) is shared with the
  * refreshed marketing pages, so the choice carries across the whole site.
  */
@@ -23,7 +23,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('dark');
 
   useEffect(() => {
-    const t: Theme = canSwitch ? (saved() ?? 'dark') : 'dark';
+    const t: Theme = canSwitch ? (saved() ?? 'light') : 'dark';
     setTheme(t);
     document.documentElement.setAttribute('data-theme', t);
     if (isAppSurface(path)) document.body.setAttribute('data-app-surface', ''); else document.body.removeAttribute('data-app-surface');

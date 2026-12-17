@@ -1,6 +1,6 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
-import { rateLimit } from '@/lib/rate-limit'
 import { canAccept, formatMoney, isToken, toUsd, validateAcceptName, DEFAULT_INR_PER_USD, type QuoteRow } from '@/lib/quotes/quote'
 import { sendQuoteAcceptedAlert } from '@/lib/email'
 
@@ -10,7 +10,7 @@ import { sendQuoteAcceptedAlert } from '@/lib/email'
 // clicks cannot both succeed. Always answers with the same shape.
 export async function POST(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  if (!rateLimit(`quote-accept:${ip}`, 10, 60 * 60_000).allowed) return NextResponse.json({ ok: false, error: 'Too many attempts. Please try again later.' }, { status: 429 })
+  if (!(await rateLimitDb(`quote-accept:${ip}`, 10, 60 * 60_000)).allowed) return NextResponse.json({ ok: false, error: 'Too many attempts. Please try again later.' }, { status: 429 })
 
   const { token } = await params
   if (!isToken(token)) return NextResponse.json({ ok: false, error: 'This link is not valid.' }, { status: 404 })

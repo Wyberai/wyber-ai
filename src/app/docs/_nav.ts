@@ -42,6 +42,17 @@ export const DOC_NAV: DocSection[] = [
       { label: 'The live preview', href: '/docs/mobile-apps/live-preview' },
       { label: 'Exporting to Expo', href: '/docs/mobile-apps/exporting-to-expo' },
       { label: 'App Store submission', href: '/docs/mobile-apps/app-store-submission' },
+      { label: 'Phone apps on the web', href: '/docs/mobile-apps/web-version' },
+    ],
+  },
+  {
+    title: 'Developers',
+    slug: 'developers',
+    icon: 'monitor',
+    links: [
+      { label: 'For developers', href: '/docs/developers' },
+      { label: 'The 23 project files', href: '/docs/developers/project-files' },
+      { label: 'Actions in Developer mode', href: '/docs/developers/actions' },
     ],
   },
   {

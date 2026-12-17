@@ -20,6 +20,7 @@ import type { Locale } from '../locales';
 // of locale, matching that existing precedent.
 export const EDITOR_TOOLS_STRINGS: Record<Locale, Record<string, string>> = {
   en: {
+    knowledgeSimpleIntro: 'Tell WyberAi about your business: what you sell, who you serve, and how you like things done. It reads this every time you ask for something.', knowledgeSimpleLabel: 'Your notes',
     // SEOAuditPanel
     seoAuditTitle: 'SEO & AI Search',
     seoAuditAuditing: 'Auditing...',
@@ -104,6 +105,7 @@ export const EDITOR_TOOLS_STRINGS: Record<Locale, Record<string, string>> = {
     voiceSpeakIdea: 'Speak your idea',
   },
   hi: {
+    knowledgeSimpleIntro: 'WyberAi को अपने बिज़नेस के बारे में बताएं: आप क्या बेचते हैं, किसके लिए काम करते हैं, और आपको काम कैसा पसंद है। हर बार कुछ माँगने पर वह इसे पढ़ता है।', knowledgeSimpleLabel: 'आपके नोट्स',
     seoAuditTitle: 'SEO और AI सर्च',
     seoAuditAuditing: 'ऑडिट हो रहा है...',
     seoAuditRunButton: '🔍 SEO और AI सर्च ऑडिट चलाएं',
@@ -178,6 +180,7 @@ export const EDITOR_TOOLS_STRINGS: Record<Locale, Record<string, string>> = {
     voiceSpeakIdea: 'अपना आइडिया बोलें',
   },
   kn: {
+    knowledgeSimpleIntro: 'ನಿಮ್ಮ ವ್ಯಾಪಾರದ ಬಗ್ಗೆ WyberAi ಗೆ ತಿಳಿಸಿ: ನೀವು ಏನು ಮಾರುತ್ತೀರಿ, ಯಾರಿಗೆ ಸೇವೆ ನೀಡುತ್ತೀರಿ, ಕೆಲಸ ಹೇಗಿರಬೇಕು. ನೀವು ಏನಾದರೂ ಕೇಳಿದಾಗಲೆಲ್ಲ ಅದು ಇದನ್ನು ಓದುತ್ತದೆ.', knowledgeSimpleLabel: 'ನಿಮ್ಮ ಟಿಪ್ಪಣಿಗಳು',
     seoAuditTitle: 'SEO ಮತ್ತು AI ಸರ್ಚ್',
     seoAuditAuditing: 'ಆಡಿಟ್ ಆಗುತ್ತಿದೆ...',
     seoAuditRunButton: '🔍 SEO ಮತ್ತು AI ಸರ್ಚ್ ಆಡಿಟ್ ರನ್ ಮಾಡಿ',
@@ -252,6 +255,7 @@ export const EDITOR_TOOLS_STRINGS: Record<Locale, Record<string, string>> = {
     voiceSpeakIdea: 'ನಿಮ್ಮ ಐಡಿಯಾ ಹೇಳಿ',
   },
   te: {
+    knowledgeSimpleIntro: 'మీ వ్యాపారం గురించి WyberAi కి చెప్పండి: మీరు ఏమి అమ్ముతారు, ఎవరికి సేవ చేస్తారు, పనులు ఎలా ఉండాలి. మీరు ఏదైనా అడిగిన ప్రతిసారీ అది దీన్ని చదువుతుంది.', knowledgeSimpleLabel: 'మీ గమనికలు',
     seoAuditTitle: 'SEO & AI సెర్చ్',
     seoAuditAuditing: 'ఆడిట్ అవుతోంది...',
     seoAuditRunButton: '🔍 SEO & AI సెర్చ్ ఆడిట్ రన్ చేయండి',
@@ -326,6 +330,7 @@ export const EDITOR_TOOLS_STRINGS: Record<Locale, Record<string, string>> = {
     voiceSpeakIdea: 'మీ ఐడియాను మాట్లాడండి',
   },
   ta: {
+    knowledgeSimpleIntro: 'உங்கள் வணிகத்தைப் பற்றி WyberAi-க்குச் சொல்லுங்கள்: நீங்கள் என்ன விற்கிறீர்கள், யாருக்குச் சேவை செய்கிறீர்கள், வேலைகள் எப்படி இருக்க வேண்டும். நீங்கள் ஒவ்வொரு முறை கேட்கும்போதும் அது இதைப் படிக்கும்.', knowledgeSimpleLabel: 'உங்கள் குறிப்புகள்',
     seoAuditTitle: 'SEO & AI தேடல்',
     seoAuditAuditing: 'ஆடிட் ஆகிறது...',
     seoAuditRunButton: '🔍 SEO & AI தேடல் ஆடிட்டை இயக்குங்கள்',

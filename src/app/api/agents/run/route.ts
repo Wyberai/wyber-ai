@@ -1,3 +1,5 @@
+import { afterAnswer } from '@/lib/after-answer'
+import { assertPublicUrl } from '@/lib/websites/safe-fetch'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { decryptCredential } from '@/lib/encryption'
@@ -7,7 +9,7 @@ import { createAnthropic } from '@/lib/ai-usage'
 import { creditCost } from '@/lib/credits'
 import { sendAgentCompletedEmail, sendAgentFailedEmail } from '@/lib/email'
 import { withCacheBreakpoint } from '@/lib/anthropic-cache'
-import { internalSecret } from '@/lib/internal-auth'
+import { isInternalSecret } from '@/lib/internal-auth'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 
 const anthropic = createAnthropic('app/api/agents/run', { apiKey: process.env.ANTHROPIC_API_KEY! })
@@ -23,7 +25,7 @@ export async function POST(req: NextRequest) {
     const schedulerSecret = req.headers.get('x-scheduler-secret')
     const schedulerUserId = req.headers.get('x-scheduler-user-id')
     const isSchedulerCall =
-      schedulerSecret === internalSecret() && !!schedulerUserId
+      isInternalSecret(schedulerSecret) && !!schedulerUserId
 
     let user: { id: string } | null = null
     if (isSchedulerCall) {
@@ -280,7 +282,10 @@ Execute now. Return a structured summary of what you did and what you found.`
             const { method, url, headers = {}, body } = toolUse.input as {
               method: string; url: string; headers?: Record<string,string>; body?: unknown
             }
+            // The address is chosen by the model, so only public ones are allowed.
+            await assertPublicUrl(url)
             const res = await fetch(url, {
+              redirect: 'error',
               method,
               headers: { 'Content-Type': 'application/json', ...headers },
               body: body ? JSON.stringify(body) : undefined,
@@ -351,7 +356,7 @@ Execute now. Return a structured summary of what you did and what you found.`
     if (userEmail && agent?.name) {
       const creditsUsed = (profile.credits ?? 0) - creditBalance
       if (finalStatus === 'completed') {
-        sendAgentCompletedEmail(userEmail, agent.name, stepCount, creditsUsed, finalText.slice(0, 300)).catch(() => {})
+        afterAnswer(sendAgentCompletedEmail(userEmail, agent.name, stepCount, creditsUsed, finalText.slice(0, 300)).catch(() => {}))
       }
     }
 

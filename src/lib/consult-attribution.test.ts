@@ -20,6 +20,13 @@ describe('buildCalSrc', () => {
     expect(p.get('metadata[landing]')).toBe('/india-consult')
     expect(p.get('utm_source')).toBeNull()
   })
+  it('tells the UAE campaign page apart and keeps its tags', () => {
+    const p = parse(buildCalSrc(BASE, '?utm_source=meta&utm_medium=paid&utm_campaign=uae-consult-test&utm_content=c2&fbclid=Zz9', '/uae-consult'))
+    expect(p.get('metadata[landing]')).toBe('/uae-consult')
+    expect(p.get('utm_campaign')).toBe('uae-consult-test')
+    expect(p.get('utm_content')).toBe('c2')
+    expect(p.get('metadata[fbclid]')).toBe('Zz9')
+  })
   it('ignores unknown parameters and cleans and caps the known ones', () => {
     const p = parse(buildCalSrc(BASE, '?email=a@b.c&name=Sam&utm_source=' + encodeURIComponent('x<script>alert(1)</script>' + 'y'.repeat(300)), '/consult'))
     expect(p.get('email')).toBeNull()
@@ -33,11 +40,11 @@ describe('buildCalSrc', () => {
 })
 
 describe('the consulting page promises only what the process does', () => {
-  const src = fs.readFileSync('src/app/consult/page.tsx', 'utf8')
+  const src = fs.readFileSync('src/app/consult/ConsultView.tsx', 'utf8')
   it('does not claim a track record or availability it cannot show', () => {
     expect(src).not.toMatch(/hundreds|thousands of|24\/7|same day|guarantee/i)
   })
-  it('both campaign URLs still serve this page', () => {
+  it('the US and India campaign URLs still serve this page', () => {
     for (const f of ['src/app/us-consulting/page.tsx', 'src/app/india-consult/page.tsx']) expect(fs.readFileSync(f, 'utf8')).toContain("from '../consult/page'")
   })
   it('asks for a 30 minute booking, the length the page promises', () => {
@@ -46,7 +53,7 @@ describe('the consulting page promises only what the process does', () => {
 })
 
 describe('the consulting page leads with what we build for people, not self-serve', () => {
-  const src = fs.readFileSync('src/app/consult/page.tsx', 'utf8')
+  const src = fs.readFileSync('src/app/consult/ConsultView.tsx', 'utf8')
   it('shows one big build for each of the four project kinds', () => {
     const kinds = [...src.matchAll(/kind: '([^']+)', title:/g)].map(m => m[1])
     expect(kinds).toEqual(['SaaS', 'Web app', 'Mobile app', 'Website'])

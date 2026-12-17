@@ -1,8 +1,8 @@
+import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { generateAndPersistImage } from '@/lib/generate-image-persist'
 import { ratioToSize } from '@/lib/image-directives'
-import { rateLimit } from '@/lib/rate-limit'
 import { creditCost, IMAGE_GEN_COST } from '@/lib/credits'
 
 // Regenerate one image for the Images panel: fresh nonce variant + force so
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    const limited = rateLimit(`img-regen:${user.id}`, 15, 10 * 60 * 1000)
+    const limited = await rateLimitDb(`img-regen:${user.id}`, 15, 10 * 60 * 1000)
     if (!limited.allowed) return NextResponse.json({ error: 'Too many regenerations — try again in a few minutes.' }, { status: 429 })
 
     const { projectId, prompt, ratio, transparent, quality } = await req.json()

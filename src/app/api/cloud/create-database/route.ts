@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { createCloudSQLInstance, generateInstanceName } from '@/lib/google-cloud-sql'
 import { encrypt } from '@/lib/secrets-crypto'
+import { wyberCloudCreationPaused, WYBERCLOUD_PAUSED_MESSAGE } from '@/lib/wybercloud-pause'
+import { DATABASES_FULL_MESSAGE, databaseDecision, databaseMessage } from '@/lib/plan-limits'
 
-const CLOUD_DB_CREATION_CREDITS = 5
 const GCP_REGION = process.env.GOOGLE_CLOUD_REGION || 'us-central1'
 
 // A Postgres identifier must start with a letter/underscore, contain only
@@ -39,6 +40,9 @@ function errMessage(err: unknown): string {
 }
 
 export async function POST(req: NextRequest) {
+  // First, before anything is read or requested: no new server while creation is paused, whoever is asking.
+  if (wyberCloudCreationPaused()) return NextResponse.json({ error: WYBERCLOUD_PAUSED_MESSAGE, paused: true }, { status: 503 })
+
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
@@ -52,21 +56,33 @@ export async function POST(req: NextRequest) {
 
     const admin = await createAdminClient()
 
-    // Check user has sufficient credits
+    // WyberCloud databases are free for 2 years (the launch offer in the Terms), but each one is a real billed Google Cloud SQL server. So a
+    // plan has a number of them, and the number that can exist at once is capped to what the Google Cloud credits can carry
+    // (src/lib/plan-limits.ts). Rows still marked "provisioning" after an hour are old failed attempts and are not counted.
+    // Support-mode admins are exempt.
     const { data: profile } = await admin
       .from('profiles')
-      .select('credits')
+      .select('plan')
       .eq('id', user.id)
       .single()
-
-    // ✅ TEMPORARY: Free databases during testing phase
-    // if (!profile || profile.credits < CLOUD_DB_CREATION_CREDITS) {
-    //   return NextResponse.json({
-    //     error: 'Insufficient credits',
-    //     required: CLOUD_DB_CREATION_CREDITS,
-    //     available: profile?.credits ?? 0,
-    //   }, { status: 402 })
-    // }
+    const { isAdminEmail } = await import('@/lib/admin')
+    const staleBefore = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+    const activeRows = () => admin
+      .from('cloud_databases')
+      .select('id', { count: 'exact', head: true })
+      .or(`status.eq.ready,and(status.eq.provisioning,created_at.gt.${staleBefore})`)
+    const [{ count: databasesInUse }, { count: databasesTotal }] = await Promise.all([
+      activeRows().eq('user_id', user.id),
+      activeRows(),
+    ])
+    const decision = databaseDecision({ plan: profile?.plan, used: databasesInUse ?? 0, totalActive: databasesTotal ?? 0, exempt: isAdminEmail(user.email) })
+    if (decision.action === 'deny') {
+      return NextResponse.json({ error: databaseMessage(decision.limit), limit: decision.limit, used: decision.used }, { status: 402 })
+    }
+    if (decision.action === 'full') {
+      return NextResponse.json({ error: DATABASES_FULL_MESSAGE, full: true }, { status: 503 })
+    }
+    const creditsToCharge = decision.credits
 
     // Verify project ownership
     const { data: project } = await admin
@@ -177,8 +193,19 @@ export async function POST(req: NextRequest) {
         throw connectorErr
       }
 
-      // ✅ TEMPORARY: Skip credit deduction — WyberCloud is free during the
-      // 2-year launch offer, so there is nothing to deduct.
+      // Charged now that the server has really been requested and recorded; a failed request above costs nothing.
+      if (creditsToCharge > 0) {
+        try {
+          const { data: charged } = await admin.rpc('deduct_credits', { p_user_id: user.id, p_amount: creditsToCharge })
+          const after = charged?.new_credits ?? null
+          // Waited for: the function can end right after the response, and a record that is never written is a charge nobody can see.
+          await admin.from('credit_usage').insert({
+            user_id: user.id, amount: creditsToCharge, reason: 'cloud-database-create',
+            credits_before: after !== null ? after + creditsToCharge : 0, credits_after: after ?? 0,
+          })
+          if (after === null) console.error('[cloud-create-database] database requested but the charge did not go through', cloudDatabaseId)
+        } catch (e) { console.error('[cloud-create-database] charge failed', e) }
+      }
 
       return NextResponse.json({
         success: true,
@@ -186,7 +213,8 @@ export async function POST(req: NextRequest) {
         gcpInstanceName,
         dbName: sanitizedDbName,
         status: 'provisioning',
-        message: 'Provisioning your free WyberCloud database — this takes 5-10 minutes.',
+        creditsCharged: creditsToCharge,
+        message: 'Provisioning your free WyberCloud database. This takes 5-10 minutes.',
       })
     } catch (err) {
       console.error('[cloud-create-database] Database insertion failed:', err)

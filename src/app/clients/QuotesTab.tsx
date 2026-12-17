@@ -1,4 +1,5 @@
 'use client'
+import { currencyForZone } from '@/lib/agency/defaults'
 import { useState } from 'react'
 import { CURRENCIES, RECURRENCES, formatMoney, recurrenceSuffix, ownerCan, validateItems } from '@/lib/agency/quote'
 import { api, ago, ghostBtn, primaryBtn, inputStyle, labelStyle, sectionTitle, dangerText } from './ui'
@@ -25,7 +26,7 @@ export function QuotesTab({ ctx }: { ctx: Ctx }) {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<string | null>(null)
   const [title, setTitle] = useState('Website build')
-  const [currency, setCurrency] = useState<string>(profile?.default_currency ?? 'USD')
+  const [currency, setCurrency] = useState<string>(profile?.default_currency ?? currencyForZone(Intl.DateTimeFormat().resolvedOptions().timeZone, CURRENCIES))
   const [recurrence, setRecurrence] = useState<string>('one_time')
   const [terms, setTerms] = useState(profile?.default_terms ?? '')
   const [lines, setLines] = useState<Line[]>([blank()])
@@ -39,7 +40,7 @@ export function QuotesTab({ ctx }: { ctx: Ctx }) {
   const total = parsed.ok ? parsed.total : null
 
   function startNew() {
-    setEditing(null); setTitle('Website build'); setLines([blank()]); setNote(''); setPayInfo(profile?.default_payment_instructions ?? ''); setPayUrl(''); setCurrency(profile?.default_currency ?? 'USD'); setRecurrence('one_time'); setTerms(profile?.default_terms ?? ''); setOpen(true)
+    setEditing(null); setTitle('Website build'); setLines([blank()]); setNote(''); setPayInfo(profile?.default_payment_instructions ?? ''); setPayUrl(''); setCurrency(profile?.default_currency ?? currencyForZone(Intl.DateTimeFormat().resolvedOptions().timeZone, CURRENCIES)); setRecurrence('one_time'); setTerms(profile?.default_terms ?? ''); setOpen(true)
   }
   function startEdit(q: QuoteRow) {
     setEditing(q.id); setTitle(q.title); setCurrency(q.currency); setRecurrence(q.recurrence ?? 'one_time'); setTerms(q.terms ?? ''); setNote(q.note ?? ''); setPayInfo(q.payment_instructions ?? ''); setPayUrl(q.payment_url ?? '')

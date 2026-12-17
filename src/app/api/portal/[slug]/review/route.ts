@@ -1,3 +1,4 @@
+import { redactDeep } from '@/lib/redact-secrets'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { hit, LIMITS } from '@/lib/agency/limits'
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
   if (!client) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   if (!portalAllowed(client, req)) return NextResponse.json({ error: 'Enter the passcode first' }, { status: 401 })
 
-  const body = await req.json().catch(() => ({}))
+  const body = redactDeep(await req.json().catch(() => ({})))
   const kind = body.kind as Kind
   if (!KINDS.includes(kind)) return NextResponse.json({ error: 'Choose approve, request changes or comment' }, { status: 400 })
   const note = typeof body.note === 'string' ? body.note.trim().slice(0, MAX_NOTE) : ''

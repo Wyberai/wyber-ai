@@ -1,10 +1,18 @@
 'use client'
 import { useState, useEffect } from 'react'
+import { useViewMode } from '@/lib/view-mode'
+import { PLAIN_DATA_INTRO, PLAIN_DATA_WORDS } from '@/lib/plain-words'
 import { useEditorStore } from '@/store/editor'
 import { useT } from '@/lib/i18n/useT'
 import { EDITOR_CONNECTORS_STRINGS } from '@/lib/i18n/dict/editor-connectors'
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common'
 import { supabaseRestHeaders } from '@/lib/supabase/keys'
+import { BookingBackendSetup } from './BookingBackendSetup'
+import { AddLogin } from './AddLogin'
+import { hasSignIn } from '@/lib/has-sign-in'
+import { SetupGuide } from './SetupGuide'
+import { ExitReturn } from './ExitReturn'
+import { explainFor } from '@/lib/day100/explain'
 
 interface Connector {
   service: string
@@ -13,8 +21,13 @@ interface Connector {
 }
 
 export function SupabaseConnector({ onClose }: { onClose: () => void }) {
-  const { project } = useEditorStore()
-  const t = useT(EDITOR_CONNECTORS_STRINGS)
+  const { project, files } = useEditorStore()
+  // Once the app has sign-in, offering to wire it again only spends credits and replaces what works.
+  const signedIn = hasSignIn(files as Record<string, { content?: string }>)
+  const { developer } = useViewMode()
+  const words = useT(EDITOR_CONNECTORS_STRINGS)
+  // General view has its own plain words for this window.
+  const t = (key: Parameters<typeof words>[0]) => (!developer && PLAIN_DATA_WORDS[key as string]) || words(key)
   const tc = useT(COMMON_STRINGS)
   const [url, setUrl] = useState('')
   const [anonKey, setAnonKey] = useState('')
@@ -44,6 +57,12 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
       openPicker()
     }
   }, [project?.id])
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [onClose])
 
   // Normal case: the OAuth callback runs in the popup and posts the result
   // back here, so this tab (and its chat history) never navigates away.
@@ -161,8 +180,8 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'color-mix(in srgb, var(--app-bg) 70%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(4px)' }}>
-      <div style={{ background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', borderRadius: 16, padding: 28, width: 480, boxShadow: '0 24px 48px color-mix(in srgb, var(--app-bg) 50%, transparent)' }}>
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(4px)' }}>
+      <div style={{ background: 'var(--app-surface)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: 28, width: 'min(480px, calc(100vw - 24px))', maxHeight: 'calc(100dvh - 24px)', overflowY: 'auto', boxSizing: 'border-box', boxShadow: '0 24px 48px rgba(0,0,0,0.5)' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
           <div style={{ width: 36, height: 36, borderRadius: 8, background: 'rgba(62,207,142,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>⚡</div>
@@ -173,6 +192,7 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
           <button onClick={onClose} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--app-text-3)', cursor: 'pointer', fontSize: 18 }}>×</button>
         </div>
 
+        {explainFor('supabase') && <div style={{ fontSize: 12.5, color: 'var(--app-text-3)', lineHeight: 1.5, marginBottom: 16 }}>{explainFor('supabase')!.for} <span style={{ opacity: 0.85 }}>{explainFor('supabase')!.when}</span></div>}
         {connected ? (
           <div>
             <div style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 10, padding: 16, marginBottom: 16 }}>
@@ -180,9 +200,13 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
                 <span style={{ color: 'var(--app-ok)', fontSize: 14 }}>✓</span>
                 <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--app-ok)' }}>{t('supabaseConnectedLabel')}</span>
               </div>
-              <div style={{ fontSize: 12, color: 'var(--app-text-3)', fontFamily: 'monospace' }}>{connected.config?.url}</div>
+              {developer && <div style={{ fontSize: 12, color: 'var(--app-text-3)', fontFamily: 'monospace' }}>{connected.config?.url}</div>}
+              {project?.id && <a href={`/api/connectors/supabase/backup?projectId=${encodeURIComponent(project.id)}`} download style={{ display: 'inline-block', marginTop: 8, fontSize: 12, color: 'var(--app-ok)' }}>Download a copy of my data</a>}
             </div>
-            <div style={{ fontSize: 12, color: 'var(--app-text-3)', marginBottom: 16 }}>
+            {project?.id && <ExitReturn projectId={project.id} projectName={String(project.name ?? '')} />}
+            {project?.id && <AddLogin projectId={project.id} />}
+            {signedIn && project?.id && <SetupGuide projectId={project.id} />}
+            {!signedIn && <><div style={{ fontSize: 12, color: 'var(--app-text-3)', marginBottom: 12 }}>
               {t('connectedExplainer')}
             </div>
             <button
@@ -192,9 +216,10 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
                 }))
                 onClose()
               }}
-              style={{ width: '100%', padding: '11px 0', borderRadius: 8, border: 'none', background: '#3ecf8e', color: '#06281c', fontSize: 14, fontWeight: 700, cursor: 'pointer', marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-              <span style={{ fontSize: 16 }}>⚡</span> {t('wireAppNowBtn')}
-            </button>
+              style={{ width: '100%', padding: '9px 0', borderRadius: 8, border: '1px solid rgba(62,207,142,0.4)', background: 'transparent', color: '#3ecf8e', fontSize: 13, fontWeight: 600, cursor: 'pointer', marginBottom: 10 }}>
+              {t('wireAppNowBtn')}
+            </button></>}
+            {developer && project?.id && <BookingBackendSetup projectId={project.id} />}
             <div style={{ display: 'flex', gap: 8 }}>
               <button onClick={disconnect} style={{ flex: 1, padding: '9px 0', borderRadius: 8, border: '1px solid rgba(239,68,68,0.3)', background: 'rgba(239,68,68,0.08)', color: 'var(--app-bad)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
                 {t('disconnect')}
@@ -219,7 +244,7 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
                 <button key={p.id} onClick={() => linkExisting(p.id)} disabled={pickerBusy}
                   style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', background: 'var(--app-raised)', color: 'var(--app-text)', fontSize: 13, cursor: pickerBusy ? 'not-allowed' : 'pointer' }}>
                   <div style={{ fontWeight: 600 }}>{p.name}</div>
-                  <div style={{ fontSize: 12, color: 'var(--app-text-3)', fontFamily: 'monospace' }}>{p.id} · {p.region}</div>
+                  {developer && <div style={{ fontSize: 12, color: 'var(--app-text-3)', fontFamily: 'monospace' }}>{p.id} · {p.region}</div>}
                 </button>
               ))}
               {!pickerBusy && projects.length === 0 && <div style={{ fontSize: 12, color: 'var(--app-text-3)' }}>{t('noExistingProjectsMsg')}</div>}
@@ -231,16 +256,23 @@ export function SupabaseConnector({ onClose }: { onClose: () => void }) {
           </div>
         ) : (
           <div>
+            {!developer && <p style={{ fontSize: 13, color: '#a1a1b5', lineHeight: 1.6, margin: '0 0 14px' }}>{PLAIN_DATA_INTRO}</p>}
             {/* One-click OAuth connect */}
             <button onClick={oauthConnect}
               style={{ width: '100%', padding: '11px 0', borderRadius: 8, border: 'none', background: '#3ecf8e', color: '#06281c', fontSize: 14, fontWeight: 700, cursor: 'pointer', marginBottom: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <span style={{ fontSize: 16 }}>⚡</span> {t('connectWithSupabaseBtn')}
             </button>
+            {/* Or make the keys on Supabase's own site in another tab and paste them here. */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
               <div style={{ flex: 1, height: 1, background: 'color-mix(in srgb, var(--app-text) 8%, transparent)' }} />
               <span style={{ fontSize: 12, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('orPasteKeysManually')}</span>
               <div style={{ flex: 1, height: 1, background: 'color-mix(in srgb, var(--app-text) 8%, transparent)' }} />
             </div>
+            <ol style={{ fontSize: 12, color: '#a1a1b5', lineHeight: 1.7, margin: '0 0 12px', paddingLeft: 18, listStyle: 'decimal' }}>
+              <li><a href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener noreferrer" style={{ color: '#3ecf8e' }}>Open Supabase in a new tab</a> and create a project (there is a free plan).</li>
+              <li>In that project, open Settings, then API keys.</li>
+              <li>Copy the project URL and the public key (&quot;anon&quot; or &quot;publishable&quot;, never the secret one) and paste them below.</li>
+            </ol>
             <div style={{ marginBottom: 14 }}>
               <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--app-text-3)', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('projectUrlLabel')}</label>
               <input aria-label="https://xxxxxxxxxxxx.supabase.co" value={url} onChange={e => setUrl(e.target.value)}

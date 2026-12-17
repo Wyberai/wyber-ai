@@ -59,7 +59,7 @@ const FAQS = [
 
 export default function VibeCupPage() {
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--app-bg)', color: '#e6edf6', fontFamily: 'var(--font-sans)' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-text)', fontFamily: 'var(--font-sans)' }}>
 
       {/* Nav */}
       <Navbar />
@@ -86,7 +86,7 @@ export default function VibeCupPage() {
             <a href="#enter" style={{ padding: '16px 36px', borderRadius: 10, background: BRAND, color: 'var(--app-on-solid)', fontSize: 16, fontWeight: 800, textDecoration: 'none', letterSpacing: '-0.01em' }}>
               Enter the Wybe Cup →
             </a>
-            <Link href="/vibe-cup/marketplace" style={{ padding: '16px 28px', borderRadius: 10, background: 'color-mix(in srgb, var(--app-text) 7%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 12%, transparent)', color: '#e6edf6', fontSize: 16, fontWeight: 600, textDecoration: 'none' }}>
+            <Link href="/vibe-cup/marketplace" style={{ padding: '16px 28px', borderRadius: 10, background: 'color-mix(in srgb, var(--app-text) 7%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 12%, transparent)', color: 'var(--app-text)', fontSize: 16, fontWeight: 600, textDecoration: 'none' }}>
               Browse Marketplace
             </Link>
           </div>
@@ -106,7 +106,7 @@ export default function VibeCupPage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
           {PRIZES.map(p => (
             <div key={p.label} style={{ background: `color-mix(in srgb, ${p.color} 6%, transparent)`, border: `1px solid color-mix(in srgb, ${p.color} 19%, transparent)`, borderRadius: 16, padding: '28px 20px', textAlign: 'center' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: p.color, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10 }}>{p.place} Place</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: `color-mix(in srgb, ${p.color} 55%, var(--app-text))`, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10 }}>{p.place} Place</div>
               <div style={{ fontSize: 36, fontWeight: 900, color: 'var(--app-text)', letterSpacing: '-0.04em', marginBottom: 6 }}>{p.amount}</div>
               <div style={{ fontSize: 13, color: 'var(--app-text-3)' }}>{p.label}</div>
             </div>
@@ -187,7 +187,7 @@ export default function VibeCupPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {FAQS.map(faq => (
             <details key={faq.q} style={{ background: 'color-mix(in srgb, var(--app-text) 4%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 12 }}>
-              <summary style={{ padding: '18px 20px', fontSize: 15, fontWeight: 600, color: '#e6edf6', cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <summary style={{ padding: '18px 20px', fontSize: 15, fontWeight: 600, color: 'var(--app-text)', cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 {faq.q}
                 <span style={{ fontSize: 18, color: 'var(--app-text-3)', flexShrink: 0, marginLeft: 12 }}>+</span>
               </summary>
@@ -209,7 +209,7 @@ export default function VibeCupPage() {
           <a href="#enter" style={{ padding: '14px 32px', borderRadius: 10, background: BRAND, color: 'var(--app-on-solid)', fontSize: 15, fontWeight: 700, textDecoration: 'none' }}>
             Enter Now →
           </a>
-          <Link href="/vibe-cup/marketplace" style={{ padding: '14px 28px', borderRadius: 10, background: 'color-mix(in srgb, var(--app-text) 7%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 12%, transparent)', color: '#e6edf6', fontSize: 15, fontWeight: 600, textDecoration: 'none' }}>
+          <Link href="/vibe-cup/marketplace" style={{ padding: '14px 28px', borderRadius: 10, background: 'color-mix(in srgb, var(--app-text) 7%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 12%, transparent)', color: 'var(--app-text)', fontSize: 15, fontWeight: 600, textDecoration: 'none' }}>
             Browse Marketplace
           </Link>
         </div>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { onboardUser } from '@/lib/auth/onboard-user';
+import { safeReturnPath } from '@/lib/safe-path';
 
 // Called by /login and /signup right after a client-side supabase.auth.verifyOtp()
 // succeeds (the typed 6-digit code path). verifyOtp() already set the session
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
 
   const { ref, next: nextPath } = await req.json().catch(() => ({} as { ref?: string; next?: string }));
-  const next = nextPath || '/dashboard';
+  const next = safeReturnPath(nextPath);
   const { origin } = new URL(req.url);
   const cookieStore = await cookies();
 

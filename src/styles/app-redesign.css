@@ -129,12 +129,12 @@ body[data-app-surface] main :is(input:not([type=checkbox]):not([type=radio]):not
 }
 .ed-side :is(input, textarea, select):focus,
 body[data-app-surface] main :is(input, textarea, select):focus { box-shadow: 0 0 0 4px var(--app-accent-soft); border-color: var(--app-accent) !important; outline: none; }
-.ed-side button[style*="border-radius: 7px"], .ed-side button[style*="border-radius: 8px"], .ed-side button[style*="border-radius: 9px"],
+.ed-side button[style*="border-radius: 7px"]:not(:has(div)), .ed-side button[style*="border-radius: 8px"]:not(:has(div)), .ed-side button[style*="border-radius: 9px"]:not(:has(div)),
 body[data-app-surface] main button[style*="border-radius: 7px"], body[data-app-surface] main button[style*="border-radius: 8px"],
 body[data-app-surface] main :is(a)[style*="border-radius: 8px"] { border-radius: 999px !important; }
 .ed-side > div > div, .ed-side [data-panel-body] > * { animation: app-rise .55s cubic-bezier(.2,.8,.2,1) backwards; }
 @media (prefers-reduced-motion: reduce) { .ed-side *, body[data-app-surface] main * { animation: none !important; transition: none !important; } }
-.ed-side button:is([style*="border-radius: 6px"], [style*="border-radius: 10px"], [style*="border-radius: 11px"], [style*="border-radius: 12px"]):not([role=tab]):not([aria-label]) { border-radius: 999px !important; }
+.ed-side button:is([style*="border-radius: 6px"], [style*="border-radius: 10px"], [style*="border-radius: 11px"], [style*="border-radius: 12px"]):not([role=tab]):not([aria-label]):not(:has(div)) { border-radius: 999px !important; }
 
 /* ---- One type system across the site (Dec 2026): headlines in the homepage's display face, everywhere.
    :where() keeps this at zero specificity, so any page that sets its own heading style still wins. ---- */
@@ -144,7 +144,8 @@ body[data-app-surface] main :is(a)[style*="border-radius: 8px"] { border-radius:
 
 /* ---- One headline weight everywhere. Pages were hard-coding 700, 800 and 900; the homepage's headlines are light and tight.
    !important is deliberate: this is the single place that decides it. The homepage (.rf) and the generated-app preview are excluded. ---- */
-html[data-theme] body :is(h1, h2):not(.rf *, .rf, [data-keep-weight], [data-keep-weight] *) { font-weight: 620 !important; letter-spacing: -.035em !important; }
+html[data-theme] body h1:not(.rf *, [data-keep-weight], [data-keep-weight] *) { font-weight: 530 !important; letter-spacing: -.048em !important; }
+html[data-theme] body h2:not(.rf *, [data-keep-weight], [data-keep-weight] *) { font-weight: 570 !important; letter-spacing: -.038em !important; }
 html[data-theme] body h3:not(.rf *, [data-keep-weight], [data-keep-weight] *) { font-weight: 600 !important; letter-spacing: -.025em !important; }
 .sg .sg-nav .sg-wrap { min-height: 56px; padding-top: 0; padding-bottom: 0; }
 
@@ -165,3 +166,31 @@ html[data-theme] body h3:not(.rf *, [data-keep-weight], [data-keep-weight] *) { 
   .gal-wrap > .gal-side { width: auto !important; max-height: 220px; overflow-y: auto; }
   .docs-top-r > a[href="/dashboard"] { display: none; }
 }
+
+/* ---- Palette posters (Themes and Suggestions panels) ---- */
+.pal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+.pal-card { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 178px;
+  padding: 16px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--app-text) 14%, transparent); text-align: left; cursor: pointer; font-family: var(--font-sans);
+  transition: translate .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; }
+.pal-card:hover, .pal-card:focus-visible { translate: 0 -5px; box-shadow: 0 26px 36px -26px color-mix(in srgb, var(--app-text) 55%, transparent); }
+.pal-card:disabled { cursor: wait; }
+.pal-card[data-state="done"] { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+.pal-wash { position: absolute; inset: 0; z-index: -1; opacity: .9; transition: scale .6s cubic-bezier(.2,.8,.2,1); }
+.pal-card:hover .pal-wash { scale: 1.25; }
+.pal-aa { font-size: 52px; line-height: .9; letter-spacing: -.04em; font-weight: 600; }
+.pal-name { margin-top: auto; font-size: 15px; font-weight: 650; letter-spacing: -.02em; line-height: 1.15; }
+.pal-meta { font-size: 11px; }
+.pal-row { display: flex; align-items: center; gap: 5px; margin-top: 8px; width: 100%; }
+.pal-row i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(128,128,128,.35); }
+.pal-btn { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 5px 11px; margin-right: auto; }
+.idea { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; width: 100%; text-align: left; padding: 13px 15px; border-radius: 16px;
+  border: 1px solid var(--app-line); background: var(--app-surface); color: var(--app-text); cursor: pointer; font-family: inherit; transition: border-color .2s, translate .3s cubic-bezier(.2,.8,.2,1); }
+.idea:hover { border-color: var(--app-accent); translate: 0 -2px; }
+.idea b { font-size: 13.5px; } .idea small { grid-column: 1; font-size: 12px; color: var(--app-text-2); line-height: 1.4; }
+.idea span { grid-column: 2; grid-row: 1 / span 2; font-size: 12px; font-weight: 700; color: var(--app-accent); }
+
+/* ---- Editor: Preview / Developer switch ---- */
+.ide-root .ed-mode { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--app-raised); border: 1px solid var(--app-line); flex-shrink: 0; }
+.ide-root .ed-mode button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 0; border-radius: 999px; background: none; color: var(--app-text-2); font: 600 12.5px var(--font-sans); cursor: pointer; white-space: nowrap; }
+.ide-root .ed-mode button[aria-pressed="true"] { background: var(--app-text); color: var(--app-bg); }
+.ide-root .ed-mode button:disabled { opacity: .45; cursor: not-allowed; }

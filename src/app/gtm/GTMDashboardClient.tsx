@@ -72,7 +72,7 @@ export default function GTMDashboardClient({ user, profile, campaigns, totalLead
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <Link href="/gtm/settings" style={{ padding: '9px 16px', borderRadius: 8, background: s.card, border: `1px solid ${s.border}`, color: s.muted, fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>Connectors</Link>
-            <Link href="/gtm/campaigns/new" style={{ padding: '9px 18px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>+ New campaign</Link>
+            <Link href="/gtm/campaigns/new" style={{ padding: '9px 18px', borderRadius: 8, background: s.orange, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>+ New campaign</Link>
           </div>
         </div>
 
@@ -83,7 +83,7 @@ export default function GTMDashboardClient({ user, profile, campaigns, totalLead
               <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>Set up your GTM profile first</div>
               <div style={{ fontSize: 13, color: s.muted }}>Tell us about your company and ICP — Wyber auto-generates your campaign strategy and finds your market.</div>
             </div>
-            <Link href="/gtm/setup" style={{ padding: '10px 20px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>Set up ICP →</Link>
+            <Link href="/gtm/setup" style={{ padding: '10px 20px', borderRadius: 8, background: s.orange, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>Set up ICP →</Link>
           </div>
         )}
 
@@ -111,7 +111,7 @@ export default function GTMDashboardClient({ user, profile, campaigns, totalLead
                 <div style={{ fontSize: 32, marginBottom: 10 }}>📣</div>
                 <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>No campaigns yet</div>
                 <div style={{ fontSize: 13, color: s.muted, marginBottom: 20 }}>Build your first campaign on the visual canvas — email, calls, and branches in one flow.</div>
-                <Link href="/gtm/campaigns/new" style={{ padding: '9px 18px', borderRadius: 8, background: s.orange, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>Build campaign →</Link>
+                <Link href="/gtm/campaigns/new" style={{ padding: '9px 18px', borderRadius: 8, background: s.orange, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>Build campaign →</Link>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

@@ -18,6 +18,7 @@ export default function Page() {
         second: { href: '/pricing', label: 'See plans' },
       }}
     >
+      <p><strong>Update, 6 December 2026.</strong> Every first build now comes with 23 project files a new teammate or an investor can read: what the app must do, the flows, the roadmap, the acceptance criteria, the decisions, and where things stand. They come with a score out of 100 and a list of what is still yours to do.</p>
       <p>Founders usually ask the wrong question here. “Agency or builder?” sounds like a choice between two ways to get the same thing. They are different things. An agency sells a team’s time and judgement. A builder sells a first working version, fast. Which one you need depends on how sure you are about what you are making.</p>
 
       <h2>What an agency is genuinely better at</h2>
