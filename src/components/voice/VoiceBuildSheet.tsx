@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useT } from '@/lib/i18n/useT'
 import { VOICE_STRINGS } from '@/lib/i18n/dict/voice'
 import { fallbackBrief, initialVoiceFlow, mergeAnswers, voiceFlowReducer, type ProjectKind, type VoiceBrief } from '@/lib/voice/brief'
@@ -210,7 +211,8 @@ export function VoiceBuildSheet({ onClose, onConfirm, showType = true, surface }
     @media (prefers-reduced-motion: reduce){.vbs-spin{animation:none}.vbs-ring{transform:none!important;opacity:var(--lvo,0)}}
   `
 
-  return (
+  // Rendered on <body>: inside a box with a blur or a transform (the dashboard idea box), "fixed" means fixed to that box, and the sheet was squashed into it.
+  return createPortal(
     <div className="vbs-over" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
       <style>{css}</style>
       <div ref={dialogRef} className="vbs-card" role="dialog" aria-modal="true" aria-labelledby="vbs-title" tabIndex={-1} style={{ position: 'relative' }}>
@@ -315,6 +317,7 @@ export function VoiceBuildSheet({ onClose, onConfirm, showType = true, surface }
           </>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
