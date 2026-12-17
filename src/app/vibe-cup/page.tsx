@@ -1,17 +1,16 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
-import { EntryForm } from '@/components/vibe-cup/EntryForm'
 import { DEFAULT_OG_IMAGES } from '@/lib/og-default'
 import { Navbar } from '@/components/shared/Navbar';
 import { Footer } from '@/components/shared/Footer';
 
 export const metadata: Metadata = {
   title: "Wybe Cup — World's First Vibe Coding Competition | WyberAi",
-  description: "Build an app on WyberAi, submit it, and win $2,000. World's first vibe coding championship. Get paid for following your passion.",
+  description: "World's first vibe coding championship, built on WyberAi. Submissions are closed.",
   openGraph: { images: DEFAULT_OG_IMAGES,
     title: "Wybe Cup — World's First Vibe Coding Competition",
-    description: 'Build any app with AI. Win $2,000. Submissions close October 31, 2026.',
+    description: 'Submissions closed on October 31, 2026. See the entries in the marketplace.',
     url: 'https://wyberai.com/vibe-cup',
   },
 }
@@ -20,9 +19,9 @@ const BRAND = 'var(--app-accent)'
 
 const STEPS = [
   { n: '01', title: 'Build on WyberAi', desc: 'Start for free. Build any app — web, mobile, or SaaS — using just a prompt. No coding required.' },
-  { n: '02', title: 'Submit your project', desc: 'Fill the form below with your app name, live demo URL, and WyberAi project link. Takes 2 minutes.' },
+  { n: '02', title: 'Submit your project', desc: 'Entrants sent your app name, live demo URL and WyberAi project link.' },
   { n: '03', title: 'Community votes', desc: 'Once approved, your app goes live in the Wybe Cup Marketplace where the world can try and vote for it.' },
-  { n: '04', title: 'Win cash prizes', desc: 'Winners announced November 7 across four categories. Top prize: $2,000.' },
+  { n: '04', title: 'Win cash prizes', desc: 'Prizes across four categories. Top prize: $2,000.' },
 ]
 
 const PRIZES = [
@@ -45,16 +44,14 @@ const RULES = [
   { rule: 'Must be live', detail: 'Your app must have a working demo URL. We will verify it loads and functions before approving.' },
   { rule: 'Original work', detail: 'The project must be your own creation. No reskins of existing templates without meaningful changes.' },
   { rule: 'No NSFW content', detail: 'Submissions must be appropriate for a general audience. Adult or harmful content is not permitted.' },
-  { rule: 'Deadline', detail: 'All submissions must be received by 11:59 PM UTC on October 31, 2026.' },
+  { rule: 'Deadline', detail: 'Submissions closed at 11:59 PM UTC on October 31, 2026.' },
 ]
 
 const FAQS = [
   { q: 'Do I need to know how to code?', a: 'No. WyberAi is built for non-technical founders and makers. If you can describe your idea, you can build it.' },
-  { q: 'Is it free to enter?', a: 'Yes, entry is completely free. Build your app on WyberAi and submit.' },
-  { q: 'Can I enter from any country?', a: 'Yes. This is a global competition — open to everyone, everywhere.' },
+  { q: 'Can I still enter?', a: 'No. Submissions closed on October 31, 2026.' },
   { q: 'Who judges the entries?', a: 'The community votes on Most Liked. The WyberAi team selects Most Creative, Best Design, and Most Useful.' },
   { q: 'How is the prize paid?', a: 'Bank transfer or PayPal, your choice. We will reach out via the email you submit with.' },
-  { q: 'When are results announced?', a: 'November 7, 2026. All winners notified by email.' },
 ]
 
 export default function VibeCupPage() {
@@ -79,20 +76,17 @@ export default function VibeCupPage() {
           </h1>
 
           <p style={{ fontSize: 'clamp(16px,2vw,20px)', color: 'var(--app-text-3)', maxWidth: 560, margin: '0 auto 40px', lineHeight: 1.7 }}>
-            Build any app on WyberAi. Share it with the world. Win up to <strong style={{ color: 'var(--app-text)' }}>$2,000</strong> — no coding required, open to everyone.
+            Apps built on WyberAi, shared with the world. Submissions for this round are closed.
           </p>
 
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 56 }}>
-            <a href="#enter" style={{ padding: '16px 36px', borderRadius: 10, background: BRAND, color: 'var(--app-on-solid)', fontSize: 16, fontWeight: 800, textDecoration: 'none', letterSpacing: '-0.01em' }}>
-              Enter the Wybe Cup →
-            </a>
             <Link href="/vibe-cup/marketplace" style={{ padding: '16px 28px', borderRadius: 10, background: 'color-mix(in srgb, var(--app-text) 7%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 12%, transparent)', color: 'var(--app-text)', fontSize: 16, fontWeight: 600, textDecoration: 'none' }}>
               Browse Marketplace
             </Link>
           </div>
 
           <div style={{ fontSize: 13, color: 'var(--app-text-3)', letterSpacing: '0.05em' }}>
-            SUBMISSIONS CLOSE OCTOBER 31, 2026 &nbsp;·&nbsp; WINNERS ANNOUNCED NOVEMBER 7
+            SUBMISSIONS CLOSED OCTOBER 31, 2026
           </div>
         </div>
       </section>
@@ -169,16 +163,6 @@ export default function VibeCupPage() {
         </div>
       </section>
 
-      {/* Entry form */}
-      <section id="enter" style={{ maxWidth: 640, margin: '0 auto', padding: '0 clamp(20px,4vw,48px) clamp(64px,10vw,100px)' }}>
-        <div style={{ textAlign: 'center', marginBottom: 40 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: BRAND, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>Enter now</div>
-          <h2 style={{ fontSize: 'clamp(24px,4vw,36px)', fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 12px' }}>Submit your build</h2>
-          <p style={{ fontSize: 15, color: 'var(--app-text-3)', margin: 0 }}>One submission per person. Deadline: October 31, 2026.</p>
-        </div>
-        <EntryForm />
-      </section>
-
       {/* FAQ */}
       <section style={{ maxWidth: 680, margin: '0 auto', padding: '0 clamp(20px,4vw,48px) clamp(64px,10vw,100px)' }}>
         <div style={{ textAlign: 'center', marginBottom: 40 }}>
@@ -200,15 +184,12 @@ export default function VibeCupPage() {
       {/* Bottom CTA */}
       <section style={{ textAlign: 'center', padding: 'clamp(48px,8vw,80px) clamp(20px,4vw,48px)', borderTop: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)' }}>
         <h2 style={{ fontSize: 'clamp(24px,4vw,40px)', fontWeight: 800, letterSpacing: '-0.04em', margin: '0 0 16px' }}>
-          Ready to compete?
+          Submissions are closed
         </h2>
         <p style={{ fontSize: 16, color: 'var(--app-text-3)', margin: '0 0 32px' }}>
-          Build your app on WyberAi. Submit by October 31. Win up to $2,000.
+          See what people built for the Wybe Cup.
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <a href="#enter" style={{ padding: '14px 32px', borderRadius: 10, background: BRAND, color: 'var(--app-on-solid)', fontSize: 15, fontWeight: 700, textDecoration: 'none' }}>
-            Enter Now →
-          </a>
           <Link href="/vibe-cup/marketplace" style={{ padding: '14px 28px', borderRadius: 10, background: 'color-mix(in srgb, var(--app-text) 7%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 12%, transparent)', color: 'var(--app-text)', fontSize: 15, fontWeight: 600, textDecoration: 'none' }}>
             Browse Marketplace
           </Link>
