@@ -219,3 +219,9 @@ html[data-theme] body h3:not(.rf *, [data-keep-weight], [data-keep-weight] *) { 
 }
 /* The balance is one tap away on the dashboard; on a narrow phone its room goes to the dark switch and Publish. */
 @media (max-width: 430px) { .ide-root .ed-top .ed-balance { display: none; } }
+/* On the narrowest phones Developer is its icon alone (the word stays for screen readers), so the dark switch is not under Publish. */
+@media (max-width: 430px) {
+  .ide-root .ed-top .ed-mode button:nth-child(2) { font-size: 0; gap: 0; }
+  .docs-top-r { gap: 6px !important; }
+  .docs-top-r a[href="/signup"] { padding: 6px 8px !important; }
+}
