@@ -194,3 +194,28 @@ html[data-theme] body h3:not(.rf *, [data-keep-weight], [data-keep-weight] *) { 
 .ide-root .ed-mode button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 0; border-radius: 999px; background: none; color: var(--app-text-2); font: 600 12.5px var(--font-sans); cursor: pointer; white-space: nowrap; }
 .ide-root .ed-mode button[aria-pressed="true"] { background: var(--app-text); color: var(--app-bg); }
 .ide-root .ed-mode button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---- Found in phone testing ---- */
+@media (max-width: 720px) {
+  /* Settings: the section list becomes a row you swipe, above the page, instead of taking half the screen. */
+  .set-page { flex-direction: column; }
+  .set-side { width: 100% !important; flex-direction: row !important; align-items: center; overflow-x: auto; gap: 4px; padding: 10px 12px !important; border-right: 0 !important; border-bottom: 1px solid var(--app-line); scrollbar-width: none; }
+  .set-side > * { flex: none !important; width: auto !important; margin: 0 !important; white-space: nowrap; }
+  .set-side > div { display: none; }
+  .set-main { padding: 20px 16px !important; max-width: none !important; min-width: 0; }
+  /* Shared top bar: a page with many links swipes them instead of widening the whole screen. */
+  .app-topbar-r { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .app-topbar-r > * { flex: none; }
+  .app-topbar-r > div { flex: 0 1 auto; min-width: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+}
+@media (max-width: 640px) {
+  /* Publish stays in reach while the rest of the editor's top bar swipes. */
+  .ide-root .ed-top .ed-publish { position: sticky; right: 0; z-index: 3; box-shadow: -12px 0 14px var(--bg-base); }
+}
+@media (max-width: 420px) { .docs-top-r a[href="/dashboard"] { display: none; } }
+/* iPhones zoom the whole page when a field with text under 16px is tapped. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { font-size: 16px !important; }
+}
+/* The balance is one tap away on the dashboard; on a narrow phone its room goes to the dark switch and Publish. */
+@media (max-width: 430px) { .ide-root .ed-top .ed-balance { display: none; } }

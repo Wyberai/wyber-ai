@@ -16,7 +16,7 @@ export const SETTINGS_STRINGS: Record<Locale, Record<string, string>> = {
     profileNameFallback: 'Your Name', fullNameInputPlaceholder: 'Your name',
     planWord: 'PLAN', creditsLeftSuffix: 'credits left',
     fullNameLabel: 'Full Name', emailAddressLabel: 'Email Address',
-    appearanceTitle: 'Appearance', appearanceDesc: 'WyberAi uses dark mode for the best coding experience',
+    appearanceTitle: 'Appearance', appearanceDesc: 'Choose light or dark for WyberAi',
     appearanceDarkPill: 'Dark', languageTitle: 'Language', languageDesc: 'Show WyberAi in your language',
 
     // Billing
@@ -107,7 +107,7 @@ export const SETTINGS_STRINGS: Record<Locale, Record<string, string>> = {
     profileNameFallback: 'आपका नाम', fullNameInputPlaceholder: 'आपका नाम',
     planWord: 'प्लान', creditsLeftSuffix: 'क्रेडिट्स बचे हैं',
     fullNameLabel: 'पूरा नाम', emailAddressLabel: 'ईमेल एड्रेस',
-    appearanceTitle: 'अपीयरेंस', appearanceDesc: 'बेस्ट कोडिंग एक्सपीरियंस के लिए WyberAi डार्क मोड इस्तेमाल करता है',
+    appearanceTitle: 'अपीयरेंस', appearanceDesc: 'WyberAi के लिए लाइट या डार्क चुनें',
     appearanceDarkPill: 'डार्क', languageTitle: 'भाषा', languageDesc: 'WyberAi को अपनी भाषा में देखें',
 
     billingTitle: 'प्लान और बिलिंग', billingSub: 'अपनी सब्सक्रिप्शन, क्रेडिट्स और पेमेंट मेथड मैनेज करें।',
@@ -190,7 +190,7 @@ export const SETTINGS_STRINGS: Record<Locale, Record<string, string>> = {
     profileNameFallback: 'ನಿಮ್ಮ ಹೆಸರು', fullNameInputPlaceholder: 'ನಿಮ್ಮ ಹೆಸರು',
     planWord: 'ಪ್ಲಾನ್', creditsLeftSuffix: 'ಕ್ರೆಡಿಟ್‌ಗಳು ಉಳಿದಿವೆ',
     fullNameLabel: 'ಪೂರ್ಣ ಹೆಸರು', emailAddressLabel: 'ಇಮೇಲ್ ವಿಳಾಸ',
-    appearanceTitle: 'ಅಪಿಯರೆನ್ಸ್', appearanceDesc: 'ಉತ್ತಮ ಕೋಡಿಂಗ್ ಅನುಭವಕ್ಕಾಗಿ WyberAi ಡಾರ್ಕ್ ಮೋಡ್ ಬಳಸುತ್ತದೆ',
+    appearanceTitle: 'ಅಪಿಯರೆನ್ಸ್', appearanceDesc: 'WyberAi ಗಾಗಿ ಲೈಟ್ ಅಥವಾ ಡಾರ್ಕ್ ಆಯ್ಕೆಮಾಡಿ',
     appearanceDarkPill: 'ಡಾರ್ಕ್', languageTitle: 'ಭಾಷೆ', languageDesc: 'WyberAi ಅನ್ನು ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ನೋಡಿ',
 
     billingTitle: 'ಪ್ಲಾನ್ ಮತ್ತು ಬಿಲ್ಲಿಂಗ್', billingSub: 'ನಿಮ್ಮ ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್, ಕ್ರೆಡಿಟ್‌ಗಳು ಮತ್ತು ಪೇಮೆಂಟ್ ವಿಧಾನವನ್ನು ನಿರ್ವಹಿಸಿ.',
@@ -273,7 +273,7 @@ export const SETTINGS_STRINGS: Record<Locale, Record<string, string>> = {
     profileNameFallback: 'మీ పేరు', fullNameInputPlaceholder: 'మీ పేరు',
     planWord: 'ప్లాన్', creditsLeftSuffix: 'క్రెడిట్‌లు మిగిలి ఉన్నాయి',
     fullNameLabel: 'పూర్తి పేరు', emailAddressLabel: 'ఇమెయిల్ అడ్రస్',
-    appearanceTitle: 'అపియరెన్స్', appearanceDesc: 'ఉత్తమ కోడింగ్ అనుభవం కోసం WyberAi డార్క్ మోడ్ ఉపయోగిస్తుంది',
+    appearanceTitle: 'అపియరెన్స్', appearanceDesc: 'WyberAi కోసం లైట్ లేదా డార్క్ ఎంచుకోండి',
     appearanceDarkPill: 'డార్క్', languageTitle: 'భాష', languageDesc: 'WyberAiని మీ భాషలో చూడండి',
 
     billingTitle: 'ప్లాన్‌లు & బిల్లింగ్', billingSub: 'మీ సబ్‌స్క్రిప్షన్, క్రెడిట్‌లు మరియు పేమెంట్ విధానాన్ని నిర్వహించండి.',
@@ -356,7 +356,7 @@ export const SETTINGS_STRINGS: Record<Locale, Record<string, string>> = {
     profileNameFallback: 'உங்கள் பெயர்', fullNameInputPlaceholder: 'உங்கள் பெயர்',
     planWord: 'திட்டம்', creditsLeftSuffix: 'கிரெடிட்கள் மீதமுள்ளன',
     fullNameLabel: 'முழு பெயர்', emailAddressLabel: 'மின்னஞ்சல் முகவரி',
-    appearanceTitle: 'அப்பியரன்ஸ்', appearanceDesc: 'சிறந்த கோடிங் அனுபவத்திற்காக WyberAi டார்க் மோடைப் பயன்படுத்துகிறது',
+    appearanceTitle: 'அப்பியரன்ஸ்', appearanceDesc: 'WyberAi-க்கு லைட் அல்லது டார்க் தேர்வு செய்யுங்கள்',
     appearanceDarkPill: 'டார்க்', languageTitle: 'மொழி', languageDesc: 'WyberAi-ஐ உங்கள் மொழியில் காணுங்கள்',
 
     billingTitle: 'திட்டங்கள் & பில்லிங்', billingSub: 'உங்கள் சப்ஸ்கிரிப்ஷன், கிரெடிட்கள் மற்றும் பேமெண்ட் முறையை நிர்வகிக்கவும்.',

@@ -505,7 +505,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
               indicator was pure noise (user counted four at once). */}
         </div>
         <OwnKeySwitch />
-        <div style={{ position: 'relative' }}>
+        <div className="ed-balance" style={{ position: 'relative' }}>
           <button
             onClick={() => setShowCreditPopover(v => !v)}
             title={t('creditPopoverBalance')}
@@ -573,7 +573,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
             there, not a side effect of wanting to see your URL.
             flexShrink:0 is load-bearing on narrow screens — see comment above
             the icon cluster this button follows. */}
-        <button onClick={() => deployUrl ? setShowShareModal(true) : handleDeploy()} disabled={deploying || Object.keys(files).length < 2} className="app-btn app-sm" data-loading={deploying || undefined}>
+        <button onClick={() => deployUrl ? setShowShareModal(true) : handleDeploy()} disabled={deploying || Object.keys(files).length < 2} className="app-btn app-sm ed-publish" data-loading={deploying || undefined}>
           {deploying ? <><div style={{ width: 9, height: 9, border: '1.5px solid color-mix(in srgb, var(--app-text) 30%, transparent)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />{t('deploying')}{deploySecs ? ` ${deploySecs}s` : ''}…</> : republished ? t('updated') : deployUrl ? t('live') : tc('publish')}
         </button>
         <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}@keyframes spin{to{transform:rotate(360deg)}}`}</style>

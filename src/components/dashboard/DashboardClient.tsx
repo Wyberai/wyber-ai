@@ -725,7 +725,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                     left, IT was the thing getting clipped off, taking Web App and
                     Mobile with it and leaving no way to scroll back to them. Full
                     width + its own scroll box on mobile keeps every option reachable. */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: '3px 4px', borderRadius: 8, background: 'color-mix(in srgb, var(--app-text) 5%, transparent)', border: `1px solid ${BORDER}`, marginRight: isMobile ? undefined : 'auto', width: isMobile ? '100%' : undefined, flexWrap: isMobile ? 'wrap' : undefined, flexShrink: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: '3px 4px', borderRadius: 8, background: 'color-mix(in srgb, var(--app-text) 5%, transparent)', border: `1px solid ${BORDER}`, marginRight: isMobile ? undefined : 'auto', width: isMobile ? '100%' : undefined, ...(isMobile ? { display: 'grid', gridTemplateColumns: '1fr 1fr' } : {}), flexShrink: 0 }}>
                   {([
                     { mode: 'app' as const, label: t('webAppLabel'), color: 'var(--app-accent)', icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg> },
                     { mode: 'mobile' as const, label: t('mobileAppLabel'), color: 'var(--app-warn)', icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> },
@@ -742,7 +742,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                 <span style={{ fontSize: 12, color: credits <= 10 ? 'var(--app-bad)' : 'var(--app-text-3)', fontWeight: credits <= 10 ? 600 : 400 }}>{credits} {t('creditsWord')}</span>
                 {onOwnKey === false && credits < firstBuildPriceRange(buildMode).low
                   ? <Link href="/pricing" title={FIRST_BUILD_PRICE_NOTE} data-testid="build-short-of-credits" style={{ fontSize: 12, fontWeight: 600, color: 'var(--app-warn)' }}>A first build takes {firstBuildPriceText(buildMode)}. Add credits</Link>
-                  : <span title={FIRST_BUILD_PRICE_NOTE} style={{ fontSize: 12, color: 'var(--app-text-3)', whiteSpace: 'nowrap' }}>{onOwnKey === null ? '' : onOwnKey ? 'On your own key: 0 cr' : firstBuildPriceText(buildMode)} {onOwnKey === null ? '' : '·'} {t('enterToBuild')}</span>}
+                  : <span title={FIRST_BUILD_PRICE_NOTE} style={{ fontSize: 12, color: 'var(--app-text-3)', whiteSpace: 'nowrap' }}>{onOwnKey === null ? '' : onOwnKey ? 'On your own key: 0 cr' : firstBuildPriceText(buildMode)} {isMobile ? '' : onOwnKey === null ? '' : '·'} {isMobile ? '' : t('enterToBuild')}</span>}
                 <OwnKeySwitch />
                 <VoiceBuildButton size={26} surface="dashboard" disabled={creating}
                   onConfirm={({ prompt, type }) => { setPromptInput(prev => (prev.trim() ? prev.trim() + ' ' + prompt : prompt)); setBuildMode(type); setVoiceLockedType(true); textareaRef.current?.focus(); track('dashboard_voice_used', { length: prompt.length, type }); }} />
@@ -776,7 +776,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
           {visibleProjects.length > 0 ? (
             <>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                <h2 style={{ fontSize: 26, fontWeight: 640, letterSpacing: '-0.035em' }}>
+                <h2 style={{ fontSize: isMobile ? 21 : 26, fontWeight: 640, letterSpacing: '-0.035em', whiteSpace: 'nowrap' }}>
                   {view === 'app' ? 'Web Apps' : view === 'website' ? 'Websites' : view === 'saas' ? 'SaaS Projects' : view === 'mobile' ? t('mobileAppsHeading') : t('myProjectsHeading')}
                 </h2>
                 <div style={{ display: 'flex', gap: 8 }}>

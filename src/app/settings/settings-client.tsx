@@ -429,9 +429,9 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
   if (loading) return <div style={{ ...S.page, alignItems: 'center', justifyContent: 'center', fontSize: 14, color: 'var(--app-text-3)' }}>{tc('loading')}</div>;
 
   return (
-    <div style={S.page}>
+    <div style={S.page} className="set-page">
       {/* Sidebar */}
-      <div style={S.sidebar}>
+      <div style={S.sidebar} className="set-side">
         <a href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 32, textDecoration: 'none', color: 'inherit' }}>
           <WyberLogo markSize={22} wordmarkSize={14} />
         </a>
@@ -449,7 +449,7 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
       </div>
 
       {/* Main */}
-      <div style={S.main}>
+      <div style={S.main} className="set-main">
 
         {/* PROFILE */}
         {tab === 'profile' && <>
