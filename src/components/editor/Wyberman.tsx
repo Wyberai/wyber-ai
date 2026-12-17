@@ -43,7 +43,7 @@ function inlineFormat(text: string): ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*)/g)
   return parts.map((part, i) =>
     /^\*\*[^*]+\*\*$/.test(part)
-      ? <strong key={i} style={{ color: 'var(--ide-text, #fafafa)', fontWeight: 700 }}>{part.slice(2, -2)}</strong>
+      ? <strong key={i} style={{ color: 'var(--ide-text, var(--app-text))', fontWeight: 700 }}>{part.slice(2, -2)}</strong>
       : <span key={i}>{part}</span>
   )
 }
@@ -68,7 +68,7 @@ function renderMarkdown(text: string): ReactNode[] {
         const heading = l.trim().match(/^#{1,3}\s+(.*)/)
         return (
           <span key={i}>
-            {heading ? <strong style={{ color: 'var(--ide-text, #fafafa)', fontWeight: 700 }}>{inlineFormat(heading[1])}</strong> : inlineFormat(l)}
+            {heading ? <strong style={{ color: 'var(--ide-text, var(--app-text))', fontWeight: 700 }}>{inlineFormat(heading[1])}</strong> : inlineFormat(l)}
             {i < lines.length - 1 && <br />}
           </span>
         )
@@ -105,7 +105,7 @@ function WybermanIcon({ size = 24, mood = 'idle' }: { size?: number; mood?: 'idl
   const eyeColor = mood === 'alert' ? '#fca5a5' : '#fff'
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="#0EA5E9" />
+      <rect width="32" height="32" rx="9" fill="var(--app-accent)" />
       <path d="M7.5 15.5c0-3.3 2-5.8 4.7-5.8 2.3 0 4.1 1.9 4.3 4.4.2-2.5 2-4.4 4.3-4.4 2.7 0 4.7 2.5 4.7 5.8" stroke={eyeColor} strokeWidth="2.2" fill="none" strokeLinecap="round" />
       <circle cx="12.2" cy="16.6" r="1.7" fill={eyeColor} />
       <circle cx="19.8" cy="16.6" r="1.7" fill={eyeColor} />
@@ -441,7 +441,7 @@ function WybermanInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seoScan.phase, seoScan.report])
 
-  const statusColor = previewError ? (previewHealFailed ? 'var(--ide-red, #ef4444)' : 'var(--ide-amber, #f59e0b)') : 'var(--ide-green, #22c55e)'
+  const statusColor = previewError ? (previewHealFailed ? 'var(--ide-red, var(--app-bad))' : 'var(--ide-amber, var(--app-warn))') : 'var(--ide-green, var(--app-ok))'
   const statusLabel = previewError
     ? (previewHealFailed ? t('statusPreviewSnag') : (isGenerating ? t('statusBuildInProgress') : t('statusTryingSelfHeal')))
     : t('statusBuildHealthy')
@@ -460,8 +460,8 @@ function WybermanInner() {
           // Bottom-LEFT on every layout: on desktop the bottom-right is where the chat's send button is, and the bubble sat on top of it.
           position: 'fixed', bottom: isNarrow ? phoneBottom : 24, left: 20, zIndex: 400,
           width: 50, height: 50, borderRadius: '50%',
-          background: 'var(--bg-elevated, #18181F)', border: '1px solid var(--ide-border, #2A2A35)',
-          cursor: 'pointer', boxShadow: previewError && previewHealFailed ? '0 0 0 4px rgba(239,68,68,0.15), 0 4px 20px rgba(0,0,0,0.4)' : '0 4px 20px rgba(0,0,0,0.4)',
+          background: 'var(--bg-elevated, var(--app-raised))', border: '1px solid var(--ide-border, var(--app-raised))',
+          cursor: 'pointer', boxShadow: previewError && previewHealFailed ? '0 0 0 4px rgba(239,68,68,0.15), 0 4px 20px color-mix(in srgb, var(--app-bg) 40%, transparent)' : '0 4px 20px color-mix(in srgb, var(--app-bg) 40%, transparent)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           transition: 'transform 0.15s, box-shadow 0.3s',
           animation: open ? 'none' : 'wyberman-bob 3.2s ease-in-out infinite',
@@ -473,14 +473,14 @@ function WybermanInner() {
         data-wyberman-toggle
       >
         {open ? (
-          <span style={{ color: 'var(--ide-text, #EEEEF4)', fontSize: 16, fontWeight: 300 }}>✕</span>
+          <span style={{ color: 'var(--ide-text, var(--app-text))', fontSize: 16, fontWeight: 300 }}>✕</span>
         ) : (
           <>
             <WybermanIcon size={26} mood={mascotMood} />
             {previewError && (
               <span style={{
                 position: 'absolute', top: -2, right: -2, width: 12, height: 12, borderRadius: '50%',
-                background: statusColor, border: '2px solid var(--bg-elevated, #18181F)',
+                background: statusColor, border: '2px solid var(--bg-elevated, var(--app-raised))',
               }} />
             )}
           </>
@@ -490,13 +490,13 @@ function WybermanInner() {
       {compactAsking && (
         <div style={{
           position: 'fixed', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 401,
-          background: 'var(--bg-surface, #111116)', border: '1px solid var(--accent, #0EA5E9)',
+          background: 'var(--bg-surface, var(--app-surface))', border: '1px solid var(--accent, var(--app-accent))',
           borderRadius: 999, padding: '8px 14px', display: 'flex', alignItems: 'center', gap: 10,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.4)', fontFamily: 'var(--font-display)', fontSize: 12,
-          color: 'var(--ide-text, #EEEEF4)', maxWidth: 'calc(100vw - 40px)',
+          boxShadow: '0 8px 24px color-mix(in srgb, var(--app-bg) 40%, transparent)', fontFamily: 'var(--font-display)', fontSize: 12,
+          color: 'var(--ide-text, var(--app-text))', maxWidth: 'calc(100vw - 40px)',
         }}>
           <span>{t('tapElementHint')}</span>
-          <button onClick={toggleAskMode} style={{ background: 'transparent', border: 'none', color: 'var(--accent, #0EA5E9)', fontSize: 12, fontWeight: 700, cursor: 'pointer', padding: 0, flexShrink: 0 }}>{tc('cancel')}</button>
+          <button onClick={toggleAskMode} style={{ background: 'transparent', border: 'none', color: 'var(--accent, var(--app-accent))', fontSize: 12, fontWeight: 700, cursor: 'pointer', padding: 0, flexShrink: 0 }}>{tc('cancel')}</button>
         </div>
       )}
 
@@ -504,18 +504,18 @@ function WybermanInner() {
         <div style={{
           position: 'fixed', bottom: (isNarrow ? PHONE_REST : 24) + 62, left: 20, zIndex: 399,
           width: 360, maxWidth: 'calc(100vw - 40px)', height: 500, maxHeight: 'calc(100vh - 160px)',
-          background: 'var(--bg-surface, #111116)', border: '1px solid var(--ide-border, #2A2A35)',
+          background: 'var(--bg-surface, var(--app-surface))', border: '1px solid var(--ide-border, var(--app-raised))',
           borderRadius: 14, display: 'flex', flexDirection: 'column',
-          boxShadow: '0 20px 60px rgba(0,0,0,0.55)', fontFamily: 'var(--font-display)',
+          boxShadow: '0 20px 60px color-mix(in srgb, var(--app-bg) 55%, transparent)', fontFamily: 'var(--font-display)',
           animation: 'wyberman-in 0.15s ease',
         }}>
-          <div style={{ padding: '12px 14px', borderBottom: '1px solid var(--ide-border, #2A2A35)', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'linear-gradient(135deg,#0EA5E9,#0284C7)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <div style={{ padding: '12px 14px', borderBottom: '1px solid var(--ide-border, var(--app-raised))', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'linear-gradient(135deg,var(--app-accent),#0284C7)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <WybermanIcon size={22} mood={mascotMood} />
             </div>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ide-text, #EEEEF4)' }}>Wyberman</div>
-              <div style={{ fontSize: 11, color: 'var(--ide-text2, #7878A0)', display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ide-text, var(--app-text))' }}>Wyberman</div>
+              <div style={{ fontSize: 11, color: 'var(--ide-text2, var(--app-text-3))', display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 <div style={{ width: 6, height: 6, borderRadius: '50%', background: statusColor, flexShrink: 0 }} />
                 {statusLabel}
               </div>
@@ -526,17 +526,17 @@ function WybermanInner() {
             {messages.map((m, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start', gap: 6 }}>
                 {m.role === 'assistant' && (
-                  <div style={{ width: 20, height: 20, borderRadius: '50%', background: 'linear-gradient(135deg,#0EA5E9,#0284C7)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>
+                  <div style={{ width: 20, height: 20, borderRadius: '50%', background: 'linear-gradient(135deg,var(--app-accent),#0284C7)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>
                     <WybermanIcon size={14} mood="idle" />
                   </div>
                 )}
                 <div style={{
                   maxWidth: '80%', padding: '9px 12px', whiteSpace: m.role === 'user' ? 'pre-wrap' : 'normal',
                   borderRadius: m.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
-                  background: m.role === 'user' ? 'var(--accent, #0EA5E9)' : 'var(--bg-elevated, #18181F)',
-                  color: m.role === 'user' ? '#fff' : 'var(--ide-text, #EEEEF4)',
+                  background: m.role === 'user' ? 'var(--accent, var(--app-accent))' : 'var(--bg-elevated, var(--app-raised))',
+                  color: m.role === 'user' ? 'var(--app-on-solid)' : 'var(--ide-text, var(--app-text))',
                   fontSize: 13, lineHeight: 1.55,
-                  border: m.role === 'assistant' ? '1px solid var(--ide-border, #2A2A35)' : 'none',
+                  border: m.role === 'assistant' ? '1px solid var(--ide-border, var(--app-raised))' : 'none',
                 }}>
                   {m.content ? (m.role === 'assistant' ? renderMarkdown(m.content) : m.content) : <span style={{ opacity: 0.4 }}>●●●</span>}
                 </div>
@@ -544,99 +544,99 @@ function WybermanInner() {
             ))}
 
             {fixStatus === 'looking' && (
-              <div style={{ fontSize: 12, color: 'var(--ide-text2, #7878A0)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ fontSize: 12, color: 'var(--ide-text2, var(--app-text-3))', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span style={{ animation: 'wyberman-spin 0.8s linear infinite', display: 'inline-block' }}>⟳</span> {t('lookingAtCodeMessage')}
               </div>
             )}
 
             {proposedFix && (
-              <div style={{ border: '1px solid var(--ide-border, #2A2A35)', borderRadius: 10, overflow: 'hidden' }}>
-                <div style={{ padding: '8px 10px', fontSize: 12, fontWeight: 600, color: 'var(--ide-text, #EEEEF4)', background: 'var(--bg-elevated, #18181F)' }}>
+              <div style={{ border: '1px solid var(--ide-border, var(--app-raised))', borderRadius: 10, overflow: 'hidden' }}>
+                <div style={{ padding: '8px 10px', fontSize: 12, fontWeight: 600, color: 'var(--ide-text, var(--app-text))', background: 'var(--bg-elevated, var(--app-raised))' }}>
                   {t('proposedFixLabel')} {proposedFix.diffs.length} {proposedFix.diffs.length !== 1 ? t('filesUnit') : t('fileUnit')}
                 </div>
                 <div style={{ maxHeight: 200, overflow: 'auto', padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {proposedFix.diffs.map(d => (
                     <div key={d.path}>
-                      <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--ide-text2, #7878A0)', marginBottom: 3 }}>{d.path}{d.isNewFile ? ` ${t('newFileSuffix')}` : ''}</div>
+                      <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--ide-text2, var(--app-text-3))', marginBottom: 3 }}>{d.path}{d.isNewFile ? ` ${t('newFileSuffix')}` : ''}</div>
                       <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, lineHeight: 1.5, borderRadius: 6, overflow: 'hidden' }}>
                         {d.removed.map((l, i) => (
-                          <div key={'r' + i} style={{ background: 'rgba(239,68,68,0.12)', color: '#fca5a5', padding: '0 6px', whiteSpace: 'pre' }}>- {l}</div>
+                          <div key={'r' + i} style={{ background: 'rgba(239,68,68,0.12)', color: 'var(--app-bad)', padding: '0 6px', whiteSpace: 'pre' }}>- {l}</div>
                         ))}
                         {d.removedMore > 0 && <div style={{ color: 'var(--ide-text3, #44445A)', padding: '0 6px' }}>… +{d.removedMore} {t('moreRemovedSuffix')}</div>}
                         {d.added.map((l, i) => (
-                          <div key={'a' + i} style={{ background: 'rgba(34,197,94,0.12)', color: '#86efac', padding: '0 6px', whiteSpace: 'pre' }}>+ {l}</div>
+                          <div key={'a' + i} style={{ background: 'rgba(34,197,94,0.12)', color: 'var(--app-ok)', padding: '0 6px', whiteSpace: 'pre' }}>+ {l}</div>
                         ))}
                         {d.addedMore > 0 && <div style={{ color: 'var(--ide-text3, #44445A)', padding: '0 6px' }}>… +{d.addedMore} {t('moreAddedSuffix')}</div>}
                       </div>
                     </div>
                   ))}
                 </div>
-                <div style={{ display: 'flex', gap: 8, padding: '8px 10px', borderTop: '1px solid var(--ide-border, #2A2A35)' }}>
-                  <button onClick={applyProposedFix} disabled={isGenerating} style={{ flex: 1, padding: '7px 10px', borderRadius: 7, fontSize: 12, fontWeight: 600, background: 'var(--accent, #0EA5E9)', color: '#fff', border: 'none', cursor: isGenerating ? 'default' : 'pointer', opacity: isGenerating ? 0.5 : 1 }}>{t('applyFixButton')}</button>
-                  <button onClick={discardProposedFix} style={{ padding: '7px 10px', borderRadius: 7, fontSize: 12, fontWeight: 600, background: 'transparent', color: 'var(--ide-text2, #7878A0)', border: '1px solid var(--ide-border, #2A2A35)', cursor: 'pointer' }}>{t('discardButton')}</button>
+                <div style={{ display: 'flex', gap: 8, padding: '8px 10px', borderTop: '1px solid var(--ide-border, var(--app-raised))' }}>
+                  <button onClick={applyProposedFix} disabled={isGenerating} style={{ flex: 1, padding: '7px 10px', borderRadius: 7, fontSize: 12, fontWeight: 600, background: 'var(--accent, var(--app-accent))', color: 'var(--app-text)', border: 'none', cursor: isGenerating ? 'default' : 'pointer', opacity: isGenerating ? 0.5 : 1 }}>{t('applyFixButton')}</button>
+                  <button onClick={discardProposedFix} style={{ padding: '7px 10px', borderRadius: 7, fontSize: 12, fontWeight: 600, background: 'transparent', color: 'var(--ide-text2, var(--app-text-3))', border: '1px solid var(--ide-border, var(--app-raised))', cursor: 'pointer' }}>{t('discardButton')}</button>
                 </div>
               </div>
             )}
 
             {secScan.phase !== 'idle' && (
-              <div style={{ border: '1px solid var(--ide-border, #2A2A35)', borderRadius: 8, overflow: 'hidden' }}>
-                <div style={{ padding: '7px 10px', fontSize: 11.5, fontWeight: 700, color: 'var(--ide-text, #EEEEF4)', background: 'var(--bg-elevated, #18181F)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ border: '1px solid var(--ide-border, var(--app-raised))', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ padding: '7px 10px', fontSize: 11.5, fontWeight: 700, color: 'var(--ide-text, var(--app-text))', background: 'var(--bg-elevated, var(--app-raised))', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span>{secScan.phase === 'preview' ? t('willCheckAllLabel') : secScan.phase === 'scanning' ? t('scanningAppMessage') : t('runSecurityCheckLabel')}</span>
                   {secScan.phase === 'done' && secScan.report && (
-                    <span style={{ fontWeight: 700, color: secScan.report.score >= 85 ? '#34D399' : secScan.report.score >= 50 ? '#F5A623' : '#F0524B' }}>{secScan.report.score}/100</span>
+                    <span style={{ fontWeight: 700, color: secScan.report.score >= 85 ? 'var(--app-ok)' : secScan.report.score >= 50 ? 'var(--app-warn)' : 'var(--app-bad)' }}>{secScan.report.score}/100</span>
                   )}
                 </div>
                 <div style={{ maxHeight: 220, overflow: 'auto', padding: '8px 10px' }}>
                   <BeastScanChecklist items={SECURITY_BEAST_CHECKLIST} results={secScan.results} revealCount={secScan.revealCount} phase={secScan.phase} compact />
                 </div>
                 {secScan.phase === 'preview' && (
-                  <div style={{ display: 'flex', gap: 8, padding: '8px 10px', borderTop: '1px solid var(--ide-border, #2A2A35)' }}>
-                    <button onClick={goAheadSecurity} style={{ flex: 1, padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, background: '#F0524B', color: '#03111c', border: 'none', cursor: 'pointer' }}>
+                  <div style={{ display: 'flex', gap: 8, padding: '8px 10px', borderTop: '1px solid var(--ide-border, var(--app-raised))' }}>
+                    <button onClick={goAheadSecurity} style={{ flex: 1, padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, background: 'var(--app-bad)', color: 'var(--app-on-solid)', border: 'none', cursor: 'pointer' }}>
                       {t('goAheadChargeCreditsButton').replace('{cost}', String(SECURITY_SCAN_COST))}
                     </button>
-                    <button onClick={secScan.cancelPreview} style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600, background: 'transparent', color: 'var(--ide-text2, #7878A0)', border: '1px solid var(--ide-border, #2A2A35)', cursor: 'pointer' }}>{tc('cancel')}</button>
+                    <button onClick={secScan.cancelPreview} style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600, background: 'transparent', color: 'var(--ide-text2, var(--app-text-3))', border: '1px solid var(--ide-border, var(--app-raised))', cursor: 'pointer' }}>{tc('cancel')}</button>
                   </div>
                 )}
                 {secScan.phase === 'done' && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 10px', borderTop: '1px solid var(--ide-border, #2A2A35)' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 10px', borderTop: '1px solid var(--ide-border, var(--app-raised))' }}>
                     {secScan.report && secScan.report.checks.some(c => c.status !== 'pass') && (
-                      <button onClick={applyAllFixesSecurity} style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, background: '#F0524B', color: '#03111c', border: 'none', cursor: 'pointer' }}>
+                      <button onClick={applyAllFixesSecurity} style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, background: 'var(--app-bad)', color: 'var(--app-on-solid)', border: 'none', cursor: 'pointer' }}>
                         {'\u{1F527}'} Apply all fixes ({secScan.report.checks.filter(c => c.status !== 'pass').length})
                       </button>
                     )}
-                    <button onClick={secScan.reset} style={{ width: '100%', padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600, background: 'transparent', color: 'var(--ide-text2, #7878A0)', border: '1px solid var(--ide-border, #2A2A35)', cursor: 'pointer' }}>{tc('done')}</button>
+                    <button onClick={secScan.reset} style={{ width: '100%', padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600, background: 'transparent', color: 'var(--ide-text2, var(--app-text-3))', border: '1px solid var(--ide-border, var(--app-raised))', cursor: 'pointer' }}>{tc('done')}</button>
                   </div>
                 )}
               </div>
             )}
 
             {seoScan.phase !== 'idle' && (
-              <div style={{ border: '1px solid var(--ide-border, #2A2A35)', borderRadius: 8, overflow: 'hidden' }}>
-                <div style={{ padding: '7px 10px', fontSize: 11.5, fontWeight: 700, color: 'var(--ide-text, #EEEEF4)', background: 'var(--bg-elevated, #18181F)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ border: '1px solid var(--ide-border, var(--app-raised))', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ padding: '7px 10px', fontSize: 11.5, fontWeight: 700, color: 'var(--ide-text, var(--app-text))', background: 'var(--bg-elevated, var(--app-raised))', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span>{seoScan.phase === 'preview' ? t('willCheckAllLabel') : seoScan.phase === 'scanning' ? t('scanningSeoMessage') : t('runSeoCheckLabel')}</span>
                   {seoScan.phase === 'done' && seoScan.report && (
-                    <span style={{ fontWeight: 700, color: seoScan.report.score >= 85 ? '#34D399' : seoScan.report.score >= 50 ? '#F5A623' : '#F0524B' }}>{seoScan.report.score}/100</span>
+                    <span style={{ fontWeight: 700, color: seoScan.report.score >= 85 ? 'var(--app-ok)' : seoScan.report.score >= 50 ? 'var(--app-warn)' : 'var(--app-bad)' }}>{seoScan.report.score}/100</span>
                   )}
                 </div>
                 <div style={{ maxHeight: 220, overflow: 'auto', padding: '8px 10px' }}>
                   <BeastScanChecklist items={SEO_BEAST_CHECKLIST} results={seoScan.results} revealCount={seoScan.revealCount} phase={seoScan.phase} compact />
                 </div>
                 {seoScan.phase === 'preview' && (
-                  <div style={{ display: 'flex', gap: 8, padding: '8px 10px', borderTop: '1px solid var(--ide-border, #2A2A35)' }}>
-                    <button onClick={goAheadSeo} style={{ flex: 1, padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, background: 'var(--accent, #0EA5E9)', color: '#fff', border: 'none', cursor: 'pointer' }}>
+                  <div style={{ display: 'flex', gap: 8, padding: '8px 10px', borderTop: '1px solid var(--ide-border, var(--app-raised))' }}>
+                    <button onClick={goAheadSeo} style={{ flex: 1, padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, background: 'var(--accent, var(--app-accent))', color: 'var(--app-text)', border: 'none', cursor: 'pointer' }}>
                       {t('goAheadChargeCreditsButton').replace('{cost}', String(SEO_SCAN_COST))}
                     </button>
-                    <button onClick={seoScan.cancelPreview} style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600, background: 'transparent', color: 'var(--ide-text2, #7878A0)', border: '1px solid var(--ide-border, #2A2A35)', cursor: 'pointer' }}>{tc('cancel')}</button>
+                    <button onClick={seoScan.cancelPreview} style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600, background: 'transparent', color: 'var(--ide-text2, var(--app-text-3))', border: '1px solid var(--ide-border, var(--app-raised))', cursor: 'pointer' }}>{tc('cancel')}</button>
                   </div>
                 )}
                 {seoScan.phase === 'done' && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 10px', borderTop: '1px solid var(--ide-border, #2A2A35)' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 10px', borderTop: '1px solid var(--ide-border, var(--app-raised))' }}>
                     {seoScan.report && seoScan.report.checks.some(c => c.status !== 'pass') && (
-                      <button onClick={applyAllFixesSeo} style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, background: 'var(--accent, #0EA5E9)', color: '#fff', border: 'none', cursor: 'pointer' }}>
+                      <button onClick={applyAllFixesSeo} style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, background: 'var(--accent, var(--app-accent))', color: 'var(--app-text)', border: 'none', cursor: 'pointer' }}>
                         {'\u{1F527}'} Apply all fixes ({seoScan.report.checks.filter(c => c.status !== 'pass').length})
                       </button>
                     )}
-                    <button onClick={seoScan.reset} style={{ width: '100%', padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600, background: 'transparent', color: 'var(--ide-text2, #7878A0)', border: '1px solid var(--ide-border, #2A2A35)', cursor: 'pointer' }}>{tc('done')}</button>
+                    <button onClick={seoScan.reset} style={{ width: '100%', padding: '6px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600, background: 'transparent', color: 'var(--ide-text2, var(--app-text-3))', border: '1px solid var(--ide-border, var(--app-raised))', cursor: 'pointer' }}>{tc('done')}</button>
                   </div>
                 )}
               </div>
@@ -649,14 +649,14 @@ function WybermanInner() {
               <button
                 onClick={() => send(t('whatDoesErrorMeanMessage'))}
                 disabled={loading}
-                style={{ flex: 1, padding: '8px 10px', borderRadius: 8, fontSize: 12, fontWeight: 600, background: 'var(--accent-dim, rgba(14,165,233,0.15))', color: 'var(--accent, #0EA5E9)', border: '1px solid var(--accent-glow, rgba(14,165,233,0.12))', cursor: loading ? 'default' : 'pointer' }}
+                style={{ flex: 1, padding: '8px 10px', borderRadius: 8, fontSize: 12, fontWeight: 600, background: 'var(--accent-dim, rgba(14,165,233,0.15))', color: 'var(--accent, var(--app-accent))', border: '1px solid var(--accent-glow, rgba(14,165,233,0.12))', cursor: loading ? 'default' : 'pointer' }}
               >
                 {t('explainErrorButton')}
               </button>
               <button
                 onClick={() => runAutoFix(previewError)}
                 disabled={isGenerating}
-                style={{ flex: 1, padding: '8px 10px', borderRadius: 8, fontSize: 12, fontWeight: 600, background: 'var(--accent, #0EA5E9)', color: '#fff', border: 'none', cursor: isGenerating ? 'default' : 'pointer', opacity: isGenerating ? 0.5 : 1 }}
+                style={{ flex: 1, padding: '8px 10px', borderRadius: 8, fontSize: 12, fontWeight: 600, background: 'var(--accent, var(--app-accent))', color: 'var(--app-text)', border: 'none', cursor: isGenerating ? 'default' : 'pointer', opacity: isGenerating ? 0.5 : 1 }}
               >
                 {t('fixItForMeButton')}
               </button>
@@ -669,7 +669,7 @@ function WybermanInner() {
                 onClick={toggleAskMode}
                 style={{
                   fontSize: 11, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer',
-                  color: askModeActive ? 'var(--accent, #0EA5E9)' : 'var(--ide-text2, #7878A0)',
+                  color: askModeActive ? 'var(--accent, var(--app-accent))' : 'var(--ide-text2, var(--app-text-3))',
                   textDecoration: 'underline', textUnderlineOffset: 2, fontWeight: askModeActive ? 700 : 400,
                 }}
               >
@@ -678,21 +678,21 @@ function WybermanInner() {
               <button
                 onClick={startSecurityScan}
                 disabled={isGenerating || secScan.phase !== 'idle'}
-                style={{ fontSize: 11, color: 'var(--ide-text2, #7878A0)', background: 'transparent', border: 'none', cursor: isGenerating || secScan.phase !== 'idle' ? 'default' : 'pointer', padding: 0, textDecoration: 'underline', textUnderlineOffset: 2 }}
+                style={{ fontSize: 11, color: 'var(--ide-text2, var(--app-text-3))', background: 'transparent', border: 'none', cursor: isGenerating || secScan.phase !== 'idle' ? 'default' : 'pointer', padding: 0, textDecoration: 'underline', textUnderlineOffset: 2 }}
               >
                 {t('runSecurityCheckLabel')}
               </button>
               <button
                 onClick={startSeoScan}
                 disabled={isGenerating || seoScan.phase !== 'idle'}
-                style={{ fontSize: 11, color: 'var(--ide-text2, #7878A0)', background: 'transparent', border: 'none', cursor: isGenerating || seoScan.phase !== 'idle' ? 'default' : 'pointer', padding: 0, textDecoration: 'underline', textUnderlineOffset: 2 }}
+                style={{ fontSize: 11, color: 'var(--ide-text2, var(--app-text-3))', background: 'transparent', border: 'none', cursor: isGenerating || seoScan.phase !== 'idle' ? 'default' : 'pointer', padding: 0, textDecoration: 'underline', textUnderlineOffset: 2 }}
               >
                 {t('runSeoCheckLabel')}
               </button>
             </div>
           </div>
 
-          <div style={{ padding: '10px 12px', borderTop: '1px solid var(--ide-border, #2A2A35)', display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+          <div style={{ padding: '10px 12px', borderTop: '1px solid var(--ide-border, var(--app-raised))', display: 'flex', gap: 8, alignItems: 'flex-end' }}>
             <textarea
               ref={inputRef}
               value={input}
@@ -700,13 +700,13 @@ function WybermanInner() {
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
               placeholder={t('askWybermanPlaceholder')}
               rows={1}
-              style={{ flex: 1, padding: '8px 10px', borderRadius: 10, border: '1px solid var(--ide-border, #2A2A35)', background: 'var(--bg-elevated, #18181F)', color: 'var(--ide-text, #EEEEF4)', fontSize: 13, resize: 'none', outline: 'none', fontFamily: 'inherit', maxHeight: 80, overflowY: 'auto' }}
+              style={{ flex: 1, padding: '8px 10px', borderRadius: 10, border: '1px solid var(--ide-border, var(--app-raised))', background: 'var(--bg-elevated, var(--app-raised))', color: 'var(--ide-text, var(--app-text))', fontSize: 13, resize: 'none', outline: 'none', fontFamily: 'inherit', maxHeight: 80, overflowY: 'auto' }}
             />
             <button
               onClick={() => send()}
               disabled={!input.trim() || loading}
               aria-label={t('sendMessageAriaLabel')}
-              style={{ width: 32, height: 32, borderRadius: '50%', border: 'none', background: input.trim() && !loading ? 'var(--accent, #0EA5E9)' : 'var(--bg-elevated, #18181F)', color: '#fff', cursor: input.trim() && !loading ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 14 }}
+              style={{ width: 32, height: 32, borderRadius: '50%', border: 'none', background: input.trim() && !loading ? 'var(--accent, var(--app-accent))' : 'var(--bg-elevated, var(--app-raised))', color: 'var(--app-text)', cursor: input.trim() && !loading ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 14 }}
             >
               {loading ? '●' : '↑'}
             </button>

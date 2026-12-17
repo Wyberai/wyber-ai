@@ -4,6 +4,15 @@ import { resolveRegion, isOwnerPreview } from '@/lib/region'
 import { resolveHeroSegment } from '@/lib/hero-segments'
 import { buildPrior } from '@/lib/intent/prior'
 import { intentExperimentOn, decodeXp, XP_COOKIE } from '@/lib/intent/experiment'
+import '@/styles/refresh.css'
+import '@/styles/refresh-journey.css'
+import '@/styles/refresh-theatre.css'
+import '@/styles/refresh-wall.css'
+import '@/styles/refresh-bento.css'
+import '@/styles/refresh-open.css'
+import '@/styles/refresh-extras.css'
+import { resolveHomePersonal } from '@/lib/home-personal'
+import { RefreshPage } from '@/components/refresh/RefreshPage'
 import { HomeClient } from './HomeClient'
 import { HomeSwitch } from '@/components/signal/HomeSwitch'
 import { SignalFrame } from '@/components/signal/SignalFrame'
@@ -23,7 +32,7 @@ import { getTopGalleryApps, getFeaturedUserBuilds } from '@/lib/homepage-gallery
 export const dynamic = 'force-dynamic'
 export const runtime = 'edge'
 
-export default async function HomePage({
+async function LegacyHomePage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -90,6 +99,20 @@ export default async function HomePage({
     <>
       {signalOn ? <HomeSwitch signal={<SignalFrame><SignalHome usd={currency !== 'INR'} /></SignalFrame>} legacy={legacy} /> : legacy}
       {owner && <OwnerRegionSwitcher current={currency} />}
+    </>
+  )
+}
+
+// The homepage is the refreshed design (src/components/refresh). The previous, personalised homepage (regional pricing, adaptive
+// hero, intent doors) is kept as LegacyHomePage and is shown with /?legacy=1 while the two are compared.
+export default async function HomePage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await props.searchParams
+  if (sp.legacy === '1') return LegacyHomePage({ searchParams: Promise.resolve(sp) })
+  const personal = await resolveHomePersonal(sp)
+  return (
+    <>
+      <RefreshPage variant="plan" personal={personal} />
+      {personal.owner && <OwnerRegionSwitcher current={personal.currency} />}
     </>
   )
 }

@@ -1,0 +1,18 @@
+/*
+ * Skin 2027-01-preview: a worked example of how small a monthly skin is. Cooler paper, a green accent, sharper corners and
+ * an Instrument Sans wordmark. Nothing else changes: layout, motion, content and every component are shared.
+ * Preview it on any refreshed page with ?skin=2027-01-preview. Make it live by setting ACTIVE_SKIN in src/ui/skin.ts.
+ */
+.rf[data-skin="2027-01-preview"] {
+  --rf-paper: light-dark(oklch(.96 .01 150), oklch(.18 .012 160));
+  --rf-paper2: light-dark(oklch(.93 .016 150), oklch(.225 .014 160));
+  --rf-card: light-dark(oklch(.985 .006 150), oklch(.25 .014 160));
+  --rf-ink: light-dark(oklch(.2 .02 165), oklch(.94 .015 150));
+  --rf-blue: light-dark(oklch(.5 .13 155), oklch(.8 .15 155));
+  --rf-slab: oklch(.17 .02 165);
+  --rf-logo-font: 'Instrument Sans', var(--rf-text);
+  --rf-logo-weight: 650;
+  --rf-r-md: 8px;
+  --rf-r-lg: 12px;
+  --rf-r-xl: 18px;
+}

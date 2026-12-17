@@ -4,6 +4,8 @@ import { getT } from '@/lib/i18n/getT'
 import { localePath } from '@/lib/i18n/hreflang'
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales'
 import { VS_TEMPLATE_STRINGS } from '@/lib/i18n/dict/vs-template'
+import { Navbar } from '@/components/shared/Navbar';
+import { Footer } from '@/components/shared/Footer';
 
 export interface CompRow {
   feature: string
@@ -99,22 +101,14 @@ export function VsPageTemplate({
   }
 
   return (
-    <div lang={locale} style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
+    <div lang={locale} style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
       {/* Nav */}
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}`, position: 'sticky', top: 0, zIndex: 100, background: 'rgba(9,9,11,0.9)', backdropFilter: 'blur(16px)' }}>
-        <Link href={lp('/')} style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}>
-          <WyberLogo markSize={22} wordmarkSize={14} />
-        </Link>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <Link href={lp('/vs')} style={{ fontSize: 12, color: s.muted, textDecoration: 'none', fontWeight: 500 }}>{t('allComparisons')}</Link>
-          <Link href={lp('/signup')} style={{ padding: '7px 16px', borderRadius: 8, background: s.sky, color: '#03111c', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>{t('tryFree')}</Link>
-        </div>
-      </nav>
+      <Navbar />
 
       <div style={{ maxWidth: 900, margin: '0 auto', padding: 'clamp(40px,6vw,72px) clamp(16px,4vw,48px)' }}>
 
@@ -149,13 +143,13 @@ export function VsPageTemplate({
             doesn't have at all (see the comparison row below), not just a minor edge. */}
         {securityStats && (
           <section aria-labelledby="security-callout-heading" style={{ marginBottom: 32, background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: 14, padding: 'clamp(20px,3vw,32px)' }}>
-            <h2 id="security-callout-heading" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(15px,2vw,20px)', fontWeight: 800, letterSpacing: '-0.02em', marginBottom: 8, margin: '0 0 8px', color: '#fbbf24' }}>
+            <h2 id="security-callout-heading" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(15px,2vw,20px)', fontWeight: 800, letterSpacing: '-0.02em', marginBottom: 8, margin: '0 0 8px', color: 'var(--app-warn)' }}>
               {t('securityGapHeading').replace('{competitor}', competitorName)}
             </h2>
             <p style={{ fontSize: 13, color: s.muted, marginBottom: 10, lineHeight: 1.65 }}>
               {t('securityGapBody').replace(/{competitor}/g, competitorName)}
             </p>
-            <p style={{ fontSize: 13, color: '#fbbf24', fontWeight: 700, margin: 0 }}>
+            <p style={{ fontSize: 13, color: 'var(--app-warn)', fontWeight: 700, margin: 0 }}>
               {t('securityStatsLine').replace('{totalScans}', securityStats.totalScans.toLocaleString()).replace('{cleanPct}', String(securityStats.cleanPct))}
             </p>
           </section>
@@ -192,10 +186,10 @@ export function VsPageTemplate({
               <div style={{ padding: '12px 16px', fontSize: 11, fontWeight: 700, color: s.muted, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{competitorName}</div>
             </div>
             {rows.map((row, i) => (
-              <div key={row.feature} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', borderBottom: i < rows.length - 1 ? `1px solid rgba(255,255,255,0.04)` : 'none', background: row.winner === 'wyber' ? 'rgba(14,165,233,0.03)' : row.winner === 'other' ? 'rgba(255,255,255,0.02)' : 'transparent' }} role="row">
+              <div key={row.feature} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', borderBottom: i < rows.length - 1 ? `1px solid color-mix(in srgb, var(--app-text) 4%, transparent)` : 'none', background: row.winner === 'wyber' ? 'rgba(14,165,233,0.03)' : row.winner === 'other' ? 'color-mix(in srgb, var(--app-text) 2%, transparent)' : 'transparent' }} role="row">
                 <div style={{ padding: '11px 16px', fontSize: 13, color: s.muted }}>{row.feature}</div>
                 <div style={{ padding: '11px 16px', fontSize: 13, fontWeight: row.winner === 'wyber' ? 700 : 400, color: row.winner === 'wyber' ? s.sky : s.text }}>{row.wyber}</div>
-                <div style={{ padding: '11px 16px', fontSize: 13, fontWeight: row.winner === 'other' ? 700 : 400, color: row.winner === 'other' ? '#fafafa' : s.muted }}>{row.other}</div>
+                <div style={{ padding: '11px 16px', fontSize: 13, fontWeight: row.winner === 'other' ? 700 : 400, color: row.winner === 'other' ? 'var(--app-text)' : s.muted }}>{row.other}</div>
               </div>
             ))}
           </div>
@@ -228,7 +222,7 @@ export function VsPageTemplate({
         <section style={{ textAlign: 'center', padding: 'clamp(24px,4vw,40px)', background: s.card, borderRadius: 14, border: `1px solid ${s.border}` }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, marginBottom: 8, margin: '0 0 8px' }}>{t('ctaHeading')}</h2>
           <p style={{ fontSize: 14, color: s.muted, marginBottom: 20 }}>{t('ctaBody')}</p>
-          <Link href={lp('/signup')} style={{ display: 'inline-block', padding: '12px 28px', borderRadius: 10, background: s.sky, color: '#03111c', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+          <Link href={lp('/signup')} style={{ display: 'inline-block', padding: '12px 28px', borderRadius: 10, background: s.sky, color: 'var(--app-on-solid)', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
             {t('ctaButton')}
           </Link>
         </section>
@@ -249,6 +243,7 @@ export function VsPageTemplate({
       </div>
 
       <style>{` details summary::-webkit-details-marker { display: none; } details[open] summary span { transform: rotate(45deg); display: inline-block; }`}</style>
+    <Footer />
     </div>
   )
 }

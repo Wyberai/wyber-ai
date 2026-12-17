@@ -28,7 +28,7 @@ export function WyberEdge({
         d={edgePath}
         fill="none"
         strokeWidth={selected ? 2.5 : 2}
-        stroke={selected ? '#38bdf8' : '#0EA5E9'}
+        stroke={selected ? 'var(--app-accent)' : 'var(--app-accent)'}
         strokeLinecap="round"
         strokeDasharray={selected ? 'none' : '8 4'}
         style={{
@@ -39,7 +39,7 @@ export function WyberEdge({
       />
 
       {/* Animated data flow dot */}
-      <circle r="3" fill="#0EA5E9" opacity="0.9">
+      <circle r="3" fill="var(--app-accent)" opacity="0.9">
         <animateMotion dur="2s" repeatCount="indefinite" path={edgePath} />
       </circle>
 
@@ -50,13 +50,13 @@ export function WyberEdge({
             style={{
               position: 'absolute',
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
-              background: 'rgba(9,9,11,0.9)',
+              background: 'color-mix(in srgb, var(--app-surface) 90%, transparent)',
               border: '1px solid rgba(14,165,233,0.3)',
               borderRadius: 6,
               padding: '2px 8px',
               fontSize: 10,
               fontWeight: 700,
-              color: '#0EA5E9',
+              color: 'var(--app-accent)',
               pointerEvents: 'all',
               fontFamily: 'var(--font-display)',
               letterSpacing: '0.04em',
@@ -92,7 +92,7 @@ export function WyberMarkerDefs() {
           orient="auto"
           markerUnits="strokeWidth"
         >
-          <path d="M0,0 L0,6 L9,3 z" fill="#0EA5E9" />
+          <path d="M0,0 L0,6 L9,3 z" fill="var(--app-accent)" />
         </marker>
         <marker
           id="wyber-arrow-selected"
@@ -103,7 +103,7 @@ export function WyberMarkerDefs() {
           orient="auto"
           markerUnits="strokeWidth"
         >
-          <path d="M0,0 L0,6 L9,3 z" fill="#38bdf8" />
+          <path d="M0,0 L0,6 L9,3 z" fill="var(--app-accent)" />
         </marker>
       </defs>
     </svg>

@@ -25,11 +25,11 @@ export function StripClient({ id, href, until, children }: { id: string; href: s
     try { localStorage.setItem(`wyber-strip-${id}`, String(Date.now())) } catch { /* private window */ }
   }
   return (
-    <div style={{ position: 'relative', background: 'var(--sg-soft, rgba(14,165,233,0.12))', borderBottom: '1px solid rgba(14,165,233,0.35)' }}>
-      <Link href={href} style={{ display: 'block', textAlign: 'center', padding: '9px 44px 9px 16px', fontSize: 13, fontWeight: 600, color: 'var(--sg-hot, #38bdf8)', textDecoration: 'none' }}>
-        {children} <span style={{ color: 'var(--sg-brand, #0ea5e9)' }}>→</span>
+    <div style={{ position: 'relative', background: 'var(--sg-ink, #15130f)', borderBottom: '1px solid var(--sg-line)' }}>
+      <Link href={href} style={{ display: 'block', textAlign: 'center', padding: '9px 44px 9px 16px', fontSize: 13, fontWeight: 600, color: 'var(--sg-bg, #f3efe5)', textDecoration: 'none', fontFamily: 'var(--font-sans)' }}>
+        {children} <span aria-hidden="true">→</span>
       </Link>
-      <button type="button" onClick={dismiss} aria-label="Dismiss this announcement" style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 28, height: 28, borderRadius: 14, border: 'none', background: 'transparent', color: 'var(--sg-hot, #38bdf8)', fontSize: 16, lineHeight: 1, cursor: 'pointer' }}>×</button>
+      <button type="button" onClick={dismiss} aria-label="Dismiss this announcement" style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 28, height: 28, borderRadius: 14, border: 'none', background: 'transparent', color: 'var(--sg-bg, #f3efe5)', fontSize: 16, lineHeight: 1, cursor: 'pointer' }}>×</button>
     </div>
   )
 }

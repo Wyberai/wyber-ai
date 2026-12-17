@@ -100,7 +100,7 @@ export const CLOUD_ICON_ACCENT = (
     />
     <defs>
       <linearGradient id="rpCloudGrad" x1="2" y1="4" x2="20" y2="19" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#60a5fa" />
+        <stop stopColor="var(--app-accent)" />
         <stop offset="1" stopColor="#2563eb" />
       </linearGradient>
     </defs>
@@ -238,13 +238,13 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
   };
 
   return (
-    <div style={{ display: 'flex', height: '100%', background: 'var(--bg-base)', borderLeft: '1px solid var(--ide-border)' }}>
+    <div style={{ display: 'flex', height: '100%', background: 'transparent' }}>
       {/* Icon sidebar */}
-      <div style={{ width: 44, flexShrink: 0, position: 'relative' }}>
-      <div role="navigation" aria-label="Panels"
+      <div style={{ width: 56, flexShrink: 0, position: 'relative' }}>
+      <div role="navigation" aria-label="Panels" className="ed-dock"
         onMouseEnter={() => { namesTimer.current = setTimeout(() => setNamed(true), 350); }}
         onMouseLeave={() => { if (namesTimer.current) clearTimeout(namesTimer.current); setNamed(false); }}
-        style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: named ? 200 : 44, zIndex: 40, overflowX: 'hidden', overflowY: 'auto', display: 'flex', flexDirection: 'column', alignItems: named ? 'stretch' : 'center', borderRight: '1px solid var(--ide-border)', background: 'var(--bg-surface)', padding: named ? '8px 6px' : '8px 0', gap: 2, boxShadow: named ? '8px 0 24px rgba(0,0,0,0.35)' : 'none' }}>
+        style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: named ? 200 : 56, zIndex: 40, overflowX: 'hidden', overflowY: 'auto', display: 'flex', flexDirection: 'column', alignItems: named ? 'stretch' : 'center', borderRight: '1px solid var(--ide-border)', background: named ? 'var(--bg-surface)' : 'transparent', padding: named ? '12px 6px' : '12px 0', gap: 4, boxShadow: named ? '8px 0 24px color-mix(in srgb, var(--app-text) 18%, transparent)' : 'none' }}>
         {TABS.map(tab => {
           const isCloud = tab.id === 'database';
           return (
@@ -257,17 +257,17 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             }
           }} title={`${tab.label} — ${tab.desc}`}
             style={{
-              width: named ? '100%' : 38, height: 38, minHeight: 28, padding: named ? '0 10px' : 0, gap: 10, borderRadius: 9, border: isCloud ? '1px solid rgba(37,99,235,0.35)' : 'none',
+              width: named ? '100%' : 42, height: 42, minHeight: 28, padding: named ? '0 10px' : 0, gap: 10, borderRadius: 14, border: isCloud ? '1px solid rgba(37,99,235,0.35)' : 'none',
               background: active === tab.id
                 ? 'var(--brand-glow-soft, rgba(14,165,233,0.12))'
                 : isCloud ? 'rgba(37,99,235,0.12)' : 'transparent',
-              color: active === tab.id ? 'var(--brand-accent, #0EA5E9)' : 'var(--ide-text3)',
+              color: active === tab.id ? 'var(--brand-accent, var(--app-accent))' : 'var(--ide-text3)',
               cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: named ? 'flex-start' : 'center', position: 'relative',
               fontSize: 16, transition: 'all var(--brand-dur-fast, 0.15s) var(--brand-ease, ease)',
-              outline: active === tab.id ? '1px solid var(--brand-border-accent, rgba(14,165,233,0.25))' : 'none',
-              boxShadow: active === tab.id ? '0 0 10px var(--brand-glow-soft, rgba(14,165,233,0.15))' : 'none',
+              outline: 'none',
+              boxShadow: active === tab.id ? 'inset 0 0 0 1.5px color-mix(in srgb, var(--app-accent) 55%, transparent)' : 'none',
             }}
-            onMouseEnter={e => { if (active !== tab.id) (e.currentTarget as HTMLElement).style.background = isCloud ? 'rgba(37,99,235,0.2)' : 'rgba(255,255,255,0.05)'; }}
+            onMouseEnter={e => { if (active !== tab.id) (e.currentTarget as HTMLElement).style.background = isCloud ? 'rgba(37,99,235,0.2)' : 'color-mix(in srgb, var(--app-text) 5%, transparent)'; }}
             onMouseLeave={e => { if (active !== tab.id) (e.currentTarget as HTMLElement).style.background = isCloud ? 'rgba(37,99,235,0.12)' : 'transparent'; }}
           >
             {isCloud ? CLOUD_ICON_ACCENT : iconOf(tab.id)}
@@ -275,16 +275,16 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {isCloud && wyberCloudConnected && (
               <span style={{
                 position: 'absolute', top: -3, right: -3, width: 8, height: 8, borderRadius: '50%',
-                background: '#22c55e', border: '1.5px solid var(--bg-surface)',
+                background: 'var(--app-ok)', border: '1.5px solid var(--bg-surface)',
               }} />
             )}
             {tab.id === 'actions' && showActionsBadge && (
-              <span style={{ position: 'absolute', top: -3, right: -3, width: 8, height: 8, borderRadius: '50%', background: '#F5A623', border: '1.5px solid var(--bg-surface)' }} />
+              <span style={{ position: 'absolute', top: -3, right: -3, width: 8, height: 8, borderRadius: '50%', background: 'var(--app-warn)', border: '1.5px solid var(--bg-surface)' }} />
             )}
             {(tab.id === 'suggestions' || tab.id === 'style') && showSuggestionsBadge && (
               <span style={{
                 position: 'absolute', top: -3, right: -3, width: 8, height: 8, borderRadius: '50%',
-                background: 'var(--brand-accent, #0EA5E9)', border: '1.5px solid var(--bg-surface)',
+                background: 'var(--brand-accent, var(--app-accent))', border: '1.5px solid var(--bg-surface)',
               }} />
             )}
           </button>
@@ -371,7 +371,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {active === 'themes'     && <div style={scrollStyle}><ThemePanel /></div>}
             {active === 'tools'      && <div style={scrollStyle}><BusinessTools projectId={projectId || ''} /></div>}
             {active === 'blocks'     && <div style={scrollStyle}><DesignBlocks /></div>}
-            {active === 'suggestions' && <div style={scrollStyle}><SuggestionsPanel /></div>}
+            {active === 'suggestions' && <div style={scrollStyle}><SuggestionsPanel onSwitchToChat={() => setActive('chat')} /></div>}
             {active === 'images'     && <div style={scrollStyle}><MediaPanel projectId={projectId} /></div>}
             {active === 'connectors' && <div style={scrollStyle}><ConnectorsPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
             {active === 'payments'   && <div style={scrollStyle}><MoneyHub projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}

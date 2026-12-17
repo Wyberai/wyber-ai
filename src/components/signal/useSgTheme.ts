@@ -6,14 +6,15 @@ export const SG_THEME_KEY = 'wyber-sg-theme'
 
 function apply(theme: SgTheme) {
   document.querySelectorAll('.sg').forEach(el => el.setAttribute('data-sg-theme', theme))
+  document.documentElement.setAttribute('data-theme', theme) // keep the site theme (shared bar, footer, app tokens) in step
+  try { localStorage.setItem('wyber-theme', theme) } catch { /* storage blocked */ }
 }
 
 /**
- * Theme for the Signal surfaces only. Dark is the default for everyone (the rest of the site is dark-only);
- * light is something a visitor chooses. Stored under its own key so it never touches a page that has not been migrated.
+ * Theme for the Signal surfaces only. Marketing pages ship light; dark is something a visitor chooses. Stored under its own key so it never touches a page that has not been migrated.
  */
-export function useSgTheme() {
-  const [theme, setTheme] = useState<SgTheme>('dark')
+export function useSgTheme(initial: SgTheme = 'light', locked = false) {
+  const [theme, setTheme] = useState<SgTheme>(initial)
 
   useEffect(() => {
     let saved: string | null = null

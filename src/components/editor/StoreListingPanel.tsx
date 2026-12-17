@@ -9,7 +9,7 @@ import { askChat } from './ReadinessPanel';
 
 const box = { border: '1px solid var(--ide-border)', borderRadius: 10, padding: 10, marginBottom: 10 } as const;
 const small = { padding: '5px 10px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' } as const;
-const primary = { ...small, background: 'var(--accent, #0ea5e9)', borderColor: 'var(--accent, #0ea5e9)', color: '#fff' } as const;
+const primary = { ...small, background: 'var(--accent, var(--app-accent))', borderColor: 'var(--accent, var(--app-accent))', color: 'var(--app-text)' } as const;
 const field = { width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--ide-bg, #0d0d14)', color: 'var(--ide-text)', fontSize: 13, fontFamily: 'inherit', boxSizing: 'border-box' } as const;
 const note = { fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.5 } as const;
 
@@ -25,7 +25,7 @@ function Field({ label, value, max, rows = 1, onChange }: { label: string; value
   const [copied, setCopied] = useState(false);
   return (
     <label style={{ display: 'block', marginBottom: 8 }}>
-      <span style={{ ...note, display: 'flex', justifyContent: 'space-between' }}><span>{label}</span><span style={{ color: value.length > max ? '#f87171' : undefined }}>{value.length} / {max}</span></span>
+      <span style={{ ...note, display: 'flex', justifyContent: 'space-between' }}><span>{label}</span><span style={{ color: value.length > max ? 'var(--app-bad)' : undefined }}>{value.length} / {max}</span></span>
       {rows > 1 ? <textarea value={value} rows={rows} onChange={e => onChange(e.target.value)} style={{ ...field, resize: 'vertical' }} /> : <input value={value} onChange={e => onChange(e.target.value)} style={field} />}
       <button type="button" style={{ ...small, marginTop: 4 }} onClick={async e => { e.preventDefault(); try { await navigator.clipboard.writeText(value); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked */ } }}>{copied ? 'Copied' : 'Copy'}</button>
     </label>
@@ -66,11 +66,11 @@ export function StoreListingPanel({ projectId }: { projectId?: string }) {
         <button type="button" style={primary} disabled={busy} onClick={write}>{busy ? 'Writing…' : listing ? 'Write again' : 'Write my listing'}</button>
         <span style={note}>Free. Nothing is sent to a store.</span>
       </div>
-      {message && <div role="status" style={{ ...note, color: '#f87171', marginBottom: 10 }}>{message}</div>}
+      {message && <div role="status" style={{ ...note, color: 'var(--app-bad)', marginBottom: 10 }}>{message}</div>}
 
       {listing && (
         <>
-          {wrong.length > 0 && <ul style={{ ...note, color: '#f59e0b', margin: '0 0 10px', paddingLeft: 16 }}>{wrong.map(w => <li key={`${w.store}${w.field}`}>{w.text}</li>)}</ul>}
+          {wrong.length > 0 && <ul style={{ ...note, color: 'var(--app-warn)', margin: '0 0 10px', paddingLeft: 16 }}>{wrong.map(w => <li key={`${w.store}${w.field}`}>{w.text}</li>)}</ul>}
           <div style={box}>
             <div style={{ fontWeight: 600, marginBottom: 6 }}>Google Play</div>
             <Field label="Title" max={LIMITS.google.title} value={listing.google.title} onChange={v => set('google', 'title', v)} />

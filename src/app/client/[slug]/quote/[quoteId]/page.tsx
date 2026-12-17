@@ -33,7 +33,7 @@ export default async function PrintableQuote({ params }: { params: Promise<{ slu
     <div style={{ background: '#f4f5f7', minHeight: '100vh', padding: '24px 12px', fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', color: '#111' }}>
       <style>{`@media print { body { background: #fff !important } .no-print { display: none !important } .sheet { box-shadow: none !important; margin: 0 !important; max-width: none !important } }`}</style>
       <div className="no-print" style={{ maxWidth: 780, margin: '0 auto 12px', display: 'flex', justifyContent: 'flex-end' }}><PrintButton /></div>
-      <main className="sheet" style={{ maxWidth: 780, margin: '0 auto', background: '#fff', padding: '48px 52px', boxShadow: '0 1px 6px rgba(0,0,0,0.12)', lineHeight: 1.5 }}>
+      <main className="sheet" style={{ maxWidth: 780, margin: '0 auto', background: '#fff', padding: '48px 52px', boxShadow: '0 1px 6px color-mix(in srgb, var(--app-bg) 12%, transparent)', lineHeight: 1.5 }}>
         <header style={{ display: 'flex', justifyContent: 'space-between', gap: 24, flexWrap: 'wrap', marginBottom: 36 }}>
           <div>
             {biz?.logo_url && <img src={biz.logo_url} alt="" style={{ height: 36, width: 'auto', marginBottom: 8 }} />}

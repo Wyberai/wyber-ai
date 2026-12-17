@@ -127,7 +127,7 @@ export function VersionHistory({ projectId, canPreview = true }: { projectId: st
         <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('rpTabHistoryLabel')}</div>
         {!naming && (
           <button onClick={() => setNaming(true)} disabled={saving || Object.keys(files).length < 2}
-            style={{ padding: '4px 10px', borderRadius: 6, border: '1px solid var(--ide-border)', background: saving ? 'rgba(14,165,233,0.1)' : 'transparent', color: saving ? '#0EA5E9' : 'var(--text-secondary)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+            style={{ padding: '4px 10px', borderRadius: 6, border: '1px solid var(--ide-border)', background: saving ? 'rgba(14,165,233,0.1)' : 'transparent', color: saving ? 'var(--app-accent)' : 'var(--text-secondary)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
             {saving ? `✓ ${tc('saved')}` : t('vhSaveSnapshotBtn')}
           </button>
         )}
@@ -148,7 +148,7 @@ export function VersionHistory({ projectId, canPreview = true }: { projectId: st
             style={{ background: 'var(--bg-elevated)', border: '1px solid var(--ide-border)', borderRadius: 7, color: 'var(--ide-text)', fontSize: 12, padding: '8px 11px', outline: 'none', fontFamily: 'inherit' }}
           />
           <div style={{ display: 'flex', gap: 6 }}>
-            <button onClick={saveVersion} style={{ flex: 1, padding: '6px', borderRadius: 6, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{tc('save')}</button>
+            <button onClick={saveVersion} style={{ flex: 1, padding: '6px', borderRadius: 6, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{tc('save')}</button>
             <button onClick={() => { setNaming(false); setLabelInput('') }} style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--text-secondary)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{tc('cancel')}</button>
           </div>
         </div>
@@ -180,7 +180,7 @@ export function VersionHistory({ projectId, canPreview = true }: { projectId: st
               </button>
               )}
               <button onClick={() => restore(v)} disabled={restoring === v.id}
-                style={{ flex: 1, padding: '5px', borderRadius: 6, border: '1px solid var(--ide-border)', background: restoring === v.id ? 'rgba(14,165,233,0.1)' : 'transparent', color: restoring === v.id ? '#0EA5E9' : 'var(--text-secondary)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+                style={{ flex: 1, padding: '5px', borderRadius: 6, border: '1px solid var(--ide-border)', background: restoring === v.id ? 'rgba(14,165,233,0.1)' : 'transparent', color: restoring === v.id ? 'var(--app-accent)' : 'var(--text-secondary)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
                 {restoring === v.id ? t('vhRestoredLabel') : t('vhRestoreBtn')}
               </button>
             </div>

@@ -1,0 +1,2 @@
+/* Skin 2026-12: paper and ink, one blue, General Sans wordmark. This is the default, defined in refresh-tokens.css; this file exists so every skin has a home and so the registry in src/ui/skin.ts has something to point at. Add overrides here only if you want this skin to differ from the defaults. */
+.rf[data-skin="2026-12"] { }

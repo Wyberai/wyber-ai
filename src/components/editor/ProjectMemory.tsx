@@ -49,7 +49,7 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button type="button" className="btn btn-primary" disabled={busy || draft === saved} onClick={() => save(draft)} style={small}>Save memory</button>
                 {!forgetting && <button type="button" className="btn btn-ghost" disabled={busy || !saved} onClick={() => setForgetting(true)} style={small}>Forget all of it</button>}
-                {forgetting && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => save('')} style={{ ...small, color: '#f87171' }}>Yes, forget it</button>}
+                {forgetting && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => save('')} style={{ ...small, color: 'var(--app-bad)' }}>Yes, forget it</button>}
                 {forgetting && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setForgetting(false)} style={small}>Cancel</button>}
               </div>
             </>

@@ -8,7 +8,7 @@ import { useState } from 'react';
 interface DepFinding { package: string; version: string; id: string; summary: string; severity: 'critical' | 'high' | 'medium' | 'low'; url: string }
 interface DepReport { packagesScanned: number; packagesSkipped: number; vulnerabilityCount: number; findings: DepFinding[]; scannedAt: string }
 
-const DEP_SEV_COLOR: Record<string, string> = { critical: '#F0524B', high: '#FF6B35', medium: '#F5A623', low: '#9aa' };
+const DEP_SEV_COLOR: Record<string, string> = { critical: 'var(--app-bad)', high: '#FF6B35', medium: 'var(--app-warn)', low: 'var(--app-text-2)' };
 
 export function DependencyScanSection({ projectId }: { projectId: string }) {
   const [depScanning, setDepScanning] = useState(false);
@@ -38,18 +38,18 @@ export function DependencyScanSection({ projectId }: { projectId: string }) {
       </div>
 
       <button onClick={scanDeps} disabled={depScanning}
-        style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--bg-surface, #16181d)', color: 'var(--ide-text)', fontSize: 12, fontWeight: 600, cursor: depScanning ? 'default' : 'pointer', opacity: depScanning ? 0.7 : 1 }}>
+        style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--bg-surface, var(--app-surface))', color: 'var(--ide-text)', fontSize: 12, fontWeight: 600, cursor: depScanning ? 'default' : 'pointer', opacity: depScanning ? 0.7 : 1 }}>
         {depScanning ? '⟳ Scanning packages…' : '📦 Scan dependencies'}
       </button>
 
       {depError && (
-        <div style={{ fontSize: 12, color: '#F0524B', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{depError}</div>
+        <div style={{ fontSize: 12, color: 'var(--app-bad)', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{depError}</div>
       )}
 
       {depReport && (
         <>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 14px', background: 'var(--bg-surface, #16181d)', borderRadius: 10, border: '1px solid var(--ide-border)' }}>
-            <div style={{ fontSize: 28, fontWeight: 700, color: depReport.vulnerabilityCount === 0 ? '#34D399' : '#F0524B', letterSpacing: '-0.03em' }}>{depReport.vulnerabilityCount}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 14px', background: 'var(--bg-surface, var(--app-surface))', borderRadius: 10, border: '1px solid var(--ide-border)' }}>
+            <div style={{ fontSize: 28, fontWeight: 700, color: depReport.vulnerabilityCount === 0 ? 'var(--app-ok)' : 'var(--app-bad)', letterSpacing: '-0.03em' }}>{depReport.vulnerabilityCount}</div>
             <div>
               <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ide-text)' }}>
                 {depReport.vulnerabilityCount === 0 ? 'No known vulnerabilities' : `known ${depReport.vulnerabilityCount === 1 ? 'vulnerability' : 'vulnerabilities'}`}
@@ -65,7 +65,7 @@ export function DependencyScanSection({ projectId }: { projectId: string }) {
             <div key={i} style={{ padding: '11px 13px', borderRadius: 8, border: `1px solid ${DEP_SEV_COLOR[f.severity]}40`, background: `${DEP_SEV_COLOR[f.severity]}0c` }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: DEP_SEV_COLOR[f.severity], textTransform: 'uppercase', letterSpacing: '0.06em' }}>{f.severity}</span>
-                <a href={f.url} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: '#0EA5E9', textDecoration: 'none' }}>{f.id} ↗</a>
+                <a href={f.url} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: 'var(--app-accent)', textDecoration: 'none' }}>{f.id} ↗</a>
               </div>
               <div style={{ fontSize: 12.5, color: 'var(--ide-text)', marginBottom: 4, fontWeight: 500 }}>{f.package}@{f.version}</div>
               <div style={{ fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.5 }}>{f.summary}</div>

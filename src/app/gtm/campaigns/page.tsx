@@ -1,14 +1,15 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
 const s = {
-  bg: '#05080d', card: '#0d141e', border: 'rgba(255,255,255,0.07)',
-  text: '#fafafa', muted: '#8797ab', orange: '#f97316', green: '#10b981', yellow: '#f59e0b',
+  bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
+  text: 'var(--app-text)', muted: 'var(--app-text-3)', orange: 'var(--app-warn)', green: '#10b981', yellow: 'var(--app-warn)',
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: s.muted, active: s.green, paused: s.yellow, completed: '#8b5cf6',
+  draft: s.muted, active: s.green, paused: s.yellow, completed: 'var(--app-violet)',
 }
 
 export default async function CampaignsPage() {
@@ -22,11 +23,10 @@ export default async function CampaignsPage() {
     .order('created_at', { ascending: false }) : { data: [] }
 
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}`, background: 'rgba(9,9,11,0.92)', backdropFilter: 'blur(16px)', position: 'sticky', top: 0, zIndex: 100 }}>
-        <Link href="/gtm" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}><WyberLogo markSize={24} wordmarkSize={14} /></Link>
-        <Link href="/gtm/campaigns/new" style={{ padding: '8px 16px', borderRadius: 8, background: s.orange, color: '#03111c', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>+ New campaign</Link>
-      </nav>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
+      <AppTopBar>
+        <Link href="/gtm/campaigns/new" style={{ padding: '8px 16px', borderRadius: 8, background: s.orange, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>+ New campaign</Link>
+      </AppTopBar>
 
       <div style={{ maxWidth: 900, margin: '0 auto', padding: 'clamp(40px,6vw,72px) clamp(16px,4vw,48px)' }}>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 28 }}>Campaigns</h1>
@@ -36,7 +36,7 @@ export default async function CampaignsPage() {
             <div style={{ fontSize: 40, marginBottom: 16 }}>🗺️</div>
             <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>No campaigns yet</div>
             <div style={{ fontSize: 14, color: s.muted, marginBottom: 24 }}>Build your first campaign on the visual canvas</div>
-            <Link href="/gtm/campaigns/new" style={{ padding: '12px 24px', borderRadius: 10, background: s.orange, color: '#03111c', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>Create campaign →</Link>
+            <Link href="/gtm/campaigns/new" style={{ padding: '12px 24px', borderRadius: 10, background: s.orange, color: 'var(--app-on-solid)', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>Create campaign →</Link>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -55,7 +55,7 @@ export default async function CampaignsPage() {
                         <span>📞 {stats.calls || 0} calls</span>
                       </div>
                     </div>
-                    <div style={{ fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 20, background: color + '15', border: `1px solid ${color}30`, color }}>{c.status}</div>
+                    <div style={{ fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 20, background: color + '15', border: `1px solid color-mix(in srgb, ${color} 19%, transparent)`, color }}>{c.status}</div>
                     <div style={{ fontSize: 12, color: s.muted }}>{new Date(c.created_at).toLocaleDateString()}</div>
                   </div>
                 </Link>

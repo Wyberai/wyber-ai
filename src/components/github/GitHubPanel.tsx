@@ -107,7 +107,7 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
 
   if (!connected) return (
     <div style={{ padding: 16 }}>
-      {agentGithub && <p role="note" style={{ fontSize: 12, lineHeight: 1.55, color: '#fbbf24', marginBottom: 10 }}>{GITHUB_PANEL_NOTE}</p>}
+      {agentGithub && <p role="note" style={{ fontSize: 12, lineHeight: 1.55, color: 'var(--app-warn)', marginBottom: 10 }}>{GITHUB_PANEL_NOTE}</p>}
       <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 14 }}>Connect GitHub to push this project’s code to your own repository. Each push is one commit.</p>
       <button onClick={connectGitHub} className="btn" style={{ width: '100%', justifyContent: 'center', fontSize: 13 }}>Connect GitHub ↗</button>
       <div style={{ marginTop: 16 }}><HostingSection projectId={projectId} /></div>

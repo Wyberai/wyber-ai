@@ -33,7 +33,7 @@ export function TestLinkCard({ projectId }: { projectId: string }) {
     <div style={{ border: '1px solid var(--ide-border)', borderRadius: 10, padding: '11px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ide-text)' }}>Private test copy</div>
       <div style={{ fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.55 }}>Try your changes at a private address before publishing. It uses the same database and payment settings as the real app, so use test records.</div>
-      {url && <a href={url} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: '#0EA5E9', wordBreak: 'break-all' }}>{url}</a>}
+      {url && <a href={url} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: 'var(--app-accent)', wordBreak: 'break-all' }}>{url}</a>}
       {message && <div role="status" style={{ fontSize: 12, color: 'var(--ide-text2)' }}>{message}</div>}
       <div style={{ display: 'flex', gap: 6 }}>
         <button type="button" disabled={busy} onClick={() => call('POST')} style={button}>{busy ? 'Working…' : url ? 'Update the copy' : 'Make test link'}</button>

@@ -51,13 +51,13 @@ export function WordPressImport({ name, onClose }: { name: string; onClose: () =
       </label>
       <p style={{ fontSize: 12, opacity: 0.7, margin: 0, lineHeight: 1.5 }}>Your pages, posts and pictures come across into a new design. Plugins, the old theme, shop orders and forms do not. Free. Import only a site you own.</p>
       {found && (
-        <div role="status" style={{ fontSize: 12.5, lineHeight: 1.6, border: '1px solid rgba(14,165,233,0.35)', borderRadius: 8, padding: '9px 12px' }}>
+        <div role="status" style={{ fontSize: 12.5, lineHeight: 1.6, border: '1px solid var(--sg-soft)', borderRadius: 8, padding: '9px 12px' }}>
           <strong>{found.name || 'Your site'}</strong>: {found.pages.length} page{found.pages.length === 1 ? '' : 's'}, {found.posts} post{found.posts === 1 ? '' : 's'}, {found.pictures} picture{found.pictures === 1 ? '' : 's'}.
           {found.pages.length > 0 && <div style={{ opacity: 0.75 }}>{found.pages.slice(0, 8).join(' · ')}</div>}
         </div>
       )}
-      {error && <div role="alert" style={{ fontSize: 12.5, color: '#f87171' }}>{error}</div>}
-      <button type="button" disabled={busy} onClick={() => send(Boolean(found))} style={{ padding: '10px 18px', borderRadius: 9, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 13.5, fontWeight: 700, cursor: busy ? 'wait' : 'pointer' }}>
+      {error && <div role="alert" style={{ fontSize: 12.5, color: 'var(--app-bad)' }}>{error}</div>}
+      <button type="button" disabled={busy} onClick={() => send(Boolean(found))} style={{ padding: '10px 18px', borderRadius: 9, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 13.5, fontWeight: 700, cursor: busy ? 'wait' : 'pointer' }}>
         {busy ? 'Working…' : found ? 'Bring it in' : 'Look at my site'}
       </button>
     </div>

@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
 import { CATEGORY_LABELS, pagesByCategory } from './data'
+import { Navbar } from '@/components/shared/Navbar';
+import { Footer } from '@/components/shared/Footer';
 
 export const metadata: Metadata = {
   title: 'What can you build with AI? Ideas and prompts',
@@ -10,23 +12,14 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://wyberai.com/build' },
 }
 
-const s = { bg: 'var(--brand-bg)', card: 'var(--brand-bg-raised)', border: 'var(--brand-border)', text: 'var(--brand-text)', muted: 'var(--brand-text-dim)', dim: 'var(--brand-text-faint)', sky: '#0EA5E9' }
+const s = { bg: 'var(--brand-bg)', card: 'var(--brand-bg-raised)', border: 'var(--brand-border)', text: 'var(--brand-text)', muted: 'var(--brand-text-dim)', dim: 'var(--brand-text-faint)', sky: 'var(--app-accent)' }
 
 export default function BuildIndexPage() {
   const groups = pagesByCategory()
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
       {/* Nav */}
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}`, position: 'sticky', top: 0, zIndex: 100, background: 'rgba(9,9,11,0.9)', backdropFilter: 'blur(16px)' }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}>
-          <WyberLogo markSize={22} wordmarkSize={14} />
-        </Link>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Link href="/use-cases" style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>Use Cases</Link>
-          <Link href="/pricing" style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>Pricing</Link>
-          <Link href="/signup" style={{ padding: '7px 16px', borderRadius: 8, background: s.sky, color: '#03111c', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>Try free →</Link>
-        </div>
-      </nav>
+      <Navbar />
 
       <div style={{ maxWidth: 960, margin: '0 auto', padding: 'clamp(32px,5vw,64px) clamp(16px,4vw,48px)' }}>
         <header style={{ marginBottom: 48 }}>
@@ -46,7 +39,7 @@ export default function BuildIndexPage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 14 }}>
               {pages.map(p => (
                 <Link key={p.slug} href={`/build/${p.slug}`} style={{ display: 'block', background: s.card, border: `1px solid ${s.border}`, borderRadius: 12, padding: '18px 20px', textDecoration: 'none', color: 'inherit' }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: p.target === 'mobile' ? '#a855f7' : s.sky, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: p.target === 'mobile' ? 'var(--app-violet)' : s.sky, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>
                     {p.target === 'mobile' ? 'Mobile app' : 'Web app'}
                   </div>
                   <div style={{ fontSize: 15, fontWeight: 700, color: s.text, marginBottom: 6, lineHeight: 1.35 }}>{p.h1.replace(' with AI', '')}</div>
@@ -60,11 +53,12 @@ export default function BuildIndexPage() {
         <div style={{ textAlign: 'center', padding: 'clamp(24px,4vw,40px)', background: s.card, borderRadius: 14, border: `1px solid ${s.border}`, marginTop: 16 }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, margin: '0 0 8px' }}>Don&apos;t see your idea?</h2>
           <p style={{ fontSize: 14, color: s.muted, margin: '0 0 20px' }}>These are starting points, not limits — describe anything and WyberAi engineers it.</p>
-          <Link href="/signup" style={{ display: 'inline-block', padding: '12px 28px', borderRadius: 10, background: s.sky, color: '#03111c', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+          <Link href="/signup" style={{ display: 'inline-block', padding: '12px 28px', borderRadius: 10, background: s.sky, color: 'var(--app-on-solid)', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
             Describe your app free →
           </Link>
         </div>
       </div>
+    <Footer />
     </div>
   )
 }

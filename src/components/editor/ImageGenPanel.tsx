@@ -61,17 +61,17 @@ export function ImageGenPanel({ onInsert }: Props) {
 
       <div style={{ display: 'flex', gap: 4 }}>
         {SIZES.map(s => (
-          <button key={s} onClick={() => setSize(s)} style={{ flex: 1, padding: '5px 0', borderRadius: 7, border: `1px solid ${size === s ? 'var(--sky)' : 'var(--border)'}`, background: size === s ? 'var(--sky)' : 'var(--bg2)', color: size === s ? '#fff' : 'var(--text2)', fontSize: 10, cursor: 'pointer', fontFamily: 'inherit', fontWeight: size === s ? 700 : 400 }}>
+          <button key={s} onClick={() => setSize(s)} style={{ flex: 1, padding: '5px 0', borderRadius: 7, border: `1px solid ${size === s ? 'var(--sky)' : 'var(--border)'}`, background: size === s ? 'var(--sky)' : 'var(--bg2)', color: size === s ? 'var(--app-on-solid)' : 'var(--text2)', fontSize: 10, cursor: 'pointer', fontFamily: 'inherit', fontWeight: size === s ? 700 : 400 }}>
             {s === '1024x1024' ? '1:1' : s === '1792x1024' ? '16:9' : '9:16'}
           </button>
         ))}
       </div>
 
-      <button onClick={generate} disabled={loading || !prompt.trim()} style={{ padding: '8px', borderRadius: 8, background: 'var(--sky)', color: '#03111c', fontWeight: 700, fontSize: 13, border: 'none', cursor: loading ? 'wait' : 'pointer', fontFamily: 'inherit', opacity: !prompt.trim() ? 0.5 : 1 }}>
+      <button onClick={generate} disabled={loading || !prompt.trim()} style={{ padding: '8px', borderRadius: 8, background: 'var(--sky)', color: 'var(--app-on-solid)', fontWeight: 700, fontSize: 13, border: 'none', cursor: loading ? 'wait' : 'pointer', fontFamily: 'inherit', opacity: !prompt.trim() ? 0.5 : 1 }}>
         {loading ? t('generatingEllipsis') : t('generateImageButton')}
       </button>
 
-      {error && <p style={{ color: '#EF4444', fontSize: 11 }}>{error}</p>}
+      {error && <p style={{ color: 'var(--app-bad)', fontSize: 11 }}>{error}</p>}
 
       {result && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -82,7 +82,7 @@ export function ImageGenPanel({ onInsert }: Props) {
               {t('openFullSize')}
             </a>
             {onInsert && (
-              <button onClick={() => onInsert(result, alt)} style={{ flex: 1, padding: '7px', borderRadius: 8, background: 'var(--sky)', color: '#03111c', fontWeight: 700, fontSize: 11, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
+              <button onClick={() => onInsert(result, alt)} style={{ flex: 1, padding: '7px', borderRadius: 8, background: 'var(--sky)', color: 'var(--app-on-solid)', fontWeight: 700, fontSize: 11, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
                 {t('insertIntoApp')}
               </button>
             )}

@@ -23,7 +23,7 @@ export const EDITOR_SHELL_STRINGS: Record<Locale, Record<string, string>> = {
     rpTabActionsLabel: 'Launch', rpTabActionsDesc: 'Is it ready to take to market? What is missing and what to add next',
     rpTabThemesLabel: 'Themes', rpTabThemesDesc: 'Retheme your app instantly — colors, fonts, radius. Free',
     rpTabDesignLabel: 'Design', rpTabDesignDesc: 'Swap hero, button, card & nav styles — priced in credits',
-    rpTabToolsLabel: 'Business tools', rpTabToolsDesc: 'Login, payments, WhatsApp button and more', rpTabBlocksLabel: 'Components', rpTabBlocksDesc: 'Swap or add page sections in one click', rpTabSuggestionsLabel: 'Suggestions', rpTabSuggestionsDesc: 'Ambient palette ideas for your app — hover to preview, click to keep. Free',
+    rpTabToolsLabel: 'Business tools', rpTabToolsDesc: 'Login, payments, WhatsApp button and more', rpTabBlocksLabel: 'Components', rpTabBlocksDesc: 'Swap or add page sections in one click', rpTabSuggestionsLabel: 'Suggestions', rpTabSuggestionsDesc: 'What to add next, and new looks to try',
     rpTabImagesLabel: 'Media', rpTabImagesDesc: 'Images and videos for your app — make, upload, bring your own video tool',
     rpTabConnectorsLabel: 'Connectors', rpTabConnectorsDesc: 'Stripe, Resend & more',
     rpTabPaymentsLabel: 'Payments', rpTabPaymentsDesc: 'Take payments, and see what came in, what failed and what was given back',

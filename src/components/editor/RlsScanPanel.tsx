@@ -32,9 +32,9 @@ interface Report {
 }
 
 const SEV_COLOR: Record<Severity, string> = {
-  critical: '#F0524B',
+  critical: 'var(--app-bad)',
   high: '#FF6B35',
-  medium: '#F5A623',
+  medium: 'var(--app-warn)',
 };
 
 interface ScanHistory { id: string; score: number; critical_count: number; method: string; source: string; created_at: string }
@@ -118,12 +118,12 @@ export function RlsScanPanel({ projectId, publishBadge = true }: { projectId: st
     setApplying(null);
   };
 
-  const scoreColor = (s: number) => (s >= 85 ? '#34D399' : s >= 50 ? '#F5A623' : '#F0524B');
+  const scoreColor = (s: number) => (s >= 85 ? 'var(--app-ok)' : s >= 50 ? 'var(--app-warn)' : 'var(--app-bad)');
   const fixable = report?.findings ?? [];
 
   return (
     <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ background: 'rgba(14,165,233,0.06)', border: '1px solid rgba(14,165,233,0.2)', borderRadius: 8, padding: '10px 12px', fontSize: 12, color: 'var(--ide-text2, #9aa)', lineHeight: 1.6 }}>
+      <div style={{ background: 'rgba(14,165,233,0.06)', border: '1px solid rgba(14,165,233,0.2)', borderRadius: 8, padding: '10px 12px', fontSize: 12, color: 'var(--ide-text2, var(--app-text-2))', lineHeight: 1.6 }}>
         🔐 <strong>{t('realRlsScanBold')}</strong> {t('realRlsScanDesc')}
       </div>
 
@@ -139,7 +139,7 @@ export function RlsScanPanel({ projectId, publishBadge = true }: { projectId: st
           not a silent toggle-on for everyone. Only actually appears on the
           NEXT publish where the scan comes back clean (no criticals). */}
       {publishBadge && badgeLoaded && (
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, padding: '10px 12px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--bg-surface, #16181d)' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, padding: '10px 12px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--bg-surface, var(--app-surface))' }}>
           <div>
             <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ide-text)' }}>{t('showBadgeTitle')}</div>
             <div style={{ fontSize: 12, color: 'var(--ide-text3)', marginTop: 2, lineHeight: 1.5 }}>
@@ -149,24 +149,24 @@ export function RlsScanPanel({ projectId, publishBadge = true }: { projectId: st
           <label style={{ display: 'flex', alignItems: 'center', flexShrink: 0, marginTop: 2, cursor: badgeSaving ? 'wait' : 'pointer' }}>
             <input type="checkbox" checked={badgeEnabled} disabled={badgeSaving}
               onChange={e => toggleBadge(e.target.checked)}
-              style={{ accentColor: '#0EA5E9', width: 15, height: 15 }} />
+              style={{ accentColor: 'var(--app-accent)', width: 15, height: 15 }} />
           </label>
         </div>
       )}
 
       <button onClick={scan} disabled={scanning}
-        style={{ justifyContent: 'center', display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderRadius: 8, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 13, fontWeight: 600, cursor: scanning ? 'default' : 'pointer', opacity: scanning ? 0.7 : 1 }}>
+        style={{ justifyContent: 'center', display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderRadius: 8, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 600, cursor: scanning ? 'default' : 'pointer', opacity: scanning ? 0.7 : 1 }}>
         {scanning ? `⟳ ${t('probingDatabaseBtn')}` : `🔐 ${t('runScanBtn')}`}
       </button>
 
       {error && (
-        <div style={{ fontSize: 12, color: '#F0524B', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{error}</div>
+        <div style={{ fontSize: 12, color: 'var(--app-bad)', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{error}</div>
       )}
 
       {report && (
         <>
           {/* Score */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', background: 'var(--bg-surface, #16181d)', borderRadius: 10, border: '1px solid var(--ide-border)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', background: 'var(--bg-surface, var(--app-surface))', borderRadius: 10, border: '1px solid var(--ide-border)' }}>
             <div style={{ fontSize: 36, fontWeight: 700, color: scoreColor(report.score), letterSpacing: '-0.03em' }}>{report.score}</div>
             <div>
               <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ide-text)' }}>{t('dbSecurityScoreTitle')}</div>
@@ -180,13 +180,13 @@ export function RlsScanPanel({ projectId, publishBadge = true }: { projectId: st
           </div>
 
           {!report.reachable && (
-            <div style={{ fontSize: 12, color: 'var(--ide-text2, #9aa)', lineHeight: 1.6 }}>{report.note || t('nothingReachableMsg')}</div>
+            <div style={{ fontSize: 12, color: 'var(--ide-text2, var(--app-text-2))', lineHeight: 1.6 }}>{report.note || t('nothingReachableMsg')}</div>
           )}
 
           {/* Fix all */}
           {fixable.length > 1 && (
             <button onClick={() => fix(fixable.map(f => f.table))} disabled={!!applying}
-              style={{ alignSelf: 'flex-start', fontSize: 12, padding: '6px 12px', borderRadius: 6, border: '1px solid rgba(52,211,153,0.4)', background: 'rgba(52,211,153,0.1)', color: '#34D399', cursor: 'pointer', fontWeight: 600 }}>
+              style={{ alignSelf: 'flex-start', fontSize: 12, padding: '6px 12px', borderRadius: 6, border: '1px solid rgba(52,211,153,0.4)', background: 'rgba(52,211,153,0.1)', color: 'var(--app-ok)', cursor: 'pointer', fontWeight: 600 }}>
               {applying === '__all__' ? `⟳ ${t('applyingBtn')}` : `⚡ ${t('enableRlsAllTemplate').replace('{count}', String(fixable.length))}`}
             </button>
           )}
@@ -197,15 +197,15 @@ export function RlsScanPanel({ projectId, publishBadge = true }: { projectId: st
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: SEV_COLOR[f.severity], textTransform: 'uppercase', letterSpacing: '0.06em' }}>{f.severity}</span>
                 <button onClick={() => fix([f.table])} disabled={!!applying}
-                  style={{ fontSize: 12, padding: '3px 9px', borderRadius: 5, border: '1px solid var(--ide-border)', background: 'var(--bg-base, #0d0e12)', color: '#34D399', cursor: 'pointer', fontWeight: 600 }}>
+                  style={{ fontSize: 12, padding: '3px 9px', borderRadius: 5, border: '1px solid var(--ide-border)', background: 'var(--bg-base, var(--app-surface))', color: 'var(--app-ok)', cursor: 'pointer', fontWeight: 600 }}>
                   {applying === f.table ? `⟳ ${t('fixingBtn')}` : `⚡ ${t('enableRlsBtn')}`}
                 </button>
               </div>
               <div style={{ fontSize: 12.5, color: 'var(--ide-text)', marginBottom: 4, fontWeight: 500 }}>{f.issue}</div>
               <div style={{ fontSize: 12, color: 'var(--ide-text3)', marginBottom: 6, lineHeight: 1.5 }}>{f.evidence}</div>
               <details>
-                <summary style={{ fontSize: 12, color: '#0EA5E9', cursor: 'pointer' }}>{t('showFixSql')}</summary>
-                <pre style={{ fontSize: 12.5, color: 'var(--ide-text2, #9aa)', background: 'var(--bg-base, #0d0e12)', borderRadius: 6, padding: '8px 10px', marginTop: 6, overflowX: 'auto', whiteSpace: 'pre-wrap', fontFamily: 'monospace' }}>{f.fixSql}</pre>
+                <summary style={{ fontSize: 12, color: 'var(--app-accent)', cursor: 'pointer' }}>{t('showFixSql')}</summary>
+                <pre style={{ fontSize: 12.5, color: 'var(--ide-text2, var(--app-text-2))', background: 'var(--bg-base, var(--app-surface))', borderRadius: 6, padding: '8px 10px', marginTop: 6, overflowX: 'auto', whiteSpace: 'pre-wrap', fontFamily: 'monospace' }}>{f.fixSql}</pre>
               </details>
             </div>
           ))}
@@ -216,7 +216,7 @@ export function RlsScanPanel({ projectId, publishBadge = true }: { projectId: st
               <p style={{ fontSize: 12, color: 'var(--ide-text3)', margin: '0 0 6px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('protectedHeaderTemplate').replace('{count}', String(report.protectedTables.length))}</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {report.protectedTables.map((t, i) => (
-                  <span key={i} style={{ fontSize: 12, color: '#34D399', display: 'inline-flex', gap: 4, alignItems: 'center', background: 'rgba(52,211,153,0.08)', borderRadius: 5, padding: '2px 8px' }}>✓ {t}</span>
+                  <span key={i} style={{ fontSize: 12, color: 'var(--app-ok)', display: 'inline-flex', gap: 4, alignItems: 'center', background: 'rgba(52,211,153,0.08)', borderRadius: 5, padding: '2px 8px' }}>✓ {t}</span>
                 ))}
               </div>
             </div>
@@ -241,8 +241,8 @@ export function RlsScanPanel({ projectId, publishBadge = true }: { projectId: st
             {history.map(h => (
               <div key={h.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, color: 'var(--ide-text3)', padding: '4px 0', borderTop: '1px solid var(--ide-border)' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ color: h.score >= 85 ? '#34D399' : h.score >= 50 ? '#F5A623' : '#F0524B', fontWeight: 700 }}>{h.score}</span>
-                  {h.critical_count > 0 && <span style={{ color: '#F0524B' }}>· {h.critical_count} {t('criticalSuffix')}</span>}
+                  <span style={{ color: h.score >= 85 ? 'var(--app-ok)' : h.score >= 50 ? 'var(--app-warn)' : 'var(--app-bad)', fontWeight: 700 }}>{h.score}</span>
+                  {h.critical_count > 0 && <span style={{ color: 'var(--app-bad)' }}>· {h.critical_count} {t('criticalSuffix')}</span>}
                   {h.source === 'publish-gate' && <span style={{ opacity: 0.7 }}>· {t('publishSuffix')}</span>}
                 </span>
                 <span style={{ opacity: 0.7 }}>{new Date(h.created_at).toLocaleString()}</span>

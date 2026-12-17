@@ -12,7 +12,7 @@ import { useSearchParams } from 'next/navigation';
 import { detectDepsInFiles } from '@/lib/detect-deps';
 import { TopBar } from './TopBar';
 import { FileTree } from './FileTree';
-import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
+import { chooseViewForAccount, useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { TabBar } from './TabBar';
 import { CodeEditor } from './CodeEditor';
 import { PreviewPanel } from './PreviewPanel';
@@ -40,6 +40,8 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
   } = useEditorStore();
   const searchParams = useSearchParams();
   const [codeOpen, setShowCode] = useState(false);
+  // Someone who works in the code wants it open next time too.
+  useEffect(() => { try { if (localStorage.getItem('wyber-dev-mode') === '1') setShowCode(true) } catch {} }, []);
   // Code is a developer tool. Leaving Developer view hides it; nothing in it is lost.
   const { developer } = useViewMode();
   useViewFromAccount();
@@ -213,7 +215,11 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
           projectId={initialProject?.id}
           initialPublishedUrl={initialProject?.is_public ? initialProject.published_url : null}
           showCode={showCode}
-          onToggleCode={developer ? () => setShowCode(v => !v) : undefined}
+          onToggleCode={() => {
+            // The switch is always there: choosing Developer from the plain view turns Developer mode on.
+            if (!developer) { void chooseViewForAccount('developer'); setShowCode(true); return; }
+            setShowCode(v => { try { localStorage.setItem('wyber-dev-mode', v ? '0' : '1') } catch {} return !v });
+          }}
         />
       </Suspense>
       {isNarrow ? (
@@ -239,16 +245,16 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
                 onClick={() => setMobileView(key)}
                 style={{
                   flex: 1, padding: '12px 0', fontSize: 13, fontWeight: 600, border: 'none', cursor: 'pointer',
-                  background: mobileView === key ? 'var(--bg-elevated, rgba(255,255,255,0.06))' : 'transparent',
-                  color: mobileView === key ? 'var(--accent, #0EA5E9)' : 'var(--text-muted, #8797ab)',
-                  borderTop: mobileView === key ? '2px solid var(--accent, #0EA5E9)' : '2px solid transparent',
+                  background: mobileView === key ? 'var(--bg-elevated, color-mix(in srgb, var(--app-text) 6%, transparent))' : 'transparent',
+                  color: mobileView === key ? 'var(--accent, var(--app-accent))' : 'var(--text-muted, var(--app-text-3))',
+                  borderTop: mobileView === key ? '2px solid var(--accent, var(--app-accent))' : '2px solid transparent',
                 }}
               >{label}</button>
             ))}
           </div>
         </div>
       ) : (
-      <div style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0 }}>
+      <div className="ed-stage" style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0, padding: '0 14px 14px' }}>
         <div ref={workColumn} style={{ flex: 1, minWidth: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           {showCode && (
             <div style={{ height: `${codeShare}%`, flexShrink: 0, borderBottom: '1px solid var(--ide-border)', display: 'flex' }}>
@@ -263,12 +269,12 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
             </div>
           )}
           {showCode && <ResizableDivider direction="vertical" onResize={resizeCode} />}
-          <div role="main" aria-label="Preview" style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          <div role="main" aria-label="Preview" className="ed-canvas" style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
             <PreviewPanel />
           </div>
         </div>
         <ResizableDivider onResize={resizeRight} />
-        <div role="complementary" aria-label="Assistant and tools" style={{ width: rightPanelWidth, flexShrink: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', borderLeft: '1px solid var(--ide-border)' }}>
+        <div role="complementary" aria-label="Assistant and tools" className="ed-side" style={{ width: rightPanelWidth, flexShrink: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           <RightPanel
             projectId={initialProject?.id}
             userId={initialProfile?.id}

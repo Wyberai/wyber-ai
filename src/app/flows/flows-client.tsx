@@ -4,13 +4,14 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { BrandLogo, getBrandDomain } from '@/components/shared/BrandLogo'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
 interface Flow { id: string; name: string; description: string; is_active: boolean; run_count: number; updated_at: string; nodes: unknown[] }
 
-const SKY = '#0EA5E9'
-const BORDER = 'rgba(255,255,255,0.06)'
-const MUTED = '#8797ab'
-const SURFACE = '#111118'
+const SKY = 'var(--app-accent)'
+const BORDER = 'color-mix(in srgb, var(--app-text) 6%, transparent)'
+const MUTED = 'var(--app-text-3)'
+const SURFACE = 'var(--app-surface)'
 
 // ── Starter templates ──────────────────────────────────────────────────────────
 interface Template {
@@ -332,25 +333,26 @@ export default function FlowsPage() {
   const tabBtn = (id: typeof tab, label: string) => (
     <button
       onClick={() => setTab(id)}
-      style={{ padding: '6px 16px', borderRadius: 7, border: 'none', background: tab === id ? SKY : 'transparent', color: tab === id ? '#fff' : MUTED, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+      style={{ padding: '6px 16px', borderRadius: 7, border: 'none', background: tab === id ? SKY : 'transparent', color: tab === id ? 'var(--app-on-solid)' : MUTED, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
     >{label}</button>
   )
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0a0a0f', color: '#f0f0f5', fontFamily: 'var(--font-sans)' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--app-surface)', color: 'var(--app-text)', fontFamily: 'var(--font-sans)' }}>
+      <AppTopBar />
       <div style={{ borderBottom: `1px solid ${BORDER}`, padding: '0 32px' }}>
         <div style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', alignItems: 'center', height: 60, gap: 16 }}>
           <Link href="/dashboard" style={{ fontSize: 13, color: MUTED, textDecoration: 'none' }}>← Dashboard</Link>
           <span style={{ color: BORDER }}>|</span>
           <span style={{ fontSize: 15, fontWeight: 700 }}>Automations</span>
-          <div style={{ display: 'flex', background: 'rgba(255,255,255,0.04)', borderRadius: 9, padding: 3, gap: 2, marginLeft: 8 }}>
+          <div style={{ display: 'flex', background: 'color-mix(in srgb, var(--app-text) 4%, transparent)', borderRadius: 9, padding: 3, gap: 2, marginLeft: 8 }}>
             {tabBtn('my-flows', 'My flows')}
             {tabBtn('templates', 'Templates')}
           </div>
           <button
             onClick={createFlow}
             disabled={!!creating}
-            style={{ marginLeft: 'auto', padding: '7px 18px', borderRadius: 8, border: 'none', background: SKY, color: '#03111c', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
+            style={{ marginLeft: 'auto', padding: '7px 18px', borderRadius: 8, border: 'none', background: SKY, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
           >
             {creating === 'blank' ? 'Creating…' : '+ Blank flow'}
           </button>
@@ -361,7 +363,7 @@ export default function FlowsPage() {
 
         {/* Error banner */}
         {flowError && (
-          <div style={{ marginBottom: 16, padding: '12px 16px', borderRadius: 10, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: '#ef4444', fontSize: 13 }}>
+          <div style={{ marginBottom: 16, padding: '12px 16px', borderRadius: 10, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: 'var(--app-bad)', fontSize: 13 }}>
             {flowError}
           </div>
         )}
@@ -374,8 +376,8 @@ export default function FlowsPage() {
               <div style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Build your first automation</div>
               <div style={{ fontSize: 14, color: MUTED, marginBottom: 24, maxWidth: 400, margin: '0 auto 24px' }}>Pick a template to get started in seconds, or build from scratch if you know what you need.</div>
               <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
-                <button onClick={() => setTab('templates')} style={{ padding: '11px 24px', borderRadius: 8, border: 'none', background: SKY, color: '#03111c', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>Browse templates →</button>
-                <button onClick={createFlow} style={{ padding: '11px 24px', borderRadius: 8, border: `1px solid ${BORDER}`, background: 'transparent', color: '#8797ab', fontSize: 14, fontWeight: 500, cursor: 'pointer' }}>Blank flow</button>
+                <button onClick={() => setTab('templates')} style={{ padding: '11px 24px', borderRadius: 8, border: 'none', background: SKY, color: 'var(--app-on-solid)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>Browse templates →</button>
+                <button onClick={createFlow} style={{ padding: '11px 24px', borderRadius: 8, border: `1px solid ${BORDER}`, background: 'transparent', color: 'var(--app-text-3)', fontSize: 14, fontWeight: 500, cursor: 'pointer' }}>Blank flow</button>
               </div>
             </div>
           ) : (
@@ -387,11 +389,11 @@ export default function FlowsPage() {
                     onMouseLeave={e => (e.currentTarget as HTMLElement).style.borderColor = BORDER}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                      <span style={{ fontSize: 14, fontWeight: 700, color: '#f0f0f5', flex: 1 }}>{flow.name}</span>
-                      <span style={{ fontSize: 11, padding: '2px 7px', borderRadius: 8, background: flow.is_active ? 'rgba(34,197,94,0.1)' : 'rgba(255,255,255,0.04)', color: flow.is_active ? '#22c55e' : MUTED, fontWeight: 700 }}>{flow.is_active ? 'ACTIVE' : 'DRAFT'}</span>
+                      <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--app-text)', flex: 1 }}>{flow.name}</span>
+                      <span style={{ fontSize: 11, padding: '2px 7px', borderRadius: 8, background: flow.is_active ? 'rgba(34,197,94,0.1)' : 'color-mix(in srgb, var(--app-text) 4%, transparent)', color: flow.is_active ? 'var(--app-ok)' : MUTED, fontWeight: 700 }}>{flow.is_active ? 'ACTIVE' : 'DRAFT'}</span>
                     </div>
                     <div style={{ fontSize: 12, color: MUTED, marginBottom: 12 }}>{typeof flow.description === 'string' ? flow.description : 'No description'}</div>
-                    <div style={{ fontSize: 11, color: '#8797ab' }}>{(flow.nodes || []).length} steps · {flow.run_count} runs</div>
+                    <div style={{ fontSize: 11, color: 'var(--app-text-3)' }}>{(flow.nodes || []).length} steps · {flow.run_count} runs</div>
                   </div>
                 </Link>
               ))}
@@ -404,16 +406,16 @@ export default function FlowsPage() {
           <div style={{ display: 'flex', gap: 24 }}>
             {/* Sidebar */}
             <div style={{ width: 180, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>Category</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>Category</div>
               {CATEGORIES.map(cat => {
                 const count = cat === 'All' ? TEMPLATES.length : TEMPLATES.filter(t => t.category === cat).length
-                const catColors: Record<string, string> = { Sales: '#10b981', Support: '#f59e0b', Marketing: '#e879f9', Ops: '#0EA5E9', Engineering: '#8b5cf6', Product: '#06b6d4', Finance: '#22c55e', Productivity: '#f97316' }
+                const catColors: Record<string, string> = { Sales: '#10b981', Support: 'var(--app-warn)', Marketing: '#e879f9', Ops: 'var(--app-accent)', Engineering: 'var(--app-violet)', Product: '#06b6d4', Finance: 'var(--app-ok)', Productivity: 'var(--app-warn)' }
                 const color = catColors[cat] || SKY
                 return (
                   <button key={cat} onClick={() => setCatFilter(cat)}
-                    style={{ padding: '7px 12px', borderRadius: 7, border: 'none', textAlign: 'left', background: catFilter === cat ? color + '12' : 'transparent', color: catFilter === cat ? color : '#8797ab', fontSize: 12, fontWeight: catFilter === cat ? 600 : 400, cursor: 'pointer', fontFamily: 'inherit', display: 'flex', justifyContent: 'space-between', alignItems: 'center', transition: 'all 0.1s' }}>
+                    style={{ padding: '7px 12px', borderRadius: 7, border: 'none', textAlign: 'left', background: catFilter === cat ? color + '12' : 'transparent', color: catFilter === cat ? color : 'var(--app-text-3)', fontSize: 12, fontWeight: catFilter === cat ? 600 : 400, cursor: 'pointer', fontFamily: 'inherit', display: 'flex', justifyContent: 'space-between', alignItems: 'center', transition: 'all 0.1s' }}>
                     <span>{cat}</span>
-                    <span style={{ fontSize: 11, color: '#8797ab' }}>{count}</span>
+                    <span style={{ fontSize: 11, color: 'var(--app-text-3)' }}>{count}</span>
                   </button>
                 )
               })}
@@ -423,38 +425,38 @@ export default function FlowsPage() {
               <div style={{ fontSize: 12, color: MUTED, marginBottom: 16 }}>Showing {filtered.length} templates</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 14 }}>
                 {filtered.map(tpl => {
-                  const catColors: Record<string, string> = { Sales: '#10b981', Support: '#f59e0b', Marketing: '#e879f9', Ops: '#0EA5E9', Engineering: '#8b5cf6', Product: '#06b6d4', Finance: '#22c55e', Productivity: '#f97316' }
+                  const catColors: Record<string, string> = { Sales: '#10b981', Support: 'var(--app-warn)', Marketing: '#e879f9', Ops: 'var(--app-accent)', Engineering: 'var(--app-violet)', Product: '#06b6d4', Finance: 'var(--app-ok)', Productivity: 'var(--app-warn)' }
                   const color = catColors[tpl.category] || SKY
                   return (
                     <div key={tpl.name} style={{
-                      background: `linear-gradient(135deg, ${color}08 0%, ${SURFACE} 60%)`,
-                      border: `1px solid ${color}20`,
+                      background: `linear-gradient(135deg, color-mix(in srgb, ${color} 3%, transparent) 0%, ${SURFACE} 60%)`,
+                      border: `1px solid color-mix(in srgb, ${color} 13%, transparent)`,
                       borderRadius: 14, padding: 20, display: 'flex', flexDirection: 'column', gap: 10,
                       transition: 'all 0.2s',
                     }}
-                      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = color + '50'; (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)'; (e.currentTarget as HTMLElement).style.boxShadow = `0 8px 24px ${color}12` }}
+                      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = color + '50'; (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)'; (e.currentTarget as HTMLElement).style.boxShadow = `0 8px 24px color-mix(in srgb, ${color} 7%, transparent)` }}
                       onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = color + '20'; (e.currentTarget as HTMLElement).style.transform = 'none'; (e.currentTarget as HTMLElement).style.boxShadow = 'none' }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <div style={{ width: 32, height: 32, borderRadius: 8, background: color + '18', border: `1px solid ${color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>{tpl.icon}</div>
-                        <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: color + '15', color, border: `1px solid ${color}25`, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{tpl.category}</span>
+                        <div style={{ width: 32, height: 32, borderRadius: 8, background: color + '18', border: `1px solid color-mix(in srgb, ${color} 19%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>{tpl.icon}</div>
+                        <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: color + '15', color, border: `1px solid color-mix(in srgb, ${color} 15%, transparent)`, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{tpl.category}</span>
                       </div>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: '#f0f0f5', lineHeight: 1.3 }}>{tpl.name}</div>
-                      <div style={{ fontSize: 11, color: '#8797ab', lineHeight: 1.5, flex: 1 }}>{tpl.description}</div>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--app-text)', lineHeight: 1.3 }}>{tpl.name}</div>
+                      <div style={{ fontSize: 11, color: 'var(--app-text-3)', lineHeight: 1.5, flex: 1 }}>{tpl.description}</div>
                       {/* Tool logos */}
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4, marginBottom: 8 }}>
                         {Array.from(new Set((tpl.nodes as any[]).map(n => n.data?.config?.toolkit).filter(Boolean))).map(toolkit => {
                           const domain = getBrandDomain(toolkit.toLowerCase())
-                          return domain ? <BrandLogo key={toolkit} domain={domain} name={toolkit} size={20} style={{ borderRadius: 4, border: '1px solid rgba(255,255,255,0.08)' }} /> : null
+                          return domain ? <BrandLogo key={toolkit} domain={domain} name={toolkit} size={20} style={{ borderRadius: 4, border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)' }} /> : null
                         })}
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
-                        <span style={{ fontSize: 11, color: '#8797ab' }}>{tpl.nodes.length} steps</span>
+                        <span style={{ fontSize: 11, color: 'var(--app-text-3)' }}>{tpl.nodes.length} steps</span>
                         <button
                           onClick={() => createFromTemplate(tpl)}
                           disabled={creating === tpl.name}
-                          style={{ padding: '6px 14px', borderRadius: 7, border: 'none', background: color, color: '#fff', fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}
+                          style={{ padding: '6px 14px', borderRadius: 7, border: 'none', background: color, color: 'var(--app-on-solid)', fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}
                         >
                           {creating === tpl.name ? 'Creating…' : 'Use template →'}
                         </button>

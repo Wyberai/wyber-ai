@@ -74,7 +74,7 @@ export function ProtectedFilesGuard() {
           {added.map(name => <li key={name}><code>{name}</code></li>)}
         </ul>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" onClick={ask} style={{ ...choice, border: 'none', background: '#f59e0b', color: '#1c1004' }}>Write a removal request in chat</button>
+          <button type="button" onClick={ask} style={{ ...choice, border: 'none', background: 'var(--app-warn)', color: '#1c1004' }}>Write a removal request in chat</button>
           <button type="button" onClick={donePackages} style={{ ...choice, border: '1px solid #b45309', background: 'transparent', color: '#fde68a' }}>Keep them</button>
         </div>
       </div>
@@ -109,7 +109,7 @@ export function ProtectedFilesGuard() {
       <p style={{ margin: '0 0 10px', fontSize: 12, color: '#fcd9a0' }}>Putting them back can break parts of this change that rely on them.</p>
       {problem && <p role="status" style={{ margin: '0 0 8px', fontSize: 12 }}>{problem}</p>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" onClick={putBack} disabled={busy} style={{ ...button, border: 'none', background: '#f59e0b', color: '#1c1004' }}>{busy ? 'Putting back…' : 'Put them back'}</button>
+        <button type="button" onClick={putBack} disabled={busy} style={{ ...button, border: 'none', background: 'var(--app-warn)', color: '#1c1004' }}>{busy ? 'Putting back…' : 'Put them back'}</button>
         <button type="button" onClick={keep} disabled={busy} style={{ ...button, border: '1px solid #b45309', background: 'transparent', color: '#fde68a' }}>Keep the changes</button>
       </div>
     </div>

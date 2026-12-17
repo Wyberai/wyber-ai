@@ -29,9 +29,9 @@ export function PhoneWebPublish({ projectId }: { projectId: string }) {
     <div style={{ border: '1px solid var(--ide-border)', borderRadius: 10, padding: '11px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ide-text)' }}>Web version</div>
       <div style={{ fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.55 }}>Open your app in any browser from its own address. Phone-only features such as the camera and notifications do nothing there.</div>
-      {url && <a href={url} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: '#0EA5E9', wordBreak: 'break-all' }}>{url}</a>}
+      {url && <a href={url} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: 'var(--app-accent)', wordBreak: 'break-all' }}>{url}</a>}
       {message && <div role="status" style={{ fontSize: 12, color: 'var(--ide-text2)' }}>{message}</div>}
-      <button type="button" disabled={busy || !projectId} onClick={publish} style={{ alignSelf: 'flex-start', padding: '7px 12px', borderRadius: 7, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 12, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit' }}>{busy ? 'Publishing…' : url ? 'Update web version' : 'Publish web version'}</button>
+      <button type="button" disabled={busy || !projectId} onClick={publish} style={{ alignSelf: 'flex-start', padding: '7px 12px', borderRadius: 7, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit' }}>{busy ? 'Publishing…' : url ? 'Update web version' : 'Publish web version'}</button>
     </div>
   );
 }

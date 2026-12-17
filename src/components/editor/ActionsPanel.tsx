@@ -12,11 +12,11 @@ import type { ActionResult, Finding, Severity } from '@/lib/dev-actions/types';
 
 type RunResult = ActionResult & { cost?: number; creditsRemaining?: number };
 
-const SEVERITY_COLOUR: Record<Severity, string> = { critical: '#F0524B', high: '#F0524B', medium: '#F5A623', low: '#8b95a5', info: '#5b9bd5' };
+const SEVERITY_COLOUR: Record<Severity, string> = { critical: 'var(--app-bad)', high: 'var(--app-bad)', medium: 'var(--app-warn)', low: '#8b95a5', info: '#5b9bd5' };
 const LANG: Record<string, string> = { ts: 'typescript', tsx: 'typescript', js: 'javascript', jsx: 'javascript', css: 'css', html: 'html', json: 'json', md: 'markdown', sql: 'sql', yml: 'yaml', yaml: 'yaml' };
 
 const card: React.CSSProperties = { border: '1px solid var(--ide-border)', borderRadius: 10, background: 'var(--bg-surface, #16181d)', overflow: 'hidden' };
-const primary: React.CSSProperties = { padding: '8px 14px', borderRadius: 8, border: 'none', background: 'var(--brand-accent, #0EA5E9)', color: '#03111c', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' };
+const primary: React.CSSProperties = { padding: '8px 14px', borderRadius: 8, border: 'none', background: 'var(--brand-accent, var(--app-accent))', color: 'var(--app-on-solid)', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' };
 const ghost: React.CSSProperties = { padding: '7px 12px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text2)', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' };
 
 export function fixPrompt(result: Pick<ActionResult, 'title' | 'findings'>): string {
@@ -108,7 +108,7 @@ export function ActionsPanel({ projectId, onSwitchToChat, only }: { projectId: s
 
   return (
     <div style={{ padding: '14px 16px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div style={{ fontSize: 12, color: 'var(--ide-text2, #9aa)', lineHeight: 1.6 }}>
+      <div style={{ fontSize: 12, color: 'var(--ide-text2, var(--app-text-2))', lineHeight: 1.6 }}>
         One-click checks and drafts for your project. Each shows what it does and what it costs before it runs, and none of them changes your project unless you save the result.
         {typeof credits === 'number' && <span style={{ color: 'var(--ide-text3)' }}> You have {credits} credits.</span>}
       </div>
@@ -120,7 +120,7 @@ export function ActionsPanel({ projectId, onSwitchToChat, only }: { projectId: s
             onSave={saveReport} onAddFiles={addFiles} onFix={fixWithAi} onClose={() => { setResult(null); setSaved(null); }} />
         </div>
       )}
-      {error && <div ref={showAnswer} role="alert" style={{ fontSize: 12.5, color: '#F0524B', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{error}</div>}
+      {error && <div ref={showAnswer} role="alert" style={{ fontSize: 12.5, color: 'var(--app-bad)', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{error}</div>}
 
       <CrashReportsCard projectId={projectId} />
       <TestLinkCard projectId={projectId} />
@@ -160,7 +160,7 @@ export function ActionsPanel({ projectId, onSwitchToChat, only }: { projectId: s
                             {running === a.id ? 'Running…' : `Run, ${a.credits} credits`}
                           </button>}
                       <button type="button" style={ghost} onClick={() => setOpen(null)}>Close</button>
-                      {tooPoor && !a.opens && <span style={{ fontSize: 12, color: '#F5A623' }}>Not enough credits</span>}
+                      {tooPoor && !a.opens && <span style={{ fontSize: 12, color: 'var(--app-warn)' }}>Not enough credits</span>}
                     </div>
                   </div>
                 )}
@@ -180,7 +180,7 @@ function ResultView({ result, saved, fileCount, fixable, onSave, onAddFiles, onF
   const [showPassed, setShowPassed] = useState(false);
   const counts = (['critical', 'high', 'medium', 'low'] as Severity[]).map(s => [s, result.findings.filter(f => f.severity === s).length] as const).filter(([, n]) => n);
   return (
-    <div role="region" aria-label={`${result.title} result`} style={{ ...card, border: '1px solid var(--brand-border-accent, rgba(14,165,233,0.35))' }}>
+    <div role="region" aria-label={`${result.title} result`} style={{ ...card, border: '1px solid var(--brand-border-accent, var(--sg-soft))' }}>
       <div style={{ padding: '12px', display: 'flex', alignItems: 'flex-start', gap: 12, borderBottom: '1px solid var(--ide-border)' }}>
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--ide-text)' }}>{result.title}</div>
@@ -192,7 +192,7 @@ function ResultView({ result, saved, fileCount, fixable, onSave, onAddFiles, onF
           )}
         </div>
         {result.score !== null && (
-          <div style={{ fontSize: 22, fontWeight: 800, color: result.score >= 85 ? '#34D399' : result.score >= 50 ? '#F5A623' : '#F0524B' }} aria-label={`Score ${result.score} out of 100`}>{result.score}<span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ide-text3)' }}>/100</span></div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: result.score >= 85 ? 'var(--app-ok)' : result.score >= 50 ? 'var(--app-warn)' : 'var(--app-bad)' }} aria-label={`Score ${result.score} out of 100`}>{result.score}<span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ide-text3)' }}>/100</span></div>
         )}
       </div>
 
@@ -216,7 +216,7 @@ function ResultView({ result, saved, fileCount, fixable, onSave, onAddFiles, onF
             <button type="button" style={ghost} onClick={onClose}>Close</button>
           </div>
         )}
-        {saved && <div role="status" style={{ fontSize: 12.5, color: '#34D399' }}>{saved}</div>}
+        {saved && <div role="status" style={{ fontSize: 12.5, color: 'var(--app-ok)' }}>{saved}</div>}
       </div>
     </div>
   );

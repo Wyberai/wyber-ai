@@ -43,7 +43,7 @@ export function OneClickConnectors() {
                 <input value={value} onChange={e => setValue(e.target.value)} placeholder={k.placeholder} style={{ ...input, marginTop: 4 }} />
               </label>
               {message && <div role="status" style={{ fontSize: 12, color: 'var(--ide-text2)' }}>{message}</div>}
-              <button type="button" onClick={() => add(k.id)} style={{ alignSelf: 'flex-start', padding: '7px 13px', borderRadius: 7, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>Add to my app</button>
+              <button type="button" onClick={() => add(k.id)} style={{ alignSelf: 'flex-start', padding: '7px 13px', borderRadius: 7, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>Add to my app</button>
             </div>
           )}
         </div>

@@ -8,9 +8,9 @@ import { EDITOR_CONNECTORS_STRINGS } from '@/lib/i18n/dict/editor-connectors';
 import { COMMON_STRINGS } from '@/lib/i18n/dict/common';
 
 const BUILDER_TYPES = [
-  { type: 'app',     label: 'Web App',  color: '#0EA5E9', desc: 'Dashboards, tools, CRMs' },
-  { type: 'mobile',  label: 'Mobile',   color: '#f97316', desc: 'React Native iOS & Android' },
-  { type: 'website', label: 'Website',  color: '#a5b4fc', desc: 'Landing pages, marketing sites' },
+  { type: 'app',     label: 'Web App',  color: 'var(--app-accent)', desc: 'Dashboards, tools, CRMs' },
+  { type: 'mobile',  label: 'Mobile',   color: 'var(--app-warn)', desc: 'React Native iOS & Android' },
+  { type: 'website', label: 'Website',  color: 'var(--app-violet)', desc: 'Landing pages, marketing sites' },
   { type: 'saas',    label: 'SaaS',     color: '#ec4899', desc: 'Auth, billing, teams, dashboard' },
 ] as const;
 
@@ -109,7 +109,7 @@ export function ProjectSettings({ projectId, userId }: { projectId?: string; use
             const active = projectType === type;
             return (
               <button key={type} onClick={() => setProjectType(type)}
-                style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit', border: active ? `1px solid ${color}55` : '1px solid var(--ide-border)', background: active ? `${color}18` : 'var(--bg-overlay)', transition: 'all 0.15s' }}>
+                style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit', border: active ? `1px solid color-mix(in srgb, ${color} 33%, transparent)` : '1px solid var(--ide-border)', background: active ? `color-mix(in srgb, ${color} 9%, transparent)` : 'var(--bg-overlay)', transition: 'all 0.15s' }}>
                 <div style={{ fontSize: 12, fontWeight: 700, color: active ? color : 'var(--ide-text)', marginBottom: 2 }}>{label}</div>
                 <div style={{ fontSize: 12.5, color: 'var(--ide-text3)', lineHeight: 1.4 }}>{desc}</div>
               </button>
@@ -133,7 +133,7 @@ export function ProjectSettings({ projectId, userId }: { projectId?: string; use
 
       {/* Save */}
       <button onClick={handleSave} disabled={saving || !projectId}
-        style={{ ...S.btn, width: '100%', background: 'var(--accent)', color: '#03111c', padding: '10px', marginBottom: 14, fontSize: 13 }}>
+        style={{ ...S.btn, width: '100%', background: 'var(--accent)', color: 'var(--app-on-solid)', padding: '10px', marginBottom: 14, fontSize: 13 }}>
         {saving ? `⟳ ${tc('saving')}` : saved ? `✓ ${tc('saved')}` : tc('saveChanges')}
       </button>
 
@@ -149,7 +149,7 @@ export function ProjectSettings({ projectId, userId }: { projectId?: string; use
           onBlur={e => e.target.style.borderColor = 'var(--ide-border)'}
         />
         <button onClick={handleDelete} disabled={deleting || confirmDelete !== project?.name}
-          style={{ ...S.btn, width: '100%', background: confirmDelete === project?.name ? 'var(--ide-red)' : 'transparent', color: confirmDelete === project?.name ? '#fff' : 'var(--ide-red)', border: '1px solid rgba(239,68,68,0.3)', padding: '9px', opacity: confirmDelete === project?.name ? 1 : 0.5 }}>
+          style={{ ...S.btn, width: '100%', background: confirmDelete === project?.name ? 'var(--ide-red)' : 'transparent', color: confirmDelete === project?.name ? 'var(--app-on-solid)' : 'var(--ide-red)', border: '1px solid rgba(239,68,68,0.3)', padding: '9px', opacity: confirmDelete === project?.name ? 1 : 0.5 }}>
           {deleting ? `⟳ ${tc('deleting')}` : t('deletePermanentlyBtn')}
         </button>
       </div>

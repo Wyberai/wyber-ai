@@ -16,7 +16,7 @@ const STATUS_COLORS: Record<IncidentStatus, string> = {
   fir_filed: '#f59e0b',
   chargesheeted: '#f97316',
   court_case_ongoing: '#38bdf8',
-  convicted: '#ef4444',
+  convicted: '#f87171',
   acquitted: '#22c55e',
   case_closed_no_action: '#8797ab',
 }
@@ -309,7 +309,7 @@ export function PaperLeaksClient() {
                   </div>
                   {incident.impact && (
                     <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.05)', border: '1px solid rgba(239,68,68,0.25)', marginBottom: 12 }}>
-                      <div className="mk-mono" style={{ color: '#ef4444', marginBottom: 5 }}>Reported human impact</div>
+                      <div className="mk-mono" style={{ color: '#f87171', marginBottom: 5 }}>Reported human impact</div>
                       <p style={{ fontSize: 13, color: 'var(--brand-text-dim)', lineHeight: 1.65, margin: 0 }}>{incident.impact}</p>
                     </div>
                   )}

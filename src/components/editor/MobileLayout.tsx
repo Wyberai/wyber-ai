@@ -6,6 +6,7 @@ import { ChangeReview } from './ChangeReview'
 import { LaunchPackEnsurer } from './LaunchPackEnsurer'
 import { MoreMenu } from './MoreMenu'
 import { NotificationBell } from '@/components/shared/NotificationBell'
+import { ThemeToggle } from '@/components/shared/ThemeToggle'
 import { SecurityAlert } from './SecurityAlert'
 import { useViewFromAccount, useViewMode } from '@/lib/view-mode'
 import { EDITOR_TOPBAR_STRINGS } from '@/lib/i18n/dict/editor-topbar'
@@ -14,7 +15,6 @@ import { ChatPanel } from './ChatPanel'
 import { MobilePreviewPanel } from './MobilePreviewPanel'
 import { MobileRightPanel } from './MobileRightPanel'
 import { SupabaseConnector } from './SupabaseConnector'
-import { TAB_ICONS } from './RightPanel'
 import { Wyberman } from './Wyberman'
 import { WyberLogo } from '@/components/shared/WyberLogo'
 import { useT } from '@/lib/i18n/useT'
@@ -120,7 +120,6 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
     if (new URLSearchParams(window.location.search).get('github') === 'connected') setMobileView('store')
     return () => listeners.forEach(([name, fn]) => window.removeEventListener(name, fn))
   }, [])
-  const openGitHub = () => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'github' }))
 
   const saveRename = async () => {
     const newName = nameInput.trim()
@@ -215,15 +214,15 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
   }, [initialProject?.id])
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh', paddingBottom: 'env(safe-area-inset-bottom, 0px)', background: '#05080d', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh', paddingBottom: 'env(safe-area-inset-bottom, 0px)', background: 'var(--app-bg)', overflow: 'hidden' }}>
       {/* Its own error boundary, in a box that takes no layout space, so it can never break the editor. */}
       <div style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10000 }}><ErrorBoundary fallbackMessage="The protected files check stopped"><ProtectedFilesGuard /></ErrorBoundary><ErrorBoundary fallbackMessage="The change review stopped"><ChangeReview /></ErrorBoundary><ErrorBoundary fallbackMessage="The launch pack check stopped"><LaunchPackEnsurer /></ErrorBoundary></div>
       {/* Top bar */}
-      <div role="banner" style={{ height: 48, display: 'flex', alignItems: 'center', padding: '0 16px', gap: 12, borderBottom: '1px solid rgba(255,255,255,0.06)', background: '#10121a', flexShrink: 0 }}>
+      <div role="banner" style={{ height: 48, display: 'flex', alignItems: 'center', padding: '0 16px', gap: 12, borderBottom: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', background: 'var(--app-raised)', flexShrink: 0 }}>
         <a href="/dashboard" style={{ textDecoration: 'none' }}>
           <WyberLogo markSize={22} wordmarkSize={13} />
         </a>
-        <div style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.08)' }} />
+        <div style={{ width: 1, height: 18, background: 'color-mix(in srgb, var(--app-text) 8%, transparent)' }} />
         {editingName ? (
           <input
             autoFocus
@@ -231,40 +230,33 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
             onChange={e => setNameInput(e.target.value)}
             onBlur={saveRename}
             onKeyDown={e => { if (e.key === 'Enter') saveRename(); if (e.key === 'Escape') setEditingName(false); }}
-            style={{ fontSize: 12, color: '#fafafa', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 5, padding: '1px 6px', outline: 'none', fontFamily: 'var(--font-display)' }}
+            style={{ fontSize: 12, color: 'var(--app-text)', background: 'color-mix(in srgb, var(--app-text) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 15%, transparent)', borderRadius: 5, padding: '1px 6px', outline: 'none', fontFamily: 'var(--font-display)' }}
           />
         ) : (
           <span
             onClick={() => { setNameInput(displayName); setEditingName(true); }}
             title={t('clickToRenameTitle')}
-            style={{ fontSize: 13, color: '#9aa8bb', fontFamily: 'var(--font-display)', cursor: 'pointer', padding: '1px 4px', borderRadius: 4, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.06)')}
+            style={{ fontSize: 13, color: 'var(--app-text-2)', fontFamily: 'var(--font-display)', cursor: 'pointer', padding: '1px 4px', borderRadius: 4, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+            onMouseEnter={e => (e.currentTarget.style.background = 'color-mix(in srgb, var(--app-text) 6%, transparent)')}
             onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
           >{displayName}</span>
         )}
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
           <NotificationBell />
+          <ThemeToggle size={32} />
           <SecurityAlert projectId={initialProject?.id} files={projectFiles} building={generating} published={null} />
-          {developer && <button
-            onClick={openGitHub} type="button" aria-label="GitHub" title="Connect GitHub and push your code"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', color: '#d4d4d8', cursor: 'pointer', fontFamily: 'inherit' }}
-          >
-            <span style={{ display: 'flex', width: 14, height: 14, alignItems: 'center', justifyContent: 'center', transform: 'scale(0.75)' }}>{TAB_ICONS.github}</span>
-            {!isNarrow && 'GitHub'}
-          </button>}
           {developer && <button
             onClick={exportCode} type="button" aria-label="Export code"
             disabled={exporting || !initialProject?.id}
             title="Download the full Expo / React Native source code"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', color: '#d4d4d8', cursor: exporting ? 'wait' : 'pointer', fontFamily: 'inherit' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 7, border: '1px solid color-mix(in srgb, var(--app-text) 12%, transparent)', background: 'color-mix(in srgb, var(--app-text) 4%, transparent)', color: 'var(--app-text-2)', cursor: exporting ? 'wait' : 'pointer', fontFamily: 'inherit' }}
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
             {!isNarrow && (exporting ? 'Exporting…' : 'Export code')}
           </button>}
-          <button type="button" onClick={() => setShowSupabase(true)} style={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', color: '#d4d4d8', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>{tb('loginAndData')}</button>
-          {view === 'simple' && <MoreMenu label={tb('moreMenu')} buttonStyle={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', color: '#d4d4d8', cursor: 'pointer', fontFamily: 'inherit' }}
+          {view === 'simple' && <MoreMenu label={tb('moreMenu')} buttonStyle={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 7, border: '1px solid var(--sg-line)', background: 'rgba(255,255,255,0.04)', color: 'var(--app-text-2)', cursor: 'pointer', fontFamily: 'inherit' }}
             items={[{ label: tb('menuHelp'), href: '/docs' }, { label: tb('menuDevMode'), href: '/settings?tab=profile', quiet: true }]} />}
-          {!isNarrow && <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: 'rgba(14,165,233,0.12)', color: '#0EA5E9', letterSpacing: '0.04em' }}>MOBILE</span>}
+          {!isNarrow && <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: 'rgba(14,165,233,0.12)', color: 'var(--app-accent)', letterSpacing: '0.04em' }}>MOBILE</span>}
           {initialProfile && (
             <span style={{ fontSize: 12, color: '#8391a7', whiteSpace: 'nowrap' }}>{liveCredits} cr</span>
           )}
@@ -287,7 +279,7 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
               <MobileRightPanel projectId={initialProject?.id} projectName={initialProject?.name} userId={initialProfile?.id} githubRepo={initialProject?.github_repo} lastCommitSha={initialProject?.last_commit_sha} />
             </div>
           </div>
-          <div style={{ display: 'flex', flexShrink: 0, borderTop: '1px solid rgba(255,255,255,0.06)', background: '#10121a' }}>
+          <div style={{ display: 'flex', flexShrink: 0, borderTop: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', background: 'var(--app-raised)' }}>
             {([['chat', 'Chat'], ['preview', 'Preview'], ['store', 'Tools']] as const).map(([key, label]) => (
               <button
                 key={key}
@@ -295,8 +287,8 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
                 style={{
                   flex: 1, padding: '12px 0', fontSize: 13, fontWeight: 600, border: 'none', cursor: 'pointer',
                   background: mobileView === key ? 'rgba(14,165,233,0.10)' : 'transparent',
-                  color: mobileView === key ? '#0EA5E9' : '#8797ab',
-                  borderTop: mobileView === key ? '2px solid #0EA5E9' : '2px solid transparent',
+                  color: mobileView === key ? 'var(--app-accent)' : 'var(--app-text-3)',
+                  borderTop: mobileView === key ? '2px solid var(--app-accent)' : '2px solid transparent',
                 }}
               >{label}</button>
             ))}
@@ -305,7 +297,7 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
       ) : (
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0 }}>
         {/* Left: Chat */}
-        <div style={{ width: 380, flexShrink: 0, borderRight: '1px solid rgba(255,255,255,0.06)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ width: 380, flexShrink: 0, borderRight: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           <Suspense fallback={<div style={{ flex: 1 }} />}>
             <ChatPanel
               projectId={initialProject?.id}
@@ -321,7 +313,7 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
         </div>
 
         {/* Right: Store Listing + Publish Guide */}
-        <div style={{ width: 340, flexShrink: 0, borderLeft: '1px solid rgba(255,255,255,0.06)', overflow: 'hidden' }}>
+        <div style={{ width: 340, flexShrink: 0, borderLeft: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', overflow: 'hidden' }}>
           <MobileRightPanel
             projectId={initialProject?.id}
             projectName={initialProject?.name}

@@ -28,7 +28,7 @@ function Card({ label, value, delta, hint }: { label: string; value: string; del
     <div style={{ ...box, marginBottom: 0, flex: '1 1 120px' }}>
       <div style={note}>{label}</div>
       <div style={{ fontSize: 22, fontWeight: 800 }}>{value}</div>
-      {delta && delta.change != null && <div style={{ ...note, color: up ? '#22c55e' : down ? '#F0524B' : undefined }}>{up ? '▲' : down ? '▼' : '•'} {Math.abs(delta.change)}% vs the period before</div>}
+      {delta && delta.change != null && <div style={{ ...note, color: up ? 'var(--app-ok)' : down ? 'var(--app-bad)' : undefined }}>{up ? '▲' : down ? '▼' : '•'} {Math.abs(delta.change)}% vs the period before</div>}
       {hint && <div style={note}>{hint}</div>}
     </div>
   );
@@ -43,7 +43,7 @@ function Bars({ title, rows, empty, total }: { title: string; rows: Count[]; emp
       {rows.length === 0 ? <div style={note}>{empty ?? 'Nothing yet.'}</div> : rows.map(r => (
         <div key={r.label} style={{ marginBottom: 6 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}><span>{r.label}</span><span style={note}>{r.count}{sum ? ` · ${Math.round((r.count / sum) * 100)}%` : ''}</span></div>
-          <div style={{ height: 5, borderRadius: 3, background: 'var(--ide-border)' }}><div style={{ height: 5, borderRadius: 3, width: `${(r.count / max) * 100}%`, background: 'var(--brand-accent, #0EA5E9)' }} /></div>
+          <div style={{ height: 5, borderRadius: 3, background: 'var(--ide-border)' }}><div style={{ height: 5, borderRadius: 3, width: `${(r.count / max) * 100}%`, background: 'var(--brand-accent, var(--app-accent))' }} /></div>
         </div>
       ))}
     </div>
@@ -74,9 +74,9 @@ function Overview({ projectId, kind }: { projectId: string; kind: 'website' | 'a
     <div style={{ padding: '10px 14px 14px' }}>
       <ProblemsList projectId={projectId} />
       <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
-        {RANGES.map(r => <button key={r.days} type="button" aria-pressed={days === r.days} style={{ ...small, borderColor: days === r.days ? 'var(--accent, #0ea5e9)' : 'var(--ide-border)' }} onClick={() => setDays(r.days)}>{r.label}</button>)}
+        {RANGES.map(r => <button key={r.days} type="button" aria-pressed={days === r.days} style={{ ...small, borderColor: days === r.days ? 'var(--accent, var(--app-accent))' : 'var(--ide-border)' }} onClick={() => setDays(r.days)}>{r.label}</button>)}
       </div>
-      {error && <div style={{ ...note, color: '#f87171' }}>{error}</div>}
+      {error && <div style={{ ...note, color: 'var(--app-bad)' }}>{error}</div>}
       {!data && !error && <div style={note}>Loading…</div>}
       {s && s.sessions.value === 0 && (
         <div style={box}><div style={{ fontWeight: 600, marginBottom: 4 }}>No visits yet</div><div style={note}>Publish your {kind === 'website' ? 'site' : 'app'} and share the link. Visits appear here a few seconds after someone opens it. Pages published before this update need to be published once more to report what people do.</div></div>
@@ -105,7 +105,7 @@ function Overview({ projectId, kind }: { projectId: string; kind: 'website' | 'a
                 {s.scroll.map(d => (
                   <div key={d.depth} style={{ marginBottom: 6 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}><span>{d.depth === 100 ? 'To the end' : `${d.depth}% down`}</span><span style={note}>{d.share}% of visits</span></div>
-                    <div style={{ height: 5, borderRadius: 3, background: 'var(--ide-border)' }}><div style={{ height: 5, borderRadius: 3, width: `${d.share}%`, background: '#22c55e' }} /></div>
+                    <div style={{ height: 5, borderRadius: 3, background: 'var(--ide-border)' }}><div style={{ height: 5, borderRadius: 3, width: `${d.share}%`, background: 'var(--app-ok)' }} /></div>
                   </div>
                 ))}
               </div>
@@ -125,7 +125,7 @@ function Overview({ projectId, kind }: { projectId: string; kind: 'website' | 'a
           <div style={box}>
             <div style={{ fontWeight: 600, marginBottom: 6 }}>Busiest hours (your time)</div>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2, height: 54 }} role="img" aria-label="Visits by hour of the day">
-              {local.map((n, h) => <div key={h} title={`${h}:00, ${plural(n, 'visit')}`} style={{ flex: 1, height: `${Math.max(4, (n / Math.max(1, ...local)) * 100)}%`, background: n ? 'var(--brand-accent, #0EA5E9)' : 'var(--ide-border)', borderRadius: 2 }} />)}
+              {local.map((n, h) => <div key={h} title={`${h}:00, ${plural(n, 'visit')}`} style={{ flex: 1, height: `${Math.max(4, (n / Math.max(1, ...local)) * 100)}%`, background: n ? 'var(--brand-accent, var(--app-accent))' : 'var(--ide-border)', borderRadius: 2 }} />)}
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', ...note }}><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span></div>
           </div>
@@ -168,12 +168,12 @@ function GoogleAnalytics({ projectId }: { projectId: string }) {
       <div style={box}>
         <input value={id} onChange={e => setId(e.target.value.trim().toUpperCase())} placeholder="G-XXXXXXXXXX" aria-label="Measurement ID" style={field} />
         <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-          <button type="button" style={{ ...small, background: 'var(--accent, #0ea5e9)', borderColor: 'var(--accent, #0ea5e9)', color: '#fff' }} disabled={busy || !can || !isMeasurementId(id)} onClick={() => save(installGa4(map, id), current ? 'Updated. Publish again for it to take effect.' : 'Added to your project. Publish again for it to take effect.')}>{current ? 'Update the ID' : 'Add to my project'}</button>
+          <button type="button" style={{ ...small, background: 'var(--accent, var(--app-accent))', borderColor: 'var(--accent, var(--app-accent))', color: 'var(--app-text)' }} disabled={busy || !can || !isMeasurementId(id)} onClick={() => save(installGa4(map, id), current ? 'Updated. Publish again for it to take effect.' : 'Added to your project. Publish again for it to take effect.')}>{current ? 'Update the ID' : 'Add to my project'}</button>
           {current && <button type="button" style={small} disabled={busy} onClick={() => save(removeGa4(map), 'Removed from your project.')}>Remove</button>}
         </div>
         {current && <div style={{ ...note, marginTop: 6 }}>Installed with {current}.</div>}
         {!can && <div style={{ ...note, marginTop: 6 }}>This project has no start file to add it to yet.</div>}
-        {message && <div role="status" style={{ ...note, marginTop: 6, color: message.bad ? '#f87171' : 'var(--ide-text2)' }}>{message.text}</div>}
+        {message && <div role="status" style={{ ...note, marginTop: 6, color: message.bad ? 'var(--app-bad)' : 'var(--ide-text2)' }}>{message.text}</div>}
       </div>
       <div style={{ ...box, background: 'rgba(245,166,35,0.07)' }}>
         <div style={{ fontWeight: 600, marginBottom: 4 }}>Two things to know</div>
@@ -192,7 +192,7 @@ export function InsightsPanel({ projectId }: { projectId: string }) {
   const { files, project } = useEditorStore();
   const kind = kindOf(project?.project_type, isPhoneProject(project, files as never));
   const [tab, setTab] = useState<'overview' | 'visitors' | 'google'>('overview');
-  const pill = (on: boolean) => ({ ...small, flex: 1, borderColor: on ? 'var(--accent, #0ea5e9)' : 'var(--ide-border)', background: on ? 'rgba(14,165,233,0.12)' : 'none' }) as const;
+  const pill = (on: boolean) => ({ ...small, flex: 1, borderColor: on ? 'var(--accent, var(--app-accent))' : 'var(--ide-border)', background: on ? 'rgba(14,165,233,0.12)' : 'none' }) as const;
 
   if (kind === 'mobile') {
     return (

@@ -17,18 +17,18 @@ const CATEGORY_KEY: Record<string, string> = {
 // All integrations from real agent_workflows required_tools data
 export const INTEGRATIONS: Record<string, { label: string; color: string; icon: string; category: string; fields: string[] }> = {
   // AI & LLM
-  llm:        { label: 'AI / LLM',        color: '#a78bfa', icon: '🤖', category: 'AI',          fields: ['Model', 'System Prompt', 'Temperature'] },
+  llm:        { label: 'AI / LLM',        color: 'var(--app-violet)', icon: '🤖', category: 'AI',          fields: ['Model', 'System Prompt', 'Temperature'] },
   openai:     { label: 'OpenAI',           color: '#10a37f', icon: '⚡', category: 'AI',          fields: ['Model', 'API Key', 'Prompt'] },
-  anthropic:  { label: 'Anthropic Claude', color: '#fbbf24', icon: '🧠', category: 'AI',          fields: ['Model', 'API Key', 'System Prompt'] },
+  anthropic:  { label: 'Anthropic Claude', color: 'var(--app-warn)', icon: '🧠', category: 'AI',          fields: ['Model', 'API Key', 'System Prompt'] },
 
   // Communication
   slack:      { label: 'Slack',            color: '#611f69', icon: '💬', category: 'Comms',       fields: ['Channel', 'Message', 'Bot Token'] },
-  email:      { label: 'Email',            color: '#0EA5E9', icon: '📧', category: 'Comms',       fields: ['To', 'Subject', 'Body', 'SMTP Config'] },
+  email:      { label: 'Email',            color: 'var(--app-accent)', icon: '📧', category: 'Comms',       fields: ['To', 'Subject', 'Body', 'SMTP Config'] },
   gmail:      { label: 'Gmail',            color: '#ea4335', icon: '📬', category: 'Comms',       fields: ['To', 'Subject', 'Body'] },
   teams:      { label: 'Microsoft Teams',  color: '#464eb8', icon: '🫂', category: 'Comms',       fields: ['Team', 'Channel', 'Message'] },
 
   // CRM & Sales
-  crm:        { label: 'CRM',              color: '#f59e0b', icon: '👥', category: 'CRM',         fields: ['Action', 'Record Type', 'Fields'] },
+  crm:        { label: 'CRM',              color: 'var(--app-warn)', icon: '👥', category: 'CRM',         fields: ['Action', 'Record Type', 'Fields'] },
   salesforce: { label: 'Salesforce',       color: '#00a1e0', icon: '☁️', category: 'CRM',         fields: ['Object', 'Action', 'Fields'] },
   hubspot:    { label: 'HubSpot',          color: '#ff7a59', icon: '🔶', category: 'CRM',         fields: ['Object', 'Action', 'Properties'] },
   pipedrive:  { label: 'Pipedrive',        color: '#007b5e', icon: '🔵', category: 'CRM',         fields: ['Deal Stage', 'Action', 'Fields'] },
@@ -37,7 +37,7 @@ export const INTEGRATIONS: Record<string, { label: string; color: string; icon: 
   jira:       { label: 'Jira',             color: '#0052cc', icon: '📋', category: 'Project',     fields: ['Project', 'Issue Type', 'Summary', 'Assignee'] },
   linear:     { label: 'Linear',           color: '#5e6ad2', icon: '◈',  category: 'Project',     fields: ['Team', 'Status', 'Title', 'Assignee'] },
   asana:      { label: 'Asana',            color: '#f06a6a', icon: '✅', category: 'Project',     fields: ['Project', 'Task Name', 'Assignee', 'Due Date'] },
-  notion:     { label: 'Notion',           color: '#ffffff', icon: '📝', category: 'Project',     fields: ['Database', 'Action', 'Properties'] },
+  notion:     { label: 'Notion',           color: 'var(--app-text)', icon: '📝', category: 'Project',     fields: ['Database', 'Action', 'Properties'] },
 
   // Storage & Docs
   drive:      { label: 'Google Drive',     color: '#34a853', icon: '📁', category: 'Storage',     fields: ['Action', 'Folder', 'File Name'] },
@@ -53,25 +53,25 @@ export const INTEGRATIONS: Record<string, { label: string; color: string; icon: 
   stripe:     { label: 'Stripe',           color: '#635bff', icon: '💳', category: 'Finance',     fields: ['Action', 'Customer', 'Amount', 'Currency'] },
   quickbooks: { label: 'QuickBooks',       color: '#2ca01c', icon: '📒', category: 'Finance',     fields: ['Action', 'Account', 'Amount'] },
   xero:       { label: 'Xero',             color: '#13b5ea', icon: '💰', category: 'Finance',     fields: ['Action', 'Account', 'Contact'] },
-  erp:        { label: 'ERP System',       color: '#a5b4fc', icon: '🏭', category: 'Finance',     fields: ['Module', 'Action', 'Parameters'] },
+  erp:        { label: 'ERP System',       color: 'var(--app-violet)', icon: '🏭', category: 'Finance',     fields: ['Module', 'Action', 'Parameters'] },
 
   // IT & Security
   okta:       { label: 'Okta / Azure AD',  color: '#007dc1', icon: '🔐', category: 'Security',    fields: ['Action', 'User', 'Group', 'App'] },
   github:     { label: 'GitHub',           color: '#24292e', icon: '🐙', category: 'Dev',          fields: ['Repo', 'Action', 'Branch'] },
-  vanta:      { label: 'Vanta / Drata',    color: '#a78bfa', icon: '🛡️', category: 'Security',    fields: ['Control', 'Evidence Type', 'Status'] },
+  vanta:      { label: 'Vanta / Drata',    color: 'var(--app-violet)', icon: '🛡️', category: 'Security',    fields: ['Control', 'Evidence Type', 'Status'] },
 
   // Support
-  support:    { label: 'Support Desk',     color: '#22c55e', icon: '🎫', category: 'Support',     fields: ['Action', 'Ticket ID', 'Status', 'Assignee'] },
+  support:    { label: 'Support Desk',     color: 'var(--app-ok)', icon: '🎫', category: 'Support',     fields: ['Action', 'Ticket ID', 'Status', 'Assignee'] },
   zendesk:    { label: 'Zendesk',          color: '#03363d', icon: '🎟️', category: 'Support',     fields: ['Action', 'Ticket', 'Status'] },
   intercom:   { label: 'Intercom',         color: '#1f8ded', icon: '💭', category: 'Support',     fields: ['Action', 'User', 'Message'] },
 
   // Marketing & Ads
   metaads:    { label: 'Meta Ads',         color: '#1877f2', icon: '📱', category: 'Marketing',   fields: ['Campaign', 'Metric', 'Date Range'] },
   googleads:  { label: 'Google Ads',       color: '#fbbc04', icon: '🎯', category: 'Marketing',   fields: ['Campaign', 'Metric', 'Date Range'] },
-  analytics:  { label: 'Analytics / BI',   color: '#c084fc', icon: '📈', category: 'Marketing',   fields: ['Metric', 'Dimension', 'Date Range'] },
+  analytics:  { label: 'Analytics / BI',   color: 'var(--app-violet)', icon: '📈', category: 'Marketing',   fields: ['Metric', 'Dimension', 'Date Range'] },
 
   // Data & Web
-  websearch:  { label: 'Web Search / API', color: '#0EA5E9', icon: '🔍', category: 'Data',        fields: ['Query', 'Source', 'Results Limit'] },
+  websearch:  { label: 'Web Search / API', color: 'var(--app-accent)', icon: '🔍', category: 'Data',        fields: ['Query', 'Source', 'Results Limit'] },
   webhook:    { label: 'HTTP / Webhook',   color: '#64748b', icon: '🔗', category: 'Data',        fields: ['URL', 'Method', 'Headers', 'Body'] },
   database:   { label: 'Database',         color: '#6b7280', icon: '🗄️', category: 'Data',        fields: ['Connection', 'Query', 'Parameters'] },
 }
@@ -109,12 +109,12 @@ export const IntegrationNode = memo(({ data }: { data: Record<string, any> }) =>
 
   return (
     <div style={{
-      background: '#111118',
-      border: `1px solid ${color}40`,
+      background: 'var(--app-surface)',
+      border: `1px solid color-mix(in srgb, ${color} 25%, transparent)`,
       borderRadius: 12,
       padding: '10px 14px',
       minWidth: 160,
-      boxShadow: `0 0 0 1px ${color}20, 0 4px 20px rgba(0,0,0,0.3)`,
+      boxShadow: `0 0 0 1px color-mix(in srgb, ${color} 13%, transparent), 0 4px 20px color-mix(in srgb, var(--app-bg) 30%, transparent)`,
       fontFamily: 'var(--font-sans)',
       position: 'relative',
     }}>
@@ -123,23 +123,23 @@ export const IntegrationNode = memo(({ data }: { data: Record<string, any> }) =>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <div style={{
           width: 28, height: 28, borderRadius: 7,
-          background: `${color}18`, border: `1px solid ${color}30`,
+          background: `color-mix(in srgb, ${color} 9%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 19%, transparent)`,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: 14, flexShrink: 0,
         }}>
           {icon}
         </div>
         <div>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#fafafa', lineHeight: 1.2 }}>{label}</div>
-          {data.action && <div style={{ fontSize: 10, color: '#8797ab', marginTop: 2 }}>{data.action}</div>}
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--app-text)', lineHeight: 1.2 }}>{label}</div>
+          {data.action && <div style={{ fontSize: 10, color: 'var(--app-text-3)', marginTop: 2 }}>{data.action}</div>}
         </div>
-        <div style={{ marginLeft: 'auto', width: 6, height: 6, borderRadius: '50%', background: data.connected ? '#22c55e' : '#8797ab', flexShrink: 0 }} />
+        <div style={{ marginLeft: 'auto', width: 6, height: 6, borderRadius: '50%', background: data.connected ? 'var(--app-ok)' : 'var(--app-text-3)', flexShrink: 0 }} />
       </div>
 
       {data.fields && data.fields.length > 0 && (
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
           {data.fields.slice(0, 2).map((field: string) => (
-            <div key={field} style={{ fontSize: 10, color: '#8797ab', display: 'flex', alignItems: 'center', gap: 4 }}>
+            <div key={field} style={{ fontSize: 10, color: 'var(--app-text-3)', display: 'flex', alignItems: 'center', gap: 4 }}>
               <div style={{ width: 3, height: 3, borderRadius: '50%', background: '#8797ab', flexShrink: 0 }} />
               {field}
             </div>
@@ -162,7 +162,7 @@ export function IntegrationPicker({ onAdd }: { onAdd: (key: string) => void }) {
     <div style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 16 }}>
       {categories.map(cat => (
         <div key={cat}>
-          <div style={{ fontSize: 10, fontWeight: 700, color: '#8797ab', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>{CATEGORY_KEY[cat] ? t(CATEGORY_KEY[cat]) : cat}</div>
+          <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--app-text-3)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>{CATEGORY_KEY[cat] ? t(CATEGORY_KEY[cat]) : cat}</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             {Object.entries(INTEGRATIONS)
               .filter(([, v]) => v.category === cat)
@@ -173,20 +173,20 @@ export function IntegrationPicker({ onAdd }: { onAdd: (key: string) => void }) {
                   style={{
                     display: 'flex', alignItems: 'center', gap: 8,
                     padding: '6px 10px', borderRadius: 8,
-                    border: '1px solid rgba(255,255,255,0.06)',
-                    background: 'transparent', color: '#9aa8bb',
+                    border: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)',
+                    background: 'transparent', color: 'var(--app-text-2)',
                     fontSize: 12, cursor: 'pointer', textAlign: 'left',
                     fontFamily: 'inherit', transition: 'all 0.15s',
                   }}
                   onMouseEnter={e => {
-                    (e.currentTarget as HTMLElement).style.background = `${integration.color}12`
-                    ;(e.currentTarget as HTMLElement).style.borderColor = `${integration.color}40`
-                    ;(e.currentTarget as HTMLElement).style.color = '#fafafa'
+                    (e.currentTarget as HTMLElement).style.background = `color-mix(in srgb, ${integration.color} 7%, transparent)`
+                    ;(e.currentTarget as HTMLElement).style.borderColor = `color-mix(in srgb, ${integration.color} 25%, transparent)`
+                    ;(e.currentTarget as HTMLElement).style.color = 'var(--app-text)'
                   }}
                   onMouseLeave={e => {
                     (e.currentTarget as HTMLElement).style.background = 'transparent'
-                    ;(e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.06)'
-                    ;(e.currentTarget as HTMLElement).style.color = '#9aa8bb'
+                    ;(e.currentTarget as HTMLElement).style.borderColor = 'color-mix(in srgb, var(--app-text) 6%, transparent)'
+                    ;(e.currentTarget as HTMLElement).style.color = 'var(--app-text-2)'
                   }}
                 >
                   <span style={{ fontSize: 14 }}>{integration.icon}</span>

@@ -139,20 +139,20 @@ export function SecretsManager({ projectId }: { projectId: string }) {
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-xl font-bold text-white mb-2">Secrets Manager</h3>
-          <p className="text-slate-400">Securely manage environment variables and API keys</p>
+          <h3 className="text-xl font-bold text-[color:var(--app-text)] mb-2">Secrets Manager</h3>
+          <p className="text-[color:var(--app-text-2)]">Securely manage environment variables and API keys</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={fetchSecrets}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-slate-300 hover:text-white transition-all duration-200"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[color:var(--app-accent-soft)] hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] hover:text-[color:var(--app-text)] transition-all duration-200"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Refresh</span>
           </button>
           <button
             onClick={() => setShowForm(!showForm)}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-green-300 border border-green-500/30 transition-all duration-200"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-[color:var(--app-ok)] border border-green-500/30 transition-all duration-200"
           >
             <Plus className="w-4 h-4" />
             <span>Add Secret</span>
@@ -163,43 +163,43 @@ export function SecretsManager({ projectId }: { projectId: string }) {
       {/* Alerts */}
       {error && (
         <div className="flex items-center gap-3 p-4 rounded-lg bg-red-500/10 border border-red-500/30">
-          <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
-          <p className="text-red-200 text-sm">{error}</p>
+          <AlertCircle className="w-5 h-5 text-[color:var(--app-bad)] flex-shrink-0" />
+          <p className="text-[color:var(--app-bad)] text-sm">{error}</p>
         </div>
       )}
 
       {success && (
         <div className="flex items-center gap-3 p-4 rounded-lg bg-green-500/10 border border-green-500/30">
-          <CheckCircle2 className="w-5 h-5 text-green-400 flex-shrink-0" />
-          <p className="text-green-200 text-sm">{success}</p>
+          <CheckCircle2 className="w-5 h-5 text-[color:var(--app-ok)] flex-shrink-0" />
+          <p className="text-[color:var(--app-ok)] text-sm">{success}</p>
         </div>
       )}
 
       {/* Add Secret Form */}
       {showForm && (
-        <div className="rounded-lg bg-slate-800/40 border border-slate-700 p-6 space-y-4">
-          <h3 className="font-semibold text-white">Create New Secret</h3>
+        <div className="rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] p-6 space-y-4">
+          <h3 className="font-semibold text-[color:var(--app-text)]">Create New Secret</h3>
           <form onSubmit={handleAddSecret} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">Key</label>
+              <label className="block text-sm font-medium text-[color:var(--app-text-2)] mb-2">Key</label>
               <input
                 type="text"
                 value={formData.key}
                 onChange={(e) => setFormData(prev => ({ ...prev, key: e.target.value }))}
                 placeholder="e.g., API_KEY, DATABASE_URL"
                 disabled={submitting}
-                className="w-full px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 disabled:opacity-50 transition-colors"
+                className="w-full px-4 py-2 rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] text-[color:var(--app-text)] placeholder-[color:var(--app-text-3)] focus:outline-none focus:border-cyan-500 disabled:opacity-50 transition-colors"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">Value</label>
+              <label className="block text-sm font-medium text-[color:var(--app-text-2)] mb-2">Value</label>
               <textarea
                 value={formData.value}
                 onChange={(e) => setFormData(prev => ({ ...prev, value: e.target.value }))}
                 placeholder="Enter the secret value..."
                 disabled={submitting}
                 rows={3}
-                className="w-full px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 disabled:opacity-50 transition-colors"
+                className="w-full px-4 py-2 rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] text-[color:var(--app-text)] placeholder-[color:var(--app-text-3)] focus:outline-none focus:border-cyan-500 disabled:opacity-50 transition-colors"
               />
             </div>
             <div className="flex items-center justify-end gap-3">
@@ -210,14 +210,14 @@ export function SecretsManager({ projectId }: { projectId: string }) {
                   setFormData({ key: '', value: '' })
                 }}
                 disabled={submitting}
-                className="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 transition-colors disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-[color:var(--app-raised)] hover:bg-[color:var(--app-accent-soft)] text-[color:var(--app-text-2)] transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-green-300 border border-green-500/30 transition-all duration-200 disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-[color:var(--app-ok)] border border-green-500/30 transition-all duration-200 disabled:opacity-50"
               >
                 <Plus className="w-4 h-4" />
                 <span>{submitting ? 'Creating...' : 'Create Secret'}</span>
@@ -231,18 +231,18 @@ export function SecretsManager({ projectId }: { projectId: string }) {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map(i => (
-            <div key={i} className="h-20 bg-slate-700/50 rounded-lg animate-pulse"></div>
+            <div key={i} className="h-20 bg-[color:var(--app-accent-soft)] rounded-lg animate-pulse"></div>
           ))}
         </div>
       ) : (
         <div className="space-y-3">
           {secrets.length === 0 ? (
-            <div className="text-center py-12 rounded-lg bg-slate-800/40 border border-slate-700">
-              <Key className="w-12 h-12 text-slate-600 mx-auto mb-4" />
-              <p className="text-slate-400 mb-4">No secrets yet</p>
+            <div className="text-center py-12 rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)]">
+              <Key className="w-12 h-12 text-[color:var(--app-text-3)] mx-auto mb-4" />
+              <p className="text-[color:var(--app-text-2)] mb-4">No secrets yet</p>
               <button
                 onClick={() => setShowForm(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-green-300 border border-green-500/30 transition-all duration-200 mx-auto"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-[color:var(--app-ok)] border border-green-500/30 transition-all duration-200 mx-auto"
               >
                 <Plus className="w-4 h-4" />
                 Create your first secret
@@ -252,7 +252,7 @@ export function SecretsManager({ projectId }: { projectId: string }) {
             secrets.map(secret => (
               <div
                 key={secret.id}
-                className="rounded-lg bg-slate-800/40 border border-slate-700 hover:border-slate-600 transition-all duration-200 p-4"
+                className="rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] hover:border-[color:var(--app-line-2)] transition-all duration-200 p-4"
               >
                 {editingId === secret.id ? (
                   <div className="space-y-3">
@@ -261,20 +261,20 @@ export function SecretsManager({ projectId }: { projectId: string }) {
                       onChange={(e) => setEditValue(e.target.value)}
                       disabled={submitting}
                       rows={3}
-                      className="w-full px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-cyan-500 disabled:opacity-50 transition-colors"
+                      className="w-full px-4 py-2 rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] text-[color:var(--app-text)] focus:outline-none focus:border-cyan-500 disabled:opacity-50 transition-colors"
                     />
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => setEditingId(null)}
                         disabled={submitting}
-                        className="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 text-sm transition-colors disabled:opacity-50"
+                        className="px-3 py-1 rounded-lg bg-[color:var(--app-raised)] hover:bg-[color:var(--app-accent-soft)] text-[color:var(--app-text-2)] text-sm transition-colors disabled:opacity-50"
                       >
                         Cancel
                       </button>
                       <button
                         onClick={() => handleUpdateSecret(secret.id)}
                         disabled={submitting}
-                        className="px-3 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 text-sm border border-cyan-500/30 transition-all disabled:opacity-50"
+                        className="px-3 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-[color:var(--app-accent)] text-sm border border-cyan-500/30 transition-all disabled:opacity-50"
                       >
                         {submitting ? 'Saving...' : 'Save'}
                       </button>
@@ -283,15 +283,15 @@ export function SecretsManager({ projectId }: { projectId: string }) {
                 ) : (
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
-                      <h3 className="font-semibold text-white mb-2">{secret.key}</h3>
-                      <p className="text-xs text-slate-500">
+                      <h3 className="font-semibold text-[color:var(--app-text)] mb-2">{secret.key}</h3>
+                      <p className="text-xs text-[color:var(--app-text-3)]">
                         Updated {new Date(secret.updated_at).toLocaleDateString()}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => copyToClipboard(secret.key)}
-                        className="p-2 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-slate-400 hover:text-slate-300 transition-colors"
+                        className="p-2 rounded-lg bg-[color:var(--app-accent-soft)] hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] hover:text-[color:var(--app-text-2)] transition-colors"
                         title="Copy key"
                       >
                         <Copy className="w-4 h-4" />
@@ -301,14 +301,14 @@ export function SecretsManager({ projectId }: { projectId: string }) {
                           setEditingId(secret.id)
                           setEditValue('')
                         }}
-                        className="p-2 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-slate-400 hover:text-cyan-300 transition-colors"
+                        className="p-2 rounded-lg bg-[color:var(--app-accent-soft)] hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] hover:text-[color:var(--app-accent)] transition-colors"
                         title="Edit value"
                       >
                         <Eye className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDeleteSecret(secret.id)}
-                        className="p-2 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-slate-400 hover:text-red-300 transition-colors"
+                        className="p-2 rounded-lg bg-[color:var(--app-accent-soft)] hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] hover:text-[color:var(--app-bad)] transition-colors"
                         title="Delete secret"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -324,8 +324,8 @@ export function SecretsManager({ projectId }: { projectId: string }) {
 
       {/* Security Info */}
       <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/30">
-        <h4 className="font-semibold text-blue-300 mb-2">Security Notice</h4>
-        <p className="text-sm text-blue-200">
+        <h4 className="font-semibold text-[color:var(--app-accent)] mb-2">Security Notice</h4>
+        <p className="text-sm text-[color:var(--app-accent)]">
           Secrets are encrypted at rest and never displayed in logs. Only the key names are visible to you.
           Treat secret values like passwords - never share them.
         </p>

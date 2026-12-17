@@ -89,19 +89,19 @@ export function WebsiteLaunchChecklist({ projectId }: { projectId: string }) {
     <div style={wrap}>
       <button onClick={toggle} style={headBtn} aria-expanded={open}>
         <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ide-text)' }}>Launch your website</span>
-        <span style={{ fontSize: 11, color: doneCount === steps.length ? '#22c55e' : 'var(--ide-text3)', marginLeft: 'auto' }}>{doneCount}/{steps.length}</span>
+        <span style={{ fontSize: 11, color: doneCount === steps.length ? 'var(--app-ok)' : 'var(--ide-text3)', marginLeft: 'auto' }}>{doneCount}/{steps.length}</span>
         <span style={{ fontSize: 11, color: 'var(--ide-text3)', transform: open ? 'none' : 'rotate(180deg)', transition: 'transform .15s' }}>▾</span>
       </button>
       <div style={{ height: 3, borderRadius: 3, background: 'var(--ide-border)', overflow: 'hidden', margin: '0 12px' }}>
-        <div style={{ width: `${(doneCount / steps.length) * 100}%`, height: '100%', background: '#0EA5E9', transition: 'width .3s' }} />
+        <div style={{ width: `${(doneCount / steps.length) * 100}%`, height: '100%', background: 'var(--app-accent)', transition: 'width .3s' }} />
       </div>
       {open && (
-        <ol style={{ listStyle: 'none', margin: 0, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6, position: 'absolute', left: 0, right: 0, bottom: 'calc(100% + 6px)', maxHeight: '55vh', overflowY: 'auto', zIndex: 30, borderRadius: 10, border: '1px solid var(--ide-border)', background: 'var(--bg-base, #0b0f14)', boxShadow: '0 -10px 30px rgba(0,0,0,0.45)' }}>
+        <ol style={{ listStyle: 'none', margin: 0, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6, position: 'absolute', left: 0, right: 0, bottom: 'calc(100% + 6px)', maxHeight: '55vh', overflowY: 'auto', zIndex: 30, borderRadius: 10, border: '1px solid var(--ide-border)', background: 'var(--bg-base, var(--app-surface))', boxShadow: '0 -10px 30px color-mix(in srgb, var(--app-bg) 45%, transparent)' }}>
           {steps.map(s => {
             const isNext = s === next
             return (
               <li key={s.key} style={{ display: 'flex', gap: 9, alignItems: 'flex-start', opacity: s.done ? 0.62 : 1 }}>
-                <span aria-hidden style={{ flexShrink: 0, width: 16, height: 16, marginTop: 1, borderRadius: 99, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 800, color: '#fff', background: s.done ? '#22c55e' : 'transparent', border: s.done ? 'none' : `1.5px solid ${isNext ? '#0EA5E9' : 'var(--ide-border)'}` }}>{s.done ? '✓' : ''}</span>
+                <span aria-hidden style={{ flexShrink: 0, width: 16, height: 16, marginTop: 1, borderRadius: 99, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 800, color: 'var(--app-on-solid)', background: s.done ? 'var(--app-ok)' : 'transparent', border: s.done ? 'none' : `1.5px solid ${isNext ? 'var(--app-accent)' : 'var(--ide-border)'}` }}>{s.done ? '✓' : ''}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ide-text)', textDecoration: s.done ? 'line-through' : 'none' }}>{s.title}</div>
                   {!s.done && <div style={{ fontSize: 11, color: 'var(--ide-text3)', lineHeight: 1.45, marginTop: 1 }}>{s.detail}</div>}
@@ -109,7 +109,7 @@ export function WebsiteLaunchChecklist({ projectId }: { projectId: string }) {
                 {s.action && !s.done && (
                   <button
                     onClick={() => { track('launch_checklist_action', { step: s.key, projectId }); s.action!.run() }}
-                    style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, borderRadius: 7, padding: '4px 9px', cursor: 'pointer', fontFamily: 'inherit', border: isNext ? 'none' : '1px solid var(--ide-border)', background: isNext ? '#0EA5E9' : 'transparent', color: isNext ? '#fff' : 'var(--ide-text2)' }}
+                    style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, borderRadius: 7, padding: '4px 9px', cursor: 'pointer', fontFamily: 'inherit', border: isNext ? 'none' : '1px solid var(--ide-border)', background: isNext ? 'var(--app-accent)' : 'transparent', color: isNext ? 'var(--app-on-solid)' : 'var(--ide-text2)' }}
                   >
                     {s.action.label}
                   </button>
@@ -123,5 +123,5 @@ export function WebsiteLaunchChecklist({ projectId }: { projectId: string }) {
   )
 }
 
-const wrap: React.CSSProperties = { position: 'relative', margin: '6px 10px 0', borderRadius: 10, border: '1px solid var(--ide-border)', background: 'var(--bg-elevated, rgba(255,255,255,0.02))' }
+const wrap: React.CSSProperties = { position: 'relative', margin: '6px 10px 0', borderRadius: 10, border: '1px solid var(--ide-border)', background: 'var(--bg-elevated, color-mix(in srgb, var(--app-text) 2%, transparent))' }
 const headBtn: React.CSSProperties = { width: '100%', display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', padding: '9px 12px 7px', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }

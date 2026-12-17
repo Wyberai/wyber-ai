@@ -46,12 +46,12 @@ export function BusinessPanel({ profiles, workspaces, onSaved, toast, onClose }:
   )
 
   return (
-    <form onSubmit={save} style={{ background: '#0d141e', border: '1px solid #1b2a3b', borderRadius: 14, padding: 22, marginBottom: 24 }}>
+    <form onSubmit={save} style={{ background: 'var(--app-surface)', border: '1px solid var(--app-line)', borderRadius: 24, padding: 22, marginBottom: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'baseline', flexWrap: 'wrap' }}>
-        <div style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>Your business</div>
+        <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--app-text)' }}>Your business</div>
         <button type="button" onClick={onClose} style={{ ...ghostBtn, border: 'none' }}>Close</button>
       </div>
-      <p style={{ fontSize: 13, color: '#8797ab', lineHeight: 1.6, margin: '4px 0 16px', maxWidth: 620 }}>
+      <p style={{ fontSize: 13, color: 'var(--app-text-3)', lineHeight: 1.6, margin: '4px 0 16px', maxWidth: 620 }}>
         This is what your clients see: your name and logo on their page, your details on quotes and invoices, and the sender of emails. WyberAi does not appear.
       </p>
       {workspaces.length > 0 && (
@@ -63,7 +63,7 @@ export function BusinessPanel({ profiles, workspaces, onSaved, toast, onClose }:
           </select>
         </div>
       )}
-      {!canWrite && <p style={{ fontSize: 13, color: '#F59E0B', margin: '0 0 12px' }}>Only the owner or an admin of {space?.name} can change this.</p>}
+      {!canWrite && <p style={{ fontSize: 13, color: 'var(--app-warn)', margin: '0 0 12px' }}>Only the owner or an admin of {space?.name} can change this.</p>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 12 }}>
         {field('business_name', 'Business name', { placeholder: 'Northwind Studio', maxLength: 120 })}
         {field('logo_url', 'Logo link (https)', { placeholder: 'https://…/logo.png' })}

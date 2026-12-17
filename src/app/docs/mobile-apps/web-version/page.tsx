@@ -5,8 +5,8 @@ export const metadata = {
   description: 'Publish a mobile app to its own address as an installable web app, and what does not work in a browser.',
 }
 
-const p = { fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7, margin: '0 0 10px' } as const
-const li = { fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7, marginBottom: 6 } as const
+const p = { fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7, margin: '0 0 10px' } as const
+const li = { fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7, marginBottom: 6 } as const
 
 export default function Page() {
   return (

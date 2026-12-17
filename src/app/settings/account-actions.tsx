@@ -3,10 +3,10 @@
 import { useState, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
-const RED = '#ef4444'
-const solid: CSSProperties = { padding: '9px 20px', borderRadius: 8, border: 'none', background: RED, color: '#03111c', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
-const quiet: CSSProperties = { padding: '9px 20px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: '#9aa8bb', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }
-const field: CSSProperties = { width: '100%', maxWidth: 260, padding: '9px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#111b28', color: '#fafafa', fontSize: 14, fontFamily: 'inherit' }
+const RED = 'var(--app-bad)'
+const solid: CSSProperties = { padding: '9px 20px', borderRadius: 8, border: 'none', background: RED, color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
+const quiet: CSSProperties = { padding: '9px 20px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: 'var(--app-text-2)', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }
+const field: CSSProperties = { width: '100%', maxWidth: 260, padding: '9px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'var(--app-raised)', color: 'var(--app-text)', fontSize: 14, fontFamily: 'inherit' }
 const note: CSSProperties = { fontSize: 13, color: '#d5dee9', lineHeight: 1.6, marginBottom: 10 }
 const off = (disabled: boolean): CSSProperties => (disabled ? { opacity: 0.4, cursor: 'not-allowed' } : {})
 const buttons: CSSProperties = { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }
@@ -85,7 +85,7 @@ export function DeleteAccount({ email, paidPlan, label, confirmLabel }: { email:
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  if (paidPlan) return <p style={{ ...note, marginBottom: 0 }}>You are on a paid plan, and deleting your account would not stop its payments. Email <a href="mailto:hello@wyberai.com" style={{ color: '#0EA5E9' }}>hello@wyberai.com</a> to cancel the plan first.</p>
+  if (paidPlan) return <p style={{ ...note, marginBottom: 0 }}>You are on a paid plan, and deleting your account would not stop its payments. Email <a href="mailto:hello@wyberai.com" style={{ color: 'var(--app-accent)' }}>hello@wyberai.com</a> to cancel the plan first.</p>
 
   const matches = Boolean(email) && typed === email
   const run = async () => {

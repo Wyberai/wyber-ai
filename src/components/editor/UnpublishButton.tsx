@@ -6,7 +6,7 @@ import { COMMON_STRINGS } from '@/lib/i18n/dict/common';
 
 const base: CSSProperties = { padding: '7px 14px', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-sans)', background: 'transparent' };
 const quiet: CSSProperties = { ...base, border: '1px solid var(--ide-border)', color: 'var(--ide-text2)' };
-const danger: CSSProperties = { ...base, border: '1px solid rgba(239,68,68,0.4)', color: '#f87171' };
+const danger: CSSProperties = { ...base, border: '1px solid rgba(239,68,68,0.4)', color: 'var(--app-bad)' };
 
 /** Takes the published page down, after asking once. The project and its code stay. */
 export function UnpublishButton({ projectId, disabled, onDone }: { projectId: string; disabled?: boolean; onDone: () => void }) {
@@ -39,7 +39,7 @@ export function UnpublishButton({ projectId, disabled, onDone }: { projectId: st
         <button type="button" onClick={run} disabled={busy || disabled} style={{ ...danger, opacity: busy || disabled ? 0.6 : 1 }}>{busy ? t('unpublishing') : t('unpublishConfirm')}</button>
         <button type="button" onClick={() => { setAsking(false); setError(''); }} disabled={busy} style={quiet}>{tc('cancel')}</button>
       </div>
-      {error && <span role="alert" style={{ fontSize: 12, color: '#f87171' }}>{error}</span>}
+      {error && <span role="alert" style={{ fontSize: 12, color: 'var(--app-bad)' }}>{error}</span>}
     </div>
   );
 }

@@ -202,23 +202,23 @@ export function SeoScanPanel({ projectId, projectType: projectTypeProp, onSwitch
 
   return (
     <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 14, overflow: 'auto', height: '100%' }}>
-      <div style={{ background: 'rgba(14,165,233,0.06)', border: '1px solid rgba(14,165,233,0.2)', borderRadius: 8, padding: '10px 12px', fontSize: 12, color: 'var(--ide-text2, #9aa)', lineHeight: 1.6 }}>
+      <div style={{ background: 'rgba(14,165,233,0.06)', border: '1px solid rgba(14,165,233,0.2)', borderRadius: 8, padding: '10px 12px', fontSize: 12, color: 'var(--ide-text2, var(--app-text-2))', lineHeight: 1.6 }}>
         🔎 {developer ? <><strong>SEO & Marketing Beast scan.</strong> 18 real checks against your actual generated files — meta tags, social previews, accessibility, analytics, cookie consent, robots/sitemap/llms.txt. Not a guess from a template.</> : <><strong>{PLAIN_GOOGLE.title}</strong> {PLAIN_GOOGLE.intro}</>}
       </div>
 
       {phase === 'idle' && (
         <button onClick={showPreview}
-          style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderRadius: 8, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+          style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderRadius: 8, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
           🔎 {developer ? 'Run SEO & Marketing Beast scan — 100 credits' : PLAIN_GOOGLE.run}
         </button>
       )}
 
       {phase !== 'idle' && (
         <div style={{ flexShrink: 0, border: '1px solid var(--ide-border)', borderRadius: 10, overflow: 'hidden' }}>
-          <div style={{ padding: '10px 12px', fontSize: 12, fontWeight: 700, color: 'var(--ide-text)', background: 'var(--bg-surface, #16181d)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ padding: '10px 12px', fontSize: 12, fontWeight: 700, color: 'var(--ide-text)', background: 'var(--bg-surface, var(--app-surface))', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span>{phase === 'preview' ? "We'll check all of this:" : phase === 'scanning' ? 'Scanning…' : developer ? 'SEO & Marketing Beast scan' : PLAIN_GOOGLE.heading}</span>
             {phase === 'done' && report && (
-              <span style={{ fontSize: 16, fontWeight: 700, color: report.score >= 85 ? '#34D399' : report.score >= 50 ? '#F5A623' : '#F0524B' }}>{report.score}/100</span>
+              <span style={{ fontSize: 16, fontWeight: 700, color: report.score >= 85 ? 'var(--app-ok)' : report.score >= 50 ? 'var(--app-warn)' : 'var(--app-bad)' }}>{report.score}/100</span>
             )}
           </div>
           <div style={{ padding: '12px', maxHeight: phase === 'done' && !expandedAllDone ? 0 : 480, overflow: 'auto', transition: 'max-height 0.2s' }}>
@@ -227,7 +227,7 @@ export function SeoScanPanel({ projectId, projectType: projectTypeProp, onSwitch
 
           {phase === 'preview' && (
             <div style={{ display: 'flex', gap: 8, padding: '10px 12px', borderTop: '1px solid var(--ide-border)' }}>
-              <button onClick={goAhead} style={{ flex: 1, padding: '8px 12px', borderRadius: 7, fontSize: 12.5, fontWeight: 700, background: '#0EA5E9', color: '#03111c', border: 'none', cursor: 'pointer' }}>
+              <button onClick={goAhead} style={{ flex: 1, padding: '8px 12px', borderRadius: 7, fontSize: 12.5, fontWeight: 700, background: 'var(--app-accent)', color: 'var(--app-on-solid)', border: 'none', cursor: 'pointer' }}>
                 🔎 {developer ? 'Go ahead — charge 100 credits' : PLAIN_GOOGLE.confirm}
               </button>
               <button onClick={cancelPreview} style={{ padding: '8px 12px', borderRadius: 7, fontSize: 12.5, fontWeight: 600, background: 'transparent', color: 'var(--ide-text2)', border: '1px solid var(--ide-border)', cursor: 'pointer' }}>
@@ -252,7 +252,7 @@ export function SeoScanPanel({ projectId, projectType: projectTypeProp, onSwitch
       {phase === 'done' && report && report.checks.some(c => c.status !== 'pass') && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <button onClick={applyAllFixes}
-            style={{ alignSelf: 'flex-start', fontSize: 12.5, padding: '8px 14px', borderRadius: 8, border: 'none', background: '#0EA5E9', color: '#03111c', cursor: 'pointer', fontWeight: 700 }}>
+            style={{ alignSelf: 'flex-start', fontSize: 12.5, padding: '8px 14px', borderRadius: 8, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', cursor: 'pointer', fontWeight: 700 }}>
             🔧 Apply all fixes ({report.checks.filter(c => c.status !== 'pass').length})
           </button>
           {applyResult && (
@@ -266,7 +266,7 @@ export function SeoScanPanel({ projectId, projectType: projectTypeProp, onSwitch
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
               {report.checks.filter(c => c.status !== 'pass').map(c => (
                 <button key={c.id} onClick={() => fixWithAi(c)}
-                  style={{ alignSelf: 'flex-start', fontSize: 12.5, padding: '5px 10px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'var(--bg-base, #0d0e12)', color: '#0EA5E9', cursor: 'pointer', fontWeight: 600 }}>
+                  style={{ alignSelf: 'flex-start', fontSize: 12.5, padding: '5px 10px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'var(--bg-base, var(--app-surface))', color: 'var(--app-accent)', cursor: 'pointer', fontWeight: 600 }}>
                   ✨ Fix &quot;{checklist.find(x => x.id === c.id)?.label ?? c.id}&quot; with AI
                 </button>
               ))}
@@ -282,13 +282,13 @@ export function SeoScanPanel({ projectId, projectType: projectTypeProp, onSwitch
         <div>
           <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ide-text)' }}>{developer ? '🔥 Make it a Marketing Beast' : PLAIN_GOOGLE.basicsTitle}</div>
           <div style={{ fontSize: 12.5, color: 'var(--ide-text3)', marginTop: 3, lineHeight: 1.5 }}>
-            {developer ? <>Adds the 10 launch-readiness pieces every {beastType === 'mobile' ? 'app store submission' : beastType === 'saas' ? 'SaaS product' : beastType === 'website' ? 'site' : 'app'} needs, in one pass — priced like any large edit based on what actually gets built, typically <strong style={{ color: '#c084fc' }}>~20-50 credits</strong>.</> : PLAIN_GOOGLE.basicsText}
+            {developer ? <>Adds the 10 launch-readiness pieces every {beastType === 'mobile' ? 'app store submission' : beastType === 'saas' ? 'SaaS product' : beastType === 'website' ? 'site' : 'app'} needs, in one pass — priced like any large edit based on what actually gets built, typically <strong style={{ color: 'var(--app-violet)' }}>~20-50 credits</strong>.</> : PLAIN_GOOGLE.basicsText}
           </div>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 10px' }}>
           {beast.items.map(item => (
             <div key={item.label} title={item.detail} style={{ fontSize: 12, color: 'var(--ide-text2)', display: 'flex', alignItems: 'flex-start', gap: 5 }}>
-              <span style={{ color: '#c084fc', flexShrink: 0 }}>✓</span>
+              <span style={{ color: 'var(--app-violet)', flexShrink: 0 }}>✓</span>
               <span>{developer ? item.label : PLAIN_BASICS[item.label] ?? item.label}</span>
             </div>
           ))}
@@ -296,7 +296,7 @@ export function SeoScanPanel({ projectId, projectType: projectTypeProp, onSwitch
         <button onClick={makeMarketingBeast}
           style={{
             alignSelf: 'flex-start', padding: '8px 14px', borderRadius: 8, border: 'none', cursor: 'pointer',
-            background: beastArmed ? '#a855f7' : 'rgba(168,85,247,0.15)', color: beastArmed ? '#fff' : '#a855f7',
+            background: beastArmed ? 'var(--app-violet)' : 'rgba(168,85,247,0.15)', color: beastArmed ? 'var(--app-on-solid)' : 'var(--app-violet)',
             fontSize: 12.5, fontWeight: 700,
           }}>
           {beastArmed ? 'Tap again to confirm →' : developer ? '🔥 Make it a Marketing Beast' : PLAIN_GOOGLE.basicsButton}
@@ -304,7 +304,7 @@ export function SeoScanPanel({ projectId, projectType: projectTypeProp, onSwitch
       </div>
 
       {error && (
-        <div style={{ fontSize: 12, color: '#F0524B', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{error}</div>
+        <div style={{ fontSize: 12, color: 'var(--app-bad)', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{error}</div>
       )}
     </div>
   );

@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 
+// Entries closed at the end of 31 October 2026 (UTC), as the rules on the page say.
+const CLOSES = Date.parse('2026-11-01T00:00:00Z')
+
 export async function POST(req: NextRequest) {
+  if (Date.now() >= CLOSES) return NextResponse.json({ error: 'Submissions are closed.' }, { status: 410 })
+
   const body = await req.json().catch(() => ({})) as {
     name?: string; email?: string; app_name?: string
     demo_url?: string; project_url?: string; description?: string

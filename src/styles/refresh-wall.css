@@ -1,0 +1,47 @@
+/* Device wall: the real builds on a pinned horizontal scroll. Base = a swipeable row. Pinned mode needs scroll-driven animation and no reduced-motion preference. */
+.rf .rf-wall { padding-block: clamp(70px, 10vw, 150px) 0; }
+.rf .rf-wall-h { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-bottom: clamp(28px, 4vw, 56px); }
+@media (max-width: 860px) { .rf .rf-wall-h { grid-template-columns: 1fr; gap: 14px; } }
+.rf .rf-wall-note { color: var(--rf-ink2); max-width: 44ch; }
+.rf .rf-track { display: flex; gap: clamp(24px, 4vw, 64px); overflow-x: auto; padding: 8px var(--rf-gut) 40px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.rf .rf-dev { flex: none; scroll-snap-align: center; margin: 0; width: min(86vw, 1000px); --sc: .8333; --dw: 1000px; --dh: 640px; }
+.rf .rf-dev.is-phone { width: 300px; --sc: .7692; --dw: 300px; --dh: 620px; }
+@media (max-width: 1200px) { .rf .rf-dev:not(.is-phone) { width: min(86vw, 760px); --sc: .6333; --dw: 760px; --dh: 500px; } }
+@media (max-width: 760px) { .rf .rf-dev:not(.is-phone) { width: 88vw; --dw: 88vw; } }
+.rf .rf-devbox { border: 1px solid var(--rf-line); border-radius: var(--rf-r-md); overflow: hidden; background: var(--rf-card); box-shadow: 0 50px 90px -46px color-mix(in srgb, var(--rf-ink) 55%, transparent); }
+.rf .is-phone .rf-devbox { border-radius: 38px; border-width: 8px; border-color: var(--rf-ink); }
+.rf .rf-devbar { height: 32px; display: flex; align-items: center; gap: 6px; padding: 0 13px; background: var(--rf-paper2); border-bottom: 1px solid var(--rf-line); }
+.rf .rf-devbar i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--rf-ink) 20%, transparent); }
+.rf .rf-devbar span { margin-left: 10px; font: 500 11px/1 var(--rf-mono); color: var(--rf-ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rf .is-phone .rf-devbar { display: none; }
+.rf .rf-devscreen { position: relative; height: var(--dh); overflow: hidden; background: #fff top left / 100% auto no-repeat; }
+.rf .is-phone .rf-devscreen { background-size: cover; }
+.rf .rf-devscreen iframe { width: calc(var(--dw) / var(--sc)); height: calc(var(--dh) / var(--sc)); border: 0; transform: scale(var(--sc)); transform-origin: 0 0; pointer-events: none; background: transparent; }
+.rf .rf-dev:not(.is-phone) .rf-devscreen iframe { width: 1200px; height: calc(var(--dh) / var(--sc)); }
+.rf .is-phone .rf-devscreen iframe { width: 390px; height: calc(var(--dh) / var(--sc)); }
+@media (max-width: 760px) { .rf .rf-dev:not(.is-phone) { --sc: .3; } .rf .rf-dev:not(.is-phone) .rf-devscreen iframe { width: calc(88vw / .3); } .rf .rf-dev:not(.is-phone) { --dh: 340px; } }
+.rf .rf-dev figcaption { display: grid; grid-template-columns: auto auto 1fr auto; gap: 6px 14px; align-items: baseline; margin-top: 20px; }
+.rf .rf-dev figcaption b { font: 600 clamp(22px, 2.4vw, 32px)/1 var(--rf-display); letter-spacing: -.04em; }
+.rf .rf-dev figcaption em { font: 500 11px/1 var(--rf-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--rf-blue); font-style: normal; }
+.rf .rf-dev figcaption > span:not([aria-hidden]) { grid-column: 1 / -1; color: var(--rf-ink2); max-width: 56ch; font-size: 15.5px; }
+.rf .rf-dev figcaption a { grid-column: 4; grid-row: 1; font: 600 14px/1 var(--rf-text); justify-self: end; } .rf .rf-dev figcaption a:hover { color: var(--rf-blue); }
+.rf .is-phone figcaption { grid-template-columns: 1fr auto; } .rf .is-phone figcaption a { grid-column: 2; }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
+    .rf .rf-wall { --S: 25%; --W: 50%; height: 300svh; padding-block: 0; view-timeline: --w block; }
+    .rf .rf-wall-stick, .rf .rf-wall-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0; padding-block: 4svh; }
+    .rf .rf-wall-h { margin: 0 auto 2svh; padding-top: 78px; }
+    .rf .rf-wall .rf-sec-h { font-size: clamp(30px, 3.8vw, 54px); margin-top: 8px; }
+    .rf .rf-wall-stick { padding-block: 0 3svh; }
+    .rf .rf-track { overflow: visible; scroll-snap-type: none; padding-bottom: 0; width: max-content; justify-self: start; animation: rf-slide linear both; animation-timeline: --w; animation-range: cover var(--S) cover calc(var(--S) + var(--W)); }
+    @keyframes rf-slide { from { translate: 0 0; } to { translate: calc(-100% + 100vw) 0; } }
+    .rf .rf-dev { animation: rf-face linear both; animation-timeline: --w; animation-range: cover calc(var(--S) + var(--W) * (var(--f) - .3)) cover calc(var(--S) + var(--W) * (var(--f) + .3)); transform-origin: 50% 60%; }
+    @keyframes rf-face { 0% { rotate: y 18deg; scale: .9; } 50% { rotate: y 0deg; scale: 1; } 100% { rotate: y -18deg; scale: .9; } }
+    .rf .rf-wall-stick { perspective: 2200px; }
+    .rf .rf-dev:not(.is-phone) { width: min(56vw, 800px); --sc: .6667; --dw: 800px; --dh: 470px; }
+    .rf .rf-dev.is-phone { --dh: 520px; width: 280px; --sc: .718; --dw: 280px; }
+    .rf .rf-dev:not(.is-phone) .rf-devscreen iframe { width: 1200px; }
+    .rf .rf-dev figcaption { margin-top: 14px; }
+  }
+}

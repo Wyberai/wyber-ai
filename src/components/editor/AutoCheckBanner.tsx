@@ -47,7 +47,7 @@ export function AutoCheckBanner({ projectId }: { projectId: string }) {
             <strong>The test found {state.problems.length} problem{state.problems.length === 1 ? '' : 's'}.</strong>
             {state.problems.slice(0, 3).map(p => <div key={p.title} style={{ color: 'var(--ide-text2)', marginTop: 3 }}>{p.title}</div>)}
             <button type="button" onClick={() => { window.dispatchEvent(new CustomEvent('wyber:chat-prompt', { detail: fixPrompt(state.problems) })); setState({ status: 'idle' }) }}
-              style={{ marginTop: 7, padding: '5px 12px', borderRadius: 7, border: 'none', background: '#0EA5E9', color: '#03111c', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Fix it</button>
+              style={{ marginTop: 7, padding: '5px 12px', borderRadius: 7, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Fix it</button>
           </>
         )}
       </div>

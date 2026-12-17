@@ -3,8 +3,10 @@ export const dynamic = 'force-dynamic'
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
+import { Navbar } from '@/components/shared/Navbar';
+import { Footer } from '@/components/shared/Footer';
 
-const ACCENT = '#0EA5E9'
+const ACCENT = 'var(--app-accent)'
 
 /** Category colours come from each template and some are too dark to read as text on the dark card (#52525b was 2.5:1). Lift only the text use, until it reaches 4.5:1 against the card. */
 function readableOnDark(hex: string): string {
@@ -33,13 +35,13 @@ function groupOf(category: string): string {
 }
 
 const CAT_COLORS: Record<string, string> = {
-  SaaS: '#0EA5E9', CRM: '#8b5cf6', Ecommerce: '#f97316', Healthcare: '#10b981', Education: '#3b82f6',
-  Finance: '#22c55e', Marketing: '#f59e0b', HRPeople: '#e879f9', RealEstate: '#f97316', Food: '#ef4444',
-  Productivity: '#0EA5E9', Legal: '#64748b', Logistics: '#f59e0b', Events: '#a855f7', Creative: '#e879f9',
-  'Mobile-Social': '#3b82f6', 'Mobile-Productivity': '#0EA5E9', 'Mobile-Health': '#10b981',
-  'Mobile-Shopping': '#f97316', 'Mobile-Travel': '#06b6d4', 'Mobile-Finance': '#22c55e',
-  'Mobile-Education': '#8b5cf6', 'Mobile-Food': '#ef4444', 'Mobile-Utility': '#64748b',
-  'Mobile-Lifestyle': '#e879f9', 'Mobile-Business': '#0EA5E9', 'Mobile-Kids': '#f59e0b',
+  SaaS: 'var(--app-accent)', CRM: 'var(--app-violet)', Ecommerce: 'var(--app-warn)', Healthcare: '#10b981', Education: '#3b82f6',
+  Finance: 'var(--app-ok)', Marketing: 'var(--app-warn)', HRPeople: '#e879f9', RealEstate: 'var(--app-warn)', Food: 'var(--app-bad)',
+  Productivity: 'var(--app-accent)', Legal: '#64748b', Logistics: 'var(--app-warn)', Events: 'var(--app-violet)', Creative: '#e879f9',
+  'Mobile-Social': '#3b82f6', 'Mobile-Productivity': 'var(--app-accent)', 'Mobile-Health': '#10b981',
+  'Mobile-Shopping': 'var(--app-warn)', 'Mobile-Travel': '#06b6d4', 'Mobile-Finance': 'var(--app-ok)',
+  'Mobile-Education': 'var(--app-violet)', 'Mobile-Food': 'var(--app-bad)', 'Mobile-Utility': '#64748b',
+  'Mobile-Lifestyle': '#e879f9', 'Mobile-Business': 'var(--app-accent)', 'Mobile-Kids': 'var(--app-warn)',
 }
 
 export default function GalleryPage() {
@@ -88,16 +90,8 @@ export default function GalleryPage() {
   useEffect(() => { setPage(1) }, [activeCategory, activeGroup, search, sort])
 
   return (
-    <div style={{ minHeight: '100vh', background: '#05080d', color: '#fafafa', fontFamily: 'var(--font-display)' }}>
-      <nav style={{ position: 'sticky', top: 0, zIndex: 100, padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(9,9,11,0.9)', backdropFilter: 'blur(16px)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}>
-          <WyberLogo markSize={24} wordmarkSize={13} />
-        </Link>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <Link href="/pricing" style={{ fontSize: 13, color: '#8797ab', textDecoration: 'none' }}>Pricing</Link>
-          <Link href="/signup" style={{ padding: '7px 16px', borderRadius: 8, background: ACCENT, color: '#03111c', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>Start building free →</Link>
-        </div>
-      </nav>
+    <div style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-text)', fontFamily: 'var(--font-sans)' }}>
+      <Navbar />
 
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: 'clamp(32px,4vw,56px) clamp(16px,4vw,48px)' }}>
         {/* Header */}
@@ -106,35 +100,35 @@ export default function GalleryPage() {
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(26px,3.5vw,40px)', fontWeight: 800, letterSpacing: '-0.04em', marginBottom: 8 }}>
             {apps.length > 0 ? `${apps.length}` : ''} free, ready-to-use apps
           </h1>
-          <p style={{ fontSize: 15, color: '#8797ab', maxWidth: 500 }}>Every app here is free to load — 0 credits. Click one to open it instantly, or go to the dashboard and describe something completely custom — AI builds it from scratch in minutes.</p>
+          <p style={{ fontSize: 15, color: 'var(--app-text-3)', maxWidth: 500 }}>Every app here is free to load — 0 credits. Click one to open it instantly, or go to the dashboard and describe something completely custom — AI builds it from scratch in minutes.</p>
         </div>
 
         {/* Search + Sort bar */}
         <div style={{ display: 'flex', gap: 12, marginBottom: 28, alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ position: 'relative', flex: 1, minWidth: 240 }}>
-            <svg style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', opacity: 0.35 }} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fafafa" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <svg style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', opacity: 0.35 }} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--app-text)" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search templates..."
-              style={{ width: '100%', padding: '10px 14px 10px 38px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.1)', background: '#0d141e', color: '#fafafa', fontSize: 13, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }}
+              style={{ width: '100%', padding: '10px 14px 10px 38px', borderRadius: 10, border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', background: 'var(--app-surface)', color: 'var(--app-text)', fontSize: 13, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }}
             />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 12, color: '#8797ab' }}>Sort by</span>
+            <span style={{ fontSize: 12, color: 'var(--app-text-3)' }}>Sort by</span>
             <select value={sort} onChange={e => setSort(e.target.value as any)}
-              style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0d141e', color: '#fafafa', fontSize: 12, fontFamily: 'inherit', outline: 'none', cursor: 'pointer' }}>
+              style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', background: 'var(--app-surface)', color: 'var(--app-text)', fontSize: 12, fontFamily: 'inherit', outline: 'none', cursor: 'pointer' }}>
               <option value="popular">Most popular</option>
               <option value="name">A → Z</option>
               <option value="newest">Newest</option>
             </select>
           </div>
-          <div style={{ fontSize: 12, color: '#8797ab' }}>
+          <div style={{ fontSize: 12, color: 'var(--app-text-3)' }}>
             Showing {Math.min((page - 1) * PER_PAGE + 1, filtered.length)}–{Math.min(page * PER_PAGE, filtered.length)} of {filtered.length}
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 28 }}>
+        <div className="gal-wrap" style={{ display: 'flex', gap: 28 }}>
           {/* Sidebar */}
-          <div style={{ width: 200, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>Browse by category</div>
+          <div className="gal-side" style={{ width: 200, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>Browse by category</div>
 
             {/* Group toggles */}
             {GROUP_ORDER.map(g => (
@@ -142,18 +136,18 @@ export default function GalleryPage() {
                 style={{
                   padding: '8px 12px', borderRadius: 8, border: 'none', textAlign: 'left',
                   background: activeGroup === g ? 'rgba(14,165,233,0.1)' : 'transparent',
-                  color: activeGroup === g ? ACCENT : '#9aa8bb',
+                  color: activeGroup === g ? ACCENT : 'var(--app-text-2)',
                   fontSize: 13, fontWeight: activeGroup === g ? 700 : 500,
                   cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.15s',
                 }}
               >{g} ({apps.filter(a => groupOf(a.category) === g).length})</button>
             ))}
 
-            <div style={{ height: 1, background: 'rgba(255,255,255,0.06)', margin: '8px 0' }} />
+            <div style={{ height: 1, background: 'color-mix(in srgb, var(--app-text) 6%, transparent)', margin: '8px 0' }} />
 
             {/* Category list */}
             <button onClick={() => setActiveCategory('All')}
-              style={{ padding: '6px 12px', borderRadius: 6, border: 'none', textAlign: 'left', background: activeCategory === 'All' ? 'rgba(14,165,233,0.08)' : 'transparent', color: activeCategory === 'All' ? ACCENT : '#8797ab', fontSize: 12, fontWeight: activeCategory === 'All' ? 600 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
+              style={{ padding: '6px 12px', borderRadius: 6, border: 'none', textAlign: 'left', background: activeCategory === 'All' ? 'rgba(14,165,233,0.08)' : 'transparent', color: activeCategory === 'All' ? ACCENT : 'var(--app-text-3)', fontSize: 12, fontWeight: activeCategory === 'All' ? 600 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
               All categories
             </button>
             {visibleCategories.sort().map(cat => {
@@ -164,13 +158,13 @@ export default function GalleryPage() {
                   style={{
                     padding: '6px 12px', borderRadius: 6, border: 'none', textAlign: 'left',
                     background: activeCategory === cat ? (CAT_COLORS[cat] || ACCENT) + '12' : 'transparent',
-                    color: activeCategory === cat ? (CAT_COLORS[cat] || ACCENT) : '#8797ab',
+                    color: activeCategory === cat ? (CAT_COLORS[cat] || ACCENT) : 'var(--app-text-3)',
                     fontSize: 12, fontWeight: activeCategory === cat ? 600 : 400,
                     cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.1s',
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                   }}>
                   <span>{displayName}</span>
-                  <span style={{ fontSize: 11, color: '#8797ab' }}>{count}</span>
+                  <span style={{ fontSize: 11, color: 'var(--app-text-3)' }}>{count}</span>
                 </button>
               )
             })}
@@ -181,11 +175,11 @@ export default function GalleryPage() {
             {loading ? (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
                 {Array(12).fill(0).map((_, i) => (
-                  <div key={i} style={{ height: 160, borderRadius: 14, background: '#0d141e', border: '1px solid rgba(255,255,255,0.06)', animation: 'pulse 1.5s ease infinite' }} />
+                  <div key={i} style={{ height: 160, borderRadius: 14, background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', animation: 'pulse 1.5s ease infinite' }} />
                 ))}
               </div>
             ) : filtered.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: 80, color: '#8797ab' }}>
+              <div style={{ textAlign: 'center', padding: 80, color: 'var(--app-text-3)' }}>
                 <div style={{ fontSize: 32, marginBottom: 12 }}>🔍</div>
                 <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>No templates found</div>
                 <div style={{ fontSize: 13 }}>Try a different search or category</div>
@@ -200,31 +194,31 @@ export default function GalleryPage() {
                       <Link key={app.id} href={`/templates/${app.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
                         <div style={{
                           padding: '20px 18px', borderRadius: 14, height: '100%',
-                          background: `linear-gradient(135deg, ${color}08 0%, #0d141e 60%)`,
-                          border: `1px solid ${color}20`,
+                          background: `linear-gradient(135deg, color-mix(in srgb, ${color} 3%, transparent) 0%, var(--app-surface) 60%)`,
+                          border: `1px solid color-mix(in srgb, ${color} 13%, transparent)`,
                           display: 'flex', flexDirection: 'column', gap: 8,
                           cursor: 'pointer', transition: 'all 0.2s', boxSizing: 'border-box',
                         }}
-                          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = color + '50'; (e.currentTarget as HTMLElement).style.transform = 'translateY(-3px)'; (e.currentTarget as HTMLElement).style.boxShadow = `0 8px 24px ${color}15` }}
+                          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = color + '50'; (e.currentTarget as HTMLElement).style.transform = 'translateY(-3px)'; (e.currentTarget as HTMLElement).style.boxShadow = `0 8px 24px color-mix(in srgb, ${color} 8%, transparent)` }}
                           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = color + '20'; (e.currentTarget as HTMLElement).style.transform = 'none'; (e.currentTarget as HTMLElement).style.boxShadow = 'none' }}>
 
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-                            <div style={{ width: 32, height: 32, borderRadius: 8, background: color + '18', border: `1px solid ${color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>
+                            <div style={{ width: 32, height: 32, borderRadius: 8, background: color + '18', border: `1px solid color-mix(in srgb, ${color} 19%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>
                               {isMobile ? '📱' : '🌐'}
                             </div>
-                            <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: color + '15', color: readableOnDark(color), border: `1px solid ${color}25`, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                            <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: color + '15', color: readableOnDark(color), border: `1px solid color-mix(in srgb, ${color} 15%, transparent)`, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                               {app.category?.replace(/^(Mobile|Website|WebApp)-/, '')}
                             </span>
                           </div>
 
-                          <div style={{ fontSize: 14, fontWeight: 700, color: '#fafafa', lineHeight: 1.3 }}>{app.name}</div>
-                          <div style={{ fontSize: 11, color: '#8797ab', lineHeight: 1.5, flex: 1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--app-text)', lineHeight: 1.3 }}>{app.name}</div>
+                          <div style={{ fontSize: 11, color: 'var(--app-text-3)', lineHeight: 1.5, flex: 1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                             {app.description || `${app.name} — ready to use.`}
                           </div>
 
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
                             <span style={{ fontSize: 11, color: readableOnDark(color), fontWeight: 600 }}>Use template →</span>
-                            <span style={{ fontSize: 11, color: '#8797ab' }}>0 credits</span>
+                            <span style={{ fontSize: 11, color: 'var(--app-text-3)' }}>0 credits</span>
                           </div>
                         </div>
                       </Link>
@@ -236,7 +230,7 @@ export default function GalleryPage() {
                 {totalPages > 1 && (
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 32 }}>
                     <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-                      style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: page === 1 ? '#8797ab' : '#9aa8bb', fontSize: 12, cursor: page === 1 ? 'default' : 'pointer', fontFamily: 'inherit' }}>
+                      style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', background: 'transparent', color: page === 1 ? 'var(--app-text-3)' : 'var(--app-text-2)', fontSize: 12, cursor: page === 1 ? 'default' : 'pointer', fontFamily: 'inherit' }}>
                       ← Prev
                     </button>
                     {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
@@ -244,13 +238,13 @@ export default function GalleryPage() {
                       if (p < 1 || p > totalPages) return null
                       return (
                         <button key={p} onClick={() => setPage(p)}
-                          style={{ width: 34, height: 34, borderRadius: 8, border: `1px solid ${page === p ? ACCENT + '40' : 'rgba(255,255,255,0.08)'}`, background: page === p ? ACCENT + '15' : 'transparent', color: page === p ? ACCENT : '#8797ab', fontSize: 12, fontWeight: page === p ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
+                          style={{ width: 34, height: 34, borderRadius: 8, border: `1px solid ${page === p ? ACCENT + '40' : 'color-mix(in srgb, var(--app-text) 8%, transparent)'}`, background: page === p ? ACCENT + '15' : 'transparent', color: page === p ? ACCENT : 'var(--app-text-3)', fontSize: 12, fontWeight: page === p ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
                           {p}
                         </button>
                       )
                     })}
                     <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-                      style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: page === totalPages ? '#8797ab' : '#9aa8bb', fontSize: 12, cursor: page === totalPages ? 'default' : 'pointer', fontFamily: 'inherit' }}>
+                      style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', background: 'transparent', color: page === totalPages ? 'var(--app-text-3)' : 'var(--app-text-2)', fontSize: 12, cursor: page === totalPages ? 'default' : 'pointer', fontFamily: 'inherit' }}>
                       Next →
                     </button>
                   </div>
@@ -262,6 +256,7 @@ export default function GalleryPage() {
       </div>
 
       <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}`}</style>
+    <Footer />
     </div>
   )
 }

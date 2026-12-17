@@ -24,7 +24,7 @@ function Card({ label, value, change, hint }: { label: string; value: string; ch
     <div style={{ ...box, marginBottom: 0, flex: '1 1 130px' }}>
       <div style={note}>{label}</div>
       <div style={{ fontSize: 20, fontWeight: 800 }}>{value}</div>
-      {change != null && <div style={{ ...note, color: change > 0 ? '#22c55e' : change < 0 ? '#F0524B' : undefined }}>{change > 0 ? '▲' : change < 0 ? '▼' : '•'} {Math.abs(change)}% vs the period before</div>}
+      {change != null && <div style={{ ...note, color: change > 0 ? 'var(--app-ok)' : change < 0 ? 'var(--app-bad)' : undefined }}>{change > 0 ? '▲' : change < 0 ? '▼' : '•'} {Math.abs(change)}% vs the period before</div>}
       {hint && <div style={note}>{hint}</div>}
     </div>
   );
@@ -93,12 +93,12 @@ export function FinancialsPanel({ projectId }: { projectId: string }) {
   return (
     <div style={{ padding: '10px 14px 14px', fontSize: 13, color: 'var(--ide-text)' }}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {shownSources.map(src => <button key={src.id} type="button" aria-pressed={source === src.id} style={{ ...small, borderColor: source === src.id ? 'var(--accent, #0ea5e9)' : 'var(--ide-border)', opacity: src.connected ? 1 : 0.75 }} onClick={() => { setSource(src.id); setMessage(null); void load(src.id, days); }}>{src.label}{src.connected && src.id !== 'platform' ? ' ✓' : ''}</button>)}
+        {shownSources.map(src => <button key={src.id} type="button" aria-pressed={source === src.id} style={{ ...small, borderColor: source === src.id ? 'var(--accent, var(--app-accent))' : 'var(--ide-border)', opacity: src.connected ? 1 : 0.75 }} onClick={() => { setSource(src.id); setMessage(null); void load(src.id, days); }}>{src.label}{src.connected && src.id !== 'platform' ? ' ✓' : ''}</button>)}
       </div>
-      {kind !== 'mobile' && <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>{RANGES.map(r => <button key={r.days} type="button" aria-pressed={days === r.days} style={{ ...small, borderColor: days === r.days ? 'var(--accent, #0ea5e9)' : 'var(--ide-border)' }} onClick={() => setDays(r.days)}>{r.label}</button>)}</div>}
-      {message && <div role="status" style={{ ...note, color: message.bad ? '#f87171' : 'var(--ide-text2)', marginBottom: 8 }}>{message.text}</div>}
+      {kind !== 'mobile' && <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>{RANGES.map(r => <button key={r.days} type="button" aria-pressed={days === r.days} style={{ ...small, borderColor: days === r.days ? 'var(--accent, var(--app-accent))' : 'var(--ide-border)' }} onClick={() => setDays(r.days)}>{r.label}</button>)}</div>}
+      {message && <div role="status" style={{ ...note, color: message.bad ? 'var(--app-bad)' : 'var(--ide-text2)', marginBottom: 8 }}>{message.text}</div>}
       {loading && <div style={note}>Loading…</div>}
-      {data?.error && <div style={{ ...box, ...note, color: '#f87171' }}>{data.error}</div>}
+      {data?.error && <div style={{ ...box, ...note, color: 'var(--app-bad)' }}>{data.error}</div>}
 
       {data?.notConnected && connectBox(source)}
 
@@ -134,7 +134,7 @@ export function FinancialsPanel({ projectId }: { projectId: string }) {
             <div style={box}>
               <div style={{ fontWeight: 600, marginBottom: 6 }}>Each day</div>
               <div role="img" aria-label="Money in by day" style={{ display: 'flex', alignItems: 'flex-end', gap: 2, height: 60 }}>
-                {s.daily.map(d => <div key={d.date} title={`${d.date}: ${main ? fmt(d.revenue, main.currency) : d.revenue}`} style={{ flex: 1, height: `${Math.max(4, (d.revenue / Math.max(1, ...s.daily.map(x => x.revenue))) * 100)}%`, background: d.revenue ? 'var(--brand-accent, #0EA5E9)' : 'var(--ide-border)', borderRadius: 2 }} />)}
+                {s.daily.map(d => <div key={d.date} title={`${d.date}: ${main ? fmt(d.revenue, main.currency) : d.revenue}`} style={{ flex: 1, height: `${Math.max(4, (d.revenue / Math.max(1, ...s.daily.map(x => x.revenue))) * 100)}%`, background: d.revenue ? 'var(--brand-accent, var(--app-accent))' : 'var(--ide-border)', borderRadius: 2 }} />)}
               </div>
             </div>
           )}
@@ -154,7 +154,7 @@ export function FinancialsPanel({ projectId }: { projectId: string }) {
               <div style={{ fontWeight: 600, marginBottom: 6 }}>Subscriptions</div>
               <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
                 <div><div style={{ fontSize: 18, fontWeight: 800 }}>{s.subs.active}</div><div style={note}>active</div></div>
-                <div><div style={{ fontSize: 18, fontWeight: 800, color: s.subs.pastDue ? '#F5A623' : undefined }}>{s.subs.pastDue}</div><div style={note}>behind on payment</div></div>
+                <div><div style={{ fontSize: 18, fontWeight: 800, color: s.subs.pastDue ? 'var(--app-warn)' : undefined }}>{s.subs.pastDue}</div><div style={note}>behind on payment</div></div>
                 <div><div style={{ fontSize: 18, fontWeight: 800 }}>{s.subs.cancelled}</div><div style={note}>cancelled in this period</div></div>
                 {s.subs.churn != null && <div><div style={{ fontSize: 18, fontWeight: 800 }}>{s.subs.churn}%</div><div style={note}>lost</div></div>}
               </div>

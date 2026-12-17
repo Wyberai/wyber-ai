@@ -135,7 +135,7 @@ export function CsvDashboardPreview() {
   };
 
   const s = { card: 'var(--brand-bg-raised)', border: 'var(--brand-border)', text: 'var(--brand-text)', muted: 'var(--brand-text-dim)', dim: 'var(--brand-text-faint)' };
-  const color = '#0EA5E9';
+  const color = 'var(--app-accent)';
 
   if (state.status === 'ready') {
     const { summary, headers, rows, fileName } = state;
@@ -160,14 +160,14 @@ export function CsvDashboardPreview() {
               </div>
             )}
             {summary.netMargin !== null && (
-              <div style={{ background: s.card, border: `1px solid ${color}40`, borderRadius: 12, padding: '16px 18px' }}>
+              <div style={{ background: s.card, border: `1px solid color-mix(in srgb, ${color} 25%, transparent)`, borderRadius: 12, padding: '16px 18px' }}>
                 <div style={{ fontSize: 11, color: s.dim, marginBottom: 6 }}>Estimated net margin</div>
                 <div style={{ fontSize: 22, fontWeight: 800, color }}>{fmt(summary.netMargin)}</div>
               </div>
             )}
           </div>
         ) : (
-          <div style={{ padding: '14px 18px', borderRadius: 10, background: `${color}10`, border: `1px solid ${color}30`, fontSize: 13, color: s.muted, marginBottom: 24 }}>
+          <div style={{ padding: '14px 18px', borderRadius: 10, background: `color-mix(in srgb, ${color} 6%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 19%, transparent)`, fontSize: 13, color: s.muted, marginBottom: 24 }}>
             We couldn't auto-detect a revenue column in this file — no problem, sign up and describe your columns and we'll build the exact mapping for your export format.
           </div>
         )}
@@ -227,7 +227,7 @@ export function CsvDashboardPreview() {
           padding: 'clamp(32px,6vw,56px) 24px',
           textAlign: 'center',
           cursor: 'pointer',
-          background: dragOver ? `${color}0a` : 'transparent',
+          background: dragOver ? `color-mix(in srgb, ${color} 4%, transparent)` : 'transparent',
           transition: 'background 0.15s, border-color 0.15s',
         }}
       >
@@ -244,7 +244,7 @@ export function CsvDashboardPreview() {
         />
       </div>
       {state.status === 'error' && (
-        <div style={{ marginTop: 14, padding: '12px 16px', borderRadius: 10, background: '#ef444414', border: '1px solid #ef444440', fontSize: 13, color: '#fca5a5' }}>
+        <div style={{ marginTop: 14, padding: '12px 16px', borderRadius: 10, background: '#ef444414', border: '1px solid #ef444440', fontSize: 13, color: 'var(--app-bad)' }}>
           {state.message}
         </div>
       )}

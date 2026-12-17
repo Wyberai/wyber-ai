@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 export const metadata = { title: 'Bring Your Own Keys — Docs', description: 'Run builds and edits on your own account with an AI company, and spend no credits on them.' }
 
-const text = { fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }
+const text = { fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7 }
 
 export default function Page() {
   return (
@@ -28,9 +28,9 @@ export default function Page() {
 
       <Note>Your keys are stored encrypted and are never exposed in generated code or shared with other users.</Note>
 
-      <div style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between' }}>
-        <Link href="/docs/ai-agents/running-an-agent" style={{ fontSize: 13, color: '#0EA5E9', textDecoration: 'none', fontWeight: 600 }}>← Running an agent</Link>
-        <Link href="/docs/workflows/building" style={{ fontSize: 13, color: '#0EA5E9', textDecoration: 'none', fontWeight: 600 }}>Next: Building a workflow →</Link>
+      <div style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', display: 'flex', justifyContent: 'space-between' }}>
+        <Link href="/docs/ai-agents/running-an-agent" style={{ fontSize: 13, color: 'var(--app-accent)', textDecoration: 'none', fontWeight: 600 }}>← Running an agent</Link>
+        <Link href="/docs/workflows/building" style={{ fontSize: 13, color: 'var(--app-accent)', textDecoration: 'none', fontWeight: 600 }}>Next: Building a workflow →</Link>
       </div>
     </DocsPage>
   )

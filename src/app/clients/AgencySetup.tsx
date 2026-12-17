@@ -72,39 +72,39 @@ export function AgencySetup({ onProfile, onWorkspace, onCreateClient, onClose }:
 
   const dots = (
     <div aria-hidden style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
-      {[1, 2, 3].map(n => <span key={n} style={{ height: 4, width: 36, borderRadius: 2, background: n <= step ? SKY : '#1b2a3b' }} />)}
+      {[1, 2, 3].map(n => <span key={n} style={{ height: 4, width: 36, borderRadius: 2, background: n <= step ? SKY : 'var(--app-line)' }} />)}
     </div>
   )
 
   return (
-    <section aria-label="Set up your agency" style={{ background: '#0d141e', border: '1px solid #0EA5E933', borderRadius: 16, padding: 24, margin: '8px 0 24px' }}>
+    <section aria-label="Set up your agency" style={{ background: 'var(--app-surface)', border: '1px solid #0EA5E933', borderRadius: 16, padding: 24, margin: '8px 0 24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-        <h2 style={{ fontSize: 18, fontWeight: 800, letterSpacing: '-0.03em', color: '#fff', margin: '0 0 8px' }}>Set up your agency</h2>
+        <h2 style={{ fontSize: 18, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--app-text)', margin: '0 0 8px' }}>Set up your agency</h2>
         <button type="button" onClick={onClose} style={{ ...ghostBtn, border: 'none' }}>Finish later</button>
       </div>
       {dots}
 
       {step === 1 && (
         <form onSubmit={saveBusiness} style={{ display: 'grid', gap: 14, maxWidth: 520 }}>
-          <p style={{ margin: 0, color: '#9aa8bb', fontSize: 14, lineHeight: 1.6 }}>Step 1 of 3. Your business name and contact go on your clients&apos; pages, quotes and emails, in place of WyberAi.</p>
+          <p style={{ margin: 0, color: 'var(--app-text-2)', fontSize: 14, lineHeight: 1.6 }}>Step 1 of 3. Your business name and contact go on your clients&apos; pages, quotes and emails, in place of WyberAi.</p>
           <div><label style={labelStyle} htmlFor="as-name">Business name</label><input id="as-name" autoFocus value={business} onChange={e => setBusiness(e.target.value)} style={inputStyle} placeholder="Studio Rao" /></div>
           <div><label style={labelStyle} htmlFor="as-email">Contact email (optional)</label><input id="as-email" type="email" value={email} onChange={e => setEmail(e.target.value)} style={inputStyle} placeholder="hello@studiorao.com" /></div>
           <div><label style={labelStyle} htmlFor="as-web">Website (optional)</label><input id="as-web" value={website} onChange={e => setWebsite(e.target.value)} style={inputStyle} placeholder="studiorao.com" /></div>
-          {error && <div role="alert" style={{ color: '#f87171', fontSize: 13 }}>{error}</div>}
+          {error && <div role="alert" style={{ color: 'var(--app-bad)', fontSize: 13 }}>{error}</div>}
           <div><button type="submit" disabled={busy} style={{ ...primaryBtn, padding: '10px 22px' }}>{busy ? 'Saving' : 'Save and continue'}</button></div>
         </form>
       )}
 
       {step === 2 && (
         <form onSubmit={saveTeam} style={{ display: 'grid', gap: 14, maxWidth: 520 }}>
-          <p style={{ margin: 0, color: '#9aa8bb', fontSize: 14, lineHeight: 1.6 }}>Step 2 of 3. Do you work alone, or with a team? A team shares clients and projects in one private workspace. People outside it see nothing.</p>
+          <p style={{ margin: 0, color: 'var(--app-text-2)', fontSize: 14, lineHeight: 1.6 }}>Step 2 of 3. Do you work alone, or with a team? A team shares clients and projects in one private workspace. People outside it see nothing.</p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             {([['solo', 'Just me'], ['team', 'With a team']] as const).map(([k, label]) => (
-              <button key={k} type="button" aria-pressed={team === k} onClick={() => setTeam(k)} style={{ ...ghostBtn, padding: '12px 14px', fontSize: 14, color: team === k ? '#03111c' : '#c3cedc', background: team === k ? SKY : 'transparent', borderColor: team === k ? SKY : '#1b2a3b', fontWeight: 700 }}>{label}</button>
+              <button key={k} type="button" aria-pressed={team === k} onClick={() => setTeam(k)} style={{ ...ghostBtn, padding: '12px 14px', fontSize: 14, color: team === k ? 'var(--app-on-solid)' : '#c3cedc', background: team === k ? SKY : 'transparent', borderColor: team === k ? SKY : 'var(--app-line)', fontWeight: 700 }}>{label}</button>
             ))}
           </div>
           {team === 'team' && <div><label style={labelStyle} htmlFor="as-team">Team name</label><input id="as-team" value={teamName} onChange={e => setTeamName(e.target.value)} style={inputStyle} placeholder={business || 'Studio Rao'} /></div>}
-          {error && <div role="alert" style={{ color: '#f87171', fontSize: 13 }}>{error}</div>}
+          {error && <div role="alert" style={{ color: 'var(--app-bad)', fontSize: 13 }}>{error}</div>}
           <div style={{ display: 'flex', gap: 10 }}>
             <button type="submit" disabled={busy} style={{ ...primaryBtn, padding: '10px 22px' }}>{busy ? 'Saving' : 'Continue'}</button>
             <button type="button" onClick={() => setStep(1)} style={ghostBtn}>Back</button>
@@ -114,9 +114,9 @@ export function AgencySetup({ onProfile, onWorkspace, onCreateClient, onClose }:
 
       {step === 3 && (
         <form onSubmit={saveClient} style={{ display: 'grid', gap: 14, maxWidth: 520 }}>
-          <p style={{ margin: 0, color: '#9aa8bb', fontSize: 14, lineHeight: 1.6 }}>Step 3 of 3. Add your first client. You&apos;ll get their intake link next, so they can send you their brief.</p>
+          <p style={{ margin: 0, color: 'var(--app-text-2)', fontSize: 14, lineHeight: 1.6 }}>Step 3 of 3. Add your first client. You&apos;ll get their intake link next, so they can send you their brief.</p>
           <div><label style={labelStyle} htmlFor="as-client">Client name</label><input id="as-client" autoFocus value={clientName} onChange={e => setClientName(e.target.value)} style={inputStyle} placeholder="Asha's Bakery" /></div>
-          {error && <div role="alert" style={{ color: '#f87171', fontSize: 13 }}>{error}</div>}
+          {error && <div role="alert" style={{ color: 'var(--app-bad)', fontSize: 13 }}>{error}</div>}
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button type="submit" disabled={busy} style={{ ...primaryBtn, padding: '10px 22px' }}>{busy ? 'Adding' : 'Add client'}</button>
             <button type="button" onClick={onClose} style={ghostBtn}>Skip for now</button>

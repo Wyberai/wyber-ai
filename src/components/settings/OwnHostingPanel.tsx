@@ -8,10 +8,10 @@ import { useEffect, useState } from 'react';
 type Host = { id: string; label: string; tokenUrl: string; where: string; saved: boolean; hint: string | null };
 type State = { kind: 'loading' } | { kind: 'off' } | { kind: 'ready'; hosts: Host[] };
 
-const box: React.CSSProperties = { background: '#0d141e', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 20, marginTop: 20 };
-const note: React.CSSProperties = { fontSize: 12, color: '#8797ab', lineHeight: 1.6, margin: '6px 0 0' };
-const btn: React.CSSProperties = { padding: '8px 14px', borderRadius: 8, border: '1px solid rgba(14,165,233,0.4)', background: 'rgba(14,165,233,0.12)', color: '#0EA5E9', fontSize: 13, fontWeight: 600, cursor: 'pointer' };
-const field: React.CSSProperties = { flex: '1 1 260px', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(0,0,0,0.25)', color: '#fafafa', fontSize: 13 };
+const box: React.CSSProperties = { background: 'var(--app-surface)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 20, marginTop: 20 };
+const note: React.CSSProperties = { fontSize: 12, color: 'var(--app-text-3)', lineHeight: 1.6, margin: '6px 0 0' };
+const btn: React.CSSProperties = { padding: '8px 14px', borderRadius: 8, border: '1px solid rgba(14,165,233,0.4)', background: 'rgba(14,165,233,0.12)', color: 'var(--app-accent)', fontSize: 13, fontWeight: 600, cursor: 'pointer' };
+const field: React.CSSProperties = { flex: '1 1 260px', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--sg-line)', background: 'rgba(0,0,0,0.25)', color: 'var(--app-text)', fontSize: 13 };
 
 export function OwnHostingPanel() {
   const [state, setState] = useState<State>({ kind: 'loading' });
@@ -69,17 +69,17 @@ export function OwnHostingPanel() {
 
   return (
     <div style={box} data-testid="own-hosting-panel">
-      <div style={{ fontSize: 15, fontWeight: 700, color: '#fafafa' }}>Your own hosting</div>
+      <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--app-text)' }}>Your own hosting</div>
       <p style={note}>
         Deploy a project straight into your own Vercel account. Nothing is hosted by us and nothing is charged. Your saved settings (such as email or
         payment keys) go with the deploy, and a project that has a secret key in its shipped code is refused. The token is stored encrypted and only
-        its last four characters are ever shown. Create one at <a href={vercel.tokenUrl} target="_blank" rel="noreferrer" style={{ color: '#0EA5E9' }}>vercel.com/account/tokens</a>
+        its last four characters are ever shown. Create one at <a href={vercel.tokenUrl} target="_blank" rel="noreferrer" style={{ color: 'var(--app-accent)' }}>vercel.com/account/tokens</a>
         {' '}with a short expiry you can renew.
       </p>
       {vercel.saved ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 14, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 13, color: '#22c55e', fontWeight: 600 }}>Vercel connected, token ending {vercel.hint}</span>
-          <button type="button" style={{ ...btn, border: '1px solid rgba(239,68,68,0.4)', background: 'rgba(239,68,68,0.08)', color: '#f87171' }} disabled={busy} onClick={remove}>Remove token</button>
+          <span style={{ fontSize: 13, color: 'var(--app-ok)', fontWeight: 600 }}>Vercel connected, token ending {vercel.hint}</span>
+          <button type="button" style={{ ...btn, border: '1px solid rgba(239,68,68,0.4)', background: 'rgba(239,68,68,0.08)', color: 'var(--app-bad)' }} disabled={busy} onClick={remove}>Remove token</button>
         </div>
       ) : null}
       <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
@@ -96,7 +96,7 @@ export function OwnHostingPanel() {
           <button type="button" style={btn} disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
         </div>
       ) : null}
-      {message ? <p role="status" style={{ ...note, color: message.ok ? '#22c55e' : '#f87171' }}>{message.text}</p> : null}
+      {message ? <p role="status" style={{ ...note, color: message.ok ? 'var(--app-ok)' : 'var(--app-bad)' }}>{message.text}</p> : null}
     </div>
   );
 }

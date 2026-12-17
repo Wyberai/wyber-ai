@@ -65,7 +65,7 @@ export default function WarehousePage() {
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 16, color: "#0f172a" }}>{wh.warehouseId}</div>
                       <div style={{ fontSize: 13, color: "#475569" }}>{wh.warehouseName}</div>
-                      <div style={{ fontSize: 11, color: "#94a3b8" }}>{wh.location}</div>
+                      <div style={{ fontSize: 11, color: "#64748b" }}>{wh.location}</div>
                     </div>
                     <span style={{ padding: "4px 10px", background: utilColor + "18", color: utilColor, borderRadius: 6, fontWeight: 700, fontSize: 13 }}>
                       {wh.utilization}% full
@@ -76,11 +76,11 @@ export default function WarehousePage() {
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                     <div style={{ background: "#f8fafc", borderRadius: 8, padding: "10px 12px" }}>
-                      <div style={{ fontSize: 11, color: "#94a3b8" }}>Materials</div>
+                      <div style={{ fontSize: 11, color: "#64748b" }}>Materials</div>
                       <div style={{ fontWeight: 700, fontSize: 18, color: "#0f172a" }}>{wh.totalMaterials}</div>
                     </div>
                     <div style={{ background: "#f8fafc", borderRadius: 8, padding: "10px 12px" }}>
-                      <div style={{ fontSize: 11, color: "#94a3b8" }}>Stock Value</div>
+                      <div style={{ fontSize: 11, color: "#64748b" }}>Stock Value</div>
                       <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{fmt(wh.totalValue)}</div>
                     </div>
                   </div>
@@ -117,7 +117,7 @@ export default function WarehousePage() {
                             <div style={{ background: "#e2e8f0", borderRadius: 3, height: 6, width: 80, overflow: "hidden" }}>
                               <div style={{ width: `${Math.round(m.value / wh.totalValue * 100)}%`, height: "100%", background: "#0070f2" }} />
                             </div>
-                            <span style={{ fontSize: 11, color: "#94a3b8" }}>{Math.round(m.value / wh.totalValue * 100)}%</span>
+                            <span style={{ fontSize: 11, color: "#64748b" }}>{Math.round(m.value / wh.totalValue * 100)}%</span>
                           </div>
                         </td>
                       </tr>
@@ -150,12 +150,12 @@ export default function WarehousePage() {
                 return (
                   <tr key={b.batchNumber} style={{ background: i % 2 === 0 ? "#fff" : "#f8fafc", borderBottom: "1px solid #f1f5f9" }}>
                     <td style={{ padding: "10px 16px", fontWeight: 700, color: "#0f172a" }}>{b.material}</td>
-                    <td style={{ padding: "10px 16px", fontFamily: "monospace", color: "#0070f2", fontSize: 12 }}>{b.batchNumber}</td>
+                    <td style={{ padding: "10px 16px", fontFamily: "monospace", color: "#0058c0", fontSize: 12 }}>{b.batchNumber}</td>
                     <td style={{ padding: "10px 16px", color: "#64748b" }}>{b.warehouse}</td>
                     <td style={{ padding: "10px 16px", fontWeight: 600 }}>{b.quantity.toLocaleString("en-IN")}</td>
-                    <td style={{ padding: "10px 16px", color: "#94a3b8" }}>{b.unit}</td>
+                    <td style={{ padding: "10px 16px", color: "#64748b" }}>{b.unit}</td>
                     <td style={{ padding: "10px 16px", color: "#475569", fontSize: 12 }}>{b.receivedDate}</td>
-                    <td style={{ padding: "10px 16px", color: b.expiryDate ? "#475569" : "#94a3b8", fontSize: 12 }}>{b.expiryDate ?? "N/A"}</td>
+                    <td style={{ padding: "10px 16px", color: b.expiryDate ? "#475569" : "#64748b", fontSize: 12 }}>{b.expiryDate ?? "N/A"}</td>
                     <td style={{ padding: "10px 16px" }}>
                       <span style={{ padding: "3px 8px", borderRadius: 5, background: statusColor + "18", color: statusColor, fontWeight: 600, fontSize: 11 }}>{b.status}</span>
                     </td>
@@ -194,11 +194,11 @@ export default function WarehousePage() {
                 const isGR = m.movementType === "101";
                 return (
                   <tr key={m.documentNumber} style={{ background: i % 2 === 0 ? "#fff" : "#f8fafc", borderBottom: "1px solid #f1f5f9" }}>
-                    <td style={{ padding: "10px 16px", fontFamily: "monospace", fontSize: 12, color: "#0070f2" }}>{m.documentNumber}</td>
+                    <td style={{ padding: "10px 16px", fontFamily: "monospace", fontSize: 12, color: "#0058c0" }}>{m.documentNumber}</td>
                     <td style={{ padding: "10px 16px", fontSize: 12, color: "#475569" }}>{new Date(m.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })} {new Date(m.date).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</td>
                     <td style={{ padding: "10px 16px" }}>
                       <div style={{ fontWeight: 700, fontSize: 12, color: "#0f172a" }}>{m.material}</div>
-                      <div style={{ fontSize: 11, color: "#94a3b8" }}>{m.description.slice(0, 20)}</div>
+                      <div style={{ fontSize: 11, color: "#64748b" }}>{m.description.slice(0, 20)}</div>
                     </td>
                     <td style={{ padding: "10px 16px" }}>
                       <span style={{ padding: "3px 8px", borderRadius: 5, background: mvColor + "18", color: mvColor, fontWeight: 600, fontSize: 11 }}>{m.movementType} {m.movementDescription.split(" ").slice(0, 2).join(" ")}</span>
@@ -207,7 +207,7 @@ export default function WarehousePage() {
                       {isGR ? "+" : ""}{m.quantity.toLocaleString("en-IN")} {m.unit}
                     </td>
                     <td style={{ padding: "10px 16px", color: "#64748b", fontSize: 12 }}>{m.warehouse}</td>
-                    <td style={{ padding: "10px 16px", fontSize: 11, color: "#94a3b8", fontFamily: "monospace" }}>{m.referenceDocument}</td>
+                    <td style={{ padding: "10px 16px", fontSize: 11, color: "#64748b", fontFamily: "monospace" }}>{m.referenceDocument}</td>
                   </tr>
                 );
               })}

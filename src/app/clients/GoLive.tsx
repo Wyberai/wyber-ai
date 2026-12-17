@@ -62,42 +62,42 @@ export function GoLive({ ctx, d, onChange }: { ctx: Ctx; d: Deliverable; onChang
   }
 
   const step = (ok: boolean, label: string) => (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: ok ? '#22c55e' : '#8797ab' }}>
-      <span aria-hidden style={{ width: 8, height: 8, borderRadius: '50%', background: ok ? '#22c55e' : '#2a3a4d' }} />{label}
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: ok ? 'var(--app-ok)' : 'var(--app-text-3)' }}>
+      <span aria-hidden style={{ width: 8, height: 8, borderRadius: '50%', background: ok ? 'var(--app-ok)' : '#2a3a4d' }} />{label}
     </span>
   )
 
   return (
-    <div style={{ marginTop: 12, padding: 12, background: '#0d141e', border: '1px solid #14202e', borderRadius: 9 }}>
+    <div style={{ marginTop: 12, padding: 12, background: 'var(--app-surface)', border: '1px solid var(--app-line)', borderRadius: 9 }}>
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Go live</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Go live</span>
         {step(true, 'Built')}
         {step(!!liveUrl, liveUrl ? 'Published' : 'Not published yet')}
         {step(verified, domain ? (verified ? domain : `${domain} (waiting for DNS)`) : 'No custom domain')}
       </div>
 
-      {!liveUrl && <div style={{ fontSize: 13, color: '#9aa8bb', lineHeight: 1.6 }}>Publish it from the builder (the Publish button) to get a live link. Then connect the client's domain here.</div>}
+      {!liveUrl && <div style={{ fontSize: 13, color: 'var(--app-text-2)', lineHeight: 1.6 }}>Publish it from the builder (the Publish button) to get a live link. Then connect the client's domain here.</div>}
 
       {liveUrl && !domain && can && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ fontSize: 13, color: '#9aa8bb', lineHeight: 1.6 }}>
-            <strong style={{ color: '#e8eef7' }}>Already own a domain?</strong> Type it and we give you the DNS record to send your client.{' '}
-            <strong style={{ color: '#e8eef7' }}>Need one?</strong> Buy it in your client's name, so they legally own it.
+          <div style={{ fontSize: 13, color: 'var(--app-text-2)', lineHeight: 1.6 }}>
+            <strong style={{ color: 'var(--app-text)' }}>Already own a domain?</strong> Type it and we give you the DNS record to send your client.{' '}
+            <strong style={{ color: 'var(--app-text)' }}>Need one?</strong> Buy it in your client's name, so they legally own it.
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <input aria-label="Client's domain" value={input} onChange={e => setInput(e.target.value)} placeholder="clientsite.com" style={{ ...inputStyle, flex: '1 1 200px', padding: '8px 12px' }} />
             <button type="button" disabled={busy || !input.trim()} onClick={connect} style={{ ...primaryBtn, opacity: busy || !input.trim() ? 0.5 : 1 }}>Connect domain</button>
             <button type="button" onClick={buyForClient} style={ghostBtn}>Buy a domain for {client.name}…</button>
           </div>
-          <div style={{ fontSize: 11, color: '#5d6d82' }}>Connecting your own domain needs a paid plan. A domain bought through WyberAi works on any plan and is billed to you, so add it to the quote.</div>
+          <div style={{ fontSize: 11, color: 'var(--app-text-3)' }}>Connecting your own domain needs a paid plan. A domain bought through WyberAi works on any plan and is billed to you, so add it to the quote.</div>
         </div>
       )}
 
       {domain && record && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
           {!verified && (
-            <div style={{ fontSize: 13, color: '#c7d1de', lineHeight: 1.7 }}>
-              Ask whoever manages <strong>{domain}</strong> to add this record: <code style={{ background: '#0a1018', padding: '2px 6px', borderRadius: 5 }}>{record.type}</code> name <code style={{ background: '#0a1018', padding: '2px 6px', borderRadius: 5 }}>{record.name}</code> value <code style={{ background: '#0a1018', padding: '2px 6px', borderRadius: 5 }}>{record.value}</code>. Existing email records stay as they are.
+            <div style={{ fontSize: 13, color: 'var(--app-text-2)', lineHeight: 1.7 }}>
+              Ask whoever manages <strong>{domain}</strong> to add this record: <code style={{ background: 'var(--app-surface)', padding: '2px 6px', borderRadius: 5 }}>{record.type}</code> name <code style={{ background: 'var(--app-surface)', padding: '2px 6px', borderRadius: 5 }}>{record.name}</code> value <code style={{ background: 'var(--app-surface)', padding: '2px 6px', borderRadius: 5 }}>{record.value}</code>. Existing email records stay as they are.
             </div>
           )}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -109,7 +109,7 @@ export function GoLive({ ctx, d, onChange }: { ctx: Ctx; d: Deliverable; onChang
           </div>
         </div>
       )}
-      {note && <div role="alert" style={{ marginTop: 8, fontSize: 13, color: '#F59E0B', lineHeight: 1.5 }}>{note}</div>}
+      {note && <div role="alert" style={{ marginTop: 8, fontSize: 13, color: 'var(--app-warn)', lineHeight: 1.5 }}>{note}</div>}
     </div>
   )
 }

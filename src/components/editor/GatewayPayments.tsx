@@ -29,7 +29,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 
 const box = { padding: 12, borderRadius: 10, border: '1px solid var(--ide-border)', background: 'var(--ide-bg2, transparent)', display: 'flex', flexDirection: 'column', gap: 8 } as const;
 const input = { padding: '7px 9px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text)', fontSize: 12.5, fontFamily: 'inherit', minWidth: 0 } as const;
-const btn = (primary = true) => ({ padding: '7px 12px', borderRadius: 7, border: primary ? 'none' : '1px solid var(--ide-border)', background: primary ? '#0EA5E9' : 'transparent', color: primary ? '#03111c' : 'var(--ide-text2)', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }) as const;
+const btn = (primary = true) => ({ padding: '7px 12px', borderRadius: 7, border: primary ? 'none' : '1px solid var(--ide-border)', background: primary ? 'var(--app-accent)' : 'transparent', color: primary ? 'var(--app-on-solid)' : 'var(--ide-text2)', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }) as const;
 
 export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: string; onSwitchToChat?: () => void }) {
   const [state, setState] = useState<State | null>(null);
@@ -114,11 +114,11 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ide-text)' }}>Take payments from your published app</div>
-      {state.problem && <div role="alert" style={{ fontSize: 12, color: '#fbbf24' }}>{state.problem}</div>}
+      {state.problem && <div role="alert" style={{ fontSize: 12, color: 'var(--app-warn)' }}>{state.problem}</div>}
 
       {done && (
         <div style={{ ...box, borderColor: 'rgba(34,197,94,0.35)' }} role="status">
-          <div style={{ fontSize: 12.5, color: '#22c55e', fontWeight: 700 }}>Payments are connected.</div>
+          <div style={{ fontSize: 12.5, color: 'var(--app-ok)', fontWeight: 700 }}>Payments are connected.</div>
           <div style={{ fontSize: 12, color: 'var(--ide-text2)', lineHeight: 1.55 }}>{done.next}</div>
           {!done.webhookDone && (<>
             <code style={{ fontSize: 11.5, wordBreak: 'break-all', color: 'var(--ide-text2)' }}>{done.webhookUrl}</code>
@@ -182,7 +182,7 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
               </div>
             </details>
           )}
-          {error && <div role="alert" style={{ fontSize: 12, color: '#f87171' }}>{error}</div>}
+          {error && <div role="alert" style={{ fontSize: 12, color: 'var(--app-bad)' }}>{error}</div>}
           <div style={{ display: 'flex', gap: 6 }}>
             <button type="button" disabled={busy} onClick={connect} style={btn()}>{busy ? 'Checking your keys…' : state.connected ? 'Save changes' : 'Connect payments'}</button>
             {state.connected && <button type="button" onClick={() => { setEditing(false); setError(null); }} style={btn(false)}>Cancel</button>}
@@ -219,7 +219,7 @@ export function GatewayPayments({ projectId, onSwitchToChat }: { projectId: stri
         <div style={box}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
             <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ide-text)' }}>Latest orders</span>
-            <a href={`/api/app-functions/orders?projectId=${encodeURIComponent(projectId)}`} download style={{ fontSize: 12, color: '#0EA5E9' }}>Download all (CSV)</a>
+            <a href={`/api/app-functions/orders?projectId=${encodeURIComponent(projectId)}`} download style={{ fontSize: 12, color: 'var(--app-accent)' }}>Download all (CSV)</a>
           </div>
           {state.orders!.slice(0, 8).map(o => (
             <div key={o.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--ide-text2)' }}>

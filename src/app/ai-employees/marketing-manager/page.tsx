@@ -3,10 +3,11 @@ import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { WyberLogo } from '@/components/shared/WyberLogo'
 import { MARKETING_MANAGER as M, MM_SCENARIO_COUNT } from '@/lib/ai-employees/marketing-manager-profile'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
-const BG = '#05080d', CARD = '#0d141e', BORDER = '#1b2a3b', TEXT = '#e8eef7', MUTED = '#8797ab', DIM = '#8797ab'
+const BG = 'var(--app-bg)', CARD = 'var(--app-surface)', BORDER = '#1b2a3b', TEXT = 'var(--app-text)', MUTED = 'var(--app-text-3)', DIM = 'var(--app-text-3)'
 const ACCENT = M.color // magenta
-const SKY = '#0EA5E9'
+const SKY = 'var(--app-accent)'
 
 const hireUrl = `/ai-employees/roles/${M.slug}/hire`
 const interviewUrl = `/ai-employees/roles/${M.slug}/interview`
@@ -14,7 +15,7 @@ const interviewUrl = `/ai-employees/roles/${M.slug}/interview`
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div style={{ textAlign: 'center' }}>
-      <div style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 800, color: '#fff', letterSpacing: '-0.03em' }}>{value}</div>
+      <div style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 800, color: 'var(--app-text)', letterSpacing: '-0.03em' }}>{value}</div>
       <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>{label}</div>
     </div>
   )
@@ -26,35 +27,34 @@ export default function MarketingManagerPage() {
     fetch(`/api/ai-employees/pricing?role=${M.slug}`).then(r => r.ok ? r.json() : null).then(d => d && setPrice(d)).catch(() => {})
   }, [])
   return (
-    <div style={{ minHeight: '100vh', background: BG, color: TEXT, fontFamily: 'var(--font-display)' }}>
+    <div style={{ minHeight: '100vh', background: BG, color: TEXT, fontFamily: 'var(--font-sans)' }}>
       {/* Nav */}
-      <nav style={{ borderBottom: `1px solid ${BORDER}`, padding: '0 32px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 50, background: 'rgba(11,13,18,0.9)', backdropFilter: 'blur(12px)' }}>
-        <Link href="/ai-employees" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none' }}><WyberLogo markSize={24} wordmarkSize={14} /></Link>
+      <AppTopBar>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <Link href={interviewUrl} style={{ fontSize: 13, fontWeight: 600, color: ACCENT, textDecoration: 'none', padding: '8px 16px', borderRadius: 8, border: `1px solid ${ACCENT}40`, background: ACCENT + '12' }}>Interview him</Link>
-          <Link href={hireUrl} style={{ fontSize: 13, fontWeight: 700, color: '#03111c', textDecoration: 'none', padding: '8px 20px', borderRadius: 8, background: SKY }}>Hire {M.name} →</Link>
+          <Link href={interviewUrl} style={{ fontSize: 13, fontWeight: 600, color: ACCENT, textDecoration: 'none', padding: '8px 16px', borderRadius: 8, border: `1px solid color-mix(in srgb, ${ACCENT} 25%, transparent)`, background: ACCENT + '12' }}>Interview him</Link>
+          <Link href={hireUrl} style={{ fontSize: 13, fontWeight: 700, color: 'var(--app-on-solid)', textDecoration: 'none', padding: '8px 20px', borderRadius: 8, background: SKY }}>Hire {M.name} →</Link>
         </div>
-      </nav>
+      </AppTopBar>
 
       {/* Hero */}
       <div style={{ position: 'relative', overflow: 'hidden', borderBottom: `1px solid ${BORDER}` }}>
-        <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(800px 400px at 50% -10%, ${ACCENT}22, transparent 70%)`, pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(800px 400px at 50% -10%, color-mix(in srgb, ${ACCENT} 13%, transparent), transparent 70%)`, pointerEvents: 'none' }} />
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '72px 32px 56px', position: 'relative', textAlign: 'center' }}>
-          <div style={{ width: 92, height: 92, borderRadius: 24, margin: '0 auto 24px', background: ACCENT + '18', border: `2px solid ${ACCENT}40`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 46 }}>{M.emoji}</div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, color: ACCENT, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 14, padding: '5px 14px', borderRadius: 20, background: ACCENT + '12', border: `1px solid ${ACCENT}30` }}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e' }} /> {M.years}+ years experience · Available to hire
+          <div style={{ width: 92, height: 92, borderRadius: 24, margin: '0 auto 24px', background: ACCENT + '18', border: `2px solid color-mix(in srgb, ${ACCENT} 25%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 46 }}>{M.emoji}</div>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, color: ACCENT, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 14, padding: '5px 14px', borderRadius: 20, background: ACCENT + '12', border: `1px solid color-mix(in srgb, ${ACCENT} 19%, transparent)` }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--app-ok)' }} /> {M.years}+ years experience · Available to hire
           </div>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 52, fontWeight: 800, letterSpacing: '-0.04em', margin: '0 0 8px', lineHeight: 1.05 }}>
             Meet {M.name}, your<br />AI {M.title}
           </h1>
-          <p style={{ fontSize: 18, color: '#9aa8bb', lineHeight: 1.6, maxWidth: 620, margin: '16px auto 0' }}>{M.tagline}</p>
+          <p style={{ fontSize: 18, color: 'var(--app-text-2)', lineHeight: 1.6, maxWidth: 620, margin: '16px auto 0' }}>{M.tagline}</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
-            <Link href={hireUrl} style={{ padding: '15px 36px', borderRadius: 12, background: SKY, color: '#fff', fontSize: 16, fontWeight: 700, textDecoration: 'none', boxShadow: `0 8px 30px ${SKY}40` }}>Hire {M.name} →</Link>
+            <Link href={hireUrl} style={{ padding: '15px 36px', borderRadius: 12, background: SKY, color: 'var(--app-on-solid)', fontSize: 16, fontWeight: 700, textDecoration: 'none', boxShadow: `0 8px 30px color-mix(in srgb, ${SKY} 25%, transparent)` }}>Hire {M.name} →</Link>
             <Link href={interviewUrl} style={{ padding: '15px 28px', borderRadius: 12, background: 'transparent', color: TEXT, fontSize: 16, fontWeight: 600, textDecoration: 'none', border: `1px solid ${BORDER}` }}>Interview him first</Link>
           </div>
           {price && (
             <div style={{ marginTop: 18, fontSize: 14, color: MUTED }}>
-              <span style={{ color: '#fff', fontWeight: 700, fontSize: 16 }}>{price.priceLabel}</span>
+              <span style={{ color: 'var(--app-text)', fontWeight: 700, fontSize: 16 }}>{price.priceLabel}</span>
               <span style={{ display: 'block', fontSize: 12, color: DIM, marginTop: 4 }}>Interview him free · pay only once you hire</span>
             </div>
           )}
@@ -69,7 +69,7 @@ export default function MarketingManagerPage() {
 
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '64px 32px 80px' }}>
         {/* Intro */}
-        <p style={{ fontSize: 17, color: '#9aa8bb', lineHeight: 1.75, textAlign: 'center', maxWidth: 720, margin: '0 auto 64px' }}>{M.intro}</p>
+        <p style={{ fontSize: 17, color: 'var(--app-text-2)', lineHeight: 1.75, textAlign: 'center', maxWidth: 720, margin: '0 auto 64px' }}>{M.intro}</p>
 
         {/* How he works */}
         <Section eyebrow="How he works" title="A department head, not a chatbot" />
@@ -77,7 +77,7 @@ export default function MarketingManagerPage() {
           {M.howItWorks.map((s, i) => (
             <div key={s.step} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 18 }}>
               <div style={{ fontSize: 12, fontWeight: 800, color: ACCENT, marginBottom: 8 }}>{String(i + 1).padStart(2, '0')}</div>
-              <div style={{ fontSize: 15, fontWeight: 700, color: '#fff', marginBottom: 6 }}>{s.step}</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--app-text)', marginBottom: 6 }}>{s.step}</div>
               <div style={{ fontSize: 12.5, color: MUTED, lineHeight: 1.5 }}>{s.detail}</div>
             </div>
           ))}
@@ -87,7 +87,7 @@ export default function MarketingManagerPage() {
         <Section eyebrow="What he knows" title="A full marketing brain" />
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 9, marginBottom: 72, justifyContent: 'center' }}>
           {M.knows.map(k => (
-            <span key={k} style={{ fontSize: 13.5, padding: '9px 16px', borderRadius: 10, background: ACCENT + '10', border: `1px solid ${ACCENT}25`, color: '#e9d5f5', fontWeight: 500 }}>{k}</span>
+            <span key={k} style={{ fontSize: 13.5, padding: '9px 16px', borderRadius: 10, background: ACCENT + '10', border: `1px solid color-mix(in srgb, ${ACCENT} 15%, transparent)`, color: '#e9d5f5', fontWeight: 500 }}>{k}</span>
           ))}
         </div>
 
@@ -98,12 +98,12 @@ export default function MarketingManagerPage() {
             <div key={c.area} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 22 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
                 <span style={{ fontSize: 22 }}>{c.icon}</span>
-                <span style={{ fontSize: 16, fontWeight: 700, color: '#fff' }}>{c.area}</span>
+                <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--app-text)' }}>{c.area}</span>
               </div>
               <p style={{ fontSize: 12.5, color: MUTED, lineHeight: 1.5, margin: '0 0 14px' }}>{c.blurb}</p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
                 {c.scenarios.map(s => (
-                  <div key={s} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#9aa8bb', lineHeight: 1.45 }}>
+                  <div key={s} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: 'var(--app-text-2)', lineHeight: 1.45 }}>
                     <span style={{ color: ACCENT, flexShrink: 0, fontWeight: 700 }}>›</span>{s}
                   </div>
                 ))}
@@ -122,7 +122,7 @@ export default function MarketingManagerPage() {
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {g.tools.map(t => (
-                  <span key={t} style={{ fontSize: 12, padding: '5px 10px', borderRadius: 7, background: 'rgba(255,255,255,0.04)', border: `1px solid ${BORDER}`, color: '#cbd5e1' }}>{t}</span>
+                  <span key={t} style={{ fontSize: 12, padding: '5px 10px', borderRadius: 7, background: 'color-mix(in srgb, var(--app-text) 4%, transparent)', border: `1px solid ${BORDER}`, color: '#cbd5e1' }}>{t}</span>
                 ))}
               </div>
             </div>
@@ -137,17 +137,17 @@ export default function MarketingManagerPage() {
             <div key={k.name} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 20, textAlign: 'center' }}>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 800, color: ACCENT }}>{k.target.toLocaleString()}</div>
               <div style={{ fontSize: 11, color: DIM, marginBottom: 6 }}>{k.unit}</div>
-              <div style={{ fontSize: 12.5, color: '#9aa8bb' }}>{k.name}</div>
+              <div style={{ fontSize: 12.5, color: 'var(--app-text-2)' }}>{k.name}</div>
             </div>
           ))}
         </div>
 
         {/* Final CTA */}
-        <div style={{ textAlign: 'center', padding: '48px 24px', borderRadius: 20, background: `radial-gradient(600px 300px at 50% 0%, ${ACCENT}1f, transparent 70%)`, border: `1px solid ${BORDER}` }}>
+        <div style={{ textAlign: 'center', padding: '48px 24px', borderRadius: 20, background: `radial-gradient(600px 300px at 50% 0%, color-mix(in srgb, ${ACCENT} 12%, transparent), transparent 70%)`, border: `1px solid ${BORDER}` }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 32, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 10px' }}>Put {M.name} to work today</h2>
           <p style={{ fontSize: 15, color: MUTED, margin: '0 0 28px', maxWidth: 460, marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.6 }}>Interview him like a real candidate, then hire him in two minutes. He starts working immediately.</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href={hireUrl} style={{ padding: '15px 40px', borderRadius: 12, background: SKY, color: '#fff', fontSize: 16, fontWeight: 700, textDecoration: 'none', boxShadow: `0 8px 30px ${SKY}40` }}>Hire {M.name} →</Link>
+            <Link href={hireUrl} style={{ padding: '15px 40px', borderRadius: 12, background: SKY, color: 'var(--app-on-solid)', fontSize: 16, fontWeight: 700, textDecoration: 'none', boxShadow: `0 8px 30px color-mix(in srgb, ${SKY} 25%, transparent)` }}>Hire {M.name} →</Link>
             <Link href={interviewUrl} style={{ padding: '15px 28px', borderRadius: 12, background: 'transparent', color: TEXT, fontSize: 16, fontWeight: 600, textDecoration: 'none', border: `1px solid ${BORDER}` }}>Interview first</Link>
           </div>
         </div>

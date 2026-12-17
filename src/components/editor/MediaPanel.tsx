@@ -6,7 +6,7 @@ import { VideoPanel } from './VideoPanel';
 
 export function MediaPanel({ projectId }: { projectId?: string }) {
   const [tab, setTab] = useState<'images' | 'video'>('images');
-  const pill = (on: boolean) => ({ flex: 1, padding: '7px 10px', borderRadius: 8, border: '1px solid ' + (on ? 'var(--accent, #0ea5e9)' : 'var(--ide-border)'), background: on ? 'rgba(14,165,233,0.12)' : 'none', color: 'var(--ide-text)', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' } as const);
+  const pill = (on: boolean) => ({ flex: 1, padding: '7px 10px', borderRadius: 8, border: '1px solid ' + (on ? 'var(--accent, var(--app-accent))' : 'var(--ide-border)'), background: on ? 'rgba(14,165,233,0.12)' : 'none', color: 'var(--ide-text)', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' } as const);
   return (
     <div>
       <div role="tablist" aria-label="Media" style={{ display: 'flex', gap: 6, padding: '10px 14px 0' }}>

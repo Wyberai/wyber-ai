@@ -43,7 +43,7 @@ export default async function BuildStatusPage({ params }: { params: { id: string
   } else if (message.status === 'error') {
     statusEmoji = '❌'
     statusText = 'Failed'
-    statusColor = 'var(--red, #ef4444)'
+    statusColor = 'var(--red, var(--app-bad))'
   }
 
   return (
@@ -75,7 +75,7 @@ export default async function BuildStatusPage({ params }: { params: { id: string
 
           {message.error && (
             <div style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 8, padding: 16 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--red, #ef4444)', marginBottom: 8 }}>Error</div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--red, var(--app-bad))', marginBottom: 8 }}>Error</div>
               <p style={{ color: 'var(--text)', fontSize: 14, lineHeight: 1.6, wordBreak: 'break-word' }}>{message.error}</p>
             </div>
           )}

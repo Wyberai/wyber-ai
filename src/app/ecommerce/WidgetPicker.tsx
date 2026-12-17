@@ -35,7 +35,7 @@ function composePrompt(selected: Set<string>): string {
 export function WidgetPicker() {
   const [selected, setSelected] = useState<Set<string>>(new Set(DEFAULT_SELECTED));
   const s = { card: 'var(--brand-bg-raised)', border: 'var(--brand-border)', text: 'var(--brand-text)', muted: 'var(--brand-text-dim)', dim: 'var(--brand-text-faint)' };
-  const color = '#0EA5E9';
+  const color = 'var(--app-accent)';
 
   const toggle = (id: string) => {
     setSelected(prev => {
@@ -61,7 +61,7 @@ export function WidgetPicker() {
                 padding: '16px 18px',
                 borderRadius: 12,
                 border: `1.5px solid ${isOn ? color : s.border}`,
-                background: isOn ? `${color}12` : s.card,
+                background: isOn ? `color-mix(in srgb, ${color} 7%, transparent)` : s.card,
                 cursor: 'pointer',
                 fontFamily: 'inherit',
               }}
@@ -73,7 +73,7 @@ export function WidgetPicker() {
                   background: isOn ? color : 'transparent',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
-                  {isOn && <span style={{ color: '#03111c', fontSize: 12, fontWeight: 800 }}>✓</span>}
+                  {isOn && <span style={{ color: 'var(--app-text)', fontSize: 12, fontWeight: 800 }}>✓</span>}
                 </div>
                 <div style={{ fontSize: 14, fontWeight: 700, color: s.text }}>{w.label}</div>
               </div>

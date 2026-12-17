@@ -14,7 +14,7 @@ type Currency = 'USD' | 'INR' | 'EUR' | 'GBP'
 
 const s = {
   bg: 'var(--sg-bg)', card: 'var(--sg-card)', border: 'var(--sg-line)',
-  text: 'var(--sg-ink)', muted: 'var(--sg-ink2)', dim: 'var(--sg-ink3)', accent: '#0EA5E9',
+  text: 'var(--sg-ink)', muted: 'var(--sg-ink2)', dim: 'var(--sg-ink3)', accent: 'var(--app-accent)',
 }
 const FALLBACK_EXAMPLES = ['pipedrive.com', 'linear.app', 'calendly.com', 'typeform.com']
 const FEATURED = ['pipedrive.com', 'hubspot.com', 'asana.com', 'linear.app', 'calendly.com', 'typeform.com', 'zendesk.com', 'mailchimp.com']
@@ -24,7 +24,7 @@ const STATE_KEY = 'byos-state-v2'
 
 const btn = (primary = true, disabled = false): React.CSSProperties => ({
   padding: '13px 26px', borderRadius: 10, border: primary ? 'none' : `1px solid ${s.border}`,
-  background: primary ? s.accent : 'transparent', color: primary ? '#03111c' : s.text,
+  background: primary ? s.accent : 'transparent', color: primary ? 'var(--app-on-solid)' : s.text,
   fontSize: 15, fontWeight: 700, cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.5 : 1, fontFamily: 'inherit',
 })
 const eyebrow: React.CSSProperties = { fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: s.dim, margin: '0 0 10px' }
@@ -197,14 +197,14 @@ export function ByosClient() {
       border: `1px solid ${on ? s.accent : s.border}`, background: on ? 'rgba(14,165,233,0.12)' : s.card, color: s.text,
     }}>
       {children}
-      {tag && <span style={{ fontSize: 11, color: tag === 'Live' ? '#22c55e' : s.dim }}>{tag}</span>}
+      {tag && <span style={{ fontSize: 11, color: tag === 'Live' ? 'var(--app-ok)' : s.dim }}>{tag}</span>}
     </button>
   )
   const h2: React.CSSProperties = { fontSize: 'clamp(24px,4vw,38px)', fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 8px', outline: 'none' }
   const analyzingDomain = loading ? loading.replace(/^https?:\/\//, '').replace(/\/.*$/, '') : ''
 
   return (
-    <div style={{ background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
+    <div style={{ background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
       {step !== 'url' && <div style={{ maxWidth: 880, margin: '0 auto', padding: '12px clamp(16px,4vw,32px) 0', textAlign: 'right' }}><button onClick={startOver} style={{ background: 'none', border: 'none', color: s.muted, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit', minHeight: 44 }}>Start over</button></div>}
 
       <div style={{ maxWidth: 880, margin: '0 auto', padding: 'clamp(32px,6vw,72px) clamp(16px,4vw,32px) 96px' }}>
@@ -235,7 +235,7 @@ export function ByosClient() {
                   <div style={{ color: s.dim, fontSize: 13 }}>First look at a new tool takes 15 to 60 seconds. Popular ones below are instant.</div>
                 </div>
               )}
-              {error && <p role="alert" style={{ fontSize: 14, color: '#f87171', margin: 0 }}>{error}</p>}
+              {error && <p role="alert" style={{ fontSize: 14, color: 'var(--app-bad)', margin: 0 }}>{error}</p>}
             </div>
             <div style={{ marginTop: 22 }}>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -282,9 +282,9 @@ export function ByosClient() {
               {analysis.fitSummary && <div style={{ fontSize: 14, color: s.muted, lineHeight: 1.5, marginBottom: 8 }}>{analysis.fitSummary}</div>}
               <div style={{ fontSize: 13, color: s.dim, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
                 <span>{verdict.counts.build} we build fully</span>
-                <span style={{ color: '#f59e0b' }}>{verdict.counts.provider} need an outside service</span>
-                <span style={{ color: '#38bdf8' }}>{verdict.counts.lite} simplified</span>
-                <span style={{ color: '#f87171' }}>{verdict.counts.cant} we can&rsquo;t build</span>
+                <span style={{ color: 'var(--app-warn)' }}>{verdict.counts.provider} need an outside service</span>
+                <span style={{ color: 'var(--app-accent)' }}>{verdict.counts.lite} simplified</span>
+                <span style={{ color: 'var(--app-bad)' }}>{verdict.counts.cant} we can&rsquo;t build</span>
               </div>
             </div>
             <div style={{ position: 'sticky', top: 0, zIndex: 5, background: s.bg, padding: '12px 0', borderBottom: `1px solid ${s.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
@@ -333,7 +333,7 @@ export function ByosClient() {
           <>
             <h2 ref={headingRef} tabIndex={-1} style={h2}>What should it connect to?</h2>
             <p style={{ fontSize: 16, color: s.muted, margin: '0 0 24px' }}>
-              <span style={{ color: '#22c55e' }}>Live</span> means we write the real integration, and it runs on your own account and API key, never ours. The rest get a clearly labelled settings placeholder, so nothing pretends to work.
+              <span style={{ color: 'var(--app-ok)' }}>Live</span> means we write the real integration, and it runs on your own account and API key, never ours. The rest get a clearly labelled settings placeholder, so nothing pretends to work.
             </p>
             {analysis.integrations.length > 0 && (
               <>
@@ -381,7 +381,7 @@ export function ByosClient() {
             </div>
             {(infraNeeded.length > 0 || simplifiedPicks.length > 0) && (
               <section aria-label="What you need to bring" style={{ marginBottom: 22 }}>
-                <h3 style={{ ...eyebrow, color: '#f59e0b' }}>The honest part: what we build, and what you bring</h3>
+                <h3 style={{ ...eyebrow, color: 'var(--app-warn)' }}>The honest part: what we build, and what you bring</h3>
                 <p style={{ fontSize: 15, color: s.muted, lineHeight: 1.6, margin: '0 0 14px' }}>
                   We write all the code. A few of the features you picked only work on outside services, and those need accounts that only you can open and pay for.
                 </p>
@@ -392,9 +392,9 @@ export function ByosClient() {
                       <div key={k} style={{ padding: '16px 18px', borderRadius: 12, border: `1px solid ${s.border}`, background: s.card }}>
                         <div style={{ fontSize: 16, fontWeight: 700 }}>{i.label}: you&rsquo;ll need {i.provider}</div>
                         {i.alternatives.length > 0 && <div style={{ fontSize: 13, color: s.dim, marginTop: 2 }}>Or {i.alternatives.join(', ')}</div>}
-                        <div style={{ fontSize: 14, color: s.muted, lineHeight: 1.55, marginTop: 10 }}><strong style={{ color: '#22c55e' }}>We build:</strong> {i.weBuild}</div>
+                        <div style={{ fontSize: 14, color: s.muted, lineHeight: 1.55, marginTop: 10 }}><strong style={{ color: 'var(--app-ok)' }}>We build:</strong> {i.weBuild}</div>
                         <div style={{ fontSize: 14, color: s.muted, lineHeight: 1.55, marginTop: 8 }}>
-                          <strong style={{ color: '#f59e0b' }}>You set up:</strong>
+                          <strong style={{ color: 'var(--app-warn)' }}>You set up:</strong>
                           <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{i.youSetUp.map(x => <li key={x}>{x}</li>)}</ul>
                         </div>
                         <div style={{ fontSize: 14, color: s.muted, lineHeight: 1.55, marginTop: 8 }}><strong style={{ color: s.text }}>Running cost:</strong> {i.cost}</div>

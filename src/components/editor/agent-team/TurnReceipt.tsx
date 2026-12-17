@@ -13,7 +13,7 @@ export function TurnReceipt({ report }: { report: NonNullable<ChatMessage['agent
   return (
     <div style={{
       marginTop: 7, padding: '7px 10px', borderRadius: 8,
-      border: '1px solid var(--ide-border)', background: 'var(--bg-elevated, rgba(255,255,255,0.02))',
+      border: '1px solid var(--ide-border)', background: 'var(--bg-elevated, color-mix(in srgb, var(--app-text) 2%, transparent))',
       display: 'flex', flexDirection: 'column', gap: 4,
     }}>
       {report.agents.map(a => {

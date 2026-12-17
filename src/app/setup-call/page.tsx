@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
+import { Navbar } from '@/components/shared/Navbar';
+import { Footer } from '@/components/shared/Footer';
 
 export const metadata: Metadata = {
   title: 'Free 15-minute app scoping call',
@@ -11,9 +13,9 @@ export const metadata: Metadata = {
 const CAL_LINK = 'https://cal.com/wyberai/wyber-ai-build-consultation'
 
 const TIERS = [
-  { name:'Simple',  delivery:'24 hours',       color:'#22c55e', icon:'⚡', examples:'Landing pages, portfolios, single-tool apps, static dashboards' },
-  { name:'Medium',  delivery:'3 working days',  color:'#0EA5E9', icon:'🔧', examples:'SaaS MVPs, booking systems, CRMs, apps with login + database' },
-  { name:'Complex', delivery:'1 week',           color:'#a78bfa', icon:'🏗️', examples:'Full SaaS with payments, multi-role apps, marketplace platforms' },
+  { name:'Simple',  delivery:'24 hours',       color:'var(--app-ok)', icon:'⚡', examples:'Landing pages, portfolios, single-tool apps, static dashboards' },
+  { name:'Medium',  delivery:'3 working days',  color:'var(--app-accent)', icon:'🔧', examples:'SaaS MVPs, booking systems, CRMs, apps with login + database' },
+  { name:'Complex', delivery:'1 week',           color:'var(--app-violet)', icon:'🏗️', examples:'Full SaaS with payments, multi-role apps, marketplace platforms' },
 ]
 
 // Free is a US-only, English-only offer for now (matches the pricing/homepage
@@ -51,19 +53,11 @@ export default async function SetupCallPage() {
   const isFree = true // free globally — cost recovered during build
   const STEPS = getSteps(isFree)
   const FAQ = getFaq(isFree)
-  const s = { bg:'#05080d', card:'#0d141e', border:'rgba(255,255,255,0.08)', text:'#fafafa', muted:'#8797ab', sky:'#0EA5E9' }
+  const s = { bg:'var(--app-bg)', card:'var(--app-surface)', border:'color-mix(in srgb, var(--app-text) 8%, transparent)', text:'var(--app-text)', muted:'var(--app-text-3)', sky:'var(--app-accent)' }
 
   return (
-    <div style={{ minHeight:'100vh', background:s.bg, color:s.text, fontFamily: 'var(--font-display)' }}>
-      <nav style={{ padding:'0 clamp(16px,4vw,48px)', height:60, display:'flex', alignItems:'center', justifyContent:'space-between', borderBottom:`1px solid ${s.border}`, position:'sticky', top:0, zIndex:100, background:'rgba(9,9,11,0.95)', backdropFilter:'blur(16px)' }}>
-        <Link href="/" style={{ fontFamily: 'var(--font-display)', fontWeight:800, fontSize:14, textDecoration:'none', color:s.text, display:'flex', alignItems:'center', gap:8 }}>
-          <WyberLogo markSize={22} wordmarkSize={14} />
-        </Link>
-        <div style={{ display:'flex', gap:8, alignItems:'center' }}>
-          <Link href="/pricing" style={{ fontSize:13, color:s.muted, textDecoration:'none' }}>← Pricing</Link>
-          <Link href="/signup" style={{ padding:'7px 16px', borderRadius:8, background:s.sky, color:'#03111c', fontSize:13, fontWeight:700, textDecoration:'none' }}>Start free →</Link>
-        </div>
-      </nav>
+    <div style={{ minHeight:'100vh', background:s.bg, color:s.text, fontFamily: 'var(--font-sans)' }}>
+      <Navbar />
 
       <div style={{ maxWidth:860, margin:'0 auto', padding:'clamp(40px,6vw,72px) clamp(16px,4vw,48px)' }}>
 
@@ -73,8 +67,8 @@ export default async function SetupCallPage() {
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize:'clamp(28px,5vw,46px)', fontWeight:800, letterSpacing:'-0.04em', lineHeight:1.1, marginBottom:16 }}>Tell us what you need.<br/>We build it for you.</h1>
           <p style={{ fontSize:15, color:s.muted, maxWidth:480, margin:'0 auto 20px', lineHeight:1.75 }}>Start with a 15-minute consultation. We scope, quote, and agree on a delivery date — then build and hand it over.</p>
           <div style={{ display:'inline-flex', alignItems:'center', gap:8, padding:'8px 18px', borderRadius:20, background:'rgba(34,197,94,0.08)', border:'1px solid rgba(34,197,94,0.2)' }}>
-            <div style={{ width:7, height:7, borderRadius:'50%', background:'#22c55e' }}/>
-            <span style={{ fontSize:12, color:'#22c55e', fontWeight:600 }}>Available 24/7 · Google Meet · Worldwide</span>
+            <div style={{ width:7, height:7, borderRadius:'50%', background:'var(--app-ok)' }}/>
+            <span style={{ fontSize:12, color:'var(--app-ok)', fontWeight:600 }}>Available 24/7 · Google Meet · Worldwide</span>
           </div>
         </div>
 
@@ -88,7 +82,7 @@ export default async function SetupCallPage() {
                 : "You'll receive a payment link after booking to confirm your slot. Credited toward your build."}
             </div>
           </div>
-          <div style={{ fontSize:22, fontWeight:800, color: isFree ? '#22c55e' : s.sky, fontFamily: 'var(--font-display)' }}>{isFree ? 'Free' : '$99'}</div>
+          <div style={{ fontSize:22, fontWeight:800, color: isFree ? 'var(--app-ok)' : s.sky, fontFamily: 'var(--font-display)' }}>{isFree ? 'Free' : '$99'}</div>
         </div>
 
         {/* Cal.com embed — always visible */}
@@ -127,7 +121,7 @@ export default async function SetupCallPage() {
           </div>
           <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))', gap:12 }}>
             {TIERS.map(t => (
-              <div key={t.name} style={{ background:s.card, border:`1px solid ${t.color}30`, borderRadius:12, padding:18, borderTop:`3px solid ${t.color}` }}>
+              <div key={t.name} style={{ background:s.card, border:`1px solid color-mix(in srgb, ${t.color} 19%, transparent)`, borderRadius:12, padding:18, borderTop:`3px solid ${t.color}` }}>
                 <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:8 }}>
                   <span style={{ fontSize:18 }}>{t.icon}</span>
                   <div>
@@ -156,10 +150,11 @@ export default async function SetupCallPage() {
         <div style={{ textAlign:'center', padding:32, background:s.card, borderRadius:14, border:`1px solid ${s.border}` }}>
           <div style={{ fontSize:16, fontWeight:700, fontFamily: 'var(--font-display)', marginBottom:6 }}>Questions before booking?</div>
           <div style={{ fontSize:13, color:s.muted, marginBottom:16 }}>Email us — usually reply within a few hours.</div>
-          <a href="mailto:hello@wyberai.com?subject=Build Session Enquiry" style={{ display:'inline-block', padding:'10px 22px', borderRadius:9, background:s.sky, color:'#03111c', fontSize:13, fontWeight:700, textDecoration:'none' }}>hello@wyberai.com →</a>
+          <a href="mailto:hello@wyberai.com?subject=Build Session Enquiry" style={{ display:'inline-block', padding:'10px 22px', borderRadius:9, background:s.sky, color: 'var(--app-on-solid)', fontSize:13, fontWeight:700, textDecoration:'none' }}>hello@wyberai.com →</a>
         </div>
       </div>
 
+    <Footer />
     </div>
   )
 

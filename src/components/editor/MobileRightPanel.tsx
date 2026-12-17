@@ -31,7 +31,7 @@ interface StoreListing {
 }
 
 function IcoSpinner() {
-  return <div style={{ width: 16, height: 16, border: '2px solid rgba(14,165,233,0.2)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.8s linear infinite', flexShrink: 0 }} />
+  return <div style={{ width: 16, height: 16, border: '2px solid rgba(14,165,233,0.2)', borderTopColor: 'var(--app-accent)', borderRadius: '50%', animation: 'spin 0.8s linear infinite', flexShrink: 0 }} />
 }
 
 function CopyBtn({ text }: { text: string }) {
@@ -40,7 +40,7 @@ function CopyBtn({ text }: { text: string }) {
   const tc = useT(COMMON_STRINGS)
   const copy = () => { navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500) }
   return (
-    <button onClick={copy} style={{ background: 'none', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 5, color: '#8797ab', cursor: 'pointer', padding: '2px 8px', fontSize: 12, fontWeight: 600 }}>
+    <button onClick={copy} style={{ background: 'none', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 5, color: 'var(--app-text-3)', cursor: 'pointer', padding: '2px 8px', fontSize: 12, fontWeight: 600 }}>
       {copied ? t('copiedLabel') : tc('copy')}
     </button>
   )
@@ -49,11 +49,11 @@ function CopyBtn({ text }: { text: string }) {
 function Field({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
     <div style={{ marginBottom: 14 }}>
-      <div style={{ fontSize: 12, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span>{label}</span>
         <CopyBtn text={value} />
       </div>
-      <div style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 7, padding: '8px 10px', fontSize: 12, color: '#e8eef7', lineHeight: 1.5, fontFamily: mono ? 'monospace' : 'inherit', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+      <div style={{ background: 'var(--app-surface)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 7, padding: '8px 10px', fontSize: 12, color: 'var(--app-text)', lineHeight: 1.5, fontFamily: mono ? 'monospace' : 'inherit', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
         {value}
       </div>
     </div>
@@ -115,12 +115,12 @@ function StoreListing({ projectId, projectName }: { projectId?: string; projectN
   if (!listing && !loading) {
     return (
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
-        <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="rgba(14,165,233,0.06)" stroke="rgba(14,165,233,0.15)" strokeWidth="1"/><path d="M13 20h14M20 13v14" stroke="#0EA5E9" strokeWidth="2" strokeLinecap="round"/></svg>
-        <div style={{ fontSize: 13, fontWeight: 600, color: '#e8eef7' }}>{t('generateStoreListingTitle')}</div>
-        <div style={{ fontSize: 12, color: '#8797ab', lineHeight: 1.5 }}>{t('generateStoreListingDesc')}</div>
-        {error && <div style={{ fontSize: 12, color: '#ef4444' }}>{error}</div>}
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="rgba(14,165,233,0.06)" stroke="var(--sg-soft)" strokeWidth="1"/><path d="M13 20h14M20 13v14" stroke="var(--app-accent)" strokeWidth="2" strokeLinecap="round"/></svg>
+        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--app-text)' }}>{t('generateStoreListingTitle')}</div>
+        <div style={{ fontSize: 12, color: 'var(--app-text-3)', lineHeight: 1.5 }}>{t('generateStoreListingDesc')}</div>
+        {error && <div style={{ fontSize: 12, color: 'var(--app-bad)' }}>{error}</div>}
         <button onClick={generate}
-          style={{ background: '#0EA5E9', color: '#03111c', border: 'none', borderRadius: 8, padding: '9px 22px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+          style={{ background: 'var(--app-accent)', color: 'var(--app-on-solid)', border: 'none', borderRadius: 8, padding: '9px 22px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
           {t('generateWithAiBtn')}
         </button>
       </div>
@@ -131,7 +131,7 @@ function StoreListing({ projectId, projectName }: { projectId?: string; projectN
     return (
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
         <IcoSpinner />
-        <span style={{ fontSize: 12, color: '#8797ab' }}>{t('writingStoreListing')}</span>
+        <span style={{ fontSize: 12, color: 'var(--app-text-3)' }}>{t('writingStoreListing')}</span>
       </div>
     )
   }
@@ -141,9 +141,9 @@ function StoreListing({ projectId, projectName }: { projectId?: string; projectN
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '16px 14px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#e8eef7' }}>{t('appStoreListingHeader')}</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-text)' }}>{t('appStoreListingHeader')}</span>
         <button onClick={generate}
-          style={{ background: 'none', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 5, color: '#8797ab', cursor: 'pointer', padding: '2px 8px', fontSize: 12, fontWeight: 600 }}>
+          style={{ background: 'none', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 5, color: 'var(--app-text-3)', cursor: 'pointer', padding: '2px 8px', fontSize: 12, fontWeight: 600 }}>
           {t('regenerateBtn')}
         </button>
       </div>
@@ -219,16 +219,16 @@ Google Play:       https://play.google.com/console`,
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '16px 14px' }}>
-      <div style={{ fontSize: 12, fontWeight: 700, color: '#e8eef7', marginBottom: 14 }}>{t('publishGuideHeader')}</div>
+      <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-text)', marginBottom: 14 }}>{t('publishGuideHeader')}</div>
       {steps.map((step, i) => (
         <div key={i} style={{ marginBottom: 8, border: '1px solid rgba(255,255,255,0.06)', borderRadius: 8, overflow: 'hidden' }}>
           <button onClick={() => setOpen(open === i ? null : i)}
-            style={{ width: '100%', textAlign: 'left', background: open === i ? 'rgba(14,165,233,0.06)' : '#111118', border: 'none', padding: '10px 12px', fontSize: 12, fontWeight: 600, color: open === i ? '#0EA5E9' : '#9aa8bb', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            style={{ width: '100%', textAlign: 'left', background: open === i ? 'rgba(14,165,233,0.06)' : 'var(--app-surface)', border: 'none', padding: '10px 12px', fontSize: 12, fontWeight: 600, color: open === i ? 'var(--app-accent)' : 'var(--app-text-2)', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             {step.title}
             <span style={{ fontSize: 14, opacity: 0.5 }}>{open === i ? '−' : '+'}</span>
           </button>
           {open === i && (
-            <div style={{ background: '#0a0a0f', padding: '10px 12px', fontSize: 12, color: '#9aa8bb', fontFamily: 'monospace', whiteSpace: 'pre-wrap', lineHeight: 1.7, borderTop: '1px solid rgba(255,255,255,0.04)' }}>
+            <div style={{ background: 'var(--app-surface)', padding: '10px 12px', fontSize: 12, color: 'var(--app-text-2)', fontFamily: 'monospace', whiteSpace: 'pre-wrap', lineHeight: 1.7, borderTop: '1px solid rgba(255,255,255,0.04)' }}>
               {step.body}
             </div>
           )}
@@ -297,16 +297,16 @@ function CodeView() {
   const activeFile = useEditorStore(s => s.activeFile)
   const setActiveFile = useEditorStore(s => s.setActiveFile)
   const paths = Object.keys(files).sort()
-  if (!paths.length) return <div style={{ padding: 16, fontSize: 12, color: '#8797ab' }}>No code yet. Describe your app in the chat to build it.</div>
+  if (!paths.length) return <div style={{ padding: 16, fontSize: 12, color: 'var(--app-text-3)' }}>No code yet. Describe your app in the chat to build it.</div>
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '8px 10px', flexShrink: 0 }}>
         <select aria-label="File" value={activeFile && files[activeFile] ? activeFile : ''} onChange={e => setActiveFile(e.target.value)}
-          style={{ flex: 1, minWidth: 0, padding: '7px 8px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: '#111118', color: '#e8eef7', fontSize: 12 }}>
+          style={{ flex: 1, minWidth: 0, padding: '7px 8px', borderRadius: 7, border: '1px solid var(--sg-line)', background: 'var(--app-surface)', color: 'var(--app-text)', fontSize: 12 }}>
           <option value="" disabled>Choose a file</option>
           {paths.map(path => <option key={path} value={path}>{path}</option>)}
         </select>
-        <span style={{ fontSize: 12, color: '#8797ab', flexShrink: 0 }}>Read only</span>
+        <span style={{ fontSize: 12, color: 'var(--app-text-3)', flexShrink: 0 }}>Read only</span>
       </div>
       <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}><CodeEditor readOnly /></div>
     </div>
@@ -372,12 +372,12 @@ export function MobileRightPanel({ projectId, projectName, userId, githubRepo, l
   const scroll = { flex: 1, minHeight: 0, overflowY: 'auto' as const }
 
   return (
-    // data-theme="dark": the mobile editor is always dark, so the shared panels must resolve dark colours too.
-    <div data-theme="dark" style={{ height: '100%', display: 'flex', background: '#10121a', color: '#e8eef7' }}>
+    //: the mobile editor is always dark, so the shared panels must resolve dark colours too.
+    <div style={{ height: '100%', display: 'flex', background: 'var(--app-raised)', color: 'var(--app-text)' }}>
       <div role="navigation" aria-label="Panels" style={{ width: 44, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '8px 0', borderRight: '1px solid rgba(255,255,255,0.06)', overflowY: 'auto' }}>
         {tabs.map(tab => (
           <button key={tab.id} type="button" aria-label={tab.label} aria-current={active === tab.id ? 'true' : undefined} title={`${tab.label} — ${tab.desc}`} onClick={() => setActive(tab.id)}
-            style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 9, border: 'none', outline: active === tab.id ? '1px solid rgba(14,165,233,0.25)' : 'none', background: active === tab.id ? 'rgba(14,165,233,0.12)' : 'transparent', color: active === tab.id ? '#0EA5E9' : '#8797ab', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 9, border: 'none', outline: active === tab.id ? '1px solid rgba(14,165,233,0.25)' : 'none', background: active === tab.id ? 'rgba(14,165,233,0.12)' : 'transparent', color: active === tab.id ? 'var(--app-accent)' : 'var(--app-text-3)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {iconFor(tab.id)}
           </button>
         ))}
@@ -402,7 +402,7 @@ export function MobileRightPanel({ projectId, projectName, userId, githubRepo, l
             {active === 'social' && <div style={scroll}><SocialPanel projectId={projectId} /></div>}
             {active === 'insights' && <div style={scroll}><InsightsPanel projectId={projectId || ''} /></div>}
             {active === 'money' && <div style={scroll}><FinancialsPanel projectId={projectId || ''} /></div>}
-            {active === 'store' && <div style={scroll}><StoreListingPanel projectId={projectId} /><details style={{ margin: '0 14px 14px' }}><summary style={{ cursor: 'pointer', fontSize: 12, color: '#8797ab' }}>Build settings for the stores (EAS)</summary><StoreListing projectId={projectId} projectName={projectName} /></details></div>}
+            {active === 'store' && <div style={scroll}><StoreListingPanel projectId={projectId} /><details style={{ margin: '0 14px 14px' }}><summary style={{ cursor: 'pointer', fontSize: 12, color: 'var(--app-text-3)' }}>Build settings for the stores (EAS)</summary><StoreListing projectId={projectId} projectName={projectName} /></details></div>}
             {active === 'publish' && <><div style={{ flexShrink: 0, padding: '12px 14px 0' }}><PhoneWebPublish projectId={projectId || ''} /></div><div style={{ flexShrink: 0, padding: '12px 14px 0' }}><CrashReportsCard projectId={projectId || ''} mobile /></div><PublishGuide /></>}
           </ErrorBoundary>
         </div>

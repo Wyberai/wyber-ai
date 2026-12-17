@@ -2,7 +2,7 @@ export default function Loading() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: '#05080d',
+      background: 'var(--app-bg)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -10,7 +10,7 @@ export default function Loading() {
       gap: 16,
     }}>
       <svg width="32" height="32" viewBox="0 0 32 32" fill="none" style={{ animation: 'pulse 1.5s ease-in-out infinite' }}>
-        <rect width="32" height="32" rx="8" fill="#0EA5E9" opacity="0.8"/>
+        <rect width="32" height="32" rx="8" fill="var(--app-accent)" opacity="0.8"/>
         <path d="M20 7L11 16L20 25" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/>
         <path d="M23 11L28 16L23 21" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.4"/>
       </svg>
@@ -18,12 +18,12 @@ export default function Loading() {
         width: 120,
         height: 3,
         borderRadius: 999,
-        background: 'rgba(255,255,255,0.06)',
+        background: 'color-mix(in srgb, var(--app-text) 6%, transparent)',
         overflow: 'hidden',
       }}>
         <div style={{
           height: '100%',
-          background: '#0EA5E9',
+          background: 'var(--app-accent)',
           borderRadius: 999,
           animation: 'slide 1.2s ease-in-out infinite',
         }} />

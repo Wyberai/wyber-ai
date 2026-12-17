@@ -12,7 +12,7 @@ import { creditCost, estimateFeatureCost, PREVIEW_ACCESS_GAME_COST, IMAGE_GEN_CO
 import { track } from '@/lib/track'
 import { PLAN_FACTS, TOPUP_PACKS } from '@/lib/plans'
 
-const BRAND = '#0EA5E9'
+const BRAND = 'var(--sg-brand)'
 
 // ── Plan definitions ──────────────────────────────────────────────────────────
 // USD is the sticker price; INR fields are smart-localized India price points
@@ -28,7 +28,7 @@ const PLANS = [
     monthlyPriceINR: 499,
     annualPriceINR: 399,
     planKey: 'spark_monthly',
-    color: '#f59e0b',
+    color: 'var(--sg-ink)',
     highlight: false,
     badgeKey: 'badgeSpark',
     taglineKey: 'taglineSpark',
@@ -45,7 +45,7 @@ const PLANS = [
     monthlyPriceINR: 1499,
     annualPriceINR: 1199,
     planKey: 'starter_monthly',
-    color: '#22c55e',
+    color: 'var(--sg-ink)',
     highlight: false,
     badgeKey: null,
     taglineKey: 'taglineStarter',
@@ -62,7 +62,7 @@ const PLANS = [
     monthlyPriceINR: 3999,
     annualPriceINR: 3199,
     planKey: 'builder_monthly',
-    color: '#0EA5E9',
+    color: 'var(--sg-ink)',
     highlight: true,
     badgeKey: 'badgeBuilder',
     taglineKey: 'taglineBuilder',
@@ -79,7 +79,7 @@ const PLANS = [
     monthlyPriceINR: 9999,
     annualPriceINR: 7999,
     planKey: 'pro_monthly',
-    color: '#a78bfa',
+    color: 'var(--sg-ink)',
     highlight: false,
     badgeKey: 'badgePro',
     taglineKey: 'taglinePro',
@@ -97,7 +97,7 @@ const PLANS = [
     monthlyPriceINR: null,
     annualPriceINR: null,
     planKey: null,
-    color: '#f59e0b',
+    color: 'var(--sg-ink)',
     highlight: false,
     badgeKey: null,
     taglineKey: 'taglineEnterprise',
@@ -144,7 +144,7 @@ const CREDIT_TABLE: { actionKey: string; icon: string; cost?: string; free?: tru
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 
-const IcoCheck = ({ color = '#22c55e' }: { color?: string }) => (
+const IcoCheck = ({ color = 'var(--sg-hot)' }: { color?: string }) => (
   <svg width="11" height="11" viewBox="0 0 12 12" style={{ flexShrink: 0, marginTop: 1 }}>
     <path d="M2 6l3 3 5-5" stroke={color} strokeWidth="1.8" strokeLinecap="round" fill="none" />
   </svg>
@@ -178,9 +178,9 @@ function PlanCard({
   return (
     <div style={{
       position: 'relative',
-      background: plan.highlight ? 'linear-gradient(160deg, #0d1a26 0%, #0d1218 100%)' : '#0d141e',
-      border: `1px solid ${plan.highlight ? 'rgba(14,165,233,0.35)' : plan.id === 'scale' ? 'rgba(139,92,246,0.25)' : 'rgba(255,255,255,0.08)'}`,
-      borderRadius: 18,
+      background: 'var(--sg-card)',
+      border: plan.highlight ? '2px solid var(--sg-ink)' : '1px solid var(--sg-line)',
+      borderRadius: 16,
       padding: '28px 24px',
       display: 'flex',
       flexDirection: 'column',
@@ -189,28 +189,28 @@ function PlanCard({
       {plan.badgeKey && (
         <div style={{
           position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)',
-          background: plan.highlight ? BRAND : '#7c3aed',
-          color: plan.highlight ? '#03111c' : '#fff', fontSize: 11, fontWeight: 800, padding: '3px 12px',
-          borderRadius: 20, letterSpacing: '0.08em', whiteSpace: 'nowrap',
+          background: plan.highlight ? 'var(--sg-ink)' : 'var(--sg-brand)',
+          color: plan.highlight ? 'var(--sg-bg)' : 'var(--sg-on-brand)', fontSize: 11, fontWeight: 700, padding: '4px 12px',
+          borderRadius: 999, letterSpacing: '0.08em', whiteSpace: 'nowrap', fontFamily: 'var(--font-mono)', textTransform: 'uppercase',
         }}>{t(plan.badgeKey as any)}</div>
       )}
 
       {/* Header */}
       <div style={{ marginBottom: 20 }}>
         <div style={{ fontSize: 12, fontWeight: 700, color: plan.color, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>{plan.name}</div>
-        <div style={{ fontSize: 12, color: '#8797ab', marginBottom: 16, lineHeight: 1.5 }}>{t(plan.taglineKey as any)}</div>
+        <div style={{ fontSize: 12, color: 'var(--sg-ink3)', marginBottom: 16, lineHeight: 1.5 }}>{t(plan.taglineKey as any)}</div>
 
         {price != null ? (
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-            <span style={{ fontFamily: 'var(--font-display)', fontSize: 42, fontWeight: 800, letterSpacing: '-0.04em', color: '#fafafa' }}>{formatPrice(price, currency)}</span>
-            <span style={{ fontSize: 13, color: '#8797ab' }}>{t('perMonthSuffix')}{annual ? t('billedAnnuallySuffix') : ''}</span>
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 42, fontWeight: 800, letterSpacing: '-0.04em', color: 'var(--sg-ink)' }}>{formatPrice(price, currency)}</span>
+            <span style={{ fontSize: 13, color: 'var(--sg-ink3)' }}>{t('perMonthSuffix')}{annual ? t('billedAnnuallySuffix') : ''}</span>
           </div>
         ) : (
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em', color: '#fafafa' }}>{t('customPrice')}</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--sg-ink)' }}>{t('customPrice')}</div>
         )}
 
         {annual && price != null && monthly != null && annualUnit != null && (
-          <div style={{ fontSize: 11, color: '#22c55e', marginTop: 4, fontWeight: 600 }}>
+          <div style={{ fontSize: 11, color: 'var(--sg-ink)', marginTop: 4, fontWeight: 600 }}>
             {t('savePrefix')}{formatPrice((monthly - annualUnit) * 12, currency)}{t('saveSuffix')}
           </div>
         )}
@@ -219,12 +219,12 @@ function PlanCard({
       {/* Credit pills */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 22, flexWrap: 'wrap' }}>
         {plan.credits > 0 && (
-          <div style={{ fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 20, background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.2)', color: '#22c55e' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 20, background: 'var(--sg-soft)', border: '1px solid var(--sg-line)', color: 'var(--sg-ink)' }}>
             {plan.credits.toLocaleString()} {t('creditsPerMoSuffix')}
           </div>
         )}
         {perCredit && (
-          <div style={{ fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 20, background: `${plan.color}12`, border: `1px solid ${plan.color}30`, color: plan.color }}>
+          <div style={{ fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 20, background: 'transparent', border: '1px solid var(--sg-line)', color: 'var(--sg-ink2)' }}>
             {perCredit}{t('perCreditSuffix')}
           </div>
         )}
@@ -236,13 +236,13 @@ function PlanCard({
           onClick={() => onCheckout(annual ? plan.planKey!.replace('monthly', 'annual') : plan.planKey!)}
           disabled={!!isLoading}
           style={{
-            width: '100%', padding: '13px 0', borderRadius: 10,
-            background: isLoading ? '#14202e' : plan.highlight ? BRAND : plan.id === 'scale' ? '#8b5cf6' : 'rgba(255,255,255,0.06)',
-            border: plan.highlight || plan.id === 'scale' ? 'none' : '1px solid rgba(255,255,255,0.12)',
-            color: isLoading ? '#8797ab' : plan.highlight ? '#03111c' : '#fff',
+            width: '100%', padding: '14px 0', borderRadius: 999,
+            background: isLoading ? 'var(--sg-bg2)' : plan.highlight ? 'var(--sg-ink)' : 'transparent',
+            border: plan.highlight ? '1px solid var(--sg-ink)' : '1px solid var(--sg-ink)',
+            color: isLoading ? 'var(--sg-ink3)' : plan.highlight ? 'var(--sg-bg)' : 'var(--sg-ink)',
             fontSize: 14, fontWeight: 700, cursor: isLoading ? 'not-allowed' : 'pointer',
             fontFamily: 'inherit', marginBottom: 22,
-            boxShadow: plan.highlight && !isLoading ? '0 4px 20px rgba(14,165,233,0.3)' : 'none',
+            boxShadow: 'none',
             transition: 'all 0.15s',
           }}
         >
@@ -252,9 +252,9 @@ function PlanCard({
         <a
           href="mailto:hello@wyberai.com?subject=Enterprise enquiry"
           style={{
-            display: 'block', width: '100%', padding: '13px 0', borderRadius: 10,
-            background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)',
-            color: '#f59e0b', fontSize: 14, fontWeight: 700, textDecoration: 'none',
+            display: 'block', width: '100%', padding: '14px 0', borderRadius: 999,
+            background: 'transparent', border: '1px solid var(--sg-ink)',
+            color: 'var(--sg-ink)', fontSize: 14, fontWeight: 700, textDecoration: 'none',
             textAlign: 'center', fontFamily: 'inherit', marginBottom: 22,
           }}
         >
@@ -263,14 +263,14 @@ function PlanCard({
       )}
 
       {/* Divider */}
-      <div style={{ borderTop: '1px solid var(--brand-border)', marginBottom: 18 }} />
+      <div style={{ borderTop: '1px solid var(--sg-line)', marginBottom: 18 }} />
 
       {/* Features */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {plan.featureKeys.map(fk => (
           <div key={fk} style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
-            <IcoCheck color={plan.id === 'scale' ? '#8b5cf6' : plan.id === 'enterprise' ? '#f59e0b' : '#22c55e'} />
-            <span style={{ fontSize: 13, color: '#9aa8bb', lineHeight: 1.5 }}>{t(fk as any)}</span>
+            <IcoCheck color="var(--sg-hot)" />
+            <span style={{ fontSize: 13, color: 'var(--sg-ink2)', lineHeight: 1.5 }}>{t(fk as any)}</span>
           </div>
         ))}
       </div>
@@ -359,7 +359,7 @@ export function PricingClient({ initialCurrency }: { initialCurrency: Currency }
   const handleTopup = startCheckout
 
   return (
-    <div style={{ background: 'transparent', color: '#fafafa', fontFamily: 'var(--font-display)' }}>
+    <div style={{ background: 'transparent', color: 'var(--sg-ink)', fontFamily: 'var(--font-sans)' }}>
 
       {/* The page nav is the shared Signal nav; the language switch for the India view lives here. */}
       {currency === 'INR' && I18N_ENABLED && <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '12px clamp(16px,4vw,48px) 0' }}><LanguageToggle locale={locale} onChange={setLocale} /></div>}
@@ -369,24 +369,24 @@ export function PricingClient({ initialCurrency }: { initialCurrency: Currency }
       {/* Hero */}
       <section style={{ padding: 'clamp(60px,8vw,100px) clamp(16px,4vw,48px) 0', textAlign: 'center' }}>
         <div style={{ position: 'relative' }}>
-          <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 70% 50% at 50% 0%, rgba(14,165,233,0.1) 0%, transparent 70%)', pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', inset: 0, background: 'none', pointerEvents: 'none' }} />
         </div>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(32px,5vw,64px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1.05, marginTop: 24, marginBottom: 16 }}>
           {t('heroTitleLine1')}<br />
-          <span style={{ background: `linear-gradient(135deg, ${BRAND}, #38bdf8)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+          <span style={{ color: 'var(--sg-hot)' }}>
             {t('heroTitleLine2')}
           </span>
         </h1>
-        <p style={{ fontSize: 'clamp(15px,1.5vw,18px)', color: '#8797ab', maxWidth: 520, margin: '0 auto 36px', lineHeight: 1.65 }}>
+        <p style={{ fontSize: 'clamp(15px,1.5vw,18px)', color: 'var(--sg-ink3)', maxWidth: 520, margin: '0 auto 36px', lineHeight: 1.65 }}>
           {t('heroSubtitle')}
         </p>
 
         {/* Annual toggle */}
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, background: 'var(--brand-bg-raised)', border: '1px solid var(--brand-border)', borderRadius: 30, padding: '5px 6px', marginBottom: 56 }}>
-          <button onClick={() => setAnnual(false)} style={{ padding: '7px 18px', borderRadius: 24, background: !annual ? '#14202e' : 'transparent', border: !annual ? '1px solid rgba(255,255,255,0.12)' : 'none', color: !annual ? '#fafafa' : '#8797ab', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.15s' }}>{t('toggleMonthly')}</button>
-          <button onClick={() => setAnnual(true)} style={{ padding: '7px 18px', borderRadius: 24, background: annual ? '#14202e' : 'transparent', border: annual ? '1px solid rgba(255,255,255,0.12)' : 'none', color: annual ? '#fafafa' : '#8797ab', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.15s', display: 'flex', alignItems: 'center', gap: 7 }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, background: 'var(--sg-card)', border: '1px solid var(--sg-line)', borderRadius: 30, padding: '5px 6px', marginBottom: 56 }}>
+          <button onClick={() => setAnnual(false)} style={{ padding: '7px 18px', borderRadius: 24, background: !annual ? 'var(--sg-bg2)' : 'transparent', border: !annual ? '1px solid var(--sg-line)' : 'none', color: !annual ? 'var(--sg-ink)' : 'var(--sg-ink3)', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.15s' }}>{t('toggleMonthly')}</button>
+          <button onClick={() => setAnnual(true)} style={{ padding: '7px 18px', borderRadius: 24, background: annual ? 'var(--sg-bg2)' : 'transparent', border: annual ? '1px solid var(--sg-line)' : 'none', color: annual ? 'var(--sg-ink)' : 'var(--sg-ink3)', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.15s', display: 'flex', alignItems: 'center', gap: 7 }}>
             {t('toggleAnnual')}
-            <span style={{ fontSize: 11, fontWeight: 800, background: '#22c55e', color: '#000', padding: '2px 7px', borderRadius: 10 }}>{t('toggleSaveBadge')}</span>
+            <span style={{ fontSize: 11, fontWeight: 800, background: 'var(--sg-ink)', color: 'var(--sg-bg)', padding: '2px 7px', borderRadius: 10 }}>{t('toggleSaveBadge')}</span>
           </button>
         </div>
       </section>
@@ -401,7 +401,7 @@ export function PricingClient({ initialCurrency }: { initialCurrency: Currency }
       </section>
 
       {/* What does a credit buy? */}
-      <section style={{ padding: 'clamp(40px,6vw,80px) clamp(16px,4vw,48px)', borderTop: '1px solid var(--brand-border)' }}>
+      <section style={{ padding: 'clamp(40px,6vw,80px) clamp(16px,4vw,48px)', borderTop: '1px solid var(--sg-line)' }}>
         <div style={{ maxWidth: 900, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(380px,100%),1fr))', gap: 40, alignItems: 'start' }}>
           {/* Credit table */}
           <div>
@@ -419,83 +419,83 @@ export function PricingClient({ initialCurrency }: { initialCurrency: Currency }
                   ? t('creditActionPreviewAccessGameNote' as any).replace('{count}', String(PREVIEW_ACCESS_GAME_COST))
                   : null
                 return (
-                  <div key={row.actionKey} style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '11px 14px', background: 'var(--brand-bg-raised)', borderRadius: 9 }}>
+                  <div key={row.actionKey} style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '11px 14px', background: 'var(--sg-card)', borderRadius: 9 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <span style={{ fontSize: 16 }}>{row.icon}</span>
-                        <span style={{ fontSize: 13, color: '#9aa8bb' }}>{t(row.actionKey as any)}</span>
+                        <span style={{ fontSize: 13, color: 'var(--sg-ink2)' }}>{t(row.actionKey as any)}</span>
                       </div>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: BRAND, whiteSpace: 'nowrap', background: 'rgba(14,165,233,0.08)', padding: '3px 10px', borderRadius: 20, border: '1px solid rgba(14,165,233,0.15)' }}>{costLabel}</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: BRAND, whiteSpace: 'nowrap', background: 'var(--sg-soft)', padding: '3px 10px', borderRadius: 20, border: '1px solid var(--sg-soft)' }}>{costLabel}</span>
                     </div>
                     {gameNote ? (
-                      <div style={{ fontSize: 11, color: '#8797ab', paddingLeft: 26 }}>{gameNote}</div>
+                      <div style={{ fontSize: 11, color: 'var(--sg-ink3)', paddingLeft: 26 }}>{gameNote}</div>
                     ) : null}
                   </div>
                 )
               })}
             </div>
-            <p style={{ fontSize: 12, color: '#8797ab', marginTop: 14, lineHeight: 1.6 }}>
+            <p style={{ fontSize: 12, color: 'var(--sg-ink3)', marginTop: 14, lineHeight: 1.6 }}>
               {t('creditsRolloverNote')}
             </p>
           </div>
 
           {/* Top-ups */}
           <div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: '#f59e0b', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12 }}>{t('topupsEyebrow')}</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--sg-warn)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12 }}>{t('topupsEyebrow')}</div>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(20px,2.5vw,30px)', fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 20 }}>{t('topupsHeading')}</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {TOPUPS.map(pack => (
-                <div key={pack.key} style={{ position: 'relative', background: 'var(--brand-bg-raised)', border: '1px solid var(--brand-border)', borderRadius: 12, padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+                <div key={pack.key} style={{ position: 'relative', background: 'var(--sg-card)', border: '1px solid var(--sg-line)', borderRadius: 12, padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
                   {pack.hasBadge && (
-                    <div style={{ position: 'absolute', top: -10, right: 16, background: '#f59e0b', color: '#000', fontSize: 11, fontWeight: 800, padding: '2px 9px', borderRadius: 20 }}>{t('topupBestValue')}</div>
+                    <div style={{ position: 'absolute', top: -10, right: 16, background: 'var(--sg-ink)', color: 'var(--sg-bg)', fontSize: 11, fontWeight: 800, padding: '2px 9px', borderRadius: 20 }}>{t('topupBestValue')}</div>
                   )}
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                      <span style={{ fontSize: 14, fontWeight: 700, color: '#fafafa' }}>{pack.credits.toLocaleString()} {t('creditsWord')}</span>
-                      <span style={{ fontSize: 11, fontWeight: 700, color: '#f59e0b', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.2)', padding: '2px 7px', borderRadius: 10 }}>{pack.label}</span>
+                      <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--sg-ink)' }}>{pack.credits.toLocaleString()} {t('creditsWord')}</span>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--sg-warn)', background: 'var(--sg-line)', border: '1px solid var(--sg-line)', padding: '2px 7px', borderRadius: 10 }}>{pack.label}</span>
                     </div>
-                    <div style={{ fontSize: 12, color: '#8797ab' }}>{t(pack.descKey as any)} · {t('neverExpires')}</div>
+                    <div style={{ fontSize: 12, color: 'var(--sg-ink3)' }}>{t(pack.descKey as any)} · {t('neverExpires')}</div>
                   </div>
                   <button
                     onClick={() => handleTopup(pack.key)}
                     disabled={loading === pack.key}
-                    style={{ padding: '9px 18px', borderRadius: 9, background: loading === pack.key ? '#14202e' : 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.25)', color: loading === pack.key ? '#8797ab' : '#f59e0b', fontSize: 13, fontWeight: 700, cursor: loading === pack.key ? 'not-allowed' : 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                    style={{ padding: '9px 18px', borderRadius: 9, background: loading === pack.key ? 'var(--sg-bg2)' : 'var(--sg-line)', border: '1px solid var(--sg-line)', color: loading === pack.key ? 'var(--sg-ink3)' : 'var(--sg-warn)', fontSize: 13, fontWeight: 700, cursor: loading === pack.key ? 'not-allowed' : 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', flexShrink: 0 }}>
                     {loading === pack.key ? '…' : formatPrice(currency === 'INR' ? pack.priceINR : pack.price, currency)}
                   </button>
                 </div>
               ))}
             </div>
-            <p style={{ fontSize: 12, color: '#8797ab', marginTop: 14 }}>{t('topupFooterNote')}</p>
+            <p style={{ fontSize: 12, color: 'var(--sg-ink3)', marginTop: 14 }}>{t('topupFooterNote')}</p>
           </div>
         </div>
       </section>
 
       {/* Done-for-you builds — free globally, shown to all visitors */}
-      <section style={{ padding: 'clamp(40px,6vw,80px) clamp(16px,4vw,48px)', borderTop: '1px solid var(--brand-border)' }}>
+      <section style={{ padding: 'clamp(40px,6vw,80px) clamp(16px,4vw,48px)', borderTop: '1px solid var(--sg-line)' }}>
         <div style={{ maxWidth: 900, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 36 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: '#f59e0b', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12 }}>Done For You</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--sg-warn)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12 }}>Done For You</div>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(22px,3vw,36px)', fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 12 }}>
               We build it for you
             </h2>
-            <p style={{ fontSize: 15, color: '#8797ab', maxWidth: 480, margin: '0 auto' }}>
+            <p style={{ fontSize: 15, color: 'var(--sg-ink3)', maxWidth: 480, margin: '0 auto' }}>
               Prefer to hand it off? Book a free scoping call — no charge, just a real conversation about your idea.
             </p>
           </div>
 
           {/* Consultation CTA */}
-          <div style={{ background: 'linear-gradient(135deg, rgba(245,158,11,0.08) 0%, rgba(245,158,11,0.03) 100%)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: 16, padding: '24px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap', marginBottom: 20 }}>
+          <div style={{ background: 'var(--sg-card)', border: '1px solid var(--sg-line)', borderRadius: 16, padding: '24px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap', marginBottom: 20 }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
                 <span style={{ fontSize: 28 }}>📞</span>
                 <div>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: '#fafafa' }}>Free Scoping Call</div>
-                  <div style={{ fontSize: 12, color: '#8797ab' }}>15 min · Google Meet · no charge</div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--sg-ink)' }}>Free Scoping Call</div>
+                  <div style={{ fontSize: 12, color: 'var(--sg-ink3)' }}>15 min · Google Meet · no charge</div>
                 </div>
               </div>
-              <p style={{ fontSize: 13, color: '#8797ab', margin: 0, maxWidth: 460 }}>Tell us what you need. We scope it and give you a firm quote. Please only book if you&apos;re seriously considering building something — slots are limited and we want to spend them on real projects.</p>
+              <p style={{ fontSize: 13, color: 'var(--sg-ink3)', margin: 0, maxWidth: 460 }}>Tell us what you need. We scope it and give you a firm quote. Please only book if you&apos;re seriously considering building something — slots are limited and we want to spend them on real projects.</p>
             </div>
-            <a href="/setup-call" style={{ flexShrink: 0, padding: '12px 24px', borderRadius: 10, background: '#f59e0b', color: '#000', fontSize: 14, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+            <a href="/setup-call" style={{ flexShrink: 0, padding: '12px 24px', borderRadius: 10, background: 'var(--sg-ink)', color: 'var(--sg-bg)', fontSize: 14, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>
               Book for free →
             </a>
           </div>
@@ -503,42 +503,42 @@ export function PricingClient({ initialCurrency }: { initialCurrency: Currency }
           {/* Build tiers */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px,100%), 1fr))', gap: 14 }}>
             {[
-              { name: 'Simple Build', price: '$199', delivery: '24 hours', color: '#22c55e', icon: '⚡', items: ['Landing pages, portfolios, tools', 'No auth or database required', 'GitHub repo + Vercel deploy', '7-day support'] },
-              { name: 'Medium Build', price: '$399', delivery: '3 working days', color: BRAND, icon: '🔧', badge: 'Most common', items: ['SaaS MVP with auth + database', '3–6 screens, real user accounts', 'GitHub repo + Vercel deploy', '14-day support'] },
-              { name: 'Complex Build', price: '$799', delivery: '1 week', color: '#a78bfa', icon: '🏗️', items: ['Full SaaS with payments + multi-roles', '6+ screens, integrations', 'GitHub repo + Vercel deploy', '30-day support'] },
+              { name: 'Simple Build', price: '$199', delivery: '24 hours', color: 'var(--sg-ink)', icon: '⚡', items: ['Landing pages, portfolios, tools', 'No auth or database required', 'GitHub repo + Vercel deploy', '7-day support'] },
+              { name: 'Medium Build', price: '$399', delivery: '3 working days', color: 'var(--sg-ink)', icon: '🔧', badge: 'Most common', items: ['SaaS MVP with auth + database', '3–6 screens, real user accounts', 'GitHub repo + Vercel deploy', '14-day support'] },
+              { name: 'Complex Build', price: '$799', delivery: '1 week', color: 'var(--sg-ink)', icon: '🏗️', items: ['Full SaaS with payments + multi-roles', '6+ screens, integrations', 'GitHub repo + Vercel deploy', '30-day support'] },
             ].map(b => (
-              <div key={b.name} style={{ position: 'relative', background: 'var(--brand-bg-raised)', border: `1px solid ${b.badge ? b.color + '40' : 'rgba(255,255,255,0.07)'}`, borderRadius: 14, padding: '20px', borderTop: `3px solid ${b.color}` }}>
-                {b.badge && <div style={{ position: 'absolute', top: -11, right: 14, background: b.color, color: '#03111c', fontSize: 11, fontWeight: 800, padding: '2px 10px', borderRadius: 20 }}>{b.badge}</div>}
+              <div key={b.name} style={{ position: 'relative', background: 'var(--sg-card)', border: `1px solid ${b.badge ? 'var(--sg-ink)' : 'var(--sg-line)'}`, borderRadius: 14, padding: '20px', borderTop: '3px solid var(--sg-ink)' }}>
+                {b.badge && <div style={{ position: 'absolute', top: -11, right: 14, background: 'var(--sg-ink)', color: 'var(--sg-bg)', fontSize: 11, fontWeight: 800, padding: '2px 10px', borderRadius: 20 }}>{b.badge}</div>}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
                   <span style={{ fontSize: 20 }}>{b.icon}</span>
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 800, color: b.color }}>{b.name}</div>
-                    <div style={{ fontSize: 11, color: '#8797ab' }}>⏱ {b.delivery}</div>
+                    <div style={{ fontSize: 11, color: 'var(--sg-ink3)' }}>⏱ {b.delivery}</div>
                   </div>
-                  <div style={{ marginLeft: 'auto', fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, color: '#fafafa' }}>{b.price}</div>
+                  <div style={{ marginLeft: 'auto', fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, color: 'var(--sg-ink)' }}>{b.price}</div>
                 </div>
                 <div style={{ marginBottom: 14 }}>
                   {b.items.map(item => (
                     <div key={item} style={{ display: 'flex', gap: 7, marginBottom: 5 }}>
                       <span style={{ color: b.color, fontSize: 11, flexShrink: 0 }}>✓</span>
-                      <span style={{ fontSize: 12, color: '#8797ab' }}>{item}</span>
+                      <span style={{ fontSize: 12, color: 'var(--sg-ink3)' }}>{item}</span>
                     </div>
                   ))}
                 </div>
-                <a href="/setup-call" style={{ display: 'block', padding: '10px', borderRadius: 8, background: 'transparent', border: `1px solid ${b.color}40`, color: b.color, fontSize: 13, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>
+                <a href="/setup-call" style={{ display: 'block', padding: '10px', borderRadius: 8, background: 'transparent', border: '1px solid var(--sg-ink)', color: 'var(--sg-ink)', fontSize: 13, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>
                   Book a call →
                 </a>
               </div>
             ))}
           </div>
           <div style={{ textAlign: 'center', marginTop: 14 }}>
-            <a href="/complexity-guide" style={{ fontSize: 12, color: '#8797ab', textDecoration: 'none' }}>Not sure which tier? See the complexity guide →</a>
+            <a href="/complexity-guide" style={{ fontSize: 12, color: 'var(--sg-ink3)', textDecoration: 'none' }}>Not sure which tier? See the complexity guide →</a>
           </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section style={{ padding: 'clamp(40px,6vw,80px) clamp(16px,4vw,48px)', borderTop: '1px solid var(--brand-border)' }}>
+      <section style={{ padding: 'clamp(40px,6vw,80px) clamp(16px,4vw,48px)', borderTop: '1px solid var(--sg-line)' }}>
         <div style={{ maxWidth: 680, margin: '0 auto' }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(22px,3vw,32px)', fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 32, textAlign: 'center' }}>{t('faqHeading')}</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -553,11 +553,11 @@ export function PricingClient({ initialCurrency }: { initialCurrency: Currency }
               [t('faq5Q'), t('faq5A')],
               [t('faq6Q'), t('faq6A')],
             ].map(([q, a], i) => (
-              <details key={i} style={{ borderBottom: '1px solid var(--brand-border)', padding: '18px 0' }}>
-                <summary style={{ cursor: 'pointer', fontSize: 14, fontWeight: 700, color: '#e8eef7', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <details key={i} style={{ borderBottom: '1px solid var(--sg-line)', padding: '18px 0' }}>
+                <summary style={{ cursor: 'pointer', fontSize: 14, fontWeight: 700, color: 'var(--sg-ink)', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                   {q}
                 </summary>
-                <p style={{ fontSize: 13, color: '#8797ab', lineHeight: 1.7, marginTop: 12, marginBottom: 0 }}>{a}</p>
+                <p style={{ fontSize: 13, color: 'var(--sg-ink3)', lineHeight: 1.7, marginTop: 12, marginBottom: 0 }}>{a}</p>
               </details>
             ))}
           </div>
@@ -565,49 +565,49 @@ export function PricingClient({ initialCurrency }: { initialCurrency: Currency }
       </section>
 
       {/* Bottom CTA */}
-      <section style={{ padding: 'clamp(60px,8vw,100px) clamp(16px,4vw,48px)', textAlign: 'center', borderTop: '1px solid var(--brand-border)', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 60% at 50% 100%, rgba(14,165,233,0.07) 0%, transparent 70%)', pointerEvents: 'none' }} />
+      <section style={{ padding: 'clamp(60px,8vw,100px) clamp(16px,4vw,48px)', textAlign: 'center', borderTop: '1px solid var(--sg-line)', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0, background: 'none', pointerEvents: 'none' }} />
         <div style={{ position: 'relative', maxWidth: 560, margin: '0 auto' }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(28px,4vw,52px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1.05, marginBottom: 16 }}>
             {t('bottomCtaLine1')}<br />
-            <span style={{ background: `linear-gradient(135deg, ${BRAND}, #38bdf8)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            <span style={{ color: 'var(--sg-hot)' }}>
               {t('bottomCtaLine2')}
             </span>
           </h2>
-          <p style={{ fontSize: 15, color: '#8797ab', marginBottom: 28, lineHeight: 1.65 }}>{t('bottomCtaSubtitle')}</p>
+          <p style={{ fontSize: 15, color: 'var(--sg-ink3)', marginBottom: 28, lineHeight: 1.65 }}>{t('bottomCtaSubtitle')}</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/signup" style={{ padding: '14px 32px', borderRadius: 10, background: BRAND, color: '#03111c', fontSize: 15, fontWeight: 700, textDecoration: 'none', boxShadow: '0 4px 24px rgba(14,165,233,0.35)' }}>
+            <Link href="/signup" style={{ padding: '14px 32px', borderRadius: 10, background: BRAND, color: 'var(--sg-on-brand)', fontSize: 15, fontWeight: 700, textDecoration: 'none', boxShadow: '0 4px 24px var(--sg-soft)' }}>
               {t('bottomCtaButton')}
             </Link>
           </div>
-          <div style={{ marginTop: 14, fontSize: 12, color: '#8797ab' }}>{t('bottomCtaFooterNote')}</div>
+          <div style={{ marginTop: 14, fontSize: 12, color: 'var(--sg-ink3)' }}>{t('bottomCtaFooterNote')}</div>
         </div>
       </section>
 
       {/* Community programs */}
-      <section style={{ padding: 'clamp(40px,6vw,80px) clamp(16px,4vw,48px)', borderTop: '1px solid var(--brand-border)', background: currency === 'INR' ? 'rgba(14,165,233,0.04)' : 'transparent' }}>
+      <section style={{ padding: 'clamp(40px,6vw,80px) clamp(16px,4vw,48px)', borderTop: '1px solid var(--sg-line)', background: currency === 'INR' ? 'var(--sg-soft)' : 'transparent' }}>
         <div style={{ maxWidth: 900, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 36 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: currency === 'INR' ? '#0EA5E9' : '#a855f7', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12 }}>{currency === 'INR' ? t('sectionEyebrowRewards') : t('sectionEyebrowCommunity')}</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--sg-hot)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12 }}>{currency === 'INR' ? t('sectionEyebrowRewards') : t('sectionEyebrowCommunity')}</div>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(22px,3vw,36px)', fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 10 }}>{currency === 'INR' ? t('headingRewards') : t('headingCommunity')}</h2>
-            <p style={{ color: '#8797ab', fontSize: 14, maxWidth: 480, margin: '0 auto' }}>{currency === 'INR' ? t('subtitleRewards') : t('subtitleCommunity')}</p>
+            <p style={{ color: 'var(--sg-ink3)', fontSize: 14, maxWidth: 480, margin: '0 auto' }}>{currency === 'INR' ? t('subtitleRewards') : t('subtitleCommunity')}</p>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px,100%), 1fr))', gap: 14 }}>
             {[
               { emoji: '🎁', titleKey: 'programReferTitle', descKey: 'programReferDesc', color: BRAND, rewardKey: 'programReferReward', href: '/dashboard' },
-              { emoji: '🪙', titleKey: 'programAffiliateTitle', descKey: 'programAffiliateDesc', color: '#22c55e', rewardKey: 'programAffiliateReward', href: '/affiliates' },
-              { emoji: '📣', titleKey: 'programBuildPublicTitle', descKey: 'programBuildPublicDesc', color: '#c084fc', rewardKey: 'programBuildPublicReward' },
-              { emoji: '💼', titleKey: 'programLinkedInTitle', descKey: 'programLinkedInDesc', color: '#70b5f9', rewardKey: 'programLinkedInReward' },
-              { emoji: '👽', titleKey: 'programRedditTitle', descKey: 'programRedditDesc', color: '#ff4500', rewardKey: 'programRedditReward' },
-              { emoji: '⭐', titleKey: 'programProductHuntTitle', descKey: 'programProductHuntDesc', color: '#ff6154', rewardKey: 'programProductHuntReward' },
-              { emoji: '🩸', titleKey: 'programBloodDonorTitle', descKey: 'programBloodDonorDesc', color: '#ef4444', rewardKey: 'programBloodDonorReward' },
-              { emoji: '♿', titleKey: 'programAccessibilityTitle', descKey: 'programAccessibilityDesc', color: '#c084fc', rewardKey: 'programAccessibilityReward' },
+              { emoji: '🪙', titleKey: 'programAffiliateTitle', descKey: 'programAffiliateDesc', color: 'var(--sg-ink)', rewardKey: 'programAffiliateReward', href: '/affiliates' },
+              { emoji: '📣', titleKey: 'programBuildPublicTitle', descKey: 'programBuildPublicDesc', color: 'var(--sg-ink)', rewardKey: 'programBuildPublicReward' },
+              { emoji: '💼', titleKey: 'programLinkedInTitle', descKey: 'programLinkedInDesc', color: 'var(--sg-ink)', rewardKey: 'programLinkedInReward' },
+              { emoji: '👽', titleKey: 'programRedditTitle', descKey: 'programRedditDesc', color: 'var(--sg-ink)', rewardKey: 'programRedditReward' },
+              { emoji: '⭐', titleKey: 'programProductHuntTitle', descKey: 'programProductHuntDesc', color: 'var(--sg-ink)', rewardKey: 'programProductHuntReward' },
+              { emoji: '🩸', titleKey: 'programBloodDonorTitle', descKey: 'programBloodDonorDesc', color: 'var(--sg-ink)', rewardKey: 'programBloodDonorReward' },
+              { emoji: '♿', titleKey: 'programAccessibilityTitle', descKey: 'programAccessibilityDesc', color: 'var(--sg-ink)', rewardKey: 'programAccessibilityReward' },
             ].map(p => (
-              <Link key={p.titleKey} href={'href' in p && p.href ? p.href : '/community-programs'} style={{ textDecoration: 'none', background: 'var(--brand-bg-raised)', border: '1px solid var(--brand-border)', borderRadius: 14, padding: '20px', display: 'flex', flexDirection: 'column', gap: 10, transition: 'all 0.15s' }}>
+              <Link key={p.titleKey} href={'href' in p && p.href ? p.href : '/community-programs'} style={{ textDecoration: 'none', background: 'var(--sg-card)', border: '1px solid var(--sg-line)', borderRadius: 14, padding: '20px', display: 'flex', flexDirection: 'column', gap: 10, transition: 'all 0.15s' }}>
                 <div style={{ fontSize: 28 }}>{p.emoji}</div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: '#fafafa' }}>{t(p.titleKey as any)}</div>
-                <div style={{ fontSize: 12, color: '#8797ab', lineHeight: 1.5, flex: 1 }}>{t(p.descKey as any)}</div>
-                <div style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 8, background: p.color + '12', color: p.color, border: `1px solid ${p.color}25`, alignSelf: 'flex-start' }}>{t(p.rewardKey as any)}</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--sg-ink)' }}>{t(p.titleKey as any)}</div>
+                <div style={{ fontSize: 12, color: 'var(--sg-ink3)', lineHeight: 1.5, flex: 1 }}>{t(p.descKey as any)}</div>
+                <div style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 8, background: 'var(--sg-soft)', color: 'var(--sg-ink)', border: '1px solid var(--sg-line)', alignSelf: 'flex-start' }}>{t(p.rewardKey as any)}</div>
               </Link>
             ))}
           </div>
@@ -615,12 +615,12 @@ export function PricingClient({ initialCurrency }: { initialCurrency: Currency }
       </section>
 
       {/* Payment trust strip */}
-      <section style={{ padding: '24px clamp(16px,4vw,48px)', borderTop: '1px solid var(--brand-border)', background: 'var(--brand-bg-raised)' }}>
+      <section style={{ padding: '24px clamp(16px,4vw,48px)', borderTop: '1px solid var(--sg-line)', background: 'var(--sg-card)' }}>
         <div style={{ maxWidth: 900, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 24, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-            <span style={{ fontSize: 12, color: '#8797ab', fontWeight: 600 }}>{t('trustPaymentsSecured')}</span>
-            <span style={{ fontSize: 12, color: '#9aa8bb', fontWeight: 700 }}>Dodo Payments</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sg-hot)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            <span style={{ fontSize: 12, color: 'var(--sg-ink3)', fontWeight: 600 }}>{t('trustPaymentsSecured')}</span>
+            <span style={{ fontSize: 12, color: 'var(--sg-ink2)', fontWeight: 700 }}>Dodo Payments</span>
           </div>
           {[
             { icon: '🔒', labelKey: 'trustSslEncrypted' },
@@ -630,7 +630,7 @@ export function PricingClient({ initialCurrency }: { initialCurrency: Currency }
           ].map(({ icon, labelKey, label }) => (
             <div key={labelKey ?? label} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
               <span style={{ fontSize: 13 }}>{icon}</span>
-              <span style={{ fontSize: 11, color: '#8797ab' }}>{labelKey ? t(labelKey as any) : label}</span>
+              <span style={{ fontSize: 11, color: 'var(--sg-ink3)' }}>{labelKey ? t(labelKey as any) : label}</span>
             </div>
           ))}
         </div>

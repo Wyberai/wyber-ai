@@ -10,7 +10,7 @@ import { dataVerdict, plainFixError, plainName, plainScanError, removeKeyRequest
 const card = { padding: 12, borderRadius: 10, border: '1px solid var(--ide-border)', fontSize: 13, lineHeight: 1.6, color: 'var(--ide-text)' } as const;
 const bad = { ...card, border: '1px solid rgba(239,68,68,0.55)', background: 'rgba(239,68,68,0.08)' } as const;
 const quiet = { color: 'var(--ide-text3)', fontSize: 12 } as const;
-const main = (enabled: boolean) => ({ padding: '9px 14px', borderRadius: 8, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 13, fontWeight: 700, cursor: enabled ? 'pointer' : 'default', opacity: enabled ? 1 : 0.6, fontFamily: 'inherit' }) as const;
+const main = (enabled: boolean) => ({ padding: '9px 14px', borderRadius: 8, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, cursor: enabled ? 'pointer' : 'default', opacity: enabled ? 1 : 0.6, fontFamily: 'inherit' }) as const;
 
 export function PlainSecurity({ projectId, onSwitchToChat, details }: { projectId: string; onSwitchToChat?: () => void; details: ReactNode }) {
   const files = useEditorStore(s => s.files);

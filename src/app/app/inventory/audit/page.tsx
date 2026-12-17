@@ -143,7 +143,7 @@ export default function AuditLogsPage() {
             }}
           >
             <div style={{ fontSize: 12, color: "#64748b", fontWeight: 500, marginBottom: 4 }}>
-              {card.label}{card.sub ? <span style={{ marginLeft: 4, color: "#94a3b8" }}>({card.sub})</span> : null}
+              {card.label}{card.sub ? <span style={{ marginLeft: 4, color: "#64748b" }}>({card.sub})</span> : null}
             </div>
             <div style={{ fontSize: 32, fontWeight: 800, color: card.color, lineHeight: 1 }}>
               {card.value}
@@ -173,7 +173,7 @@ export default function AuditLogsPage() {
             {cat.label}
           </button>
         ))}
-        <span style={{ marginLeft: "auto", fontSize: 12, color: "#94a3b8", alignSelf: "center" }}>
+        <span style={{ marginLeft: "auto", fontSize: 12, color: "#64748b", alignSelf: "center" }}>
           {filtered.length} {filtered.length === 1 ? "entry" : "entries"}
         </span>
       </div>
@@ -290,13 +290,13 @@ export default function AuditLogsPage() {
         })}
 
         {filtered.length === 0 && (
-          <div style={{ padding: "48px 24px", textAlign: "center", color: "#94a3b8", fontSize: 14 }}>
+          <div style={{ padding: "48px 24px", textAlign: "center", color: "#64748b", fontSize: 14 }}>
             No entries match this filter.
           </div>
         )}
       </div>
 
-      <div style={{ marginTop: 16, fontSize: 11, color: "#94a3b8", textAlign: "right" }}>
+      <div style={{ marginTop: 16, fontSize: 11, color: "#64748b", textAlign: "right" }}>
         Audit data covers Aug 1–10, 2026 · Plant 1010, Hyderabad · Demo mode
       </div>
     </div>

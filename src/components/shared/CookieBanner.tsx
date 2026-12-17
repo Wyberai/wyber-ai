@@ -7,9 +7,9 @@ import Link from 'next/link';
 // page: the full-width bar used to sit on top of the homepage's quick-start box at laptop heights, so a first-time visitor
 // had to dismiss it before they could use the page.
 const CSS = `
-.wy-cookie{position:fixed;bottom:0;left:0;right:0;z-index:999;background:var(--card);border-top:1px solid var(--border);padding:14px clamp(16px,4vw,40px);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;box-shadow:0 -4px 24px rgba(0,0,0,0.08);font-family:var(--font-sans)}
+.wy-cookie{position:fixed;bottom:0;left:0;right:0;z-index:999;background:var(--card);border-top:1px solid var(--border);padding:14px clamp(16px,4vw,40px);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;box-shadow:0 -4px 24px color-mix(in srgb, var(--app-bg) 8%, transparent);font-family:var(--font-sans)}
 .wy-cookie p{font-size:13px;color:var(--text2);margin:0;line-height:1.55}
-@media (min-width:900px){.wy-cookie{left:16px;right:auto;bottom:16px;max-width:400px;border:1px solid var(--border);border-radius:14px;padding:16px;flex-direction:column;align-items:stretch;box-shadow:0 8px 32px rgba(0,0,0,0.25)}}
+@media (min-width:900px){.wy-cookie{left:16px;right:auto;bottom:16px;max-width:400px;border:1px solid var(--border);border-radius:14px;padding:16px;flex-direction:column;align-items:stretch;box-shadow:0 8px 32px color-mix(in srgb, var(--app-bg) 25%, transparent)}}
 `;
 
 export function CookieBanner() {
@@ -44,7 +44,7 @@ export function CookieBanner() {
         <button onClick={decline} style={{ flex: 1, padding: '8px 16px', borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text3)', fontSize: 13, fontWeight: 500, cursor: 'pointer', fontFamily: 'var(--font-sans)' }}>
           Decline
         </button>
-        <button onClick={accept} style={{ flex: 1, padding: '8px 20px', borderRadius: 8, border: 'none', background: 'var(--sky)', color: '#03111c', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-sans)' }}>
+        <button onClick={accept} style={{ flex: 1, padding: '8px 20px', borderRadius: 8, border: 'none', background: 'var(--sky)', color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-sans)' }}>
           Accept cookies
         </button>
       </div>

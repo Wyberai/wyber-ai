@@ -7,32 +7,205 @@
  * --brand-text-faint #545c6e (about 3:1). Both are now at least 5.9:1.
  */
 [data-theme="dark"] {
-  --bg: #05080d;
-  --bg2: #0a1018;
-  --bg3: #0d141e;
-  --bg4: #111b28;
-  --border: rgba(150, 190, 235, .16);
-  --border2: rgba(150, 190, 235, .26);
-  --text: #e8eef7;
-  --text2: #9aa8bb;
-  --text3: #8797ab;
-  --card: #0d141e;
-  --card2: #0a1018;
-  --statement-fg: #e8eef7;
-  --statement-sub: #9aa8bb;
+  --bg: #14120e;
+  --bg2: #1d1b16;
+  --bg3: #1b1915;
+  --bg4: #2d2a23;
+  --border: rgba(241, 236, 224, .16);
+  --border2: rgba(241, 236, 224, .26);
+  --text: #f1ece0;
+  --text2: #bdb6a6;
+  --text3: #8f8979;
+  --card: #1b1915;
+  --card2: #1d1b16;
+  --sky: #5cb8f0;
+  --sky2: #7cc7f5;
+  --statement-fg: #f1ece0;
+  --statement-sub: #bdb6a6;
 }
 :root {
-  --brand-bg: #05080d;
-  --brand-bg-raised: #0a1018;
-  --brand-bg-overlay: #111b28;
-  --brand-text: #e8eef7;
-  --brand-text-dim: #9aa8bb;
-  --brand-text-faint: #8797ab;
-  --brand-border: rgba(150, 190, 235, .14);
-  --brand-border-strong: rgba(150, 190, 235, .24);
+  --brand-bg: #14120e;
+  --brand-bg-raised: #1d1b16;
+  --brand-bg-overlay: #2d2a23;
+  --brand-text: #f1ece0;
+  --brand-text-dim: #bdb6a6;
+  --brand-text-faint: #8f8979;
+  --brand-border: rgba(241, 236, 224, .14);
+  --brand-border-strong: rgba(241, 236, 224, .24);
 }
 
 /*
  * White text on the sky-blue brand fill is about 2.1 to 2.8:1. Brand fills carry dark text, as on the Signal pages.
  */
-.wy-btn-primary, .mk-btn, .wy-btn-sky { color: #03111c; }
+.wy-btn-primary, .mk-btn, .wy-btn-sky { color: var(--app-on-solid); }
+
+/*
+ * Page-to-page view transitions (Refresh, Dec 2026). The browser cross-fades between pages instead of flashing white,
+ * and the logo and top bar stay put while the page under them changes. Chrome and Safari 18+; other browsers just
+ * navigate as before. Skipped entirely for visitors who prefer reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: wy-vt-out .22s ease both; }
+  ::view-transition-new(root) { animation: wy-vt-in .32s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes wy-vt-out { to { opacity: 0; } }
+  @keyframes wy-vt-in { from { opacity: 0; translate: 0 10px; } }
+  .sg-nav { view-transition-name: wy-nav; }
+  .sg-logo { view-transition-name: wy-logo; }
+}
+
+/*
+ * APP COLOUR TOKENS (dashboard, editor, chat, preview, settings): one semantic set whose values flip with the theme, so text is
+ * never black on dark or white on light. Components use these and never a hard-coded colour; scripts/codemod-app-colors.mjs
+ * moved the old literals over and src/lib/theme-guard.test.ts keeps it that way. Values are the same warm ink and paper as the
+ * homepage (see refresh-tokens.css). Pair rules: text on --app-bg/--app-surface/--app-raised uses --app-text*; text on a solid
+ * accent, ok, warn or bad fill uses --app-on-solid (white in light, near-black in dark, because the solids are darker in light).
+ * html[data-theme] sets color-scheme, which is what makes light-dark() pick the right side.
+ */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="light"] { color-scheme: light; }
+:root {
+  --app-bg: light-dark(#f3efe5, #14120e);
+  --app-surface: light-dark(#fbf9f3, #1b1915);
+  --app-raised: light-dark(#ebe5d8, #24211b);
+  --app-sunken: light-dark(#e6dfd0, #100f0b);
+  --app-line: light-dark(rgba(21, 19, 15, .14), rgba(241, 236, 224, .12));
+  --app-line-2: light-dark(rgba(21, 19, 15, .26), rgba(241, 236, 224, .22));
+  --app-text: light-dark(#15130f, #f1ece0);
+  --app-text-2: light-dark(#4b463c, #bdb6a6);
+  --app-text-3: light-dark(#5f594c, #9c9686);
+  --app-accent: light-dark(#02608f, #5cb8f0);
+  --app-accent-soft: light-dark(rgba(3, 105, 161, .1), rgba(92, 184, 240, .14));
+  --app-ok: light-dark(#046548, #4ade80);
+  --app-warn: light-dark(#854d0e, #fbbf24);
+  --app-bad: light-dark(#b91c1c, #f87171);
+  --app-violet: light-dark(#6d28d9, #a78bfa);
+  --app-on-solid: light-dark(#ffffff, #0b1a26);
+}
+
+/*
+ * The editor's older variable names now read the app tokens, so every component that used them follows the theme with no edits.
+ * --text-primary, --text-secondary and --text-muted were used about 100 times but never defined anywhere (so those texts silently
+ * inherited whatever colour was around them); they are defined here.
+ */
+:root {
+  --bg-base: var(--app-bg);
+  --bg-surface: var(--app-surface);
+  --bg-elevated: var(--app-raised);
+  --bg-overlay: var(--app-raised);
+  --bg-hover: color-mix(in srgb, var(--app-raised) 88%, var(--app-text));
+  --ide-border: var(--app-line);
+  --ide-border2: var(--app-line-2);
+  --ide-text: var(--app-text);
+  --ide-text2: var(--app-text-2);
+  --ide-text3: var(--app-text-3);
+  --ide-green: var(--app-ok);
+  --accent: var(--app-accent);
+  --accent-dim: var(--app-accent-soft);
+  --accent-glow: transparent;
+  --text-primary: var(--app-text);
+  --text-secondary: var(--app-text-2);
+  --text-muted: var(--app-text-3);
+}
+
+/* The editor and dashboard roots re-declare these, so they are pointed at the app tokens here (loaded last). Accent, status colours
+   and the brand glow follow the theme; text on a solid accent uses --app-on-solid. */
+.ide-root, .sg-dash {
+  --accent: var(--app-accent);
+  --accent-dim: var(--app-accent-soft);
+  --accent-glow: var(--app-accent-soft);
+  --brand-accent: var(--app-accent);
+  --brand-accent-dim: var(--app-accent);
+  --brand-accent-hot: var(--app-accent);
+  --brand-glow-soft: var(--app-accent-soft);
+  --brand-text: var(--app-text);
+  --brand-text-dim: var(--app-text-2);
+  --brand-text-faint: var(--app-text-3);
+  --brand-bg: var(--app-bg);
+  --brand-bg-raised: var(--app-surface);
+  --brand-bg-overlay: var(--app-raised);
+  --ide-red: var(--app-bad);
+  --ide-green: var(--app-ok);
+  --ide-amber: var(--app-warn);
+  --ide-purple: var(--app-violet);
+}
+
+/*
+ * LEGACY PAGE VARIABLES -> APP TOKENS (both themes). Hundreds of older pages read --bg, --text, --sky, --card and friends from
+ * globals.css, which has separate light and dark blocks with cool navy values. Pointing them at the --app-* tokens moves every
+ * one of those pages onto the same warm palette, and makes light and dark both come from one source, so a page cannot be right in
+ * one theme and unreadable in the other. `html[data-theme]` outranks the older :root and [data-theme] blocks.
+ */
+html[data-theme] {
+  --bg: var(--app-bg);
+  --bg2: var(--app-surface);
+  --bg3: var(--app-raised);
+  --bg4: var(--app-sunken);
+  --border: var(--app-line);
+  --border2: var(--app-line-2);
+  --text: var(--app-text);
+  --text2: var(--app-text-2);
+  --text3: var(--app-text-3);
+  --card: var(--app-surface);
+  --card2: var(--app-raised);
+  --sky: var(--app-accent);
+  --sky2: var(--app-accent);
+  --sky3: var(--app-accent-soft);
+  --sky-glow: var(--app-accent-soft);
+  --navy: var(--app-text);
+  --green: var(--app-ok);
+  --green2: color-mix(in srgb, var(--app-ok) 12%, transparent);
+  --red: var(--app-bad);
+  --red2: color-mix(in srgb, var(--app-bad) 12%, transparent);
+  --amber: var(--app-warn);
+  --statement-fg: var(--app-text);
+  --statement-sub: var(--app-text-2);
+}
+
+/* The older --brand-* names (build, community, agents pages...) follow the same tokens in both themes. */
+html[data-theme] {
+  --brand-bg: var(--app-bg);
+  --brand-bg-raised: var(--app-surface);
+  --brand-bg-overlay: var(--app-raised);
+  --brand-text: var(--app-text);
+  --brand-text-dim: var(--app-text-2);
+  --brand-text-faint: var(--app-text-3);
+  --brand-accent: var(--app-accent);
+  --brand-accent-hot: var(--app-accent);
+  --brand-border: var(--app-line);
+  --brand-border-strong: var(--app-line-2);
+  --brand-glow-soft: var(--app-accent-soft);
+}
+
+/* Marketing/docs variables follow the same tokens, so docs pages are right in both themes. */
+html[data-theme] {
+  --mkt-bg: var(--app-bg);
+  --mkt-bg2: var(--app-surface);
+  --mkt-text: var(--app-text);
+  --mkt-text2: var(--app-text-2);
+  --mkt-text3: var(--app-text-3);
+  --mkt-border: var(--app-line);
+  --mkt-border2: var(--app-line-2);
+}
+
+/*
+ * DARK ISLANDS. light-dark() is resolved where a custom property is declared on the root, so `color-scheme: dark` on an inner
+ * element is not enough: the tokens and every alias must be re-declared inside it. Use class "dark-island" (or the older
+ * "sg-island-dark") on a block that is designed dark-only (a phone mock, a code window); text inside stays light in both themes.
+ */
+.dark-island, .sg-island-dark, .ws-phone {
+  color-scheme: dark;
+  --app-bg: #14120e; --app-surface: #1b1915; --app-raised: #24211b; --app-sunken: #100f0b;
+  --app-line: rgba(241, 236, 224, .12); --app-line-2: rgba(241, 236, 224, .22);
+  --app-text: #f1ece0; --app-text-2: #bdb6a6; --app-text-3: #9c9686;
+  --app-accent: #5cb8f0; --app-accent-soft: rgba(92, 184, 240, .14);
+  --app-ok: #4ade80; --app-warn: #fbbf24; --app-bad: #f87171; --app-violet: #a78bfa; --app-on-solid: #0b1a26;
+  --bg: var(--app-bg); --bg2: var(--app-surface); --bg3: var(--app-raised); --bg4: var(--app-sunken);
+  --border: var(--app-line); --border2: var(--app-line-2);
+  --text: var(--app-text); --text2: var(--app-text-2); --text3: var(--app-text-3);
+  --card: var(--app-surface); --card2: var(--app-raised); --sky: var(--app-accent);
+  --brand-bg: var(--app-bg); --brand-bg-raised: var(--app-surface); --brand-bg-overlay: var(--app-raised);
+  --brand-text: var(--app-text); --brand-text-dim: var(--app-text-2); --brand-text-faint: var(--app-text-3);
+  --brand-accent: var(--app-accent); --brand-border: var(--app-line); --brand-border-strong: var(--app-line-2);
+  --mkt-bg: var(--app-bg); --mkt-text: var(--app-text); --mkt-text2: var(--app-text-2); --mkt-text3: var(--app-text-3);
+}

@@ -333,11 +333,11 @@ export default function ClinicOpsDemo() {
         .fauxLine.w50 { width: 50%; }
         .fauxSpacer { height: 28px; }
         .fauxPhone { font-size: 0.92rem; font-weight: 700; color: #555; }
-        .fauxHint { font-size: 0.72rem; color: #999; margin-top: 6px; }
+        .fauxHint { font-size: 0.72rem; color: #595959; margin-top: 6px; }
         .fauxStatRow { display: flex; gap: 14px; margin-top: 22px; }
         .fauxStat { color: #fff; }
         .fauxStat b { display: block; font-family: 'Geist Mono', 'JetBrains Mono', monospace; font-size: 1.1rem; color: #7d7bf5; }
-        .fauxStat small { color: #999; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .fauxStat small { color: #b0b0b0; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; }
         .fauxPing { margin-top: 18px; display: inline-flex; align-items: center; gap: 7px; background: #1a1a1a; border: 1px solid #333; padding: 6px 10px; border-radius: 8px; font-size: 0.68rem; color: #ccc; font-family: 'JetBrains Mono', monospace; }
         .pulseDot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-dark); animation: pulse 1.8s ease-in-out infinite; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
@@ -353,7 +353,7 @@ export default function ClinicOpsDemo() {
         .dashGrid { display: grid; grid-template-columns: repeat(4, 1fr); }
         .stat { padding: 20px; border-right: 1px solid #eaeaea; }
         .stat:last-child { border-right: none; }
-        .label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: #777; font-weight: 700; }
+        .label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: #595959; font-weight: 700; }
         .value { font-family: 'Geist Mono', 'JetBrains Mono', monospace; font-size: 1.6rem; font-weight: 700; margin-top: 6px; }
         .delta { font-size: 0.76rem; color: #444; margin-top: 4px; font-weight: 600; }
 
@@ -369,7 +369,7 @@ export default function ClinicOpsDemo() {
         .aiCard p { font-size: 0.87rem; color: #555; line-height: 1.55; font-weight: 500; flex: 1; }
         .aiProof { margin-top: 16px; background: var(--accent-soft); border: 1px solid #e0defc; border-radius: 10px; padding: 10px 12px; font-size: 0.78rem; }
         .proofChat { font-weight: 700; color: var(--accent-dark); }
-        .proofLabel { display: block; color: #7573c9; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; margin-bottom: 3px; }
+        .proofLabel { display: block; color: #5a58b0; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; margin-bottom: 3px; }
         .proofValue { display: block; font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; line-height: 1.4; color: var(--accent-dark); }
         .proof-quote .proofValue { font-family: var(--font-body), sans-serif; font-weight: 500; font-style: italic; }
 
@@ -387,10 +387,10 @@ export default function ClinicOpsDemo() {
         .pricingList li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--accent); font-weight: 700; }
         .pricingRight { padding: 40px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--accent-soft); }
         .pricingBadge { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent-dark); background: #fff; border: 1px solid #cfcdf9; padding: 6px 12px; border-radius: 999px; margin-bottom: 18px; }
-        .pricingWas { font-size: 1.1rem; color: #888; text-decoration: line-through; font-weight: 600; }
+        .pricingWas { font-size: 1.1rem; color: #595959; text-decoration: line-through; font-weight: 600; }
         .pricingNow { font-family: var(--font-display), sans-serif; font-size: 3.2rem; font-weight: 700; color: #0a0a0a; margin-top: 4px; }
         .pricingNow span { color: var(--accent-dark); }
-        .pricingNote { font-size: 0.8rem; color: #666; max-width: 26ch; margin: 14px 0 24px; font-weight: 500; }
+        .pricingNote { font-size: 0.8rem; color: #595959; max-width: 26ch; margin: 14px 0 24px; font-weight: 500; }
         .pricingCta { width: 100%; justify-content: center; }
 
         .midCta { background: #0a0a0a; color: #fff; padding: 96px 24px; text-align: center; margin-top: 96px; position: relative; overflow: hidden; }
@@ -408,14 +408,14 @@ export default function ClinicOpsDemo() {
         .compareRow > div { padding: 14px 16px; }
         .compareHead { font-weight: 700; background: #fafafa; }
         .compareRow > div:last-child { font-weight: 700; }
-        .compareNote { font-size: 0.79rem; color: #777; margin-top: 12px; }
+        .compareNote { font-size: 0.79rem; color: #595959; margin-top: 12px; }
 
         .ctaBand { text-align: center; padding: 88px 0 64px; }
         .ctaBand h2 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); max-width: 20ch; margin: 0 auto; font-weight: 700; }
         .ctaBand p { color: #444; max-width: 520px; margin: 18px auto 30px; font-size: 1rem; font-weight: 500; }
         .ctaButtons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 
-        .footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 24px 24px 48px; font-size: 0.76rem; color: #999; border-top: 1px solid #eaeaea; font-weight: 500; }
+        .footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 24px 24px 48px; font-size: 0.76rem; color: #595959; border-top: 1px solid #eaeaea; font-weight: 500; }
         .footer a { color: #555; font-weight: 700; }
 
         @media (max-width: 860px) {

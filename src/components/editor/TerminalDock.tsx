@@ -13,7 +13,7 @@ import { PROGRAMS } from '@/lib/sandbox/policy'
  */
 
 const QUICK = ['npm install', 'npm run build', 'npm test', 'ls']
-const color = (l: Line) => (l.stream === 'stderr' ? '#fca5a5' : l.stream === 'info' ? '#7dd3fc' : '#e5e7eb')
+const color = (l: Line) => (l.stream === 'stderr' ? 'var(--app-bad)' : l.stream === 'info' ? 'var(--app-accent)' : '#e5e7eb')
 
 export function TerminalDock() {
   const projectId = useEditorStore(s => s.project?.id)
@@ -126,13 +126,13 @@ export function TerminalDock() {
 
   const shown = useMemo(() => lines.slice(-600), [lines])
   if (!enabled || !projectId) return null
-  const btn = { padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(232,238,247,.25)', background: 'transparent', color: '#e8eef7', fontSize: 12, fontWeight: 600, cursor: 'pointer' } as const
+  const btn = { padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(232,238,247,.25)', background: 'transparent', color: 'var(--app-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer' } as const
 
   return (
-    <section aria-label="Terminal" style={{ flexShrink: 0, borderTop: '1px solid var(--ide-border)', background: '#05080d', color: '#e8eef7', display: 'flex', flexDirection: 'column', height: open ? 260 : 30 }}>
+    <section aria-label="Terminal" style={{ flexShrink: 0, borderTop: '1px solid var(--ide-border)', background: 'var(--app-bg)', color: 'var(--app-text)', display: 'flex', flexDirection: 'column', height: open ? 260 : 30 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px', height: 30, flexShrink: 0 }}>
         <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)} style={{ ...btn, border: 'none', padding: 0, fontFamily: 'monospace' }}>{open ? '▾' : '▸'} Terminal</button>
-        {session && <span style={{ fontSize: 11, color: '#8797ab' }}>{busy === 'run' ? 'running…' : left}</span>}
+        {session && <span style={{ fontSize: 11, color: 'var(--app-text-3)' }}>{busy === 'run' ? 'running…' : left}</span>}
         <span style={{ flex: 1 }} />
         {open && session && busy === 'run' && <button type="button" style={btn} onClick={() => abort.current?.abort()}>Stop command</button>}
         {open && session && <button type="button" style={btn} onClick={() => void stop()}>End session</button>}
@@ -142,7 +142,7 @@ export function TerminalDock() {
         <>
           <div ref={box} role="log" aria-live="polite" aria-label="Terminal output" style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: '4px 10px', fontFamily: "'JetBrains Mono', monospace", fontSize: 12, lineHeight: 1.5 }}>
             {!session && lines.length === 0 && (
-              <div style={{ color: '#9aa8bb', fontFamily: 'inherit' }}>
+              <div style={{ color: 'var(--app-text-2)', fontFamily: 'inherit' }}>
                 Run commands like <code>npm install</code> or <code>npm run build</code> in an isolated machine, away from your computer. Files a command changes come back through the review bar, so you can keep or undo them. One command at a time; nothing is run until you press Enter.
               </div>
             )}
@@ -150,12 +150,12 @@ export function TerminalDock() {
           </div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', padding: '6px 10px', borderTop: '1px solid rgba(150,190,235,.15)', flexShrink: 0 }}>
             {!session ? (
-              <button type="button" style={{ ...btn, background: '#38bdf8', color: '#03111c', border: 'none' }} disabled={busy !== null} onClick={() => void start()}>{busy === 'start' ? 'Starting…' : 'Start terminal'}</button>
+              <button type="button" style={{ ...btn, background: 'var(--app-accent)', color: 'var(--app-on-solid)', border: 'none' }} disabled={busy !== null} onClick={() => void start()}>{busy === 'start' ? 'Starting…' : 'Start terminal'}</button>
             ) : (
               <>
-                <span aria-hidden style={{ color: '#38bdf8', fontFamily: 'monospace' }}>$</span>
+                <span aria-hidden style={{ color: 'var(--app-accent)', fontFamily: 'monospace' }}>$</span>
                 <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={key} disabled={busy === 'run'} aria-label="Command" placeholder={busy === 'run' ? 'running…' : 'npm run build'} autoComplete="off" spellCheck={false}
-                  style={{ flex: 1, minWidth: 0, background: 'transparent', border: 'none', outline: 'none', color: '#e8eef7', fontFamily: "'JetBrains Mono', monospace", fontSize: 12 }} />
+                  style={{ flex: 1, minWidth: 0, background: 'transparent', border: 'none', outline: 'none', color: 'var(--app-text)', fontFamily: "'JetBrains Mono', monospace", fontSize: 12 }} />
                 {QUICK.map(q => <button key={q} type="button" style={btn} disabled={busy !== null} onClick={() => void run(q)}>{q}</button>)}
               </>
             )}

@@ -28,7 +28,7 @@ export default function AffiliatesPage() {
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))', gap:12, marginTop:24, marginBottom:52 }}>
           {STEPS.map(s=>(
             <div key={s.n} className="wy-card" style={{ padding:'26px' }}>
-              <div style={{ fontFamily:'var(--font-display)', fontSize:30, color:'var(--sky)', opacity:0.5, marginBottom:14, lineHeight:1 }}>{s.n}</div>
+              <div style={{ fontFamily:'var(--font-display)', fontSize:30, color:'var(--sky)', opacity:0.9, marginBottom:14, lineHeight:1 }}>{s.n}</div>
               <div style={{ fontSize:14, fontWeight:700, color:'var(--text)', marginBottom:6, letterSpacing:'-0.02em' }}>{s.title}</div>
               <div style={{ fontSize:13, color:'var(--text2)', lineHeight:1.65 }}>{s.desc}</div>
             </div>

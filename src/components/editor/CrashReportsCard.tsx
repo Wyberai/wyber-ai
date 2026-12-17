@@ -35,7 +35,7 @@ export function CrashReportsCard({ projectId, mobile = false }: { projectId: str
       <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ide-text)' }}>Crash reports and usage {on ? '· on' : ''}</div>
       <div style={{ fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.55 }}>When your app hits an error on someone&apos;s phone, you get an email and a Fix it button here. App openings are counted in Insights. No other account needed. Crashes inside the phone&apos;s own native code cannot be caught this way.</div>
       {message && <div role="status" style={{ fontSize: 12, color: 'var(--ide-text2)' }}>{message}</div>}
-      {!on && <button type="button" disabled={busy} onClick={turnOn} style={{ alignSelf: 'flex-start', padding: '7px 12px', borderRadius: 7, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 12, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit' }}>{busy ? 'Adding…' : 'Turn on crash reports'}</button>}
+      {!on && <button type="button" disabled={busy} onClick={turnOn} style={{ alignSelf: 'flex-start', padding: '7px 12px', borderRadius: 7, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit' }}>{busy ? 'Adding…' : 'Turn on crash reports'}</button>}
     </div>
   );
 }

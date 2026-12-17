@@ -3,7 +3,7 @@
 // .wy-skeleton shimmer the rest of the design system already ships.
 export default function Loading() {
   return (
-    <div data-theme="dark" style={{ display: 'flex', height: '100vh', background: 'var(--bg-base)' }}>
+    <div style={{ display: 'flex', height: '100vh', background: 'var(--bg-base)' }}>
       <aside style={{ width: 220, height: '100vh', background: 'var(--bg-surface)', borderRight: '1px solid var(--ide-border)', flexShrink: 0, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div className="wy-skeleton" style={{ width: 120, height: 24 }} />
         <div className="wy-skeleton" style={{ width: '100%', height: 40, marginTop: 8 }} />

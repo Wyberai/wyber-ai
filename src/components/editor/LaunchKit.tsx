@@ -106,7 +106,7 @@ export function LaunchKit({ projectId, liveUrl }: { projectId: string; liveUrl: 
       {/* Posts */}
       {!kit ? (
         <button onClick={writePosts} disabled={loading}
-          style={{ background: loading ? 'var(--bg-elevated)' : '#0EA5E9', color: loading ? 'var(--ide-text3)' : '#fff', border: 'none', borderRadius: 8, padding: '9px 14px', fontSize: 12.5, fontWeight: 700, cursor: loading ? 'wait' : 'pointer', fontFamily: 'inherit' }}>
+          style={{ background: loading ? 'var(--bg-elevated)' : 'var(--app-accent)', color: loading ? 'var(--ide-text3)' : 'var(--app-on-solid)', border: 'none', borderRadius: 8, padding: '9px 14px', fontSize: 12.5, fontWeight: 700, cursor: loading ? 'wait' : 'pointer', fontFamily: 'inherit' }}>
           {loading ? 'Writing your launch posts…' : 'Write my launch posts'}
         </button>
       ) : (
@@ -114,7 +114,7 @@ export function LaunchKit({ projectId, liveUrl }: { projectId: string; liveUrl: 
           <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
             {CHANNELS.map(c => (
               <button key={c.id} onClick={() => setChannel(c.id)}
-                style={{ ...smallBtn, borderColor: channel === c.id ? '#0EA5E9' : 'var(--ide-border)', color: channel === c.id ? '#0EA5E9' : 'var(--ide-text2)', background: channel === c.id ? 'rgba(14,165,233,0.08)' : 'none' }}>
+                style={{ ...smallBtn, borderColor: channel === c.id ? 'var(--app-accent)' : 'var(--ide-border)', color: channel === c.id ? 'var(--app-accent)' : 'var(--ide-text2)', background: channel === c.id ? 'rgba(14,165,233,0.08)' : 'none' }}>
                 {c.label}
               </button>
             ))}
@@ -125,7 +125,7 @@ export function LaunchKit({ projectId, liveUrl }: { projectId: string; liveUrl: 
             <button onClick={() => { copy(text); track('launch_kit_copied', { channel }) }} style={smallBtn}>{copied ? 'Copied' : 'Copy'}</button>
             <a href={target[channel].href} target="_blank" rel="noopener noreferrer"
               onClick={() => { if (target[channel].copyFirst) copy(text); track('launch_kit_posted', { channel }) }}
-              style={{ ...smallBtn, background: '#0EA5E9', borderColor: '#0EA5E9', color: '#03111c' }}>
+              style={{ ...smallBtn, background: 'var(--app-accent)', borderColor: 'var(--app-accent)', color: 'var(--app-on-solid)' }}>
               {target[channel].cta}
             </a>
             <button onClick={writePosts} disabled={loading} style={{ ...smallBtn, marginLeft: 'auto', border: 'none', color: 'var(--ide-text3)' }}>
@@ -134,7 +134,7 @@ export function LaunchKit({ projectId, liveUrl }: { projectId: string; liveUrl: 
           </div>
         </div>
       )}
-      {error && <span style={{ fontSize: 11.5, color: '#ef4444' }}>{error}</span>}
+      {error && <span style={{ fontSize: 11.5, color: 'var(--app-bad)' }}>{error}</span>}
     </div>
   )
 }

@@ -10,6 +10,8 @@ import { BUILD_TEMPLATE_STRINGS } from '@/lib/i18n/dict/build-template'
 import { USE_CASES_TEMPLATE_STRINGS } from '@/lib/i18n/dict/use-cases-template'
 import { USE_CASES_CONTENT, type TranslatedUseCase } from '@/lib/i18n/dict/use-cases-content'
 import { DEFAULT_OG_IMAGES } from '@/lib/og-default'
+import { Navbar } from '@/components/shared/Navbar';
+import { Footer } from '@/components/shared/Footer';
 
 // Locale-prefixed sibling of app/use-cases/[slug]/page.tsx — see that file's
 // English version for the canonical (unprefixed) route. Only 'hi'|'kn'|'te'|'ta'
@@ -47,9 +49,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /* Space-journey brand surfaces (see globals.css --brand-*) */
-const s = { bg: 'var(--brand-bg)', card: 'var(--brand-bg-raised)', border: 'var(--brand-border)', text: 'var(--brand-text)', muted: 'var(--brand-text-dim)', dim: 'var(--brand-text-faint)', sky: '#0EA5E9', green: '#10b981', amber: '#f59e0b' }
+const s = { bg: 'var(--brand-bg)', card: 'var(--brand-bg-raised)', border: 'var(--brand-border)', text: 'var(--brand-text)', muted: 'var(--brand-text-dim)', dim: 'var(--brand-text-faint)', sky: 'var(--app-accent)', green: '#10b981', amber: 'var(--app-warn)' }
 
-const PILLAR_COLORS: Record<string, string> = { web: s.sky, mobile: '#F97316', agents: s.green, workflows: s.amber }
+const PILLAR_COLORS: Record<string, string> = { web: s.sky, mobile: 'var(--app-warn)', agents: s.green, workflows: s.amber }
 
 export default async function LocalizedUseCasePage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params
@@ -85,20 +87,11 @@ export default async function LocalizedUseCasePage({ params }: { params: Promise
   }
 
   return (
-    <div lang={locale} style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
+    <div lang={locale} style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* Nav */}
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}`, position: 'sticky', top: 0, zIndex: 100, background: 'rgba(9,9,11,0.9)', backdropFilter: 'blur(16px)' }}>
-        <Link href={lp('/')} style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}>
-          <WyberLogo markSize={22} wordmarkSize={14} />
-        </Link>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Link href={lp('/use-cases')} style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>{t('navUseCases')}</Link>
-          <Link href={lp('/pricing')} style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>{t('navPricing')}</Link>
-          <Link href={lp('/signup')} style={{ padding: '7px 16px', borderRadius: 8, background: color, color: '#fff', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>{t('tryFree')}</Link>
-        </div>
-      </nav>
+      <Navbar />
 
       {/* Breadcrumb */}
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '16px clamp(16px,4vw,48px) 0', display: 'flex', gap: 6, fontSize: 12, color: s.dim, alignItems: 'center' }}>
@@ -113,7 +106,7 @@ export default async function LocalizedUseCasePage({ params }: { params: Promise
 
         {/* Hero */}
         <header style={{ marginBottom: 56 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 20, background: `${color}18`, border: `1px solid ${color}30`, fontSize: 11, fontWeight: 700, color, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 20 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 20, background: `color-mix(in srgb, ${color} 9%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 19%, transparent)`, fontSize: 11, fontWeight: 700, color, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 20 }}>
             {content.pillarLabel}
           </div>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,4vw,46px)', fontWeight: 800, letterSpacing: '-0.04em', margin: '0 0 18px', lineHeight: 1.12 }}>
@@ -123,7 +116,7 @@ export default async function LocalizedUseCasePage({ params }: { params: Promise
             {content.tagline}
           </p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <Link href={lp(uc.ctaHref)} style={{ display: 'inline-block', padding: '13px 28px', borderRadius: 10, background: color, color: '#fff', fontSize: 15, fontWeight: 700, textDecoration: 'none' }}>
+            <Link href={lp(uc.ctaHref)} style={{ display: 'inline-block', padding: '13px 28px', borderRadius: 10, background: color, color: 'var(--app-on-solid)', fontSize: 15, fontWeight: 700, textDecoration: 'none' }}>
               {content.ctaLabel}
             </Link>
             <Link href={lp('/pricing')} style={{ display: 'inline-block', padding: '13px 28px', borderRadius: 10, background: 'transparent', border: `1px solid ${s.border}`, color: s.muted, fontSize: 15, fontWeight: 600, textDecoration: 'none' }}>
@@ -147,7 +140,7 @@ export default async function LocalizedUseCasePage({ params }: { params: Promise
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16 }}>
             {content.features.map((f, i) => (
               <div key={i} style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: 12, padding: '20px 22px' }}>
-                <div style={{ width: 28, height: 28, borderRadius: 8, background: `${color}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12, fontSize: 14 }}>✓</div>
+                <div style={{ width: 28, height: 28, borderRadius: 8, background: `color-mix(in srgb, ${color} 9%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12, fontSize: 14 }}>✓</div>
                 <div style={{ fontSize: 14, fontWeight: 700, color: s.text, marginBottom: 6 }}>{f.title}</div>
                 <div style={{ fontSize: 13, color: s.muted, lineHeight: 1.6 }}>{f.desc}</div>
               </div>
@@ -156,13 +149,13 @@ export default async function LocalizedUseCasePage({ params }: { params: Promise
         </section>
 
         {/* Starter prompt */}
-        <section style={{ marginBottom: 64, background: s.card, borderRadius: 14, padding: 'clamp(20px,3vw,32px)', border: `1px solid ${color}25` }}>
+        <section style={{ marginBottom: 64, background: s.card, borderRadius: 14, padding: 'clamp(20px,3vw,32px)', border: `1px solid color-mix(in srgb, ${color} 15%, transparent)` }}>
           <div style={{ fontSize: 11, fontWeight: 700, color, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 10 }}>{tu('starterPromptEyebrow')}</div>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 800, margin: '0 0 16px' }}>{tu('starterPromptHeading')}</h2>
-          <div style={{ background: '#0d0d10', borderRadius: 10, padding: '16px 20px', border: `1px solid ${s.border}`, fontSize: 14, color: '#e2e8f0', lineHeight: 1.7, fontFamily: 'monospace', marginBottom: 20, whiteSpace: 'pre-wrap' }}>
+          <div style={{ background: 'var(--app-surface)', borderRadius: 10, padding: '16px 20px', border: `1px solid ${s.border}`, fontSize: 14, color: 'var(--app-text)', lineHeight: 1.7, fontFamily: 'monospace', marginBottom: 20, whiteSpace: 'pre-wrap' }}>
             {content.promptExample}
           </div>
-          <Link href={lp(uc.ctaHref)} style={{ display: 'inline-block', padding: '11px 24px', borderRadius: 9, background: color, color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+          <Link href={lp(uc.ctaHref)} style={{ display: 'inline-block', padding: '11px 24px', borderRadius: 9, background: color, color: 'var(--app-on-solid)', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
             {tu('tryThisPromptFree')}
           </Link>
         </section>
@@ -191,7 +184,7 @@ export default async function LocalizedUseCasePage({ params }: { params: Promise
         <div style={{ textAlign: 'center', padding: 'clamp(24px,4vw,40px)', background: s.card, borderRadius: 14, border: `1px solid ${s.border}` }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, margin: '0 0 8px' }}>{tu('ctaFooterHeading')}</h2>
           <p style={{ fontSize: 14, color: s.muted, margin: '0 0 20px' }}>{tu('ctaFooterBody')}</p>
-          <Link href={lp(uc.ctaHref)} style={{ display: 'inline-block', padding: '12px 28px', borderRadius: 10, background: color, color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+          <Link href={lp(uc.ctaHref)} style={{ display: 'inline-block', padding: '12px 28px', borderRadius: 10, background: color, color: 'var(--app-on-solid)', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
             {content.ctaLabel}
           </Link>
         </div>
@@ -209,6 +202,7 @@ export default async function LocalizedUseCasePage({ params }: { params: Promise
         </div>
       </div>
       <style>{` details summary::-webkit-details-marker{display:none}`}</style>
+      <Footer />
     </div>
   )
 }

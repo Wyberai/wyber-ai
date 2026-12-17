@@ -6,7 +6,7 @@ import { persistProjectFiles } from '@/lib/persist-project';
 import { addBookingScreens, hasBookingScreens, removeBookingScreens, type ProjectFiles } from '@/lib/backend-kit/screens';
 
 const primary = (enabled: boolean) => ({ padding: '9px 14px', borderRadius: 8, border: 'none', background: '#3ecf8e', color: '#06281c', fontSize: 13, fontWeight: 700, cursor: enabled ? 'pointer' : 'not-allowed', opacity: enabled ? 1 : 0.5 }) as const;
-const quiet = { padding: '9px 14px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.16)', background: 'none', color: '#c4c4d0', fontSize: 13, fontWeight: 600, cursor: 'pointer' } as const;
+const quiet = { padding: '9px 14px', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--app-text) 14%, transparent)', background: 'none', color: 'var(--app-text-2)', fontSize: 13, fontWeight: 600, cursor: 'pointer' } as const;
 
 export function BookingScreens({ projectId }: { projectId: string }) {
   const files = useEditorStore(s => s.files) as unknown as ProjectFiles;
@@ -48,8 +48,8 @@ export function BookingScreens({ projectId }: { projectId: string }) {
   };
 
   return (
-    <div style={{ margin: '12px 0 0', paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-      <strong style={{ color: '#f0f0f5' }}>Booking screens</strong>
+    <div style={{ margin: '12px 0 0', paddingTop: 12, borderTop: '1px solid color-mix(in srgb, var(--app-text) 14%, transparent)' }}>
+      <strong style={{ color: 'var(--app-text)' }}>Booking screens</strong>
       <p style={{ margin: '4px 0 8px' }}>
         {present
           ? <>Your app has them. Customers book at <code>#/book</code> and the owner manages at <code>#/book/manage</code>, added to the end of your app’s address.</>
@@ -59,9 +59,9 @@ export function BookingScreens({ projectId }: { projectId: string }) {
         <button type="button" onClick={add} disabled={blocked} style={primary(!blocked)}>{busy ? 'Working…' : present ? 'Update the screens' : 'Add booking screens to my app'}</button>
         {present && <button type="button" onClick={remove} disabled={blocked} style={quiet}>Remove them</button>}
       </div>
-      {building && <p style={{ color: '#8b8b9a', margin: '6px 0 0' }}>Wait for the current build to finish.</p>}
-      {done && <p role="status" style={{ color: '#86efac', margin: '8px 0 0' }}>{done}</p>}
-      {problem && <p role="alert" style={{ color: '#fca5a5', margin: '8px 0 0' }}>{problem}</p>}
+      {building && <p style={{ color: 'var(--app-text-3)', margin: '6px 0 0' }}>Wait for the current build to finish.</p>}
+      {done && <p role="status" style={{ color: 'var(--app-ok)', margin: '8px 0 0' }}>{done}</p>}
+      {problem && <p role="alert" style={{ color: 'var(--app-bad)', margin: '8px 0 0' }}>{problem}</p>}
     </div>
   );
 }

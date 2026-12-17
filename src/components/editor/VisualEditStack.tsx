@@ -21,25 +21,25 @@ export function EditStackView({ entries, open, notice, onToggle, onUndo, t }: {
   return (
     <>
       <button type="button" onClick={onToggle} title={t('editsTitle')} aria-expanded={open} data-testid="edits-button"
-        style={{ background: open ? 'rgba(14,165,233,0.15)' : 'none', border: `1px solid ${open ? 'rgba(14,165,233,0.4)' : 'rgba(255,255,255,0.08)'}`, borderRadius: 5, color: open ? '#0EA5E9' : '#8797ab', cursor: 'pointer', padding: '2px 8px', fontSize: 12, fontFamily: 'inherit' }}>
+        style={{ background: open ? 'var(--sg-soft)' : 'none', border: `1px solid ${open ? 'rgba(14,165,233,0.4)' : 'rgba(255,255,255,0.08)'}`, borderRadius: 5, color: open ? 'var(--app-accent)' : 'var(--app-text-3)', cursor: 'pointer', padding: '2px 8px', fontSize: 12, fontFamily: 'inherit' }}>
         {t('editsBtn')} ({entries.length})
       </button>
       {open && (
         <div role="dialog" aria-label={t('editsHeading')} data-testid="edits-list"
-          style={{ position: 'absolute', top: 40, right: 12, width: 340, maxWidth: 'calc(100% - 24px)', maxHeight: '60%', overflowY: 'auto', zIndex: 40, background: 'var(--bg-surface, #0d1520)', border: '1px solid var(--brand-border-accent, rgba(14,165,233,0.35))', borderRadius: 12, boxShadow: '0 14px 40px rgba(0,0,0,0.55)', padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          style={{ position: 'absolute', top: 40, right: 12, width: 340, maxWidth: 'calc(100% - 24px)', maxHeight: '60%', overflowY: 'auto', zIndex: 40, background: 'var(--bg-surface, #0d1520)', border: '1px solid var(--brand-border-accent, var(--sg-soft))', borderRadius: 12, boxShadow: '0 14px 40px rgba(0,0,0,0.55)', padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <b style={{ flex: 1, fontSize: 12.5 }}>{t('editsHeading')}</b>
-            <button type="button" onClick={() => onUndo(entries[entries.length - 1])} style={{ background: 'var(--brand-accent, #0EA5E9)', color: '#03111c', border: 'none', borderRadius: 6, padding: '3px 9px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}>{t('editsUndoLast')}</button>
-            <button type="button" onClick={onToggle} aria-label="Close" style={{ background: 'none', border: 'none', color: '#8797ab', cursor: 'pointer', fontSize: 14, lineHeight: 1 }}>×</button>
+            <button type="button" onClick={() => onUndo(entries[entries.length - 1])} style={{ background: 'var(--brand-accent, var(--app-accent))', color: 'var(--app-on-solid)', border: 'none', borderRadius: 6, padding: '3px 9px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}>{t('editsUndoLast')}</button>
+            <button type="button" onClick={onToggle} aria-label="Close" style={{ background: 'none', border: 'none', color: 'var(--app-text-3)', cursor: 'pointer', fontSize: 14, lineHeight: 1 }}>×</button>
           </div>
-          {notice && <div role="status" style={{ fontSize: 11.5, lineHeight: 1.4, color: notice.ok ? 'var(--ide-green, #22c55e)' : 'var(--ide-amber, #f59e0b)' }}>{notice.text}</div>}
+          {notice && <div role="status" style={{ fontSize: 11.5, lineHeight: 1.4, color: notice.ok ? 'var(--ide-green, var(--app-ok))' : 'var(--ide-amber, var(--app-warn))' }}>{notice.text}</div>}
           {newest.map(e => (
-            <div key={e.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '6px 0', borderTop: '1px solid var(--ide-border, rgba(255,255,255,0.07))' }}>
+            <div key={e.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '6px 0', borderTop: '1px solid var(--ide-border, var(--app-text-3))' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 12, lineHeight: 1.4, color: 'var(--ide-text, #e8eef7)', overflowWrap: 'anywhere' }}>{e.label}</div>
-                <div style={{ fontSize: 10.5, color: 'var(--ide-text3, #8797ab)', marginTop: 1 }}>{ago(e.at)} · {e.path}</div>
+                <div style={{ fontSize: 12, lineHeight: 1.4, color: 'var(--ide-text, var(--app-text))', overflowWrap: 'anywhere' }}>{e.label}</div>
+                <div style={{ fontSize: 10.5, color: 'var(--ide-text3, var(--app-text-3))', marginTop: 1 }}>{ago(e.at)} · {e.path}</div>
               </div>
-              <button type="button" onClick={() => onUndo(e)} style={{ background: 'transparent', border: '1px solid var(--ide-border, rgba(255,255,255,0.15))', color: 'var(--ide-text2, #9aa8bb)', borderRadius: 6, padding: '2px 8px', fontSize: 11.5, cursor: 'pointer', flexShrink: 0 }}>{t('editsUndo')}</button>
+              <button type="button" onClick={() => onUndo(e)} style={{ background: 'transparent', border: '1px solid var(--ide-border, rgba(255,255,255,0.15))', color: 'var(--ide-text2, var(--app-text-2))', borderRadius: 6, padding: '2px 8px', fontSize: 11.5, cursor: 'pointer', flexShrink: 0 }}>{t('editsUndo')}</button>
             </div>
           ))}
         </div>

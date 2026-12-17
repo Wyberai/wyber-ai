@@ -64,7 +64,7 @@ export function OverviewDashboard({ projectId }: { projectId: string }) {
       <div className="space-y-6">
         <div className="animate-pulse space-y-4">
           {[1, 2, 3].map(i => (
-            <div key={i} className="h-32 bg-slate-700/50 rounded-lg"></div>
+            <div key={i} className="h-32 bg-[color:var(--app-accent-soft)] rounded-lg"></div>
           ))}
         </div>
       </div>
@@ -76,12 +76,12 @@ export function OverviewDashboard({ projectId }: { projectId: string }) {
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-xl font-bold text-white mb-2">Cloud Overview</h3>
-          <p className="text-slate-400">Manage your database, monitor performance, and track usage</p>
+          <h3 className="text-xl font-bold text-[color:var(--app-text)] mb-2">Cloud Overview</h3>
+          <p className="text-[color:var(--app-text-2)]">Manage your database, monitor performance, and track usage</p>
         </div>
         <button
           onClick={fetchData}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-slate-300 hover:text-white transition-all duration-200"
+          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[color:var(--app-accent-soft)] hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] hover:text-[color:var(--app-text)] transition-all duration-200"
         >
           <RefreshCw className="w-4 h-4" />
           <span>Refresh</span>
@@ -91,8 +91,8 @@ export function OverviewDashboard({ projectId }: { projectId: string }) {
       {/* Error Alert */}
       {error && (
         <div className="flex items-center gap-3 p-4 rounded-lg bg-red-500/10 border border-red-500/30">
-          <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
-          <p className="text-red-200">{error}</p>
+          <AlertCircle className="w-5 h-5 text-[color:var(--app-bad)] flex-shrink-0" />
+          <p className="text-[color:var(--app-bad)]">{error}</p>
         </div>
       )}
 
@@ -110,52 +110,52 @@ export function OverviewDashboard({ projectId }: { projectId: string }) {
       {/* Info Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Database Details */}
-        <div className="rounded-xl bg-slate-800/40 border border-slate-700 p-6 hover:border-slate-600 transition-all duration-200">
+        <div className="rounded-xl bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] p-6 hover:border-[color:var(--app-line-2)] transition-all duration-200">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 rounded-lg bg-blue-500/10">
-              <Database className="w-5 h-5 text-blue-400" />
+              <Database className="w-5 h-5 text-[color:var(--app-accent)]" />
             </div>
-            <h3 className="font-semibold text-white">Database Details</h3>
+            <h3 className="font-semibold text-[color:var(--app-text)]">Database Details</h3>
           </div>
           <div className="space-y-3 text-sm">
             <div className="flex justify-between">
-              <span className="text-slate-400">Host</span>
-              <code className="text-cyan-300 font-mono">{database?.db_host}</code>
+              <span className="text-[color:var(--app-text-2)]">Host</span>
+              <code className="text-[color:var(--app-accent)] font-mono">{database?.db_host}</code>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Port</span>
-              <code className="text-cyan-300 font-mono">{database?.db_port}</code>
+              <span className="text-[color:var(--app-text-2)]">Port</span>
+              <code className="text-[color:var(--app-accent)] font-mono">{database?.db_port}</code>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Database</span>
-              <code className="text-cyan-300 font-mono">{database?.db_name}</code>
+              <span className="text-[color:var(--app-text-2)]">Database</span>
+              <code className="text-[color:var(--app-accent)] font-mono">{database?.db_name}</code>
             </div>
-            <div className="flex justify-between pt-3 border-t border-slate-700">
-              <span className="text-slate-400">Created</span>
-              <span className="text-slate-300">{database && new Date(database.created_at).toLocaleDateString()}</span>
+            <div className="flex justify-between pt-3 border-t border-[color:var(--app-line-2)]">
+              <span className="text-[color:var(--app-text-2)]">Created</span>
+              <span className="text-[color:var(--app-text-2)]">{database && new Date(database.created_at).toLocaleDateString()}</span>
             </div>
           </div>
         </div>
 
         {/* Quick Actions */}
-        <div className="rounded-xl bg-slate-800/40 border border-slate-700 p-6 hover:border-slate-600 transition-all duration-200">
+        <div className="rounded-xl bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] p-6 hover:border-[color:var(--app-line-2)] transition-all duration-200">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 rounded-lg bg-purple-500/10">
-              <Activity className="w-5 h-5 text-purple-400" />
+              <Activity className="w-5 h-5 text-[color:var(--app-violet)]" />
             </div>
-            <h3 className="font-semibold text-white">Quick Actions</h3>
+            <h3 className="font-semibold text-[color:var(--app-text)]">Quick Actions</h3>
           </div>
           <div className="space-y-2">
-            <button className="w-full px-4 py-2 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 transition-all duration-200 text-sm font-medium border border-blue-500/30 hover:border-blue-500/50">
+            <button className="w-full px-4 py-2 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-[color:var(--app-accent)] transition-all duration-200 text-sm font-medium border border-blue-500/30 hover:border-blue-500/50">
               Browse Tables
             </button>
-            <button className="w-full px-4 py-2 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 transition-all duration-200 text-sm font-medium border border-cyan-500/30 hover:border-cyan-500/50">
+            <button className="w-full px-4 py-2 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-[color:var(--app-accent)] transition-all duration-200 text-sm font-medium border border-cyan-500/30 hover:border-cyan-500/50">
               Run Query
             </button>
-            <button className="w-full px-4 py-2 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-green-300 transition-all duration-200 text-sm font-medium border border-green-500/30 hover:border-green-500/50">
+            <button className="w-full px-4 py-2 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-[color:var(--app-ok)] transition-all duration-200 text-sm font-medium border border-green-500/30 hover:border-green-500/50">
               Export Data
             </button>
-            <button className="w-full px-4 py-2 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 transition-all duration-200 text-sm font-medium border border-amber-500/30 hover:border-amber-500/50">
+            <button className="w-full px-4 py-2 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-[color:var(--app-warn)] transition-all duration-200 text-sm font-medium border border-amber-500/30 hover:border-amber-500/50">
               Restore Backup
             </button>
           </div>
@@ -163,7 +163,7 @@ export function OverviewDashboard({ projectId }: { projectId: string }) {
       </div>
 
       {/* Last Updated */}
-      <div className="text-xs text-slate-500 text-center">
+      <div className="text-xs text-[color:var(--app-text-3)] text-center">
         Last updated {lastUpdated.toLocaleTimeString()}
       </div>
     </div>

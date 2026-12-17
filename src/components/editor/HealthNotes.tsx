@@ -18,9 +18,9 @@ export function HealthNotes({ findings, t }: { findings: Finding[]; t: (k: strin
   if (findings.length === 0) return null
   const ordered = [...findings].sort((a, b) => (a.level === b.level ? 0 : a.level === 'warn' ? -1 : 1)).slice(0, 4)
   return (
-    <div role="status" aria-label={t('healthHeading')} data-testid="health-notes" style={{ display: 'flex', flexDirection: 'column', gap: 4, borderTop: '1px solid var(--ide-border, rgba(255,255,255,0.07))', paddingTop: 7 }}>
+    <div role="status" aria-label={t('healthHeading')} data-testid="health-notes" style={{ display: 'flex', flexDirection: 'column', gap: 4, borderTop: '1px solid var(--ide-border, var(--app-text-3))', paddingTop: 7 }}>
       {ordered.map(f => (
-        <div key={f.code} style={{ display: 'flex', gap: 6, alignItems: 'flex-start', fontSize: 11.5, lineHeight: 1.4, color: f.level === 'warn' ? 'var(--ide-amber, #f59e0b)' : 'var(--ide-text3, #8797ab)' }}>
+        <div key={f.code} style={{ display: 'flex', gap: 6, alignItems: 'flex-start', fontSize: 11.5, lineHeight: 1.4, color: f.level === 'warn' ? 'var(--ide-amber, var(--app-warn))' : 'var(--ide-text3, var(--app-text-3))' }}>
           <span aria-hidden="true" style={{ flexShrink: 0 }}>{f.level === 'warn' ? '⚠' : 'ⓘ'}</span>
           <span>{healthText(f, t)}</span>
         </div>

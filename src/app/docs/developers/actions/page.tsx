@@ -6,8 +6,8 @@ export const metadata = {
   description: 'One-click checks and drafts in Developer mode: attack your live app from the outside, find exposed secrets, check packages, test whether it can take a crowd, and write launch copy. What each one does, what it costs and what it does not check.',
 }
 
-const p = { fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7, margin: '0 0 10px' } as const
-const li = { fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7, marginBottom: 6 } as const
+const p = { fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7, margin: '0 0 10px' } as const
+const li = { fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7, marginBottom: 6 } as const
 
 export default function Page() {
   return (

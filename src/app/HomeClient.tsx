@@ -22,13 +22,13 @@ import { personaCopy } from '@/lib/intent/persona-i18n';
 import { IntentChooser } from '@/components/shared/IntentChooser';
 import { PersonaBlocks } from '@/components/shared/PersonaBlocks';
 
-const BRAND = '#0EA5E9';
+const BRAND = 'var(--app-accent)';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /* ————— shared atoms ————— */
 
-const IcoCheck = ({ color = '#22c55e' }: { color?: string }) => (
+const IcoCheck = ({ color = 'var(--app-ok)' }: { color?: string }) => (
   <svg width="10" height="10" viewBox="0 0 12 12" style={{ flexShrink: 0, marginTop: 4 }}>
     <path d="M2 6l3 3 5-5" stroke={color} strokeWidth="1.8" strokeLinecap="round" fill="none" />
   </svg>
@@ -56,9 +56,9 @@ function Reveal({ children, delay = 0, y = 24 }: { children: React.ReactNode; de
 function WindowChrome({ title }: { title: string }) {
   return (
     <div style={{ display: 'flex', gap: 6, marginBottom: 16, alignItems: 'center' }}>
-      <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#ff5f57', boxShadow: '0 0 0 0.5px rgba(0,0,0,0.25)' }} />
-      <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#ffbd2e', boxShadow: '0 0 0 0.5px rgba(0,0,0,0.25)' }} />
-      <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#28c840', boxShadow: '0 0 0 0.5px rgba(0,0,0,0.25)' }} />
+      <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#ff5f57', boxShadow: '0 0 0 0.5px color-mix(in srgb, var(--app-bg) 25%, transparent)' }} />
+      <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#ffbd2e', boxShadow: '0 0 0 0.5px color-mix(in srgb, var(--app-bg) 25%, transparent)' }} />
+      <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#28c840', boxShadow: '0 0 0 0.5px color-mix(in srgb, var(--app-bg) 25%, transparent)' }} />
       <span className="mk-mono" style={{ marginLeft: 10, fontSize: 11, color: 'var(--brand-text-faint)' }}>{title}</span>
     </div>
   );
@@ -75,8 +75,8 @@ function BuildConsole({ rows, accent = BRAND, title }: {
       <WindowChrome title={title} />
       {rows.map((s, i) => (
         <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: i < rows.length - 1 ? 12 : 0 }}>
-          <div style={{ width: 20, height: 20, borderRadius: '50%', background: s.active ? accent : s.done ? 'rgba(34,197,94,0.12)' : 'rgba(255,255,255,0.04)', border: `1px solid ${s.active ? accent : s.done ? 'rgba(34,197,94,0.6)' : 'var(--brand-border)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1, boxShadow: s.active ? '0 0 14px var(--brand-glow)' : 'none' }}>
-            {s.done && !s.active && <svg width="10" height="10" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke="#22c55e" strokeWidth="1.8" strokeLinecap="round" fill="none" /></svg>}
+          <div style={{ width: 20, height: 20, borderRadius: '50%', background: s.active ? accent : s.done ? 'rgba(34,197,94,0.12)' : 'color-mix(in srgb, var(--app-text) 4%, transparent)', border: `1px solid ${s.active ? accent : s.done ? 'rgba(34,197,94,0.6)' : 'var(--brand-border)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1, boxShadow: s.active ? '0 0 14px var(--brand-glow)' : 'none' }}>
+            {s.done && !s.active && <svg width="10" height="10" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke="var(--app-ok)" strokeWidth="1.8" strokeLinecap="round" fill="none" /></svg>}
             {s.active && <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#fff', animation: 'pulse 1.5s infinite' }} />}
           </div>
           <div>
@@ -126,7 +126,7 @@ function ScanReadout({ stats, t }: { stats?: { totalScans: number; cleanPct: num
       ].map(r => (
         <div key={r.table} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: '1px solid var(--brand-border)' }}>
           <span style={{ color: 'var(--brand-text-dim)', width: 76, flexShrink: 0 }}>{r.table}</span>
-          <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', padding: '2px 8px', borderRadius: 4, flexShrink: 0, color: r.ok ? '#22c55e' : '#ef4444', border: `1px solid ${r.ok ? 'rgba(34,197,94,0.35)' : 'rgba(239,68,68,0.4)'}`, background: r.ok ? 'rgba(34,197,94,0.07)' : 'rgba(239,68,68,0.08)' }}>{r.status}</span>
+          <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', padding: '2px 8px', borderRadius: 4, flexShrink: 0, color: r.ok ? 'var(--app-ok)' : 'var(--app-bad)', border: `1px solid ${r.ok ? 'rgba(34,197,94,0.35)' : 'rgba(239,68,68,0.4)'}`, background: r.ok ? 'rgba(34,197,94,0.07)' : 'rgba(239,68,68,0.08)' }}>{r.status}</span>
           <span style={{ color: 'var(--brand-text-faint)', fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.note}</span>
         </div>
       ))}
@@ -197,7 +197,7 @@ function UserBuildsStrip({ builds, label, ctaLabel }: { builds: HomeUserBuild[];
             <Reveal key={b.id} delay={Math.min(i * 0.04, 0.2)}>
               <Link href={`/marketplace/${b.id}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block', height: '100%' }}>
                 <div className="mk-frame" style={{ overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ position: 'relative', aspectRatio: '16/10', background: `linear-gradient(135deg, ${color}22 0%, var(--brand-bg-raised) 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ position: 'relative', aspectRatio: '16/10', background: `linear-gradient(135deg, color-mix(in srgb, ${color} 13%, transparent) 0%, var(--brand-bg-raised) 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {b.thumbnail_url
                       ? <img src={b.thumbnail_url} alt={b.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                       : <span style={{ fontSize: 26, fontWeight: 700, color, opacity: 0.6 }}>{b.title[0]?.toUpperCase()}</span>}
@@ -233,7 +233,7 @@ function McpConsole() {
       <div style={{ color: 'var(--brand-accent-hot)', fontSize: 11, marginBottom: 8, paddingLeft: 12, wordBreak: 'break-all' }}>
         https://wyberai.com/api/mcp --header &quot;x-api-key: wyb_•••&quot;
       </div>
-      <div style={{ color: '#22c55e', fontSize: 11, marginBottom: 14 }}>✓ connected · 37 tools available</div>
+      <div style={{ color: 'var(--app-ok)', fontSize: 11, marginBottom: 14 }}>✓ connected · 37 tools available</div>
       <div style={{ color: 'var(--brand-text-dim)', fontSize: 11, marginBottom: 8 }}>&gt; &quot;spin up a waitlist app and publish it&quot;</div>
       {[
         { t: 'create_project',  d: 'waitlist-app · react-vite' },
@@ -308,13 +308,13 @@ function buildStages(t: HomeStrings) {
     visual: (
       <div className="mk-frame" style={{ position: 'relative', padding: 22, fontFamily: 'var(--brand-mono)', fontSize: 12 }}>
         <WindowChrome title="wyberai.com — new project" />
-        <div style={{ padding: '14px 16px', border: '1px solid var(--brand-border-strong)', borderRadius: 10, background: 'rgba(255,255,255,0.02)', color: 'var(--brand-text)', lineHeight: 1.7 }}>
+        <div style={{ padding: '14px 16px', border: '1px solid var(--brand-border-strong)', borderRadius: 10, background: 'color-mix(in srgb, var(--app-text) 2%, transparent)', color: 'var(--brand-text)', lineHeight: 1.7 }}>
           {t.stageDescribePrompt}
           <span style={{ display: 'inline-block', width: 7, height: 15, background: 'var(--brand-accent-hot)', marginLeft: 3, verticalAlign: 'text-bottom', animation: 'blink 1.1s steps(1) infinite' }} />
         </div>
         <div style={{ marginTop: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="mk-mono" style={{ fontSize: 11 }}>{t.stageDescribeMeta}</span>
-          <span style={{ padding: '6px 14px', borderRadius: 7, background: 'var(--brand-accent)', color: '#03111c', fontSize: 11, fontWeight: 700, fontFamily: 'var(--font-display)' }}>{t.stageDescribeButton}</span>
+          <span style={{ padding: '6px 14px', borderRadius: 7, background: 'var(--brand-accent)', color: 'var(--app-text)', fontSize: 11, fontWeight: 700, fontFamily: 'var(--font-display)' }}>{t.stageDescribeButton}</span>
         </div>
       </div>
     ),
@@ -332,8 +332,8 @@ function buildStages(t: HomeStrings) {
     visual: (
       <div className="mk-frame" style={{ position: 'relative', padding: 22 }}>
         <WindowChrome title="wyberai.com/app/crm-abc123" />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--brand-border)', background: 'rgba(255,255,255,0.02)', marginBottom: 14 }}>
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 8px rgba(34,197,94,0.8)' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--brand-border)', background: 'color-mix(in srgb, var(--app-text) 2%, transparent)', marginBottom: 14 }}>
+          <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--app-ok)', boxShadow: '0 0 8px rgba(34,197,94,0.8)' }} />
           <span className="mk-mono" style={{ fontSize: 11, color: 'var(--brand-text-dim)' }}>https://wyberai.com/app/crm-abc123 — LIVE</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 8 }}>
@@ -346,7 +346,7 @@ function buildStages(t: HomeStrings) {
             {['LEAD', 'ACTIVE', 'WON'].map(col => (
               <div key={col} style={{ border: '1px solid var(--brand-border)', borderRadius: 6, padding: 6 }}>
                 <div className="mk-mono" style={{ fontSize: 8, marginBottom: 6 }}>{col}</div>
-                {[0, 1].map(i => <div key={i} style={{ height: 18, borderRadius: 4, background: 'rgba(255,255,255,0.04)', border: '1px solid var(--brand-border)', marginBottom: 4 }} />)}
+                {[0, 1].map(i => <div key={i} style={{ height: 18, borderRadius: 4, background: 'color-mix(in srgb, var(--app-text) 4%, transparent)', border: '1px solid var(--brand-border)', marginBottom: 4 }} />)}
               </div>
             ))}
           </div>
@@ -501,9 +501,9 @@ export function HomeClient({ initialCurrency = 'USD', scanStats = null, initialS
       {!adaptDoor && asking && <style>{ASKING_CSS}</style>}
 
       {/* Nav */}
-      <nav style={{ position: 'sticky', top: 0, zIndex: 100, padding: '0 clamp(16px,4vw,48px)', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(5,6,10,0.85)', backdropFilter: 'blur(20px) saturate(180%)', WebkitBackdropFilter: 'blur(20px) saturate(180%)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+      <nav style={{ position: 'sticky', top: 0, zIndex: 100, padding: '0 clamp(16px,4vw,48px)', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'color-mix(in srgb, var(--app-bg) 85%, transparent)', backdropFilter: 'blur(20px) saturate(180%)', WebkitBackdropFilter: 'blur(20px) saturate(180%)', borderBottom: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)' }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>
-          <WyberLogo markSize={26} wordmarkSize={15} />
+          <WyberLogo markSize={22} wordmarkSize={15} />
         </Link>
         <div className="wyb-nav-desktop" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {navLinks.map(([l, h]) => (
@@ -533,7 +533,7 @@ export function HomeClient({ initialCurrency = 'USD', scanStats = null, initialS
 
       {/* Mobile drawer */}
       {mobileMenuOpen && (
-        <div style={{ position: 'fixed', top: 60, left: 0, right: 0, zIndex: 99, background: 'rgba(5,6,10,0.98)', backdropFilter: 'blur(16px)', borderBottom: '1px solid var(--brand-border-strong)', padding: '12px 20px 20px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <div style={{ position: 'fixed', top: 60, left: 0, right: 0, zIndex: 99, background: 'color-mix(in srgb, var(--app-bg) 98%, transparent)', backdropFilter: 'blur(16px)', borderBottom: '1px solid var(--brand-border-strong)', padding: '12px 20px 20px', display: 'flex', flexDirection: 'column', gap: 2 }}>
           {navLinks.map(([l, h]) => (
             <Link key={l} href={h} onClick={() => setMobileMenuOpen(false)} style={{ padding: '12px 4px', fontSize: 16, fontWeight: 600, color: 'var(--brand-text-dim)', textDecoration: 'none', borderBottom: '1px solid var(--brand-border)', display: 'block', minHeight: 44 }}>{l}</Link>
           ))}
@@ -551,13 +551,6 @@ export function HomeClient({ initialCurrency = 'USD', scanStats = null, initialS
       )}
 
 
-      {/* Tech Expo Gujarat banner: India visitors only, remove after 29 Nov 2026 */}
-      {inr && (
-        <Link href="/gujaratexpo" style={{ display: 'block', textAlign: 'center', padding: '9px 16px', fontSize: 13, fontWeight: 600, color: 'var(--brand-text)', background: 'rgba(14,165,233,0.12)', borderBottom: '1px solid rgba(14,165,233,0.35)', textDecoration: 'none' }}>
-          Meet WyberAi at Tech Expo Gujarat, booth S23, 27–29 Nov, Ahmedabad <span style={{ color: '#0ea5e9' }}>→</span>
-        </Link>
-      )}
-
       {/* Who is this visitor? One plain question; the whole page then follows the answer. */}
       {inr && intentPrior && <IntentChooser prior={intentPrior} current={adaptDoor} initialAsking={!!initialAsking && !initialDoor} onChoose={chooseDoor} onAsking={setAsking} />}
 
@@ -569,7 +562,7 @@ export function HomeClient({ initialCurrency = 'USD', scanStats = null, initialS
           <div>
             <div>
               <div className="mk-eyebrow" style={{ marginBottom: 26 }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 10px rgba(34,197,94,0.9)', animation: 'pulse 2s infinite' }} />
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--app-ok)', boxShadow: '0 0 10px rgba(34,197,94,0.9)', animation: 'pulse 2s infinite' }} />
                 <span style={{ textDecoration: 'line-through', color: 'var(--brand-text-faint)', opacity: 0.7 }}>{t.eyebrowStrike}</span>
                 {' '}{t.eyebrowMain}
               </div>
@@ -603,11 +596,11 @@ export function HomeClient({ initialCurrency = 'USD', scanStats = null, initialS
                   style={{ width: '100%', resize: 'none', background: 'transparent', border: 'none', outline: 'none', color: 'var(--brand-text)', fontSize: 15, lineHeight: 1.6, fontFamily: 'var(--font-sans)', padding: '8px 10px' }}
                 />
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingTop: 8, borderTop: '1px solid var(--brand-border)', flexWrap: 'wrap' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: '3px 4px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid var(--brand-border)', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: '3px 4px', borderRadius: 8, background: 'color-mix(in srgb, var(--app-text) 5%, transparent)', border: '1px solid var(--brand-border)', flexWrap: 'wrap' }}>
                     {([
                       { target: 'app' as const, label: t.targetWeb, color: 'var(--brand-accent)', rgba: 'rgba(14,165,233,0.18)', borderRgba: 'rgba(14,165,233,0.45)', icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg> },
-                      { target: 'mobile' as const, label: t.targetMobile, color: '#f97316', rgba: 'rgba(249,115,22,0.18)', borderRgba: 'rgba(249,115,22,0.45)', icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> },
-                      { target: 'website' as const, label: t.targetWebsite, color: '#a5b4fc', rgba: 'rgba(99,102,241,0.18)', borderRgba: 'rgba(99,102,241,0.45)', icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 9h20"/><path d="M7 3v6"/></svg> },
+                      { target: 'mobile' as const, label: t.targetMobile, color: 'var(--app-warn)', rgba: 'rgba(249,115,22,0.18)', borderRgba: 'rgba(249,115,22,0.45)', icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> },
+                      { target: 'website' as const, label: t.targetWebsite, color: 'var(--app-violet)', rgba: 'rgba(99,102,241,0.18)', borderRgba: 'rgba(99,102,241,0.45)', icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 9h20"/><path d="M7 3v6"/></svg> },
                       { target: 'saas' as const, label: t.targetSaas, color: '#ec4899', rgba: 'rgba(236,72,153,0.18)', borderRgba: 'rgba(236,72,153,0.45)', icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><rect x="2" y="3" width="7" height="18" rx="1.5"/><rect x="12" y="3" width="10" height="8" rx="1.5"/><rect x="12" y="14" width="10" height="7" rx="1.5"/></svg> },
                     ]).map(({ target, label, color, rgba, borderRgba, icon }) => (
                       <button key={target} type="button" onClick={() => setHeroTarget(target)} aria-pressed={heroTarget === target}
@@ -745,10 +738,10 @@ export function HomeClient({ initialCurrency = 'USD', scanStats = null, initialS
         </Reveal>
 
         <Reveal delay={0.1}>
-          <div className="wyb-product-pills" style={{ display: 'flex', gap: 6, marginBottom: 36, flexWrap: 'wrap', padding: '4px', background: 'rgba(255,255,255,0.03)', borderRadius: 980, border: '1px solid var(--brand-border)', width: 'fit-content' }}>
+          <div className="wyb-product-pills" style={{ display: 'flex', gap: 6, marginBottom: 36, flexWrap: 'wrap', padding: '4px', background: 'color-mix(in srgb, var(--app-text) 3%, transparent)', borderRadius: 980, border: '1px solid var(--brand-border)', width: 'fit-content' }}>
             {PRODUCTS.map((p, i) => (
               <button key={p.key} onClick={() => setActiveProduct(i)}
-                style={{ padding: '7px 20px', borderRadius: 980, border: 'none', background: i === activeProduct ? 'var(--brand-accent)' : 'transparent', color: i === activeProduct ? '#fff' : 'var(--brand-text-dim)', fontSize: 13, fontWeight: i === activeProduct ? 600 : 500, cursor: 'pointer', fontFamily: 'var(--font-display)', letterSpacing: '-0.01em', transition: 'all 0.2s var(--brand-ease)', boxShadow: i === activeProduct ? '0 2px 8px var(--brand-glow-soft)' : 'none' }}>
+                style={{ padding: '7px 20px', borderRadius: 980, border: 'none', background: i === activeProduct ? 'var(--brand-accent)' : 'transparent', color: i === activeProduct ? 'var(--app-text)' : 'var(--brand-text-dim)', fontSize: 13, fontWeight: i === activeProduct ? 600 : 500, cursor: 'pointer', fontFamily: 'var(--font-display)', letterSpacing: '-0.01em', transition: 'all 0.2s var(--brand-ease)', boxShadow: i === activeProduct ? '0 2px 8px var(--brand-glow-soft)' : 'none' }}>
                 {p.label}
               </button>
             ))}
@@ -780,7 +773,7 @@ export function HomeClient({ initialCurrency = 'USD', scanStats = null, initialS
                   window.location.href = user ? '/dashboard' : '/signup';
                 }}
                 className="mk-btn"
-                style={{ background: product.accent, boxShadow: `0 0 24px ${product.accent}50`, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
+                style={{ background: product.accent, boxShadow: `0 0 24px color-mix(in srgb, ${product.accent} 31%, transparent)`, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
               >
                 {product.cta} →
               </button>
@@ -895,14 +888,14 @@ export function HomeClient({ initialCurrency = 'USD', scanStats = null, initialS
                   { name: 'PRO', price: '$199', credits: '1,500', highlight: false, badge: t.badgeBestValue },
                 ]
             ).map(p => (
-              <div key={p.name} className="mk-card" style={{ padding: '26px 22px', position: 'relative', borderColor: p.highlight ? 'var(--brand-border-accent)' : undefined, boxShadow: p.highlight ? '0 0 0 1px rgba(14,165,233,0.25), 0 20px 48px rgba(0,0,0,0.4)' : undefined }}>
-                {p.badge && <div className="mk-mono" style={{ display: 'inline-block', marginBottom: 14, background: p.highlight ? 'var(--brand-accent)' : 'rgba(255,255,255,0.06)', color: p.highlight ? '#fff' : 'var(--brand-text-dim)', fontSize: 11, padding: '3px 10px', borderRadius: 980, whiteSpace: 'nowrap', border: p.highlight ? 'none' : '1px solid var(--brand-border-strong)', letterSpacing: '0.1em' }}>{p.badge}</div>}
+              <div key={p.name} className="mk-card" style={{ padding: '26px 22px', position: 'relative', borderColor: p.highlight ? 'var(--brand-border-accent)' : undefined, boxShadow: p.highlight ? '0 0 0 1px rgba(14,165,233,0.25), 0 20px 48px color-mix(in srgb, var(--app-bg) 40%, transparent)' : undefined }}>
+                {p.badge && <div className="mk-mono" style={{ display: 'inline-block', marginBottom: 14, background: p.highlight ? 'var(--brand-accent)' : 'color-mix(in srgb, var(--app-text) 6%, transparent)', color: p.highlight ? 'var(--app-text)' : 'var(--brand-text-dim)', fontSize: 11, padding: '3px 10px', borderRadius: 980, whiteSpace: 'nowrap', border: p.highlight ? 'none' : '1px solid var(--brand-border-strong)', letterSpacing: '0.1em' }}>{p.badge}</div>}
                 <div className="mk-mono" style={{ color: p.highlight ? 'var(--brand-accent-hot)' : 'var(--brand-text-faint)', marginBottom: p.badge ? 0 : 12 }}>{p.name}</div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginBottom: 14 }}>
                   <span style={{ fontFamily: 'var(--font-display)', fontSize: 38, fontWeight: 700, color: 'var(--brand-text)', letterSpacing: '-0.03em' }}>{p.price}</span>
                   <span className="mk-mono" style={{ fontSize: 11 }}>{t.perMonthSuffix}</span>
                 </div>
-                <div className="mk-mono" style={{ color: '#22c55e', fontSize: 11 }}>{p.credits} {t.creditsLabel}</div>
+                <div className="mk-mono" style={{ color: 'var(--app-ok)', fontSize: 11 }}>{p.credits} {t.creditsLabel}</div>
                 <div style={{ fontSize: 12, color: 'var(--brand-text-faint)', marginTop: 4 }}>{t.allFeaturesUnlocked}</div>
               </div>
             ))}
@@ -929,7 +922,7 @@ export function HomeClient({ initialCurrency = 'USD', scanStats = null, initialS
                 { name: t.buildComplexName, price: '$799', delivery: t.buildComplexDelivery, desc: t.buildComplexDesc },
               ].map(b => (
                 <div key={b.name} className="mk-card" style={{ padding: 16, position: 'relative', borderRadius: 12 }}>
-                  {b.badge && <div className="mk-mono" style={{ position: 'absolute', top: -9, left: 14, background: 'var(--brand-accent)', color: '#03111c', fontSize: 11, padding: '2px 8px', borderRadius: 20 }}>{b.badge}</div>}
+                  {b.badge && <div className="mk-mono" style={{ position: 'absolute', top: -9, left: 14, background: 'var(--brand-accent)', color: 'var(--app-text)', fontSize: 11, padding: '2px 8px', borderRadius: 20 }}>{b.badge}</div>}
                   <div className="mk-mono" style={{ color: 'var(--brand-text-dim)', marginBottom: 8 }}>{b.name}</div>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
                     <span style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 700, color: 'var(--brand-text)' }}>{b.price}</span>
@@ -997,10 +990,10 @@ export function HomeClient({ initialCurrency = 'USD', scanStats = null, initialS
       {/* Demo modal */}
       {showDemo && (
         <div onClick={() => setShowDemo(false)}
-          style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.82)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(12px,4vw,48px)' }}>
-          <div onClick={e => e.stopPropagation()} style={{ position: 'relative', width: isMobile ? 'auto' : '100%', maxWidth: isMobile ? '94vw' : 1100, height: isMobile ? '84vh' : 'auto', aspectRatio: isMobile ? '9 / 16' : '16 / 9', borderRadius: 14, overflow: 'hidden', border: '1px solid var(--brand-border-strong)', boxShadow: '0 24px 80px rgba(0,0,0,0.6), 0 0 60px var(--brand-glow-soft)' }}>
+          style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'color-mix(in srgb, var(--app-bg) 82%, transparent)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(12px,4vw,48px)' }}>
+          <div onClick={e => e.stopPropagation()} style={{ position: 'relative', width: isMobile ? 'auto' : '100%', maxWidth: isMobile ? '94vw' : 1100, height: isMobile ? '84vh' : 'auto', aspectRatio: isMobile ? '9 / 16' : '16 / 9', borderRadius: 14, overflow: 'hidden', border: '1px solid var(--brand-border-strong)', boxShadow: '0 24px 80px color-mix(in srgb, var(--app-bg) 60%, transparent), 0 0 60px var(--brand-glow-soft)' }}>
             <button onClick={() => setShowDemo(false)} aria-label="Close"
-              style={{ position: 'absolute', top: 10, right: 10, zIndex: 2, width: 34, height: 34, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,0.55)', color: '#fff', fontSize: 18, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
+              style={{ position: 'absolute', top: 10, right: 10, zIndex: 2, width: 34, height: 34, borderRadius: '50%', border: 'none', background: 'color-mix(in srgb, var(--app-bg) 55%, transparent)', color: 'var(--app-text)', fontSize: 18, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
             <iframe src={isMobile ? '/demo-intro-mobile.html' : '/demo-intro.html'} title="WyberAi demo" style={{ width: '100%', height: '100%', border: 'none', display: 'block' }} />
           </div>
         </div>

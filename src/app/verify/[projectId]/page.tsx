@@ -29,7 +29,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ project
       <div style={{ maxWidth: 440, width: '100%', textAlign: 'center' }}>
         <Link href="/" style={{ display: 'inline-flex', marginBottom: 32 }}><WyberLogo markSize={28} wordmarkSize={15} /></Link>
         <div style={{ display: 'inline-flex', width: 56, height: 56, borderRadius: '50%', alignItems: 'center', justifyContent: 'center', background: clean ? 'rgba(52,211,153,0.1)' : 'rgba(245,158,11,0.1)', marginBottom: 20 }}>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={clean ? '#34D399' : '#F5A623'} strokeWidth="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" /></svg>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={clean ? 'var(--app-ok)' : 'var(--app-warn)'} strokeWidth="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" /></svg>
         </div>
         <h1 style={{ fontSize: 20, fontWeight: 800, letterSpacing: '-0.02em', marginBottom: 8 }}>
           {project.name || 'This app'} was scanned by WyberAi
@@ -41,7 +41,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ project
         <div style={{ padding: '16px 20px', borderRadius: 12, border: '1px solid var(--ide-border)', background: 'var(--bg-surface)', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
             <span style={{ color: 'var(--ide-text2)' }}>Result</span>
-            <span style={{ fontWeight: 700, color: clean ? '#34D399' : '#F5A623' }}>{clean ? 'Clean' : 'Minor issues found'}</span>
+            <span style={{ fontWeight: 700, color: clean ? 'var(--app-ok)' : 'var(--app-warn)' }}>{clean ? 'Clean' : 'Minor issues found'}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
             <span style={{ color: 'var(--ide-text2)' }}>Method</span>

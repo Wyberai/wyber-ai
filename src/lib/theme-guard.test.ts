@@ -12,17 +12,16 @@ const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), 'utf8')
 describe('light mode', () => {
   it('the announcement banners use Signal theme tokens, not the dark-only --brand-text', () => {
     const src = read('src/components/shared/LaunchStrip.tsx') + read('src/components/signal/StripClient.tsx')
-    expect(src).toContain('var(--sg-hot')
-    expect(src).toContain('var(--sg-soft')
+    // Dec 2026: the strip is an ink bar with the page colour as its text, so it is readable in both themes by construction.
+    expect(src).toContain('var(--sg-ink')
+    expect(src).toContain('var(--sg-bg')
     expect(src).not.toMatch(/color:\s*'var\(--brand-text/)
   })
 
-  it('the dark-only pricing page sits in a dark island so the light toggle cannot make it unreadable', () => {
-    expect(read('src/app/pricing/page.tsx')).toContain('sg-island-dark')
-    const css = read('src/styles/signal.css')
-    const block = css.slice(css.indexOf('.sg-island-dark {'))
-    expect(block).toContain('--sg-ink: #e8eef7')
-    expect(block).toContain('--sg-bg: #05080d')
+  it('the pricing page follows the light and dark switch with Signal tokens (it was a dark island until Dec 2026)', () => {
+    const client = read('src/app/pricing/PricingClient.tsx')
+    expect(client).toContain('var(--sg-ink)')
+    expect(client).not.toMatch(/color:\s*'var\(--brand-text/)
   })
 
   it('the island is not a .sg element (the theme switch sets data-sg-theme on every .sg)', () => {
@@ -38,8 +37,8 @@ describe('light mode', () => {
       expect(read(f)).toMatch(/<WyberLogo[^>]*theme="auto"/)
     }
     const logo = read('src/components/shared/WyberLogo.tsx')
-    expect(logo).toContain("'var(--sg-ink, #f4f4f5)'")
-    expect(logo).toContain("'var(--sg-hot, #0EA5E9)'")
+    expect(logo).toContain("'var(--sg-ink, var(--app-text))'")
+    expect(logo).toContain("'var(--sg-hot, var(--app-accent))'")
   })
 
   it('every page built on the Signal shell uses the shell logo, never a hard-coded white wordmark', () => {

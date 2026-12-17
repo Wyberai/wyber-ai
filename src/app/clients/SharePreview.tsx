@@ -35,15 +35,15 @@ export function SharePreview({ ctx, d, onChange }: { ctx: Ctx; d: Deliverable; o
   const copy = () => navigator.clipboard?.writeText(url).then(() => toast('Preview link copied')).catch(() => toast(url))
 
   return (
-    <div style={{ marginTop: 12, padding: 12, background: '#0d141e', border: '1px solid #14202e', borderRadius: 9 }}>
+    <div style={{ marginTop: 12, padding: 12, background: 'var(--app-surface)', border: '1px solid var(--app-line)', borderRadius: 9 }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap', marginBottom: 6 }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Share a preview</span>
-        <span style={{ fontSize: 12, color: on ? '#22c55e' : '#8797ab' }}>{on ? `On${d.preview_built_at ? `, updated ${ago(d.preview_built_at)}` : ''}` : 'Off'}</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Share a preview</span>
+        <span style={{ fontSize: 12, color: on ? 'var(--app-ok)' : 'var(--app-text-3)' }}>{on ? `On${d.preview_built_at ? `, updated ${ago(d.preview_built_at)}` : ''}` : 'Off'}</span>
       </div>
 
       {!on && (
         <>
-          <div style={{ fontSize: 13, color: '#9aa8bb', lineHeight: 1.6 }}>
+          <div style={{ fontSize: 13, color: 'var(--app-text-2)', lineHeight: 1.6 }}>
             Let {client.name} see this before it is live. They get a private link to your latest saved version, separate from the published site. No credits used.
           </div>
           {can && <button type="button" disabled={busy !== null} onClick={() => run('create')} style={{ ...primaryBtn, marginTop: 10, opacity: busy ? 0.6 : 1 }}>{busy === 'create' ? (isMobile ? 'Creating…' : 'Building the preview…') : 'Create preview link'}</button>}
@@ -53,7 +53,7 @@ export function SharePreview({ ctx, d, onChange }: { ctx: Ctx; d: Deliverable; o
       {on && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <code style={{ fontSize: 12, color: '#9aa8bb', background: '#0a1018', border: '1px solid #14202e', borderRadius: 7, padding: '7px 10px', overflowWrap: 'anywhere' }}>{url.replace(/^https?:\/\//, '')}</code>
+            <code style={{ fontSize: 12, color: 'var(--app-text-2)', background: 'var(--app-surface)', border: '1px solid var(--app-line)', borderRadius: 7, padding: '7px 10px', overflowWrap: 'anywhere' }}>{url.replace(/^https?:\/\//, '')}</code>
             <button type="button" onClick={copy} style={ghostBtn}>Copy</button>
             <a href={`/preview/${d.preview_token}`} target="_blank" rel="noreferrer" style={{ ...ghostBtn, textDecoration: 'none' }}>Open</a>
             {mailto && <a href={mailto} style={{ ...ghostBtn, textDecoration: 'none' }}>Open in my email</a>}
@@ -63,14 +63,14 @@ export function SharePreview({ ctx, d, onChange }: { ctx: Ctx; d: Deliverable; o
             {can && <button type="button" disabled={busy !== null} onClick={() => run('rotate')} style={ghostBtn}>Make a new link</button>}
             {can && <button type="button" disabled={busy !== null} onClick={() => run('off')} style={dangerText}>Turn off</button>}
           </div>
-          <div style={{ fontSize: 11, color: '#5d6d82', lineHeight: 1.5 }}>
+          <div style={{ fontSize: 11, color: 'var(--app-text-3)', lineHeight: 1.5 }}>
             {isMobile ? 'Always shows your latest saved version in a phone frame.' : 'Shows the version saved when you last pressed update. Save your changes in the builder first.'}
             {' '}{client.has_passcode ? 'This client\'s page is locked, so the preview only opens in a browser that has entered the passcode.' : 'Anyone with the link can open it. Lock their page with a passcode in Share to restrict it.'}
             {!isMobile && (pinsOn ? ' Your client can drop pins on it.' : ' Switch on pinned comments below if you want them to leave notes on the page itself.')}
           </div>
         </div>
       )}
-      {error && <div role="alert" style={{ marginTop: 8, fontSize: 13, color: '#F59E0B', lineHeight: 1.5 }}>{error}</div>}
+      {error && <div role="alert" style={{ marginTop: 8, fontSize: 13, color: 'var(--app-warn)', lineHeight: 1.5 }}>{error}</div>}
     </div>
   )
 }

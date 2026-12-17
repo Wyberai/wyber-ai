@@ -118,7 +118,7 @@ export default function DesignPreview({ id, files, palette = 'paper', mode = 'li
           <iframe ref={frameRef} title="Design preview" src={url} sandbox={EDITOR_PREVIEW_SANDBOX}
             style={{ width, height, border: 0, background: 'transparent', transform: `scale(${scale})`, transformOrigin: '0 0', display: 'block', position: 'absolute', inset: 0 }} />
         ) : (
-          <div role="status" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center', color: html.id === id && html.error ? '#f87171' : '#8797ab', fontSize: 13 }}>
+          <div role="status" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center', color: html.id === id && html.error ? 'var(--app-bad)' : 'var(--app-text-3)', fontSize: 13 }}>
             {html.id === id && html.error ? `This design could not be shown: ${html.error}` : <span className="wy-skeleton" style={{ width: '70%', height: '55%', borderRadius: 12 }} />}
           </div>
         )}

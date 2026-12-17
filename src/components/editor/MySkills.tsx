@@ -41,7 +41,7 @@ export function MySkills() {
   };
 
   const box = { width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--ide-border)', borderRadius: 8, padding: '8px 10px', color: 'var(--ide-text)', fontSize: 12, lineHeight: 1.5, fontFamily: 'inherit' } as const;
-  const link = { background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#0EA5E9', fontSize: 12, fontWeight: 700, fontFamily: 'inherit' } as const;
+  const link = { background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--app-accent)', fontSize: 12, fontWeight: 700, fontFamily: 'inherit' } as const;
   const used = tryText.trim() ? matchSkills(skills, tryText) : [];
 
   return (
@@ -77,7 +77,7 @@ export function MySkills() {
               <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                 <button type="button" className="btn btn-primary" style={{ fontSize: 12 }} onClick={save}>Save skill</button>
                 <button type="button" style={link} onClick={() => { setDraft(null); setPasted(''); setStatus(''); }}>Cancel</button>
-                {draft.id && <button type="button" style={{ ...link, color: '#f87171' }} onClick={() => remove(draft)}>Delete</button>}
+                {draft.id && <button type="button" style={{ ...link, color: 'var(--app-bad)' }} onClick={() => remove(draft)}>Delete</button>}
               </div>
             </>
           ) : (

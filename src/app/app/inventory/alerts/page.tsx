@@ -10,7 +10,7 @@ const TYPE_ICONS: Record<string, string> = {
 
 const TYPE_COLORS: Record<string, string> = {
   critical_stock: "#ef4444", low_stock: "#f59e0b", duplicate_po: "#d97706",
-  overstock: "#8b5cf6", slow_moving: "#64748b", dead_stock: "#94a3b8", monthly_summary: "#0070f2",
+  overstock: "#8b5cf6", slow_moving: "#64748b", dead_stock: "#64748b", monthly_summary: "#0070f2",
 };
 
 function AlertHistoryCard({ alert }: { alert: EmailAlert }) {
@@ -30,7 +30,7 @@ function AlertHistoryCard({ alert }: { alert: EmailAlert }) {
             <span style={{ fontSize: 16 }}>{TYPE_ICONS[alert.type]}</span>
             <span style={{ fontWeight: 700, fontSize: 13, color: "#0f172a" }}>{alert.subject}</span>
           </div>
-          <div style={{ fontSize: 11, color: "#94a3b8" }}>
+          <div style={{ fontSize: 11, color: "#64748b" }}>
             To: {alert.recipients.join(", ")} · {ago}
           </div>
         </div>
@@ -38,7 +38,7 @@ function AlertHistoryCard({ alert }: { alert: EmailAlert }) {
           <span style={{ padding: "3px 8px", borderRadius: 5, background: alert.status === "sent" ? "#dcfce7" : "#fee2e2", color: alert.status === "sent" ? "#16a34a" : "#dc2626", fontSize: 11, fontWeight: 600 }}>
             {alert.status === "sent" ? "✓ Sent" : "✗ Failed"}
           </span>
-          <span style={{ fontSize: 12, color: "#94a3b8" }}>{expanded ? "▲" : "▼"}</span>
+          <span style={{ fontSize: 12, color: "#64748b" }}>{expanded ? "▲" : "▼"}</span>
         </div>
       </div>
       {expanded && (
@@ -58,13 +58,13 @@ function ConfigRow({ cfg, onToggle }: { cfg: AlertConfig; onToggle: () => void }
       <div>
         <div style={{ fontWeight: 600, fontSize: 13, color: "#0f172a" }}>{cfg.label}</div>
         {cfg.threshold && (
-          <div style={{ fontSize: 11, color: "#94a3b8" }}>Trigger: &lt; {cfg.threshold} {cfg.thresholdUnit}</div>
+          <div style={{ fontSize: 11, color: "#64748b" }}>Trigger: &lt; {cfg.threshold} {cfg.thresholdUnit}</div>
         )}
       </div>
       <div style={{ fontSize: 12, color: "#475569" }}>{cfg.frequency}</div>
       <div style={{ fontSize: 12, color: "#64748b" }}>{cfg.recipients.length} recipients</div>
-      <div style={{ fontSize: 11, color: "#94a3b8" }}>{cfg.recipients.join(", ").slice(0, 40)}…</div>
-      <button onClick={onToggle} style={{ padding: "5px 12px", borderRadius: 6, border: "none", cursor: "pointer", background: cfg.enabled ? "#dcfce7" : "#f1f5f9", color: cfg.enabled ? "#16a34a" : "#94a3b8", fontWeight: 600, fontSize: 12 }}>
+      <div style={{ fontSize: 11, color: "#64748b" }}>{cfg.recipients.join(", ").slice(0, 40)}…</div>
+      <button onClick={onToggle} style={{ padding: "5px 12px", borderRadius: 6, border: "none", cursor: "pointer", background: cfg.enabled ? "#dcfce7" : "#f1f5f9", color: cfg.enabled ? "#16a34a" : "#64748b", fontWeight: 600, fontSize: 12 }}>
         {cfg.enabled ? "Active" : "Paused"}
       </button>
     </div>

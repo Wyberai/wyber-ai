@@ -40,7 +40,7 @@ export default async function QuotePage({ params }: { params: Promise<{ token: s
     <main style={{ minHeight: '100vh', background: '#f6f7f9', color: '#14171f', fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', padding: '32px 16px' }}>
       <article style={{ maxWidth: 760, margin: '0 auto', background: '#fff', border: '1px solid #e4e7ee', borderRadius: 14, padding: 'clamp(20px, 4vw, 40px)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8, marginBottom: 24 }}>
-          <div style={{ fontSize: 20, fontWeight: 800, letterSpacing: '-0.02em' }}>Wyber<span style={{ color: '#0EA5E9' }}>Ai</span></div>
+          <div style={{ fontFamily: "'General Sans', var(--font-display)", fontSize: 20, fontWeight: 600, letterSpacing: '-0.04em' }}>Wyber<span style={{ color: 'var(--app-accent)' }}>Ai</span></div>
           <div style={{ fontSize: 13, color: '#6b7280' }}>Quote{q.sent_at ? ` · ${fmtDate(q.sent_at)}` : ''}</div>
         </div>
 
@@ -76,7 +76,7 @@ export default async function QuotePage({ params }: { params: Promise<{ token: s
               ))}
             </tbody>
             <tfoot>
-              <tr style={{ borderTop: '2px solid #14171f' }}>
+              <tr style={{ borderTop: '2px solid var(--app-line)' }}>
                 <td colSpan={3} style={{ padding: '12px 0', fontWeight: 800, fontSize: 16 }}>Total</td>
                 <td style={{ padding: '12px 0', textAlign: 'right', fontWeight: 800, fontSize: 18 }}>{formatMoney(total, q.currency)}</td>
               </tr>

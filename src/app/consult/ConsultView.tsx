@@ -59,7 +59,7 @@ export interface ConsultViewProps {
 export function ConsultView({ market = 'default', usd = true, calLink = CAL_LINK, hoursLive = false }: ConsultViewProps) {
   const ae = market === 'ae'
   return (
-    <SignalFrame bare>
+    <SignalFrame>
       <div className="sg-wrap">
         <section className="sg-question" aria-labelledby="sg-cons">
           <span className="sg-mono sg-eyebrow">Free · 30 minutes · Google Meet{ae ? ' · UAE' : ''}</span>

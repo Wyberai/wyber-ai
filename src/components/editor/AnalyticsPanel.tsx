@@ -64,14 +64,14 @@ export function AnalyticsPanel({ projectId }: { projectId: string }) {
       <div style={{ display: 'flex', gap: 6 }}>
         {RANGES.map(r => (
           <button key={r.days} onClick={() => setRange(r.days)}
-            style={{ padding: '5px 10px', borderRadius: 6, border: '1px solid var(--ide-border)', background: range === r.days ? '#0EA5E9' : 'var(--bg-surface)', color: range === r.days ? '#fff' : 'var(--ide-text3)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+            style={{ padding: '5px 10px', borderRadius: 6, border: '1px solid var(--ide-border)', background: range === r.days ? 'var(--app-accent)' : 'var(--bg-surface)', color: range === r.days ? 'var(--app-on-solid)' : 'var(--ide-text3)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
             {r.label}
           </button>
         ))}
       </div>
 
       {loading && <div style={{ fontSize: 12, color: 'var(--ide-text3)' }}>Loading…</div>}
-      {error && <div style={{ fontSize: 12, color: '#F0524B', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{error}</div>}
+      {error && <div style={{ fontSize: 12, color: 'var(--app-bad)', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px' }}>{error}</div>}
 
       {summary && !loading && (
         <>
@@ -81,7 +81,7 @@ export function AnalyticsPanel({ projectId }: { projectId: string }) {
               { label: 'Page views', value: summary.pageViews },
               { label: 'Views/visit', value: summary.viewsPerVisit },
             ].map(m => (
-              <div key={m.label} style={{ padding: '10px 12px', background: 'var(--bg-surface, #16181d)', borderRadius: 8, border: '1px solid var(--ide-border)' }}>
+              <div key={m.label} style={{ padding: '10px 12px', background: 'var(--bg-surface, var(--app-surface))', borderRadius: 8, border: '1px solid var(--ide-border)' }}>
                 <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--ide-text)' }}>{m.value}</div>
                 <div style={{ fontSize: 12, color: 'var(--ide-text3)', marginTop: 2 }}>{m.label}</div>
               </div>
@@ -90,7 +90,7 @@ export function AnalyticsPanel({ projectId }: { projectId: string }) {
 
           {summary.pageViews > 0 && (insightsLoading || insights.length > 0) && (
             <div style={{ padding: '10px 12px', background: 'rgba(14,165,233,0.06)', border: '1px solid rgba(14,165,233,0.2)', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <div style={{ fontSize: 12, color: '#0EA5E9', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>✨ Insights</div>
+              <div style={{ fontSize: 12, color: 'var(--app-accent)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>✨ Insights</div>
               {insightsLoading ? (
                 <div style={{ fontSize: 12, color: 'var(--ide-text3)' }}>Thinking…</div>
               ) : (
@@ -112,7 +112,7 @@ export function AnalyticsPanel({ projectId }: { projectId: string }) {
                   <p style={{ fontSize: 12, color: 'var(--ide-text3)', margin: '0 0 8px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Daily views</p>
                   <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 60 }}>
                     {summary.daily.map(d => (
-                      <div key={d.date} title={`${d.date}: ${d.count}`} style={{ flex: 1, background: '#0EA5E9', opacity: 0.8, borderRadius: '3px 3px 0 0', height: `${maxDaily ? (d.count / maxDaily) * 100 : 0}%`, minHeight: d.count > 0 ? 3 : 0 }} />
+                      <div key={d.date} title={`${d.date}: ${d.count}`} style={{ flex: 1, background: 'var(--app-accent)', opacity: 0.8, borderRadius: '3px 3px 0 0', height: `${maxDaily ? (d.count / maxDaily) * 100 : 0}%`, minHeight: d.count > 0 ? 3 : 0 }} />
                     ))}
                   </div>
                 </div>
@@ -122,7 +122,7 @@ export function AnalyticsPanel({ projectId }: { projectId: string }) {
                 <p style={{ fontSize: 12, color: 'var(--ide-text3)', margin: '0 0 6px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Top pages</p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   {summary.topPages.map(p => (
-                    <div key={p.path} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, padding: '5px 8px', background: 'var(--bg-surface, #16181d)', borderRadius: 6 }}>
+                    <div key={p.path} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, padding: '5px 8px', background: 'var(--bg-surface, var(--app-surface))', borderRadius: 6 }}>
                       <span style={{ color: 'var(--ide-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.path}</span>
                       <span style={{ color: 'var(--ide-text3)', flexShrink: 0, marginLeft: 8 }}>{p.count}</span>
                     </div>
@@ -134,7 +134,7 @@ export function AnalyticsPanel({ projectId }: { projectId: string }) {
                 <p style={{ fontSize: 12, color: 'var(--ide-text3)', margin: '0 0 6px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Top sources</p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   {summary.topReferrers.map(r => (
-                    <div key={r.source} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, padding: '5px 8px', background: 'var(--bg-surface, #16181d)', borderRadius: 6 }}>
+                    <div key={r.source} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, padding: '5px 8px', background: 'var(--bg-surface, var(--app-surface))', borderRadius: 6 }}>
                       <span style={{ color: 'var(--ide-text)' }}>{r.source}</span>
                       <span style={{ color: 'var(--ide-text3)' }}>{r.count}</span>
                     </div>

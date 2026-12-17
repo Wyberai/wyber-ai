@@ -56,24 +56,24 @@ export function FounderChecklistPanel({ projectId }: { projectId: string }) {
 
   return (
     <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ background: 'rgba(168,85,247,0.06)', border: '1px solid rgba(168,85,247,0.2)', borderRadius: 8, padding: '10px 12px', fontSize: 12, color: 'var(--ide-text2, #9aa)', lineHeight: 1.6 }}>
+      <div style={{ background: 'rgba(168,85,247,0.06)', border: '1px solid rgba(168,85,247,0.2)', borderRadius: 8, padding: '10px 12px', fontSize: 12, color: 'var(--ide-text2, var(--app-text-2))', lineHeight: 1.6 }}>
         🎯 <strong>{t('founderChecklistTitle')}</strong> {t('founderChecklistDesc')}
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: 12, fontWeight: 600, color: progress.complete ? '#34D399' : 'var(--ide-text2)' }}>
+        <span style={{ fontSize: 12, fontWeight: 600, color: progress.complete ? 'var(--app-ok)' : 'var(--ide-text2)' }}>
           {t('checklistCompleteTemplate').replace('{done}', String(progress.done)).replace('{total}', String(progress.total))}
         </span>
-        {saved && <span style={{ fontSize: 12, color: '#34D399' }}>✓ {t('checklistSavedMsg')}</span>}
+        {saved && <span style={{ fontSize: 12, color: 'var(--app-ok)' }}>✓ {t('checklistSavedMsg')}</span>}
       </div>
 
       {CHECKLIST_ITEMS.map((item) => {
         const itemState = state[item.id];
         return (
-          <div key={item.id} style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--bg-surface, #16181d)' }}>
+          <div key={item.id} style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--bg-surface, var(--app-surface))' }}>
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: 9, cursor: 'pointer' }}>
               <input type="checkbox" checked={!!itemState?.checked} onChange={() => toggle(item.id)}
-                style={{ marginTop: 2, accentColor: '#A855F7', width: 15, height: 15, flexShrink: 0 }} />
+                style={{ marginTop: 2, accentColor: 'var(--app-violet)', width: 15, height: 15, flexShrink: 0 }} />
               <span>
                 <div style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--ide-text)' }}>{item.label}</div>
                 <div style={{ fontSize: 12, color: 'var(--ide-text3)', marginTop: 2, lineHeight: 1.5 }}>{item.helper}</div>
@@ -85,7 +85,7 @@ export function FounderChecklistPanel({ projectId }: { projectId: string }) {
                 placeholder={item.notePrompt}
                 value={itemState?.note ?? ''}
                 onChange={(e) => setNote(item.id, e.target.value)}
-                style={{ marginTop: 8, width: '100%', boxSizing: 'border-box', fontSize: 12, padding: '7px 9px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'var(--bg-base, #0d0e12)', color: 'var(--ide-text)' }}
+                style={{ marginTop: 8, width: '100%', boxSizing: 'border-box', fontSize: 12, padding: '7px 9px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'var(--bg-base, var(--app-surface))', color: 'var(--ide-text)' }}
               />
             )}
           </div>

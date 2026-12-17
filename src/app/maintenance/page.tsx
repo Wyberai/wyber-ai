@@ -10,15 +10,15 @@ export default function MaintenancePage() {
     <div
       style={{
         minHeight: '100vh',
-        background: '#05080d',
-        color: '#fafafa',
+        background: 'var(--app-bg)',
+        color: 'var(--app-text)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         textAlign: 'center',
         padding: 24,
-        fontFamily: 'system-ui, sans-serif',
+        fontFamily: 'var(--font-sans)',
       }}
     >
       <div style={{ maxWidth: 480, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -28,11 +28,11 @@ export default function MaintenancePage() {
         <h1 style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 12 }}>
           We&apos;re leveling up WyberAi
         </h1>
-        <p style={{ fontSize: 15, lineHeight: 1.6, color: '#9aa8bb', marginBottom: 8 }}>
+        <p style={{ fontSize: 15, lineHeight: 1.6, color: 'var(--app-text-2)', marginBottom: 8 }}>
           We&apos;re rebuilding core parts of the platform for more reliable builds and better
           pricing. Back shortly — thanks for your patience.
         </p>
-        <p style={{ fontSize: 13, color: '#8797ab' }}>
+        <p style={{ fontSize: 13, color: 'var(--app-text-3)' }}>
           Already-published apps built with WyberAi keep running normally.
         </p>
       </div>

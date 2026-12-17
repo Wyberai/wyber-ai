@@ -9,7 +9,7 @@ import { plainHolding, readScoreDoc } from '@/lib/launch-pack/read-score';
 // wrote (BUILD_SCORE.md and friends) and asks the server to rebuild them on request.
 
 const card: React.CSSProperties = { padding: 12, borderRadius: 10, border: '1px solid var(--ide-border)', fontSize: 13, lineHeight: 1.6, color: 'var(--ide-text)', background: 'var(--bg-elevated)' };
-const btn: React.CSSProperties = { padding: '6px 11px', borderRadius: 7, border: '1px solid rgba(14,165,233,0.4)', background: 'rgba(14,165,233,0.1)', color: '#0EA5E9', fontSize: 12, fontWeight: 600, cursor: 'pointer' };
+const btn: React.CSSProperties = { padding: '6px 11px', borderRadius: 7, border: '1px solid rgba(14,165,233,0.4)', background: 'rgba(14,165,233,0.1)', color: 'var(--app-accent)', fontSize: 12, fontWeight: 600, cursor: 'pointer' };
 
 export function LaunchKitCard() {
   const { developer } = useViewMode();
@@ -51,7 +51,7 @@ export function LaunchKitCard() {
     <div style={card} data-testid="launch-kit-card">
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
         <strong>Launch kit</strong>
-        <span style={{ fontSize: 22, fontWeight: 800, color: score.meets ? '#22c55e' : '#f59e0b' }}>{score.total}<span style={{ fontSize: 12, fontWeight: 500, color: 'var(--ide-text3)' }}> out of 100</span></span>
+        <span style={{ fontSize: 22, fontWeight: 800, color: score.meets ? 'var(--app-ok)' : 'var(--app-warn)' }}>{score.total}<span style={{ fontSize: 12, fontWeight: 500, color: 'var(--ide-text3)' }}> out of 100</span></span>
       </div>
       {developer ? (
         <>

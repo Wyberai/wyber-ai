@@ -77,7 +77,7 @@ export function VoiceButton({ onTranscript, onInterim, disabled, size = 30, lang
       style={{
         width: size, height: size, minWidth: size, borderRadius: '50%', border: 'none', flexShrink: 0,
         background: listening ? 'rgba(239,68,68,0.15)' : 'transparent',
-        color: listening ? '#ef4444' : 'var(--ide-text3, currentColor)',
+        color: listening ? 'var(--app-bad)' : 'var(--ide-text3, currentColor)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         cursor: 'pointer', transition: 'all 0.15s', position: 'relative',
       }}
@@ -91,7 +91,7 @@ export function VoiceButton({ onTranscript, onInterim, disabled, size = 30, lang
       {listening && (
         <span style={{
           position: 'absolute', top: 2, right: 2, width: 7, height: 7,
-          borderRadius: '50%', background: '#ef4444',
+          borderRadius: '50%', background: 'var(--app-bad)',
           animation: 'pulse 1s infinite',
         }}/>
       )}

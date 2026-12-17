@@ -19,7 +19,7 @@ export function ReadinessPill({ style }: { style?: React.CSSProperties }) {
     }, 2500);
     return () => clearTimeout(timer);
   }, [files, project, isGenerating]);
-  const colour = shown?.verdict === 'ready' ? '#22c55e' : shown?.verdict === 'almost' ? '#F5A623' : shown ? '#F0524B' : 'var(--ide-text3)';
+  const colour = shown?.verdict === 'ready' ? 'var(--app-ok)' : shown?.verdict === 'almost' ? 'var(--app-warn)' : shown ? 'var(--app-bad)' : 'var(--ide-text3)';
   return (
     <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'actions' }))}
       title="Is it ready to take to market? See what is missing and what to add next"

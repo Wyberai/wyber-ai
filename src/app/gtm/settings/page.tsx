@@ -2,11 +2,12 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
 const s = {
-  bg: '#05080d', card: '#0d141e', border: 'rgba(255,255,255,0.07)',
-  text: '#fafafa', muted: '#8797ab', dim: '#8797ab',
-  sky: '#0EA5E9', orange: '#f97316', green: '#10b981', violet: '#8b5cf6',
+  bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
+  text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: 'var(--app-text-3)',
+  sky: 'var(--app-accent)', orange: 'var(--app-warn)', green: '#10b981', violet: 'var(--app-violet)',
 }
 
 const CONNECTORS = [
@@ -14,40 +15,40 @@ const CONNECTORS = [
     group: 'Lead Sources',
     items: [
       { id: 'apify_api_key', label: 'Apify', icon: '🕷️', desc: 'Scraping actors — directories, job posts, review sites', referral: 'https://apify.com', referralLabel: 'Get Apify →', color: '#ff9012' },
-      { id: 'apollo_api_key', label: 'Apollo.io', icon: '🔍', desc: 'Lead search, enrichment, dialer', referral: 'https://app.apollo.io', referralLabel: 'Get Apollo free →', color: '#f59e0b' },
-      { id: 'zoominfo_api_key', label: 'ZoomInfo', icon: '📊', desc: 'Enterprise B2B database', referral: 'https://zoominfo.com', referralLabel: 'Get ZoomInfo →', color: '#0EA5E9' },
-      { id: 'lusha_api_key', label: 'Lusha', icon: '👤', desc: 'Email + direct dial finder', referral: 'https://lusha.com', referralLabel: 'Get Lusha →', color: '#a78bfa' },
-      { id: 'hunter_api_key', label: 'Hunter.io', icon: '✉️', desc: 'Email finder & verifier', referral: 'https://hunter.io', referralLabel: 'Get Hunter →', color: '#34d399' },
+      { id: 'apollo_api_key', label: 'Apollo.io', icon: '🔍', desc: 'Lead search, enrichment, dialer', referral: 'https://app.apollo.io', referralLabel: 'Get Apollo free →', color: 'var(--app-warn)' },
+      { id: 'zoominfo_api_key', label: 'ZoomInfo', icon: '📊', desc: 'Enterprise B2B database', referral: 'https://zoominfo.com', referralLabel: 'Get ZoomInfo →', color: 'var(--app-accent)' },
+      { id: 'lusha_api_key', label: 'Lusha', icon: '👤', desc: 'Email + direct dial finder', referral: 'https://lusha.com', referralLabel: 'Get Lusha →', color: 'var(--app-violet)' },
+      { id: 'hunter_api_key', label: 'Hunter.io', icon: '✉️', desc: 'Email finder & verifier', referral: 'https://hunter.io', referralLabel: 'Get Hunter →', color: 'var(--app-ok)' },
     ]
   },
   {
     group: 'Verification',
     items: [
-      { id: 'continuum_api_key', label: 'Continuum', icon: '⬡', desc: 'Email verification — our own product', referral: 'https://continuumapi.com', referralLabel: 'Open Continuum →', color: '#0EA5E9' },
+      { id: 'continuum_api_key', label: 'Continuum', icon: '⬡', desc: 'Email verification — our own product', referral: 'https://continuumapi.com', referralLabel: 'Open Continuum →', color: 'var(--app-accent)' },
     ]
   },
   {
     group: 'Email Outreach',
     items: [
-      { id: 'smartlead_api_key', label: 'Smartlead', icon: '📤', desc: 'Cold email sequences + warmup', referral: 'https://smartlead.ai', referralLabel: 'Get Smartlead →', color: '#0EA5E9' },
-      { id: 'instantly_api_key', label: 'Instantly.ai', icon: '⚡', desc: 'High-volume cold email', referral: 'https://instantly.ai', referralLabel: 'Get Instantly →', color: '#f59e0b' },
-      { id: 'outreach_api_key', label: 'Outreach.io', icon: '🎯', desc: 'Enterprise sales engagement', referral: null, referralLabel: null, color: '#a78bfa' },
-      { id: 'salesloft_api_key', label: 'Salesloft', icon: '📞', desc: 'Sales cadence platform', referral: null, referralLabel: null, color: '#34d399' },
+      { id: 'smartlead_api_key', label: 'Smartlead', icon: '📤', desc: 'Cold email sequences + warmup', referral: 'https://smartlead.ai', referralLabel: 'Get Smartlead →', color: 'var(--app-accent)' },
+      { id: 'instantly_api_key', label: 'Instantly.ai', icon: '⚡', desc: 'High-volume cold email', referral: 'https://instantly.ai', referralLabel: 'Get Instantly →', color: 'var(--app-warn)' },
+      { id: 'outreach_api_key', label: 'Outreach.io', icon: '🎯', desc: 'Enterprise sales engagement', referral: null, referralLabel: null, color: 'var(--app-violet)' },
+      { id: 'salesloft_api_key', label: 'Salesloft', icon: '📞', desc: 'Sales cadence platform', referral: null, referralLabel: null, color: 'var(--app-ok)' },
     ]
   },
   {
     group: 'Calling',
     items: [
-      { id: 'justcall_api_key', label: 'JustCall', icon: '📞', desc: 'Cloud calling + SMS for sales', referral: 'https://justcall.io', referralLabel: 'Get JustCall →', color: '#f97316' },
-      { id: 'aircall_api_key', label: 'Aircall', icon: '☎️', desc: 'Call center & dialer', referral: 'https://aircall.io', referralLabel: 'Get Aircall →', color: '#0EA5E9' },
+      { id: 'justcall_api_key', label: 'JustCall', icon: '📞', desc: 'Cloud calling + SMS for sales', referral: 'https://justcall.io', referralLabel: 'Get JustCall →', color: 'var(--app-warn)' },
+      { id: 'aircall_api_key', label: 'Aircall', icon: '☎️', desc: 'Call center & dialer', referral: 'https://aircall.io', referralLabel: 'Get Aircall →', color: 'var(--app-accent)' },
     ]
   },
   {
     group: 'CRM',
     items: [
-      { id: 'hubspot_api_key', label: 'HubSpot', icon: '🧲', desc: 'CRM + sequences sync', referral: 'https://hubspot.com', referralLabel: 'Get HubSpot →', color: '#f97316' },
-      { id: 'salesforce_api_key', label: 'Salesforce', icon: '☁️', desc: 'Enterprise CRM sync', referral: null, referralLabel: null, color: '#0EA5E9' },
-      { id: 'attio_api_key', label: 'Attio', icon: '✨', desc: 'Modern CRM for startups', referral: 'https://attio.com', referralLabel: 'Get Attio →', color: '#a78bfa' },
+      { id: 'hubspot_api_key', label: 'HubSpot', icon: '🧲', desc: 'CRM + sequences sync', referral: 'https://hubspot.com', referralLabel: 'Get HubSpot →', color: 'var(--app-warn)' },
+      { id: 'salesforce_api_key', label: 'Salesforce', icon: '☁️', desc: 'Enterprise CRM sync', referral: null, referralLabel: null, color: 'var(--app-accent)' },
+      { id: 'attio_api_key', label: 'Attio', icon: '✨', desc: 'Modern CRM for startups', referral: 'https://attio.com', referralLabel: 'Get Attio →', color: 'var(--app-violet)' },
     ]
   },
 ]
@@ -80,11 +81,10 @@ export default function GTMSettingsPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}`, background: 'rgba(9,9,11,0.92)', backdropFilter: 'blur(16px)', position: 'sticky', top: 0, zIndex: 100 }}>
-        <Link href="/gtm" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}><WyberLogo markSize={24} wordmarkSize={14} /></Link>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
+      <AppTopBar>
         <Link href="/gtm" style={{ fontSize: 13, color: s.muted, textDecoration: 'none' }}>← GTM</Link>
-      </nav>
+      </AppTopBar>
 
       <div style={{ maxWidth: 760, margin: '0 auto', padding: 'clamp(40px,6vw,72px) clamp(16px,4vw,48px)' }}>
         <div style={{ marginBottom: 32 }}>
@@ -113,10 +113,10 @@ export default function GTMSettingsPage() {
                       </div>
                       <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
                         {!isConnected && item.referral && (
-                          <a href={item.referral} target="_blank" rel="noopener noreferrer" style={{ padding: '6px 11px', borderRadius: 7, background: item.color + '15', border: `1px solid ${item.color}30`, color: item.color, fontSize: 11, fontWeight: 700, textDecoration: 'none' }}>{item.referralLabel}</a>
+                          <a href={item.referral} target="_blank" rel="noopener noreferrer" style={{ padding: '6px 11px', borderRadius: 7, background: item.color + '15', border: `1px solid color-mix(in srgb, ${item.color} 19%, transparent)`, color: item.color, fontSize: 11, fontWeight: 700, textDecoration: 'none' }}>{item.referralLabel}</a>
                         )}
                         {isConnected
-                          ? <button onClick={() => removeKey(item.id)} style={{ padding: '6px 12px', borderRadius: 7, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', color: '#ef4444', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Remove</button>
+                          ? <button onClick={() => removeKey(item.id)} style={{ padding: '6px 12px', borderRadius: 7, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', color: 'var(--app-bad)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Remove</button>
                           : <button onClick={() => setEditing(e => ({ ...e, [item.id]: !e[item.id] }))} style={{ padding: '6px 12px', borderRadius: 7, background: s.bg, border: `1px solid ${s.border}`, color: s.muted, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Connect</button>
                         }
                       </div>
@@ -130,7 +130,7 @@ export default function GTMSettingsPage() {
                           onChange={e => setKeys(k => ({ ...k, [item.id]: e.target.value }))}
                           style={{ flex: 1, background: s.bg, border: `1px solid ${s.border}`, borderRadius: 7, padding: '8px 12px', fontSize: 13, color: s.text, fontFamily: 'inherit', outline: 'none' }}
                         />
-                        <button onClick={() => saveKey(item.id)} style={{ padding: '8px 16px', borderRadius: 7, background: item.color, color: '#03111c', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none' }}>
+                        <button onClick={() => saveKey(item.id)} style={{ padding: '8px 16px', borderRadius: 7, background: item.color, color: 'var(--app-text)', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none' }}>
                           {saved[item.id] ? '✓ Saved' : 'Save'}
                         </button>
                       </div>

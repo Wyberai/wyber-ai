@@ -98,10 +98,10 @@ export function DataSnapshots({ projectId }: { projectId: string }) {
           <div style={{ display: 'flex', gap: 6 }}>
             <input value={label} onChange={e => setLabel(e.target.value)} maxLength={80} placeholder="Name it (optional), e.g. before the sale" aria-label="Snapshot name"
               style={{ flex: 1, minWidth: 0, padding: '5px 8px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'var(--ide-bg, #0d0d14)', color: 'var(--ide-text)', fontSize: 12 }} />
-            <button type="button" style={{ ...btn, background: '#38bdf8', color: '#03111c', border: 'none' }} disabled={busy !== null} onClick={() => void take()}>{busy === 'take' ? 'Saving…' : 'Take a snapshot'}</button>
+            <button type="button" style={{ ...btn, background: 'var(--app-accent)', color: 'var(--app-on-solid)', border: 'none' }} disabled={busy !== null} onClick={() => void take()}>{busy === 'take' ? 'Saving…' : 'Take a snapshot'}</button>
           </div>
           <label style={{ ...note, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}><input type="checkbox" checked={list.daily} disabled={savingDaily} onChange={e => void setDaily(e.target.checked)} />Also take one automatically every day</label>
-          {message && <div role="status" style={{ ...note, color: message.ok ? '#86efac' : '#fca5a5' }}>{message.text}</div>}
+          {message && <div role="status" style={{ ...note, color: message.ok ? 'var(--app-ok)' : 'var(--app-bad)' }}>{message.text}</div>}
           {list.snapshots.length === 0 && <div style={note}>No snapshots yet.</div>}
           {list.snapshots.map(s => (
             <div key={s.id} style={{ borderTop: '1px solid var(--ide-border)', paddingTop: 8 }}>
@@ -123,16 +123,16 @@ export function DataSnapshots({ projectId }: { projectId: string }) {
                 {preview.plan.lines.map(l => (
                   <div key={l.table} style={{ display: 'flex', gap: 8, fontSize: 12 }}>
                     <code style={{ flex: 1 }}>{l.table}</code>
-                    {l.action === 'replace' ? <span>{plural(l.now, 'row')} now → {plural(l.inSnapshot, 'row')}</span> : <span style={{ color: '#fbbf24' }}>left out (table is gone)</span>}
+                    {l.action === 'replace' ? <span>{plural(l.now, 'row')} now → {plural(l.inSnapshot, 'row')}</span> : <span style={{ color: 'var(--app-warn)' }}>left out (table is gone)</span>}
                   </div>
                 ))}
               </div>
-              {preview.plan.warnings.map((w, i) => <div key={i} style={{ ...note, color: '#fbbf24' }}>{w}</div>)}
-              {preview.plan.problems.map((p, i) => <div key={i} style={{ ...note, color: '#fca5a5' }}>{p}</div>)}
-              {preview.skipped.length > 0 && <div style={{ ...note, color: '#fbbf24' }}>Not in this snapshot: {preview.skipped.map(s => s.name).join(', ')}.</div>}
+              {preview.plan.warnings.map((w, i) => <div key={i} style={{ ...note, color: 'var(--app-warn)' }}>{w}</div>)}
+              {preview.plan.problems.map((p, i) => <div key={i} style={{ ...note, color: 'var(--app-bad)' }}>{p}</div>)}
+              {preview.skipped.length > 0 && <div style={{ ...note, color: 'var(--app-warn)' }}>Not in this snapshot: {preview.skipped.map(s => s.name).join(', ')}.</div>}
               <div style={note}>Your data as it is now is saved first, as “Before restoring…”. The swap either fully happens or does not happen at all.</div>
               <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-                <button type="button" style={{ ...btn, background: preview.plan.ok ? '#ef4444' : undefined, color: preview.plan.ok ? '#03111c' : undefined, border: preview.plan.ok ? 'none' : btn.border }} disabled={!preview.plan.ok || busy !== null} onClick={() => void restore()}>{busy === 'restore' ? 'Restoring…' : 'Restore this data'}</button>
+                <button type="button" style={{ ...btn, background: preview.plan.ok ? 'var(--app-bad)' : undefined, color: preview.plan.ok ? 'var(--app-on-solid)' : undefined, border: preview.plan.ok ? 'none' : btn.border }} disabled={!preview.plan.ok || busy !== null} onClick={() => void restore()}>{busy === 'restore' ? 'Restoring…' : 'Restore this data'}</button>
                 <button type="button" style={btn} disabled={busy === 'restore'} onClick={() => setPreview(null)}>Cancel</button>
               </div>
             </div>
@@ -141,7 +141,7 @@ export function DataSnapshots({ projectId }: { projectId: string }) {
             {list.pitr === true && <>Point-in-time recovery is <b>on</b> for this database, so Supabase can also take it back to any moment. </>}
             {list.pitr === false && <>Point-in-time recovery is <b>off</b>. Supabase sells it as a paid add-on; snapshots above work without it. </>}
             {list.pitr === null && <>Supabase also offers point-in-time recovery as a paid add-on. </>}
-            <a href={pitrUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent, #38bdf8)' }}>{list.pitr ? 'Open recovery in Supabase' : 'See backups in Supabase'}</a>
+            <a href={pitrUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent, var(--app-accent))' }}>{list.pitr ? 'Open recovery in Supabase' : 'See backups in Supabase'}</a>
           </div>
         </>
       )}

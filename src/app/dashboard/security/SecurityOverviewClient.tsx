@@ -5,7 +5,7 @@ import Link from 'next/link';
 interface ScanRow { project_id: string; score: number; critical_count: number; reachable: boolean; method: string; source: string; created_at: string }
 interface Row { id: string; name: string; updatedAt: string; scan: ScanRow | null }
 
-const scoreColor = (s: number) => (s >= 85 ? '#34D399' : s >= 50 ? '#F5A623' : '#F0524B');
+const scoreColor = (s: number) => (s >= 85 ? 'var(--app-ok)' : s >= 50 ? 'var(--app-warn)' : 'var(--app-bad)');
 
 export function SecurityOverviewClient({ rows: initialRows }: { rows: Row[] }) {
   const [rows, setRows] = useState(initialRows);
@@ -46,7 +46,7 @@ export function SecurityOverviewClient({ rows: initialRows }: { rows: Row[] }) {
         </p>
 
         {error && (
-          <div style={{ fontSize: 12, color: '#F0524B', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px', marginBottom: 16 }}>{error}</div>
+          <div style={{ fontSize: 12, color: 'var(--app-bad)', background: 'rgba(240,82,75,0.08)', border: '1px solid rgba(240,82,75,0.25)', borderRadius: 8, padding: '10px 12px', marginBottom: 16 }}>{error}</div>
         )}
 
         {rows.length === 0 ? (

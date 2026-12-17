@@ -7,7 +7,7 @@ interface Particle {
   life: number; maxLife: number; shape: 'rect' | 'circle'
 }
 
-const COLORS = ['#0EA5E9', '#22c55e', '#f59e0b', '#8b5cf6', '#e879f9', '#38bdf8', '#10b981']
+const COLORS = ['var(--app-accent)', 'var(--app-ok)', 'var(--app-warn)', 'var(--app-violet)', '#e879f9', 'var(--app-accent)', '#10b981']
 
 export function Confetti({ trigger }: { trigger: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)

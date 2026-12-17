@@ -58,7 +58,7 @@ export function DesignGuidance({ prompt, onSelect, onSkip }: Props) {
           </div>
           <button onClick={onSkip} style={{ fontSize: 11, color: 'var(--text3)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>{t('skipButton')}</button>
         </div>
-        <button onClick={fetchDirections} disabled={loading} style={{ width: '100%', padding: '8px', borderRadius: 8, background: 'var(--sky)', color: '#03111c', fontWeight: 700, fontSize: 12, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
+        <button onClick={fetchDirections} disabled={loading} style={{ width: '100%', padding: '8px', borderRadius: 8, background: 'var(--sky)', color: 'var(--app-on-solid)', fontWeight: 700, fontSize: 12, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
           {loading ? t('generating3Directions') : t('showDesignDirectionsButton')}
         </button>
       </div>
@@ -73,7 +73,7 @@ export function DesignGuidance({ prompt, onSelect, onSkip }: Props) {
           <button key={d.id} onClick={() => choose(d)} style={{ display: 'flex', gap: 10, padding: '10px 12px', borderRadius: 10, border: `1px solid ${selected === d.id ? 'var(--sky)' : 'var(--border)'}`, background: selected === d.id ? 'rgba(14,165,233,0.06)' : 'var(--bg2)', cursor: 'pointer', textAlign: 'left', transition: 'all 0.15s', fontFamily: 'inherit' }}>
             <div style={{ display: 'flex', gap: 3, flexShrink: 0, marginTop: 2 }}>
               {[d.bgColor, d.primaryColor, d.accentColor].map((c, i) => (
-                <div key={i} style={{ width: 14, height: 14, borderRadius: '50%', background: c, border: '1px solid rgba(0,0,0,0.1)' }} />
+                <div key={i} style={{ width: 14, height: 14, borderRadius: '50%', background: c, border: '1px solid color-mix(in srgb, var(--app-bg) 10%, transparent)' }} />
               ))}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>

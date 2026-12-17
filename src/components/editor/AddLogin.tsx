@@ -10,9 +10,9 @@ import { supabaseRestHeaders } from '@/lib/supabase/keys'
 type Connection = { url: string; key: string }
 type Table = 'unknown' | 'ready' | 'missing'
 
-const card = { padding: 14, borderRadius: 10, border: '1px solid rgba(62,207,142,0.3)', background: 'rgba(62,207,142,0.06)', marginBottom: 14, fontSize: 13, color: '#c4c4d0', lineHeight: 1.55 } as const
+const card = { padding: 14, borderRadius: 10, border: '1px solid rgba(62,207,142,0.3)', background: 'rgba(62,207,142,0.06)', marginBottom: 14, fontSize: 13, color: 'var(--app-text-2)', lineHeight: 1.55 } as const
 const primary = (on: boolean) => ({ width: '100%', padding: '10px 14px', borderRadius: 8, border: 'none', background: '#3ecf8e', color: '#06281c', fontSize: 14, fontWeight: 700, cursor: on ? 'pointer' : 'not-allowed', opacity: on ? 1 : 0.6 }) as const
-const quiet = { padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.18)', background: 'none', color: '#d6d6e0', fontSize: 12, fontWeight: 600, cursor: 'pointer', textDecoration: 'none', display: 'inline-block' } as const
+const quiet = { padding: '7px 12px', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--app-text) 14%, transparent)', background: 'none', color: 'var(--app-text-2)', fontSize: 12, fontWeight: 600, cursor: 'pointer', textDecoration: 'none', display: 'inline-block' } as const
 
 export function AddLogin({ projectId }: { projectId: string }) {
   const files = useEditorStore(s => s.files)
@@ -82,15 +82,15 @@ export function AddLogin({ projectId }: { projectId: string }) {
   // The app signs people in by itself and the added login is not in use: there is nothing to add.
   if (own && !present) return (
     <div style={card}>
-      <strong style={{ color: '#f0f0f5', fontSize: 14 }}>Your app has its own sign-in</strong>
+      <strong style={{ color: 'var(--app-text)', fontSize: 14 }}>Your app has its own sign-in</strong>
       <p style={{ margin: '4px 0 0' }}>People sign up and sign in with the screens your app already has, so there is nothing to add here.</p>
-      {done && <p role="status" style={{ margin: '8px 0 0', color: '#86efac' }}>{done}</p>}
+      {done && <p role="status" style={{ margin: '8px 0 0', color: 'var(--app-ok)' }}>{done}</p>}
     </div>
   )
 
   return (
     <div style={card}>
-      <strong style={{ color: '#f0f0f5', fontSize: 14 }}>{present ? 'Login and database are in your app' : 'Add login and database'}</strong>
+      <strong style={{ color: 'var(--app-text)', fontSize: 14 }}>{present ? 'Login and database are in your app' : 'Add login and database'}</strong>
       <p style={{ margin: '4px 0 10px' }}>
         Sign up, sign in and sign out, with each person&apos;s data saved in your own database and available on their other devices. No credits.
       </p>
@@ -98,11 +98,11 @@ export function AddLogin({ projectId }: { projectId: string }) {
         <button type="button" style={primary(true)} onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-supabase'))}>Step 1: connect your database</button>
       ) : (<>
         {present && own && (
-          <p role="alert" style={{ margin: '0 0 10px', color: '#fcd34d' }}>Your app also has its own sign-in, so people are asked to sign in twice. Press Remove it to keep just one.</p>
+          <p role="alert" style={{ margin: '0 0 10px', color: 'var(--app-warn)' }}>Your app also has its own sign-in, so people are asked to sign in twice. Press Remove it to keep just one.</p>
         )}
         {!present && !phone && (
           <label style={{ display: 'block', marginBottom: 10 }}>Who has to sign in?
-            <select value={mode} onChange={e => setMode(e.target.value as typeof mode)} style={{ display: 'block', width: '100%', marginTop: 4, padding: '7px 8px', borderRadius: 8, background: '#1a1a24', color: '#f0f0f5', border: '1px solid rgba(255,255,255,0.14)', fontSize: 13 }}>
+            <select value={mode} onChange={e => setMode(e.target.value as typeof mode)} style={{ display: 'block', width: '100%', marginTop: 4, padding: '7px 8px', borderRadius: 8, background: 'var(--app-raised)', color: 'var(--app-text)', border: '1px solid color-mix(in srgb, var(--app-text) 14%, transparent)', fontSize: 13 }}>
               <option value="auto">Choose for me</option>
               <option value="all">Everyone, before the app opens</option>
               <option value="button">Nobody has to: offer a Sign in button</option>
@@ -117,7 +117,7 @@ export function AddLogin({ projectId }: { projectId: string }) {
             </div>}
         {present && table === 'missing' && (
           <div style={{ marginTop: 10, padding: 10, borderRadius: 8, border: '1px solid rgba(245,158,11,0.4)', background: 'rgba(245,158,11,0.08)' }}>
-            <strong style={{ color: '#fcd34d' }}>One step left: make the table</strong>
+            <strong style={{ color: 'var(--app-warn)' }}>One step left: make the table</strong>
             <p style={{ margin: '4px 0 8px' }}>Copy the code, paste it in your database&apos;s SQL editor and press Run. Until then, data stays on each device.</p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button type="button" style={quiet} onClick={async () => { try { await navigator.clipboard.writeText(LOGIN_SQL); setCopied(true) } catch { setProblem('Copy did not work. The code is in supabase/login.sql in your project.') } }}>{copied ? 'Copied' : 'Copy the code'}</button>
@@ -126,11 +126,11 @@ export function AddLogin({ projectId }: { projectId: string }) {
             </div>
           </div>
         )}
-        {present && table === 'ready' && <p role="status" style={{ margin: '8px 0 0', color: '#86efac' }}>Database table is ready.</p>}
+        {present && table === 'ready' && <p role="status" style={{ margin: '8px 0 0', color: 'var(--app-ok)' }}>Database table is ready.</p>}
       </>)}
       {building && <p style={{ margin: '8px 0 0', color: '#9a9aae' }}>Wait for the current build to finish.</p>}
-      {done && <p role="status" style={{ margin: '8px 0 0', color: '#86efac' }}>{done}</p>}
-      {problem && <p role="alert" style={{ margin: '8px 0 0', color: '#fca5a5' }}>{problem}</p>}
+      {done && <p role="status" style={{ margin: '8px 0 0', color: 'var(--app-ok)' }}>{done}</p>}
+      {problem && <p role="alert" style={{ margin: '8px 0 0', color: 'var(--app-bad)' }}>{problem}</p>}
     </div>
   )
 }

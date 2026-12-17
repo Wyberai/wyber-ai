@@ -47,7 +47,7 @@ export function SecurityAlert({ projectId, files, building, published }: { proje
       {/* On a phone the top bar has no room for the words: the warning sign stays, and the words are read out and shown on tap. */}
       <style>{`@media (max-width: 640px) { .wy-security-words { display: none } }`}</style>
       <button type="button" aria-haspopup="true" aria-expanded={open} aria-label={t('securityProblem')} title={t('securityProblem')} onClick={() => setOpen(v => !v)}
-        style={{ fontSize: 12, fontWeight: 700, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(239,68,68,0.55)', background: 'rgba(239,68,68,0.14)', color: '#f87171', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
+        style={{ fontSize: 12, fontWeight: 700, padding: '5px 10px', borderRadius: 7, border: '1px solid rgba(239,68,68,0.55)', background: 'rgba(239,68,68,0.14)', color: 'var(--app-bad)', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
         ⚠<span className="wy-security-words"> {t('securityProblem')}</span>
       </button>
       {open && (<>
@@ -59,7 +59,7 @@ export function SecurityAlert({ projectId, files, building, published }: { proje
               {problem.kind === 'key' && <div style={{ color: 'var(--ide-text3)', fontSize: 12, overflowWrap: 'anywhere' }}>{problem.files.join(', ')}</div>}
             </div>
           ))}
-          <button type="button" onClick={review} style={{ padding: '8px 12px', borderRadius: 7, border: 'none', background: '#ef4444', color: '#fff', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 700 }}>{t('securityReview')}</button>
+          <button type="button" onClick={review} style={{ padding: '8px 12px', borderRadius: 7, border: 'none', background: 'var(--app-bad)', color: 'var(--app-on-solid)', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 700 }}>{t('securityReview')}</button>
         </div>
       </>)}
     </div>

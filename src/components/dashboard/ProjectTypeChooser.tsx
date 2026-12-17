@@ -34,21 +34,21 @@ const CARDS: {
     titleKey: 'cardWebTitle',
     descKey: 'cardWebDesc',
     icon: <IconWeb />,
-    color: '#0EA5E9',
+    color: 'var(--app-accent)',
   },
   {
     type: 'mobile',
     titleKey: 'cardMobileTitle',
     descKey: 'cardMobileDesc',
     icon: <IconMobile />,
-    color: '#f97316',
+    color: 'var(--app-warn)',
   },
   {
     type: 'website',
     titleKey: 'cardWebsiteTitle',
     descKey: 'cardWebsiteDesc',
     icon: <IconWebsite />,
-    color: '#a5b4fc',
+    color: 'var(--app-violet)',
   },
   {
     type: 'saas',
@@ -62,7 +62,7 @@ const CARDS: {
     titleKey: 'cardEmployeeTitle',
     descKey: 'cardEmployeeDesc',
     icon: <IconEmployee />,
-    color: '#c084fc',
+    color: 'var(--app-violet)',
     redirect: '/coming-soon?product=AI+Employees',
     soon: true,
   },
@@ -71,7 +71,7 @@ const CARDS: {
     titleKey: 'cardWorkflowTitle',
     descKey: 'cardWorkflowDesc',
     icon: <IconWorkflow />,
-    color: '#22c55e',
+    color: 'var(--app-ok)',
     redirect: '/coming-soon?product=Workflows',
     soon: true,
   },
@@ -107,7 +107,7 @@ export function ProjectTypeChooser({ open, onClose, onPick }: ChooserProps) {
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span style={{ color: c.soon ? 'var(--ide-text3)' : c.color }}>{c.icon}</span>
-              {c.soon && <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: 'rgba(139,92,246,0.15)', color: '#a78bfa' }}>{t('soonBadge')}</span>}
+              {c.soon && <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: 'rgba(139,92,246,0.15)', color: 'var(--app-violet)' }}>{t('soonBadge')}</span>}
             </div>
             <div style={{ fontSize: 14, fontWeight: 700, color: c.soon ? 'var(--ide-text3)' : 'var(--ide-text)' }}>{t(c.titleKey)}</div>
             <div style={{ fontSize: 12, color: c.soon ? 'var(--ide-text3)' : 'var(--ide-text2)', lineHeight: 1.5 }}>{t(c.descKey)}</div>

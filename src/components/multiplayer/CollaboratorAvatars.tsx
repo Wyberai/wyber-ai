@@ -52,7 +52,7 @@ export function CollaboratorAvatars({ projectId, userId, email }: Props) {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 11, fontWeight: 700, color: 'white',
             cursor: 'default', marginLeft: -6,
-            boxShadow: `0 0 0 2px ${c.color}44`,
+            boxShadow: `0 0 0 2px color-mix(in srgb, ${c.color} 27%, transparent)`,
           }}
         >
           {initials(c.email)}

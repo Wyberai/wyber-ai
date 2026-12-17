@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <div>
       <WyberLoader />
-      <div style={{ position: 'fixed', bottom: 16, left: 16, display: 'flex', gap: 24, color: '#8797ab', font: '13px system-ui' }}>
+      <div style={{ position: 'fixed', bottom: 16, left: 16, display: 'flex', gap: 24, color: 'var(--app-text-3)', font: '13px system-ui' }}>
         <span><AnimatedMark size={32} state="idle" /> idle</span>
         <span><AnimatedMark size={32} state="still" /> still</span>
       </div>

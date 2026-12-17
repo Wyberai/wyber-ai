@@ -1,0 +1,8 @@
+{
+  "base": "http://localhost:3000",
+  "routes": ["/", "/about", "/pricing", "/blog", "/login", "/agencies"],
+  "sizes": [[1440, 900], [390, 844]],
+  "themes": ["light", "dark"],
+  "maxHeight": 7000,
+  "note": "Snapshots run with reduced motion and the particle canvas hidden, so every frame is deterministic. That tests the layout and the no-motion fallback; the scroll-driven motion itself is checked by eye (see docs/ui-monthly/README.md)."
+}

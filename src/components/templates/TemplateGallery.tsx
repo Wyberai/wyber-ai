@@ -16,33 +16,33 @@ function TemplateIcon({ name, size = 16, color = 'currentColor' }: { name: strin
 }
 
 const CAT_COLORS: Record<string, { bg: string; icon: string; border: string }> = {
-  'SaaS':          { bg: 'rgba(14,165,233,0.1)',  icon: '#0EA5E9', border: 'rgba(14,165,233,0.2)' },
+  'SaaS':          { bg: 'rgba(14,165,233,0.1)',  icon: 'var(--app-accent)', border: 'rgba(14,165,233,0.2)' },
   'Healthcare':    { bg: 'rgba(16,185,129,0.1)',  icon: '#10b981', border: 'rgba(16,185,129,0.2)' },
   'Fintech':       { bg: 'rgba(16,185,129,0.1)',  icon: '#10b981', border: 'rgba(16,185,129,0.2)' },
   'Finance':       { bg: 'rgba(16,185,129,0.1)',  icon: '#10b981', border: 'rgba(16,185,129,0.2)' },
-  'Education':     { bg: 'rgba(245,158,11,0.1)',  icon: '#f59e0b', border: 'rgba(245,158,11,0.2)' },
-  'Marketing':     { bg: 'rgba(239,68,68,0.1)',   icon: '#ef4444', border: 'rgba(239,68,68,0.2)' },
-  'HR':            { bg: 'rgba(139,92,246,0.1)',  icon: '#8b5cf6', border: 'rgba(139,92,246,0.2)' },
-  'Real Estate':   { bg: 'rgba(245,158,11,0.1)',  icon: '#f59e0b', border: 'rgba(245,158,11,0.2)' },
+  'Education':     { bg: 'rgba(245,158,11,0.1)',  icon: 'var(--app-warn)', border: 'rgba(245,158,11,0.2)' },
+  'Marketing':     { bg: 'rgba(239,68,68,0.1)',   icon: 'var(--app-bad)', border: 'rgba(239,68,68,0.2)' },
+  'HR':            { bg: 'rgba(139,92,246,0.1)',  icon: 'var(--app-violet)', border: 'rgba(139,92,246,0.2)' },
+  'Real Estate':   { bg: 'rgba(245,158,11,0.1)',  icon: 'var(--app-warn)', border: 'rgba(245,158,11,0.2)' },
   'Legal':         { bg: 'rgba(100,116,139,0.1)', icon: '#94a3b8', border: 'rgba(100,116,139,0.2)' },
-  'Logistics':     { bg: 'rgba(249,115,22,0.1)',  icon: '#f97316', border: 'rgba(249,115,22,0.2)' },
+  'Logistics':     { bg: 'rgba(249,115,22,0.1)',  icon: 'var(--app-warn)', border: 'rgba(249,115,22,0.2)' },
   'Hospitality':   { bg: 'rgba(236,72,153,0.1)',  icon: '#ec4899', border: 'rgba(236,72,153,0.2)' },
   'Manufacturing': { bg: 'rgba(100,116,139,0.1)', icon: '#64748b', border: 'rgba(100,116,139,0.2)' },
-  'Retail':        { bg: 'rgba(14,165,233,0.1)',  icon: '#0EA5E9', border: 'rgba(14,165,233,0.2)' },
+  'Retail':        { bg: 'rgba(14,165,233,0.1)',  icon: 'var(--app-accent)', border: 'rgba(14,165,233,0.2)' },
   'Government':    { bg: 'rgba(100,116,139,0.1)', icon: '#64748b', border: 'rgba(100,116,139,0.2)' },
-  'Security':      { bg: 'rgba(239,68,68,0.1)',   icon: '#ef4444', border: 'rgba(239,68,68,0.2)' },
-  'DevOps':        { bg: 'rgba(14,165,233,0.1)',  icon: '#0EA5E9', border: 'rgba(14,165,233,0.2)' },
+  'Security':      { bg: 'rgba(239,68,68,0.1)',   icon: 'var(--app-bad)', border: 'rgba(239,68,68,0.2)' },
+  'DevOps':        { bg: 'rgba(14,165,233,0.1)',  icon: 'var(--app-accent)', border: 'rgba(14,165,233,0.2)' },
   'Sports':        { bg: 'rgba(16,185,129,0.1)',  icon: '#10b981', border: 'rgba(16,185,129,0.2)' },
-  'E-commerce':    { bg: 'rgba(249,115,22,0.1)',  icon: '#f97316', border: 'rgba(249,115,22,0.2)' },
-  'Productivity':  { bg: 'rgba(14,165,233,0.1)',  icon: '#0EA5E9', border: 'rgba(14,165,233,0.2)' },
+  'E-commerce':    { bg: 'rgba(249,115,22,0.1)',  icon: 'var(--app-warn)', border: 'rgba(249,115,22,0.2)' },
+  'Productivity':  { bg: 'rgba(14,165,233,0.1)',  icon: 'var(--app-accent)', border: 'rgba(14,165,233,0.2)' },
   'Dev Tools':     { bg: 'rgba(100,116,139,0.1)', icon: '#94a3b8', border: 'rgba(100,116,139,0.2)' },
-  'Business':      { bg: 'rgba(14,165,233,0.1)',  icon: '#0EA5E9', border: 'rgba(14,165,233,0.2)' },
-  'Communication': { bg: 'rgba(139,92,246,0.1)',  icon: '#8b5cf6', border: 'rgba(139,92,246,0.2)' },
+  'Business':      { bg: 'rgba(14,165,233,0.1)',  icon: 'var(--app-accent)', border: 'rgba(14,165,233,0.2)' },
+  'Communication': { bg: 'rgba(139,92,246,0.1)',  icon: 'var(--app-violet)', border: 'rgba(139,92,246,0.2)' },
   'Health':        { bg: 'rgba(16,185,129,0.1)',  icon: '#10b981', border: 'rgba(16,185,129,0.2)' },
-  'Personal':      { bg: 'rgba(245,158,11,0.1)',  icon: '#f59e0b', border: 'rgba(245,158,11,0.2)' },
-  'Games':         { bg: 'rgba(139,92,246,0.1)',  icon: '#8b5cf6', border: 'rgba(139,92,246,0.2)' },
+  'Personal':      { bg: 'rgba(245,158,11,0.1)',  icon: 'var(--app-warn)', border: 'rgba(245,158,11,0.2)' },
+  'Games':         { bg: 'rgba(139,92,246,0.1)',  icon: 'var(--app-violet)', border: 'rgba(139,92,246,0.2)' },
 }
-const DEFAULT_COLOR = { bg: 'rgba(14,165,233,0.1)', icon: '#0EA5E9', border: 'rgba(14,165,233,0.2)' }
+const DEFAULT_COLOR = { bg: 'rgba(14,165,233,0.1)', icon: 'var(--app-accent)', border: 'rgba(14,165,233,0.2)' }
 
 export function TemplateGallery({ onClose }: Props) {
   const [category, setCategory] = useState('All')
@@ -199,7 +199,7 @@ export function TemplateGallery({ onClose }: Props) {
       <div style={{ display: 'flex', gap: 5, padding: '6px 10px', borderBottom: '1px solid var(--ide-border)', overflowX: 'auto', flexShrink: 0 }}>
         {['All', ...ALL_CATEGORIES].map(cat => (
           <button key={cat} onClick={() => setCategory(cat)}
-            style={{ padding: '3px 9px', borderRadius: 20, border: `1px solid ${category === cat ? '#0EA5E9' : 'var(--ide-border)'}`, background: category === cat ? 'rgba(14,165,233,0.1)' : 'transparent', color: category === cat ? '#0EA5E9' : 'var(--text-secondary)', fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all 0.15s', letterSpacing: '0.02em', textTransform: 'uppercase' }}>
+            style={{ padding: '3px 9px', borderRadius: 20, border: `1px solid ${category === cat ? 'var(--app-accent)' : 'var(--ide-border)'}`, background: category === cat ? 'rgba(14,165,233,0.1)' : 'transparent', color: category === cat ? 'var(--app-accent)' : 'var(--text-secondary)', fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all 0.15s', letterSpacing: '0.02em', textTransform: 'uppercase' }}>
             {cat}
           </button>
         ))}
@@ -208,7 +208,7 @@ export function TemplateGallery({ onClose }: Props) {
       {/* Count + instant badge */}
       <div style={{ padding: '5px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>{filtered.length} templates</span>
-        <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 7px', borderRadius: 4, background: 'rgba(34,197,94,0.1)', color: '#22c55e', border: '1px solid rgba(34,197,94,0.2)', letterSpacing: '0.04em' }}>⚡ INSTANT LOAD</span>
+        <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 7px', borderRadius: 4, background: 'rgba(34,197,94,0.1)', color: 'var(--app-ok)', border: '1px solid rgba(34,197,94,0.2)', letterSpacing: '0.04em' }}>⚡ INSTANT LOAD</span>
       </div>
 
       {/* Grid */}
@@ -223,14 +223,14 @@ export function TemplateGallery({ onClose }: Props) {
               <button key={t.id} onClick={() => handleTemplate(t)} disabled={!!loading}
                 style={{
                   textAlign: 'left', padding: '11px 10px', borderRadius: 10,
-                  border: `1px solid ${isLoading ? '#0EA5E9' : 'var(--ide-border)'}`,
+                  border: `1px solid ${isLoading ? 'var(--app-accent)' : 'var(--ide-border)'}`,
                   background: isLoading ? 'rgba(14,165,233,0.05)' : 'var(--bg-surface)',
                   cursor: loading ? 'wait' : 'pointer', transition: 'all 0.15s',
                   display: 'flex', flexDirection: 'column', gap: 7,
                   opacity: loading && !isLoading ? 0.45 : 1,
                 }}
                 onMouseEnter={e => { if (!loading) { const el = e.currentTarget as HTMLElement; el.style.borderColor = c.icon; el.style.background = 'var(--bg-elevated)'; el.style.transform = 'translateY(-1px)' } }}
-                onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.borderColor = isLoading ? '#0EA5E9' : 'var(--ide-border)'; el.style.background = isLoading ? 'rgba(14,165,233,0.05)' : 'var(--bg-surface)'; el.style.transform = 'none' }}
+                onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.borderColor = isLoading ? 'var(--app-accent)' : 'var(--ide-border)'; el.style.background = isLoading ? 'rgba(14,165,233,0.05)' : 'var(--bg-surface)'; el.style.transform = 'none' }}
               >
                 {/* Icon row */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -241,7 +241,7 @@ export function TemplateGallery({ onClose }: Props) {
                     }
                   </div>
                   {/* Speed badge */}
-                  <span style={{ fontSize: 12, fontWeight: 700, padding: '1px 5px', borderRadius: 3, background: hasPrebuilt ? 'rgba(34,197,94,0.1)' : 'rgba(14,165,233,0.1)', color: hasPrebuilt ? '#22c55e' : '#0EA5E9', border: `1px solid ${hasPrebuilt ? 'rgba(34,197,94,0.2)' : 'rgba(14,165,233,0.2)'}`, letterSpacing: '0.03em' }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, padding: '1px 5px', borderRadius: 3, background: hasPrebuilt ? 'rgba(34,197,94,0.1)' : 'rgba(14,165,233,0.1)', color: hasPrebuilt ? 'var(--app-ok)' : 'var(--app-accent)', border: `1px solid ${hasPrebuilt ? 'rgba(34,197,94,0.2)' : 'rgba(14,165,233,0.2)'}`, letterSpacing: '0.03em' }}>
                     {isLoading ? (loadingPhase === 'instant' ? 'LOADING' : 'STYLING') : hasPrebuilt ? '< 1s' : '~12s'}
                   </span>
                 </div>

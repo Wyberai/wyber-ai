@@ -59,15 +59,15 @@ export function ProblemsList({ projectId }: { projectId: string }) {
   return (
     <section aria-label="Problems" style={box}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-        <span style={{ width: 8, height: 8, borderRadius: 99, background: open ? '#ef4444' : '#22c55e', flexShrink: 0 }} />
+        <span style={{ width: 8, height: 8, borderRadius: 99, background: open ? 'var(--app-bad)' : 'var(--app-ok)', flexShrink: 0 }} />
         <b style={{ fontSize: 13, flex: 1 }}>Problems, last 7 days</b>
-        {open > 0 && <span style={{ ...note, color: '#fca5a5' }}>{open} to look at</span>}
+        {open > 0 && <span style={{ ...note, color: 'var(--app-bad)' }}>{open} to look at</span>}
         {problems.some(p => p.unread) && <button type="button" style={small} onClick={() => void readAll()}>Mark all read</button>}
       </div>
       {failed && !problems.length && <div style={note}>Could not load this just now. It will try again.</div>}
       {!failed && !problems.length && <div style={note}>Nothing has gone wrong in the last 7 days. WyberAi tells you here, in the bell and by email when visitors hit an error{' '}or your published app stops answering.</div>}
       {problems.map(p => {
-        const tone = p.kind === 'recovered' || p.resolved ? '#22c55e' : '#ef4444'
+        const tone = p.kind === 'recovered' || p.resolved ? 'var(--app-ok)' : 'var(--app-bad)'
         return (
           <div key={p.id} style={{ borderTop: '1px solid var(--ide-border)', padding: '8px 0', opacity: p.unread || p.kind === 'down' && !p.resolved ? 1 : 0.7 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -75,13 +75,13 @@ export function ProblemsList({ projectId }: { projectId: string }) {
               <b style={{ fontSize: 12.5, flex: 1 }}>{headline(p)}</b>
               <span style={note}>{ago(p.lastSeen)}</span>
             </div>
-            {p.message && <code style={{ display: 'block', margin: '6px 0', fontSize: 11.5, color: p.kind === 'recovered' ? 'var(--ide-text2)' : '#fca5a5', background: 'rgba(239,68,68,0.06)', borderRadius: 6, padding: '5px 8px', wordBreak: 'break-word', whiteSpace: 'pre-wrap', maxHeight: 64, overflow: 'hidden' }}>{p.message}</code>}
+            {p.message && <code style={{ display: 'block', margin: '6px 0', fontSize: 11.5, color: p.kind === 'recovered' ? 'var(--ide-text2)' : 'var(--app-bad)', background: 'rgba(239,68,68,0.06)', borderRadius: 6, padding: '5px 8px', wordBreak: 'break-word', whiteSpace: 'pre-wrap', maxHeight: 64, overflow: 'hidden' }}>{p.message}</code>}
             <div style={{ ...note, marginBottom: 6 }}>
               {p.kind === 'script' && <>{p.path ? <>On <code>{p.path}</code>. </> : null}First seen {ago(p.firstSeen)}.</>}
               {p.kind === 'down' && <>First noticed {ago(p.firstSeen)}.{p.resolved ? ' It answered again afterwards.' : ' It is checked again every 30 minutes.'}</>}
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {p.kind === 'script' && <button type="button" style={{ ...small, background: '#ef4444', color: '#03111c', border: 'none' }} onClick={() => fix(p)}>Fix it</button>}
+              {p.kind === 'script' && <button type="button" style={{ ...small, background: 'var(--app-bad)', color: 'var(--app-on-solid)', border: 'none' }} onClick={() => fix(p)}>Fix it</button>}
               {p.kind === 'down' && !p.resolved && p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" style={{ ...small, textDecoration: 'none', display: 'inline-block' }}>Open the live app</a>}
               {p.kind === 'script' && p.stack && <button type="button" style={small} aria-expanded={openId === p.id} onClick={() => setOpenId(openId === p.id ? null : p.id)}>{openId === p.id ? 'Hide details' : 'Details'}</button>}
               {p.unread && <button type="button" style={small} onClick={() => void read(p)}>Mark read</button>}

@@ -7,7 +7,7 @@ import { isPhoneProject } from '@/lib/is-phone-project';
 import { computeReadiness, kindOf, type Item, type Kind } from '@/lib/readiness';
 
 const KIND_TEXT: Record<Kind, string> = { website: 'website', app: 'web app', saas: 'SaaS product', mobile: 'phone app' };
-const DOT: Record<string, string> = { critical: '#F0524B', high: '#F0524B', medium: '#F5A623', low: '#8b95a5', info: '#5b9bd5' };
+const DOT: Record<string, string> = { critical: 'var(--app-bad)', high: 'var(--app-bad)', medium: 'var(--app-warn)', low: '#8b95a5', info: '#5b9bd5' };
 const box = { border: '1px solid var(--ide-border)', borderRadius: 10, padding: 10, marginBottom: 10 } as const;
 const small = { padding: '5px 10px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' } as const;
 const note = { fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.5 } as const;
@@ -27,7 +27,7 @@ export function ReadinessPanel() {
 
   if (!r) return <div style={{ padding: 16, ...note }}>Build your {KIND_TEXT[kind]} first. Then this shows how ready it is to take to customers, what is missing, and what to add next.</div>;
 
-  const tone = r.verdict === 'ready' ? '#22c55e' : r.verdict === 'almost' ? '#F5A623' : '#F0524B';
+  const tone = r.verdict === 'ready' ? 'var(--app-ok)' : r.verdict === 'almost' ? 'var(--app-warn)' : 'var(--app-bad)';
   const fixFor = (i: Item) => `Fix this in my ${KIND_TEXT[kind]}: ${i.title}. ${i.detail}${i.fix ? ` ${i.fix}` : ''} Keep the design and change only what is needed.`;
 
   return (
@@ -62,12 +62,12 @@ export function ReadinessPanel() {
           <div key={a.id} style={{ marginBottom: 8 }}>
             <button type="button" aria-expanded={open === a.id} onClick={() => setOpen(open === a.id ? null : a.id)} style={{ all: 'unset', cursor: 'pointer', display: 'block', width: '100%' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}><span>{a.label}</span><span style={note}>{a.score}%</span></div>
-              <div style={{ height: 6, borderRadius: 3, background: 'var(--ide-border)', marginTop: 3 }}><div style={{ height: 6, borderRadius: 3, width: `${a.score}%`, background: a.score >= 80 ? '#22c55e' : a.score >= 50 ? '#F5A623' : '#F0524B' }} /></div>
+              <div style={{ height: 6, borderRadius: 3, background: 'var(--ide-border)', marginTop: 3 }}><div style={{ height: 6, borderRadius: 3, width: `${a.score}%`, background: a.score >= 80 ? 'var(--app-ok)' : a.score >= 50 ? 'var(--app-warn)' : 'var(--app-bad)' }} /></div>
             </button>
             {open === a.id && (
               <ul style={{ margin: '6px 0 0', paddingLeft: 16, ...note }}>
                 {a.items.map(i => <li key={i.id}>{i.title}</li>)}
-                {a.passed.map(p => <li key={p} style={{ color: '#22c55e' }}>{p}</li>)}
+                {a.passed.map(p => <li key={p} style={{ color: 'var(--app-ok)' }}>{p}</li>)}
                 {a.items.length + a.passed.length === 0 && <li>Nothing to judge here yet.</li>}
               </ul>
             )}

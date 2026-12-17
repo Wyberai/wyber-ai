@@ -9,8 +9,8 @@ import { customService, type CustomApi } from '@/lib/integrations/catalog';
 
 type Svc = { id: string; name: string; group: string; does: string; kind: 'ai' | 'rest' | 'webhook'; secrets: { name: string; label: string; placeholder: string }[]; docs: string };
 const card: React.CSSProperties = { padding: 12, borderRadius: 10, border: '1px solid var(--ide-border)', background: 'var(--bg-elevated)', fontSize: 13, color: 'var(--ide-text)', display: 'grid', gap: 8 };
-const input: React.CSSProperties = { padding: '7px 10px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'var(--bg-base, #05080d)', color: 'var(--ide-text)', fontSize: 13, width: '100%' };
-const btn: React.CSSProperties = { padding: '7px 12px', borderRadius: 7, border: '1px solid rgba(14,165,233,0.4)', background: 'rgba(14,165,233,0.12)', color: '#0EA5E9', fontSize: 12, fontWeight: 700, cursor: 'pointer' };
+const input: React.CSSProperties = { padding: '7px 10px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'var(--bg-base, var(--app-bg))', color: 'var(--ide-text)', fontSize: 13, width: '100%' };
+const btn: React.CSSProperties = { padding: '7px 12px', borderRadius: 7, border: '1px solid rgba(14,165,233,0.4)', background: 'rgba(14,165,233,0.12)', color: 'var(--app-accent)', fontSize: 12, fontWeight: 700, cursor: 'pointer' };
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
 
 export function OneTouchConnect({ projectId }: { projectId: string }) {
@@ -121,7 +121,7 @@ export function OneTouchConnect({ projectId }: { projectId: string }) {
           <button type="button" style={btn} disabled={busy || !ready} onClick={connect}>Connect</button>
         </div>
       )}
-      {msg && <div role="status" style={{ fontSize: 12, color: msg.ok ? '#22c55e' : '#f87171' }}>{msg.text}</div>}
+      {msg && <div role="status" style={{ fontSize: 12, color: msg.ok ? 'var(--app-ok)' : 'var(--app-bad)' }}>{msg.text}</div>}
     </div>
   );
 }

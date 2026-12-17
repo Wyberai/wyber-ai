@@ -9,8 +9,8 @@ import { useT } from '@/lib/i18n/useT'
 import { EDITOR_AGENTTEAM_STRINGS } from '@/lib/i18n/dict/editor-agentteam'
 
 const SEVERITY_DOT: Record<string, string> = {
-  critical: '#ef4444',
-  high: '#f59e0b',
+  critical: 'var(--app-bad)',
+  high: 'var(--app-warn)',
   medium: '#eab308',
   low: '#64748b',
 }
@@ -35,7 +35,7 @@ export function SecurityReportCard({ report }: { report: NonNullable<ChatMessage
           width: '100%', display: 'flex', alignItems: 'center', gap: 6,
           padding: '6px 10px', background: 'transparent', border: 'none',
           cursor: 'pointer', fontSize: 12.5, fontWeight: 600,
-          color: 'var(--ide-green, #22C55E)', textAlign: 'left',
+          color: 'var(--ide-green, var(--app-ok))', textAlign: 'left',
         }}
       >
         <span>🛡</span>
@@ -68,7 +68,7 @@ export function SecurityReportCard({ report }: { report: NonNullable<ChatMessage
                   {t('askToFix')}
                 </button>
               )}
-              <span style={{ fontSize: 12.5, fontWeight: 700, color: f.status === 'fixed' ? 'var(--ide-green, #22C55E)' : 'var(--ide-text3)', flexShrink: 0 }}>
+              <span style={{ fontSize: 12.5, fontWeight: 700, color: f.status === 'fixed' ? 'var(--ide-green, var(--app-ok))' : 'var(--ide-text3)', flexShrink: 0 }}>
                 {f.status === 'fixed' ? t('fixedBadge') : t('flaggedBadge')}
               </span>
             </div>

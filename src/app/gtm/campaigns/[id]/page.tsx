@@ -2,11 +2,12 @@ import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { WyberLogo } from '@/components/shared/WyberLogo'
 import { notFound } from 'next/navigation'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
 const s = {
-  bg: '#05080d', card: '#0d141e', border: 'rgba(255,255,255,0.07)',
-  text: '#fafafa', muted: '#8797ab', dim: '#8797ab',
-  orange: '#f97316', green: '#10b981', yellow: '#f59e0b', sky: '#0EA5E9', violet: '#8b5cf6',
+  bg: 'var(--app-bg)', card: 'var(--app-surface)', border: 'color-mix(in srgb, var(--app-text) 7%, transparent)',
+  text: 'var(--app-text)', muted: 'var(--app-text-3)', dim: 'var(--app-text-3)',
+  orange: 'var(--app-warn)', green: '#10b981', yellow: 'var(--app-warn)', sky: 'var(--app-accent)', violet: 'var(--app-violet)',
 }
 
 export default async function CampaignDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -34,14 +35,13 @@ export default async function CampaignDetailPage({ params }: { params: Promise<{
   ]
 
   return (
-    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
-      <nav style={{ padding: '0 clamp(16px,4vw,48px)', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${s.border}`, background: 'rgba(9,9,11,0.92)', backdropFilter: 'blur(16px)', position: 'sticky', top: 0, zIndex: 100 }}>
-        <Link href="/gtm" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: 'inherit' }}><WyberLogo markSize={24} wordmarkSize={14} /></Link>
+    <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-sans)' }}>
+      <AppTopBar>
         <div style={{ display: 'flex', gap: 8 }}>
           <Link href={`/gtm/campaigns/${id}/canvas`} style={{ padding: '7px 14px', borderRadius: 8, background: 'rgba(139,92,246,0.15)', border: '1px solid rgba(139,92,246,0.3)', color: s.violet, fontSize: 12, fontWeight: 700, textDecoration: 'none' }}>Edit canvas</Link>
           <Link href="/gtm/campaigns" style={{ padding: '7px 14px', borderRadius: 8, border: `1px solid ${s.border}`, color: s.muted, fontSize: 12, textDecoration: 'none' }}>← Campaigns</Link>
         </div>
-      </nav>
+      </AppTopBar>
 
       <div style={{ maxWidth: 1000, margin: '0 auto', padding: 'clamp(32px,5vw,60px) clamp(16px,4vw,48px)' }}>
         <div style={{ marginBottom: 28 }}>
@@ -80,7 +80,7 @@ export default async function CampaignDetailPage({ params }: { params: Promise<{
         {/* Canvas preview placeholder */}
         <div style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: 12, padding: '20px', marginBottom: 24 }}>
           <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 12, color: s.muted }}>Campaign canvas</div>
-          <div style={{ background: '#0a0a0c', borderRadius: 8, padding: '24px', textAlign: 'center', color: s.dim, fontSize: 13 }}>
+          <div style={{ background: 'var(--app-surface)', borderRadius: 8, padding: '24px', textAlign: 'center', color: s.dim, fontSize: 13 }}>
             {campaign.canvas ? (
               <div>
                 {campaign.canvas.nodes?.length || 0} nodes · {campaign.canvas.edges?.length || 0} connections

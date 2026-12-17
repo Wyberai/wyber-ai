@@ -9,7 +9,7 @@ const STATUS: Record<string, { label: string; bg: string; text: string; dot: str
   low:      { label: "Low Stock", bg: "#fffbeb", text: "#d97706", dot: "#f59e0b" },
   healthy:  { label: "Healthy",   bg: "#f0fdf4", text: "#16a34a", dot: "#22c55e" },
   overstock:{ label: "Overstock", bg: "#eff6ff", text: "#1d4ed8", dot: "#3b82f6" },
-  dead:     { label: "Dead Stock",bg: "#f8fafc", text: "#64748b", dot: "#94a3b8" },
+  dead:     { label: "Dead Stock",bg: "#f8fafc", text: "#64748b", dot: "#64748b" },
 };
 
 function StatusBadge({ status }: { status: string }) {
@@ -109,7 +109,7 @@ export default function StockPage() {
               </button>
             ))}
             <div style={{ marginLeft: "auto", display: "flex", gap: 6, alignItems: "center" }}>
-              <span style={{ fontSize: 12, color: "#94a3b8" }}>Sort:</span>
+              <span style={{ fontSize: 12, color: "#64748b" }}>Sort:</span>
               {(["cover", "material", "value"] as const).map(s => (
                 <button key={s} onClick={() => setSortBy(s)} style={{ padding: "5px 10px", borderRadius: 6, border: "1px solid", borderColor: sortBy === s ? "#0070f2" : "#e2e8f0", background: sortBy === s ? "#eff6ff" : "#fff", color: sortBy === s ? "#0070f2" : "#64748b", fontSize: 11, cursor: "pointer", textTransform: "capitalize" }}>
                   {s === "cover" ? "Days Cover" : s === "value" ? "Value" : "Material ID"}
@@ -137,27 +137,27 @@ export default function StockPage() {
                     <td style={{ padding: "10px 14px" }}>
                       <div style={{ display: "flex", gap: 4 }}>
                         <span style={{ padding: "2px 6px", background: "#f1f5f9", borderRadius: 4, fontSize: 11, fontWeight: 600, color: "#475569" }}>{m.category}</span>
-                        <span style={{ padding: "2px 6px", background: "#eff6ff", borderRadius: 4, fontSize: 11, color: "#0070f2" }}>{m.warehouse}</span>
+                        <span style={{ padding: "2px 6px", background: "#eff6ff", borderRadius: 4, fontSize: 11, color: "#0058c0" }}>{m.warehouse}</span>
                       </div>
                     </td>
                     <td style={{ padding: "10px 14px", fontWeight: 600, color: m.status === "critical" ? "#dc2626" : "#0f172a" }}>
                       {m.unrestricted.toLocaleString("en-IN")} {m.unit}
                     </td>
-                    <td style={{ padding: "10px 14px", color: "#94a3b8", fontSize: 12, display: isMobile ? "none" : undefined }}>
+                    <td style={{ padding: "10px 14px", color: "#64748b", fontSize: 12, display: isMobile ? "none" : undefined }}>
                       {m.blocked > 0 ? `${m.blocked} blk` : "—"}{m.qualityInspection > 0 ? ` / ${m.qualityInspection} QI` : ""}
                     </td>
                     <td style={{ padding: "10px 14px", color: "#64748b" }}>{m.dailyConsumption}/{m.unit.toLowerCase()}</td>
                     <td style={{ padding: "10px 14px" }}><CoverBar days={m.daysOfCover} /></td>
                     <td style={{ padding: "10px 14px", color: "#64748b", fontSize: 12, display: isMobile ? "none" : undefined }}>
                       {m.reorderPoint} {m.unit}
-                      <div style={{ fontSize: 11, color: "#94a3b8" }}>Safety: {m.safetyStock}</div>
+                      <div style={{ fontSize: 11, color: "#64748b" }}>Safety: {m.safetyStock}</div>
                     </td>
                     <td style={{ padding: "10px 14px", fontWeight: 600, color: "#0f172a" }}>{fmt(m.stockValue)}</td>
                     <td style={{ padding: "10px 14px" }}><StatusBadge status={m.status} /></td>
                   </tr>
                 ))}
                 {filtered.length === 0 && (
-                  <tr><td colSpan={10} style={{ padding: "40px", textAlign: "center", color: "#94a3b8" }}>No materials match this filter</td></tr>
+                  <tr><td colSpan={10} style={{ padding: "40px", textAlign: "center", color: "#64748b" }}>No materials match this filter</td></tr>
                 )}
               </tbody>
             </table>
@@ -187,13 +187,13 @@ export default function StockPage() {
                     <td style={{ padding: "10px 14px", fontWeight: 700, color: "#0f172a" }}>{m.material}</td>
                     <td style={{ padding: "10px 14px", color: "#475569" }}>{m.description.slice(0, 28)}</td>
                     <td style={{ padding: "10px 14px", color: "#64748b" }}>{m.openingStock.toLocaleString("en-IN")} {m.unit}</td>
-                    <td style={{ padding: "10px 14px", color: "#16a34a", fontWeight: 600 }}>+{m.received.toLocaleString("en-IN")} {m.unit}</td>
+                    <td style={{ padding: "10px 14px", color: "#15803d", fontWeight: 600 }}>+{m.received.toLocaleString("en-IN")} {m.unit}</td>
                     <td style={{ padding: "10px 14px", color: "#dc2626", fontWeight: 600 }}>−{m.issued.toLocaleString("en-IN")} {m.unit}</td>
                     <td style={{ padding: "10px 14px", fontWeight: 700, color: "#0f172a" }}>{m.unrestricted.toLocaleString("en-IN")} {m.unit}</td>
                     <td style={{ padding: "10px 14px", fontWeight: 700, color: net >= 0 ? "#16a34a" : "#dc2626" }}>
                       {net >= 0 ? "+" : ""}{net.toFixed(1)} {m.unit}
                     </td>
-                    <td style={{ padding: "10px 14px", fontSize: 11, color: "#94a3b8" }}>
+                    <td style={{ padding: "10px 14px", fontSize: 11, color: "#64748b" }}>
                       {new Date(m.lastMovementDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}
                     </td>
                   </tr>

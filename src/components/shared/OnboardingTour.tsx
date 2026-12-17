@@ -75,24 +75,24 @@ export function OnboardingTour({ isNewUser }: { isNewUser: boolean }) {
 
   return (
     <>
-      <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 10000, backdropFilter: 'blur(2px)' }} onClick={finish} />
+      <div style={{ position: 'fixed', inset: 0, background: 'color-mix(in srgb, var(--app-bg) 65%, transparent)', zIndex: 10000, backdropFilter: 'blur(2px)' }} onClick={finish} />
       {rect && (
-        <div style={{ position: 'fixed', top: rect.top - 6, left: rect.left - 6, width: rect.width + 12, height: rect.height + 12, borderRadius: 10, boxShadow: '0 0 0 9999px rgba(0,0,0,0.65)', border: '2px solid #0EA5E9', zIndex: 10001, pointerEvents: 'none' }} />
+        <div style={{ position: 'fixed', top: rect.top - 6, left: rect.left - 6, width: rect.width + 12, height: rect.height + 12, borderRadius: 10, boxShadow: '0 0 0 9999px color-mix(in srgb, var(--app-bg) 65%, transparent)', border: '2px solid var(--app-accent)', zIndex: 10001, pointerEvents: 'none' }} />
       )}
-      <div style={{ ...cardStyle, zIndex: 10002, width: 320, background: '#111118', border: '1px solid rgba(14,165,233,0.3)', borderRadius: 16, padding: 24, boxShadow: '0 24px 64px rgba(0,0,0,0.6)', fontFamily: 'var(--font-sans)' }}>
+      <div style={{ ...cardStyle, zIndex: 10002, width: 320, background: 'var(--app-surface)', border: '1px solid rgba(14,165,233,0.3)', borderRadius: 16, padding: 24, boxShadow: '0 24px 64px color-mix(in srgb, var(--app-bg) 60%, transparent)', fontFamily: 'var(--font-sans)' }}>
         <div style={{ display: 'flex', gap: 5, marginBottom: 16 }}>
           {STEPS.map((_, i) => (
-            <div key={i} style={{ height: 4, flex: i === step ? 2 : 1, borderRadius: 2, background: i <= step ? '#0EA5E9' : 'rgba(255,255,255,0.1)', transition: 'all 0.3s' }} />
+            <div key={i} style={{ height: 4, flex: i === step ? 2 : 1, borderRadius: 2, background: i <= step ? 'var(--app-accent)' : 'color-mix(in srgb, var(--app-text) 10%, transparent)', transition: 'all 0.3s' }} />
           ))}
         </div>
-        <div style={{ fontSize: 15, fontWeight: 700, color: '#fafafa', marginBottom: 8 }}>{s.title}</div>
-        <div style={{ fontSize: 13, color: '#9aa8bb', lineHeight: 1.6, marginBottom: 20 }}>{s.desc}</div>
+        <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--app-text)', marginBottom: 8 }}>{s.title}</div>
+        <div style={{ fontSize: 13, color: 'var(--app-text-2)', lineHeight: 1.6, marginBottom: 20 }}>{s.desc}</div>
         <div style={{ display: 'flex', gap: 8 }}>
-          {step > 0 && <button onClick={prev} style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: '#8797ab', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>Back</button>}
-          <button onClick={next} style={{ flex: 1, padding: '9px 16px', borderRadius: 8, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+          {step > 0 && <button onClick={prev} style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', background: 'transparent', color: 'var(--app-text-3)', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>Back</button>}
+          <button onClick={next} style={{ flex: 1, padding: '9px 16px', borderRadius: 8, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
             {step === STEPS.length - 1 ? 'Start Building →' : 'Next →'}
           </button>
-          <button onClick={finish} style={{ padding: '8px 10px', borderRadius: 8, border: 'none', background: 'transparent', color: '#8797ab', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>Skip</button>
+          <button onClick={finish} style={{ padding: '8px 10px', borderRadius: 8, border: 'none', background: 'transparent', color: 'var(--app-text-3)', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>Skip</button>
         </div>
       </div>
     </>

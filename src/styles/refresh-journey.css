@@ -1,0 +1,172 @@
+/*
+ * "Anatomy of a build": the pinned 3D scene on /refresh. One named scroll timeline (--j) drives everything.
+ *
+ *   .rf-j            560svh tall, owns the timeline:  view-timeline: --j block
+ *   .rf-j-stick      pinned for the middle of that range (position: sticky), perspective lives here
+ *   .rf-j-scene      the camera: one keyframe animation moves it from flat, to isometric and exploded, around the layers, and back
+ *   --sep            a typed number (@property) the camera animates 0 -> 1 -> 0; every plane reads it for its Z offset, so one
+ *                    animated variable lifts all five layers with no per-plane keyframes
+ *   --hl             a typed number per plane, lights the layer the current chapter is about
+ *   .rf-win          anything that animates only inside its own slice of the journey (--a to --b, as fractions of the pin)
+ *
+ * The pinned part of the timeline is "cover" minus the first and last viewport of scroll. With a 560svh section that is
+ * 15.15% to 84.85% (--S and --W below). Change the height and those two numbers move together.
+ * Fallback: without scroll-driven animation, or with reduced motion, this whole block is hidden and the four-card story shows.
+ */
+@property --sep { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --hl { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --vis { syntax: '<number>'; inherits: false; initial-value: 1; }
+
+.rf .rf-j { display: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rf .rf-j { display: block; --S: 20%; --W: 60%; position: relative; height: 400svh; view-timeline: --j block; }
+    .rf .rf-fallback { display: none; }
+  }
+}
+
+.rf .rf-j-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; perspective: 1900px; perspective-origin: 64% 46%; }
+.rf .rf-j-bg { position: absolute; inset: 0; background-image: linear-gradient(var(--rf-line) 1px, transparent 1px), linear-gradient(90deg, var(--rf-line) 1px, transparent 1px); background-size: 56px 56px; opacity: .55; mask-image: radial-gradient(ellipse 80% 70% at 64% 50%, #000 20%, transparent 75%); }
+
+.rf .rf-win { animation-timeline: --j; animation-fill-mode: both; animation-timing-function: linear; animation-range: cover calc(var(--S) + var(--W) * var(--a)) cover calc(var(--S) + var(--W) * var(--b)); }
+
+/* ---- copy: six chapters stacked in one spot, each fades through its own slice ---- */
+.rf .rf-j-copy { position: absolute; left: var(--rf-gut); top: 50%; width: min(33vw, 470px); height: 340px; margin-top: -170px; z-index: 5; }
+.rf .rf-j-ch { position: absolute; inset: 0; display: grid; align-content: center; gap: 14px; animation-name: rf-ch; }
+.rf .rf-j-ch:first-child { animation-name: rf-ch-first; }
+.rf .rf-j-ch:last-child { animation-name: rf-ch-last; }
+.rf .rf-j-ch .rf-eyebrow { color: var(--rf-blue); }
+.rf .rf-j-ch h3 { font-size: clamp(27px, 3.1vw, 46px); letter-spacing: -.045em; font-weight: 560; line-height: 1.02; }
+.rf .rf-j-ch p:last-child { color: var(--rf-ink2); font-size: clamp(15px, 1.15vw, 17px); max-width: 40ch; }
+@keyframes rf-ch { 0% { opacity: 0; translate: 0 34px; filter: blur(6px); } 16%, 84% { opacity: 1; translate: 0 0; filter: blur(0); } 100% { opacity: 0; translate: 0 -34px; filter: blur(6px); } }
+@keyframes rf-ch-first { 0%, 84% { opacity: 1; translate: 0 0; filter: blur(0); } 100% { opacity: 0; translate: 0 -34px; filter: blur(6px); } }
+@keyframes rf-ch-last { 0% { opacity: 0; translate: 0 34px; filter: blur(6px); } 22%, 100% { opacity: 1; translate: 0 0; filter: blur(0); } }
+
+/* ---- camera ---- */
+.rf .rf-j-cam { position: absolute; left: 64%; top: 50%; width: 560px; height: 350px; margin: -175px 0 0 -280px; transform-style: preserve-3d; }
+.rf .rf-j-scene { position: absolute; inset: 0; transform-style: preserve-3d; animation: rf-cam linear both; animation-timeline: --j; animation-range: cover var(--S) cover calc(var(--S) + var(--W)); }
+@keyframes rf-cam {
+  /* translate3d(dolly) rotateX rotateZ translate3d(-focused layer Z): the last step centres the layer the chapter is about, the first moves the camera toward it */
+  0%, 7% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg) translate3d(0, 0, 0); --sep: 0; animation-timing-function: cubic-bezier(.5, 0, .15, 1); }
+  24% { transform: translate3d(0, 0, -80px) rotateX(56deg) rotateZ(-34deg) translate3d(0, 0, 0); --sep: 1; animation-timing-function: cubic-bezier(.5, 0, .15, 1); }
+  36% { transform: translate3d(0, 0, -40px) rotateX(52deg) rotateZ(-24deg) translate3d(0, 0, 0); --sep: 1; animation-timing-function: cubic-bezier(.5, 0, .15, 1); }
+  42%, 49% { transform: translate3d(0, 0, 380px) rotateX(34deg) rotateZ(-16deg) translate3d(0, 0, 0); --sep: 1; animation-timing-function: cubic-bezier(.5, 0, .15, 1); }
+  54%, 66% { transform: translate3d(0, 0, 420px) rotateX(30deg) rotateZ(-12deg) translate3d(0, 0, -170px); --sep: 1; animation-timing-function: cubic-bezier(.5, 0, .15, 1); }
+  70% { transform: translate3d(0, 0, -40px) rotateX(56deg) rotateZ(-34deg) translate3d(0, 0, 0); --sep: 1; animation-timing-function: cubic-bezier(.5, 0, .15, 1); }
+  76%, 83% { transform: translate3d(0, 0, 420px) rotateX(34deg) rotateZ(-14deg) translate3d(0, 0, 340px); --sep: 1; animation-timing-function: cubic-bezier(.5, 0, .15, 1); }
+  90% { transform: translate3d(0, 0, -60px) rotateX(56deg) rotateZ(-34deg) translate3d(0, 0, 0); --sep: 1; animation-timing-function: cubic-bezier(.5, 0, .15, 1); }
+  100% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg) translate3d(0, 0, 0); --sep: 0; animation-timing-function: cubic-bezier(.5, 0, .15, 1); }
+}
+
+/* ---- planes ---- */
+.rf .rf-plane { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(calc(var(--sep) * var(--z) * 1px)); opacity: var(--vis); translate: 0 calc((1 - var(--vis)) * -90px) calc(var(--hl) * 26px); border-radius: var(--rf-r-md); background: var(--rf-card); border: 1px solid var(--rf-line); box-shadow: 0 0 0 calc(var(--hl) * 2px) var(--rf-blue), 0 36px 70px -34px color-mix(in srgb, var(--rf-ink) 50%, transparent); font: 500 12.5px/1.45 var(--rf-mono); color: var(--rf-ink2); }
+.rf .rf-tag { position: absolute; left: 0; top: -30px; font: 600 11px/1 var(--rf-mono); letter-spacing: .1em; text-transform: uppercase; background: var(--rf-ink); color: var(--rf-paper); padding: 6px 11px; border-radius: 99px; white-space: nowrap; opacity: calc(var(--sep) * 1); }
+.rf .rf-pane-h { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 11px; border-bottom: 1px solid var(--rf-line); color: var(--rf-ink3); font-size: 11.5px; }
+.rf .rf-pane-h b { font: 600 15px/1 var(--rf-display); letter-spacing: -.02em; color: var(--rf-ink); }
+.rf .rf-l1 { animation: rf-hl1 linear both, rf-vis1 linear both; animation-timeline: --j, --j; animation-range: cover var(--S) cover calc(var(--S) + var(--W)); overflow: hidden; }
+.rf .rf-l1 .rf-tag { top: -30px; }
+.rf .rf-l2 { animation: rf-hl2 linear both, rf-vis2 linear both; animation-timeline: --j, --j; animation-range: cover var(--S) cover calc(var(--S) + var(--W)); }
+.rf .rf-l3 { animation: rf-hl3 linear both, rf-vis34 linear both; animation-timeline: --j, --j; animation-range: cover var(--S) cover calc(var(--S) + var(--W)); }
+.rf .rf-l4 { animation: rf-hl4 linear both, rf-vis34 linear both; animation-timeline: --j, --j; animation-range: cover var(--S) cover calc(var(--S) + var(--W)); }
+.rf .rf-l5 { animation: rf-hl5 linear both; animation-timeline: --j; animation-range: cover var(--S) cover calc(var(--S) + var(--W)); }
+@keyframes rf-vis1 { 0%, 38% { --vis: 1; } 42%, 67% { --vis: 0; } 70%, 73% { --vis: 1; } 76%, 84% { --vis: 0; } 88%, 100% { --vis: 1; } }
+@keyframes rf-vis2 { 0%, 38% { --vis: 1; } 42%, 49% { --vis: 0; } 53%, 73% { --vis: 1; } 76%, 84% { --vis: 0; } 88%, 100% { --vis: 1; } }
+@keyframes rf-vis34 { 0%, 73% { --vis: 1; } 76%, 84% { --vis: 0; } 88%, 100% { --vis: 1; } }
+@keyframes rf-hl1 { 0%, 9% { --hl: 1; } 14%, 80% { --hl: 0; } 88%, 100% { --hl: 1; } }
+@keyframes rf-hl2 { 0%, 14% { --hl: 0; } 18%, 26% { --hl: 1; } 30%, 36% { --hl: 0; } 38%, 40% { --hl: 1; } 44%, 50% { --hl: 0; } 54%, 66% { --hl: 1; } 70%, 100% { --hl: 0; } }
+@keyframes rf-hl3 { 0%, 28% { --hl: 0; } 42%, 49% { --hl: 1; } 53%, 100% { --hl: 0; } }
+@keyframes rf-hl4 { 0%, 34% { --hl: 0; } 38%, 42% { --hl: 1; } 46%, 100% { --hl: 0; } }
+@keyframes rf-hl5 { 0%, 68% { --hl: 0; } 74%, 83% { --hl: 1; } 88%, 100% { --hl: 0; } }
+
+/* screens: the real build, running */
+.rf .rf-bar { height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: var(--rf-paper2); border-bottom: 1px solid var(--rf-line); }
+.rf .rf-bar i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--rf-ink) 22%, transparent); }
+.rf .rf-bar span { margin-left: 10px; font-size: 11px; color: var(--rf-ink3); }
+.rf .rf-screen { position: absolute; inset: 30px 0 0 0; overflow: hidden; background: #fff top left / 100% auto no-repeat; }
+.rf .rf-screen iframe { width: 1200px; height: 750px; border: 0; transform: scale(.4667); transform-origin: 0 0; pointer-events: none; background: transparent; }
+
+/* logic */
+.rf .rf-code { margin: 0; padding: 14px 18px; font: 500 12.5px/1.62 var(--rf-mono); color: var(--rf-ink2); white-space: pre; overflow: hidden; }
+.rf .rf-code .k { color: var(--rf-blue); } .rf .rf-code .s { color: var(--rf-ok); } .rf .rf-code .f { color: var(--rf-ink); } .rf .rf-code .c { color: var(--rf-ink3); font-style: italic; } .rf .rf-code .t { color: light-dark(oklch(.48 .12 70), oklch(.8 .12 75)); }
+.rf .rf-swap { display: inline-grid; } .rf .rf-swap > * { grid-area: 1 / 1; }
+.rf .rf-wrong { color: var(--rf-bad); text-decoration: underline wavy var(--rf-bad); text-underline-offset: 3px; animation-name: rf-out; }
+.rf .rf-right { color: var(--rf-ok); animation-name: rf-in; }
+.rf .rf-msg { display: inline-block; margin-left: 12px; padding: 1px 8px; border-radius: 6px; background: color-mix(in srgb, var(--rf-bad) 14%, transparent); color: var(--rf-bad); font-size: 11px; animation-name: rf-msg; }
+.rf .rf-errchip { color: var(--rf-bad); animation-name: rf-chip; }
+@keyframes rf-out { 0%, 30% { opacity: 1; } 55%, 100% { opacity: 0; } }
+@keyframes rf-in { 0%, 40% { opacity: 0; } 62%, 100% { opacity: 1; } }
+@keyframes rf-msg { 0% { opacity: 0; } 10%, 55% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes rf-chip { 0% { opacity: 0; color: var(--rf-bad); } 12%, 50% { opacity: 1; color: var(--rf-bad); } 70%, 100% { opacity: 1; color: var(--rf-ok); } }
+
+/* data */
+.rf .rf-rls { color: var(--rf-ok); border: 1px solid color-mix(in srgb, var(--rf-ok) 40%, transparent); padding: 3px 8px; border-radius: 99px; }
+.rf .rf-grid { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.rf .rf-grid th { text-align: left; font: 500 10.5px/1 var(--rf-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--rf-ink3); padding: 12px 18px 8px; }
+.rf .rf-grid td { padding: 11px 18px; border-top: 1px solid var(--rf-line); color: var(--rf-ink); position: relative; }
+.rf .rf-grid em { font-style: normal; padding: 3px 9px; border-radius: 99px; font: 600 11px/1 var(--rf-mono); background: color-mix(in srgb, var(--rf-ink) 8%, transparent); color: var(--rf-ink2); }
+.rf .rf-grid .rf-s-overdue { background: color-mix(in srgb, var(--rf-bad) 14%, transparent); color: var(--rf-bad); }
+.rf .rf-grid .rf-s-paid, .rf .rf-grid .rf-st-b { background: color-mix(in srgb, var(--rf-ok) 16%, transparent); color: light-dark(oklch(.4 .12 160), oklch(.84 .15 160)); }
+.rf .rf-grid .rf-st-b { position: absolute; left: 18px; top: 50%; translate: 0 -50%; animation-name: rf-in; }
+.rf .rf-grid .rf-st-a { animation-name: rf-out; }
+.rf .rf-grid .rf-hit td { background: color-mix(in srgb, var(--rf-blue) 7%, transparent); }
+
+/* access */
+.rf .rf-roles { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.rf .rf-roles td { padding: 13px 18px; border-bottom: 1px solid var(--rf-line); color: var(--rf-ink); }
+.rf .rf-roles td:nth-child(2) { color: var(--rf-ink3); }
+.rf .rf-roles .rf-y { color: var(--rf-ok); text-align: right; }
+.rf .rf-mini { padding: 14px 18px; font-size: 11.5px; color: var(--rf-ink3); }
+
+/* security */
+.rf .rf-checks { list-style: none; margin: 0; padding: 8px 18px; display: grid; gap: 9px; }
+.rf .rf-checks li { display: flex; gap: 10px; align-items: center; color: var(--rf-ink3); animation: rf-chk linear both; animation-timeline: --j; animation-range: cover calc(var(--S) + var(--W) * (.72 + var(--k) * .02)) cover calc(var(--S) + var(--W) * (.745 + var(--k) * .02)); }
+.rf .rf-checks svg { width: 18px; height: 18px; fill: none; stroke: var(--rf-ok); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: rf-tickd linear both; animation-timeline: --j; animation-range: inherit; }
+@keyframes rf-chk { from { color: var(--rf-ink3); } to { color: var(--rf-ink); } }
+@keyframes rf-tickd { to { stroke-dashoffset: 0; } }
+.rf .rf-sweep { position: absolute; left: 0; right: 0; top: 0; height: 90px; margin-top: -90px; pointer-events: none; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--rf-blue) 26%, transparent)); border-bottom: 2px solid var(--rf-blue); border-radius: var(--rf-r-md) 14px 0 0; animation-name: rf-sweep; }
+@keyframes rf-sweep { 0% { translate: 0 0; opacity: 0; } 6% { opacity: 1; } 94% { opacity: 1; } 100% { translate: 0 440px; opacity: 0; } }
+.rf .rf-verdict { position: absolute; right: 16px; bottom: 14px; font: 600 12px/1 var(--rf-mono); color: var(--rf-ok); border: 1px solid color-mix(in srgb, var(--rf-ok) 45%, transparent); padding: 8px 12px; border-radius: 99px; background: color-mix(in oklch, var(--rf-ok) 10%, var(--rf-card)); animation-name: rf-pop; }
+@keyframes rf-pop { from { opacity: 0; scale: .8; } 30%, 100% { opacity: 1; scale: 1; } }
+
+/* the request: a beam down through every layer and a packet that travels it */
+.rf .rf-beam { position: absolute; left: 279px; top: -165px; width: 2px; height: 680px; background: linear-gradient(to bottom, transparent, var(--rf-blue) 15%, var(--rf-blue) 85%, transparent); transform: rotateX(90deg); animation-name: rf-fade-win; }
+.rf .rf-pkt { position: absolute; left: 273px; top: 168px; width: 14px; height: 14px; border-radius: 50%; background: var(--rf-blue); box-shadow: 0 0 0 7px color-mix(in srgb, var(--rf-blue) 24%, transparent), 0 0 24px 4px color-mix(in srgb, var(--rf-blue) 45%, transparent); animation-name: rf-pkt; }
+@keyframes rf-fade-win { 0% { opacity: 0; } 8%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rf-pkt {
+  0% { transform: translate3d(-150px, -60px, 340px); opacity: 0; }
+  6% { opacity: 1; }
+  25% { transform: translate3d(-60px, -20px, 170px); }
+  45% { transform: translate3d(60px, 20px, -170px); }
+  65% { transform: translate3d(0, 0, 0); }
+  85% { transform: translate3d(-60px, -20px, 170px); opacity: 1; }
+  100% { transform: translate3d(-150px, -60px, 340px); opacity: 0; }
+}
+
+/* ownership chips, then the progress rail */
+.rf .rf-own { position: absolute; left: 64%; bottom: 10svh; translate: -50% 0; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; padding: 0; margin: 0; list-style: none; width: min(640px, 70vw); z-index: 4; }
+.rf .rf-own li { font: 600 14px/1 var(--rf-text); padding: 13px 18px; border-radius: 99px; background: var(--rf-ink); color: var(--rf-paper); animation-name: rf-chip-in; }
+@keyframes rf-chip-in { from { opacity: 0; translate: 0 40px; scale: .85; } 60%, 100% { opacity: 1; translate: 0 0; scale: 1; } }
+.rf .rf-rail { position: absolute; right: var(--rf-gut); top: 50%; height: 140px; margin-top: -70px; width: 2px; background: var(--rf-line); border-radius: 2px; z-index: 6; }
+.rf .rf-rail i { display: block; width: 100%; height: 100%; background: var(--rf-blue); transform-origin: top; animation: rf-rail linear both; animation-timeline: --j; animation-range: cover var(--S) cover calc(var(--S) + var(--W)); }
+@keyframes rf-rail { from { scale: 1 0; } to { scale: 1 1; } }
+
+@media (max-width: 860px) {
+  .rf .rf-j-cam { left: 50%; top: 34%; scale: .52; perspective-origin: 50% 40%; }
+  .rf .rf-j-stick { perspective-origin: 50% 36%; }
+  .rf .rf-j-copy { left: var(--rf-gut); right: var(--rf-gut); width: auto; top: auto; bottom: 3svh; margin: 0; height: 250px; }
+  .rf .rf-j-ch { align-content: end; background: linear-gradient(to top, var(--rf-paper) 72%, transparent); padding-top: 28px; }
+  .rf .rf-own { left: 50%; bottom: auto; top: 58%; }
+  .rf .rf-rail { display: none; }
+}
+
+/* Chapter progress along the bottom edge: six segments that fill as the camera moves through the six chapters. It frames the scene
+   like a widescreen bar and doubles as a progress meter; there is no text in it. */
+.rf .rf-lbx { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; display: flex; gap: 8px; align-items: center; list-style: none; margin: 0; padding: 0 var(--rf-gut); height: 30px; translate: 0 100%; overflow: hidden; background: var(--rf-slab); animation: rf-lbx linear both; animation-timeline: --j; animation-range: cover var(--S) cover calc(var(--S) + var(--W)); }
+@keyframes rf-lbx { 0% { translate: 0 100%; } 5%, 95% { translate: 0 0; } 100% { translate: 0 100%; } }
+.rf .rf-lbx li { flex: 1; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--rf-slab-ink) 22%, transparent); overflow: hidden; }
+.rf .rf-lbx i { display: block; height: 100%; background: var(--rf-slab-ink); transform-origin: left; animation-name: rf-seg; }
+@keyframes rf-seg { from { scale: 0 1; } to { scale: 1 1; } }
+
+/* DEPTH OF FIELD: while the layers are pulled apart, the layer the chapter is about stays sharp and the others soften slightly, like a
+   focus pull. --hl is 1 on the layer in focus; --sep is 0 when the app is whole, so nothing blurs then. */
+.rf .rf-plane { filter: blur(calc((1 - var(--hl)) * var(--sep) * 1.4px)); }

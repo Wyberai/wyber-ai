@@ -97,15 +97,15 @@ export function QueryBuilder({
         <div className="flex items-center gap-2">
           <button
             onClick={onBack}
-            className="p-1 rounded-lg hover:bg-slate-700/50 transition-colors"
+            className="p-1 rounded-lg hover:bg-[color:var(--app-accent-soft)] transition-colors"
           >
-            <ChevronLeft className="w-5 h-5 text-slate-400" />
+            <ChevronLeft className="w-5 h-5 text-[color:var(--app-text-2)]" />
           </button>
-          <h2 className="text-2xl font-bold text-white">Query Builder</h2>
+          <h2 className="text-2xl font-bold text-[color:var(--app-text)]">Query Builder</h2>
         </div>
         <button
           onClick={copyQuery}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-slate-300 hover:text-white transition-all duration-200"
+          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[color:var(--app-accent-soft)] hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] hover:text-[color:var(--app-text)] transition-all duration-200"
         >
           <Copy className="w-4 h-4" />
           <span>Copy</span>
@@ -114,18 +114,18 @@ export function QueryBuilder({
 
       {/* Query Editor */}
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-slate-300">SQL Query</label>
+        <label className="block text-sm font-medium text-[color:var(--app-text-2)]">SQL Query</label>
         <textarea
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           disabled={loading}
           placeholder="Enter your SQL query..."
-          className="w-full h-48 px-4 py-3 rounded-lg bg-slate-800/50 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono text-sm disabled:opacity-50 transition-colors"
+          className="w-full h-48 px-4 py-3 rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] text-[color:var(--app-text)] placeholder-[color:var(--app-text-3)] focus:outline-none focus:border-cyan-500 font-mono text-sm disabled:opacity-50 transition-colors"
         />
-        <div className="flex items-center justify-between text-xs text-slate-400">
+        <div className="flex items-center justify-between text-xs text-[color:var(--app-text-2)]">
           <span>{query.length} characters</span>
           <div className="flex items-center gap-2">
-            <p className="text-xs text-slate-500">Only SELECT, INSERT, UPDATE, DELETE allowed</p>
+            <p className="text-xs text-[color:var(--app-text-3)]">Only SELECT, INSERT, UPDATE, DELETE allowed</p>
           </div>
         </div>
       </div>
@@ -135,7 +135,7 @@ export function QueryBuilder({
         <button
           onClick={executeQuery}
           disabled={loading || !query.trim()}
-          className="flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg hover:shadow-cyan-500/20"
+          className="flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-[color:var(--app-text)] font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg hover:shadow-cyan-500/20"
         >
           <Play className="w-5 h-5" />
           <span>{loading ? 'Executing...' : 'Execute Query'}</span>
@@ -145,10 +145,10 @@ export function QueryBuilder({
       {/* Error Alert */}
       {error && (
         <div className="flex items-start gap-3 p-4 rounded-lg bg-red-500/10 border border-red-500/30">
-          <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="w-5 h-5 text-[color:var(--app-bad)] flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-semibold text-red-200 mb-1">Query Error</h3>
-            <p className="text-red-200 text-sm">{error}</p>
+            <h3 className="font-semibold text-[color:var(--app-bad)] mb-1">Query Error</h3>
+            <p className="text-[color:var(--app-bad)] text-sm">{error}</p>
           </div>
         </div>
       )}
@@ -159,8 +159,8 @@ export function QueryBuilder({
           {/* Results Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-green-400" />
-              <span className="text-sm font-medium text-slate-300">
+              <CheckCircle2 className="w-5 h-5 text-[color:var(--app-ok)]" />
+              <span className="text-sm font-medium text-[color:var(--app-text-2)]">
                 {result.rowCount} rows returned {executionTime && `in ${executionTime}ms`}
               </span>
             </div>
@@ -168,14 +168,14 @@ export function QueryBuilder({
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => exportResults('csv')}
-                  className="flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-slate-300 hover:text-white text-sm transition-colors"
+                  className="flex items-center gap-2 px-3 py-1 rounded-lg bg-[color:var(--app-accent-soft)] hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] hover:text-[color:var(--app-text)] text-sm transition-colors"
                 >
                   <Download className="w-4 h-4" />
                   CSV
                 </button>
                 <button
                   onClick={() => exportResults('json')}
-                  className="flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-slate-300 hover:text-white text-sm transition-colors"
+                  className="flex items-center gap-2 px-3 py-1 rounded-lg bg-[color:var(--app-accent-soft)] hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] hover:text-[color:var(--app-text)] text-sm transition-colors"
                 >
                   <Download className="w-4 h-4" />
                   JSON
@@ -186,15 +186,15 @@ export function QueryBuilder({
 
           {/* Results Table */}
           {result.rows.length > 0 ? (
-            <div className="rounded-lg bg-slate-800/40 border border-slate-700 overflow-hidden">
+            <div className="rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-slate-700 bg-slate-800/50">
+                    <tr className="border-b border-[color:var(--app-line-2)] bg-[color:var(--app-raised)]">
                       {Object.keys(result.rows[0]).map(key => (
                         <th
                           key={key}
-                          className="px-4 py-3 text-left text-slate-300 font-semibold whitespace-nowrap"
+                          className="px-4 py-3 text-left text-[color:var(--app-text-2)] font-semibold whitespace-nowrap"
                         >
                           {key}
                         </th>
@@ -205,12 +205,12 @@ export function QueryBuilder({
                     {result.rows.map((row, idx) => (
                       <tr
                         key={idx}
-                        className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors"
+                        className="border-b border-[color:var(--app-line-2)] hover:bg-[color:var(--app-accent-soft)] transition-colors"
                       >
                         {Object.values(row).map((value, colIdx) => (
                           <td
                             key={colIdx}
-                            className="px-4 py-3 text-slate-300 whitespace-nowrap overflow-hidden text-ellipsis max-w-xs"
+                            className="px-4 py-3 text-[color:var(--app-text-2)] whitespace-nowrap overflow-hidden text-ellipsis max-w-xs"
                           >
                             {renderValue(value)}
                           </td>
@@ -222,7 +222,7 @@ export function QueryBuilder({
               </div>
             </div>
           ) : (
-            <div className="text-center py-8 text-slate-400">
+            <div className="text-center py-8 text-[color:var(--app-text-2)]">
               Query executed successfully, but no rows were returned.
             </div>
           )}
@@ -234,11 +234,11 @@ export function QueryBuilder({
 
 function renderValue(value: any): React.ReactNode {
   if (value === null || value === undefined) {
-    return <span className="text-slate-500 italic">null</span>
+    return <span className="text-[color:var(--app-text-3)] italic">null</span>
   }
 
   if (typeof value === 'object') {
-    return <code className="text-xs text-cyan-300">{JSON.stringify(value).slice(0, 50)}</code>
+    return <code className="text-xs text-[color:var(--app-accent)]">{JSON.stringify(value).slice(0, 50)}</code>
   }
 
   return <span>{String(value).slice(0, 100)}</span>

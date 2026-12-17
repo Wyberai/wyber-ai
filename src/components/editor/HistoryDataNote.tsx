@@ -19,7 +19,7 @@ export function HistoryDataNote({ projectId }: { projectId: string }) {
       Restoring a version brings back your app&apos;s <b>files</b> only. The data your customers entered in your database stays as it is.{' '}
       {info.count > 0 ? `You have ${plural(info.count, 'data snapshot')} that can put it back as it was. ` : 'Take a data snapshot first if you may want to go back. '}
       <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'cloud' }))}
-        style={{ background: 'none', border: 'none', padding: 0, color: 'var(--accent, #38bdf8)', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>Open data snapshots</button>
+        style={{ background: 'none', border: 'none', padding: 0, color: 'var(--accent, var(--app-accent))', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>Open data snapshots</button>
     </div>
   )
 }

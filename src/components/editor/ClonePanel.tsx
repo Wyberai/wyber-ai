@@ -71,9 +71,9 @@ export function ClonePanel({ onClose }: { onClose?: () => void }) {
         placeholder="stripe.com/pricing"
         style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--bg-surface)', color: 'var(--text-primary)', fontSize: 13, outline: 'none', fontFamily: 'inherit', marginBottom: 10 }}
       />
-      {error && <div style={{ fontSize: 11, color: '#ef4444', marginBottom: 8 }}>{error}</div>}
+      {error && <div style={{ fontSize: 11, color: 'var(--app-bad)', marginBottom: 8 }}>{error}</div>}
       <button onClick={clone} disabled={!url.trim() || loading}
-        style={{ width: '100%', padding: '9px', borderRadius: 8, border: 'none', background: url.trim() && !loading ? 'var(--accent)' : 'var(--bg-elevated)', color: url.trim() && !loading ? '#fff' : 'var(--text-muted)', fontSize: 13, fontWeight: 700, cursor: url.trim() && !loading ? 'pointer' : 'not-allowed', fontFamily: 'inherit' }}>
+        style={{ width: '100%', padding: '9px', borderRadius: 8, border: 'none', background: url.trim() && !loading ? 'var(--accent)' : 'var(--bg-elevated)', color: url.trim() && !loading ? 'var(--app-on-solid)' : 'var(--text-muted)', fontSize: 13, fontWeight: 700, cursor: url.trim() && !loading ? 'pointer' : 'not-allowed', fontFamily: 'inherit' }}>
         {loading ? t('cloneCloning') : t('cloneButton')}
       </button>
       <div style={{ marginTop: 16, fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6 }}>

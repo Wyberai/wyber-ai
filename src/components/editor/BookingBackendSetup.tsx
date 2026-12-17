@@ -20,10 +20,10 @@ const FIELDS: { name: keyof typeof EMPTY; label: string; hint: string; secret: b
   { name: 'MAIL_FROM', label: 'Send emails from', hint: 'Optional. An address Resend lets you send from.', secret: false, optional: true },
 ];
 
-const box = { marginBottom: 16, padding: 14, borderRadius: 10, border: '1px solid rgba(255,255,255,0.12)', fontSize: 12.5, lineHeight: 1.55, color: '#c4c4d0' } as const;
-const input = { width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.14)', background: '#1a1a24', color: '#f0f0f5', fontSize: 13, marginTop: 4 } as const;
+const box = { marginBottom: 16, padding: 14, borderRadius: 10, border: '1px solid var(--sg-line)', fontSize: 12.5, lineHeight: 1.55, color: 'var(--app-text-2)' } as const;
+const input = { width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 7, border: '1px solid color-mix(in srgb, var(--app-text) 14%, transparent)', background: 'var(--app-raised)', color: 'var(--app-text)', fontSize: 13, marginTop: 4 } as const;
 const button = (enabled: boolean) => ({ padding: '9px 14px', borderRadius: 8, border: 'none', background: '#3ecf8e', color: '#06281c', fontSize: 13, fontWeight: 700, cursor: enabled ? 'pointer' : 'not-allowed', opacity: enabled ? 1 : 0.5 }) as const;
-const faint = { color: '#8b8b9a', fontSize: 12 } as const;
+const faint = { color: 'var(--app-text-3)', fontSize: 12 } as const;
 
 export function BookingBackendSetup({ projectId }: { projectId: string }) {
   const [status, setStatus] = useState<Status | null>(null);
@@ -77,13 +77,13 @@ export function BookingBackendSetup({ projectId }: { projectId: string }) {
   if (!status || status.state === 'off' || status.state === 'not-connected') return null;
   if (!open) return (
     <button type="button" onClick={() => setOpen(true)} style={{ ...box, width: '100%', textAlign: 'left', background: 'none', cursor: 'pointer' }}>
-      <strong style={{ color: '#f0f0f5' }}>Set up a booking backend (trial)</strong>
+      <strong style={{ color: 'var(--app-text)' }}>Set up a booking backend (trial)</strong>
       <span style={{ display: 'block', ...faint }}>Bookings, test payments and invoices in your own Supabase.</span>
     </button>
   );
 
   const problemBox = problem && (
-    <div role="alert" style={{ color: '#fca5a5', marginTop: 8 }}>
+    <div role="alert" style={{ color: 'var(--app-bad)', marginTop: 8 }}>
       {problem}
       {finished.length > 0 && <div>Already added before it stopped: {finished.join(', ')}. It is safe to run the setup again.</div>}
     </div>
@@ -91,7 +91,7 @@ export function BookingBackendSetup({ projectId }: { projectId: string }) {
 
   return (
     <section aria-label="Booking backend setup" style={box}>
-      <strong style={{ color: '#f0f0f5' }}>Booking backend (trial)</strong>
+      <strong style={{ color: 'var(--app-text)' }}>Booking backend (trial)</strong>
       {status.state === 'no-setup-access' ? (
         <p style={{ margin: '8px 0 0' }}>This project was connected with its public key only, so WyberAi cannot set anything up in it. To use the trial, disconnect, then choose “Connect with Supabase”.</p>
       ) : (<>
@@ -99,19 +99,19 @@ export function BookingBackendSetup({ projectId }: { projectId: string }) {
         <p style={{ margin: '6px 0' }}><strong>Setting up the database does not change your app.</strong> After it, you can add booking screens that use it.</p>
 
         {status.tables.status === 'taken' ? (
-          <p role="alert" style={{ color: '#fca5a5' }}>This database already has its own tables named {status.tables.names.join(', ')}. Nothing will be changed. Use an empty Supabase project.</p>
+          <p role="alert" style={{ color: 'var(--app-bad)' }}>This database already has its own tables named {status.tables.names.join(', ')}. Nothing will be changed. Use an empty Supabase project.</p>
         ) : (<>
           {status.tables.status === 'installed' && (
             <div style={{ margin: '8px 0' }}>
-              <div role="status" style={{ color: '#86efac' }}>{justInstalled ? 'Setup finished: tables, private keys and two payment functions.' : 'The booking tables are in this database. This does not show whether the keys and payment functions are in place.'}</div>
+              <div role="status" style={{ color: 'var(--app-ok)' }}>{justInstalled ? 'Setup finished: tables, private keys and two payment functions.' : 'The booking tables are in this database. This does not show whether the keys and payment functions are in place.'}</div>
               <p style={{ margin: '8px 0 4px' }}>In Razorpay, in <strong>Test mode</strong>, add a webhook with this address, your webhook secret and the event <code>order.paid</code>:</p>
-              <code style={{ display: 'block', wordBreak: 'break-all', background: '#1a1a24', padding: 8, borderRadius: 6 }}>{status.webhookUrl}</code>
+              <code style={{ display: 'block', wordBreak: 'break-all', background: 'var(--app-raised)', padding: 8, borderRadius: 6 }}>{status.webhookUrl}</code>
               <label style={{ display: 'block', marginTop: 12 }}>Who runs the business?
                 <span style={{ display: 'block', ...faint }}>The email of an account that has already signed up in your Supabase project. That person can see all bookings and manage services.</span>
                 <input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="off" style={input} />
               </label>
               <button type="button" onClick={addOwner} disabled={busy || !email.trim()} style={{ ...button(!busy && !!email.trim()), marginTop: 8 }}>Make this person the business owner</button>
-              {ownerAdded && <div role="status" style={{ color: '#86efac', marginTop: 6 }}>{ownerAdded} can now manage the business.</div>}
+              {ownerAdded && <div role="status" style={{ color: 'var(--app-ok)', marginTop: 6 }}>{ownerAdded} can now manage the business.</div>}
             </div>
           )}
           {status.tables.status === 'installed' && <BookingScreens projectId={projectId} />}

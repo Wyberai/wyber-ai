@@ -41,11 +41,11 @@ export function ExitReturn({ projectId, projectName }: { projectId: string; proj
     if (picker.current) picker.current.value = ''
   }
 
-  const btn = { padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: '#f0f0f5', fontSize: 12.5, fontWeight: 600, cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.6 : 1 } as const
+  const btn = { padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: 'var(--app-text)', fontSize: 12.5, fontWeight: 600, cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.6 : 1 } as const
   return (
     <div style={{ border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: 14, marginBottom: 16 }}>
-      <div style={{ fontSize: 13, fontWeight: 700, color: '#f0f0f5', marginBottom: 4 }}>Take it with you, bring it back</div>
-      <div style={{ fontSize: 12, color: '#8b8b9a', lineHeight: 1.5, marginBottom: 10 }}>
+      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--app-text)', marginBottom: 4 }}>Take it with you, bring it back</div>
+      <div style={{ fontSize: 12, color: 'var(--app-text-3)', lineHeight: 1.5, marginBottom: 10 }}>
         One file with your app and all your records. Import it into any WyberAi project later, or run it yourself. Coming back only adds records to empty tables. It never changes what is already there.
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -53,8 +53,8 @@ export function ExitReturn({ projectId, projectName }: { projectId: string; proj
         <button disabled={!!busy} onClick={() => picker.current?.click()} style={btn}>Bring my data back</button>
         <input ref={picker} type="file" accept=".zip,application/zip" style={{ display: 'none' }} onChange={e => back(e.target.files?.[0])} />
       </div>
-      {(busy || message) && <div role="status" style={{ fontSize: 12, color: '#8b8b9a', marginTop: 10 }}>{message}</div>}
-      {error && <div role="alert" style={{ fontSize: 12, color: '#f87171', marginTop: 10 }}>{error}</div>}
+      {(busy || message) && <div role="status" style={{ fontSize: 12, color: 'var(--app-text-3)', marginTop: 10 }}>{message}</div>}
+      {error && <div role="alert" style={{ fontSize: 12, color: 'var(--app-bad)', marginTop: 10 }}>{error}</div>}
       {reports && reports.length > 0 && (
         <ul style={{ margin: '10px 0 0', padding: 0, listStyle: 'none', fontSize: 12, color: '#c9c9d6', lineHeight: 1.6 }}>
           {reports.map(r => <li key={r.table}><strong>{r.table}</strong>: {r.added} of {r.wanted}{r.note ? `. ${r.note}` : ''}</li>)}

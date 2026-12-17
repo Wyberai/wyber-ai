@@ -119,24 +119,24 @@ export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
     {unsaved > 0 && (
-      <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '5px 10px', background: '#14202e', color: '#e8eef7', fontSize: 12 }}>
+      <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '5px 10px', background: 'var(--app-raised)', color: 'var(--app-text)', fontSize: 12 }}>
         <span role="status" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={previewError ?? undefined}>
           Unsaved edits in {unsaved} file{unsaved === 1 ? '' : 's'}
-          {previewError ? <span style={{ color: '#fca5a5' }}> · this does not build yet: {errorHeadline(previewError, 90)}</span> : null}
+          {previewError ? <span style={{ color: 'var(--app-bad)' }}> · this does not build yet: {errorHeadline(previewError, 90)}</span> : null}
         </span>
         <span style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
         <button type="button" onClick={() => revert(unsavedPaths(useEditorStore.getState().files))} disabled={saving} title="Put every unsaved file back as it was"
-          style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(232,238,247,.3)', background: 'transparent', color: '#e8eef7', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Revert all</button>
+          style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(232,238,247,.3)', background: 'transparent', color: 'var(--app-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Revert all</button>
         {activeFile && file?.isDirty && baselines.has(activeFile) ? (
           <button type="button" onClick={() => setShowDiff(d => !d)} title="Compare this file with how it was before you typed"
-            style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(232,238,247,.3)', background: showDiff ? 'rgba(232,238,247,.15)' : 'transparent', color: '#e8eef7', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{showDiff ? 'Back to editor' : 'View changes'}</button>
+            style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(232,238,247,.3)', background: showDiff ? 'rgba(232,238,247,.15)' : 'transparent', color: 'var(--app-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{showDiff ? 'Back to editor' : 'View changes'}</button>
         ) : null}
         {activeFile && file?.isDirty ? (
           <button type="button" onClick={() => revert([activeFile])} disabled={saving} title="Put this file back as it was"
-            style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(232,238,247,.3)', background: 'transparent', color: '#e8eef7', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Revert file</button>
+            style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(232,238,247,.3)', background: 'transparent', color: 'var(--app-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Revert file</button>
         ) : null}
         <button type="button" onClick={() => void save()} disabled={saving || isGenerating} title="Save (Ctrl+S)"
-          style={{ padding: '3px 12px', borderRadius: 6, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 12, fontWeight: 700, cursor: saving || isGenerating ? 'default' : 'pointer', opacity: saving || isGenerating ? 0.6 : 1 }}>
+          style={{ padding: '3px 12px', borderRadius: 6, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, cursor: saving || isGenerating ? 'default' : 'pointer', opacity: saving || isGenerating ? 0.6 : 1 }}>
           {saving ? 'Saving…' : isGenerating ? 'Wait for the build' : previewError ? 'Save anyway' : 'Save'}
         </button>
         </span>
@@ -179,7 +179,7 @@ export function CodeEditor({ readOnly = false }: { readOnly?: boolean } = {}) {
           colors: {
             'editor.background': '#141416',
             'editor.foreground': '#eeffff',
-            'editor.lineHighlightBackground': '#14202e',
+            'editor.lineHighlightBackground': 'var(--app-raised)',
             'editorLineNumber.foreground': '#2e2e50',
             'editorLineNumber.activeForeground': '#5555aa',
             'editor.selectionBackground': '#3d3d6680',

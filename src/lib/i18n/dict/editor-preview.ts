@@ -110,6 +110,8 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     emptyPreviewTitle: 'Your preview will appear here',
     emptyPreviewDesc: 'Describe what you want to build in the chat, and your app appears here automatically',
 
+    openingAppLabel: 'Opening your app…',
+
     // Full-screen / pill overlays
     buildingYourAppLabel: 'Building your app…',
     updatingPreviewLabel: 'Updating preview…',
@@ -218,6 +220,8 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     emptyPreviewTitle: 'आपका प्रीव्यू यहां दिखेगा',
     emptyPreviewDesc: 'चैट में बताएं कि आप क्या बनाना चाहते हैं, आपका ऐप यहां अपने आप दिखेगा',
 
+    openingAppLabel: 'आपका ऐप खुल रहा है…',
+
     buildingYourAppLabel: 'आपका ऐप बन रहा है…',
     updatingPreviewLabel: 'प्रीव्यू अपडेट हो रहा है…',
 
@@ -322,6 +326,8 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
 
     emptyPreviewTitle: 'ನಿಮ್ಮ ಪ್ರಿವ್ಯೂ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ',
     emptyPreviewDesc: 'ಚಾಟ್‌ನಲ್ಲಿ ನೀವು ಏನನ್ನು ಬಿಲ್ಡ್ ಮಾಡಲು ಬಯಸುತ್ತೀರೋ ಅದನ್ನು ವಿವರಿಸಿ, ನಿಮ್ಮ ಆ್ಯಪ್ ಇಲ್ಲಿ ತಾನಾಗಿಯೇ ಕಾಣಿಸುತ್ತದೆ',
+
+    openingAppLabel: 'ನಿಮ್ಮ ಆ್ಯಪ್ ತೆರೆಯುತ್ತಿದೆ…',
 
     buildingYourAppLabel: 'ನಿಮ್ಮ ಆ್ಯಪ್ ಬಿಲ್ಡ್ ಆಗುತ್ತಿದೆ…',
     updatingPreviewLabel: 'ಪ್ರಿವ್ಯೂ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತಿದೆ…',
@@ -428,6 +434,8 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     emptyPreviewTitle: 'మీ ప్రివ్యూ ఇక్కడ కనిపిస్తుంది',
     emptyPreviewDesc: 'చాట్‌లో మీరు ఏమి బిల్డ్ చేయాలనుకుంటున్నారో వివరించండి, మీ యాప్ ఇక్కడ ఆటోమేటిగ్గా కనిపిస్తుంది',
 
+    openingAppLabel: 'మీ యాప్ తెరుచుకుంటోంది…',
+
     buildingYourAppLabel: 'మీ యాప్ బిల్డ్ అవుతోంది…',
     updatingPreviewLabel: 'ప్రివ్యూ అప్‌డేట్ అవుతోంది…',
 
@@ -532,6 +540,8 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
 
     emptyPreviewTitle: 'உங்கள் ப்ரிவியூ இங்கே தோன்றும்',
     emptyPreviewDesc: 'சாட்டில் நீங்கள் என்ன பில்ட் செய்ய விரும்புகிறீர்கள் என்பதை விவரிக்கவும், உங்கள் ஆப் இங்கே தானாகவே தோன்றும்',
+
+    openingAppLabel: 'உங்கள் ஆப் திறக்கப்படுகிறது…',
 
     buildingYourAppLabel: 'உங்கள் ஆப் பில்ட் ஆகிறது…',
     updatingPreviewLabel: 'ப்ரிவியூ அப்டேட் ஆகிறது…',

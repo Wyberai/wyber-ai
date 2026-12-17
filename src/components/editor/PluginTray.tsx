@@ -31,7 +31,7 @@ export function PluginTray({ phone, projectId, onAsk }: { phone: boolean; projec
                     <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--ide-text)' }}>{p.name}</span>
                     <span style={{ display: 'block', fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.35 }}>{p.does}</span>
                   </span>
-                  <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 999, border: '1px solid var(--ide-border)', color: p.how === 'Your key' || p.how === 'AI adds it' ? 'var(--ide-text2)' : '#0EA5E9' }}>{p.how}</span>
+                  <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 999, border: '1px solid var(--ide-border)', color: p.how === 'Your key' || p.how === 'AI adds it' ? 'var(--ide-text2)' : 'var(--app-accent)' }}>{p.how}</span>
                 </button>
               ))}
             </div>

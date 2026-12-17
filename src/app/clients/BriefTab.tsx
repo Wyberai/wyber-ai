@@ -73,7 +73,7 @@ export function BriefTab({ ctx }: { ctx: Ctx }) {
         <div style={sectionTitle}>Intake link</div>
         {!client.brief_token ? (
           <>
-            <p style={{ fontSize: 13, color: '#9aa8bb', lineHeight: 1.6, margin: '0 0 10px', maxWidth: 560 }}>Skip the first call. Send your client a link with ten short questions. Their answers land here, and one click turns them into the first build.</p>
+            <p style={{ fontSize: 13, color: 'var(--app-text-2)', lineHeight: 1.6, margin: '0 0 10px', maxWidth: 560 }}>Skip the first call. Send your client a link with ten short questions. Their answers land here, and one click turns them into the first build.</p>
             {can && (
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                 <button type="button" onClick={() => createLink(false)} style={primaryBtn}>Create intake link</button>
@@ -83,7 +83,7 @@ export function BriefTab({ ctx }: { ctx: Ctx }) {
           </>
         ) : (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <code style={{ fontSize: 12, color: '#9aa8bb', background: '#0a1018', border: '1px solid #14202e', borderRadius: 7, padding: '7px 10px', overflowWrap: 'anywhere' }}>{link.replace(/^https?:\/\//, '')}</code>
+            <code style={{ fontSize: 12, color: 'var(--app-text-2)', background: 'var(--app-surface)', border: '1px solid var(--app-line)', borderRadius: 7, padding: '7px 10px', overflowWrap: 'anywhere' }}>{link.replace(/^https?:\/\//, '')}</code>
             <button type="button" onClick={() => copy(link, 'Intake link copied')} style={ghostBtn}>Copy</button>
             {can && client.contact_email && <button type="button" onClick={resend} style={ghostBtn}>Email it to the client</button>}
             <a href={link} target="_blank" rel="noreferrer" style={{ ...ghostBtn, textDecoration: 'none' }}>Open</a>
@@ -93,7 +93,7 @@ export function BriefTab({ ctx }: { ctx: Ctx }) {
         )}
       </div>
 
-      {client.brief_token && !answers && <div style={{ fontSize: 13, color: '#8797ab' }}>Waiting for your client to fill it in. You will get an email when they do.</div>}
+      {client.brief_token && !answers && <div style={{ fontSize: 13, color: 'var(--app-text-3)' }}>Waiting for your client to fill it in. You will get an email when they do.</div>}
 
       {answers && (
         <div>
@@ -101,8 +101,8 @@ export function BriefTab({ ctx }: { ctx: Ctx }) {
           <dl style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
             {QUESTIONS.filter(q => answers[q.id]).map(q => (
               <div key={q.id}>
-                <dt style={{ fontSize: 12, color: '#8797ab' }}>{q.label}</dt>
-                <dd style={{ margin: '2px 0 0', fontSize: 14, color: '#e8eef7', lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{answers[q.id]}</dd>
+                <dt style={{ fontSize: 12, color: 'var(--app-text-3)' }}>{q.label}</dt>
+                <dd style={{ margin: '2px 0 0', fontSize: 14, color: 'var(--app-text)', lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{answers[q.id]}</dd>
               </div>
             ))}
           </dl>
@@ -110,7 +110,7 @@ export function BriefTab({ ctx }: { ctx: Ctx }) {
             {can && <button type="button" disabled={busy} onClick={buildFromBrief} style={primaryBtn}>{busy ? 'Starting…' : 'Build from this brief'}</button>}
             <button type="button" onClick={() => copy(briefToPrompt(client.name, answers), 'Build prompt copied')} style={ghostBtn}>Copy as a build prompt</button>
           </div>
-          <div style={{ fontSize: 11, color: '#5d6d82', marginTop: 8 }}>Starting a build uses credits, like any build. It is added to this client automatically.</div>
+          <div style={{ fontSize: 11, color: 'var(--app-text-3)', marginTop: 8 }}>Starting a build uses credits, like any build. It is added to this client automatically.</div>
         </div>
       )}
     </div>

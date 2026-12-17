@@ -24,7 +24,7 @@ function Chips({ items, color = 'var(--ide-text2)' }: { items: string[]; color?:
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
       {items.map(x => (
-        <span key={x} style={{ fontSize: 12, color, background: 'var(--bg-base, #0d0e12)', border: '1px solid var(--ide-border)', borderRadius: 5, padding: '2px 8px' }}>{x}</span>
+        <span key={x} style={{ fontSize: 12, color, background: 'var(--bg-base, var(--app-surface))', border: '1px solid var(--ide-border)', borderRadius: 5, padding: '2px 8px' }}>{x}</span>
       ))}
     </div>
   )
@@ -43,7 +43,7 @@ export function ThreatModelCard() {
     + tm.externalCalls.length + tm.sensitiveSinks.length + tm.secretFindings.length
 
   return (
-    <div style={{ borderRadius: 10, border: '1px solid var(--ide-border)', background: 'var(--bg-surface, #16181d)', overflow: 'hidden' }}>
+    <div style={{ borderRadius: 10, border: '1px solid var(--ide-border)', background: 'var(--bg-surface, var(--app-surface))', overflow: 'hidden' }}>
       <button
         onClick={() => setOpen(v => !v)}
         style={{
@@ -52,8 +52,8 @@ export function ThreatModelCard() {
         }}
       >
         <span style={{
-          width: 18, height: 18, borderRadius: 5, background: `${sentinel.color}22`,
-          border: `1px solid ${sentinel.color}55`, color: sentinel.color, fontSize: 12, fontWeight: 800,
+          width: 18, height: 18, borderRadius: 5, background: `color-mix(in srgb, ${sentinel.color} 13%, transparent)`,
+          border: `1px solid color-mix(in srgb, ${sentinel.color} 33%, transparent)`, color: sentinel.color, fontSize: 12, fontWeight: 800,
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
         }}>{sentinel.name.charAt(0)}</span>
         <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ide-text)', flex: 1 }}>
@@ -68,7 +68,7 @@ export function ThreatModelCard() {
           </div>
           {tm.secretFindings.length > 0 && (
             <Section title={`${t('secretsInClientCode')} (${tm.secretFindings.length})`}>
-              <Chips items={tm.secretFindings.map(s => `${s.name} — ${s.file}`)} color="#F0524B" />
+              <Chips items={tm.secretFindings.map(s => `${s.name} — ${s.file}`)} color="var(--app-bad)" />
             </Section>
           )}
           {tm.supabaseTables.length > 0 && (
@@ -98,7 +98,7 @@ export function ThreatModelCard() {
           )}
           {tm.sensitiveSinks.length > 0 && (
             <Section title={`${t('sinksWorthLook')} (${tm.sensitiveSinks.length})`}>
-              <Chips items={[...new Set(tm.sensitiveSinks.map(s => `${s.kind} — ${s.file}`))]} color="#F5A623" />
+              <Chips items={[...new Set(tm.sensitiveSinks.map(s => `${s.kind} — ${s.file}`))]} color="var(--app-warn)" />
             </Section>
           )}
           {tm.localStorageKeys.length > 0 && (

@@ -78,18 +78,18 @@ const IcoCheck  = ({ size = 18, color = 'currentColor' }: { size?: number; color
     <polyline points="20 6 9 17 4 12"/>
   </svg>
 
-const IcoCheckSm = ({ color = '#22c55e' }: { color?: string }) =>
+const IcoCheckSm = ({ color = 'var(--app-ok)' }: { color?: string }) =>
   <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
     <path d="M2 6l3 3 5-5" stroke={color} strokeWidth="1.8" strokeLinecap="round"/>
   </svg>
 
-const IcoX = ({ color = '#ef4444' }: { color?: string }) =>
+const IcoX = ({ color = 'var(--app-bad)' }: { color?: string }) =>
   <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
     <path d="M2 2l8 8M10 2l-8 8" stroke={color} strokeWidth="1.8" strokeLinecap="round"/>
   </svg>
 
 const IcoSpinner = () =>
-  <div style={{ width: 9, height: 9, border: '1.5px solid rgba(255,255,255,0.2)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+  <div style={{ width: 9, height: 9, border: '1.5px solid color-mix(in srgb, var(--app-text) 20%, transparent)', borderTopColor: 'var(--app-accent)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
 
 // ─── Brand logos via Logo.dev ────────────────────────────────────────────────
 
@@ -112,7 +112,7 @@ const TOOL_DOMAINS: Record<string, string> = {
 function ToolIcon({ toolId, logoUrl, size = 24 }: { toolId?: string; logoUrl?: string; size?: number }) {
   const domain = toolId ? TOOL_DOMAINS[toolId.toLowerCase()] : null
   const src = logoUrl || (domain ? `https://img.logo.dev/${domain}?token=pk_X4yCW7j3RwCjVnhfq2UWNw&size=64&format=webp` : null)
-  if (!src) return <IcoTool size={size * 0.8} color="#8797ab" />
+  if (!src) return <IcoTool size={size * 0.8} color="var(--app-text-3)" />
   return (
     <img
       src={src}
@@ -127,21 +127,21 @@ function ToolIcon({ toolId, logoUrl, size = 24 }: { toolId?: string; logoUrl?: s
 // ─── Node styles ─────────────────────────────────────────────────────────────
 
 const NODE_META: Record<WyberNodeType, { color: string; bg: string; label: string; helpText: string; Icon: React.FC<{ size?: number; color?: string }> }> = {
-  trigger:   { color: '#0EA5E9', bg: 'rgba(14,165,233,0.08)',  label: 'When this starts', helpText: 'How and when this agent begins running', Icon: IcoZap },
-  aiagent:   { color: '#a78bfa', bg: 'rgba(139,92,246,0.08)', label: 'AI Step',           helpText: 'WyberCode reads inputs and decides what to do', Icon: IcoBrain },
-  tool:      { color: '#34d399', bg: 'rgba(16,185,129,0.08)', label: 'Use a tool',        helpText: 'Connect to an external app (Gmail, Slack, etc.)', Icon: IcoTool },
-  condition: { color: '#f59e0b', bg: 'rgba(245,158,11,0.08)', label: 'Decision point',    helpText: 'Take different paths based on a condition', Icon: IcoDiamond },
-  output:    { color: '#22c55e', bg: 'rgba(34,197,94,0.08)',  label: 'Final result',      helpText: 'What the agent produces or sends when done', Icon: IcoCheck },
-  error:     { color: '#ef4444', bg: 'rgba(239,68,68,0.08)',  label: 'Error handler',     helpText: 'Catch errors from previous steps and handle gracefully', Icon: IcoX },
+  trigger:   { color: 'var(--app-accent)', bg: 'rgba(14,165,233,0.08)',  label: 'When this starts', helpText: 'How and when this agent begins running', Icon: IcoZap },
+  aiagent:   { color: 'var(--app-violet)', bg: 'rgba(139,92,246,0.08)', label: 'AI Step',           helpText: 'WyberCode reads inputs and decides what to do', Icon: IcoBrain },
+  tool:      { color: 'var(--app-ok)', bg: 'rgba(16,185,129,0.08)', label: 'Use a tool',        helpText: 'Connect to an external app (Gmail, Slack, etc.)', Icon: IcoTool },
+  condition: { color: 'var(--app-warn)', bg: 'rgba(245,158,11,0.08)', label: 'Decision point',    helpText: 'Take different paths based on a condition', Icon: IcoDiamond },
+  output:    { color: 'var(--app-ok)', bg: 'rgba(34,197,94,0.08)',  label: 'Final result',      helpText: 'What the agent produces or sends when done', Icon: IcoCheck },
+  error:     { color: 'var(--app-bad)', bg: 'rgba(239,68,68,0.08)',  label: 'Error handler',     helpText: 'Catch errors from previous steps and handle gracefully', Icon: IcoX },
   webhook:   { color: '#06b6d4', bg: 'rgba(6,182,212,0.08)', label: 'Webhook trigger',   helpText: 'Start this flow when an external system sends a request', Icon: IcoZap },
-  transform: { color: '#c084fc', bg: 'rgba(168,85,247,0.08)', label: 'Transform data',   helpText: 'Parse JSON, map fields, filter arrays, or reshape data', Icon: IcoCpu },
-  loop:      { color: '#f97316', bg: 'rgba(249,115,22,0.08)', label: 'Loop / iterate',   helpText: 'Repeat steps for each item in a list', Icon: IcoCpu },
-  delay:     { color: '#8797ab', bg: 'rgba(82,82,91,0.08)',   label: 'Wait / delay',     helpText: 'Pause the flow for a set duration before continuing', Icon: IcoDiamond },
+  transform: { color: 'var(--app-violet)', bg: 'rgba(168,85,247,0.08)', label: 'Transform data',   helpText: 'Parse JSON, map fields, filter arrays, or reshape data', Icon: IcoCpu },
+  loop:      { color: 'var(--app-warn)', bg: 'rgba(249,115,22,0.08)', label: 'Loop / iterate',   helpText: 'Repeat steps for each item in a list', Icon: IcoCpu },
+  delay:     { color: 'var(--app-text-3)', bg: 'rgba(82,82,91,0.08)',   label: 'Wait / delay',     helpText: 'Pause the flow for a set duration before continuing', Icon: IcoDiamond },
   subflow:   { color: '#0d9488', bg: 'rgba(13,148,136,0.08)', label: 'Sub-workflow',    helpText: 'Run another saved flow as a reusable module inside this flow', Icon: IcoCpu },
   parallel:  { color: '#e879f9', bg: 'rgba(232,121,249,0.08)', label: 'Parallel split',  helpText: 'Run multiple branches at the same time, then merge results', Icon: IcoZap },
 }
 
-const STATUS_COLORS = { idle: 'rgba(255,255,255,0.12)', running: '#f59e0b', success: '#22c55e', error: '#ef4444' }
+const STATUS_COLORS = { idle: 'color-mix(in srgb, var(--app-text) 12%, transparent)', running: 'var(--app-warn)', success: 'var(--app-ok)', error: 'var(--app-bad)' }
 
 // ─── Custom node ─────────────────────────────────────────────────────────────
 
@@ -156,10 +156,10 @@ function WyberNode({ id, type, data, selected }: NodeProps<Node<WyberNodeData>>)
     <div
       onClick={() => setSelectedNode(id)}
       style={{
-        width: 220, background: '#111118',
-        border: `2px solid ${selected ? meta.color : 'rgba(255,255,255,0.08)'}`,
+        width: 220, background: 'var(--app-surface)',
+        border: `2px solid ${selected ? meta.color: 'var(--app-text-3)'}`,
         borderRadius: 14,
-        boxShadow: selected ? `0 0 0 3px ${meta.color}25, 0 8px 32px rgba(0,0,0,0.5)` : '0 4px 20px rgba(0,0,0,0.4)',
+        boxShadow: selected ? `0 0 0 3px color-mix(in srgb, ${meta.color} 15%, transparent), 0 8px 32px color-mix(in srgb, var(--app-bg) 50%, transparent)` : '0 4px 20px color-mix(in srgb, var(--app-bg) 40%, transparent)',
         cursor: 'pointer', transition: 'all 0.15s', position: 'relative', overflow: 'hidden',
         fontFamily: 'var(--font-display)',
       }}
@@ -172,7 +172,7 @@ function WyberNode({ id, type, data, selected }: NodeProps<Node<WyberNodeData>>)
 
       {/* Header */}
       <div style={{ padding: '12px 14px 8px', display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div style={{ width: 36, height: 36, borderRadius: 10, background: meta.bg, border: `1px solid ${meta.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <div style={{ width: 36, height: 36, borderRadius: 10, background: meta.bg, border: `1px solid color-mix(in srgb, ${meta.color} 19%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           {nodeType === 'tool' && ((data.config as Record<string,string>)?.toolkit || data.toolId)
             ? <ToolIcon
                 toolId={(data.config as Record<string,string>)?.toolkit || data.toolId as string}
@@ -184,23 +184,23 @@ function WyberNode({ id, type, data, selected }: NodeProps<Node<WyberNodeData>>)
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 10, fontWeight: 700, color: meta.color, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 2 }}>{t(NODE_LABEL_KEY[nodeType])}</div>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#fafafa', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{data.label as string}</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--app-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{data.label as string}</div>
         </div>
       </div>
 
       {/* Subtitle */}
       {data.subtitle
-        ? <div style={{ padding: '0 14px 12px', paddingTop: 4, fontSize: 11, color: '#8797ab', lineHeight: 1.45, borderTop: '1px solid rgba(255,255,255,0.04)' }}>
+        ? <div style={{ padding: '0 14px 12px', paddingTop: 4, fontSize: 11, color: 'var(--app-text-3)', lineHeight: 1.45, borderTop: '1px solid color-mix(in srgb, var(--app-text) 4%, transparent)' }}>
             {(data.subtitle as string).slice(0, 70)}{(data.subtitle as string).length > 70 ? '...' : ''}
           </div>
         : <div style={{ height: 10 }} />
       }
 
       {nodeType !== 'trigger' && (
-        <Handle type="target" position={Position.Left} style={{ background: meta.color, width: 10, height: 10, border: '2px solid #111118', left: -6 }} />
+        <Handle type="target" position={Position.Left} style={{ background: meta.color, width: 10, height: 10, border: '2px solid var(--app-line)', left: -6 }} />
       )}
       {nodeType !== 'output' && (
-        <Handle type="source" position={Position.Right} style={{ background: meta.color, width: 10, height: 10, border: '2px solid #111118', right: -6 }} />
+        <Handle type="source" position={Position.Right} style={{ background: meta.color, width: 10, height: 10, border: '2px solid var(--app-line)', right: -6 }} />
       )}
     </div>
   )
@@ -335,13 +335,13 @@ function ComposioConnectButton({ toolkit, onConnected }: { toolkit: string; onCo
       style={{
         padding: '7px 14px', borderRadius: 7, border: '1px solid rgba(14,165,233,0.4)',
         background: connecting ? 'rgba(14,165,233,0.05)' : 'rgba(14,165,233,0.1)',
-        color: connecting ? '#8797ab' : '#0EA5E9', fontSize: 11, fontWeight: 700,
+        color: connecting ? 'var(--app-text-3)' : 'var(--app-accent)', fontSize: 11, fontWeight: 700,
         cursor: connecting ? 'wait' : 'pointer', fontFamily: 'inherit',
         display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap',
       }}
     >
       {connecting
-        ? <><div style={{ width: 8, height: 8, border: '1.5px solid rgba(14,165,233,0.3)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />{t('connectingEllipsis')}</>
+        ? <><div style={{ width: 8, height: 8, border: '1.5px solid rgba(14,165,233,0.3)', borderTopColor: 'var(--app-accent)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />{t('connectingEllipsis')}</>
         : <>{t('connectWord')} {toolkit}</>
       }
     </button>
@@ -393,10 +393,10 @@ function ComposioToolPicker({ nodeId, cfg, updateNodeData }: {
     setActions([])
   }
 
-  const fieldStyle = { width: '100%', padding: '7px 10px', background: '#111118', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 7, color: '#fafafa', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' as const }
+  const fieldStyle = { width: '100%', padding: '7px 10px', background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', borderRadius: 7, color: 'var(--app-text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' as const }
 
   if (error) return (
-    <div style={{ padding: '10px 11px', borderRadius: 8, background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.15)', fontSize: 11, color: '#ef4444' }}>
+    <div style={{ padding: '10px 11px', borderRadius: 8, background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.15)', fontSize: 11, color: 'var(--app-bad)' }}>
       {error}
     </div>
   )
@@ -414,7 +414,7 @@ function ComposioToolPicker({ nodeId, cfg, updateNodeData }: {
             style={fieldStyle}
           />
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '16px 0', color: '#8797ab', fontSize: 11 }}>{tc('loading')}</div>
+            <div style={{ textAlign: 'center', padding: '16px 0', color: 'var(--app-text-3)', fontSize: 11 }}>{tc('loading')}</div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, maxHeight: 260, overflowY: 'auto' }}>
               {filtered.slice(0, 40).map(t => (
@@ -423,18 +423,18 @@ function ComposioToolPicker({ nodeId, cfg, updateNodeData }: {
                   onClick={() => selectToolkit(t.slug, t.name, t.logo)}
                   title={t.description}
                   style={{
-                    background: '#111118', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8,
+                    background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 8,
                     padding: '8px 6px', cursor: 'pointer', display: 'flex', flexDirection: 'column',
                     alignItems: 'center', gap: 5, transition: 'all 0.12s',
                   }}
                   onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(14,165,233,0.35)' }}
-                  onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.08)' }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'color-mix(in srgb, var(--app-text) 8%, transparent)' }}
                 >
                   {t.logo
                     ? <img src={t.logo} alt={t.name} width={22} height={22} style={{ borderRadius: 4, objectFit: 'contain' }} onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
-                    : <IcoTool size={18} color="#8797ab" />
+                    : <IcoTool size={18} color="var(--app-text-3)" />
                   }
-                  <span style={{ fontSize: 9, color: isConnected(t.slug) ? '#22c55e' : '#9aa8bb', fontWeight: 600, textAlign: 'center', lineHeight: 1.2, maxWidth: 70, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.name}</span>
+                  <span style={{ fontSize: 9, color: isConnected(t.slug) ? 'var(--app-ok)' : 'var(--app-text-2)', fontWeight: 600, textAlign: 'center', lineHeight: 1.2, maxWidth: 70, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.name}</span>
                 </button>
               ))}
             </div>
@@ -446,14 +446,14 @@ function ComposioToolPicker({ nodeId, cfg, updateNodeData }: {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', background: 'rgba(14,165,233,0.06)', border: '1px solid rgba(14,165,233,0.15)', borderRadius: 8 }}>
             {cfg.logo && <img src={cfg.logo} width={18} height={18} style={{ borderRadius: 3, objectFit: 'contain' }} />}
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#0EA5E9' }}>{cfg.toolkit.toUpperCase()}</div>
-              <div style={{ fontSize: 10, color: connected ? '#22c55e' : '#ef4444', fontWeight: 600 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--app-accent)' }}>{cfg.toolkit.toUpperCase()}</div>
+              <div style={{ fontSize: 10, color: connected ? 'var(--app-ok)' : 'var(--app-bad)', fontWeight: 600 }}>
                 {connected ? t('connectedStatus') : t('notConnectedStatus')}
               </div>
             </div>
             <button
               onClick={() => updateNodeData(nodeId, { config: { ...cfg, toolkit: '', action: '', logo: '' } })}
-              style={{ background: 'none', border: 'none', color: '#8797ab', cursor: 'pointer', fontSize: 12, padding: '2px 4px' }}
+              style={{ background: 'none', border: 'none', color: 'var(--app-text-3)', cursor: 'pointer', fontSize: 12, padding: '2px 4px' }}
               title={t('changeToolkitTooltip')}
             >✕</button>
           </div>
@@ -465,9 +465,9 @@ function ComposioToolPicker({ nodeId, cfg, updateNodeData }: {
 
           {/* Action picker */}
           <div>
-            <div style={{ fontSize: 10, fontWeight: 600, color: '#8797ab', marginBottom: 6 }}>{t('actionLabel')}</div>
+            <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--app-text-3)', marginBottom: 6 }}>{t('actionLabel')}</div>
             {actionsLoading ? (
-              <div style={{ fontSize: 11, color: '#8797ab', padding: '8px 0' }}>{t('loadingActionsText')}</div>
+              <div style={{ fontSize: 11, color: 'var(--app-text-3)', padding: '8px 0' }}>{t('loadingActionsText')}</div>
             ) : actions.length === 0 ? null : (() => {
               const toolkit = cfg.toolkit?.toUpperCase() ?? ''
               const topSlugs = TOOLKIT_TOP_ACTIONS[toolkit] ?? []
@@ -497,16 +497,16 @@ function ComposioToolPicker({ nodeId, cfg, updateNodeData }: {
                     onClick={() => updateNodeData(nodeId, { config: { ...cfg, action: a.slug } })}
                     style={{
                       width: '100%', textAlign: 'left', padding: '8px 10px', borderRadius: 8, cursor: 'pointer',
-                      border: `1px solid ${isSelected ? 'rgba(14,165,233,0.4)' : 'rgba(255,255,255,0.07)'}`,
-                      background: isSelected ? 'rgba(14,165,233,0.08)' : '#111118',
+                      border: `1px solid ${isSelected ? 'rgba(14,165,233,0.4)' : 'color-mix(in srgb, var(--app-text) 7%, transparent)'}`,
+                      background: isSelected ? 'rgba(14,165,233,0.08)' : 'var(--app-surface)',
                       marginBottom: 4, transition: 'all 0.12s', fontFamily: 'inherit',
                     }}
-                    onMouseEnter={e => { if (!isSelected) { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.16)'; (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.03)' } }}
-                    onMouseLeave={e => { if (!isSelected) { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.07)'; (e.currentTarget as HTMLElement).style.background = '#111118' } }}
+                    onMouseEnter={e => { if (!isSelected) { (e.currentTarget as HTMLElement).style.borderColor = 'color-mix(in srgb, var(--app-text) 16%, transparent)'; (e.currentTarget as HTMLElement).style.background = 'color-mix(in srgb, var(--app-text) 3%, transparent)' } }}
+                    onMouseLeave={e => { if (!isSelected) { (e.currentTarget as HTMLElement).style.borderColor = 'color-mix(in srgb, var(--app-text) 7%, transparent)'; (e.currentTarget as HTMLElement).style.background = 'var(--app-surface)' } }}
                   >
-                    <div style={{ fontSize: 12, fontWeight: 600, color: isSelected ? '#0EA5E9' : '#e8eef7', marginBottom: a.description ? 2 : 0 }}>{label}</div>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: isSelected ? 'var(--app-accent)' : 'var(--app-text)', marginBottom: a.description ? 2 : 0 }}>{label}</div>
                     {a.description && (
-                      <div style={{ fontSize: 10, color: '#8797ab', lineHeight: 1.45, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden' }}>
+                      <div style={{ fontSize: 10, color: 'var(--app-text-3)', lineHeight: 1.45, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden' }}>
                         {a.description}
                       </div>
                     )}
@@ -530,19 +530,19 @@ function ComposioToolPicker({ nodeId, cfg, updateNodeData }: {
                       <>
                         {[...displayTop, ...displayRest].map(a => <ActionRow key={a.slug} a={a} />)}
                         {displayTop.length === 0 && displayRest.length === 0 && (
-                          <div style={{ fontSize: 11, color: '#8797ab', padding: '8px 0' }}>{t('noMatchingActions')}</div>
+                          <div style={{ fontSize: 11, color: 'var(--app-text-3)', padding: '8px 0' }}>{t('noMatchingActions')}</div>
                         )}
                       </>
                     ) : showAllActions ? (
                       /* Expanded: all actions in one flat list */
                       <>
-                        <div style={{ fontSize: 9, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 5 }}>
+                        <div style={{ fontSize: 9, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 5 }}>
                           {t('allActionsCountPrefix')}{actions.length}{t('allActionsCountSuffix')}
                         </div>
                         {[...topActions, ...restActions].map(a => <ActionRow key={a.slug} a={a} />)}
                         <button
                           onClick={() => setShowAllActions(false)}
-                          style={{ width: '100%', padding: '6px 0', background: 'none', border: 'none', color: '#8797ab', fontSize: 10, fontWeight: 600, cursor: 'pointer', marginTop: 2 }}
+                          style={{ width: '100%', padding: '6px 0', background: 'none', border: 'none', color: 'var(--app-text-3)', fontSize: 10, fontWeight: 600, cursor: 'pointer', marginTop: 2 }}
                         >
                           {t('showFewer')}
                         </button>
@@ -551,7 +551,7 @@ function ComposioToolPicker({ nodeId, cfg, updateNodeData }: {
                       /* Default: pinned common actions + "Show all" toggle */
                       <>
                         {topActions.length > 0 && (
-                          <div style={{ fontSize: 9, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 5 }}>
+                          <div style={{ fontSize: 9, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 5 }}>
                             {t('commonActionsLabel')}
                           </div>
                         )}
@@ -559,7 +559,7 @@ function ComposioToolPicker({ nodeId, cfg, updateNodeData }: {
                         {restActions.length > 0 && (
                           <button
                             onClick={() => setShowAllActions(true)}
-                            style={{ width: '100%', padding: '6px 0', background: 'none', border: 'none', color: '#8797ab', fontSize: 10, fontWeight: 600, cursor: 'pointer', marginTop: 2 }}
+                            style={{ width: '100%', padding: '6px 0', background: 'none', border: 'none', color: 'var(--app-text-3)', fontSize: 10, fontWeight: 600, cursor: 'pointer', marginTop: 2 }}
                           >
                             {t('showAllActionsPrefix')}{actions.length}{t('showAllActionsSuffix')}
                           </button>
@@ -574,11 +574,11 @@ function ComposioToolPicker({ nodeId, cfg, updateNodeData }: {
 
           {cfg.action && (
             <div style={{
-              padding: '7px 9px', borderRadius: 7, fontSize: 10, color: '#8797ab',
+              padding: '7px 9px', borderRadius: 7, fontSize: 10, color: 'var(--app-text-3)',
               background: connected ? 'rgba(34,197,94,0.06)' : 'rgba(239,68,68,0.06)',
               border: `1px solid ${connected ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)'}`,
             }}>
-              <span style={{ color: connected ? '#22c55e' : '#ef4444', fontWeight: 700 }}>
+              <span style={{ color: connected ? 'var(--app-ok)' : 'var(--app-bad)', fontWeight: 700 }}>
                 {slugToLabel(cfg.action, cfg.toolkit ?? '')}
               </span>
               {' '}{connected
@@ -601,13 +601,13 @@ function ConfigPanel() {
   const nodeType = node.type as WyberNodeType
   const meta = NODE_META[nodeType]
 
-  const fieldStyle = { width: '100%', padding: '8px 10px', background: '#111118', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, color: '#fafafa', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' as const }
-  const labelStyle = { fontSize: 11, fontWeight: 600 as const, color: '#8797ab', display: 'block' as const, marginBottom: 5 }
+  const fieldStyle = { width: '100%', padding: '8px 10px', background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', borderRadius: 8, color: 'var(--app-text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' as const }
+  const labelStyle = { fontSize: 11, fontWeight: 600 as const, color: 'var(--app-text-3)', display: 'block' as const, marginBottom: 5 }
 
   return (
-    <div style={{ width: 260, background: '#0a0a0d', borderLeft: '1px solid rgba(255,255,255,0.06)', display: 'flex', flexDirection: 'column', overflowY: 'auto', flexShrink: 0 }}>
-      <div style={{ padding: '14px 14px 10px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div style={{ width: 30, height: 30, borderRadius: 8, background: meta.bg, border: `1px solid ${meta.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div style={{ width: 260, background: 'var(--app-surface)', borderLeft: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', display: 'flex', flexDirection: 'column', overflowY: 'auto', flexShrink: 0 }}>
+      <div style={{ padding: '14px 14px 10px', borderBottom: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ width: 30, height: 30, borderRadius: 8, background: meta.bg, border: `1px solid color-mix(in srgb, ${meta.color} 19%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {nodeType === 'tool' && ((node.data.config as Record<string,string>)?.toolkit || node.data.toolId)
             ? <ToolIcon
                 toolId={(node.data.config as Record<string,string>)?.toolkit || node.data.toolId as string}
@@ -619,9 +619,9 @@ function ConfigPanel() {
         </div>
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 10, color: meta.color, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t(NODE_LABEL_KEY[nodeType])}</div>
-          <div style={{ fontSize: 11, color: '#8797ab' }}>{t(NODE_HELP_KEY[nodeType])}</div>
+          <div style={{ fontSize: 11, color: 'var(--app-text-3)' }}>{t(NODE_HELP_KEY[nodeType])}</div>
         </div>
-        <button onClick={() => setSelectedNode(null)} style={{ background: 'none', border: 'none', color: '#8797ab', cursor: 'pointer', fontSize: 16, lineHeight: 1 }}>×</button>
+        <button onClick={() => setSelectedNode(null)} style={{ background: 'none', border: 'none', color: 'var(--app-text-3)', cursor: 'pointer', fontSize: 16, lineHeight: 1 }}>×</button>
       </div>
 
       <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12, fontFamily: 'var(--font-display)' }}>
@@ -655,7 +655,7 @@ function ConfigPanel() {
                 <div>
                   <label style={labelStyle}>{t('urlLabel')}</label>
                   <input value={(node.data.config as Record<string,string>).url || ''} onChange={e => updateNodeData(node.id, { config: { ...(node.data.config as Record<string,string>), url: e.target.value } })} placeholder="https://api.example.com/endpoint" style={fieldStyle} />
-                  <div style={{ fontSize: 10, color: '#8797ab', marginTop: 3 }}>{t('secretVaultHint')}</div>
+                  <div style={{ fontSize: 10, color: 'var(--app-text-3)', marginTop: 3 }}>{t('secretVaultHint')}</div>
                 </div>
                 <div>
                   <label style={labelStyle}>{t('headersJsonLabel')}</label>
@@ -678,7 +678,7 @@ function ConfigPanel() {
                     updateNodeData={updateNodeData}
                   />
                 </div>
-                <div style={{ padding: '6px 9px', borderRadius: 7, background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)', fontSize: 10, color: '#8797ab', lineHeight: 1.5 }}>
+                <div style={{ padding: '6px 9px', borderRadius: 7, background: 'color-mix(in srgb, var(--app-text) 2%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 4%, transparent)', fontSize: 10, color: 'var(--app-text-3)', lineHeight: 1.5 }}>
                   {t('mustConnectToolkitNote')}
                   {/* TODO (next brief): add inline "Connect now" button that initiates OAuth */}
                 </div>
@@ -706,26 +706,26 @@ function ConfigPanel() {
                   { label: t('presetDaily9am'),    cron: '0 9 * * *'  },
                   { label: t('presetWeeklyMon9am'),cron: '0 9 * * 1'  },
                 ].map(p => (
-                  <label key={p.cron} style={{ display: 'flex', alignItems: 'center', gap: 7, cursor: 'pointer', fontSize: 12, color: '#9aa8bb' }}>
+                  <label key={p.cron} style={{ display: 'flex', alignItems: 'center', gap: 7, cursor: 'pointer', fontSize: 12, color: 'var(--app-text-2)' }}>
                     <input
                       type="radio"
                       name={`sched-${node.id}`}
                       value={p.cron}
                       checked={(node.data.config as Record<string,string>).cron_expression === p.cron}
                       onChange={() => updateNodeData(node.id, { config: { ...(node.data.config as Record<string,string>), cron_expression: p.cron } })}
-                      style={{ accentColor: '#0EA5E9' }}
+                      style={{ accentColor: 'var(--app-accent)' }}
                     />
                     {p.label}
                   </label>
                 ))}
-                <label style={{ display: 'flex', alignItems: 'center', gap: 7, cursor: 'pointer', fontSize: 12, color: '#9aa8bb' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 7, cursor: 'pointer', fontSize: 12, color: 'var(--app-text-2)' }}>
                   <input
                     type="radio"
                     name={`sched-${node.id}`}
                     value="custom"
                     checked={!['0 * * * *','0 7 * * *','0 9 * * *','0 9 * * 1'].includes((node.data.config as Record<string,string>).cron_expression || '')}
                     onChange={() => updateNodeData(node.id, { config: { ...(node.data.config as Record<string,string>), cron_expression: '' } })}
-                    style={{ accentColor: '#0EA5E9' }}
+                    style={{ accentColor: 'var(--app-accent)' }}
                   />
                   {t('customCronOption')}
                 </label>
@@ -737,17 +737,17 @@ function ConfigPanel() {
                     style={{ ...fieldStyle, fontFamily: 'monospace', fontSize: 11 }}
                   />
                 )}
-                <div style={{ fontSize: 10, color: '#8797ab', lineHeight: 1.5, marginTop: 2 }}>
+                <div style={{ fontSize: 10, color: 'var(--app-text-3)', lineHeight: 1.5, marginTop: 2 }}>
                   {t('creditsCheckedNote')}
                 </div>
               </div>
             )}
             {(node.data.config as Record<string,string>).type === 'email' && (
               <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ padding: '8px 10px', borderRadius: 7, background: 'rgba(14,165,233,0.06)', border: '1px solid rgba(14,165,233,0.15)', fontSize: 11, color: '#7dd3fc', lineHeight: 1.6 }}>
+                <div style={{ padding: '8px 10px', borderRadius: 7, background: 'rgba(14,165,233,0.06)', border: '1px solid rgba(14,165,233,0.15)', fontSize: 11, color: 'var(--app-accent)', lineHeight: 1.6 }}>
                   {t('gmailInboxCheckNote')}
                 </div>
-                <div style={{ fontSize: 10, color: '#8797ab', lineHeight: 1.5 }}>
+                <div style={{ fontSize: 10, color: 'var(--app-text-3)', lineHeight: 1.5 }}>
                   {t('creditsCheckedNote')}
                 </div>
               </div>
@@ -768,7 +768,7 @@ function ConfigPanel() {
           <div>
             <label style={labelStyle}>{t('whatConditionDecidesPath')}</label>
             <input value={(node.data.config as Record<string,string>).rule || ''} onChange={e => updateNodeData(node.id, { config: { ...(node.data.config as Record<string,string>), rule: e.target.value } })} placeholder="e.g. score > 80   or   status === 'urgent'" style={fieldStyle} />
-            <div style={{ fontSize: 10, color: '#8797ab', marginTop: 4 }}>{t('trueFalseExpressionHint')}</div>
+            <div style={{ fontSize: 10, color: 'var(--app-text-3)', marginTop: 4 }}>{t('trueFalseExpressionHint')}</div>
           </div>
         )}
 
@@ -781,7 +781,7 @@ function ConfigPanel() {
                   <input
                     readOnly
                     value={`${typeof window !== 'undefined' ? window.location.origin : 'https://wyberai.com'}${_canvasWebhookUrl}`}
-                    style={{ ...fieldStyle, flex: 1, fontFamily: 'monospace', fontSize: 10, color: '#9aa8bb' }}
+                    style={{ ...fieldStyle, flex: 1, fontFamily: 'monospace', fontSize: 10, color: 'var(--app-text-2)' }}
                   />
                   <button
                     onClick={() => navigator.clipboard.writeText(`${window.location.origin}${_canvasWebhookUrl}`)}
@@ -791,16 +791,16 @@ function ConfigPanel() {
                   </button>
                 </div>
               ) : (
-                <div style={{ padding: '8px 10px', borderRadius: 8, background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.2)', fontSize: 11, color: '#f59e0b', lineHeight: 1.5 }}>
+                <div style={{ padding: '8px 10px', borderRadius: 8, background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.2)', fontSize: 11, color: 'var(--app-warn)', lineHeight: 1.5 }}>
                   {t('saveFlowForWebhookNote')}
                 </div>
               )}
-              <div style={{ fontSize: 10, color: '#8797ab', marginTop: 4 }}>{t('webhookPostRequestPrefix')} <code style={{ color: '#06b6d4' }}>{'{{webhook.body}}'}</code> {t('webhookPostRequestSuffix')}</div>
+              <div style={{ fontSize: 10, color: 'var(--app-text-3)', marginTop: 4 }}>{t('webhookPostRequestPrefix')} <code style={{ color: '#06b6d4' }}>{'{{webhook.body}}'}</code> {t('webhookPostRequestSuffix')}</div>
             </div>
             <div>
               <label style={labelStyle}>{t('secretHeaderLabel')}</label>
               <input value={(node.data.config as Record<string,string>).secret || ''} onChange={e => updateNodeData(node.id, { config: { ...(node.data.config as Record<string,string>), secret: e.target.value } })} placeholder="e.g. my-secret-token" style={fieldStyle} />
-              <div style={{ fontSize: 10, color: '#8797ab', marginTop: 3 }}>{t('secretHeaderNotePrefix')} <code style={{ color: '#9aa8bb' }}>X-Wyber-Secret</code>.</div>
+              <div style={{ fontSize: 10, color: 'var(--app-text-3)', marginTop: 3 }}>{t('secretHeaderNotePrefix')} <code style={{ color: 'var(--app-text-2)' }}>X-Wyber-Secret</code>.</div>
             </div>
           </>
         )}
@@ -834,7 +834,7 @@ function ConfigPanel() {
                 rows={4}
                 style={{ ...fieldStyle, resize: 'vertical', fontFamily: 'monospace', fontSize: 10 }}
               />
-              <div style={{ fontSize: 10, color: '#8797ab', marginTop: 3 }}>{t('stepFieldReferenceHint')}</div>
+              <div style={{ fontSize: 10, color: 'var(--app-text-3)', marginTop: 3 }}>{t('stepFieldReferenceHint')}</div>
             </div>
           </>
         )}
@@ -849,7 +849,7 @@ function ConfigPanel() {
                 placeholder="e.g. {{trigger.leads}} or {{ai_step.results}}"
                 style={fieldStyle}
               />
-              <div style={{ fontSize: 10, color: '#8797ab', marginTop: 3 }}>{t('loopItemHint')}</div>
+              <div style={{ fontSize: 10, color: 'var(--app-text-3)', marginTop: 3 }}>{t('loopItemHint')}</div>
             </div>
             <div>
               <label style={labelStyle}>{t('maxIterationsLabel')}</label>
@@ -937,7 +937,7 @@ function ConfigPanel() {
                 <option value="days">{t('unitDays')}</option>
               </select>
             </div>
-            <div style={{ fontSize: 10, color: '#8797ab', marginTop: 6 }}>{t('delayPauseNote')}</div>
+            <div style={{ fontSize: 10, color: 'var(--app-text-3)', marginTop: 6 }}>{t('delayPauseNote')}</div>
           </div>
         )}
 
@@ -950,7 +950,7 @@ function ConfigPanel() {
               placeholder={t('pasteFlowIdPlaceholder')}
               style={fieldStyle}
             />
-            <div style={{ fontSize: 10, color: '#8797ab', marginTop: 3 }}>{t('subflowRunsNote')}</div>
+            <div style={{ fontSize: 10, color: 'var(--app-text-3)', marginTop: 3 }}>{t('subflowRunsNote')}</div>
             <label style={{ ...labelStyle, marginTop: 10 }}>{t('passInputAsLabel')}</label>
             <select
               value={(node.data.config as Record<string,string>).input_mode || 'inherit'}
@@ -974,7 +974,7 @@ function ConfigPanel() {
               onChange={e => updateNodeData(node.id, { config: { ...(node.data.config as Record<string,string>), branches: e.target.value } })}
               style={{ ...fieldStyle, width: 80 }}
             />
-            <div style={{ fontSize: 10, color: '#8797ab', marginTop: 3 }}>{t('allBranchesRunNote')}</div>
+            <div style={{ fontSize: 10, color: 'var(--app-text-3)', marginTop: 3 }}>{t('allBranchesRunNote')}</div>
             <label style={{ ...labelStyle, marginTop: 10 }}>{t('mergeStrategyLabel')}</label>
             <select
               value={(node.data.config as Record<string,string>).merge || 'wait_all'}
@@ -993,7 +993,7 @@ function ConfigPanel() {
           <textarea value={(node.data.subtitle as string) || ''} onChange={e => updateNodeData(node.id, { subtitle: e.target.value })} placeholder={t('notesPlaceholder')} rows={2} style={{ ...fieldStyle, resize: 'none' }} />
         </div>
 
-        <button onClick={() => deleteNode(node.id)} style={{ padding: '9px', borderRadius: 8, border: '1px solid rgba(239,68,68,0.25)', background: 'rgba(239,68,68,0.05)', color: '#ef4444', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+        <button onClick={() => deleteNode(node.id)} style={{ padding: '9px', borderRadius: 8, border: '1px solid rgba(239,68,68,0.25)', background: 'rgba(239,68,68,0.05)', color: 'var(--app-bad)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           {t('deleteNodeButton')}
         </button>
       </div>
@@ -1012,13 +1012,13 @@ function ExecutionLog() {
   const logEndRef = (el: HTMLDivElement | null) => { if (el) el.scrollTop = el.scrollHeight }
 
   return (
-    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 180, background: '#070709', borderTop: `1px solid ${hasErrors ? 'rgba(239,68,68,0.25)' : 'rgba(255,255,255,0.06)'}`, display: 'flex', flexDirection: 'column', zIndex: 10, fontFamily: 'var(--font-display)' }}>
-      <div style={{ padding: '6px 14px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-        <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', display: 'flex', alignItems: 'center', gap: 6, color: hasErrors ? '#ef4444' : '#8797ab' }}>
-          {isRunning && <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#0EA5E9', animation: 'pulse 1s ease infinite' }} />}
+    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 180, background: 'var(--app-bg)', borderTop: `1px solid ${hasErrors ? 'rgba(239,68,68,0.25)' : 'color-mix(in srgb, var(--app-text) 6%, transparent)'}`, display: 'flex', flexDirection: 'column', zIndex: 10, fontFamily: 'var(--font-display)' }}>
+      <div style={{ padding: '6px 14px', borderBottom: '1px solid color-mix(in srgb, var(--app-text) 5%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+        <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', display: 'flex', alignItems: 'center', gap: 6, color: hasErrors ? 'var(--app-bad)' : 'var(--app-text-3)' }}>
+          {isRunning && <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--app-accent)', animation: 'pulse 1s ease infinite' }} />}
           {hasErrors ? t('executionErrors') : isRunning ? t('runningEllipsis') : t('executionTrace')}
         </div>
-        <button onClick={clearLogs} style={{ background: 'none', border: 'none', color: '#8797ab', cursor: 'pointer', fontSize: 10, fontWeight: 600 }}>{t('clearButton')}</button>
+        <button onClick={clearLogs} style={{ background: 'none', border: 'none', color: 'var(--app-text-3)', cursor: 'pointer', fontSize: 10, fontWeight: 600 }}>{t('clearButton')}</button>
       </div>
       <div ref={logEndRef} style={{ flex: 1, overflowY: 'auto', padding: '6px 14px', display: 'flex', flexDirection: 'column', gap: 2 }}>
         {executionLogs.map((log, i) => {
@@ -1036,18 +1036,18 @@ function ExecutionLog() {
           return (
             <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 7, fontSize: 11, fontFamily: 'monospace', padding: '1px 0', flexWrap: 'wrap' }}>
               <span style={{ flexShrink: 0, marginTop: 1 }}>
-                {isOk  && <IcoCheckSm color="#22c55e" />}
-                {isErr && <IcoX color="#ef4444" />}
-                {isRun && <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#0EA5E9', animation: 'pulse 1s ease infinite', marginTop: 1 }} />}
+                {isOk  && <IcoCheckSm color="var(--app-ok)" />}
+                {isErr && <IcoX color="var(--app-bad)" />}
+                {isRun && <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--app-accent)', animation: 'pulse 1s ease infinite', marginTop: 1 }} />}
               </span>
-              <span style={{ color: isErr ? '#ef4444' : isOk ? '#9aa8bb' : '#8797ab', flex: 1, wordBreak: 'break-all', lineHeight: 1.4 }}>{log.message}</span>
-              {log.duration != null && <span style={{ color: '#8797ab', fontSize: 9, flexShrink: 0, marginTop: 2 }}>{log.duration}ms</span>}
+              <span style={{ color: isErr ? 'var(--app-bad)' : isOk ? 'var(--app-text-2)' : 'var(--app-text-3)', flex: 1, wordBreak: 'break-all', lineHeight: 1.4 }}>{log.message}</span>
+              {log.duration != null && <span style={{ color: 'var(--app-text-3)', fontSize: 9, flexShrink: 0, marginTop: 2 }}>{log.duration}ms</span>}
               {connectMatch && (
                 <a
                   href="/settings?tab=integrations"
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 4, padding: '3px 9px', borderRadius: 6, background: 'rgba(14,165,233,0.12)', border: '1px solid rgba(14,165,233,0.3)', color: '#0EA5E9', fontSize: 10, fontWeight: 700, fontFamily: 'var(--font-display)', textDecoration: 'none', cursor: 'pointer' }}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 4, padding: '3px 9px', borderRadius: 6, background: 'rgba(14,165,233,0.12)', border: '1px solid rgba(14,165,233,0.3)', color: 'var(--app-accent)', fontSize: 10, fontWeight: 700, fontFamily: 'var(--font-display)', textDecoration: 'none', cursor: 'pointer' }}
                 >
                   {toolkitName ? `${t('connectToolkitPrefix')} ${toolkitName}` : t('connectInSettings')}
                   <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -1284,14 +1284,14 @@ export function AgentCanvas({ projectId, projectName, canvasType, initialProfile
   }
 
   const isAgent    = canvasType === 'agent'
-  const accentColor = isAgent ? '#8b5cf6' : '#0EA5E9'
+  const accentColor = isAgent ? 'var(--app-violet)' : 'var(--app-accent)'
   const TypeIcon    = isAgent ? IcoCpu : IcoZap
 
   if (loadingCanvas) {
     return (
-      <div style={{ height: '100vh', background: '#05080d', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, color: '#8797ab' }}>
-          <div style={{ width: 32, height: 32, border: '2px solid rgba(255,255,255,0.06)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+      <div style={{ height: '100vh', background: 'var(--app-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, color: 'var(--app-text-3)' }}>
+          <div style={{ width: 32, height: 32, border: '2px solid color-mix(in srgb, var(--app-text) 6%, transparent)', borderTopColor: 'var(--app-accent)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
           <div style={{ fontSize: 13 }}>{t('loadingCanvasText')}</div>
         </div>
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
@@ -1300,18 +1300,18 @@ export function AgentCanvas({ projectId, projectName, canvasType, initialProfile
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', background: '#05080d', fontFamily: 'var(--font-display)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', background: 'var(--app-bg)', fontFamily: 'var(--font-display)' }}>
 
       {/* Top bar */}
-      <div style={{ height: 48, display: 'flex', alignItems: 'center', padding: '0 12px', gap: 10, borderBottom: '1px solid rgba(255,255,255,0.06)', background: '#0d0d0f', flexShrink: 0, zIndex: 20 }}>
-        <button onClick={() => router.push('/dashboard')} style={{ background: 'none', border: 'none', color: '#8797ab', cursor: 'pointer', fontSize: 12, padding: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
+      <div style={{ height: 48, display: 'flex', alignItems: 'center', padding: '0 12px', gap: 10, borderBottom: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', background: 'var(--app-surface)', flexShrink: 0, zIndex: 20 }}>
+        <button onClick={() => router.push('/dashboard')} style={{ background: 'none', border: 'none', color: 'var(--app-text-3)', cursor: 'pointer', fontSize: 12, padding: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M15 18l-6-6 6-6"/></svg>
           {t('dashboardLabel')}
         </button>
-        <div style={{ width: 1, height: 14, background: 'rgba(255,255,255,0.08)' }} />
+        <div style={{ width: 1, height: 14, background: 'color-mix(in srgb, var(--app-text) 8%, transparent)' }} />
 
         <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
-          <rect width="32" height="32" rx="8" fill="#0EA5E9"/>
+          <rect width="32" height="32" rx="8" fill="var(--app-accent)"/>
           <path d="M20 7L11 16L20 25" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/>
           <path d="M23 11L28 16L23 21" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.4"/>
         </svg>
@@ -1323,25 +1323,25 @@ export function AgentCanvas({ projectId, projectName, canvasType, initialProfile
             onChange={e => setNameInput(e.target.value)}
             onBlur={saveRename}
             onKeyDown={e => { if (e.key === 'Enter') saveRename(); if (e.key === 'Escape') setEditingName(false); }}
-            style={{ fontSize: 13, fontWeight: 600, color: '#fafafa', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 5, padding: '2px 7px', maxWidth: 200, outline: 'none' }}
+            style={{ fontSize: 13, fontWeight: 600, color: 'var(--app-text)', background: 'color-mix(in srgb, var(--app-text) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--app-text) 15%, transparent)', borderRadius: 5, padding: '2px 7px', maxWidth: 200, outline: 'none' }}
           />
         ) : (
           <span
             onClick={() => { setNameInput(displayName); setEditingName(true); }}
             title={t('clickToRenameCanvas')}
-            style={{ fontSize: 13, fontWeight: 600, color: '#fafafa', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: 'pointer', padding: '2px 4px', borderRadius: 4 }}
-            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.06)')}
+            style={{ fontSize: 13, fontWeight: 600, color: 'var(--app-text)', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: 'pointer', padding: '2px 4px', borderRadius: 4 }}
+            onMouseEnter={e => (e.currentTarget.style.background = 'color-mix(in srgb, var(--app-text) 6%, transparent)')}
             onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
           >{displayName}</span>
         )}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '2px 8px', borderRadius: 20, background: `${accentColor}18`, border: `1px solid ${accentColor}30`, color: accentColor, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '2px 8px', borderRadius: 20, background: `color-mix(in srgb, ${accentColor} 9%, transparent)`, border: `1px solid color-mix(in srgb, ${accentColor} 19%, transparent)`, color: accentColor, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           <TypeIcon size={11} color={accentColor} />
           {isAgent ? t('agentBadge') : t('workflowBadge')}
         </div>
 
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 7, alignItems: 'center' }}>
-          <div style={{ fontSize: 11, color: credits < 10 ? '#ef4444' : '#8797ab', padding: '3px 9px', borderRadius: 20, border: '1px solid rgba(255,255,255,0.06)' }}>
+          <div style={{ fontSize: 11, color: credits < 10 ? 'var(--app-bad)' : 'var(--app-text-3)', padding: '3px 9px', borderRadius: 20, border: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)' }}>
             {credits} cr
           </div>
           {/* Run mode button */}
@@ -1352,7 +1352,7 @@ export function AgentCanvas({ projectId, projectName, canvasType, initialProfile
               const modeLabel = cfg.type === 'schedule' ? t('modeScheduled') : cfg.type === 'email' ? t('modeOnEmail') : t('modeManual')
               return (
                 <button onClick={() => setShowRunPanel(v => !v)}
-                  style={{ padding: '5px 10px', borderRadius: 7, border: `1px solid ${showRunPanel ? 'rgba(14,165,233,0.4)' : 'rgba(255,255,255,0.08)'}`, background: showRunPanel ? 'rgba(14,165,233,0.08)' : 'transparent', color: showRunPanel ? '#0EA5E9' : '#8797ab', fontSize: 11, fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}>
+                  style={{ padding: '5px 10px', borderRadius: 7, border: `1px solid ${showRunPanel ? 'rgba(14,165,233,0.4)' : 'color-mix(in srgb, var(--app-text) 8%, transparent)'}`, background: showRunPanel ? 'rgba(14,165,233,0.08)' : 'transparent', color: showRunPanel ? 'var(--app-accent)' : 'var(--app-text-3)', fontSize: 11, fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}>
                   {modeLabel}
                 </button>
               )
@@ -1376,8 +1376,8 @@ export function AgentCanvas({ projectId, projectName, canvasType, initialProfile
                 updateNodeData(triggerNode.id, { config: { ...cfg, cron_expression: cron } })
               }
               return (
-                <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: 6, width: 260, background: '#111118', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10, padding: 14, zIndex: 1000, boxShadow: '0 8px 32px rgba(0,0,0,0.5)' }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10 }}>{t('howShouldThisRun')}</div>
+                <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: 6, width: 260, background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', borderRadius: 10, padding: 14, zIndex: 1000, boxShadow: '0 8px 32px color-mix(in srgb, var(--app-bg) 50%, transparent)' }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10 }}>{t('howShouldThisRun')}</div>
                   {[
                     { type: 'manual', icon: '▶', label: t('runManualLabel'), desc: t('runManualDesc') },
                     { type: 'schedule', icon: '⏱', label: t('runScheduleLabel'), desc: t('runScheduleDesc') },
@@ -1387,23 +1387,23 @@ export function AgentCanvas({ projectId, projectName, canvasType, initialProfile
                       style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '8px 10px', borderRadius: 8, marginBottom: 4, cursor: 'pointer', background: currentType === opt.type ? 'rgba(14,165,233,0.08)' : 'transparent', border: `1px solid ${currentType === opt.type ? 'rgba(14,165,233,0.25)' : 'transparent'}` }}>
                       <span style={{ fontSize: 14, marginTop: 1 }}>{opt.icon}</span>
                       <div>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: currentType === opt.type ? '#7dd3fc' : '#9aa8bb' }}>{opt.label}</div>
-                        <div style={{ fontSize: 10, color: '#8797ab' }}>{opt.desc}</div>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: currentType === opt.type ? 'var(--app-accent)' : 'var(--app-text-2)' }}>{opt.label}</div>
+                        <div style={{ fontSize: 10, color: 'var(--app-text-3)' }}>{opt.desc}</div>
                       </div>
                     </div>
                   ))}
                   {currentType === 'schedule' && (
-                    <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+                    <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)' }}>
                       {PRESETS.map(p => (
-                        <label key={p.cron} style={{ display: 'flex', alignItems: 'center', gap: 7, cursor: 'pointer', fontSize: 12, color: '#9aa8bb', marginBottom: 4 }}>
-                          <input type="radio" name="run-panel-cron" value={p.cron} checked={cfg.cron_expression === p.cron} onChange={() => setCron(p.cron)} style={{ accentColor: '#0EA5E9' }} />
+                        <label key={p.cron} style={{ display: 'flex', alignItems: 'center', gap: 7, cursor: 'pointer', fontSize: 12, color: 'var(--app-text-2)', marginBottom: 4 }}>
+                          <input type="radio" name="run-panel-cron" value={p.cron} checked={cfg.cron_expression === p.cron} onChange={() => setCron(p.cron)} style={{ accentColor: 'var(--app-accent)' }} />
                           {p.label}
                         </label>
                       ))}
                     </div>
                   )}
                   <button onClick={() => { handleSave(); setShowRunPanel(false) }}
-                    style={{ marginTop: 10, width: '100%', padding: '7px 0', borderRadius: 7, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+                    style={{ marginTop: 10, width: '100%', padding: '7px 0', borderRadius: 7, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
                     {t('saveApplyButton')}
                   </button>
                 </div>
@@ -1413,17 +1413,17 @@ export function AgentCanvas({ projectId, projectName, canvasType, initialProfile
           {saveTarget === 'flow' && (
             <button onClick={() => { setShowRunHistory(v => !v); if (!showRunHistory) loadRunHistory() }}
               title={t('runHistoryTitle')}
-              style={{ padding: '5px 10px', borderRadius: 7, border: `1px solid ${showRunHistory ? 'rgba(14,165,233,0.4)' : 'rgba(255,255,255,0.08)'}`, background: showRunHistory ? 'rgba(14,165,233,0.08)' : 'transparent', color: showRunHistory ? '#0EA5E9' : '#8797ab', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>
+              style={{ padding: '5px 10px', borderRadius: 7, border: `1px solid ${showRunHistory ? 'rgba(14,165,233,0.4)' : 'color-mix(in srgb, var(--app-text) 8%, transparent)'}`, background: showRunHistory ? 'rgba(14,165,233,0.08)' : 'transparent', color: showRunHistory ? 'var(--app-accent)' : 'var(--app-text-3)', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>
               {t('runsButton')}
             </button>
           )}
-          <button onClick={handleSave} style={{ padding: '5px 12px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.08)', background: saved ? 'rgba(34,197,94,0.08)' : 'transparent', color: saved ? '#22c55e' : '#8797ab', fontSize: 11, fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s', display: 'flex', alignItems: 'center', gap: 5 }}>
-            {saved ? <><IcoCheckSm color="#22c55e" /> {tc('saved')}</> : tc('save')}
+          <button onClick={handleSave} style={{ padding: '5px 12px', borderRadius: 7, border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', background: saved ? 'rgba(34,197,94,0.08)' : 'transparent', color: saved ? 'var(--app-ok)' : 'var(--app-text-3)', fontSize: 11, fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s', display: 'flex', alignItems: 'center', gap: 5 }}>
+            {saved ? <><IcoCheckSm color="var(--app-ok)" /> {tc('saved')}</> : tc('save')}
           </button>
           <button
             onClick={() => runFlow({ sourceId: projectId, sourceType: saveTarget === 'project' ? 'project' : 'flow' })}
             disabled={isRunning}
-            style={{ padding: '5px 14px', borderRadius: 7, border: 'none', background: isRunning ? '#1a1a24' : '#0EA5E9', color: isRunning ? '#8797ab' : '#fff', fontSize: 11, fontWeight: 700, cursor: isRunning ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5, transition: 'all 0.2s' }}>
+            style={{ padding: '5px 14px', borderRadius: 7, border: 'none', background: isRunning ? 'var(--app-raised)' : 'var(--app-accent)', color: isRunning ? 'var(--app-text-3)' : 'var(--app-on-solid)', fontSize: 11, fontWeight: 700, cursor: isRunning ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5, transition: 'all 0.2s' }}>
             {isRunning ? <><IcoSpinner /> {t('runningButton')}</> : <><svg width="9" height="10" viewBox="0 0 9 10" fill="currentColor"><path d="M0 0l9 5-9 5V0z"/></svg> {t('runButton')}</>}
           </button>
         </div>
@@ -1433,49 +1433,49 @@ export function AgentCanvas({ projectId, projectName, canvasType, initialProfile
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden', position: 'relative' }}>
 
         {/* Left palette */}
-        <div style={{ width: 160, background: '#0d0d0f', borderRight: '1px solid rgba(255,255,255,0.06)', padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
-          <div style={{ fontSize: 10, fontWeight: 700, color: '#8797ab', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4, padding: '0 4px' }}>{t('nodesHeading')}</div>
+        <div style={{ width: 160, background: 'var(--app-surface)', borderRight: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
+          <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4, padding: '0 4px' }}>{t('nodesHeading')}</div>
           {PALETTE.map(({ type }) => {
             const m = NODE_META[type]
             return (
               <button key={type} onClick={() => addNode(type)}
-                style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '8px 9px', borderRadius: 8, border: `1px solid ${m.color}18`, background: m.bg, color: '#fafafa', fontSize: 11, fontWeight: 500, cursor: 'pointer', textAlign: 'left', transition: 'all 0.15s', width: '100%' }}
+                style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '8px 9px', borderRadius: 8, border: `1px solid color-mix(in srgb, ${m.color} 9%, transparent)`, background: m.bg, color: 'var(--app-text)', fontSize: 11, fontWeight: 500, cursor: 'pointer', textAlign: 'left', transition: 'all 0.15s', width: '100%' }}
                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = m.color + '45'; (e.currentTarget as HTMLElement).style.transform = 'translateX(2px)' }}
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = m.color + '18'; (e.currentTarget as HTMLElement).style.transform = 'none' }}>
                 <m.Icon size={14} color={m.color} />
                 <div>
                   <div style={{ color: m.color, fontWeight: 600, fontSize: 11 }}>{t(NODE_LABEL_KEY[type])}</div>
-                  <div style={{ color: '#8797ab', fontSize: 10 }}>{t(PALETTE_DESC_KEY[type])}</div>
+                  <div style={{ color: 'var(--app-text-3)', fontSize: 10 }}>{t(PALETTE_DESC_KEY[type])}</div>
                 </div>
               </button>
             )
           })}
-          <div style={{ marginTop: 'auto', padding: '8px 4px 0', borderTop: '1px solid rgba(255,255,255,0.04)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ marginTop: 'auto', padding: '8px 4px 0', borderTop: '1px solid color-mix(in srgb, var(--app-text) 4%, transparent)', display: 'flex', flexDirection: 'column', gap: 6 }}>
             <button
               onClick={() => setShowToolBrowse(v => !v)}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 9px', borderRadius: 8, border: '1px solid rgba(14,165,233,0.25)', background: showToolBrowse ? 'rgba(14,165,233,0.12)' : 'rgba(14,165,233,0.06)', color: '#0EA5E9', fontSize: 11, fontWeight: 600, cursor: 'pointer', width: '100%', transition: 'all 0.15s' }}>
-              <IcoTool size={12} color="#0EA5E9" />
+              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 9px', borderRadius: 8, border: '1px solid rgba(14,165,233,0.25)', background: showToolBrowse ? 'rgba(14,165,233,0.12)' : 'rgba(14,165,233,0.06)', color: 'var(--app-accent)', fontSize: 11, fontWeight: 600, cursor: 'pointer', width: '100%', transition: 'all 0.15s' }}>
+              <IcoTool size={12} color="var(--app-accent)" />
               {t('browseToolsButton')}
             </button>
-            <div style={{ fontSize: 9, color: '#8797ab', lineHeight: 1.55 }}>{t('dragHandleHint')}</div>
+            <div style={{ fontSize: 9, color: 'var(--app-text-3)', lineHeight: 1.55 }}>{t('dragHandleHint')}</div>
           </div>
         </div>
 
         {/* Tool catalogue overlay */}
         {showToolBrowse && (
-          <div style={{ position: 'absolute', left: 160, top: 0, bottom: 0, width: 280, background: '#0d0d0f', borderRight: '1px solid rgba(255,255,255,0.08)', zIndex: 10, display: 'flex', flexDirection: 'column', padding: '12px 10px' }}>
+          <div style={{ position: 'absolute', left: 160, top: 0, bottom: 0, width: 280, background: 'var(--app-surface)', borderRight: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', zIndex: 10, display: 'flex', flexDirection: 'column', padding: '12px 10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, color: '#0EA5E9', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{t('toolCatalogueTitle')}</span>
-              <button onClick={() => setShowToolBrowse(false)} style={{ background: 'none', border: 'none', color: '#8797ab', cursor: 'pointer', fontSize: 14, padding: 2, lineHeight: 1 }}>✕</button>
+              <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--app-accent)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{t('toolCatalogueTitle')}</span>
+              <button onClick={() => setShowToolBrowse(false)} style={{ background: 'none', border: 'none', color: 'var(--app-text-3)', cursor: 'pointer', fontSize: 14, padding: 2, lineHeight: 1 }}>✕</button>
             </div>
             <input
               value={toolBrowseSearch}
               onChange={e => setToolBrowseSearch(e.target.value)}
               placeholder={t('searchToolsPlaceholder')}
-              style={{ width: '100%', padding: '7px 10px', background: '#111118', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 7, color: '#fafafa', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', marginBottom: 8 }}
+              style={{ width: '100%', padding: '7px 10px', background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', borderRadius: 7, color: 'var(--app-text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', marginBottom: 8 }}
             />
             {toolBrowseLoading ? (
-              <div style={{ textAlign: 'center', padding: '24px 0', color: '#8797ab', fontSize: 11 }}>{tc('loading')}</div>
+              <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--app-text-3)', fontSize: 11 }}>{tc('loading')}</div>
             ) : (
               <div style={{ overflowY: 'auto', flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 5, alignContent: 'start' }}>
                 {toolBrowseList
@@ -1486,19 +1486,19 @@ export function AgentCanvas({ projectId, projectName, canvasType, initialProfile
                       key={t.slug}
                       onClick={() => addToolNode(t)}
                       title={t.description}
-                      style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 7, padding: '7px 5px', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, transition: 'all 0.12s' }}
+                      style={{ background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 7%, transparent)', borderRadius: 7, padding: '7px 5px', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, transition: 'all 0.12s' }}
                       onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(14,165,233,0.4)'; (e.currentTarget as HTMLButtonElement).style.background = 'rgba(14,165,233,0.06)' }}
-                      onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.07)'; (e.currentTarget as HTMLButtonElement).style.background = '#111118' }}>
+                      onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'color-mix(in srgb, var(--app-text) 7%, transparent)'; (e.currentTarget as HTMLButtonElement).style.background = 'var(--app-surface)' }}>
                       {t.logo
                         ? <img src={t.logo} alt={t.name} width={20} height={20} style={{ borderRadius: 4, objectFit: 'contain' }} onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
-                        : <IcoTool size={16} color="#8797ab" />
+                        : <IcoTool size={16} color="var(--app-text-3)" />
                       }
-                      <span style={{ fontSize: 9, color: '#9aa8bb', fontWeight: 600, textAlign: 'center', lineHeight: 1.2, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.name}</span>
+                      <span style={{ fontSize: 9, color: 'var(--app-text-2)', fontWeight: 600, textAlign: 'center', lineHeight: 1.2, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.name}</span>
                     </button>
                   ))}
               </div>
             )}
-            <div style={{ marginTop: 8, fontSize: 10, color: '#8797ab', textAlign: 'center' }}>{t('clickToolToAddHint')}</div>
+            <div style={{ marginTop: 8, fontSize: 10, color: 'var(--app-text-3)', textAlign: 'center' }}>{t('clickToolToAddHint')}</div>
           </div>
         )}
 
@@ -1512,31 +1512,31 @@ export function AgentCanvas({ projectId, projectName, canvasType, initialProfile
             onConnect={onConnect}
             nodeTypes={NODE_TYPES}
             defaultViewport={{ zoom: 0.75, x: 0, y: 0 }}
-            defaultEdgeOptions={{ type: 'wyber', markerEnd: 'url(#wyber-arrow)', style: { stroke: '#0EA5E9', strokeWidth: 2 } }}
-            style={{ background: '#05080d' }}
+            defaultEdgeOptions={{ type: 'wyber', markerEnd: 'url(#wyber-arrow)', style: { stroke: 'var(--app-accent)', strokeWidth: 2 } }}
+            style={{ background: 'var(--app-bg)' }}
             edgeTypes={EDGE_TYPES}
           >
             <WyberMarkerDefs />
-            <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="rgba(255,255,255,0.04)" />
-            <Controls style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10 }} />
+            <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="color-mix(in srgb, var(--app-text) 4%, transparent)" />
+            <Controls style={{ background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 10 }} />
             <MiniMap
               nodeColor={n => NODE_META[(n.type as WyberNodeType) || 'trigger'].color}
-              style={{ background: '#0d0d0f', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 10 }}
-              maskColor="rgba(0,0,0,0.5)"
+              style={{ background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', borderRadius: 10 }}
+              maskColor="color-mix(in srgb, var(--app-bg) 50%, transparent)"
             />
             {nodes.length <= 1 && (
               <Panel position="top-center">
-                <div style={{ marginTop: 60, textAlign: 'center', color: '#9aa8bb', pointerEvents: 'auto', fontFamily: 'var(--font-display)', maxWidth: 400 }}>
+                <div style={{ marginTop: 60, textAlign: 'center', color: 'var(--app-text-2)', pointerEvents: 'auto', fontFamily: 'var(--font-display)', maxWidth: 400 }}>
                   <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12, opacity: 0.6 }}>
-                    {isAgent ? <IcoCpu size={36} color="#8b5cf6" /> : <IcoZap size={36} color="#0EA5E9" />}
+                    {isAgent ? <IcoCpu size={36} color="var(--app-violet)" /> : <IcoZap size={36} color="var(--app-accent)" />}
                   </div>
-                  <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6, color: '#e8eef7' }}>
+                  <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6, color: 'var(--app-text)' }}>
                     {isAgent ? t('buildYourAgentTitle') : t('buildYourWorkflowTitle')}
                   </div>
-                  <div style={{ fontSize: 13, color: '#8797ab', lineHeight: 1.5, marginBottom: 16 }}>
+                  <div style={{ fontSize: 13, color: 'var(--app-text-3)', lineHeight: 1.5, marginBottom: 16 }}>
                     {isAgent ? t('buildAgentDesc') : t('buildWorkflowDesc')}
                   </div>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: '#8797ab', marginBottom: 12 }}>{t('quickStartLabel')}</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--app-text-3)', marginBottom: 12 }}>{t('quickStartLabel')}</div>
                   <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
                     {[
                       { label: t('quickTrigger'), type: 'trigger' as const },
@@ -1544,7 +1544,7 @@ export function AgentCanvas({ projectId, projectName, canvasType, initialProfile
                       { label: t('quickTool'), type: 'tool' as const },
                       { label: t('quickCondition'), type: 'condition' as const },
                     ].map(n => (
-                      <button key={n.type} onClick={() => addNode(n.type)} style={{ padding: '8px 14px', borderRadius: 8, background: 'rgba(14,165,233,0.08)', border: '1px solid rgba(14,165,233,0.2)', color: '#0EA5E9', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>{n.label}</button>
+                      <button key={n.type} onClick={() => addNode(n.type)} style={{ padding: '8px 14px', borderRadius: 8, background: 'rgba(14,165,233,0.08)', border: '1px solid rgba(14,165,233,0.2)', color: 'var(--app-accent)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>{n.label}</button>
                     ))}
                   </div>
                 </div>
@@ -1557,7 +1557,7 @@ export function AgentCanvas({ projectId, projectName, canvasType, initialProfile
         {/* Node config panel */}
         {selectedNodeId && <ConfigPanel />}
 
-        <div style={{ width: 1, background: 'rgba(255,255,255,0.06)', flexShrink: 0 }} />
+        <div style={{ width: 1, background: 'color-mix(in srgb, var(--app-text) 6%, transparent)', flexShrink: 0 }} />
 
         {/* Chat panel */}
         <div style={{ width: chatWidth, flexShrink: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -1570,54 +1570,54 @@ export function AgentCanvas({ projectId, projectName, canvasType, initialProfile
       {/* Run History Modal */}
       {showRunHistory && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 5000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div onClick={() => setShowRunHistory(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }} />
-          <div style={{ position: 'relative', background: '#111118', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 14, width: 720, maxHeight: '80vh', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 80px rgba(0,0,0,0.7)', overflow: 'hidden' }}>
-            <div style={{ padding: '16px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+          <div onClick={() => setShowRunHistory(false)} style={{ position: 'absolute', inset: 0, background: 'color-mix(in srgb, var(--app-bg) 70%, transparent)', backdropFilter: 'blur(4px)' }} />
+          <div style={{ position: 'relative', background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', borderRadius: 14, width: 720, maxHeight: '80vh', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 80px color-mix(in srgb, var(--app-bg) 70%, transparent)', overflow: 'hidden' }}>
+            <div style={{ padding: '16px 20px', borderBottom: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
               <div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: '#f0f0f5' }}>{t('runHistoryTitle')}</div>
-                <div style={{ fontSize: 12, color: '#8797ab', marginTop: 2 }}>{t('last20ExecutionsDesc')}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--app-text)' }}>{t('runHistoryTitle')}</div>
+                <div style={{ fontSize: 12, color: 'var(--app-text-3)', marginTop: 2 }}>{t('last20ExecutionsDesc')}</div>
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <button onClick={loadRunHistory} style={{ padding: '5px 12px', borderRadius: 7, border: '1px solid rgba(255,255,255,0.08)', background: 'transparent', color: '#8797ab', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>{tc('refresh')}</button>
-                <button onClick={() => setShowRunHistory(false)} style={{ background: 'none', border: 'none', color: '#8797ab', cursor: 'pointer', fontSize: 18, lineHeight: 1, padding: '2px 6px' }}>×</button>
+                <button onClick={loadRunHistory} style={{ padding: '5px 12px', borderRadius: 7, border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', background: 'transparent', color: 'var(--app-text-3)', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>{tc('refresh')}</button>
+                <button onClick={() => setShowRunHistory(false)} style={{ background: 'none', border: 'none', color: 'var(--app-text-3)', cursor: 'pointer', fontSize: 18, lineHeight: 1, padding: '2px 6px' }}>×</button>
               </div>
             </div>
             <div style={{ flex: 1, overflowY: 'auto', padding: '12px 20px' }}>
               {runHistoryLoading ? (
-                <div style={{ textAlign: 'center', padding: '32px 0', color: '#8797ab', fontSize: 13 }}>{tc('loading')}</div>
+                <div style={{ textAlign: 'center', padding: '32px 0', color: 'var(--app-text-3)', fontSize: 13 }}>{tc('loading')}</div>
               ) : runHistory.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '32px 0', color: '#8797ab', fontSize: 13 }}>{t('noRunsYetMessage')}</div>
+                <div style={{ textAlign: 'center', padding: '32px 0', color: 'var(--app-text-3)', fontSize: 13 }}>{t('noRunsYetMessage')}</div>
               ) : (
                 runHistory.map(run => {
                   const isExpanded = expandedRunId === run.id
-                  const statusColor = run.status === 'success' ? '#22c55e' : run.status === 'partial' ? '#f59e0b' : '#ef4444'
+                  const statusColor = run.status === 'success' ? 'var(--app-ok)' : run.status === 'partial' ? 'var(--app-warn)' : 'var(--app-bad)'
                   const statusIcon = run.status === 'success' ? '✓' : run.status === 'partial' ? '~' : '✗'
                   return (
-                    <div key={run.id} style={{ marginBottom: 8, background: '#0d0d0f', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 10, overflow: 'hidden' }}>
+                    <div key={run.id} style={{ marginBottom: 8, background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', borderRadius: 10, overflow: 'hidden' }}>
                       <div onClick={() => setExpandedRunId(isExpanded ? null : run.id)}
                         style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
                         <span style={{ fontSize: 12, fontWeight: 700, color: statusColor, width: 16 }}>{statusIcon}</span>
                         <div style={{ flex: 1 }}>
-                          <div style={{ fontSize: 12, color: '#9aa8bb', fontWeight: 600 }}>{new Date(run.created_at).toLocaleString()}</div>
-                          <div style={{ fontSize: 11, color: '#8797ab', marginTop: 2 }}>
+                          <div style={{ fontSize: 12, color: 'var(--app-text-2)', fontWeight: 600 }}>{new Date(run.created_at).toLocaleString()}</div>
+                          <div style={{ fontSize: 11, color: 'var(--app-text-3)', marginTop: 2 }}>
                             {run.node_count} {t('nodesUnit')} · {run.duration_ms}ms · {run.triggered_by}
                           </div>
                         </div>
-                        <span style={{ color: '#8797ab', fontSize: 11 }}>{isExpanded ? '▲' : '▼'}</span>
+                        <span style={{ color: 'var(--app-text-3)', fontSize: 11 }}>{isExpanded ? '▲' : '▼'}</span>
                       </div>
                       {isExpanded && (
-                        <div style={{ borderTop: '1px solid rgba(255,255,255,0.04)', padding: '10px 14px' }}>
+                        <div style={{ borderTop: '1px solid color-mix(in srgb, var(--app-text) 4%, transparent)', padding: '10px 14px' }}>
                           {(run.steps || []).map((step, i) => (
                             <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 6, fontSize: 11 }}>
-                              <span style={{ color: step.status === 'success' ? '#22c55e' : step.status === 'error' ? '#ef4444' : '#8797ab', flexShrink: 0 }}>
+                              <span style={{ color: step.status === 'success' ? 'var(--app-ok)' : step.status === 'error' ? 'var(--app-bad)' : 'var(--app-text-3)', flexShrink: 0 }}>
                                 {step.status === 'success' ? '✓' : step.status === 'error' ? '✗' : '○'}
                               </span>
                               <div style={{ flex: 1 }}>
-                                <span style={{ color: '#9aa8bb', fontWeight: 600 }}>{step.nodeLabel}</span>
-                                <span style={{ color: '#8797ab', marginLeft: 6 }}>({step.nodeType})</span>
-                                {step.durationMs > 0 && <span style={{ color: '#8797ab', marginLeft: 6 }}>{step.durationMs}ms</span>}
+                                <span style={{ color: 'var(--app-text-2)', fontWeight: 600 }}>{step.nodeLabel}</span>
+                                <span style={{ color: 'var(--app-text-3)', marginLeft: 6 }}>({step.nodeType})</span>
+                                {step.durationMs > 0 && <span style={{ color: 'var(--app-text-3)', marginLeft: 6 }}>{step.durationMs}ms</span>}
                                 {step.log?.length > 0 && (
-                                  <div style={{ marginTop: 3, fontFamily: 'monospace', color: '#8797ab', fontSize: 10, lineHeight: 1.5 }}>
+                                  <div style={{ marginTop: 3, fontFamily: 'monospace', color: 'var(--app-text-3)', fontSize: 10, lineHeight: 1.5 }}>
                                     {step.log.map((l, li) => <div key={li}>{l}</div>)}
                                   </div>
                                 )}
@@ -1641,9 +1641,9 @@ export function AgentCanvas({ projectId, projectName, canvasType, initialProfile
         .react-flow__attribution { display: none; }
         .react-flow__handle { transition: all 0.15s; }
         .react-flow__handle:hover { transform: scale(1.5); }
-        .react-flow__controls-button { background: #111118 !important; border-color: rgba(255,255,255,0.08) !important; }
-        .react-flow__controls-button svg { fill: #8797ab !important; }
-        .react-flow__controls-button:hover { background: #1a1a24 !important; }
+        .react-flow__controls-button { background: var(--app-surface) !important; border-color: color-mix(in srgb, var(--app-text) 8%, transparent) !important; }
+        .react-flow__controls-button svg { fill: var(--app-text-3) !important; }
+        .react-flow__controls-button:hover { background: var(--app-raised) !important; }
       `}</style>
     </div>
   )

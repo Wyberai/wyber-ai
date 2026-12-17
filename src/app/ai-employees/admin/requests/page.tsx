@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { WyberLogo } from '@/components/shared/WyberLogo'
+import { AppTopBar } from '@/components/shared/AppTopBar';
 
 const s = { bg: '#05080d', card: '#0d141e', border: '#1b2a3b', text: '#e8eef7', muted: '#8797ab', dim: '#8797ab' }
 const SKY = '#0EA5E9', GREEN = '#22c55e', AMBER = '#f59e0b'
@@ -33,10 +34,9 @@ export default function AdminRequestsPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: s.bg, color: s.text, fontFamily: 'var(--font-display)' }}>
-      <nav style={{ borderBottom: `1px solid ${s.border}`, padding: '0 32px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/ai-employees" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none' }}><WyberLogo markSize={24} wordmarkSize={14} /></Link>
+      <AppTopBar>
         <span style={{ fontSize: 12, color: s.muted }}>Hires</span>
-      </nav>
+      </AppTopBar>
 
       <div style={{ maxWidth: 760, margin: '0 auto', padding: '40px 32px 80px' }}>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 800, margin: '0 0 6px' }}>Hires</h1>

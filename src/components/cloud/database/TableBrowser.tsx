@@ -107,37 +107,37 @@ export function TableBrowser({
           <div className="flex items-center gap-2 mb-2">
             <button
               onClick={onBack}
-              className="p-1 rounded-lg hover:bg-slate-700/50 transition-colors"
+              className="p-1 rounded-lg hover:bg-[color:var(--app-accent-soft)] transition-colors"
             >
-              <ChevronLeft className="w-5 h-5 text-slate-400" />
+              <ChevronLeft className="w-5 h-5 text-[color:var(--app-text-2)]" />
             </button>
-            <h2 className="text-2xl font-bold text-white">{table.name}</h2>
+            <h2 className="text-2xl font-bold text-[color:var(--app-text)]">{table.name}</h2>
           </div>
-          <p className="text-slate-400 text-sm ml-8">{data?.totalCount || 0} records in {table.schema} schema</p>
+          <p className="text-[color:var(--app-text-2)] text-sm ml-8">{data?.totalCount || 0} records in {table.schema} schema</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowNewRecord(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-green-300 border border-green-500/30 transition-all duration-200"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-[color:var(--app-ok)] border border-green-500/30 transition-all duration-200"
           >
             <Plus className="w-4 h-4" />
             <span>New Record</span>
           </button>
           <div className="relative group">
-            <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-slate-300 hover:text-white transition-all duration-200">
+            <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[color:var(--app-accent-soft)] hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] hover:text-[color:var(--app-text)] transition-all duration-200">
               <Download className="w-4 h-4" />
               <span>Export</span>
             </button>
-            <div className="absolute right-0 mt-1 w-32 bg-slate-800 border border-slate-700 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none group-hover:pointer-events-auto">
+            <div className="absolute right-0 mt-1 w-32 bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none group-hover:pointer-events-auto">
               <button
                 onClick={() => handleExport('csv')}
-                className="w-full text-left px-4 py-2 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
+                className="w-full text-left px-4 py-2 text-[color:var(--app-text-2)] hover:bg-[color:var(--app-raised)] hover:text-[color:var(--app-text)] transition-colors"
               >
                 CSV
               </button>
               <button
                 onClick={() => handleExport('json')}
-                className="w-full text-left px-4 py-2 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors border-t border-slate-700"
+                className="w-full text-left px-4 py-2 text-[color:var(--app-text-2)] hover:bg-[color:var(--app-raised)] hover:text-[color:var(--app-text)] transition-colors border-t border-[color:var(--app-line-2)]"
               >
                 JSON
               </button>
@@ -145,7 +145,7 @@ export function TableBrowser({
           </div>
           <button
             onClick={fetchData}
-            className="p-2 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+            className="p-2 rounded-lg bg-[color:var(--app-accent-soft)] hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] hover:text-[color:var(--app-text)] transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -156,26 +156,26 @@ export function TableBrowser({
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map(i => (
-            <div key={i} className="h-12 bg-slate-700/50 rounded-lg animate-pulse"></div>
+            <div key={i} className="h-12 bg-[color:var(--app-accent-soft)] rounded-lg animate-pulse"></div>
           ))}
         </div>
       ) : (
         <>
           {/* Table */}
-          <div className="rounded-lg bg-slate-800/40 border border-slate-700 overflow-hidden">
+          <div className="rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-700 bg-slate-800/50">
-                    <th className="px-4 py-3 text-left text-slate-300 font-semibold">Actions</th>
+                  <tr className="border-b border-[color:var(--app-line-2)] bg-[color:var(--app-raised)]">
+                    <th className="px-4 py-3 text-left text-[color:var(--app-text-2)] font-semibold">Actions</th>
                     {columns.map(col => (
                       <th
                         key={col.name}
-                        className="px-4 py-3 text-left text-slate-300 font-semibold whitespace-nowrap"
+                        className="px-4 py-3 text-left text-[color:var(--app-text-2)] font-semibold whitespace-nowrap"
                       >
                         <div className="flex items-center gap-2">
                           <span>{col.name}</span>
-                          <span className="text-xs text-slate-500 font-normal">({col.type})</span>
+                          <span className="text-xs text-[color:var(--app-text-3)] font-normal">({col.type})</span>
                         </div>
                       </th>
                     ))}
@@ -185,19 +185,19 @@ export function TableBrowser({
                   {data?.data.map((row, idx) => (
                     <tr
                       key={idx}
-                      className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors"
+                      className="border-b border-[color:var(--app-line-2)] hover:bg-[color:var(--app-accent-soft)] transition-colors"
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => setEditingRecord(row)}
-                            className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-cyan-300 transition-colors"
+                            className="p-1 rounded hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] hover:text-[color:var(--app-accent)] transition-colors"
                             title="Edit"
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
                           <button
-                            className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-red-300 transition-colors"
+                            className="p-1 rounded hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] hover:text-[color:var(--app-bad)] transition-colors"
                             title="Delete"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -207,7 +207,7 @@ export function TableBrowser({
                       {columns.map(col => (
                         <td
                           key={`${idx}-${col.name}`}
-                          className="px-4 py-3 text-slate-300 whitespace-nowrap overflow-hidden text-ellipsis max-w-xs"
+                          className="px-4 py-3 text-[color:var(--app-text-2)] whitespace-nowrap overflow-hidden text-ellipsis max-w-xs"
                         >
                           {renderCellValue(row[col.name], col.type)}
                         </td>
@@ -222,14 +222,14 @@ export function TableBrowser({
           {/* Pagination */}
           {data && data.totalPages > 1 && (
             <div className="flex items-center justify-between">
-              <div className="text-sm text-slate-400">
+              <div className="text-sm text-[color:var(--app-text-2)]">
                 Page {data.page} of {data.totalPages} • Showing {data.data.length} of {data.totalCount} records
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setPage(Math.max(1, page - 1))}
                   disabled={page === 1}
-                  className="p-2 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-slate-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="p-2 rounded-lg bg-[color:var(--app-accent-soft)] hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -239,7 +239,7 @@ export function TableBrowser({
                     setLimit(parseInt(e.target.value, 10))
                     setPage(1)
                   }}
-                  className="px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-sm"
+                  className="px-3 py-1 rounded-lg bg-[color:var(--app-raised)] border border-[color:var(--app-line-2)] text-[color:var(--app-text-2)] text-sm"
                 >
                   <option value="10">10 rows</option>
                   <option value="25">25 rows</option>
@@ -249,7 +249,7 @@ export function TableBrowser({
                 <button
                   onClick={() => setPage(Math.min(data.totalPages, page + 1))}
                   disabled={page >= data.totalPages}
-                  className="p-2 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-slate-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="p-2 rounded-lg bg-[color:var(--app-accent-soft)] hover:bg-[color:var(--app-raised)] text-[color:var(--app-text-2)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -283,15 +283,15 @@ export function TableBrowser({
 
 function renderCellValue(value: any, type: string): React.ReactNode {
   if (value === null || value === undefined) {
-    return <span className="text-slate-500 italic">null</span>
+    return <span className="text-[color:var(--app-text-3)] italic">null</span>
   }
 
   if (typeof value === 'object') {
-    return <code className="text-xs text-cyan-300">{JSON.stringify(value).slice(0, 50)}</code>
+    return <code className="text-xs text-[color:var(--app-accent)]">{JSON.stringify(value).slice(0, 50)}</code>
   }
 
   if (type.includes('boolean')) {
-    return <span className={value ? 'text-green-300' : 'text-slate-500'}>{String(value)}</span>
+    return <span className={value ? 'text-[color:var(--app-ok)]' : 'text-[color:var(--app-text-3)]'}>{String(value)}</span>
   }
 
   return <span>{String(value).slice(0, 50)}</span>

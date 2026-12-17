@@ -11,7 +11,7 @@ export function StartBuildButton({
   target,
   slug,
   label,
-  color = '#0EA5E9',
+  color = 'var(--app-accent)',
   variant = 'solid',
   projectLabel,
 }: {
@@ -43,7 +43,7 @@ export function StartBuildButton({
         padding: variant === 'compact' ? '11px 24px' : '13px 28px',
         borderRadius: 10,
         background: color,
-        color: '#03111c',
+        color: 'var(--app-on-solid)',
         fontSize: variant === 'compact' ? 14 : 15,
         fontWeight: 700,
         border: 'none',

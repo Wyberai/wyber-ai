@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { SetupStep } from '@/lib/setup-guide'
 
-const MARK = { done: { sign: '✓', colour: '#86efac' }, todo: { sign: '!', colour: '#fcd34d' }, check: { sign: '?', colour: '#fcd34d' }, tip: { sign: 'i', colour: '#93c5fd' } } as const
-const button = { padding: '6px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.18)', background: 'none', color: '#d6d6e0', fontSize: 12, fontWeight: 600, cursor: 'pointer', textDecoration: 'none', display: 'inline-block' } as const
+const MARK = { done: { sign: '✓', colour: 'var(--app-ok)' }, todo: { sign: '!', colour: 'var(--app-warn)' }, check: { sign: '?', colour: 'var(--app-warn)' }, tip: { sign: 'i', colour: 'var(--app-accent)' } } as const
+const button = { padding: '6px 10px', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--app-text) 14%, transparent)', background: 'none', color: 'var(--app-text-2)', fontSize: 12, fontWeight: 600, cursor: 'pointer', textDecoration: 'none', display: 'inline-block' } as const
 
 export function SetupGuide({ projectId }: { projectId: string }) {
   const [steps, setSteps] = useState<SetupStep[] | null>(null)
@@ -26,14 +26,14 @@ export function SetupGuide({ projectId }: { projectId: string }) {
   const left = steps.filter(s => s.state === 'todo' || s.state === 'check').length
   return (
     <section aria-label="Before you share your app" style={{ marginBottom: 14 }}>
-      <strong style={{ display: 'block', color: '#f0f0f5', fontSize: 14, marginBottom: 8 }}>
+      <strong style={{ display: 'block', color: 'var(--app-text)', fontSize: 14, marginBottom: 8 }}>
         {left ? `Before you share it: ${left} thing${left > 1 ? 's' : ''} left` : 'Sign-up is ready for real people'}
       </strong>
       {steps.map(step => (
-        <div key={step.id} style={{ display: 'flex', gap: 10, padding: '10px 0', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+        <div key={step.id} style={{ display: 'flex', gap: 10, padding: '10px 0', borderTop: '1px solid color-mix(in srgb, var(--app-text) 14%, transparent)' }}>
           <span aria-hidden style={{ color: MARK[step.state].colour, fontWeight: 800, width: 12, flexShrink: 0 }}>{MARK[step.state].sign}</span>
-          <div style={{ fontSize: 12, color: '#c4c4d0', lineHeight: 1.55 }}>
-            <div style={{ color: '#f0f0f5', fontWeight: 600 }}>{step.title}</div>
+          <div style={{ fontSize: 12, color: 'var(--app-text-2)', lineHeight: 1.55 }}>
+            <div style={{ color: 'var(--app-text)', fontWeight: 600 }}>{step.title}</div>
             {step.detail}
             {(step.links || step.copy) && (
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>

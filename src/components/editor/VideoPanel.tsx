@@ -11,7 +11,7 @@ interface McpTool { name: string; description: string; promptInput: string | nul
 
 const box = { border: '1px solid var(--ide-border)', borderRadius: 10, padding: 10, marginBottom: 10 } as const;
 const small = { padding: '6px 11px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' } as const;
-const primary = { ...small, background: 'var(--accent, #0ea5e9)', borderColor: 'var(--accent, #0ea5e9)', color: '#fff' } as const;
+const primary = { ...small, background: 'var(--accent, var(--app-accent))', borderColor: 'var(--accent, var(--app-accent))', color: 'var(--app-text)' } as const;
 const field = { width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--ide-bg, #0d0d14)', color: 'var(--ide-text)', fontSize: 13, fontFamily: 'inherit', boxSizing: 'border-box' } as const;
 const note = { fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.5 } as const;
 
@@ -163,7 +163,7 @@ export function VideoPanel({ projectId }: { projectId?: string }) {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
           {tools.map(t => (
             <span key={t.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <button type="button" aria-pressed={t.id === toolId} style={{ ...small, borderColor: t.id === toolId ? 'var(--accent, #0ea5e9)' : 'var(--ide-border)' }} onClick={() => setToolId(t.id)}>{t.name}</button>
+              <button type="button" aria-pressed={t.id === toolId} style={{ ...small, borderColor: t.id === toolId ? 'var(--accent, var(--app-accent))' : 'var(--ide-border)' }} onClick={() => setToolId(t.id)}>{t.name}</button>
               <button type="button" aria-label={`Remove ${t.name}`} style={{ ...small, padding: '5px 7px', color: 'var(--ide-text3)' }} onClick={() => remove(t.id)}>×</button>
             </span>
           ))}
@@ -187,7 +187,7 @@ export function VideoPanel({ projectId }: { projectId?: string }) {
                 {mcpTools.map(t => <option key={t.name} value={t.name}>{t.name}{t.needsMore.length ? ' (needs more inputs)' : ''}</option>)}
               </select>
               {chosen?.description ? <div style={{ ...note, marginTop: 4 }}>{chosen.description}</div> : null}
-              {chosen && chosen.needsMore.length > 0 ? <div style={{ ...note, color: '#f87171', marginTop: 4 }}>This tool also needs {chosen.needsMore.join(', ')}, which cannot be filled in here. Pick another.</div> : null}
+              {chosen && chosen.needsMore.length > 0 ? <div style={{ ...note, color: 'var(--app-bad)', marginTop: 4 }}>This tool also needs {chosen.needsMore.join(', ')}, which cannot be filled in here. Pick another.</div> : null}
               <div style={{ ...note, marginTop: 4 }}>This runs the tool you pick on your server, and it may change things there.</div>
             </div>
           )}
@@ -208,7 +208,7 @@ export function VideoPanel({ projectId }: { projectId?: string }) {
 
       {video && (
         <div style={box}>
-          <video src={video} controls playsInline muted loop style={{ width: '100%', borderRadius: 8, background: '#000' }} aria-label="Your new video" />
+          <video src={video} controls playsInline muted loop style={{ width: '100%', borderRadius: 8, background: 'var(--app-on-solid)' }} aria-label="Your new video" />
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
             <button type="button" style={primary} disabled={busy === 'add'} onClick={addToPage}>{busy === 'add' ? 'Adding…' : 'Add to my page'}</button>
             <button type="button" style={small} onClick={() => { void navigator.clipboard?.writeText(video); }}>Copy link</button>
@@ -222,13 +222,13 @@ export function VideoPanel({ projectId }: { projectId?: string }) {
         </div>
       )}
 
-      {message && <div role="status" style={{ ...note, color: message.bad ? '#f87171' : 'var(--ide-text2)', marginBottom: 10 }}>{message.text}</div>}
+      {message && <div role="status" style={{ ...note, color: message.bad ? 'var(--app-bad)' : 'var(--ide-text2)', marginBottom: 10 }}>{message.text}</div>}
 
       <div style={box}>
         <div style={{ fontWeight: 600, marginBottom: 6 }}>{tools.length ? 'Add another tool' : 'Connect your tool'}</div>
         <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
-          <button type="button" aria-pressed={connect === 'key'} style={{ ...small, borderColor: connect === 'key' ? 'var(--accent, #0ea5e9)' : 'var(--ide-border)' }} onClick={() => setConnect('key')}>A service key</button>
-          <button type="button" aria-pressed={connect === 'mcp'} style={{ ...small, borderColor: connect === 'mcp' ? 'var(--accent, #0ea5e9)' : 'var(--ide-border)' }} onClick={() => setConnect('mcp')}>An MCP server</button>
+          <button type="button" aria-pressed={connect === 'key'} style={{ ...small, borderColor: connect === 'key' ? 'var(--accent, var(--app-accent))' : 'var(--ide-border)' }} onClick={() => setConnect('key')}>A service key</button>
+          <button type="button" aria-pressed={connect === 'mcp'} style={{ ...small, borderColor: connect === 'mcp' ? 'var(--accent, var(--app-accent))' : 'var(--ide-border)' }} onClick={() => setConnect('mcp')}>An MCP server</button>
         </div>
         {connect === 'key' ? (
           <div style={{ display: 'grid', gap: 6 }}>

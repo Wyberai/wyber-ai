@@ -50,7 +50,7 @@ function expiry(iso?: string | null): { text: string; warn: boolean } {
 const card = { padding: 12, borderRadius: 10, background: 'var(--bg2)', border: '1px solid var(--border)' } as const;
 const mono = { fontFamily: 'monospace', fontSize: 11 } as const;
 const input = { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' } as const;
-const primary = { padding: '8px 14px', borderRadius: 8, background: 'var(--sky)', color: '#03111c', fontWeight: 700, fontSize: 12, border: 'none', cursor: 'pointer' } as const;
+const primary = { padding: '8px 14px', borderRadius: 8, background: 'var(--sky)', color: 'var(--app-on-solid)', fontWeight: 700, fontSize: 12, border: 'none', cursor: 'pointer' } as const;
 const ghost = { padding: '7px 12px', borderRadius: 7, background: 'transparent', color: 'var(--text)', fontWeight: 600, fontSize: 11, border: '1px solid var(--border)', cursor: 'pointer' } as const;
 
 export function APIKeysPanel() {
@@ -110,7 +110,7 @@ export function APIKeysPanel() {
       <div style={card}>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }} role="tablist" aria-label="Which tool">
           {CLIENTS.map(([k, label]) => (
-            <button key={k} role="tab" aria-selected={client === k} onClick={() => setClient(k)} style={{ ...ghost, background: client === k ? 'var(--sky)' : 'transparent', color: client === k ? '#03111c' : 'var(--text)', borderColor: client === k ? 'var(--sky)' : 'var(--border)' }}>{label}</button>
+            <button key={k} role="tab" aria-selected={client === k} onClick={() => setClient(k)} style={{ ...ghost, background: client === k ? 'var(--sky)' : 'transparent', color: client === k ? 'var(--app-on-solid)' : 'var(--text)', borderColor: client === k ? 'var(--sky)' : 'var(--border)' }}>{label}</button>
           ))}
         </div>
 
@@ -159,20 +159,20 @@ export function APIKeysPanel() {
             </div>
             <button onClick={createKey} disabled={loading} style={primary}>{loading ? 'Creating' : 'Create key'}</button>
           </div>
-          {scope === 'full' && <div style={{ fontSize: 11, color: '#f59e0b', marginTop: 8, lineHeight: 1.5 }}>A full-access key can change and delete your projects. Treat it like a password, and prefer read-only unless the agent needs to build.</div>}
-          {error && <div role="alert" style={{ fontSize: 12, color: '#f87171', marginTop: 8 }}>{error}{signedOut && <> <a href="/login?next=/api-keys" style={{ color: 'var(--sky)', fontWeight: 600 }}>Sign in</a></>}</div>}
+          {scope === 'full' && <div style={{ fontSize: 11, color: 'var(--app-warn)', marginTop: 8, lineHeight: 1.5 }}>A full-access key can change and delete your projects. Treat it like a password, and prefer read-only unless the agent needs to build.</div>}
+          {error && <div role="alert" style={{ fontSize: 12, color: 'var(--app-bad)', marginTop: 8 }}>{error}{signedOut && <> <a href="/login?next=/api-keys" style={{ color: 'var(--sky)', fontWeight: 600 }}>Sign in</a></>}</div>}
         </div>
       )}
 
       {newKey && (
         <div style={{ ...card, background: 'rgba(52,211,153,0.06)', borderColor: 'rgba(52,211,153,0.3)' }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#34D399', marginBottom: 6 }}>Copy your key now. It will not be shown again.</div>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--app-ok)', marginBottom: 6 }}>Copy your key now. It will not be shown again.</div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <code style={{ ...mono, flex: '1 1 240px', padding: '8px 10px', borderRadius: 7, background: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--text)', overflowX: 'auto', whiteSpace: 'nowrap' }}>{newKey}</code>
             <button onClick={() => copy('key', newKey)} style={primary}>{copied === 'key' ? 'Copied' : 'Copy key'}</button>
             <button onClick={runTest} disabled={testing} style={ghost}>{testing ? 'Testing' : 'Test it'}</button>
           </div>
-          {test && <div role="status" style={{ fontSize: 12, marginTop: 8, color: test.ok ? '#34D399' : '#f87171' }}>{test.message}</div>}
+          {test && <div role="status" style={{ fontSize: 12, marginTop: 8, color: test.ok ? 'var(--app-ok)' : 'var(--app-bad)' }}>{test.message}</div>}
           <button onClick={() => { setNewKey(''); setTest(null); }} style={{ marginTop: 8, fontSize: 11, color: 'var(--text3)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', padding: 0 }}>I have saved it</button>
         </div>
       )}
@@ -186,17 +186,17 @@ export function APIKeysPanel() {
             const ex = expiry(k.expires_at);
             return (
               <div key={k.id} style={{ ...card, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '10px 12px' }}>
-                <div style={{ width: 7, height: 7, borderRadius: '50%', background: ex.text === 'expired' ? '#f87171' : '#34D399', flexShrink: 0 }} />
+                <div style={{ width: 7, height: 7, borderRadius: '50%', background: ex.text === 'expired' ? 'var(--app-bad)' : 'var(--app-ok)', flexShrink: 0 }} />
                 <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                   <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{k.name}</div>
                   <div style={{ ...mono, color: 'var(--text3)' }}>{k.key_preview}</div>
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', fontSize: 11 }}>
-                  <span style={{ padding: '2px 8px', borderRadius: 20, border: '1px solid var(--border)', color: k.scope === 'read' ? '#34D399' : '#f59e0b' }}>{k.scope === 'read' ? 'Read-only' : 'Full access'}</span>
-                  <span style={{ color: ex.warn ? '#f87171' : 'var(--text3)' }}>{ex.text}</span>
+                  <span style={{ padding: '2px 8px', borderRadius: 20, border: '1px solid var(--border)', color: k.scope === 'read' ? 'var(--app-ok)' : 'var(--app-warn)' }}>{k.scope === 'read' ? 'Read-only' : 'Full access'}</span>
+                  <span style={{ color: ex.warn ? 'var(--app-bad)' : 'var(--text3)' }}>{ex.text}</span>
                   <span style={{ color: 'var(--text3)' }}>{ago(k.last_used_at)}</span>
                 </div>
-                <button onClick={() => revokeKey(k.id, k.name)} style={{ ...ghost, color: '#f87171' }}>Revoke</button>
+                <button onClick={() => revokeKey(k.id, k.name)} style={{ ...ghost, color: 'var(--app-bad)' }}>Revoke</button>
               </div>
             );
           })}

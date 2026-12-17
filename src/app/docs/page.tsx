@@ -2,12 +2,12 @@
 import Link from 'next/link'
 import { DOC_NAV } from './_nav'
 
-const SKY = '#0EA5E9'
-const TEXT = '#fafafa'
-const TEXT2 = '#9aa8bb'
-const TEXT3 = '#8797ab'
-const CARD = '#111118'
-const BORDER = 'rgba(255,255,255,0.06)'
+const SKY = 'var(--app-accent)'
+const TEXT = 'var(--app-text)'
+const TEXT2 = 'var(--app-text-2)'
+const TEXT3 = 'var(--app-text-3)'
+const CARD = 'var(--app-surface)'
+const BORDER = 'color-mix(in srgb, var(--app-text) 6%, transparent)'
 
 const SECTION_ICONS: Record<string, string> = {
   rocket: '🚀', monitor: '🖥', phone: '📱', agents: '🤖', flows: '⚡', settings: '💳',
@@ -55,7 +55,7 @@ export default function DocsIndexPage() {
           <div style={{ fontSize: 15, fontWeight: 700, color: TEXT, marginBottom: 5 }}>New to WyberAi?</div>
           <div style={{ fontSize: 13, color: TEXT3 }}>Start with the getting-started guide — you'll have an app live in minutes.</div>
         </div>
-        <Link href="/docs/getting-started/what-is-wyber" style={{ padding: '9px 20px', borderRadius: 8, background: SKY, color: '#03111c', fontSize: 13, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+        <Link href="/docs/getting-started/what-is-wyber" style={{ padding: '9px 20px', borderRadius: 8, background: SKY, color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>
           Get started →
         </Link>
       </div>

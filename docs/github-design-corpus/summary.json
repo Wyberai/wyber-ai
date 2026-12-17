@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-11-19T04:52:02.764Z",
+  "target": 1000,
+  "candidatesFound": 22453,
+  "candidatesConsidered": 22453,
+  "skippedTotal": 18550,
+  "skipReasons": {
+    "licence not clearly permissive for analysis (…)": 1496,
+    "no licence declared": 5726,
+    "not selected: analysis cap reached (…)": 9731,
+    "no analysable files found (…)": 1597
+  },
+  "treesFetched": 5500,
+  "analysed": 3903,
+  "analysedWithDesignFiles": 3086,
+  "runs": [
+    {
+      "network": 14102,
+      "cacheHits": 151,
+      "offlineMisses": 0,
+      "retries": 0,
+      "elapsedSec": 1110,
+      "generatedAt": "2026-11-19T03:24:46.876Z"
+    },
+    {
+      "network": 18772,
+      "cacheHits": 9450,
+      "offlineMisses": 0,
+      "retries": 1,
+      "elapsedSec": 1587,
+      "generatedAt": "2026-11-19T03:54:50.685Z"
+    },
+    {
+      "network": 14361,
+      "cacheHits": 11532,
+      "offlineMisses": 0,
+      "retries": 1,
+      "elapsedSec": 3080,
+      "generatedAt": "2026-11-19T04:46:20.169Z"
+    }
+  ],
+  "runStats": {
+    "network": 0,
+    "cacheHits": 25892,
+    "offlineMisses": 0,
+    "retries": 0
+  },
+  "searchQueriesCached": 421,
+  "elapsedSec": 65
+}

@@ -13,7 +13,7 @@ interface Reply { analysis: Result; steps: string[]; error?: string }
 const box = { border: '1px solid var(--ide-border)', borderRadius: 10, padding: 10, marginBottom: 10 } as const;
 const small = { padding: '5px 10px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' } as const;
 const note = { fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.5 } as const;
-const TONE = { good: '#22c55e', warn: '#F5A623', info: '#8b95a5' } as const;
+const TONE = { good: 'var(--app-ok)', warn: 'var(--app-warn)', info: '#8b95a5' } as const;
 const MAX = 1_500_000;
 
 export function ReportAnalyzer({ projectId, kind, title, intro, steps }: { projectId: string; kind: Kind; title: string; intro: string; steps: string[] }) {
@@ -37,7 +37,7 @@ export function ReportAnalyzer({ projectId, kind, title, intro, steps }: { proje
   };
 
   return (
-    <div style={{ ...box, background: 'rgba(14,165,233,0.04)' }}>
+    <div style={{ ...box, background: 'var(--sg-soft)' }}>
       <div style={{ fontWeight: 700, marginBottom: 2 }}>{title}</div>
       <div style={{ ...note, marginBottom: 8 }}>{intro}</div>
       <details style={{ marginBottom: 8 }}>
@@ -49,7 +49,7 @@ export function ReportAnalyzer({ projectId, kind, title, intro, steps }: { proje
         <input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden disabled={busy} onChange={e => { const f = e.target.files?.[0]; if (f) void read(f); e.target.value = ''; }} />
       </label>
       <span style={{ ...note, marginLeft: 8 }}>It is read here and not kept.</span>
-      {message && <div role="status" style={{ ...note, color: '#f87171', marginTop: 8 }}>{message}</div>}
+      {message && <div role="status" style={{ ...note, color: 'var(--app-bad)', marginTop: 8 }}>{message}</div>}
 
       {results.map(({ name, reply }, i) => {
         const a = reply.analysis;

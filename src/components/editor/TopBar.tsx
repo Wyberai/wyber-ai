@@ -1,4 +1,6 @@
 'use client';
+import { WyberLogo } from '@/components/shared/WyberLogo';
+import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { restoreVersion } from '@/lib/restore-version';
 import { useEditorStore } from '@/store/editor';
 import { OwnKeySwitch } from '@/components/OwnKeySwitch';
@@ -35,7 +37,7 @@ interface Props {
 function WyberIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
-      <rect width="32" height="32" rx="8" fill="#0EA5E9"/>
+      <rect width="32" height="32" rx="8" fill="var(--app-accent)"/>
       <path d="M20 7L11 16L20 25" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/>
       <path d="M23 11L28 16L23 21" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.4"/>
     </svg>
@@ -461,13 +463,20 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
 
   return (
     <>
-      <div role="banner" style={{ height: 48, display: 'flex', alignItems: 'center', padding: '0 12px', gap: 6, borderBottom: '1px solid var(--ide-border)', background: 'var(--bg-base)', flexShrink: 0, position: 'relative', zIndex: 10 }}>
+      <div role="banner" className="ed-top" style={{ height: 64, display: 'flex', alignItems: 'center', padding: '0 18px', gap: 8, borderBottom: 'none', background: 'var(--bg-base)', flexShrink: 0, position: 'relative', zIndex: 10 }}>
         <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 6, textDecoration: 'none', marginRight: 6 }}>
-          <WyberIcon />
+          <span className="ed-logo"><WyberLogo markSize={22} /></span>
         </Link>
         <div style={{ width: 1, height: 18, background: 'var(--ide-border)' }} />
-        <div style={{ display: 'flex', background: 'var(--bg-elevated)', borderRadius: 7, padding: 2, gap: 1 }}>
-          <span style={{ ...btn, border: 'none', borderRadius: 5, padding: '4px 10px', background: 'var(--surface)', color: 'var(--ide-text)' }}>{tc('preview')}</span>
+        {/* One switch between looking at the app and working on its code, always in the same place. */}
+        <div className="ed-mode" role="group" aria-label="View">
+          <button type="button" aria-pressed={!showCode} onClick={() => { if (showCode) onToggleCode?.() }}>{tc('preview')}</button>
+          <button type="button" aria-pressed={!!showCode} disabled={!onToggleCode || Object.keys(files).length === 0}
+            title={Object.keys(files).length === 0 ? 'Build something first' : showCode ? t('hideCode') : t('viewCodeDevMode')}
+            onClick={() => { if (!showCode) onToggleCode?.() }}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Developer
+          </button>
         </div>
         {/* The name gives way first, so that Publish never leaves the screen. */}
         <div style={{ flex: 1, minWidth: 0, overflow: 'hidden', display: 'flex', justifyContent: 'center' }}>
@@ -496,18 +505,18 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
               indicator was pure noise (user counted four at once). */}
         </div>
         <OwnKeySwitch />
-        <div style={{ position: 'relative' }}>
+        <div className="ed-balance" style={{ position: 'relative' }}>
           <button
             onClick={() => setShowCreditPopover(v => !v)}
             title={t('creditPopoverBalance')}
-            style={{ fontSize: 12, padding: '3px 9px', borderRadius: 6, background: displayCredits <= 5 ? 'rgba(239,68,68,0.1)' : 'var(--bg-elevated)', color: displayCredits <= 5 ? '#ef4444' : 'var(--ide-text2)', border: '1px solid', borderColor: displayCredits <= 5 ? 'rgba(239,68,68,0.3)' : 'var(--ide-border)', fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-sans)', whiteSpace: 'nowrap', flexShrink: 0 }}
+            style={{ fontSize: 12, padding: '3px 9px', borderRadius: 6, background: displayCredits <= 5 ? 'rgba(239,68,68,0.1)' : 'var(--bg-elevated)', color: displayCredits <= 5 ? 'var(--app-bad)' : 'var(--ide-text2)', border: '1px solid', borderColor: displayCredits <= 5 ? 'rgba(239,68,68,0.3)' : 'var(--ide-border)', fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-sans)', whiteSpace: 'nowrap', flexShrink: 0 }}
           >{displayCredits} cr</button>
           {showCreditPopover && (
             <>
               {/* Full-screen invisible overlay to close on outside click — avoids
                   pulling in an external outside-click hook for one small panel. */}
               <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setShowCreditPopover(false)} />
-              <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: 6, zIndex: 41, width: 200, background: 'var(--bg-elevated)', border: '1px solid var(--ide-border)', borderRadius: 10, padding: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.35)' }}>
+              <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: 6, zIndex: 41, width: 200, background: 'var(--bg-elevated)', border: '1px solid var(--ide-border)', borderRadius: 10, padding: 12, boxShadow: '0 8px 24px color-mix(in srgb, var(--app-bg) 35%, transparent)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, paddingBottom: 8, borderBottom: '1px solid var(--ide-border)' }}>
                   <span style={{ fontSize: 12, color: 'var(--ide-text3)' }}>{t('creditPopoverBalance')}</span>
                   <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ide-text)' }}>{displayCredits} cr</span>
@@ -530,8 +539,10 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
           )}
         </div>
         <div style={{ width: 1, height: 18, background: 'var(--ide-border)', flexShrink: 0 }} />
-        {/* This cluster is "nice to have" chrome (dev-mode toggle, team, version
-            history, export, GitHub, Supabase) — unlike Publish, losing sight of
+        {/* Outside the scroll box below: on a narrow window it was cut in half. */}
+        <ThemeToggle size={32} />
+        {/* This cluster is "nice to have" chrome (team, version
+            history, export) — unlike Publish, losing sight of
             it briefly is fine. On a narrow phone browser the row has no wrap and
             .ide-root clips overflow, so without its own shrink+scroll box these
             buttons used to push Publish (the last, and only truly load-bearing,
@@ -539,19 +550,8 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
             never rendered on-screen. Give this group its own bounded, scrollable
             box so it absorbs the squeeze instead of Publish. */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flexShrink: 1, overflowX: 'auto' }}>
-          {isShown(TOP_BAR.code, view) && onToggleCode && Object.keys(files).length > 0 && (
-            <button onClick={onToggleCode} title={showCode ? t('hideCode') : t('viewCodeDevMode')}
-              style={{ ...btn, padding: '5px 8px', flexShrink: 0, background: showCode ? 'var(--accent-glow)' : (btn as any).background, color: showCode ? 'var(--accent)' : (btn as any).color }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            </button>
-          )}
           <NotificationBell />
           {Object.keys(files).length > 2 && <ReadinessPill style={{ ...btn, color: 'var(--accent)' }} />}
-          {view === 'simple' && Object.keys(files).length > 2 && (
-            <button type="button" onClick={async () => { if (await chooseViewForAccount('developer')) setTimeout(() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'actions' })), 80); }}
-              title="Turn on Developer mode: code view, GitHub, downloads and one-click security and launch checks"
-              style={{ ...btn, padding: '5px 10px', flexShrink: 0, fontWeight: 600 }}>Developer mode</button>
-          )}
           {view === 'developer' && projectId && (
             <button onClick={openTeam} title={t('teamTooltip')} style={{ ...btn, padding: '5px 8px', flexShrink: 0 }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -565,17 +565,6 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
           {isShown(TOP_BAR.download, view) && <button onClick={handleExport} disabled={exporting} title={t('exportZip')} style={{ ...btn, padding: '5px 8px', flexShrink: 0 }}>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M8 2v8M5 7l3 3 3-3M2 12v1a1 1 0 001 1h10a1 1 0 001-1v-1"/></svg>
           </button>}
-          {isShown(TOP_BAR.github, view) && Object.keys(files).length > 2 && (
-            <button onClick={handleGitHubPush} disabled={pushing} title={t('pushToGithub')} style={{ ...btn, padding: '5px 8px', flexShrink: 0, color: pushUrl ? '#22c55e' : 'var(--ide-text2)' }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.929.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
-            </button>
-          )}
-          {Object.keys(files).length > 2 && (
-            <button onClick={() => setShowSupabase(true)} title={t('loginAndData')} style={{ ...btn, padding: '5px 9px', flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M21.362 9.354H12V.396a.396.396 0 0 0-.716-.233L2.203 12.424l-.401.562a1.04 1.04 0 0 0 .836 1.659H12v8.959a.396.396 0 0 0 .716.233l9.081-12.261.401-.562a1.04 1.04 0 0 0-.836-1.66z" fill="#3ECF8E"/></svg>
-              {t('loginAndData')}
-            </button>
-          )}
         </div>
         {view === 'simple' && <MoreMenu label={t('moreMenu')} items={moreItems} buttonStyle={{ ...btn, padding: '5px 10px' }} />}
         <SecurityAlert projectId={projectId} files={files} building={isGenerating} published={deployUrl} />
@@ -584,15 +573,15 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
             there, not a side effect of wanting to see your URL.
             flexShrink:0 is load-bearing on narrow screens — see comment above
             the icon cluster this button follows. */}
-        <button onClick={() => deployUrl ? setShowShareModal(true) : handleDeploy()} disabled={deploying || Object.keys(files).length < 2} style={{ background: deploying ? 'var(--bg-elevated)' : '#0EA5E9', color: deploying ? 'var(--ide-text3)' : 'white', border: 'none', borderRadius: 7, padding: '6px 14px', fontSize: 12, fontWeight: 700, cursor: deploying || Object.keys(files).length < 2 ? 'not-allowed' : 'pointer', fontFamily: 'var(--font-sans)', display: 'flex', alignItems: 'center', gap: 5, transition: 'all 0.15s', opacity: Object.keys(files).length < 2 ? 0.4 : 1, boxShadow: !deploying && Object.keys(files).length >= 2 ? '0 0 12px var(--brand-glow-soft, rgba(14,165,233,0.15))' : 'none', flexShrink: 0 }}>
-          {deploying ? <><div style={{ width: 9, height: 9, border: '1.5px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />{t('deploying')}{deploySecs ? ` ${deploySecs}s` : ''}…</> : republished ? t('updated') : deployUrl ? t('live') : tc('publish')}
+        <button onClick={() => deployUrl ? setShowShareModal(true) : handleDeploy()} disabled={deploying || Object.keys(files).length < 2} className="app-btn app-sm ed-publish" data-loading={deploying || undefined}>
+          {deploying ? <><div style={{ width: 9, height: 9, border: '1.5px solid color-mix(in srgb, var(--app-text) 30%, transparent)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />{t('deploying')}{deploySecs ? ` ${deploySecs}s` : ''}…</> : republished ? t('updated') : deployUrl ? t('live') : tc('publish')}
         </button>
         <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}@keyframes spin{to{transform:rotate(360deg)}}`}</style>
         {showSupabase && <SupabaseConnector onClose={() => setShowSupabase(false)} />}
       </div>
 
       {showSnapshots && (
-        <div onClick={() => setShowSnapshots(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div onClick={() => setShowSnapshots(false)} style={{ position: 'fixed', inset: 0, background: 'color-mix(in srgb, var(--app-bg) 65%, transparent)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div onClick={e => e.stopPropagation()} style={{ background: 'var(--bg-base)', border: '1px solid var(--ide-border)', borderRadius: 16, padding: 24, width: 480, maxHeight: '70vh', display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--ide-text)' }}>{t('versionHistory')}</span>
@@ -609,7 +598,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
               <button
                 onClick={() => { saveSnapshot(snapshotLabel); setSnapshotLabel(''); }}
                 disabled={savingSnapshot}
-                style={{ background: '#0EA5E9', color: '#03111c', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: 13, fontWeight: 700, cursor: savingSnapshot ? 'not-allowed' : 'pointer', opacity: savingSnapshot ? 0.6 : 1, flexShrink: 0 }}
+                style={{ background: 'var(--app-accent)', color: 'var(--app-on-solid)', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: 13, fontWeight: 700, cursor: savingSnapshot ? 'not-allowed' : 'pointer', opacity: savingSnapshot ? 0.6 : 1, flexShrink: 0 }}
               >
                 {savingSnapshot ? tc('saving') : t('saveCurrentVersion')}
               </button>
@@ -623,10 +612,10 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
                     <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ide-text)' }}>{s.label || t('untitledVersion')}</div>
                     <div style={{ fontSize: 12, color: 'var(--ide-text3)', marginTop: 2 }}>{new Date(s.created_at).toLocaleString()}</div>
                   </div>
-                  <button onClick={() => restoreSnapshot(s.id)} disabled={!!restoringId} style={{ fontSize: 12, fontWeight: 600, color: '#0EA5E9', background: 'rgba(14,165,233,0.08)', border: '1px solid rgba(14,165,233,0.2)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>
+                  <button onClick={() => restoreSnapshot(s.id)} disabled={!!restoringId} style={{ fontSize: 12, fontWeight: 600, color: 'var(--app-accent)', background: 'rgba(14,165,233,0.08)', border: '1px solid rgba(14,165,233,0.2)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>
                     {restoringId === s.id ? t('restoring') : t('restore')}
                   </button>
-                  <button onClick={() => deleteSnapshot(s.id)} style={{ fontSize: 12, color: '#ef4444', background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.15)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>{tc('delete')}</button>
+                  <button onClick={() => deleteSnapshot(s.id)} style={{ fontSize: 12, color: 'var(--app-bad)', background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.15)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>{tc('delete')}</button>
                 </div>
               ))}
             </div>
@@ -641,13 +630,13 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
             <p style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--ide-text2)', margin: '0 0 18px' }}>{chargeAsk.message}</p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
               <button type="button" onClick={() => setChargeAsk(null)} style={{ background: 'none', border: '1px solid var(--ide-border)', color: 'var(--ide-text2)', borderRadius: 8, padding: '9px 16px', fontSize: 13, cursor: 'pointer' }}>Not now</button>
-              <button type="button" onClick={() => { setChargeAsk(null); void handleDeploy(true); }} style={{ background: '#0EA5E9', border: 'none', color: '#03111c', borderRadius: 8, padding: '9px 16px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>{`Put it live for ${chargeAsk.credits} credits`}</button>
+              <button type="button" onClick={() => { setChargeAsk(null); void handleDeploy(true); }} style={{ background: 'var(--app-accent)', border: 'none', color: 'var(--app-on-solid)', borderRadius: 8, padding: '9px 16px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>{`Put it live for ${chargeAsk.credits} credits`}</button>
             </div>
           </div>
         </div>
       )}
       {showShareModal && (
-        <div onClick={closeShareModal} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div onClick={closeShareModal} style={{ position: 'fixed', inset: 0, background: 'color-mix(in srgb, var(--app-bg) 65%, transparent)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div onClick={e => e.stopPropagation()} style={{ background: 'var(--bg-base)', border: '1px solid var(--ide-border)', borderRadius: 16, padding: 28, width: 460, maxHeight: '85vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--ide-text)' }}>{t('publishShareTitle')}</span>
@@ -657,11 +646,11 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
             {!deployUrl ? (
               <div style={{ textAlign: 'center', padding: '16px 0', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
                 <div style={{ width: 44, height: 44, borderRadius: 12, background: 'rgba(14,165,233,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" strokeWidth="2" strokeLinecap="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--app-accent)" strokeWidth="2" strokeLinecap="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
                 </div>
                 {justUnpublished && <p role="status" style={{ fontSize: 13, color: 'var(--ide-text)', margin: 0 }}>{t('unpublishedNotice')}</p>}
                 <p style={{ fontSize: 13, color: 'var(--ide-text2)', margin: 0 }}>{t('readyToGoLivePrefix')} <strong style={{ color: 'var(--ide-text)' }}>wyberai.com</strong></p>
-                <button onClick={() => handleDeploy()} disabled={deploying} style={{ background: deploying ? 'var(--bg-elevated)' : '#0EA5E9', color: deploying ? 'var(--ide-text3)' : 'white', border: 'none', borderRadius: 8, padding: '9px 24px', fontSize: 13, fontWeight: 700, cursor: deploying ? 'wait' : 'pointer' }}>
+                <button onClick={() => handleDeploy()} disabled={deploying} style={{ background: deploying ? 'var(--bg-elevated)' : 'var(--app-accent)', color: deploying ? 'var(--ide-text3)' : 'var(--app-on-solid)', border: 'none', borderRadius: 8, padding: '9px 24px', fontSize: 13, fontWeight: 700, cursor: deploying ? 'wait' : 'pointer' }}>
                   {deploying ? `${t('publishing')} ${deploySecs}s` : t('publishNow')}
                 </button>
               </div>
@@ -670,9 +659,9 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <span style={{ fontSize: 12, color: 'var(--ide-text3)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('liveUrlLabel')}</span>
                   <div style={{ background: 'var(--bg-elevated)', borderRadius: 8, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8, border: '1px solid rgba(34,197,94,0.2)' }}>
-                    <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#22c55e', flexShrink: 0 }} />
-                    <span style={{ flex: 1, fontSize: 12, color: '#22c55e', fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{liveUrl}</span>
-                    <button onClick={() => handleCopy(liveUrl)} style={{ background: 'none', border: '1px solid var(--ide-border)', borderRadius: 6, color: copied ? '#22c55e' : 'var(--ide-text2)', cursor: 'pointer', padding: '3px 10px', fontSize: 12, whiteSpace: 'nowrap', transition: 'all 0.15s' }}>{copied ? tc('copied') : tc('copy')}</button>
+                    <div style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--app-ok)', flexShrink: 0 }} />
+                    <span style={{ flex: 1, fontSize: 12, color: 'var(--app-ok)', fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{liveUrl}</span>
+                    <button onClick={() => handleCopy(liveUrl)} style={{ background: 'none', border: '1px solid var(--ide-border)', borderRadius: 6, color: copied ? 'var(--app-ok)' : 'var(--ide-text2)', cursor: 'pointer', padding: '3px 10px', fontSize: 12, whiteSpace: 'nowrap', transition: 'all 0.15s' }}>{copied ? tc('copied') : tc('copy')}</button>
                     {/* Real <a>, not window.open — mobile popup blockers swallow window.open silently */}
                     <a href={liveUrl} target="_blank" rel="noopener noreferrer" style={{ background: 'none', border: '1px solid var(--ide-border)', borderRadius: 6, color: 'var(--ide-text2)', cursor: 'pointer', padding: '3px 10px', fontSize: 12, whiteSpace: 'nowrap', textDecoration: 'none' }}>{t('open')}</a>
                   </div>
@@ -683,23 +672,23 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
                       background: republished ? 'rgba(34,197,94,0.1)' : 'rgba(14,165,233,0.08)',
                       border: `1px solid ${republished ? 'rgba(34,197,94,0.3)' : 'rgba(14,165,233,0.2)'}`,
                       borderRadius: 8, padding: '8px 14px', fontSize: 12, fontWeight: 600,
-                      color: republished ? '#22c55e' : '#0EA5E9',
+                      color: republished ? 'var(--app-ok)' : 'var(--app-accent)',
                       cursor: deploying ? 'wait' : 'pointer', fontFamily: 'var(--font-sans)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
                     }}>
                     {deploying ? (
-                      <><div style={{ width: 11, height: 11, border: '2px solid rgba(14,165,233,0.25)', borderTopColor: '#0EA5E9', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />{t('republishing')} {deploySecs}s</>
+                      <><div style={{ width: 11, height: 11, border: '2px solid rgba(14,165,233,0.25)', borderTopColor: 'var(--app-accent)', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />{t('republishing')} {deploySecs}s</>
                     ) : republished ? t('republishedDone') : t('republishButton')}
                   </button>
                   {projectId && <UnpublishButton projectId={projectId} disabled={deploying} onDone={handleUnpublished} />}
                   {publishNotes.length > 0 && (
-                    <div role="status" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 8, padding: '10px 14px', fontSize: 12, color: '#fcd34d', lineHeight: 1.55 }}>
-                      <strong style={{ color: '#f59e0b' }}>Before you share this link</strong>
+                    <div role="status" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 8, padding: '10px 14px', fontSize: 12, color: 'var(--app-warn)', lineHeight: 1.55 }}>
+                      <strong style={{ color: 'var(--app-warn)' }}>Before you share this link</strong>
                       <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
                         {publishNotes.map(n => (
                           <li key={n.id}>{n.text}{' '}
                             {n.fixIn && <button type="button" onClick={() => { setShowShareModal(false); window.dispatchEvent(new CustomEvent(n.fixIn === 'database' ? 'wyber-open-supabase' : 'wyber-open-panel-tab', { detail: 'payments' })); }}
-                              style={{ background: 'none', border: 'none', padding: 0, color: '#fbbf24', textDecoration: 'underline', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' }}>{n.id === 'sign-in-address' ? 'Open Login & data' : n.fixIn === 'database' ? 'Connect a database' : 'Open Payments'}</button>}
+                              style={{ background: 'none', border: 'none', padding: 0, color: 'var(--app-warn)', textDecoration: 'underline', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' }}>{n.id === 'sign-in-address' ? 'Open Login & data' : n.fixIn === 'database' ? 'Connect a database' : 'Open Payments'}</button>}
                           </li>
                         ))}
                       </ul>
@@ -707,7 +696,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
                   )}
                   {postPublishScan && (
                     <div style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 8, padding: '10px 14px', fontSize: 12, color: '#fca5a5', lineHeight: 1.55 }}>
-                      ⚠ <strong style={{ color: '#ef4444' }}>{t('securityCheckLabel')}</strong> {t('securityCheckMessage').replace('{count}', String(postPublishScan.criticals)).replace('{plural}', postPublishScan.criticals === 1 ? '' : 's')} <strong>{t('securityTabWord')}</strong> {t('securityCheckSuffix')}
+                      ⚠ <strong style={{ color: 'var(--app-bad)' }}>{t('securityCheckLabel')}</strong> {t('securityCheckMessage').replace('{count}', String(postPublishScan.criticals)).replace('{plural}', postPublishScan.criticals === 1 ? '' : 's')} <strong>{t('securityTabWord')}</strong> {t('securityCheckSuffix')}
                     </div>
                   )}
                 </div>
@@ -748,8 +737,8 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
                   </div>
 
                   {customDomainStatus === 'verified' && (
-                    <div style={{ fontSize: 12, color: '#22c55e', display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2.5" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <div style={{ fontSize: 12, color: 'var(--app-ok)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--app-ok)" strokeWidth="2.5" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>
                       {t('domainVerifiedLive')}
                     </div>
                   )}
@@ -757,11 +746,11 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
                   {dnsInstructions && customDomainStatus !== 'verified' && (
                     <div style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: 8, padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       {dnsProvider && (
-                        <a href={dnsProvider.dashboardUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: '#38bdf8', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 5 }}>
+                        <a href={dnsProvider.dashboardUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--app-accent)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 5 }}>
                           {t('detectedLabel')} {dnsProvider.name} — {t('openDnsSettingsArrow')}
                         </a>
                       )}
-                      <span style={{ fontSize: 12, color: '#f59e0b', fontWeight: 600 }}>{t('addDnsRecord')}</span>
+                      <span style={{ fontSize: 12, color: 'var(--app-warn)', fontWeight: 600 }}>{t('addDnsRecord')}</span>
                       <div style={{ background: 'var(--bg-base)', borderRadius: 6, padding: '8px 12px', fontFamily: 'monospace', fontSize: 12, color: 'var(--ide-text2)', display: 'flex', flexDirection: 'column', gap: 3 }}>
                         <span>{t('typeLabel')} <strong style={{ color: 'var(--ide-text)' }}>{dnsInstructions?.record?.type || 'CNAME'}</strong></span>
                         <span>{t('nameColonLabel')} <strong style={{ color: 'var(--ide-text)' }}>{dnsInstructions?.record?.name || '@'}</strong></span>
@@ -773,11 +762,11 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
                       <button
                         onClick={() => handleCustomDomain('verify')}
                         disabled={customDomainStatus === 'verifying'}
-                        style={{ ...btn, background: 'rgba(245,158,11,0.1)', borderColor: 'rgba(245,158,11,0.3)', color: '#f59e0b', justifyContent: 'center' }}
+                        style={{ ...btn, background: 'rgba(245,158,11,0.1)', borderColor: 'rgba(245,158,11,0.3)', color: 'var(--app-warn)', justifyContent: 'center' }}
                       >
                         {customDomainStatus === 'verifying' ? t('checkingDns') : t('verifyDns')}
                       </button>
-                      {customDomainError && <span style={{ fontSize: 12, color: '#ef4444' }}>{customDomainError}</span>}
+                      {customDomainError && <span style={{ fontSize: 12, color: 'var(--app-bad)' }}>{customDomainError}</span>}
                     </div>
                   )}
                 </div>
@@ -792,13 +781,14 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
                   </details>
                 </ErrorBoundary>
 
+
               </>
             )}
           </div>
         </div>
       )}
       {showTeam && (
-        <div onClick={() => setShowTeam(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div onClick={() => setShowTeam(false)} style={{ position: 'fixed', inset: 0, background: 'color-mix(in srgb, var(--app-bg) 65%, transparent)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div onClick={e => e.stopPropagation()} style={{ background: 'var(--bg-base)', border: '1px solid var(--ide-border)', borderRadius: 14, padding: 24, width: 480, maxHeight: '70vh', display: 'flex', flexDirection: 'column', gap: 16, overflow: 'auto' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
@@ -823,11 +813,11 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
                 <option value="viewer">Viewer</option>
               </select>
               <button onClick={sendInvite} disabled={inviting || !inviteEmail.trim()}
-                style={{ padding: '7px 16px', borderRadius: 7, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 12, fontWeight: 700, cursor: inviting ? 'not-allowed' : 'pointer', opacity: !inviteEmail.trim() ? 0.5 : 1 }}>
+                style={{ padding: '7px 16px', borderRadius: 7, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, cursor: inviting ? 'not-allowed' : 'pointer', opacity: !inviteEmail.trim() ? 0.5 : 1 }}>
                 {inviting ? '...' : 'Invite'}
               </button>
             </div>
-            {inviteMsg && <div style={{ fontSize: 12, color: inviteMsg === 'Invite sent!' ? '#22c55e' : '#ef4444' }}>{inviteMsg}</div>}
+            {inviteMsg && <div style={{ fontSize: 12, color: inviteMsg === 'Invite sent!' ? 'var(--app-ok)' : 'var(--app-bad)' }}>{inviteMsg}</div>}
 
             {/* Collaborators list */}
             {teamLoading ? (
@@ -837,7 +827,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
             ) : (
               collaborators.map(c => (
                 <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: 'var(--bg-elevated)', borderRadius: 9, border: '1px solid var(--ide-border)' }}>
-                  <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#1a1a2e', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: '#0EA5E9', flexShrink: 0 }}>
+                  <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--app-raised)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: 'var(--app-accent)', flexShrink: 0 }}>
                     {c.collaborator_email[0].toUpperCase()}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -845,7 +835,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
                     <div style={{ fontSize: 12, color: 'var(--ide-text3)', marginTop: 1 }}>{c.role} · {c.status}</div>
                   </div>
                   <button onClick={() => removeCollaborator(c.id)}
-                    style={{ background: 'none', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 6, color: '#ef4444', cursor: 'pointer', fontSize: 12, padding: '3px 8px', fontFamily: 'var(--font-sans)' }}>
+                    style={{ background: 'none', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 6, color: 'var(--app-bad)', cursor: 'pointer', fontSize: 12, padding: '3px 8px', fontFamily: 'var(--font-sans)' }}>
                     Remove
                   </button>
                 </div>

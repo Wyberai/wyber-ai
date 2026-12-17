@@ -66,7 +66,7 @@ export function DesignPanel({ onSwitchToChat }: Props) {
               flex: 1, padding: '6px 0', borderRadius: 7, fontSize: 11, fontWeight: 600, cursor: 'pointer',
               border: `1px solid ${category === c.id ? 'var(--brand-border-accent)' : 'var(--ide-border)'}`,
               background: category === c.id ? 'var(--brand-glow-soft, rgba(14,165,233,0.12))' : 'var(--bg-surface)',
-              color: category === c.id ? 'var(--brand-accent, #0EA5E9)' : 'var(--ide-text3)',
+              color: category === c.id ? 'var(--brand-accent, var(--app-accent))' : 'var(--ide-text3)',
               transition: 'all var(--brand-dur-fast, 0.15s) var(--brand-ease, ease)',
             }}
           >

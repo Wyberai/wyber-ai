@@ -11,7 +11,7 @@ import { ReportAnalyzer, SOCIAL_STEPS } from './ReportAnalyzer';
 
 const box = { border: '1px solid var(--ide-border)', borderRadius: 10, padding: 10, marginBottom: 10 } as const;
 const small = { padding: '5px 10px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' } as const;
-const primary = { ...small, background: 'var(--accent, #0ea5e9)', borderColor: 'var(--accent, #0ea5e9)', color: '#fff' } as const;
+const primary = { ...small, background: 'var(--accent, var(--app-accent))', borderColor: 'var(--accent, var(--app-accent))', color: 'var(--app-text)' } as const;
 const field = { width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--ide-bg, #0d0d14)', color: 'var(--ide-text)', fontSize: 13, fontFamily: 'inherit', boxSizing: 'border-box' } as const;
 const note = { fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.5 } as const;
 /** Saves text as a file on the person's own computer. */
@@ -109,7 +109,7 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
       <div style={box}>
         <div style={{ ...note, marginBottom: 6 }}>Where will you post?</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-          {NETWORKS.map(n => <button key={n.id} type="button" aria-pressed={picked.includes(n.id)} style={{ ...small, borderColor: picked.includes(n.id) ? 'var(--accent, #0ea5e9)' : 'var(--ide-border)', background: picked.includes(n.id) ? 'rgba(14,165,233,0.12)' : 'none' }} onClick={() => toggle(n.id)}>{n.label}</button>)}
+          {NETWORKS.map(n => <button key={n.id} type="button" aria-pressed={picked.includes(n.id)} style={{ ...small, borderColor: picked.includes(n.id) ? 'var(--accent, var(--app-accent))' : 'var(--ide-border)', background: picked.includes(n.id) ? 'rgba(14,165,233,0.12)' : 'none' }} onClick={() => toggle(n.id)}>{n.label}</button>)}
         </div>
         <div style={{ ...note, marginBottom: 6 }}>What is the post about?</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -140,7 +140,7 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
         <div style={{ fontWeight: 600, marginBottom: 6 }}>Picture or video</div>
         {media ? (
           <div style={{ marginBottom: 8 }}>
-            {isVideo(media) ? <video src={media} controls muted playsInline style={{ width: '100%', maxHeight: 180, borderRadius: 8, background: '#000' }} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img src={media} alt="Attached to your posts" style={{ width: '100%', maxHeight: 180, objectFit: 'cover', borderRadius: 8 }} />}
+            {isVideo(media) ? <video src={media} controls muted playsInline style={{ width: '100%', maxHeight: 180, borderRadius: 8, background: 'var(--app-on-solid)' }} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img src={media} alt="Attached to your posts" style={{ width: '100%', maxHeight: 180, objectFit: 'cover', borderRadius: 8 }} />}
           </div>
         ) : <div style={{ ...note, marginBottom: 8 }}>Add one from your computer, paste a link, or use a video you made in Media.</div>}
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -152,7 +152,7 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
         <input value={link} onChange={e => setLink(e.target.value.trim())} placeholder="Your website address, added to the post" aria-label="Website address" style={{ ...field, marginTop: 6 }} />
       </div>
 
-      {message && <div role="status" style={{ ...note, color: message.bad ? '#f87171' : 'var(--ide-text2)', marginBottom: 10 }}>{message.text}</div>}
+      {message && <div role="status" style={{ ...note, color: message.bad ? 'var(--app-bad)' : 'var(--ide-text2)', marginBottom: 10 }}>{message.text}</div>}
 
       {shown.length > 0 && (
         <div style={{ ...box, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -169,11 +169,11 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
           <div key={n.id} style={box}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
               <strong>{n.label}</strong>
-              <span style={{ ...note, color: len > n.maxChars ? '#f87171' : undefined }}>{len} / {n.maxChars}</span>
+              <span style={{ ...note, color: len > n.maxChars ? 'var(--app-bad)' : undefined }}>{len} / {n.maxChars}</span>
             </div>
             {n.titleMax && <input value={p.title ?? ''} onChange={e => setPost(n.id, { title: e.target.value })} placeholder="Title" aria-label={`${n.label} title`} style={{ ...field, marginBottom: 6 }} />}
             <textarea value={p.text} onChange={e => setPost(n.id, { text: e.target.value })} rows={Math.min(12, Math.max(4, Math.ceil(p.text.length / 48)))} aria-label={`${n.label} post`} style={{ ...field, resize: 'vertical' }} />
-            {problems.length > 0 && <ul style={{ margin: '6px 0 0', paddingLeft: 16, ...note, color: '#f59e0b' }}>{problems.map(t => <li key={t}>{t}</li>)}</ul>}
+            {problems.length > 0 && <ul style={{ margin: '6px 0 0', paddingLeft: 16, ...note, color: 'var(--app-warn)' }}>{problems.map(t => <li key={t}>{t}</li>)}</ul>}
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
               {n.id !== 'instagram' && <button type="button" style={primary} onClick={() => open(n.id)}>Open {n.label}</button>}
               <button type="button" style={small} onClick={() => copy(n.id)}>{copied === n.id ? 'Copied' : 'Copy'}</button>

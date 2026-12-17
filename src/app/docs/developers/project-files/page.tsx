@@ -6,8 +6,8 @@ export const metadata = {
   description: 'Every first build of a website, web app, SaaS or mobile app comes with 23 project files, a build score, security notes, a launch checklist and privacy and terms drafts. What each group is and how to read them.',
 }
 
-const p = { fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7, margin: '0 0 10px' } as const
-const li = { fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7, marginBottom: 6 } as const
+const p = { fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7, margin: '0 0 10px' } as const
+const li = { fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7, marginBottom: 6 } as const
 const code = { background: 'rgba(255,255,255,0.08)', padding: '1px 5px', borderRadius: 4, fontSize: 12 } as const
 
 export default function Page() {

@@ -10,8 +10,8 @@ export const metadata = {
   description: 'What Developer mode shows, what WyberAi builds with, how to bring your own AI key and model, how to review what the AI changed, the terminal, data snapshots, how GitHub and Vercel work, and what it does not do yet.',
 }
 
-const p = { fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7, margin: '0 0 10px' } as const
-const li = { fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7, marginBottom: 6 } as const
+const p = { fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7, margin: '0 0 10px' } as const
+const li = { fontSize: 14, color: 'var(--app-text-2)', lineHeight: 1.7, marginBottom: 6 } as const
 const code = { background: 'rgba(255,255,255,0.08)', padding: '1px 5px', borderRadius: 4, fontSize: 12 } as const
 
 export default function Page() {
@@ -132,7 +132,7 @@ export default function Page() {
       <DocSection title="Command line tool">
         <p style={p}>One file you download and run with Node 18 or newer, with no packages to install. It lets you pull a project to a folder, edit it in your own editor, and push the changes back.</p>
         <ul style={{ paddingLeft: 20, margin: 0 }}>
-          <li style={li}>Download it from <a href="/wyber.mjs" style={{ color: '#0EA5E9' }}>wyberai.com/wyber.mjs</a>.</li>
+          <li style={li}>Download it from <a href="/wyber.mjs" style={{ color: 'var(--app-accent)' }}>wyberai.com/wyber.mjs</a>.</li>
           <li style={li}>Make a key in Settings, API Keys. A read-only key is enough for <code style={code}>projects</code>, <code style={code}>files</code>, <code style={code}>pull</code> and <code style={code}>tools</code>; <code style={code}>push</code> needs a full-access key. Give it an expiry you can renew, and revoke it when you are done.</li>
           <li style={li}>Set the key in your terminal session, not in a file. In PowerShell: <code style={code}>$env:WYBER_API_KEY = &quot;your key&quot;</code>. On macOS and Linux: <code style={code}>export WYBER_API_KEY=your-key</code>. The tool sends it only to WyberAi.</li>
           <li style={li}><code style={code}>node wyber.mjs projects</code> lists your projects with their ids.</li>
@@ -158,10 +158,10 @@ export default function Page() {
           Updating a site that is already live is always free. Putting one more site live than your plan includes costs {EXTRA_LIVE_SITE_CREDITS} credits, once, and you are asked
           before anything is charged. Custom domains have a fixed number per plan. WyberCloud databases are free for 2 years, a fixed number per plan, and only a limited number can exist in total, so if they are all taken you can connect your own Supabase account instead.
         </p>
-        <table style={{ borderCollapse: 'collapse', fontSize: 13, color: 'rgba(255,255,255,0.75)', width: '100%', maxWidth: 560 }}>
+        <table style={{ borderCollapse: 'collapse', fontSize: 13, color: 'var(--app-text-2)', width: '100%', maxWidth: 560 }}>
           <thead>
-            <tr style={{ textAlign: 'left', color: 'rgba(255,255,255,0.9)' }}>
-              <th style={{ padding: '6px 10px 6px 0' }}>Plan</th><th style={{ padding: '6px 10px' }}>Live sites</th><th style={{ padding: '6px 10px' }}>Custom domains</th><th style={{ padding: '6px 10px' }}>Databases</th>
+            <tr style={{ textAlign: 'left', color: 'var(--app-on-solid)' }}>
+              <th style={{ padding: '6px 10px 6px 0', color: 'var(--app-text)' }}>Plan</th><th style={{ padding: '6px 10px', color: 'var(--app-text)' }}>Live sites</th><th style={{ padding: '6px 10px', color: 'var(--app-text)' }}>Custom domains</th><th style={{ padding: '6px 10px', color: 'var(--app-text)' }}>Databases</th>
             </tr>
           </thead>
           <tbody>
@@ -185,8 +185,8 @@ export default function Page() {
       </Note>
 
       <div style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between' }}>
-        <Link href="/docs/web-apps/exporting-and-scaling" style={{ fontSize: 13, color: '#0EA5E9', textDecoration: 'none', fontWeight: 600 }}>Exporting &amp; self-hosting</Link>
-        <Link href="/docs/integrations/claude-mcp" style={{ fontSize: 13, color: '#0EA5E9', textDecoration: 'none', fontWeight: 600 }}>Claude &amp; MCP →</Link>
+        <Link href="/docs/web-apps/exporting-and-scaling" style={{ fontSize: 13, color: 'var(--app-accent)', textDecoration: 'none', fontWeight: 600 }}>Exporting &amp; self-hosting</Link>
+        <Link href="/docs/integrations/claude-mcp" style={{ fontSize: 13, color: 'var(--app-accent)', textDecoration: 'none', fontWeight: 600 }}>Claude &amp; MCP →</Link>
       </div>
     </DocsPage>
   )

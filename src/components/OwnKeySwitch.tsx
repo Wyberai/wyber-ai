@@ -40,7 +40,7 @@ export function OwnKeySwitch({ className }: { className?: string }) {
   return (
     <button type="button" onClick={toggle} disabled={busy} className={className}
       title={onKey ? 'Builds use your own AI key and cost no credits. Click to use WyberAi credits instead. Your key stays saved.' : 'Builds use your WyberAi credits. Click to use your own AI key again.'}
-      style={{ fontSize: 12, padding: '3px 9px', borderRadius: 6, border: '1px solid rgba(14,165,233,0.4)', background: 'rgba(14,165,233,0.1)', color: '#0EA5E9', cursor: busy ? 'wait' : 'pointer', whiteSpace: 'nowrap' }}>
+      style={{ fontSize: 12, padding: '3px 9px', borderRadius: 6, border: '1px solid rgba(14,165,233,0.4)', background: 'rgba(14,165,233,0.1)', color: 'var(--app-accent)', cursor: busy ? 'wait' : 'pointer', whiteSpace: 'nowrap' }}>
       {err || (onKey ? 'Own key · use credits' : 'Credits · use my key')}
     </button>
   );

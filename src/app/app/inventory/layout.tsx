@@ -24,9 +24,9 @@ type RoleKey = "admin" | "plant_manager" | "procurement" | "store_manager";
 
 const ROLE_META: Record<RoleKey, { label: string; color: string; name: string; icon: string; title: string }> = {
   admin:         { label: "General Manager",     color: "#7c3aed", name: "G. Prasad",    icon: "👤", title: "Admin" },
-  plant_manager: { label: "Plant Manager",        color: "#0070f2", name: "R. Venkatesh", icon: "🏭", title: "Plant Manager" },
-  procurement:   { label: "Procurement Officer",  color: "#d97706", name: "S. Mehta",     icon: "📋", title: "Procurement Officer" },
-  store_manager: { label: "Store Manager",        color: "#16a34a", name: "K. Reddy",     icon: "🗄️", title: "Store Manager" },
+  plant_manager: { label: "Plant Manager",        color: "#0058c0", name: "R. Venkatesh", icon: "🏭", title: "Plant Manager" },
+  procurement:   { label: "Procurement Officer",  color: "#92400e", name: "S. Mehta",     icon: "📋", title: "Procurement Officer" },
+  store_manager: { label: "Store Manager",        color: "#166534", name: "K. Reddy",     icon: "🗄️", title: "Store Manager" },
 };
 
 const ROLE_CARDS: { key: RoleKey; desc: string }[] = [
@@ -119,7 +119,7 @@ function InventoryLayoutInner({ children }: { children: React.ReactNode }) {
               fontSize: 26, margin: "0 auto 14px",
             }}>🔒</div>
             <div style={{ fontWeight: 800, fontSize: 26, color: "#fff", letterSpacing: "-0.5px" }}>IntelliStock</div>
-            <div style={{ fontSize: 14, color: "#94a3b8", marginTop: 5 }}>
+            <div style={{ fontSize: 14, color: "#64748b", marginTop: 5 }}>
               AI Inventory Intelligence — Confidential Demo
             </div>
           </div>
@@ -198,7 +198,7 @@ function InventoryLayoutInner({ children }: { children: React.ReactNode }) {
                         }}>{meta.title}</span>
                       </div>
                       <div style={{ fontWeight: 700, fontSize: isMobile ? 12 : 13, color: "#1e293b", marginBottom: 2 }}>{meta.name}</div>
-                      <div style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.3 }}>{desc}</div>
+                      <div style={{ fontSize: 11, color: "#64748b", lineHeight: 1.3 }}>{desc}</div>
                     </div>
                   );
                 })}
@@ -219,7 +219,7 @@ function InventoryLayoutInner({ children }: { children: React.ReactNode }) {
               Access Dashboard
             </button>
 
-            <div style={{ textAlign: "center", marginTop: 18, color: "#94a3b8", fontSize: 11 }}>
+            <div style={{ textAlign: "center", marginTop: 18, color: "#64748b", fontSize: 11 }}>
               Prepared by WyberAI · Confidential · Do not distribute
             </div>
           </div>
@@ -256,7 +256,7 @@ function InventoryLayoutInner({ children }: { children: React.ReactNode }) {
               onClick={() => setDrawerOpen(false)}
               style={{
                 background: "transparent", border: "none", cursor: "pointer",
-                color: "#94a3b8", fontSize: 20, lineHeight: 1,
+                color: "#64748b", fontSize: 20, lineHeight: 1,
                 padding: "4px", minWidth: 32, minHeight: 32,
                 display: "flex", alignItems: "center", justifyContent: "center",
                 flexShrink: 0,
@@ -301,7 +301,7 @@ function InventoryLayoutInner({ children }: { children: React.ReactNode }) {
             >
               <span style={{ fontSize: 15, flexShrink: 0, width: 22, textAlign: "center" }}>{item.icon}</span>
               {showLabel && (
-                <span style={{ color: active ? "#60a5fa" : "#94a3b8", fontSize: 13, fontWeight: active ? 600 : 400, whiteSpace: "nowrap" }}>
+                <span style={{ color: active ? "#60a5fa" : "#64748b", fontSize: 13, fontWeight: active ? 600 : 400, whiteSpace: "nowrap" }}>
                   {item.label}
                 </span>
               )}
@@ -455,8 +455,8 @@ function InventoryLayoutInner({ children }: { children: React.ReactNode }) {
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span style={{ color: "#64748b", fontSize: 13 }}>Plant:</span>
             <span style={{ color: "#1e293b", fontWeight: 600, fontSize: 13 }}>1010 — Hyderabad Manufacturing</span>
-            <span style={{ marginLeft: 8, padding: "2px 8px", borderRadius: 4, background: "#fef3c7", color: "#d97706", fontSize: 11, fontWeight: 600 }}>DEMO DATA</span>
-            <span style={{ padding: "2px 8px", borderRadius: 4, background: "#dcfce7", color: "#16a34a", fontSize: 11, fontWeight: 600 }}>CONFIDENTIAL</span>
+            <span style={{ marginLeft: 8, padding: "2px 8px", borderRadius: 4, background: "#fef3c7", color: "#92400e", fontSize: 11, fontWeight: 600 }}>DEMO DATA</span>
+            <span style={{ padding: "2px 8px", borderRadius: 4, background: "#dcfce7", color: "#166534", fontSize: 11, fontWeight: 600 }}>CONFIDENTIAL</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <span style={{ color: "#64748b", fontSize: 12 }}>Last sync: 10 Aug 2026, 06:30 IST</span>
@@ -472,7 +472,7 @@ function InventoryLayoutInner({ children }: { children: React.ReactNode }) {
               </div>
               <div style={{ lineHeight: 1.25 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "#1e293b" }}>{userName}</div>
-                <div style={{ fontSize: 11, color: "#94a3b8" }}>{roleMeta.label}</div>
+                <div style={{ fontSize: 11, color: "#64748b" }}>{roleMeta.label}</div>
               </div>
             </div>
           </div>

@@ -8,7 +8,7 @@ import { CATEGORIES, describeNotice, foldRepeats, timeAgo, unreadCount, type Ico
 
 interface Notification { id: string; type: string; payload: Record<string, unknown> | null; read: boolean; created_at: string }
 
-const TONE: Record<Tone, string> = { good: '#22c55e', warn: '#f59e0b', bad: '#ef4444', info: '#6366f1' }
+const TONE: Record<Tone, string> = { good: 'var(--app-ok)', warn: 'var(--app-warn)', bad: 'var(--app-bad)', info: 'var(--app-violet)' }
 const GLYPH: Record<Icon, string> = { money: '₹', bug: '!', chat: '…', rocket: '↑', build: '✓', bolt: '⚡', mail: '✉', bell: '•', gift: '+', chart: '≈' }
 
 export function NotificationBell() {
@@ -98,11 +98,11 @@ export function NotificationBell() {
           <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
           <path d="M13.73 21a2 2 0 01-3.46 0" />
         </svg>
-        {unread > 0 && <span style={{ position: 'absolute', top: 0, right: 0, minWidth: 15, height: 15, padding: '0 4px', borderRadius: 8, background: '#ef4444', color: '#fff', fontSize: 10, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #0d0d0f', boxSizing: 'border-box' }}>{unread > 9 ? '9+' : unread}</span>}
+        {unread > 0 && <span style={{ position: 'absolute', top: 0, right: 0, minWidth: 15, height: 15, padding: '0 4px', borderRadius: 8, background: 'var(--app-bad)', color: 'var(--app-on-solid)', fontSize: 10, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid var(--app-surface)', boxSizing: 'border-box' }}>{unread > 9 ? '9+' : unread}</span>}
       </button>
 
       {open && at && createPortal(
-        <div ref={panel} role="dialog" aria-label="Notifications" style={{ position: 'fixed', top: at.top, right: at.right, width: 340, maxWidth: 'calc(100vw - 16px)', maxHeight: 'calc(100vh - 80px)', background: '#111118', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, boxShadow: '0 12px 40px rgba(0,0,0,0.55)', zIndex: 2147483000, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <div ref={panel} role="dialog" aria-label="Notifications" style={{ position: 'fixed', top: at.top, right: at.right, width: 340, maxWidth: 'calc(100vw - 16px)', maxHeight: 'calc(100vh - 80px)', background: 'var(--app-surface)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, boxShadow: '0 12px 40px rgba(0,0,0,0.55)', zIndex: 2147483000, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           <div style={{ padding: '12px 14px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
             <span style={{ fontSize: 13, fontWeight: 700, color: '#f0f0f4' }}>{settings ? 'What rings the bell' : 'Notifications'}</span>
             <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -118,7 +118,7 @@ export function NotificationBell() {
                 return (
                   <label key={c.id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '9px 0', borderBottom: '1px solid rgba(255,255,255,0.04)', cursor: 'pointer' }}>
                     <input type="checkbox" checked={on} onChange={e => void setCategory(c.types, e.target.checked)} style={{ marginTop: 3 }} />
-                    <span><span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#f0f0f4' }}>{c.label}</span><span style={{ display: 'block', fontSize: 11, color: '#8888a0', lineHeight: 1.5 }}>{c.hint}</span></span>
+                    <span><span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#f0f0f4' }}>{c.label}</span><span style={{ display: 'block', fontSize: 11, color: 'var(--app-text-2)', lineHeight: 1.5 }}>{c.hint}</span></span>
                   </label>
                 )
               })}
@@ -127,7 +127,7 @@ export function NotificationBell() {
           ) : (
             <div style={{ overflowY: 'auto', flex: 1, minHeight: 0 }}>
               {notifications.length === 0 ? (
-                <div style={{ padding: '28px 16px', textAlign: 'center', fontSize: 13, color: '#71717a' }}>Nothing yet. Payments, errors, enquiries and new feedback will show up here as they happen.</div>
+                <div style={{ padding: '28px 16px', textAlign: 'center', fontSize: 13, color: 'var(--app-text-3)' }}>Nothing yet. Payments, errors, enquiries and new feedback will show up here as they happen.</div>
               ) : rows.map(({ item: n, count, ids }) => {
                 const d = describeNotice(n.type, n.payload) ?? { title: 'WyberAi', body: typeof n.payload?.message === 'string' ? n.payload.message : 'You have a new update.', tone: 'info' as Tone, icon: 'bell' as Icon, href: null }
                 return (
@@ -138,7 +138,7 @@ export function NotificationBell() {
                       <div style={{ fontSize: 12, fontWeight: 600, color: '#f0f0f4', display: 'flex', gap: 6, alignItems: 'center' }}>
                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.title}</span>
                         {count > 1 && <span style={{ fontSize: 10, color: '#9a9ab0', fontWeight: 500 }}>×{count}</span>}
-                        {ids.some(i => fresh.has(i)) && <span aria-label="new" style={{ width: 6, height: 6, borderRadius: '50%', background: '#6366f1', flexShrink: 0 }} />}
+                        {ids.some(i => fresh.has(i)) && <span aria-label="new" style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--app-violet)', flexShrink: 0 }} />}
                       </div>
                       <div style={{ fontSize: 11, color: '#9a9ab0', lineHeight: 1.5, marginTop: 2 }}>{d.body}</div>
                       <div style={{ fontSize: 10, color: '#6b6b80', marginTop: 4 }}>{timeAgo(new Date(n.created_at))}{d.href ? ' · Open' : ''}</div>

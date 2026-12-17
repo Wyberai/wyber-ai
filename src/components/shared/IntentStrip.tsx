@@ -153,7 +153,7 @@ export function IntentStrip({ prior, heroPrompt, setHeroPrompt, setHeroTarget, o
   const card = (active: boolean): React.CSSProperties => ({
     textAlign: 'left', padding: '12px 14px', borderRadius: 14, cursor: 'pointer', fontFamily: 'inherit',
     border: `1px solid ${active ? 'var(--brand-accent)' : 'var(--brand-border-strong)'}`,
-    background: active ? 'rgba(14,165,233,0.12)' : 'rgba(255,255,255,0.03)',
+    background: active ? 'rgba(14,165,233,0.12)' : 'color-mix(in srgb, var(--app-text) 3%, transparent)',
   })
 
   return (
@@ -179,7 +179,7 @@ export function IntentStrip({ prior, heroPrompt, setHeroPrompt, setHeroTarget, o
         {c.chips[door].map(chip => (
           <button
             key={chip.id} type="button" onClick={() => tapChip(chip.id, chip.prompt)}
-            style={{ ...pill(false), borderRadius: 10, textAlign: 'left', color: 'var(--brand-text)', background: 'rgba(255,255,255,0.04)' }}
+            style={{ ...pill(false), borderRadius: 10, textAlign: 'left', color: 'var(--brand-text)', background: 'color-mix(in srgb, var(--app-text) 4%, transparent)' }}
           >
             {chip.label}
           </button>

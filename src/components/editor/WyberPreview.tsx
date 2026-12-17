@@ -188,7 +188,7 @@ export default function WyberPreview({
       flexDirection: 'column',
       height: '100%',
       width: '100%',
-      background: 'var(--bg-base, #05080d)',
+      background: 'var(--bg-base, var(--app-bg))',
       position: 'relative',
     }}>
       {/* Toolbar */}
@@ -198,18 +198,18 @@ export default function WyberPreview({
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '0 10px',
-        borderBottom: '1px solid var(--ide-border, rgba(255,255,255,0.08))',
+        borderBottom: '1px solid var(--ide-border, color-mix(in srgb, var(--app-text) 8%, transparent))',
         flexShrink: 0,
         gap: 8,
       }}>
         {/* Left: Status */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {status === 'compiling' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#0EA5E9', fontSize: 11 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--app-accent)', fontSize: 11 }}>
               <div style={{
                 width: 8, height: 8,
                 border: '1.5px solid rgba(14,165,233,0.3)',
-                borderTopColor: '#0EA5E9',
+                borderTopColor: 'var(--app-accent)',
                 borderRadius: '50%',
                 animation: 'spin 0.7s linear infinite',
               }} />
@@ -217,23 +217,23 @@ export default function WyberPreview({
             </div>
           )}
           {status === 'ready' && compileDuration !== null && (
-            <div style={{ fontSize: 11, color: 'var(--ide-text3, #8797ab)', display: 'flex', alignItems: 'center', gap: 4 }}>
-              <span style={{ color: '#22c55e', fontSize: 9 }}>●</span>
+            <div style={{ fontSize: 11, color: 'var(--ide-text3, var(--app-text-3))', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ color: 'var(--app-ok)', fontSize: 9 }}>●</span>
               {t('liveLabel')} · {compileDuration}ms · {t('phaseLabel')} {phase}
             </div>
           )}
           {status === 'error' && !healing && (
-            <div style={{ fontSize: 11, color: '#ef4444', display: 'flex', alignItems: 'center', gap: 4 }}>
+            <div style={{ fontSize: 11, color: 'var(--app-bad)', display: 'flex', alignItems: 'center', gap: 4 }}>
               <span style={{ fontSize: 9 }}>●</span>
               {t('buildErrorLabel')}
             </div>
           )}
           {healing && (
-            <div style={{ fontSize: 11, color: '#f59e0b', display: 'flex', alignItems: 'center', gap: 5 }}>
+            <div style={{ fontSize: 11, color: 'var(--app-warn)', display: 'flex', alignItems: 'center', gap: 5 }}>
               <div style={{
                 width: 8, height: 8,
                 border: '1.5px solid rgba(245,158,11,0.3)',
-                borderTopColor: '#f59e0b',
+                borderTopColor: 'var(--app-warn)',
                 borderRadius: '50%',
                 animation: 'spin 0.7s linear infinite',
               }} />
@@ -241,7 +241,7 @@ export default function WyberPreview({
             </div>
           )}
           {status === 'idle' && !hasFiles && (
-            <div style={{ fontSize: 11, color: 'var(--ide-text3, #8797ab)' }}>
+            <div style={{ fontSize: 11, color: 'var(--ide-text3, var(--app-text-3))' }}>
               {esbuildReady ? t('engineReady') : t('loadingEngine')}
             </div>
           )}
@@ -255,7 +255,7 @@ export default function WyberPreview({
               padding: '2px 8px',
               borderRadius: 4,
               background: 'rgba(239,68,68,0.1)',
-              color: '#ef4444',
+              color: 'var(--app-bad)',
               maxWidth: 200,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -278,8 +278,8 @@ export default function WyberPreview({
             title={t('recompileTitle')}
             style={{
               background: 'none',
-              border: '1px solid var(--ide-border, rgba(255,255,255,0.08))',
-              color: 'var(--ide-text3, #8797ab)',
+              border: '1px solid var(--ide-border, color-mix(in srgb, var(--app-text) 8%, transparent))',
+              color: 'var(--ide-text3, var(--app-text-3))',
               cursor: 'pointer',
               padding: '3px 6px',
               borderRadius: 5,
@@ -299,8 +299,8 @@ export default function WyberPreview({
               title={t('openInNewTabTitle')}
               style={{
                 background: 'none',
-                border: '1px solid var(--ide-border, rgba(255,255,255,0.08))',
-                color: 'var(--ide-text3, #8797ab)',
+                border: '1px solid var(--ide-border, color-mix(in srgb, var(--app-text) 8%, transparent))',
+                color: 'var(--ide-text3, var(--app-text-3))',
                 cursor: 'pointer',
                 padding: '3px 6px',
                 borderRadius: 5,
@@ -328,12 +328,12 @@ export default function WyberPreview({
             alignItems: 'center',
             justifyContent: 'center',
             gap: 12,
-            color: 'var(--ide-text3, #8797ab)',
+            color: 'var(--ide-text3, var(--app-text-3))',
           }}>
             <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
               <rect width="32" height="32" rx="8" fill="rgba(14,165,233,0.08)" stroke="rgba(14,165,233,0.2)" strokeWidth="1"/>
-              <path d="M20 7L11 16L20 25" stroke="#0EA5E9" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M23 11L28 16L23 21" stroke="#0EA5E9" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.4"/>
+              <path d="M20 7L11 16L20 25" stroke="var(--app-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M23 11L28 16L23 21" stroke="var(--app-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.4"/>
             </svg>
             <div style={{ fontSize: 13, fontWeight: 600 }}>
               {esbuildReady ? t('askMeWhatToBuild') : t('warmingUpEngine')}
@@ -351,12 +351,12 @@ export default function WyberPreview({
             top: 8,
             right: 8,
             zIndex: 10,
-            background: 'rgba(9,9,11,0.8)',
+            background: 'color-mix(in srgb, var(--app-surface) 80%, transparent)',
             border: '1px solid rgba(14,165,233,0.3)',
             borderRadius: 6,
             padding: '4px 10px',
             fontSize: 11,
-            color: '#0EA5E9',
+            color: 'var(--app-accent)',
             display: 'flex',
             alignItems: 'center',
             gap: 5,
@@ -365,7 +365,7 @@ export default function WyberPreview({
             <div style={{
               width: 7, height: 7,
               border: '1.5px solid rgba(14,165,233,0.3)',
-              borderTopColor: '#0EA5E9',
+              borderTopColor: 'var(--app-accent)',
               borderRadius: '50%',
               animation: 'spin 0.7s linear infinite',
             }} />
@@ -384,7 +384,7 @@ export default function WyberPreview({
             height: '100%',
             border: 'none',
             display: previewURL ? 'block' : 'none',
-            background: '#05080d',
+            background: 'var(--app-bg)',
           }}
           allow="clipboard-write"
         />
@@ -394,15 +394,15 @@ export default function WyberPreview({
       {healToast && (
         <div style={{
           position: 'absolute', bottom: 16, left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(13,148,136,0.95)', color: '#fff', padding: '8px 16px',
+          background: 'rgba(13,148,136,0.95)', color: 'var(--app-text)', padding: '8px 16px',
           borderRadius: 8, fontSize: 12, fontWeight: 600, zIndex: 100,
           display: 'flex', alignItems: 'center', gap: 6,
-          boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
+          boxShadow: '0 4px 20px color-mix(in srgb, var(--app-bg) 30%, transparent)',
           animation: 'healIn 0.3s ease',
         }}>
           <span style={{ fontSize: 14 }}>&#10003;</span>
           {healToast}
-          <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.6)', marginLeft: 4 }}>{t('zeroCreditsLabel')}</span>
+          <span style={{ fontSize: 10, color: 'var(--app-text-2)', marginLeft: 4 }}>{t('zeroCreditsLabel')}</span>
         </div>
       )}
 

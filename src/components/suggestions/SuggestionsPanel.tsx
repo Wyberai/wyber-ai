@@ -14,14 +14,22 @@ import { pickPaletteOptions, type Palette } from '@/lib/design-palettes';
 import { parseAppTheme, paletteToTheme } from '@/lib/app-theme';
 import { previewTheme, applyThemeToProject } from '@/lib/theme-apply';
 import { MicroLabel, EmptyState } from '@/components/editor/ui';
+import { PaletteCard } from '@/components/themes/PaletteCard';
 
 const BATCH_SIZE = 4;
 
-const sw = (pal: Palette, token: string): string =>
-  pal.tokens[token] ? `hsl(${pal.tokens[token]})` : 'transparent';
-
-const displayStack = (pal: Palette): string =>
-  `'${pal.fontDisplay}', ${/serif|fraunces|playfair|lora/i.test(pal.fontDisplay) ? 'serif' : 'sans-serif'}`;
+// Things most apps still need after the first build. An idea is offered only while nothing in the code already does it.
+const IDEAS: { title: string; why: string; has: RegExp; prompt: string }[] = [
+  { title: 'A contact or enquiry form', why: 'Give visitors a way to reach you and keep what they send.', has: /contact[-_ ]?(form|us)|enquir/i, prompt: 'Add a contact form with name, email and message, validation, and a clear confirmation. Store submissions.' },
+  { title: 'Sign in and accounts', why: 'Let each person see only their own data.', has: /signIn|sign[-_ ]?in|useAuth|supabase\.auth/i, prompt: 'Add email sign-up and sign-in, and make each user see only their own data.' },
+  { title: 'Save data in a database', why: 'What people enter should still be there tomorrow.', has: /supabase|wybercloud|createClient\(/i, prompt: 'Store the app data in the database instead of in memory, with proper access rules.' },
+  { title: 'WhatsApp button', why: 'The quickest way for a customer to ask a question.', has: /wa\.me|whatsapp/i, prompt: 'Add a WhatsApp chat button that opens a pre-filled message to the business number.' },
+  { title: 'Search and filters', why: 'Lists get long quickly. Let people find one thing.', has: /type=["']search|filterText|searchQuery|setSearch/i, prompt: 'Add search and filters to the main list, with a helpful empty state.' },
+  { title: 'Search-engine details', why: 'Titles, descriptions and sharing pictures for every page.', has: /og:title|application\/ld\+json/i, prompt: 'Add a page title, description, social sharing tags and structured data.' },
+  { title: 'Privacy and terms pages', why: 'Needed before taking details or money from anyone.', has: /privacy[-_ ]?policy|\/privacy|PrivacyPage/i, prompt: 'Add plain-language privacy policy and terms pages, linked in the footer.' },
+  { title: 'Questions and answers', why: 'Answer what people ask before they have to ask.', has: /\bfaq\b|frequently asked/i, prompt: 'Add a short FAQ section with the questions a new visitor would really ask.' },
+  { title: 'Phone layout check', why: 'Most visitors are on a phone.', has: /(?!)/, prompt: 'Check every screen at 390px wide and fix anything that overflows, overlaps or is hard to tap.' },
+];
 
 // Best-effort "don't suggest what's already applied" heuristic — compares
 // primary hue only (cheap, close enough; app-theme.ts has no paletteId to
@@ -52,7 +60,7 @@ function rollOptions(seedPrompt: string, currentPrimary: string | undefined): Pa
   return filtered.length > 0 ? filtered : options;
 }
 
-export function SuggestionsPanel() {
+export function SuggestionsPanel({ onSwitchToChat }: { onSwitchToChat?: () => void } = {}) {
   const { files, initialPrompt, messages } = useEditorStore();
 
   const indexCssFile = files['src/index.css'] as { content?: string } | undefined;
@@ -78,6 +86,14 @@ export function SuggestionsPanel() {
   useEffect(() => {
     return () => { previewTheme(currentRef.current); };
   }, []);
+
+  const code = useMemo(() => Object.values(files).map(f => (f as { content?: string }).content ?? '').join('\n'), [files]);
+  const ideas = useMemo(() => IDEAS.filter(i => !i.has.test(code)).slice(0, 6), [code]);
+  // Fills the chat box without sending, so the person sees the cost and presses send themselves.
+  const ask = (prompt: string) => {
+    onSwitchToChat?.();
+    setTimeout(() => window.dispatchEvent(new CustomEvent('wyber-fill-input', { detail: prompt })), 60);
+  };
 
   const shuffle = () => setOptions(rollOptions(seedPrompt, current.tokens.primary));
 
@@ -107,54 +123,24 @@ export function SuggestionsPanel() {
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <MicroLabel>Ambient ideas · hover to preview</MicroLabel>
-        <MicroLabel color="var(--brand-accent)">0 credits</MicroLabel>
+      <MicroLabel>Add next</MicroLabel>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {ideas.map(i => (
+          <button key={i.title} type="button" className="idea" onClick={() => ask(i.prompt)}>
+            <b>{i.title}</b><small>{i.why}</small><span>Draft →</span>
+          </button>
+        ))}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
-        {options.map(pal => {
-          const busy = saving === pal.id;
-          const done = savedFlash === pal.id;
-          return (
-            <button
-              key={pal.id}
-              onClick={() => keep(pal)}
-              onMouseEnter={() => previewTheme(paletteToTheme(pal))}
-              onMouseLeave={() => previewTheme(current)}
-              disabled={!!saving}
-              title={pal.vibe}
-              style={{
-                display: 'flex', flexDirection: 'column', gap: 6, padding: 7, borderRadius: 10, textAlign: 'left',
-                border: `1.5px solid ${done ? 'var(--brand-border-accent)' : 'var(--ide-border)'}`,
-                background: 'var(--bg-surface)', cursor: saving ? 'wait' : 'pointer',
-                boxShadow: done ? '0 0 12px var(--brand-glow-soft)' : 'none',
-                transition: 'all var(--brand-dur-fast) var(--brand-ease)',
-              }}
-            >
-              {/* mini hero mockup, painted entirely from the palette's tokens */}
-              <div style={{ borderRadius: 6, overflow: 'hidden', border: '1px solid rgba(128,128,128,0.18)', background: sw(pal, 'background'), position: 'relative' }}>
-                <div style={{ position: 'absolute', inset: 0, background: pal.gradientHero }} />
-                <div style={{ position: 'relative', padding: '9px 8px 8px' }}>
-                  <div style={{ fontFamily: displayStack(pal), fontSize: 12, lineHeight: 1.15, fontWeight: 600, color: sw(pal, 'foreground'), letterSpacing: '-0.02em' }}>
-                    {pal.label}
-                  </div>
-                  <div style={{ height: 3, width: '70%', borderRadius: 2, background: sw(pal, 'muted-foreground'), opacity: 0.5, marginTop: 5 }} />
-                  <div style={{ display: 'flex', gap: 4, marginTop: 7 }}>
-                    <div style={{ height: 10, width: 28, borderRadius: 3, background: sw(pal, 'primary') }} />
-                    <div style={{ height: 10, width: 24, borderRadius: 3, background: sw(pal, 'secondary'), border: '1px solid rgba(128,128,128,0.25)' }} />
-                  </div>
-                </div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
-                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ide-text)', letterSpacing: '-0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {busy ? 'Applying…' : done ? '✓ Applied' : pal.label}
-                </span>
-                <MicroLabel style={{ flexShrink: 0 }}>{pal.mode}</MicroLabel>
-              </div>
-            </button>
-          );
-        })}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
+        <MicroLabel>Try a new look · hover to preview</MicroLabel>
+        <MicroLabel color="var(--brand-accent)">0 credits</MicroLabel>
+      </div>
+      <div className="pal-grid">
+        {options.map(pal => (
+          <PaletteCard key={pal.id} pal={pal} disabled={!!saving} state={saving === pal.id ? 'busy' : savedFlash === pal.id ? 'done' : 'idle'}
+            onPick={() => keep(pal)} onHover={() => previewTheme(paletteToTheme(pal))} onLeave={() => previewTheme(current)} />
+        ))}
       </div>
 
       <button
@@ -165,7 +151,7 @@ export function SuggestionsPanel() {
         ↻ Shuffle
       </button>
       <MicroLabel style={{ textAlign: 'center', textTransform: 'none', letterSpacing: '0.02em' }}>
-        Hover previews instantly · nothing saves until you click Keep
+        Hover previews a look · click it to keep it
       </MicroLabel>
     </div>
   );

@@ -42,7 +42,7 @@ describe('General view speaks plainly', () => {
 describe('what stays for Developer mode', () => {
   it('project addresses, the technical files and the booking trial', () => {
     const window = read('src/components/editor/SupabaseConnector.tsx')
-    expect(window).toContain("{developer && <div style={{ fontSize: 12, color: '#52526a', fontFamily: 'monospace' }}>{connected.config?.url}</div>}")
+    expect(window).toContain("{developer && <div style={{ fontSize: 12, color: 'var(--app-text-3)', fontFamily: 'monospace' }}>{connected.config?.url}</div>}")
     expect(window).toContain('{developer && project?.id && <BookingBackendSetup ')
     expect(read('src/components/editor/KnowledgePanel.tsx')).toContain('{developer && projectId && <ProjectGuide ')
   })

@@ -54,7 +54,7 @@ export function ConnectCard({ projectId, id, onBack }: { projectId: string; id: 
   };
 
   const small = { margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--ide-text3)' } as const;
-  const primary = { alignSelf: 'flex-start', padding: '7px 13px', borderRadius: 7, border: 'none', background: '#0EA5E9', color: '#03111c', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' } as const;
+  const primary = { alignSelf: 'flex-start', padding: '7px 13px', borderRadius: 7, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' } as const;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 6 }}>
       <button type="button" onClick={onBack} style={{ ...small, alignSelf: 'flex-start', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>← All plugins</button>
