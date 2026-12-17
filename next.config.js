@@ -90,6 +90,8 @@ const nextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
         ],
       },
+      // The showcase page runs in a sandboxed frame with no origin of its own, so its script and styles must say any origin may read them.
+      { source: '/signal/live/patty-yard/:file*', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
       // Everything else keeps strict security headers (intro files excluded above).
       {
         source: '/((?!demo-intro\\.html|demo-intro-mobile\\.html|demo-intro-short\\.html|launch-intro\\.html).*)',

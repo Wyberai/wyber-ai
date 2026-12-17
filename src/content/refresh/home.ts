@@ -15,10 +15,10 @@ export const JOURNEY_CHAPTERS: JourneyChapter[] = [
 ]
 
 /** The real builds on the device wall. poster is a picture of the build shown behind (and before) the live frame. */
-export type WallItem = { id: string; poster: string; name: string; kind: string; line: string; src: string; live: string; host: string; phone?: boolean }
+export type WallItem = { id: string; poster: string; name: string; kind: string; line: string; src: string; live?: string; host: string; phone?: boolean }
 
 export const WALL_ITEMS: WallItem[] = [
-  { id: 'mcburgers', poster: '/signal/posters/mcburgers.jpg', name: 'McBurgers', kind: 'Website', line: 'A burger shop with a menu, a cart and a test checkout.', src: '/signal/live/mcburgers.html', host: 'wyberai.com/app/mcburgers', live: 'https://wyberai.com/app/mcburgers' },
+  { id: 'patty-yard', poster: '/signal/posters/patty-yard.jpg', name: 'Patty Yard', kind: 'Website', line: 'A burger shop with a menu, a cart and a test checkout.', src: '/signal/live/patty-yard.html', host: 'patty-yard' },
   { id: 'marrow', poster: '/signal/posters/marrow.jpg', name: 'Marrow', kind: 'Website', line: 'A made-to-order furniture studio, with a catalogue and an enquiry form.', src: '/signal/live/marrow.html', host: 'wyberai.com/app/marrow-furniture-studio', live: 'https://wyberai.com/app/marrow-furniture-studio' },
   { id: 'dispatch', poster: '/signal/posters/dispatch.jpg', name: 'Dispatch Desk', kind: 'SaaS', line: 'A dispatch board for local courier companies, ready to sell by subscription.', src: '/signal/live/dispatch.html', host: 'wyberai.com/app/dispatch-desk', live: 'https://wyberai.com/app/dispatch-desk' },
   { id: 'tally', poster: '/signal/posters/tally.jpg', name: 'Tally Desk', kind: 'Web app', line: 'A money cockpit for freelancers: what is owed, what is coming, what to set aside.', src: '/signal/live/tally.html', host: 'wyberai.com/app/freelancer-cash-cockpit', live: 'https://wyberai.com/app/freelancer-cash-cockpit' },

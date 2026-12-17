@@ -23,7 +23,7 @@ export function DeviceWall() {
                 <div className="rf-devbar"><i /><i /><i /><span>{it.host}</span></div>
                 <div className="rf-devscreen" style={{ backgroundImage: `url(${it.poster})` }}><iframe title={`${it.name}, ${it.kind}`} src={it.src} loading="lazy" tabIndex={-1} sandbox="allow-scripts allow-forms" /></div>
               </div>
-              <figcaption><b>{it.name}</b><em>{it.kind}</em><span>{it.line}</span><a href={it.live} target="_blank" rel="noreferrer">Open live <ArrowChip dir="diag" /></a></figcaption>
+              <figcaption><b>{it.name}</b><em>{it.kind}</em><span>{it.line}</span>{it.live && <a href={it.live} target="_blank" rel="noreferrer">Open live <ArrowChip dir="diag" /></a>}</figcaption>
             </figure>
           ))}
         </div>
