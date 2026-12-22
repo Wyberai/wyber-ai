@@ -8,17 +8,28 @@ import { buildCalSrc } from '@/lib/consult-attribution'
  * on the booking itself and sends any metadata[...] value back to us in the booking webhook, where the full payload is
  * already stored. It reads only the address bar and sends nothing anywhere except the booking form the visitor fills in.
  */
-export function CalEmbed({ base, title }: { base: string; title: string }) {
-  const [src, setSrc] = useState(`${base}?embed=true&theme=dark`)
+export function CalEmbed({ base, title, followTheme = false }: { base: string; title: string; followTheme?: boolean }) {
+  // A page that can be light waits for its theme before loading the calendar, so the calendar is not loaded twice.
+  const [src, setSrc] = useState(followTheme ? undefined : `${base}?embed=true&theme=dark`)
   useEffect(() => {
-    try { setSrc(buildCalSrc(base, window.location.search, window.location.pathname)) } catch { /* keep the plain link */ }
-  }, [base])
+    const page = followTheme ? document.querySelector('.rf') : null
+    const load = () => {
+      const theme = page && page.getAttribute('data-theme') !== 'dark' ? 'light' : 'dark'
+      try { setSrc(buildCalSrc(base, window.location.search, window.location.pathname, theme)) } catch { setSrc(`${base}?embed=true&theme=${theme}`) }
+    }
+    load()
+    if (!page) return
+    const mo = new MutationObserver(load)
+    mo.observe(page, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => mo.disconnect()
+  }, [base, followTheme])
   return (
     <iframe
       src={src}
-      loading="lazy"
+      loading={followTheme ? 'eager' : 'lazy'}
       title={title}
-      style={{ width: '100%', height: 680, border: 'none', display: 'block', background: 'var(--app-surface)' }}
+      className={followTheme ? 'ua-cal' : undefined}
+      style={{ width: '100%', height: followTheme ? undefined : 680, border: 'none', display: 'block', background: 'var(--app-surface)' }}
     />
   )
 }

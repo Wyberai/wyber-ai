@@ -3,18 +3,24 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { CAL_LINK, ConsultView } from '@/app/consult/ConsultView'
+import { UaeView } from '@/components/consult/UaeView'
 import { aedApprox, UAE_BUILDS, UAE_DESCRIPTION, UAE_FAQ_AFTER, UAE_HOURS, UAE_LEDE, UAE_TITLE, uaeFacts, uaeFaqBefore, uaeHoursLive } from './uae-consult'
 
 // The frame, the animated build and the booking embed need the app around them; here they are stand-ins that show what they were given.
 vi.mock('@/components/signal/SignalFrame', async () => { const { createElement: h } = await import('react'); return { SignalFrame: ({ children }: { children: never }) => h('main', null, children) } })
+vi.mock('@/components/refresh/InkField', () => ({ InkField: () => null }))
+vi.mock('@/components/refresh/RfFx', () => ({ RfFx: () => null }))
+vi.mock('@/components/refresh/RfNav', () => ({ RfNav: () => null }))
+vi.mock('@/components/refresh/RfFooter', () => ({ RfFooter: () => null }))
 vi.mock('@/components/signal/Theatre', () => ({ Theatre: () => null }))
 vi.mock('@/components/consult/CalEmbed', async () => { const { createElement: h } = await import('react'); return { CalEmbed: ({ base }: { base: string }) => h('iframe', { 'data-base': base }) } })
 
 const html = (props: Parameters<typeof ConsultView>[0]) => renderToStaticMarkup(createElement(ConsultView, props))
+const uae = (props: Parameters<typeof UaeView>[0]) => renderToStaticMarkup(createElement(UaeView, props))
 const text = (h: string) => h.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;/g, "'").replace(/\s+/g, ' ')
 
 describe('the UAE page', () => {
-  const ae = html({ market: 'ae', usd: true, hoursLive: true, calLink: 'https://cal.com/example/uae-call' })
+  const ae = uae({ hoursLive: true, calLink: 'https://cal.com/example/uae-call' })
   const t = text(ae)
 
   it('speaks to a UAE visitor in the hero, with the same promises as the shared page', () => {
@@ -47,12 +53,12 @@ describe('the UAE page', () => {
 
   it('books on the UAE calendar when one is linked, and on the shared one otherwise', () => {
     expect(ae).toContain('data-base="https://cal.com/example/uae-call"')
-    expect(html({ market: 'ae', hoursLive: true })).toContain(`data-base="${CAL_LINK}"`)
+    expect(uae({ hoursLive: true })).toContain(`data-base="${CAL_LINK}"`)
   })
 
   it('states the opening hours on the booking section only while they are allowed', () => {
     expect(t).toContain(`Open ${UAE_HOURS}. Times show in your own time zone.`)
-    const off = text(html({ market: 'ae', hoursLive: false }))
+    const off = text(uae({ hoursLive: false }))
     expect(off).not.toContain('Gulf time')
     expect(off).not.toContain('When can I book?')
     expect(off).toContain('Times show in your own time zone.')
@@ -110,7 +116,7 @@ describe('the UAE words stay inside what we can say', () => {
   it('the UAE page is not indexed and has its own address and tracking path', () => {
     const page = fs.readFileSync('src/app/uae-consult/page.tsx', 'utf8')
     expect(page).toMatch(/robots: \{ index: false/)
-    expect(page).toContain("from '../consult/ConsultView'")
+    expect(page).toContain("from '@/components/consult/UaeView'")
     expect(page).toContain("export const dynamic = 'force-dynamic'")
   })
 })

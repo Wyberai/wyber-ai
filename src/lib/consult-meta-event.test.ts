@@ -77,8 +77,8 @@ describe('the Cal.com webhook and the UAE page', () => {
     expect(route.indexOf('scheduleEventFor(')).toBeGreaterThan(route.indexOf("onConflict: 'cal_booking_uid'"))
   })
 
-  it('/uae-consult serves the consult page and is public', () => {
-    expect(fs.readFileSync('src/app/uae-consult/page.tsx', 'utf8')).toContain("from '../consult/ConsultView'")
+  it('/uae-consult serves the UAE consult page and is public', () => {
+    expect(fs.readFileSync('src/app/uae-consult/page.tsx', 'utf8')).toContain("from '@/components/consult/UaeView'")
     expect(fs.readFileSync('src/proxy.ts', 'utf8')).toContain("path.startsWith('/uae-consult')")
   })
 })
