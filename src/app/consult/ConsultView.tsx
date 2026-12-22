@@ -3,9 +3,8 @@ import { SignalFrame } from '@/components/signal/SignalFrame'
 import { Faq, Facts, Section } from '@/components/signal/sections'
 import { Theatre } from '@/components/signal/Theatre'
 import { CalEmbed } from '@/components/consult/CalEmbed'
-import { aedApprox, UAE_BUILDS, UAE_FAQ_AFTER, UAE_HOURS, UAE_LEDE, uaeFacts, uaeFaqBefore } from '@/lib/uae-consult'
 
-// The shared consultation page. /consult, /us-consulting and /india-consult render it unchanged; /uae-consult renders the 'ae' market.
+// The shared consultation page. /consult, /us-consulting and /india-consult render it. /uae-consult has its own design (components/consult/UaeView.tsx) and reuses the prices and answers here.
 // Every promise on it (free, 30 minutes, a written plan within 24 hours, a fixed price and date) is kept by the breakdown email.
 
 export const CAL_LINK = 'https://cal.com/wyberai/wyber-ai-build-consultation'
@@ -19,25 +18,25 @@ const BIG_BUILDS: Array<{ kind: string; title: string; what: string; parts: stri
   { kind: 'Website', title: 'A business site that sells', what: 'A multi-page site that looks like you and takes orders or bookings.', parts: 'Pages, a catalogue or services list, checkout or booking, content you can change by asking.' },
 ]
 
-const TIERS: Array<{ name: string; price: string; when: string; items: string[] }> = [
+export const TIERS: Array<{ name: string; price: string; when: string; items: string[] }> = [
   { name: 'Simple build', price: '$199', when: '24 hours', items: ['Landing pages, portfolios, tools', 'GitHub repo and live URL', '7-day support'] },
   { name: 'Medium build', price: '$399', when: '3 working days', items: ['SaaS MVP with sign-in and a database', '3 to 6 screens, real user accounts', 'GitHub repo and live URL', '14-day support'] },
   { name: 'Complex build', price: '$799', when: '1 week', items: ['Full SaaS with payments and several roles', '6+ screens, integrations', 'GitHub repo and live URL', '30-day support'] },
 ]
 
-const LEAVE_WITH = [
+export const LEAVE_WITH = [
   ['Your MVP, scoped', 'The smallest version worth building first, and a clear list of what waits for later. A first idea is usually bigger than a first version needs to be, so we cut it down to the part that proves it works.'],
   ['The tools it needs', 'Logins, a database, payments, email and the other services your idea depends on, and which of them are ready to connect on WyberAi.'],
   ['A fixed price and a date', 'What it costs to build, the delivery date, and what is in and out of scope. In writing, within 24 hours, with no open-ended hours.'],
 ]
 
-const HOW = [
+export const HOW = [
   ['You describe it', 'No deck or brief needed. Say what it is, who it is for, and the problem it solves, in your own words.'],
   ['We ask what matters', 'What has to work on day one, what can wait, who your first ten users are, and what you can spend.'],
   ['You get it in writing', 'A breakdown by email within 24 hours, so you can decide at your own pace.'],
 ]
 
-const FAQ: Array<[string, string]> = [
+export const FAQ: Array<[string, string]> = [
   ['Is the call really free?', 'Yes. No card, no payment and no sales script. The only ask is that you are seriously considering building something, because the call is with the founder personally.'],
   ['What exactly do I get after the call?', 'Within 24 hours, an email with the scoped MVP, the tools and integrations it needs, and a fixed quote with a delivery date.'],
   ['Do I have to have it all figured out?', 'No. Working out what to build first is most of the value. Come with a rough idea and we will make it concrete.'],
@@ -47,24 +46,18 @@ const FAQ: Array<[string, string]> = [
 ]
 
 export interface ConsultViewProps {
-  /** 'ae' is the UAE campaign page: the same promises, plus what a visitor in the UAE needs to know. */
-  market?: 'default' | 'ae'
   usd?: boolean
-  /** The booking calendar. The UAE page passes its own event once one exists. */
-  calLink?: string
-  /** Whether the UAE page may state the opening hours (see uaeHoursLive). */
-  hoursLive?: boolean
 }
 
-export function ConsultView({ market = 'default', usd = true, calLink = CAL_LINK, hoursLive = false }: ConsultViewProps) {
-  const ae = market === 'ae'
+export function ConsultView({ usd = true }: ConsultViewProps) {
+  const calLink = CAL_LINK
   return (
     <SignalFrame>
       <div className="sg-wrap">
         <section className="sg-question" aria-labelledby="sg-cons">
-          <span className="sg-mono sg-eyebrow">Free · 30 minutes · Google Meet{ae ? ' · UAE' : ''}</span>
+          <span className="sg-mono sg-eyebrow">Free · 30 minutes · Google Meet</span>
           <h1 id="sg-cons">Have an app idea? <span className="sg-em">Leave with a plan to build it.</span></h1>
-          <p className="sg-lede">{ae ? UAE_LEDE : 'Book 30 minutes with the founder of WyberAi. Tell me your idea in plain English, and within 24 hours you get a written breakdown: what to build first, the tools it needs, and what it takes to build.'}</p>
+          <p className="sg-lede">Book 30 minutes with the founder of WyberAi. Tell me your idea in plain English, and within 24 hours you get a written breakdown: what to build first, the tools it needs, and what it takes to build.</p>
           <p style={{ marginTop: 22, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <a className="sg-btn" href="#book">Pick a time <span aria-hidden="true">↓</span></a>
             <a className="sg-btn sg-ghost" href="#build">See what we build</a>
@@ -73,15 +66,9 @@ export function ConsultView({ market = 'default', usd = true, calLink = CAL_LINK
         </section>
       </div>
 
-      {ae && (
-        <Section label="For the UAE" title="Good to know before you book">
-          <Facts items={uaeFacts(hoursLive)} />
-        </Section>
-      )}
-
       <Section id="build" label="What we build" title="Big builds, not just trackers" sub="One substantial example for each kind of project. On the call we shape yours, and tell you what is realistic for a first version and what we would cut.">
         <div className="sg-grid4">
-          {(ae ? UAE_BUILDS : BIG_BUILDS).map(x => (
+          {BIG_BUILDS.map(x => (
             <div className="sg-card" key={x.title}>
               <span className="sg-mono sg-lbl">{x.kind}</span>
               <h3>{x.title}</h3>
@@ -105,12 +92,12 @@ export function ConsultView({ market = 'default', usd = true, calLink = CAL_LINK
         <Theatre usd={usd} />
       </Section>
 
-      <Section label="What it costs" title="Fixed price, fixed date" sub={ae ? 'After the call you get a quote in US dollars for the scope we agreed. These are the three sizes, the same as on the pricing page, with an approximate dirham figure for reference.' : 'After the call you get a quote for the scope we agreed. These are the three sizes, the same as on the pricing page.'}>
+      <Section label="What it costs" title="Fixed price, fixed date" sub="After the call you get a quote for the scope we agreed. These are the three sizes, the same as on the pricing page.">
         <div className="sg-grid4" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
           {TIERS.map(t => (
             <div className="sg-card" key={t.name}>
               <span className="sg-mono sg-lbl">{t.when}</span>
-              <h3>{t.name}: {t.price}{ae ? <span className="sg-mono" style={{ fontSize: 14, fontWeight: 400, color: 'var(--sg-ink2)' }}> ({aedApprox(Number(t.price.replace(/\D/g, '')))})</span> : null}</h3>
+              <h3>{t.name}: {t.price}</h3>
               <ul style={{ margin: '10px 0 0', paddingLeft: 18, color: 'var(--sg-ink2)', fontSize: 15, lineHeight: 1.7 }}>{t.items.map(i => <li key={i}>{i}</li>)}</ul>
             </div>
           ))}
@@ -120,7 +107,7 @@ export function ConsultView({ market = 'default', usd = true, calLink = CAL_LINK
         </p>
       </Section>
 
-      <Section id="book" label="Book" title="Pick a time" sub={ae && hoursLive ? `Open ${UAE_HOURS}. Times show in your own time zone.` : 'Times show in your own time zone.'}>
+      <Section id="book" label="Book" title="Pick a time" sub="Times show in your own time zone.">
         <div className="sg-island-dark" style={{ borderRadius: 20, overflow: 'hidden', border: '1px solid var(--sg-line)' }}>
           <CalEmbed base={calLink} title="Book your free WyberAi founder call" />
         </div>
@@ -166,7 +153,7 @@ export function ConsultView({ market = 'default', usd = true, calLink = CAL_LINK
         </div>
       </Section>
 
-      <Faq items={ae ? [...uaeFaqBefore(hoursLive), ...FAQ, ...UAE_FAQ_AFTER] : FAQ} />
+      <Faq items={FAQ} />
 
       <div className="sg-wrap">
         <section className="sg-sec sg-final">

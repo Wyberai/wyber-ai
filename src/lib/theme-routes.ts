@@ -8,7 +8,7 @@ export const LIGHT_READY_PREFIXES: string[] = [
   // Public pages whose colours all come from the app tokens and that pass `npm run ui:contrast` in both themes (Dec 2026 crawl).
   '/docs', '/learn', '/vs', '/connectors', '/changelog', '/community', '/community-programs', '/complexity-guide', '/consult', '/designers',
   '/founders', '/marketers', '/gallery', '/templates', '/build', '/agents', '/press', '/use-cases', '/lovable-alternatives', '/ecommerce', '/mcp',
-  '/security', '/privacy', '/terms', '/cookies', '/dpa', '/contact', '/status', '/org-landing', '/affiliates', '/india-consult', '/us-consulting',
+  '/security', '/privacy', '/terms', '/cookies', '/dpa', '/contact', '/status', '/org-landing', '/affiliates', '/india-consult', '/us-consulting', '/uae-consult',
   // Signed-in app (Dec 2026): migrated to tokens; verified in the /dev sandbox, both themes.
   '/dashboard', '/project', '/clients', '/settings', '/onboarding', '/credits', '/org', '/api-keys', '/flows', '/employees', '/marketplace/sell', '/affiliate/dashboard',
   // Public pages crawled in both themes (Dec 2026): refreshed marketing pages and sign-up / payment flows.

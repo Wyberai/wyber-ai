@@ -16,7 +16,7 @@ const THEME_KEY = 'wyber-sg-theme'
  * outside and focus return, and CSS anchor positioning places the menu under its button. Only the theme switch and
  * the signed-in check need script.
  */
-export function RfNav({ compact = false, themeToggle = !compact, lateLogo = false }: { compact?: boolean; themeToggle?: boolean; lateLogo?: boolean } = {}) {
+export function RfNav({ compact = false, themeToggle = !compact, lateLogo = false, cta }: { compact?: boolean; themeToggle?: boolean; lateLogo?: boolean; cta?: [label: string, href: string] } = {}) {
   const [signedIn, setSignedIn] = useState(false)
   const [dark, setDark] = useState(false)
   useEffect(() => {
@@ -50,7 +50,7 @@ export function RfNav({ compact = false, themeToggle = !compact, lateLogo = fals
         </div>
         {MAIN_LINKS.map(([l, h]) => <Link key={h} href={h} className="rf-lnk">{l}</Link>)}
         {!signedIn && <Link href="/login" className="rf-lnk rf-signin">Sign in</Link>}
-        <Link href={signedIn ? '/dashboard' : '/signup'} className="rf-btn" style={{ minHeight: 40, padding: '0 18px', marginLeft: 6 }}>{signedIn ? 'Dashboard' : 'Start free'}</Link>
+        <Link href={cta ? cta[1] : signedIn ? '/dashboard' : '/signup'} className="rf-btn" style={{ minHeight: 40, padding: '0 18px', marginLeft: 6 }}>{cta ? cta[0] : signedIn ? 'Dashboard' : 'Start free'}</Link>
         {themeToggle && <button type="button" className="rf-ico" onClick={toggle} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>
           <svg viewBox="0 0 24 24" aria-hidden="true">{dark ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></> : <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" />}</svg>
         </button>}
