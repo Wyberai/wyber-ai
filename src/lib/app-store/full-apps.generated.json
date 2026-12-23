@@ -510,5 +510,51 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Funder search, submitting to funder portals, accounting export, reminder emails."
+ },
+ "meterly": {
+  "shots": [
+   {
+    "file": "meterly-1.jpg",
+    "label": "Meters"
+   },
+   {
+    "file": "meterly-2.jpg",
+    "label": "Bills"
+   },
+   {
+    "file": "meterly-3.jpg",
+    "label": "Tariffs"
+   }
+  ],
+  "port": 3021,
+  "features": [
+   "Readings from staff or account holders, checked against past use.",
+   "Tiered tariffs with standing charges.",
+   "One click raises bills; billed readings are locked.",
+   "Payments, overdue tracking and a page for each account holder.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Smart-meter feeds, taking card payments, sending email, tax rules."
+ },
+ "stageplot": {
+  "shots": [
+   {
+    "file": "stageplot-1.jpg",
+    "label": "Shows"
+   },
+   {
+    "file": "stageplot-2.jpg",
+    "label": "Settings"
+   }
+  ],
+  "port": 3022,
+  "features": [
+   "Cue sheet with planned times, and a GO button the whole crew follows.",
+   "Shows how late you are running and warns about curfew.",
+   "Drag-and-drop stage plot, crew call list with arrivals.",
+   "A read-only backstage board anyone can open.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Triggering lights or sound equipment, ticketing, contracts."
  }
 }
