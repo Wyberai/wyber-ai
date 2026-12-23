@@ -2766,5 +2766,26 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, ingredient stock."
+ },
+ "thread-and-tide": {
+  "shots": [
+   {
+    "file": "thread-and-tide-1.jpg",
+    "label": "Shop"
+   },
+   {
+    "file": "thread-and-tide-2.jpg",
+    "label": "Orders"
+   }
+  ],
+  "port": 3117,
+  "features": [
+   "Stock by size; final runs without returns.",
+   "Pre-orders that only go ahead at their minimum.",
+   "Made garments fill waiting orders first.",
+   "Returns inside the window, and which sizes come back.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, courier labels, photographs (garments show as cloth colours)."
  }
 }
