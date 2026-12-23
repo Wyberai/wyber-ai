@@ -3291,5 +3291,47 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or filing tax reclaims."
+ },
+ "nightowl-pharmacy": {
+  "shots": [
+   {
+    "file": "nightowl-pharmacy-1.jpg",
+    "label": "Home"
+   },
+   {
+    "file": "nightowl-pharmacy-2.jpg",
+    "label": "Counter"
+   }
+  ],
+  "port": 3146,
+  "features": [
+   "Patients see their repeats only with their date of birth.",
+   "A pharmacist must approve before anything is prepared.",
+   "Early, run-out and overdue-review requests are caught.",
+   "Hand-over only when the date of birth matches.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A dispensing system, interaction checker or electronic prescription service. Health data is regulated: get advice before using real patient records."
+ },
+ "momo-counter": {
+  "shots": [
+   {
+    "file": "momo-counter-1.jpg",
+    "label": "Menu"
+   },
+   {
+    "file": "momo-counter-2.jpg",
+    "label": "Kitchen"
+   }
+  ],
+  "port": 3147,
+  "features": [
+   "Order ahead with a pick-up number and a quoted wait.",
+   "Kitchen queue from steamer to collected.",
+   "Plates switched off or counted down as dough runs out.",
+   "Paid before it leaves; takings and best sellers.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, delivery, a receipt printer."
  }
 }
