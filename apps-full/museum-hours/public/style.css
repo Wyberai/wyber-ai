@@ -1,0 +1,8 @@
+/* Gallery stone, ink blue and a colonnade that lights up arch by arch. */
+:root { --bg: #f2efe9; --card: #fff; --ink: #1c2230; --soft: #5b6172; --line: #ded8cb; --accent: #1e3a5f; --accent-ink: #fff; --good: #256b42; --bad: #a92c25; --warn: #815000; --r: 2px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Baskerville Old Face', 'Garamond', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101319; --card: #1a1f29; --ink: #f0ece2; --soft: #a8adbb; --line: #2f3645; --accent: #e3c987; --accent-ink: #2b2103; --good: #8fd6a4; --bad: #ff8d83; --warn: #efbc56; } }
+h1, h2 { font-family: var(--display); font-weight: 400; } h1 { font-size: 3.8rem; text-align: center; letter-spacing: .08em; text-transform: uppercase; }
+.arches { display: flex; justify-content: center; gap: 12px; height: 92px; } .arches i { width: 46px; border: 4px solid var(--soft); border-bottom: 0; border-radius: 40px 40px 0 0; background: linear-gradient(#ffd97a, #b9781f) bottom / 100% 0 no-repeat; animation: light 6s ease-in-out infinite; animation-delay: calc(var(--i) * .45s); }
+.times { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .5rem; } .times button { display: grid; justify-items: center; gap: .25rem; } .times .late { background: #232a4d; color: #ffe9ad; }
+.meter { height: 14px; background: var(--line); } .meter i { display: block; height: 100%; background: var(--accent); animation: fill .9s ease-out both; }
+@keyframes light { 0%, 15% { background-size: 100% 0; } 45%, 75% { background-size: 100% 100%; } 100% { background-size: 100% 0; } } @keyframes fill { from { width: 0; } }

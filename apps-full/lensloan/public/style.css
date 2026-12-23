@@ -1,0 +1,7 @@
+/* Darkroom black, coated-glass teal and an aperture that stops down. */
+:root { --bg: #0e1013; --card: #191d22; --ink: #eef2f4; --soft: #9ca7b0; --line: #2c333b; --accent: #2fd6c3; --accent-ink: #00302b; --good: #8fe39b; --bad: #ff8781; --warn: #f7c25c; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Consolas', 'SF Mono', monospace; }
+@media (prefers-color-scheme: light) { :root { --bg: #f1f4f5; --card: #fff; --ink: #12181c; --soft: #54626b; --line: #dae2e6; --accent: #0b6f66; --accent-ink: #fff; --good: #23692f; --bad: #aa2b27; --warn: #805100; } }
+h1, h2 { font-family: var(--display); letter-spacing: -.02em; } h1 { font-size: 3rem; text-align: center; }
+.iris { position: relative; width: 130px; height: 130px; margin: 0 auto; border-radius: 50%; border: 8px solid #3a434d; overflow: hidden; background: radial-gradient(circle, #7ee9dc, #12504a 45%, #05100f 70%); } .iris i { position: absolute; left: 50%; top: 50%; width: 80px; height: 80px; background: #222931; border: 1px solid #46515c; transform-origin: 0 0; transform: rotate(calc(var(--i) * 45deg)) translate(16px, 0) skewY(20deg); animation: stop 5s ease-in-out infinite; } .iris b { position: absolute; left: 26px; top: 20px; width: 22px; height: 12px; border-radius: 50%; background: #fff8; rotate: -35deg; }
+.lenses { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+@keyframes stop { 50% { transform: rotate(calc(var(--i) * 45deg + 25deg)) translate(5px, 0) skewY(20deg); } }

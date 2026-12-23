@@ -3601,5 +3601,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, route maps, any fuel-supplier certification."
+ },
+ "museum-hours": {
+  "shots": [
+   {
+    "file": "museum-hours-1.jpg",
+    "label": "Visit"
+   },
+   {
+    "file": "museum-hours-2.jpg",
+    "label": "Door"
+   },
+   {
+    "file": "museum-hours-3.jpg",
+    "label": "Entry times"
+   }
+  ],
+  "port": 3160,
+  "features": [
+   "Hourly entry slots that cannot oversell.",
+   "Late-night, concession and member pricing.",
+   "Live count of people in the building.",
+   "Closing a day cancels and tells bookers.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, turnstiles, ticket barcodes."
+ },
+ "lensloan": {
+  "shots": [
+   {
+    "file": "lensloan-1.jpg",
+    "label": "Lenses"
+   },
+   {
+    "file": "lensloan-2.jpg",
+    "label": "Counter"
+   },
+   {
+    "file": "lensloan-3.jpg",
+    "label": "Lens case"
+   }
+  ],
+  "port": 3161,
+  "features": [
+   "Serial-numbered copies with a week rate.",
+   "Deposit or insurance, ID before handover.",
+   "Condition out and back; late and damage fees.",
+   "Service bench and moving bookings to another copy.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or deposit holds, identity verification services."
  }
 }
