@@ -1,0 +1,6 @@
+/* Midnight blue bedtime sky filling with gold stars. */
+:root { --bg: #f4f1fb; --card: #fff; --ink: #221c43; --soft: #575079; --line: #e3def3; --accent: #4a37a8; --accent-ink: #fff; --good: #24683a; --bad: #a92c3c; --warn: #785000; --r: 20px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Comic Sans MS', 'Segoe Print', cursive; }
+@media (prefers-color-scheme: dark) { :root { --bg: #100c27; --card: #1c1740; --ink: #f1eefc; --soft: #b0a9d4; --line: #322b63; --accent: #ffd166; --accent-ink: #3d2b00; --good: #9bd9a8; --bad: #ff969c; --warn: #ffd166; } }
+.sky { position: relative; height: 130px; border-radius: var(--r); overflow: hidden; background: linear-gradient(#141043, #3b2c7a); } .sky span { position: absolute; color: #ffd45c; font-size: 1rem; animation: pop .5s cubic-bezier(.3,1.7,.5,1) calc(var(--i) * .05s) both, shine 3s calc(var(--i) * .3s) infinite; } .sky b { position: absolute; right: 12px; top: 8px; font-size: 1.8rem; font-weight: 400; }
+.centre { text-align: center; }
+@keyframes pop { from { scale: 0; rotate: -120deg; } } @keyframes shine { 50% { opacity: .5; } }

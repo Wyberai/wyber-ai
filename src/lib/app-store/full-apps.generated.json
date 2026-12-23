@@ -6672,5 +6672,105 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "An approved official logbook or legal currency check; no app store packages."
+ },
+ "marketday-till": {
+  "shots": [
+   {
+    "file": "marketday-till-1.jpg",
+    "label": "Till"
+   },
+   {
+    "file": "marketday-till-2.jpg",
+    "label": "Day"
+   },
+   {
+    "file": "marketday-till-3.jpg",
+    "label": "Stock"
+   }
+  ],
+  "port": 3283,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Tap-to-add till with stock counts.",
+   "Offline sales sent once when back online.",
+   "Cash counted against expected, then banked.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking card payments; no app store packages."
+ },
+ "reps-and-rest": {
+  "shots": [
+   {
+    "file": "reps-and-rest-1.jpg",
+    "label": "Train"
+   },
+   {
+    "file": "reps-and-rest-2.jpg",
+    "label": "Build"
+   },
+   {
+    "file": "reps-and-rest-3.jpg",
+    "label": "Log"
+   }
+  ],
+  "port": 3284,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Your own circuits with a beeping timer.",
+   "Finished only when the time was spent.",
+   "Streaks and weekly counts.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Coaching or medical advice; keep the screen open during a session; no app store packages."
+ },
+ "readaloud-stars": {
+  "shots": [
+   {
+    "file": "readaloud-stars-1.jpg",
+    "label": "Tonight"
+   },
+   {
+    "file": "readaloud-stars-2.jpg",
+    "label": "Shelf"
+   },
+   {
+    "file": "readaloud-stars-3.jpg",
+    "label": "Diary"
+   }
+  ],
+  "port": 3285,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "A shelf with page bookmarks.",
+   "A star for every night read.",
+   "Monthly goal and a diary for school.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Book text or audiobooks; no app store packages."
+ },
+ "ferry-crew-log": {
+  "shots": [
+   {
+    "file": "ferry-crew-log-1.jpg",
+    "label": "Deck"
+   },
+   {
+    "file": "ferry-crew-log-2.jpg",
+    "label": "Log"
+   },
+   {
+    "file": "ferry-crew-log-3.jpg",
+    "label": "Setup"
+   }
+  ],
+  "port": 3286,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Checks that fall due by the hour.",
+   "A failed or due safety item blocks sailing.",
+   "Defects, sailings and export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A statutory official log or safety management system; no app store packages."
  }
 }
