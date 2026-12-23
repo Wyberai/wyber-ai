@@ -1,0 +1,10 @@
+/* Apron at dusk: tarmac grey, stand markings in taxiway yellow. */
+:root { --bg: #23262b; --card: #2e3238; --ink: #f1f3f5; --soft: #a4abb5; --line: #43484f; --accent: #f5c400; --accent-ink: #1d1700; --good: #52d68c; --bad: #ff6f6f; --warn: #f5c400; --r: 4px; --font: 'Segoe UI', system-ui, sans-serif; --display: Bahnschrift, 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #eceef1; --card: #fff; --ink: #1b1f25; --soft: #5a626d; --line: #d3d7dd; --accent: #806300; --accent-ink: #fff; --good: #127248; --bad: #b7242c; --warn: #806300; } }
+h1, h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .08em; }
+.stands { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0; margin-bottom: 1.2rem; }
+.stand { display: grid; justify-items: center; gap: .2rem; padding: 1.2rem .6rem; border-left: 3px solid var(--accent); border-bottom: 3px solid var(--accent); animation: taxi .7s cubic-bezier(.2,.7,.2,1) both; }
+.stand b { font: 700 1.7rem var(--display); } .stand strong { border: 2px solid; padding: .1rem .6rem; letter-spacing: .1em; }
+.stand.go strong { color: var(--good); } .stand.deferred strong { color: var(--warn); } .stand.no-go strong { color: var(--bad); animation: flash 1s steps(2) infinite; }
+@keyframes taxi { from { translate: 0 60px; opacity: 0; } } @keyframes flash { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .stand, .stand strong { animation: none !important; } }

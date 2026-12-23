@@ -1,0 +1,9 @@
+/* Orchard crate: straw, bark brown and berry red. */
+:root { --bg: #f8f0de; --card: #fffaf0; --ink: #33200f; --soft: #7c6447; --line: #e3d0a8; --accent: #b0233c; --accent-ink: #fff; --good: #3d7021; --bad: #b0233c; --warn: #8b5600; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: Rockwell, 'Segoe UI', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1f160d; --card: #2d2114; --ink: #fbefda; --soft: #bea482; --line: #4a3822; --accent: #ff7086; --accent-ink: #3d0010; --good: #a0d374; --bad: #ff8b9b; --warn: #ecba5c; } }
+h1, h2, h3 { font-family: var(--display); }
+.scale { border: 3px solid var(--ink); } .scale input { font: 700 1.6rem var(--display); }
+.crate { display: flex; justify-content: space-between; padding: .45rem .6rem; margin-bottom: .3rem; border: 1px solid var(--line); background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 22%, transparent) var(--p), transparent 0); animation: stack .5s both; }
+.slip { border-top: 6px double var(--line); }
+@keyframes stack { from { translate: 0 -20px; opacity: 0; } }
+@media print { button { display: none; } }

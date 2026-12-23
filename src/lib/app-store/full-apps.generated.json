@@ -1344,5 +1344,51 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Sending email or texts, contracts, invoicing or paying crew."
+ },
+ "ramp-ready": {
+  "shots": [
+   {
+    "file": "ramp-ready-1.jpg",
+    "label": "Ramp"
+   },
+   {
+    "file": "ramp-ready-2.jpg",
+    "label": "Stores"
+   }
+  ],
+  "port": 3055,
+  "features": [
+   "Go or no-go per aircraft from open defects and deferral limits.",
+   "Parts requested, fitted with serial numbers, and low stock flagged.",
+   "Independent certification: the mechanic cannot release their own work.",
+   "A permanent record on every work order.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "An approved or certified maintenance system: a record-keeping aid only. No manuals, approvals or electronic signatures."
+ },
+ "harvestpay": {
+  "shots": [
+   {
+    "file": "harvestpay-1.jpg",
+    "label": "Weigh station"
+   },
+   {
+    "file": "harvestpay-2.jpg",
+    "label": "Pickers"
+   },
+   {
+    "file": "harvestpay-3.jpg",
+    "label": "Pay"
+   }
+  ],
+  "port": 3056,
+  "features": [
+   "Weigh trays against picker numbers at the rate on the day.",
+   "Rejected trays with a reason; hours per day.",
+   "Top-up to the hourly minimum, approval that locks the days, payslips.",
+   "Each picker sees their own trays and payslips.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Scale hardware, tax or deductions, paying money, legal wage compliance."
  }
 }
