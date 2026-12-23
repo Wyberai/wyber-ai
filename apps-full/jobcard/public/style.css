@@ -1,0 +1,11 @@
+/* Work van: navy and hi-vis yellow-green, big targets for a phone. */
+:root { --bg: #eef0f4; --card: #fff; --ink: #0f1b33; --soft: #566079; --line: #d4d9e4; --accent: #1e3a8a; --accent-ink: #fff; --good: #157347; --bad: #bb2d3b; --warn: #946200; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Black', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0a1020; --card: #121a30; --ink: #e8edfb; --soft: #93a0bd; --line: #26314f; --accent: #d9f523; --accent-ink: #171b00; --good: #68d9a0; --bad: #ff8b94; --warn: #f6c24f; } }
+.techs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); gap: .9rem; overflow-x: auto; align-items: start; }
+.techs section { display: grid; gap: .6rem; }
+.jobcard { display: grid; gap: .2rem; justify-items: start; text-align: left; border-left: 9px solid var(--line); padding: .8rem; animation: rise .35s both; }
+.jobcard.on-site { border-left-color: #f59e0b; box-shadow: 0 0 0 2px #f59e0b; } .jobcard.done { border-left-color: var(--good); } .jobcard.booked { border-left-color: var(--accent); }
+.when { font: 1.15rem var(--display); }
+.big-button { font-size: 1.2rem; padding: 1rem; }
+.pad { width: 100%; max-width: 420px; background: #fff; border: 2px dashed var(--line); border-radius: var(--r); touch-action: none; }
+.signed { max-width: 260px; background: #fff; border-bottom: 2px solid var(--ink); }

@@ -606,5 +606,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Barcode printing, deposits or fines, sending email."
+ },
+ "jobcard": {
+  "shots": [
+   {
+    "file": "jobcard-1.jpg",
+    "label": "The day"
+   },
+   {
+    "file": "jobcard-2.jpg",
+    "label": "All jobs"
+   },
+   {
+    "file": "jobcard-3.jpg",
+    "label": "Parts"
+   }
+  ],
+  "port": 3025,
+  "features": [
+   "Schedule by technician with no double-booking; a phone view of the day.",
+   "Arrive, add parts from stock, record the work, customer signs on screen.",
+   "Labour billed in quarter hours; numbered invoice from the card.",
+   "Parts stock with low warnings.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Route planning, offline use, taking payment, sending the invoice by email."
+ },
+ "pawsheet": {
+  "shots": [
+   {
+    "file": "pawsheet-1.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "pawsheet-2.jpg",
+    "label": "Patients"
+   },
+   {
+    "file": "pawsheet-3.jpg",
+    "label": "Recalls"
+   }
+  ],
+  "port": 3026,
+  "features": [
+   "Owners, pets, warnings, visit history and a weight chart.",
+   "Treatments draw down stock, set the next due date and respect dose limits.",
+   "A 20-minute diary, recall list and reminders.",
+   "Owners get a page with what is due, without clinical notes.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Lab or imaging links, controlled-drug registers, taking card payments, sending email."
  }
 }
