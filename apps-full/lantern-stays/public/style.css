@@ -1,0 +1,10 @@
+/* Dusk blue with paper lanterns that glow and sway. */
+:root { --bg: #171a33; --card: #232748; --ink: #fbf4e6; --soft: #b7b6d2; --line: #3a3f6b; --accent: #ffb547; --accent-ink: #382000; --good: #8ce0a8; --bad: #ff8f8a; --warn: #ffcf66; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Palatino Linotype', 'Book Antiqua', serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f7f1e8; --card: #fff; --ink: #23213d; --soft: #615d7d; --line: #e4dac8; --accent: #a85a00; --accent-ink: #fff; --good: #1d7144; --bad: #a92f2a; --warn: #835500; } }
+h1, h2 { font-family: var(--display); font-weight: 400; } h1 { font-size: 3rem; text-align: center; }
+.rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1.2rem; }
+.lantern { position: relative; height: 92px; display: grid; justify-items: center; transform-origin: top center; animation: swing 4.5s ease-in-out infinite; animation-delay: calc(var(--i) * -1.1s); } .lantern::before { content: ''; width: 2px; height: 18px; background: var(--soft); }
+.lantern i { width: 52px; height: 66px; border-radius: 45%; background: repeating-linear-gradient(0deg, #0000 0 10px, #9a3c0033 10px 12px), radial-gradient(circle at 50% 55%, #fff5cf, #ffa726 55%, #d9541e); border-block: 7px solid #46210f; box-shadow: 0 0 34px 8px #ffa72670; animation: glow 2.6s ease-in-out infinite alternate; }
+.strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; font-size: .75rem; text-align: center; } .strip span { border-radius: 5px; padding: 2px 0; } .strip .free { border: 1px solid var(--line); } .strip .taken { background: var(--line); text-decoration: line-through; opacity: .6; }
+.chat p { margin: .3rem 0; padding: .5rem .75rem; border-radius: 14px; max-width: 80%; width: fit-content; } .chat .guest { background: var(--line); } .chat .host { background: var(--accent); color: var(--accent-ink); margin-left: auto; }
+@keyframes swing { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } } @keyframes glow { to { box-shadow: 0 0 52px 14px #ffa72690; } }

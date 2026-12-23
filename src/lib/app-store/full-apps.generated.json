@@ -2829,5 +2829,47 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Photographs (items show as colour swatches), postage."
+ },
+ "lantern-stays": {
+  "shots": [
+   {
+    "file": "lantern-stays-1.jpg",
+    "label": "Rooms"
+   },
+   {
+    "file": "lantern-stays-2.jpg",
+    "label": "Desk"
+   }
+  ],
+  "port": 3124,
+  "features": [
+   "Enquiries with weekend and cleaning prices.",
+   "Offers hold the nights and lapse if not confirmed.",
+   "Messages between guest and host; overdue enquiries flagged.",
+   "Reply speed shown to guests; blocks and cleaning.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, channel sync with other booking sites."
+ },
+ "ticketbarn": {
+  "shots": [
+   {
+    "file": "ticketbarn-1.jpg",
+    "label": "Gigs"
+   },
+   {
+    "file": "ticketbarn-2.jpg",
+    "label": "Box office"
+   }
+  ],
+  "port": 3125,
+  "features": [
+   "All-in price shown; capacity never oversold.",
+   "A code per ticket, admitted once at the door.",
+   "Refunds go back on sale; cancelling refunds everyone.",
+   "Settlement between the act and the venue.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, printed or QR tickets, payouts."
  }
 }
