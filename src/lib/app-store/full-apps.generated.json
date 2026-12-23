@@ -1256,5 +1256,51 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Sending email or texts, background checks, payments."
+ },
+ "scriptbay": {
+  "shots": [
+   {
+    "file": "scriptbay-1.jpg",
+    "label": "Pipeline"
+   },
+   {
+    "file": "scriptbay-2.jpg",
+    "label": "Schedule"
+   },
+   {
+    "file": "scriptbay-3.jpg",
+    "label": "Results"
+   }
+  ],
+  "port": 3051,
+  "features": [
+   "Ideas ranked by interest against effort.",
+   "Scripts with running time and a built-in teleprompter.",
+   "Shot lists and a publish checklist that gate each stage.",
+   "A six-week schedule showing gaps, and views and earnings per video.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Video editing or uploading, pulling statistics from video platforms."
+ },
+ "tenderflow": {
+  "shots": [
+   {
+    "file": "tenderflow-1.jpg",
+    "label": "Bids"
+   },
+   {
+    "file": "tenderflow-2.jpg",
+    "label": "Answer library"
+   }
+  ],
+  "port": 3052,
+  "features": [
+   "A go or no-go score; a poor fit needs a written reason.",
+   "Questions with word limits, owners, weighting and approval.",
+   "Priced lines with a margin floor that blocks submission.",
+   "Reusable answer library and win rate.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Reading tender documents for you, exporting a formatted submission, AI writing."
  }
 }
