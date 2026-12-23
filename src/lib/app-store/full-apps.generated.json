@@ -5072,5 +5072,255 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Watch or GPS sync, injury advice, app store packages."
+ },
+ "birdbook": {
+  "shots": [
+   {
+    "file": "birdbook-1.jpg",
+    "label": "Record"
+   },
+   {
+    "file": "birdbook-2.jpg",
+    "label": "Latest"
+   },
+   {
+    "file": "birdbook-3.jpg",
+    "label": "Lists"
+   }
+  ],
+  "port": 3219,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Heard, seen and confirmed by another watcher.",
+   "Life, year and group lists; export.",
+   "Private places for nests and rarities.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Bird identification, maps, national record submission, app store packages."
+ },
+ "splitmate": {
+  "shots": [
+   {
+    "file": "splitmate-1.jpg",
+    "label": "Trip"
+   },
+   {
+    "file": "splitmate-2.jpg",
+    "label": "Trips"
+   },
+   {
+    "file": "splitmate-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3220,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Friends join by private link, no account.",
+   "Even or weighted shares; agree or question.",
+   "Fewest payments to settle up.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Sending money, currency conversion, app store packages."
+ },
+ "focusforest": {
+  "shots": [
+   {
+    "file": "focusforest-1.jpg",
+    "label": "Grow"
+   },
+   {
+    "file": "focusforest-2.jpg",
+    "label": "Forest"
+   },
+   {
+    "file": "focusforest-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3221,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Queue blocks; one runs at a time.",
+   "A tree for each finished block, a wither for giving up.",
+   "Distractions, best hour, streak and daily goal.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Blocking other apps, push alerts, app store packages."
+ },
+ "parkpin": {
+  "shots": [
+   {
+    "file": "parkpin-1.jpg",
+    "label": "Find"
+   },
+   {
+    "file": "parkpin-2.jpg",
+    "label": "Park"
+   },
+   {
+    "file": "parkpin-3.jpg",
+    "label": "History"
+   }
+  ],
+  "port": 3222,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Place, level, bay, note and position.",
+   "Ticket countdown that turns red, extend in a tap.",
+   "Share link and what parking cost.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Paying for parking, push reminders, app store packages."
+ },
+ "recipebox-go": {
+  "shots": [
+   {
+    "file": "recipebox-go-1.jpg",
+    "label": "Box"
+   },
+   {
+    "file": "recipebox-go-2.jpg",
+    "label": "Shop"
+   },
+   {
+    "file": "recipebox-go-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3223,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Recipes scaled to who is eating.",
+   "One merged shopping list for the picks.",
+   "Step by step cook mode and history.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Importing from websites, nutrition figures, app store packages."
+ },
+ "commutly": {
+  "shots": [
+   {
+    "file": "commutly-1.jpg",
+    "label": "Next"
+   },
+   {
+    "file": "commutly-2.jpg",
+    "label": "Plan"
+   },
+   {
+    "file": "commutly-3.jpg",
+    "label": "Record"
+   }
+  ],
+  "port": 3225,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Leave-at time from your own journey times.",
+   "Get-ready time, countdown and on-time record.",
+   "Different days for different journeys.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Live traffic or timetables, push alarms, app store packages."
+ },
+ "sleepshift": {
+  "shots": [
+   {
+    "file": "sleepshift-1.jpg",
+    "label": "Tonight"
+   },
+   {
+    "file": "sleepshift-2.jpg",
+    "label": "Rota"
+   },
+   {
+    "file": "sleepshift-3.jpg",
+    "label": "Week"
+   }
+  ],
+  "port": 3226,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "A sleep window planned around each shift.",
+   "Record real sleep and see the debt.",
+   "Warnings for long runs of nights.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Medical advice, wearable sync, alarms, app store packages."
+ },
+ "thankful-three": {
+  "shots": [
+   {
+    "file": "thankful-three-1.jpg",
+    "label": "Tonight"
+   },
+   {
+    "file": "thankful-three-2.jpg",
+    "label": "Back"
+   },
+   {
+    "file": "thankful-three-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3227,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Private entries, draft until all three.",
+   "Old good nights brought back.",
+   "People who keep turning up, and export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Push reminders, mood advice, app store packages."
+ },
+ "fieldsnap": {
+  "shots": [
+   {
+    "file": "fieldsnap-1.jpg",
+    "label": "Jobs"
+   },
+   {
+    "file": "fieldsnap-2.jpg",
+    "label": "Gallery"
+   },
+   {
+    "file": "fieldsnap-3.jpg",
+    "label": "Again"
+   }
+  ],
+  "port": 3228,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Shot list per job; shrunk photos with captions.",
+   "Cannot be filed until required shots are in.",
+   "Client gallery that hides internal shots.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Cloud photo storage, location stamps, app store packages."
+ },
+ "kidcoin": {
+  "shots": [
+   {
+    "file": "kidcoin-1.jpg",
+    "label": "Family"
+   },
+   {
+    "file": "kidcoin-2.jpg",
+    "label": "Child"
+   },
+   {
+    "file": "kidcoin-3.jpg",
+    "label": "Family"
+   }
+  ],
+  "port": 3224,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Weekly money that lands by itself in the tally.",
+   "Goals the child saves toward on their own link.",
+   "Jobs paid only when a grown-up agrees.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Real money, bank cards, app store packages."
  }
 }

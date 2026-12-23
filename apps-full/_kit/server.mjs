@@ -30,7 +30,7 @@ export const email = (v) => { v = str(v, 'Email', 200).toLowerCase(); must(/^[^\
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png' }
 const WEAKEST = 8
 
-export function createApp({ name, dir, dataDir, schema, seed, port = 3000, host = '127.0.0.1', tools = [], now = () => new Date() }) {
+export function createApp({ name, dir, dataDir, schema, seed, port = 3000, host = '127.0.0.1', tools = [], now = () => new Date(), maxBody = 200_000 }) {
   mkdirSync(dataDir, { recursive: true })
   const db = new DatabaseSync(join(dataDir, 'app.db'))
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;
@@ -202,7 +202,7 @@ export function createApp({ name, dir, dataDir, schema, seed, port = 3000, host 
       if (req.method !== 'GET' && req.method !== 'DELETE') {
         must((req.headers['content-type'] ?? '').startsWith('application/json'), 'Send JSON', 415)
         let raw = ''
-        for await (const chunk of req) { raw += chunk; must(raw.length < 200_000, 'Too large', 413) }
+        for await (const chunk of req) { raw += chunk; must(raw.length < maxBody, 'Too large', 413) }
         try { body = JSON.parse(raw || '{}') } catch { throw new Fail(400, 'That is not valid JSON') }
         must(body && typeof body === 'object', 'Send a JSON object')
       }
