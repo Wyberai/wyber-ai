@@ -960,5 +960,51 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Making payments, fraud scoring, regulatory reporting, sending email."
+ },
+ "tankwatch": {
+  "shots": [
+   {
+    "file": "tankwatch-1.jpg",
+    "label": "Water"
+   },
+   {
+    "file": "tankwatch-2.jpg",
+    "label": "Settings"
+   }
+  ],
+  "port": 3039,
+  "features": [
+   "Safe ranges for pool, freshwater and marine water.",
+   "Says what to add and how much for the volume of water.",
+   "Closes the pool or tank on a dangerous reading until a clean test.",
+   "Trends, an exportable log and a public board for the poolside.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Sensor or probe connections, text alerts, legal compliance advice. Dose amounts are a guide only."
+ },
+ "seedround": {
+  "shots": [
+   {
+    "file": "seedround-1.jpg",
+    "label": "Pipeline"
+   },
+   {
+    "file": "seedround-2.jpg",
+    "label": "Updates"
+   },
+   {
+    "file": "seedround-3.jpg",
+    "label": "Data room"
+   }
+  ],
+  "port": 3040,
+  "features": [
+   "Pipeline where every live conversation has a next step and date.",
+   "Committed against target, and dilution at your valuation.",
+   "Monthly updates to the list, with a way to stop them.",
+   "A private data room per investor, showing what they opened.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Sending email, hosting the files (documents are links), legal documents or cap table management."
  }
 }
