@@ -1,0 +1,8 @@
+/* Studio dashboard: deep navy and coral, each client a filling ring. */
+:root { --bg: #101a33; --card: #182444; --ink: #eef1ff; --soft: #99a5cc; --line: #2b3a64; --accent: #ff7a70; --accent-ink: #2b0906; --good: #5fe0b0; --bad: #ff8298; --warn: #ffc65c; --r: 18px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f3f4fb; --card: #fff; --ink: #141c38; --soft: #5b648a; --line: #dde0f0; --accent: #c73b30; --accent-ink: #fff; --good: #127a56; --bad: #c01f45; --warn: #8f5c00; } }
+.gauges { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .9rem; }
+.gauge { display: grid; gap: .4rem; justify-items: center; padding: 1.2rem; text-align: center; animation: rise .4s both; }
+.ring { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(closest-side, var(--card) 76%, transparent 77%), conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0); animation: sweep 1s ease-out; }
+.ring.over { background: radial-gradient(closest-side, var(--card) 76%, transparent 77%), conic-gradient(var(--bad) 100%, transparent 0); }
+@keyframes sweep { from { transform: rotate(-120deg); opacity: 0; } }

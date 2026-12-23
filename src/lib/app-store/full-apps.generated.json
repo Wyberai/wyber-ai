@@ -314,5 +314,51 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "GPS tracking, fuel card imports, tolls, reminders by email or text."
+ },
+ "quotesmith": {
+  "shots": [
+   {
+    "file": "quotesmith-1.jpg",
+    "label": "Quotes"
+   },
+   {
+    "file": "quotesmith-2.jpg",
+    "label": "Price book"
+   },
+   {
+    "file": "quotesmith-3.jpg",
+    "label": "Reports"
+   }
+  ],
+  "port": 3014,
+  "features": [
+   "Price book, optional extras, tax, deposit and your margin.",
+   "A link where the customer picks extras and accepts by typing their name.",
+   "Versions: changing a sent quote keeps what they saw before.",
+   "Expiry, chase list, win rate and reasons for losing.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking the deposit, legally certified signatures, sending email."
+ },
+ "retainerly": {
+  "shots": [
+   {
+    "file": "retainerly-1.jpg",
+    "label": "Retainers"
+   },
+   {
+    "file": "retainerly-2.jpg",
+    "label": "Billing"
+   }
+  ],
+  "port": 3013,
+  "features": [
+   "Monthly hours per client with capped, one-month rollover.",
+   "Burn warnings while there is still time to act.",
+   "Month-end billing with extra hours, locking that month's time.",
+   "A private usage page each client can open.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Sending invoices, taking payment, timers, accounting export."
  }
 }
