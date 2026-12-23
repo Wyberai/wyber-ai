@@ -1,0 +1,16 @@
+/* Ink-violet studio drawn in thin lines; a centred headline over a turning pot,
+   courses in a numbered grid. */
+:root { --bg: #f7f3fb; --card: #fdfbff; --ink: #25193a; --soft: #5f5079; --line: #d9cdea; --accent: #5f3aa0; --accent-ink: #fff; --good: #256b3c; --bad: #a92c3c; --warn: #7a5200; --r: 4px; --font: 'Karla', 'Segoe UI', system-ui, sans-serif; --display: 'Libre Caslon Text', 'Cambria', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #130e1d; --card: #1a1427; --ink: #efe8fa; --soft: #ad9ecb; --line: #3a2f55; --accent: #bda0f5; --accent-ink: #22104a; --good: #9bd9ab; --bad: #ff97a0; --warn: #eabd4d; } }
+.card { box-shadow: none; }
+.site { max-width: 1180px; margin: 0 auto; padding: 0 1.2rem 3rem; display: grid; gap: 3.5rem; text-align: center; } .site section { animation: rise .8s both; }
+.site header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .8rem; padding: 1rem 0; border-bottom: 1px solid var(--line); text-transform: uppercase; letter-spacing: .14em; font-size: .75rem; } header nav { display: flex; gap: 1.2rem; }
+.giant { display: grid; justify-items: center; gap: 1rem; } .giant h1 { font: 500 clamp(2.6rem, 8.5vw, 6.4rem)/1.02 var(--display); text-transform: uppercase; letter-spacing: -.035em; max-width: 12ch; } .giant p { max-width: 46ch; }
+.wheel svg { width: 200px; fill: none; stroke: var(--accent); stroke-width: 2; } .wheel .pot { animation: throw 4s ease-in-out infinite alternate; transform-origin: 100px 140px; } .wheel .ring { stroke-dasharray: 10 8; animation: spin 1.4s linear infinite; }
+.cta { border: 1px solid var(--accent); padding: .8rem 1.8rem; border-radius: var(--r); text-decoration: none; text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; }
+h2 { font: 500 1.6rem var(--display); margin-bottom: 1rem; } .narrow h2 { font-size: 1.15rem; margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); } .course { display: grid; gap: .5rem; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; background: none; padding: 1.4rem .8rem; } .course:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); } .course em { color: var(--accent); font: italic 500 1.3rem var(--display); } .course small { color: var(--soft); }
+.steps { list-style: decimal-leading-zero inside; padding: 0; } .steps li { font: 500 1.4rem var(--display); padding: .8rem; border-bottom: 1px solid var(--line); }
+#book { max-width: 520px; width: 100%; margin: auto; text-align: left; } .mark { font: 700 2.4rem var(--display); letter-spacing: .3em; text-align: center; border: 1px dashed var(--accent); padding: .5rem; } .kiln { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; } .kiln i { height: 6px; background: var(--line); } .kiln i.on { background: var(--accent); } summary { cursor: pointer; }
+@media (max-width: 800px) { .grid { grid-template-columns: repeat(2, 1fr); } .site { gap: 2.4rem; } }
+@keyframes rise { from { opacity: 0; translate: 0 30px; } } @keyframes spin { to { stroke-dashoffset: -36; } } @keyframes throw { from { transform: scaleY(.86) scaleX(1.08); } to { transform: scaleY(1.06) scaleX(.95); } }

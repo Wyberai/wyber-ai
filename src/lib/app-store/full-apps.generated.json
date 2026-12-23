@@ -7322,5 +7322,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Taking membership payments or health screening."
+ },
+ "brightwater-cleaning": {
+  "shots": [
+   {
+    "file": "brightwater-cleaning-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "brightwater-cleaning-2.jpg",
+    "label": "Week"
+   },
+   {
+    "file": "brightwater-cleaning-3.jpg",
+    "label": "Homes"
+   }
+  ],
+  "port": 3310,
+  "features": [
+   "Fixed price from the room count.",
+   "One cleaner per home, sized to their day.",
+   "Visits laid out ahead; skip with notice.",
+   "Door checklist and unpaid visits.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or payroll."
+ },
+ "saltmarsh-pottery": {
+  "shots": [
+   {
+    "file": "saltmarsh-pottery-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "saltmarsh-pottery-2.jpg",
+    "label": "Classes"
+   },
+   {
+    "file": "saltmarsh-pottery-3.jpg",
+    "label": "Shelf"
+   }
+  ],
+  "port": 3309,
+  "features": [
+   "Public courses with wheels left.",
+   "Booking with a mark for your pots.",
+   "Each pot followed through the kiln.",
+   "Glaze choice and ready notices.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments."
+ },
+ "kestrel-physio": {
+  "shots": [
+   {
+    "file": "kestrel-physio-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "kestrel-physio-2.jpg",
+    "label": "Diary"
+   },
+   {
+    "file": "kestrel-physio-3.jpg",
+    "label": "Patients"
+   }
+  ],
+  "port": 3311,
+  "features": [
+   "Book with one of two physios.",
+   "A plan of three exercises at most.",
+   "Daily ticks and pain score from home.",
+   "Clinical notes kept from the patient page.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A certified medical record system; check health data duties before real use."
  }
 }
