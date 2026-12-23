@@ -1,0 +1,7 @@
+/* Mint banknote, deep plum and a coin that flips. */
+:root { --bg: #edf8f0; --card: #fff; --ink: #24142e; --soft: #635470; --line: #d8ebde; --accent: #6d2b8f; --accent-ink: #fff; --good: #236a3b; --bad: #a92c3c; --warn: #755200; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #140d19; --card: #221729; --ink: #f4eaf9; --soft: #b9a7c6; --line: #3b2b45; --accent: #6ee7a8; --accent-ink: #053a1f; --good: #97daa9; --bad: #ff909e; --warn: #edbd53; } }
+.mid { text-align: center; font-size: 1.1rem; } .coin { height: 70px; display: grid; place-items: center; perspective: 300px; } .coin span { font-size: 3.4rem; animation: flip 2.6s ease-in-out infinite; }
+.amount { font-size: 2.6rem; text-align: center; font-family: var(--display); font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; } .chips input { position: absolute; opacity: 0; width: 1px; } .chips span { display: inline-block; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 99px; cursor: pointer; transition: transform .2s; } .chips input:checked + span { background: var(--accent); color: var(--accent-ink); transform: scale(1.07); } .chips input:focus-visible + span { outline: 2px solid var(--accent); }
+@keyframes flip { 0%, 60% { transform: rotateY(0); } 100% { transform: rotateY(720deg); } }
