@@ -1926,5 +1926,68 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Storage of full resolution files, taking payments, sending email."
+ },
+ "rulebook": {
+  "shots": [
+   {
+    "file": "rulebook-1.jpg",
+    "label": "Policies"
+   },
+   {
+    "file": "rulebook-2.jpg",
+    "label": "People"
+   }
+  ],
+  "port": 3081,
+  "features": [
+   "Draft, approve by a second person, publish as a numbered version.",
+   "Each person confirms the live version by typing their name; new versions reset it.",
+   "Reminders and a CSV record of who confirmed when.",
+   "Review dates and full history.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Legal or compliance advice, quizzes, sending email."
+ },
+ "allotly": {
+  "shots": [
+   {
+    "file": "allotly-1.jpg",
+    "label": "Plots"
+   },
+   {
+    "file": "allotly-2.jpg",
+    "label": "Rent"
+   },
+   {
+    "file": "allotly-3.jpg",
+    "label": "Application"
+   }
+  ],
+  "port": 3082,
+  "features": [
+   "Plot map showing vacant, offered, tended and neglected.",
+   "Online waiting list offered strictly in order, with offers that lapse.",
+   "Yearly rent raised once per tenant and marked paid.",
+   "A plot can only be taken back after a warning period.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Tenancy agreements or legal advice, taking payments, sending email."
+ },
+ "scoutline": {
+  "shots": [
+   {
+    "file": "scoutline-1.jpg",
+    "label": "Players"
+   }
+  ],
+  "port": 3083,
+  "features": [
+   "Reports scored on the same four measures, shown as a radar.",
+   "Compare up to three players side by side.",
+   "A trial needs enough reports; under 18s need recorded consent.",
+   "Full erasure of a player on request.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Video analysis, league data feeds, registration paperwork, safeguarding advice."
  }
 }

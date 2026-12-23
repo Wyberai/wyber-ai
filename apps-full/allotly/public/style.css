@@ -1,0 +1,12 @@
+/* Vegetable beds from above: furrowed soil, sprouting green and seed-packet type. */
+:root { --bg: #f2efe2; --card: #fffdf4; --ink: #2b2a17; --soft: #6c6a4d; --line: #dfdbc2; --accent: #4c6b1f; --accent-ink: #fff; --good: #3c6b1f; --bad: #a93b22; --warn: #825800; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Cooper Black', 'Rockwell', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17170e; --card: #232315; --ink: #f1efd9; --soft: #aeac87; --line: #3b3a24; --accent: #b4d66a; --accent-ink: #1e2a07; --good: #b4d66a; --bad: #ff957c; --warn: #e9bd5c; } }
+h1, h2 { font-family: var(--display); font-weight: 400; }
+.field-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; padding: 14px; background: #9a8a5c; border-radius: var(--r); grid-auto-flow: dense; }
+.bed { min-height: 100px; display: grid; align-content: center; justify-items: center; border: 4px solid #5a3d22; color: #fff; background: repeating-linear-gradient(90deg, #6b4a2b 0 12px, #7a5633 12px 24px); animation: sow .5s ease-out both; text-shadow: 0 1px 3px #000a; }
+.bed.big { grid-column: span 2; }
+.bed.tended { background: repeating-linear-gradient(90deg, #3f6b1d 0 12px, #578a2a 12px 24px); }
+.bed.needs-care { background: repeating-linear-gradient(45deg, #7c6a2c 0 9px, #5e5524 9px 18px); border-color: var(--bad); }
+.bed.offered { border-style: dashed; border-color: #ffd34d; animation: sow .5s both, call 1.5s ease-in-out infinite .5s; }
+.bed.vacant { border-style: dashed; }
+@keyframes sow { from { scale: .7; opacity: 0; } } @keyframes call { 50% { filter: brightness(1.3); } }
