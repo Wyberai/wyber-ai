@@ -4297,5 +4297,380 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, shipping."
+ },
+ "language-tables": {
+  "shots": [
+   {
+    "file": "language-tables-1.jpg",
+    "label": "Tables"
+   },
+   {
+    "file": "language-tables-2.jpg",
+    "label": "Organise"
+   },
+   {
+    "file": "language-tables-3.jpg",
+    "label": "Members"
+   }
+  ],
+  "port": 3188,
+  "features": [
+   "Weekly tables by language and level.",
+   "Seat limits with a waiting list that moves up.",
+   "Call a meeting off and tell everyone.",
+   "Attendance, with repeat no-shows paused.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Payments, matching by skill, cafe bookings."
+ },
+ "housesit-circle": {
+  "shots": [
+   {
+    "file": "housesit-circle-1.jpg",
+    "label": "Join"
+   },
+   {
+    "file": "housesit-circle-2.jpg",
+    "label": "Sits"
+   },
+   {
+    "file": "housesit-circle-3.jpg",
+    "label": "Homes"
+   }
+  ],
+  "port": 3189,
+  "features": [
+   "Vouched neighbours swap sits for points.",
+   "Private care sheet for the sitter only.",
+   "Keys tracked, visits logged day by day.",
+   "Points follow the visits made.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Money, insurance, identity checks."
+ },
+ "comicvault": {
+  "shots": [
+   {
+    "file": "comicvault-1.jpg",
+    "label": "Stock"
+   },
+   {
+    "file": "comicvault-2.jpg",
+    "label": "Boxes"
+   },
+   {
+    "file": "comicvault-3.jpg",
+    "label": "Offers"
+   }
+  ],
+  "port": 3190,
+  "features": [
+   "Seven grades with every defect written down.",
+   "Holds that lapse on their own.",
+   "Want lists matched when a copy arrives.",
+   "Margin, box locations and buying offers.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, grading certification, shipping."
+ },
+ "reuse-timber": {
+  "shots": [
+   {
+    "file": "reuse-timber-1.jpg",
+    "label": "Yard"
+   },
+   {
+    "file": "reuse-timber-2.jpg",
+    "label": "Office"
+   },
+   {
+    "file": "reuse-timber-3.jpg",
+    "label": "New stack"
+   }
+  ],
+  "port": 3192,
+  "features": [
+   "Stacks with origin, size, nails and treatment.",
+   "Cut list matched to boards with offcuts.",
+   "Holds that lapse; counted stock.",
+   "Collection takes boards off the yard.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, delivery booking, structural grading."
+ },
+ "stargaze-nights": {
+  "shots": [
+   {
+    "file": "stargaze-nights-1.jpg",
+    "label": "Nights"
+   },
+   {
+    "file": "stargaze-nights-2.jpg",
+    "label": "Field"
+   },
+   {
+    "file": "stargaze-nights-3.jpg",
+    "label": "Plan"
+   }
+  ],
+  "port": 3193,
+  "features": [
+   "Places and loan telescopes per night.",
+   "Clear, cloud or off: everyone is told.",
+   "Moon phase for every date.",
+   "Arrivals and a sighting log.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, weather forecasts."
+ },
+ "feastfire-catering": {
+  "shots": [
+   {
+    "file": "feastfire-catering-1.jpg",
+    "label": "Menus"
+   },
+   {
+    "file": "feastfire-catering-2.jpg",
+    "label": "Diary"
+   },
+   {
+    "file": "feastfire-catering-3.jpg",
+    "label": "Shopping"
+   }
+  ],
+  "port": 3191,
+  "features": [
+   "Enquiry, quote, accept, deposit, confirm.",
+   "Daily limits on events and guests.",
+   "Dietary numbers and late changes.",
+   "Shopping list from the guest count.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, food safety records, staff rotas."
+ },
+ "wrapworks": {
+  "shots": [
+   {
+    "file": "wrapworks-1.jpg",
+    "label": "Order"
+   },
+   {
+    "file": "wrapworks-2.jpg",
+    "label": "Bench"
+   },
+   {
+    "file": "wrapworks-3.jpg",
+    "label": "Stock"
+   }
+  ],
+  "port": 3194,
+  "features": [
+   "Paper and ribbon from counted stock.",
+   "Wrap day planned from the arrive-by date.",
+   "Daily capacity; gift messages.",
+   "Received, wrapped, posted with tracking.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, courier booking."
+ },
+ "repair-cafe": {
+  "shots": [
+   {
+    "file": "repair-cafe-1.jpg",
+    "label": "Book"
+   },
+   {
+    "file": "repair-cafe-2.jpg",
+    "label": "Hall"
+   },
+   {
+    "file": "repair-cafe-3.jpg",
+    "label": "Repairers"
+   }
+  ],
+  "port": 3196,
+  "features": [
+   "Half hour slots matched to skills.",
+   "Waiting list that fills freed times.",
+   "Rota changes keep visitors informed.",
+   "Outcomes, kilos saved and success rate.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Electrical safety certification."
+ },
+ "honey-shares": {
+  "shots": [
+   {
+    "file": "honey-shares-1.jpg",
+    "label": "Hives"
+   },
+   {
+    "file": "honey-shares-2.jpg",
+    "label": "Apiary"
+   },
+   {
+    "file": "honey-shares-3.jpg",
+    "label": "New hive"
+   }
+  ],
+  "port": 3197,
+  "features": [
+   "Shares per hive and season.",
+   "Hive diary with private notes.",
+   "Harvest split into jars after the keeper's part.",
+   "Collection ticked off, spare jars counted.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, food labelling."
+ },
+ "print-archive": {
+  "shots": [
+   {
+    "file": "print-archive-1.jpg",
+    "label": "Catalogue"
+   },
+   {
+    "file": "print-archive-2.jpg",
+    "label": "Orders"
+   },
+   {
+    "file": "print-archive-3.jpg",
+    "label": "Manage"
+   }
+  ],
+  "port": 3199,
+  "features": [
+   "Catalogue by place and year.",
+   "Only offers sizes the scan can carry.",
+   "Orders through to posting.",
+   "Memories and licence requests checked by you.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, image uploads, rights clearance."
+ },
+ "seatmate-carpool": {
+  "shots": [
+   {
+    "file": "seatmate-carpool-1.jpg",
+    "label": "Join"
+   },
+   {
+    "file": "seatmate-carpool-2.jpg",
+    "label": "Lifts"
+   },
+   {
+    "file": "seatmate-carpool-3.jpg",
+    "label": "Colleagues"
+   }
+  ],
+  "port": 3195,
+  "features": [
+   "Regular runs with seats counted per weekday.",
+   "Driver accepts; contacts shown only then.",
+   "Days off told to the other side.",
+   "Monthly fuel shares; work email limit.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Payments, maps, insurance advice."
+ },
+ "stringer-tennis": {
+  "shots": [
+   {
+    "file": "stringer-tennis-1.jpg",
+    "label": "Book"
+   },
+   {
+    "file": "stringer-tennis-2.jpg",
+    "label": "Bench"
+   },
+   {
+    "file": "stringer-tennis-3.jpg",
+    "label": "Strings"
+   }
+  ],
+  "port": 3198,
+  "features": [
+   "String stock counted by the set.",
+   "Nightly bench limit.",
+   "Tension remembered; same again in a tap.",
+   "Ready messages and restring reminders.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments."
+ },
+ "streakly": {
+  "shots": [
+   {
+    "file": "streakly-1.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "streakly-2.jpg",
+    "label": "Streaks"
+   },
+   {
+    "file": "streakly-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3200,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Ticks made without a connection are sent later.",
+   "Habits on chosen days; skips do not break a streak.",
+   "Each person has their own habits.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Push reminders, app store packages."
+ },
+ "droprunner": {
+  "shots": [
+   {
+    "file": "droprunner-1.jpg",
+    "label": "Round"
+   },
+   {
+    "file": "droprunner-2.jpg",
+    "label": "Add"
+   },
+   {
+    "file": "droprunner-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3201,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Each driver sees their own round and reorders it.",
+   "Delivered or missed with a reason; retry next day.",
+   "Private tracking link with stops before yours.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Maps and navigation, photo proof, app store packages."
+ },
+ "sipwise": {
+  "shots": [
+   {
+    "file": "sipwise-1.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "sipwise-2.jpg",
+    "label": "Week"
+   },
+   {
+    "file": "sipwise-3.jpg",
+    "label": "Cups"
+   }
+  ],
+  "port": 3202,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "One-tap cups; drinks logged offline are sent later.",
+   "Pace for the time of day, weekly chart and streak.",
+   "Each person has their own goal and cups.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Push reminders, health app sync, medical advice, app store packages."
  }
 }

@@ -1,0 +1,7 @@
+/* Dawn blue, sunrise orange and the morning drive. */
+:root { --bg: #eef3fb; --card: #fff; --ink: #122446; --soft: #56678a; --line: #d6e0f2; --accent: #1f51b5; --accent-ink: #fff; --good: #246a3e; --bad: #ac2a38; --warn: #7d5100; --r: 20px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c1427; --card: #16213c; --ink: #e9effd; --soft: #9fb0d4; --line: #2a395f; --accent: #9cbaff; --accent-ink: #0a1c4d; --good: #96d9ad; --bad: #ff8f9c; --warn: #efbd57; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3rem; text-align: center; }
+.road { position: relative; height: 110px; overflow: hidden; border-radius: var(--r); background: linear-gradient(#ffb36b, #ffe0b0 60%, #3a4150 60%); } .road span { position: absolute; top: 40px; font-size: 3rem; scale: -1 1; animation: drive 6s linear infinite; } .road i { position: absolute; left: 0; right: 0; bottom: 14px; height: 4px; background: repeating-linear-gradient(90deg, #fff 0 24px, #0000 24px 48px); animation: dash .5s linear infinite; }
+.runs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+@keyframes drive { from { left: -60px; } to { left: 100%; } } @keyframes dash { to { background-position: -48px 0; } }
