@@ -7022,5 +7022,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Payments, messaging or food safety checks; no app store packages."
+ },
+ "kindness-loop": {
+  "shots": [
+   {
+    "file": "kindness-loop-1.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "kindness-loop-2.jpg",
+    "label": "Wall"
+   },
+   {
+    "file": "kindness-loop-3.jpg",
+    "label": "Loop"
+   }
+  ],
+  "port": 3298,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Deeds from idea to done.",
+   "A shared wall you opt into.",
+   "Thank-you cards by link.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Points, rewards or leaderboards; no app store packages."
+ },
+ "drumpad-practice": {
+  "shots": [
+   {
+    "file": "drumpad-practice-1.jpg",
+    "label": "Play"
+   },
+   {
+    "file": "drumpad-practice-2.jpg",
+    "label": "Make"
+   },
+   {
+    "file": "drumpad-practice-3.jpg",
+    "label": "Progress"
+   }
+  ],
+  "port": 3299,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Grooves on a sixteen-step grid.",
+   "Tap tests scored against the beat.",
+   "Clean tempo and streaks.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Recording or real drum samples; phone audio delay affects scores; no app store packages."
+ },
+ "onboard-snacks": {
+  "shots": [
+   {
+    "file": "onboard-snacks-1.jpg",
+    "label": "Orders"
+   },
+   {
+    "file": "onboard-snacks-2.jpg",
+    "label": "Trolley"
+   },
+   {
+    "file": "onboard-snacks-3.jpg",
+    "label": "Passenger"
+   }
+  ],
+  "port": 3297,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Passengers order to their seat.",
+   "Stock never sells past empty.",
+   "Trolley and cash reconciled.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking card payments; passengers pay the crew; no app store packages."
  }
 }
