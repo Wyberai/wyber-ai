@@ -1056,5 +1056,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Supplier ordering or invoices, stock counting, till link. Check allergens against supplier labels."
+ },
+ "shipmate": {
+  "shots": [
+   {
+    "file": "shipmate-1.jpg",
+    "label": "Parcels"
+   },
+   {
+    "file": "shipmate-2.jpg",
+    "label": "Pick list"
+   },
+   {
+    "file": "shipmate-3.jpg",
+    "label": "Stock"
+   }
+  ],
+  "port": 3043,
+  "features": [
+   "Stock reserved when an order arrives, with low-stock warnings.",
+   "Pick list in shelf order; scan each item into the box.",
+   "Offers only carriers that take the weight; tracking page for the buyer.",
+   "Returns that restock only what can be sold again.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Shop platform or carrier integrations, printed postage labels, sending email."
+ },
+ "onboardly": {
+  "shots": [
+   {
+    "file": "onboardly-1.jpg",
+    "label": "Starters"
+   },
+   {
+    "file": "onboardly-2.jpg",
+    "label": "To do"
+   },
+   {
+    "file": "onboardly-3.jpg",
+    "label": "Checklists"
+   }
+  ],
+  "port": 3044,
+  "features": [
+   "Role checklists dated from the start date; moving the date moves them.",
+   "Steps that wait for others and reopen together.",
+   "One to-do list by team across all starters.",
+   "A welcome page where the new person ticks off their own items.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "HR system or account provisioning links, document signing, sending email."
  }
 }

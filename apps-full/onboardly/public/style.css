@@ -1,0 +1,12 @@
+/* First morning: peach sunrise and a path you walk down. */
+:root { --bg: #fff5ef; --card: #fff; --ink: #33202b; --soft: #86697a; --line: #f3d9d0; --accent: #d1456b; --accent-ink: #fff; --good: #217a55; --bad: #b52b2b; --warn: #925a00; --r: 18px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1d1218; --card: #2b1b24; --ink: #ffeaf0; --soft: #c29cab; --line: #482d3a; --accent: #ff89a8; --accent-ink: #3f0618; --good: #7ad6a8; --bad: #ff908c; --warn: #f0bd62; } }
+body { background-image: linear-gradient(180deg, color-mix(in srgb, #ffb27d 24%, transparent), transparent 340px); background-repeat: no-repeat; }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1rem; }
+.person { display: grid; justify-items: center; text-align: center; gap: .3rem; padding: 1.2rem; animation: dawn .5s both; }
+.ring { --p: 0; width: 76px; height: 76px; border-radius: 50%; display: grid; place-content: center; background: radial-gradient(closest-side, var(--card) 70%, transparent 72%), conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0); }
+.path { list-style: none; padding: 0; position: relative; } .path li { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .55rem 0 .55rem 1.6rem; border-left: 3px solid var(--line); position: relative; }
+.path li::before { content: ''; position: absolute; left: -9px; width: 11px; height: 11px; border-radius: 50%; background: var(--card); border: 2px solid var(--accent); } .path li.complete::before { background: var(--good); border-color: var(--good); } .path li.blocked { opacity: .6; } .path li.late small { color: var(--bad); font-weight: 700; }
+.path small { display: block; color: var(--soft); } .path select { width: auto; }
+blockquote { margin: 0; border-left: 4px solid var(--accent); padding-left: .9rem; font-style: italic; }
+@keyframes dawn { from { transform: translateY(18px); opacity: 0; } }
