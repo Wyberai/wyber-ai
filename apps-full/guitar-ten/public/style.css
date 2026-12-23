@@ -1,0 +1,6 @@
+/* Rosewood neck with six strings that shiver. */
+:root { --bg: #f6f0e9; --card: #fffcf8; --ink: #2d1c12; --soft: #6c584a; --line: #e9dbcd; --accent: #8c3b12; --accent-ink: #fff; --good: #2a6837; --bad: #a92d28; --warn: #765000; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Rockwell', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #170f0a; --card: #261a12; --ink: #f7ebe0; --soft: #c2a894; --line: #453123; --accent: #ffa46b; --accent-ink: #441800; --good: #9cd8a2; --bad: #ff948c; --warn: #eabb4d; } }
+.neck { height: 92px; border-radius: var(--r); background: #4a2c1a repeating-linear-gradient(90deg, #0000 0 62px, #c9c9c9 62px 65px); display: flex; flex-direction: column; justify-content: space-evenly; } .neck i { height: calc(1px + var(--i) * .4px); background: #e8dcb0; animation: shiver .16s linear calc(var(--i) * .5s) 8 alternate, hum 3s ease-in-out calc(var(--i) * .5s) infinite; }
+.bpm { min-width: 3.2ch; text-align: center; font: 700 1.6rem var(--display); } .bpm.on { color: var(--accent); animation: tick var(--beat) ease-out infinite; }
+@keyframes shiver { to { translate: 0 2px; } } @keyframes hum { 50% { opacity: .55; } } @keyframes tick { from { scale: 1.35; } to { scale: 1; } }

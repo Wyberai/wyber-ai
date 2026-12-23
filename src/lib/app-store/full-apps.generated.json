@@ -6072,5 +6072,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Maps or route finding, location tracking, app store packages."
+ },
+ "stitchcount": {
+  "shots": [
+   {
+    "file": "stitchcount-1.jpg",
+    "label": "Count"
+   },
+   {
+    "file": "stitchcount-2.jpg",
+    "label": "Projects"
+   },
+   {
+    "file": "stitchcount-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3260,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "A big row counter that remembers.",
+   "Notes that appear on their row.",
+   "Time spent, repeats and finished pieces.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Pattern files or charts; no app store packages."
+ },
+ "guitar-ten": {
+  "shots": [
+   {
+    "file": "guitar-ten-1.jpg",
+    "label": "Ten"
+   },
+   {
+    "file": "guitar-ten-2.jpg",
+    "label": "Drills"
+   },
+   {
+    "file": "guitar-ten-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3259,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "A ten-minute plan picked for you.",
+   "Built-in metronome and clean tempos.",
+   "Progress per drill and streaks.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Pitch detection, tabs or lessons; no app store packages."
  }
 }
