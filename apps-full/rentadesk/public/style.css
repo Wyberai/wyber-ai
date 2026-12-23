@@ -1,0 +1,10 @@
+/* Neon sign on brick: warm black, magenta and mint blocks on a time grid. */
+:root { --bg: #15121b; --card: #201b29; --ink: #f6f1fb; --soft: #a79dba; --line: #372f47; --accent: #ff6ad5; --accent-ink: #33062a; --good: #6ef2c4; --bad: #ff8686; --warn: #ffd166; --r: 18px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #faf7fd; --card: #fff; --ink: #221a30; --soft: #695f7c; --line: #e6def0; --accent: #b01c88; --accent-ink: #fff; --good: #0b6b4c; --bad: #b42b35; --warn: #7f5500; } }
+h1, h2 { font-family: var(--display); } h1 { text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent); animation: flicker 1.4s linear; }
+.timeline { display: grid; grid-template-columns: 110px repeat(var(--hours), minmax(34px, 1fr)); gap: 4px; align-items: center; overflow-x: auto; }
+.timeline small { text-align: center; color: var(--soft); }
+.slot { height: 40px; padding: 0; border-radius: 8px; border: 1px dashed var(--line); background: transparent; font-size: .7rem; overflow: visible; white-space: nowrap; }
+.slot:hover { border-color: var(--accent); }
+.slot.taken { border: 0; background: var(--accent); color: var(--accent-ink); animation: slide .5s ease-out both; } .slot.other { background: var(--line); }
+@keyframes slide { from { transform: scaleX(0); transform-origin: left; } } @keyframes flicker { 0%, 30% { opacity: .2; } 10%, 40%, 100% { opacity: 1; } 35% { opacity: .5; } }

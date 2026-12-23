@@ -2052,5 +2052,270 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "CAD integration, stock control, supplier ordering."
+ },
+ "kindred-care": {
+  "shots": [
+   {
+    "file": "kindred-care-1.jpg",
+    "label": "Rota"
+   },
+   {
+    "file": "kindred-care-2.jpg",
+    "label": "People"
+   }
+  ],
+  "port": 3087,
+  "features": [
+   "Rota with repeats and no double booking; late check-ins flagged.",
+   "Carers check in and must answer every task before closing.",
+   "Concerns go to the office and stay open until acted on.",
+   "A family page showing completed visits.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Medication administration records, a regulated care system, payroll or location tracking. Check data protection duties before holding real client details."
+ },
+ "bakeplan": {
+  "shots": [
+   {
+    "file": "bakeplan-1.jpg",
+    "label": "Bake"
+   },
+   {
+    "file": "bakeplan-2.jpg",
+    "label": "Orders"
+   },
+   {
+    "file": "bakeplan-3.jpg",
+    "label": "Order ahead"
+   }
+  ],
+  "port": 3088,
+  "features": [
+   "Online order-ahead with a daily cut-off and allergens shown.",
+   "Bake sheet with quantities and ingredient weights scaled from recipes.",
+   "Batches tracked mixing, proving and baked, with short bakes flagged.",
+   "Collection and payment marked at the counter.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, stock control, food labelling compliance."
+ },
+ "rentadesk": {
+  "shots": [
+   {
+    "file": "rentadesk-1.jpg",
+    "label": "Rooms"
+   },
+   {
+    "file": "rentadesk-2.jpg",
+    "label": "Members"
+   }
+  ],
+  "port": 3089,
+  "features": [
+   "Members on plans with included room hours.",
+   "Room timeline with no clashes; members book from their own link.",
+   "Check in from their phone.",
+   "Monthly statements charging only the extra hours, fixed once raised.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or recurring billing, door locks, invoicing for tax."
+ },
+ "signalboard": {
+  "shots": [
+   {
+    "file": "signalboard-1.jpg",
+    "label": "Incidents"
+   },
+   {
+    "file": "signalboard-2.jpg",
+    "label": "Public status"
+   }
+  ],
+  "port": 3090,
+  "features": [
+   "Incidents with a written update at every step and a cause to close.",
+   "Ninety days of history and uptime worked out from real incidents.",
+   "Email subscribers who confirm first and can leave.",
+   "A warning when an open incident goes quiet.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Automatic monitoring or alerting, sending email or SMS."
+ },
+ "proofpoint-press": {
+  "shots": [
+   {
+    "file": "proofpoint-press-1.jpg",
+    "label": "Jobs"
+   }
+  ],
+  "port": 3091,
+  "features": [
+   "Numbered versions of each job.",
+   "Clients pin comments on the artwork from their own link.",
+   "Approval of one exact version by name, blocked while comments are open.",
+   "Approved proofs locked with the record of who and when.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Print file preflight or colour accurate proofing, legally certified signatures."
+ },
+ "ferrybook": {
+  "shots": [
+   {
+    "file": "ferrybook-1.jpg",
+    "label": "Sailings"
+   }
+  ],
+  "port": 3092,
+  "features": [
+   "Passenger and vehicle limits with no overselling.",
+   "Online booking with named passengers; check in by reference.",
+   "A printable manifest and no-shows recorded on departure.",
+   "Cancel a sailing and every passenger is queued a message.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Maritime safety or regulatory compliance, card payments, sending email."
+ },
+ "orbit-desk": {
+  "shots": [
+   {
+    "file": "orbit-desk-1.jpg",
+    "label": "Licences"
+   },
+   {
+    "file": "orbit-desk-2.jpg",
+    "label": "Equipment"
+   }
+  ],
+  "port": 3093,
+  "features": [
+   "Licences with hard seat limits, yearly cost and unused seats.",
+   "A warning from the notice date before each renewal.",
+   "Staff request software from their own link.",
+   "Leavers free every seat, and their equipment is chased.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Discovering installed software, provisioning accounts with vendors."
+ },
+ "clubhouse-ledger": {
+  "shots": [
+   {
+    "file": "clubhouse-ledger-1.jpg",
+    "label": "Accounts"
+   },
+   {
+    "file": "clubhouse-ledger-2.jpg",
+    "label": "Fixtures"
+   }
+  ],
+  "port": 3094,
+  "features": [
+   "Season subscriptions raised once; bar tab with a limit.",
+   "Members answer availability; fees charged to who played.",
+   "A ledger where mistakes are reversed, never edited.",
+   "Balances, reminders and a page for each member.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, VAT or statutory accounts, licensing records for the bar."
+ },
+ "mouldshop": {
+  "shots": [
+   {
+    "file": "mouldshop-1.jpg",
+    "label": "Shop floor"
+   }
+  ],
+  "port": 3095,
+  "features": [
+   "Presses and tools: only a free press big enough.",
+   "Shots and scrap per run; service due by shot count blocks mounting.",
+   "Full history of mounting, faults and toolroom work.",
+   "Life used and scrap rate per tool.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Reading counters from machines, job scheduling, quality certification."
+ },
+ "nightshift-handover": {
+  "shots": [
+   {
+    "file": "nightshift-handover-1.jpg",
+    "label": "This shift"
+   },
+   {
+    "file": "nightshift-handover-2.jpg",
+    "label": "History"
+   }
+  ],
+  "port": 3097,
+  "features": [
+   "Notes by area and priority with personal acknowledgement.",
+   "Actions claimed, commented and closed with an outcome.",
+   "A handover the next person can only accept after reading what matters.",
+   "Searchable history.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A regulated clinical or safety-critical handover system, paging or alarms."
+ },
+ "freightline": {
+  "shots": [
+   {
+    "file": "freightline-1.jpg",
+    "label": "Loads"
+   },
+   {
+    "file": "freightline-2.jpg",
+    "label": "Carriers"
+   }
+  ],
+  "port": 3098,
+  "features": [
+   "Sell and buy rate on every load, margin by lane.",
+   "Carriers cannot be booked past their insurance date.",
+   "A driver link to collect, update and record who signed.",
+   "Customer tracking that hides carrier and rates; invoice only after delivery.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Telematics or GPS, freight marketplace links, signature or photo capture, accounting."
+ },
+ "mentorly": {
+  "shots": [
+   {
+    "file": "mentorly-1.jpg",
+    "label": "Pairs"
+   },
+   {
+    "file": "mentorly-2.jpg",
+    "label": "People"
+   }
+  ],
+  "port": 3099,
+  "features": [
+   "Sign-up with topics; suggested matches within each mentor's capacity.",
+   "Either side logs meetings; notes stay private to the writer.",
+   "Quiet pairs found and nudged.",
+   "Pairing history without repeating past matches.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Video calls or calendar sync, safeguarding checks, sending email."
+ },
+ "petition-hall": {
+  "shots": [
+   {
+    "file": "petition-hall-1.jpg",
+    "label": "Campaigns"
+   },
+   {
+    "file": "petition-hall-2.jpg",
+    "label": "Public"
+   }
+  ],
+  "port": 3096,
+  "features": [
+   "Public campaign pages; wording locked once open.",
+   "Signatures count only after confirming by email link, one per address.",
+   "Names shown only with permission; handover list has no emails.",
+   "Updates to signers, delivery and published response.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Sending email, identity checks, data protection registration on your behalf."
  }
 }

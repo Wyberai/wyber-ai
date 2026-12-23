@@ -1,0 +1,10 @@
+/* Warm and calm: peach daylight, soft rounded cards, large readable type. */
+:root { --bg: #fdf4ee; --card: #fff; --ink: #3a241f; --soft: #7d625a; --line: #f0ddd2; --accent: #a6462c; --accent-ink: #fff; --good: #2b6b4c; --bad: #b32638; --warn: #865600; --r: 22px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Candara', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1d1412; --card: #2c201d; --ink: #fbeae2; --soft: #c5a89e; --line: #493430; --accent: #ffa78a; --accent-ink: #421405; --good: #8fd4ac; --bad: #ff919c; --warn: #efbc62; } }
+body { font-size: 1.06rem; } h1, h2 { font-family: var(--display); }
+.day { display: grid; gap: .9rem; }
+.visit { display: grid; grid-template-columns: 80px 1fr; gap: 1rem; background: var(--card); border-radius: var(--r); padding: 1.1rem; border-left: 8px solid var(--line); animation: breathe .8s ease-out both; }
+.visit time { font: 700 1.4rem var(--display); color: var(--accent); }
+.visit.checked-in { border-left-color: var(--warn); } .visit.completed { border-left-color: var(--good); } .visit.late { border-left-color: var(--bad); animation: breathe .8s ease-out both, warm 3s ease-in-out infinite .8s; }
+.concern { border: 2px solid var(--bad); } fieldset { border: 1px solid var(--line); border-radius: 14px; }
+@keyframes breathe { from { opacity: 0; scale: .96; } } @keyframes warm { 50% { box-shadow: 0 0 0 8px #b3263822; } }

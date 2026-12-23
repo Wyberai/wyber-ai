@@ -1,0 +1,12 @@
+/* Harbour board: deep sea blue, buoy orange, tanks that fill with water. */
+:root { --bg: #e6f1f5; --card: #fff; --ink: #062b3a; --soft: #466776; --line: #c7dce4; --accent: #b84708; --accent-ink: #fff; --good: #0f6c4a; --bad: #b0222e; --warn: #845200; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #04161e; --card: #0a2532; --ink: #e2f4fa; --soft: #8cb2c2; --line: #18404f; --accent: #ff8f4d; --accent-ink: #381200; --good: #62d6a8; --bad: #ff8b93; --warn: #f3bc55; } }
+h1, h2 { font-family: var(--display); }
+.sailing { display: grid; grid-template-columns: 90px 1fr 70px 70px; gap: 1rem; align-items: center; background: var(--card); border-radius: var(--r); padding: 1rem 1.2rem; animation: dock .7s cubic-bezier(.2,.8,.3,1) both; }
+.sailing time { font: 700 1.6rem var(--display); } .sailing.cancelled { opacity: .65; } .sailing.boarding { outline: 3px solid var(--accent); }
+.sailing.under-way time { animation: bob 2.6s ease-in-out infinite; }
+.gauge { display: grid; justify-items: center; gap: .25rem; } .water { width: 40px; height: 70px; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; }
+.water i { display: block; width: 100%; background: linear-gradient(#35b7d8, #0b6e93); border-top: 3px solid #bfeefa; animation: fill 1.4s ease-out, slosh 3s ease-in-out infinite 1.4s; }
+.ref { font: 700 3rem Consolas, monospace; letter-spacing: .2em; color: var(--accent); }
+@keyframes dock { from { translate: -50px 0; opacity: 0; } } @keyframes fill { from { height: 0; } } @keyframes slosh { 50% { filter: brightness(1.18); } } @keyframes bob { 50% { translate: 0 -5px; } }
+@media print { nav, .row, button { display: none; } }
