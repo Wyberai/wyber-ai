@@ -3555,5 +3555,51 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, door locks, licences for alcohol or music."
+ },
+ "snapbooth-hire": {
+  "shots": [
+   {
+    "file": "snapbooth-hire-1.jpg",
+    "label": "Booths"
+   },
+   {
+    "file": "snapbooth-hire-2.jpg",
+    "label": "Jobs"
+   }
+  ],
+  "port": 3158,
+  "features": [
+   "Instant price with travel and extras.",
+   "Deposit turns a held date into a booking.",
+   "Travel days and attendant clashes blocked.",
+   "Balances chased and recorded.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, contracts and e-signatures, photo galleries."
+ },
+ "firewood-drop": {
+  "shots": [
+   {
+    "file": "firewood-drop-1.jpg",
+    "label": "Wood"
+   },
+   {
+    "file": "firewood-drop-2.jpg",
+    "label": "Deliveries"
+   },
+   {
+    "file": "firewood-drop-3.jpg",
+    "label": "Yard"
+   }
+  ],
+  "port": 3159,
+  "features": [
+   "Batches with moisture readings; wet wood cannot be sold.",
+   "Delivery days by area with truck capacity.",
+   "Stacking option and where to leave it.",
+   "Signed-off drops and payments.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, route maps, any fuel-supplier certification."
  }
 }
