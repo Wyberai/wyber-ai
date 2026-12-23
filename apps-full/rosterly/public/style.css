@@ -1,0 +1,11 @@
+/* Bold wall planner: indigo ink on white, colour-coded shift tiles. */
+:root { --bg: #eef0fb; --card: #fff; --ink: #191b3a; --soft: #62658a; --line: #d7daf0; --accent: #4338ca; --accent-ink: #fff; --good: #15803d; --bad: #be123c; --warn: #a15c00; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1022; --card: #191b35; --ink: #eceeff; --soft: #989bc4; --line: #2d3058; --accent: #a5b4fc; --accent-ink: #14163a; --good: #6ee7a0; --bad: #fb7a95; --warn: #fbbf5c; } }
+.week { display: grid; grid-template-columns: repeat(7, minmax(140px, 1fr)); gap: .5rem; overflow-x: auto; align-items: start; }
+.week section { display: grid; gap: .4rem; align-content: start; min-height: 40vh; }
+.shift { display: grid; gap: .1rem; background: color-mix(in srgb, var(--station) 16%, var(--card)); border-left: 5px solid var(--station); border-radius: 10px; padding: .45rem .55rem; cursor: pointer; animation: drop .35s cubic-bezier(.2,1.4,.5,1) both; }
+.shift.draft { border-left-style: dashed; opacity: .75; }
+.shift.open { background: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--station) 14%, transparent) 6px 12px); }
+.add { border: 1px dashed var(--line); }
+.dot { width: .8rem; height: .8rem; border-radius: 50%; background: var(--station); }
+@keyframes drop { from { opacity: 0; transform: translateY(-8px); } }

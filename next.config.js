@@ -26,7 +26,7 @@ const nextConfig = {
   // 18 Nov 2026, every publish: no crawler snapshot, no llms.txt). Include them for every route that launches Chrome.
   outputFileTracingIncludes: {
     // The download route reads the built app engines.
-    '/api/app-store/download': ['./public/app-previews/engine-*.js'],
+    '/api/app-store/download': ['./public/app-previews/engine-*.js', './apps-full/**/*'],
     '/api/publish': ['./node_modules/@sparticuz/chromium/bin/**'],
     '/api/**': ['./node_modules/@sparticuz/chromium/bin/**'],
   },

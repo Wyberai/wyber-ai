@@ -1,5 +1,7 @@
 // Turns a catalogue entry into the files a person gets: an editor project for
 // "Build on this", or a ready-to-run folder for "Use this". Server only.
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import catalog from './catalog.generated.json'
 import sources from './engine-sources.generated.json'
 import fullApps from './full-apps.generated.json'
@@ -13,13 +15,28 @@ export const KIND_LABEL: Record<string, string> = { saas: 'SaaS', webapp: 'Web a
 const src = sources as Record<string, string>
 
 // Apps that have their own server, database and screens (built from apps-full/).
-export type FullApp = { shots: { file: string; label: string }[]; port: number; features: string[]; missing: string; files: Record<string, string> }
+export type FullApp = { shots: { file: string; label: string }[]; port: number; features: string[]; missing: string }
 export const fullApp = (slug: string): FullApp | undefined => (fullApps as unknown as Record<string, FullApp>)[slug]
+
+// What a buyer needs to run the app: its folder and the shared kit, without tests.
+export function fullFiles(slug: string): Record<string, string> {
+  const out: Record<string, string> = {}
+  const walk = (rel: string) => {
+    for (const e of readdirSync(join(process.cwd(), 'apps-full', rel), { withFileTypes: true })) {
+      const path = `${rel}/${e.name}`
+      if (e.isDirectory()) { if (e.name !== 'data') walk(path) }
+      else if (!/^(testing|test|ui-test|store)\.mjs$/.test(e.name)) out[path] = readFileSync(join(process.cwd(), /* turbopackIgnore: true */ 'apps-full', path), 'utf8')
+    }
+  }
+  walk('_kit')
+  walk(slug)
+  return out
+}
 
 function fullDownload(app: App, full: FullApp): Record<string, string> {
   const url = `http://localhost:${full.port}`
   return {
-    ...full.files,
+    ...fullFiles(app.slug),
     'Start.cmd': `@echo off\r\ncd /d "%~dp0"\r\nstart "" ${url}\r\nif exist node.exe (node.exe ${app.slug}\\app.mjs) else (node ${app.slug}\\app.mjs)\r\npause\r\n`,
     'start.sh': `cd "$(dirname "$0")" && node ${app.slug}/app.mjs\n`,
     'README.md': `# ${app.name}\n\nWindows: double-click Start.cmd. Mac or Linux: run  sh start.sh\nNeeds Node 22.13 or newer unless a node.exe is in this folder. Then open ${url}\nThe first visit creates the owner account. What the app does, and what it does not, is in ${app.slug}/README.md.\n`,

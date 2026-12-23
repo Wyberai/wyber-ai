@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -17,11 +17,6 @@ describe('full apps in the store', () => {
     }
   })
 
-  it('match the source in apps-full (rebuild with scripts/app-store/build-full.mjs)', () => {
-    const tidy = (s: string) => s.replace(/\r\n/g, '\n')
-    for (const slug of slugs) for (const [path, content] of Object.entries(fullApp(slug)!.files)) expect(tidy(content), path).toBe(tidy(readFileSync(join(process.cwd(), 'apps-full', path), 'utf8')))
-  })
-
   // What a buyer gets must start on its own, away from this repository.
   it.each(slugs)('%s starts from its download', async (slug) => {
     const dir = mkdtempSync(join(tmpdir(), 'full-'))
@@ -30,11 +25,10 @@ describe('full apps in the store', () => {
       mkdirSync(dirname(join(dir, path)), { recursive: true })
       writeFileSync(join(dir, path), content)
     }
-    const port = 4700 + slugs.indexOf(slug)
-    const child = spawn(process.execPath, [join(dir, slug, 'app.mjs')], { env: { ...process.env, PORT: String(port) }, stdio: 'pipe' })
+    const child = spawn(process.execPath, [join(dir, slug, 'app.mjs')], { env: { ...process.env, PORT: '0' }, stdio: 'pipe' })
     try {
-      await new Promise<void>((resolve, reject) => {
-        child.stdout.once('data', () => resolve())
+      const port = await new Promise<string>((resolve, reject) => {
+        child.stdout.once('data', (d) => resolve(/localhost:(\d+)/.exec(String(d))![1]))
         child.once('exit', (code) => reject(new Error(`exited ${code}`)))
       })
       for (const url of ['/', '/app.js', '/base.css']) {
