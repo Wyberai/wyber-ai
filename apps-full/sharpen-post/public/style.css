@@ -1,0 +1,8 @@
+/* Cold steel on a whetstone, with sparks. */
+:root { --bg: #e9ebee; --card: #fff; --ink: #14181d; --soft: #525c68; --line: #d0d5dc; --accent: #174ea6; --accent-ink: #fff; --good: #17692f; --bad: #b0261c; --warn: #805100; --r: 2px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Franklin Gothic Medium', 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1216; --card: #1a1f26; --ink: #eef1f5; --soft: #9da8b6; --line: #2d3540; --accent: #8ab4ff; --accent-ink: #06204d; --good: #88dd9f; --bad: #ff8d83; --warn: #f2bd55; } }
+h1, h2 { font-family: var(--display); letter-spacing: -.01em; } h1 { font-size: 3.4rem; }
+.stone { position: relative; height: 110px; overflow: hidden; } .stone b { position: absolute; left: 8%; right: 8%; bottom: 14px; height: 26px; background: linear-gradient(#8d8f93, #5d5f63); border-radius: 4px; } .stone .knife { position: absolute; bottom: 40px; left: 8%; width: 170px; height: 26px; z-index: 1; background: linear-gradient(175deg, #f6f8fa 40%, #8f99a5); clip-path: polygon(0 40%, 72% 0, 100% 70%, 72% 100%, 0 100%); animation: hone 2.4s ease-in-out infinite alternate; }
+.stone span { position: absolute; bottom: 40px; left: 20%; width: 5px; height: 5px; border-radius: 50%; background: #ffb52e; box-shadow: 0 0 8px 2px #ff7a00; opacity: 0; animation: spark 1.2s ease-out infinite; animation-delay: calc(var(--i) * .2s); }
+.prices { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .6rem; } .prices .card { display: grid; border-left: 5px solid var(--accent); }
+@keyframes hone { to { left: calc(92% - 170px); } } @keyframes spark { 10% { opacity: 1; } to { translate: calc((var(--i) - 3) * 26px) -52px; opacity: 0; } }
