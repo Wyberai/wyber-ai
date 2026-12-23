@@ -1,0 +1,11 @@
+/* Chef's table: linen and copper, every dish on its own plate. */
+:root { --bg: #f4efe8; --card: #fffdf9; --ink: #2b211a; --soft: #7d6c5f; --line: #e2d6c8; --accent: #a8521f; --accent-ink: #fff; --good: #3f7d3a; --bad: #b3261e; --warn: #8a5b00; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Book Antiqua', Palatino, Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #16110d; --card: #221a14; --ink: #f4e9df; --soft: #b19d8d; --line: #3c2f24; --accent: #e8915a; --accent-ink: #2e1302; --good: #8fce85; --bad: #ff8a80; --warn: #e9ba5c; } }
+h2 { text-transform: capitalize; font-style: italic; border-bottom: 1px solid var(--line); }
+.dishes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.2rem; }
+.dish { display: grid; justify-items: center; gap: .4rem; text-align: center; padding: 1.2rem .8rem; }
+.dish b { font: 700 1.1rem var(--display); }
+.plate { --p: 0; --c: var(--good); width: 112px; height: 112px; flex: none; border-radius: 50%; display: grid; place-content: center; background: radial-gradient(closest-side, var(--card) 68%, transparent 69%), conic-gradient(var(--c) calc(var(--p) * 1%), var(--line) 0); box-shadow: 0 6px 16px #0002, inset 0 0 0 6px var(--card); animation: serve .7s cubic-bezier(.2, .8, .2, 1) both; }
+.plate.under { --c: var(--bad); }
+.plate b { font: 700 1.25rem var(--display); }
+@keyframes serve { from { transform: rotate(-120deg) scale(.7); opacity: 0; } }
