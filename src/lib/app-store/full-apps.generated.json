@@ -5322,5 +5322,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Real money, bank cards, app store packages."
+ },
+ "roundup-milk": {
+  "shots": [
+   {
+    "file": "roundup-milk-1.jpg",
+    "label": "Round"
+   },
+   {
+    "file": "roundup-milk-2.jpg",
+    "label": "Customer"
+   },
+   {
+    "file": "roundup-milk-3.jpg",
+    "label": "Again"
+   }
+  ],
+  "port": 3229,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Standing orders by weekday, in walking order.",
+   "Loading list, delivered or skipped with a reason.",
+   "Month bill and holiday pause by customer link.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking payment, route maps, app store packages."
+ },
+ "meterman": {
+  "shots": [
+   {
+    "file": "meterman-1.jpg",
+    "label": "Walk"
+   },
+   {
+    "file": "meterman-2.jpg",
+    "label": "Meters"
+   },
+   {
+    "file": "meterman-3.jpg",
+    "label": "Rounds"
+   }
+  ],
+  "port": 3230,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Meters in walking order with last reading.",
+   "Odd readings must be confirmed.",
+   "No access notes, round history and export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Billing, photo reading, smart meter links, app store packages."
  }
 }
