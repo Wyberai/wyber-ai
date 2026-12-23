@@ -7472,5 +7472,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or full-size file delivery."
+ },
+ "greyfield-accountants": {
+  "shots": [
+   {
+    "file": "greyfield-accountants-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "greyfield-accountants-2.jpg",
+    "label": "Dates"
+   },
+   {
+    "file": "greyfield-accountants-3.jpg",
+    "label": "Clients"
+   }
+  ],
+  "port": 3315,
+  "features": [
+   "Free call booking and fixed monthly fees.",
+   "Filing dates that roll forward.",
+   "Records checklist the client ticks.",
+   "A simple set-aside guide.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Tax calculation or filing with any authority."
+ },
+ "rosehip-florals": {
+  "shots": [
+   {
+    "file": "rosehip-florals-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "rosehip-florals-2.jpg",
+    "label": "Bench"
+   },
+   {
+    "file": "rosehip-florals-3.jpg",
+    "label": "Arrangements"
+   }
+  ],
+  "port": 3316,
+  "features": [
+   "Arrangements offered only in season.",
+   "Daily bench limit and notice periods.",
+   "Weekly orders with skips.",
+   "Delivery list in postcode order.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or route planning."
+ },
+ "ironside-removals": {
+  "shots": [
+   {
+    "file": "ironside-removals-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "ironside-removals-2.jpg",
+    "label": "Diary"
+   },
+   {
+    "file": "ironside-removals-3.jpg",
+    "label": "Rates"
+   }
+  ],
+  "port": 3317,
+  "features": [
+   "Price from what you actually have.",
+   "Vans and crew sized to the volume.",
+   "Condition lists signed at both ends.",
+   "No day oversold.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Insurance, payments or road distance lookup."
  }
 }
