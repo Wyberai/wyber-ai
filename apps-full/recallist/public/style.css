@@ -1,0 +1,8 @@
+/* Calm reception: mint white, deep teal and torn appointment slips. */
+:root { --bg: #f1faf6; --card: #fff; --ink: #0c2b26; --soft: #527069; --line: #d0e8df; --accent: #00796b; --accent-ink: #fff; --good: #137246; --bad: #b4363c; --warn: #84590a; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: Candara, 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #081a17; --card: #102824; --ink: #e2f7f1; --soft: #8cb0a7; --line: #20423b; --accent: #4fd8c0; --accent-ink: #00332b; --good: #6fd7a4; --bad: #ff8f94; --warn: #ebc066; } }
+h1, h2 { font-family: var(--display); }
+.slip { display: grid; grid-template-columns: auto 1fr 1fr auto; gap: 1rem; align-items: center; text-align: left; border-left: 3px dashed var(--accent); animation: tear .5s both; }
+.pips { display: flex; gap: 3px; } .pips i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--soft); } .pips i.on { background: var(--accent); border-color: var(--accent); }
+@keyframes tear { from { rotate: -2deg; translate: -14px 0; opacity: 0; } }
+@media (max-width: 620px) { .slip { grid-template-columns: auto 1fr; } }

@@ -1524,5 +1524,26 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Taking payments, tide or weather data, VHF or gate systems, sending email."
+ },
+ "recallist": {
+  "shots": [
+   {
+    "file": "recallist-1.jpg",
+    "label": "Call list"
+   },
+   {
+    "file": "recallist-2.jpg",
+    "label": "People"
+   }
+  ],
+  "port": 3063,
+  "features": [
+   "Recall dates from each service's interval.",
+   "A daily call list with attempts, a gap between tries and lapsing.",
+   "Self-booking link, and the next recall set when they attend.",
+   "Contact consent respected; what is booked and what lapsed.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A patient record: no clinical notes. No sending of texts or email, no diary sync."
  }
 }
