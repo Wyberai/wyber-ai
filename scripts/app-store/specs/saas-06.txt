@@ -1,0 +1,44 @@
+@Proofpoint Press|Artwork approvals without email chains|Proof/Proofs|board
+f: Designer:p; Due:d; Round:n1-6; Format:s=Poster,Pack,Digital,Signage
+s: Uploaded,Commented,Revising,Approved
+i: Cereal box front; Station poster; Menu insert; Exhibition wall; Social set; Van wrap; Shelf talker; Event badge; Web banner; Bag design; Window decal; Label series
+
+@Ferrybook|Sailings, manifests and seats|Sailing/Sailings|timeline
+f: Master:p; Date:d; Route:s=Island,Harbour loop,Estuary,Night; Passengers:n4-180
+s: Scheduled,Boarding,Under way,Docked
+i: 0700 crossing; 0830 crossing; 1000 crossing; 1130 crossing; 1300 loop; 1430 loop; 1600 crossing; 1730 crossing; 1900 sunset; 2030 return; 2200 late; Charter run
+
+@Orbit Desk|Assets and licences under control|Licence/Licences|table
+f: Holder:p; Renews:d; Product:s=Design,Office,Security,Developer; Annual cost:$40-4800
+s: Requested,Assigned,Renewing,Retired
+i: Design suite seat; Mail plan; Password vault; Code editor team; Video calls; Diagram tool; Antivirus pack; Cloud backup; Analytics seat; CAD station; Sign tool; VPN bundle
+
+@Clubhouse Ledger|Dues, fixtures and the bar tab|Account/Accounts|ranking
+f: Treasurer:p; Section:s=Senior,Junior,Social,Vets; Balance:$5-640; Due:d
+s: Open,Reminded,Part paid,Settled
+i: R. Adams; B. Celik; D. Evans; F. Gill; H. Iqbal; J. Kaur; L. Moss; N. Okafor; P. Quinn; R. Sato; T. Umar; V. Wood
+
+@Mouldshop|Tooling tracked shot by shot|Tool/Tools|spaces
+f: Setter:p; Next service:d; Shots:n1000-480000; Press:s=P80,P120,P200,P350
+s: Racked,Running,Servicing,Retired
+i: T-01; T-02; T-03; T-04; T-05; T-06; T-07; T-08; T-09; T-10; T-11; T-12
+
+@Petition Hall|Campaigns with momentum|Campaign/Campaigns|ranking
+f: Organiser:p; Signatures:n20-12000; Closes:d; Topic:s=Transport,Green,Housing,Schools
+s: Draft,Open,Delivered,Answered
+i: Safer crossing; Save the library; Later last bus; More street trees; Repair the baths; Cycle parking; Market roof; School street; Quiet lane; Allotment space; Night lighting; Water fountains
+
+@Nightshift Handover|What the next shift must know|Note/Notes|board
+f: Author:p; Date:d; Area:s=Ward,Line,Desk,Plant; Priority:n1-3
+s: Open,Acknowledged,Acting,Closed
+i: Pump 3 noisy; Bed 12 observations; Delivery held; Alarm silenced; Forklift charger; Key cabinet; Visitor expected; Label printer; Cold room temp; Spare filter; Door sensor; Cleaning due
+
+@Freightline|Loads, lanes and proof of delivery|Load/Loads|table
+f: Dispatcher:p; Pickup:d; Lane:s=North,Coastal,Midlands,Cross border; Rate:$180-4200
+s: Tendered,Booked,In transit,Delivered
+i: Timber packs; Chilled dairy; Steel coil; Flat pack furniture; Bottled water; Garden soil; Auto parts; Paper reels; Exhibition kit; Animal feed; Glass panels; Recycled plastic
+
+@Mentorly|Pairs that actually meet|Pairing/Pairings|timeline
+f: Coordinator:p; Next meeting:d; Track:s=Career,Founder,Student,Return to work; Meetings:n0-12
+s: Matched,Introduced,Meeting,Completed
+i: Asha and Ben; Carlos and Dee; Emi and Faisal; Gia and Hal; Ines and Jamal; Kira and Lou; Mo and Nell; Oto and Pia; Quin and Rui; Sia and Tev; Uma and Vic; Wren and Xan

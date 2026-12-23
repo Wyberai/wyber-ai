@@ -1,0 +1,149 @@
+@Flatpack Friend|Assembly booked for delivery day|Task/Tasks|gallery|Book
+f: Item:s=Bed,Wardrobe,Desk,Outdoor; Price:$20-160; Minutes:n20-240
+s: Open,Busy,Away
+i: Double bed frame; Three door wardrobe; Sit stand desk; Bunk bed; Flat bookcase; Garden shed; Trampoline; Cot; Kitchen island; Shoe cabinet; Gazebo; Office chair pair
+
+@Tidepool Charters|Days on the water|Trip/Trips|timeline|Book
+f: Trip:s=Angling,Wildlife,Sunset,Private; Price:$22-480; Date:d; Seats:n1-12
+s: Open,Few seats,Full
+i: Reef morning; Seal colony loop; Golden hour cruise; Mackerel evening; Puffin run; Skerry picnic; Night tide; Cove swim trip; Lighthouse circuit; Crab pot lesson; Birdwatch dawn; Island drop
+
+@Notecraft Lessons|Instruments for hire with lessons|Instrument/Instruments|gallery|Hire
+f: Family:s=Strings,Keys,Wind,Percussion; Monthly:$9-70; Level:n1-8
+s: In store,Out on hire,Repair
+i: Half size violin; Digital piano; Clarinet; Cajon; Student cello; Ukulele; Flute; Practice drum pad; Classical guitar; Alto sax; Keyboard 61; Trumpet
+
+@Daypass Desk|A quiet desk for one day|Pass/Passes|gallery|Book
+f: Zone:s=Quiet,Lounge,Booth,Rooftop; Price:$6-45; Free today:n0-30
+s: Open,Limited,Full
+i: Early Bird; Deep Focus; Call Booth Day; Rooftop Summer; Evening Pass; Weekend Pass; Five Pack; Team Table; Library Corner; Window Seat; Standing Zone; Cafe Perch
+
+@Mapleside Farm Shop|Meat and dairy with a name on it|Cut/Cuts|gallery|Reserve
+f: Counter:s=Beef,Lamb,Dairy,Poultry; Price:$4-58; Weight grams:n200-2500
+s: In,Hanging,Next week
+i: Rib of beef; Lamb leg; Raw milk; Whole chicken; Mince pack; Shoulder chops; Cultured butter; Soft cheese; Brisket; Sausages six; Duck pair; Bone broth
+
+@Screenfix Now|Phone repairs with a clear price|Repair/Repairs|gallery|Book repair
+f: Fault:s=Screen,Battery,Port,Camera; Price:$25-260; Minutes:n20-120
+s: Same day,Parts needed,Not offered
+i: Screen standard; Screen premium; Battery swap; Charging port; Rear glass; Camera lens; Speaker clean; Water check; Button flex; Data transfer; Tablet screen; Laptop hinge
+
+@Sunday Market Online|Stalls you can order from midweek|Stall item/Stall items|gallery|Add
+f: Stall:s=Bakery,Cheese,Preserves,Craft; Price:$3-30; Made:n5-80
+s: Taking orders,Low,Closed
+i: Sesame bagel bag; Aged tomme; Damson cheese; Beeswax wraps; Ginger cordial; Oat cakes; Green pesto; Soap trio; Honey jar; Pickled beets; Ceramic egg cup; Fudge slab
+
+@Venuescout|Find the room for the night|Venue/Venues|ranking|Enquire
+f: Vibe:s=Industrial,Garden,Classic,Rooftop; From:$250-9000; Guests:n20-600
+s: Open dates,Few dates,Booked
+i: The Copper Works; Rose Walled Garden; Assembly Hall; Skyline Deck; Brewery Loft; Manor Barn; Glasshouse; Old Cinema; Riverside Pavilion; Library Rooms; Tram Depot; Orchard Tent
+
+@Homecook Classes|Cook beside someone who knows|Class/Classes|calendar|Book
+f: Cuisine:s=Thai,Italian,Indian,Baking; Price:$25-110; Date:d; Seats:n1-12
+s: Open,Filling,Full
+i: Green curry from scratch; Hand rolled pasta; Dosa morning; Croissant day; Pad kra pao; Gnocchi night; Chaat party; Macaron lab; Dumpling fold; Risotto basics; Flatbread fire; Tempering chocolate
+
+@Gearshare Film|Production kit from people nearby|Rig/Rigs|ranking|Request
+f: Department:s=Camera,Lights,Grip,Sound; Per day:$10-420; Rating:n75-99
+s: Listed,On job,Paused
+i: Cinema body kit; Softlight pair; Slider long; Boom set; Gimbal; LED tubes; Dolly track; Wireless lavs; Matte box; Generator; Monitor pack; Smoke machine
+
+@Cardigan Club|Hand knits made to order|Knit/Knits|gallery|Commission
+f: Yarn:s=Wool,Cotton,Alpaca,Recycled; Price:$30-280; Weeks:n1-8
+s: Taking orders,Waitlist,Closed
+i: Cable cardigan; Baby blanket; Ribbed beanie; Fair Isle vest; Chunky scarf; Lace shawl; Fisherman socks; Cotton tee knit; Mittens; Alpaca wrap; Dog jumper; Throw
+
+@Greenroom Tickets|Community theatre, best seats first|Show/Shows|timeline|Book
+f: Night:s=Preview,Weeknight,Weekend,Matinee; Price:$6-22; Date:d; Seats:n0-180
+s: On sale,Last seats,Sold out
+i: The Glass Kettle; Our Town Again; Midnight at the Depot; The Paper Crown; Three Widows; Little Red Kite; Under the Pier; The Late Shift; Winter's Door; Spoon River Night; The Allotment; Curtain Call
+
+@Charge Spot|Reserve a charger on your route|Charger/Chargers|spaces|Reserve
+f: Power:s=7kW,22kW,50kW,150kW; Per kWh:$0-1; Bay:n1-12
+s: Free,In use,Fault
+i: CP01; CP02; CP03; CP04; CP05; CP06; CP07; CP08; CP09; CP10; CP11; CP12
+
+@Errandly|Small jobs, done today|Errand/Errands|gallery|Post
+f: Kind:s=Collect,Queue,Shop,Deliver; Price:$5-45; Minutes:n10-180
+s: Open,Taken,Done
+i: Collect a parcel; Queue for permit; Weekly shop; Drop off dry cleaning; Return library books; Pick up prescription; Deliver keys; Post a gift; Wait for plumber; Buy party ice; Recycle electronics; Walk documents
+
+@Stitchbay Workshop|Sewing machines by the session|Session/Sessions|calendar|Book
+f: Bench:s=Sewing,Overlock,Cutting,Embroidery; Price:$5-24; Date:d; Hours:n1-6
+s: Free,Booked,Maintenance
+i: Morning bench; Lunch hour; Evening make; Saturday block; Beginner slot; Overlock hour; Pattern table; Mending circle; Kids sew; Late bench; Embroidery hour; Sunday studio
+
+@Kettlewell Teas|Leaf tea with tasting notes|Tea/Teas|gallery|Add
+f: Family:s=Black,Green,Oolong,Herbal; Price:$5-34; Steep seconds:n60-420
+s: In stock,Low,Sold out
+i: Malty Assam; Spring Sencha; Milk Oolong; Mint Field; Smoked Keemun; Jasmine Pearl; Roasted Barley; Chamomile Gold; Earl of Citrus; Gyokuro; Rooibos Vanilla; Aged Pu-erh
+
+@Pedal Courier Shop|Send across town by bike|Service/Services|gallery|Send
+f: Speed:s=Now,Same day,Scheduled,Bulk; Price:$5-70; Max kg:n2-120
+s: Available,Surge,Paused
+i: Envelope dash; Parcel same day; Cargo trike; Lunch run; Flower drop; Lab pouch; Multi stop; Evening sweep; Fragile ride; Bulk flyers; Return trip; Weekend post
+
+@Claystudio Shelf|Studio pottery, one of each|Piece/Pieces|gallery|Buy
+f: Form:s=Mugs,Bowls,Vases,Plates; Price:$14-160; Height cm:n4-42
+s: Available,Reserved,Sold
+i: Speckled mug; Ash glaze bowl; Tall bud vase; Dinner plate blue; Tea bowl; Ramen bowl; Moon jar; Butter dish; Espresso cups; Serving platter; Pitcher; Planter
+
+@Language Tables|Practise over coffee|Table/Tables|calendar|Join
+f: Language:s=Spanish,French,Japanese,Arabic; Fee:$0-12; Date:d; Places:n1-8
+s: Open,Few,Full
+i: Tapas talk; Paris Mondays; Kana corner; Levant evening; Beginners Spanish; Film French; Manga readers; Poetry Arabic; Travel phrases; Business French; Spanish debate; Japanese walk
+
+@Housesit Circle|Your pets fed, your plants watered|Sitter/Sitters|ranking|Request
+f: Cover:s=Drop in,Overnight,Full stay,Plants only; Per day:$8-60; Stays done:n3-140
+s: Available,Booked,Away
+i: Nina Park; Theo Grant; Salma Noor; Ravi Menon; Greta Olsen; Pablo Sanz; Ayo Ade; Mira Kohl; Sven Falk; Leila Haddad; Cody Ray; Ines Sousa
+
+@Comicvault|Back issues, graded honestly|Issue/Issues|ranking|Add
+f: Shelf:s=Heroes,Indie,Manga,Vintage; Price:$2-220; Grade score:n40-98
+s: In box,Held,Sold
+i: Night Lantern 4; Iron Sparrow 12; Harbor Ghosts 1; Kite Girl 7; Rust and Stars 3; Moon Courier 21; The Quiet Fist 9; Salt Saga 2; Paper Titans 15; Deep Orchard 6; Volt Kids 1; Ember Road 30
+
+@Feastfire Catering|Feed a crowd without cooking|Menu/Menus|gallery|Enquire
+f: Style:s=Barbecue,Buffet,Plated,Street; Per head:$9-85; Minimum guests:n10-150
+s: Booking,Few dates,Full
+i: Smoke and Slaw; Harvest Table; Three Course Classic; Taco Cart; Mezze Spread; Curry Feast; Hog Roast; Vegan Garden; Brunch Board; Paella Pan; Canape Hour; Winter Warmers
+
+@Reuse Timber|Salvaged boards with a history|Lot/Lots|ranking|Claim
+f: Species:s=Oak,Pine,Elm,Mahogany; Price:$6-420; Length cm:n40-360
+s: Stacked,Held,Gone
+i: Chapel pew boards; Barn beam; School floor strips; Pier planks; Door stock; Staircase treads; Wine crate slats; Joists pack; Window sill oak; Elm slab; Shop counter; Fence palings
+
+@Stargaze Nights|Telescopes and a dark field|Night/Nights|timeline|Book
+f: Target:s=Moon,Planets,Deep sky,Meteors; Price:$8-40; Date:d; Places:n2-40
+s: Open,Few,Full
+i: First quarter moon; Saturn rising; Orion deep field; Perseid watch; Jupiter and moons; Winter nebulae; Milky way walk; Lunar eclipse; Family stars; Astrophoto basics; Aurora chance; Solar morning
+
+@Wrapworks|Gifts wrapped and posted|Wrap/Wraps|gallery|Choose
+f: Style:s=Paper,Fabric,Box,Seasonal; Price:$3-28; Days:n1-5
+s: Available,Busy,Ended
+i: Kraft and twine; Furoshiki; Ribbon box; Pressed flower; Newsprint; Velvet tie; Festive stripes; Baby soft; Wedding linen; Bottle wrap; Hamper finish; Letterpress card
+
+@Seatmate Carpool|Share the drive to work|Ride/Rides|table|Request
+f: Corridor:s=North road,Coast,Ring,Valley; Share:$2-12; Date:d; Seats:n1-4
+s: Offering,Almost full,Full
+i: 0700 to campus; 0730 to hospital; 0800 to docks; 0815 to centre; 0900 to park; 1600 return; 1700 return; 1730 return; 1800 late; Friday coast; Sunday station; Night shift
+
+@Repair Cafe|Bring it broken, leave it working|Slot/Slots|calendar|Reserve
+f: Bench:s=Electrics,Textiles,Bikes,Wood; Donation:$0-10; Date:d; Minutes:n15-60
+s: Free,Booked,Waiting
+i: Toaster clinic; Jeans patching; Puncture school; Chair glue up; Lamp rewiring; Zip rescue; Brake tune; Clock check; Radio revival; Darning hour; Kettle test; Toy mending
+
+@Honey Shares|Adopt a hive, get the harvest|Share/Shares|gallery|Adopt
+f: Apiary:s=Orchard,Meadow,Rooftop,Heath; Yearly:$25-180; Jars:n2-24
+s: Open,Few left,Allocated
+i: Blossom Share; Clover Share; City Rooftop; Heather Share; Lime Tree; Bramble; Family Hive; Office Hive; School Hive; Gift Share; Comb Lover; Mead Maker
+
+@Stringer Tennis|Racquets strung overnight|String/Strings|gallery|Order
+f: Feel:s=Control,Power,Comfort,Spin; Price:$12-48; Tension lbs:n40-62
+s: In stock,Low,Out
+i: Poly Bite; Soft Multi; Natural Gut; Hybrid Duo; Rough Spin; Junior Comfort; Tour Control; Power Coil; Arm Saver; Squash Fine; Badminton Snap; Budget Syn
+
+@Print Archive|Old town photos, printed to size|Photo/Photos|gallery|Order print
+f: Decade:s=1900s,1930s,1950s,1970s; Price:$8-95; Width cm:n20-90
+s: Available,Restoring,Unavailable
+i: Market Cross; Tram Terminus; Flood Week; Fish Quay; May Parade; Mill Chimneys; Station Porters; School Yard; Winter Bridge; Regatta Day; Corner Dairy; Cinema Queue

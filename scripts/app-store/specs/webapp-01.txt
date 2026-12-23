@@ -1,0 +1,9 @@
+@Forkline|Order now, eat in twenty minutes|Dish/Menu|gallery|Add
+f: Course:s=Starters,Mains,Sides,Desserts; Price:$4-22; Minutes:n8-30
+s: Available,Popular,Limited
+i: Charred corn ribs; Smoked aubergine; Lamb shoulder flatbread; Miso mushroom rice; Lemon herb chicken; Crispy potatoes; Green slaw; Burnt honey tart; Chocolate pot; Prawn linguine; Halloumi stack; Mango sticky rice
+
+@Cratefox|Small-batch pantry, shipped weekly|Product/Products|gallery|Add
+f: Shelf:s=Oils,Spices,Preserves,Grains; Price:$5-38; Stock:n3-90
+s: In stock,Low,Back soon
+i: Early harvest olive oil; Smoked paprika; Fig and bay jam; Stoneground polenta; Black lime powder; Chilli crisp; Heirloom lentils; Preserved lemons; Wild oregano; Toasted sesame oil; Apricot butter; Farro

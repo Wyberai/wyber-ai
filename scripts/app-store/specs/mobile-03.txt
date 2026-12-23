@@ -1,0 +1,129 @@
+@Fieldsnap|Site photos with the job attached|Job/Jobs|timeline|Filed
+f: Date:d; Photos:n1-40; Type:s=Before,Progress,After,Defect
+s: Open,Captured,Filed
+i: Kitchen at Alder Road; Roof on Mill Lane; Bathroom flat 4; Fence at number 9; Boiler cupboard; Shopfront; Garden wall; Loft hatch; Stair rail; Gutter run; Porch step; Window bay
+
+@Roundup Milk|Doorstep round without the clipboard|Drop/Drops|table|Delivered
+f: Bottles:n1-12; Date:d; Round:s=North,South,Village,Farm lane
+s: Loaded,Skipped,Delivered
+i: 2 Orchard Way; Rose Cottage; 17 Weir Street; The Lodge; 6 Church Row; Post Office; 31 Vale Road; Old Forge; 4 Quarry Lane; Surgery; 12 Mount Pleasant; Village Hall
+
+@Meterman|Readings done street by street|Reading/Readings|table|Read
+f: Value:n100-99000; Date:d; Walk:s=A,B,C,D
+s: To read,No access,Read
+i: 1 Hazel Close; 2 Hazel Close; 3 Hazel Close; 4 Hazel Close; 7 Ivy Court; 8 Ivy Court; 10 Ivy Court; 22 Long Row; 23 Long Row; 25 Long Row; Clinic; Corner shop
+
+@Queuebuddy|Take a number, go for coffee|Ticket/Tickets|board|Served
+f: People ahead:n0-25; Counter:s=Returns,Pickup,Advice,Payments
+s: Waiting,Called,Served
+i: Ticket 41; Ticket 42; Ticket 43; Ticket 44; Ticket 45; Ticket 46; Ticket 47; Ticket 48; Ticket 49; Ticket 50; Ticket 51; Ticket 52
+
+@Chalkline|Coach marks attendance courtside|Player/Players|ranking|Present
+f: Attendance:n40-100; Squad:s=Under 9,Under 11,Under 13,Under 15
+s: Expected,Absent,Present
+i: Arlo; Bea; Caspian; Dina; Enzo; Freya; Gabe; Hattie; Idris; Juno; Kofi; Liv
+
+@Rosterpal|Your shifts and swaps|Shift/Shifts|calendar|Confirmed
+f: Date:d; Hours:n4-12; Ward:s=Ward A,Ward B,Clinic,Theatre
+s: Offered,Swap wanted,Confirmed
+i: Early Monday; Late Monday; Early Wednesday; Night Thursday; Night Friday; Long Saturday; Sunday cover; Training block; On call; Twilight; Bank shift; Holiday
+
+@Dosebarn|Livestock treatments recorded|Treatment/Treatments|timeline|Recorded
+f: Date:d; Withdrawal days:n0-60; Herd:s=Dairy,Beef,Sheep,Goats
+s: Due,Given,Recorded
+i: Tag 0142; Tag 0156; Tag 0163; Tag 0178; Tag 0181; Tag 0194; Tag 0207; Tag 0215; Tag 0222; Tag 0239; Tag 0244; Tag 0251
+
+@Cabcard|Fares and tips at day's end|Fare/Fares|ranking|Logged
+f: Fare:$6-95; Date:d; Paid:s=Cash,Card,Account,App
+s: Running,Disputed,Logged
+i: Airport arrivals; Station rank; Hospital pickup; School run; Hotel to centre; Night club row; Shopping park; Ferry port; University; Stadium; Care home; Village pub
+
+@Keywarden|Viewings and keys in hand|Viewing/Viewings|timeline|Returned
+f: Date:d; Agent:p; Area:s=Central,North,Riverside,Hillside
+s: Booked,Key out,Returned
+i: 14 Harbour View; Flat 2 Maltings; 9 Beech Grove; The Coach House; 33 Union Street; Loft 7; 2 Meadow Rise; Mill Apartment; 61 Kings Road; Garden Flat; Station Cottage; Plot 5
+
+@Snagit List|Walk the build, log the faults|Snag/Snags|board|Fixed
+f: Room:s=Kitchen,Bath,Hall,Exterior; Priority:n1-3
+s: Spotted,Assigned,Fixed
+i: Chipped worktop; Door sticks; Missing grout; Scratched pane; Loose socket; Paint run; Dripping trap; Uneven slab; Cracked tile; Stiff window; Gap at skirting; Extractor noisy
+
+@Tipjar Tour|Buskers' sets and takings|Set/Sets|ranking|Played
+f: Takings:$4-180; Date:d; Pitch:s=Square,Bridge,Arcade,Seafront
+s: Planned,Playing,Played
+i: Saturday noon; Saturday dusk; Sunday market; Lunch rush; Late arcade; Festival warm up; Rain shelter; Bridge sunset; Christmas lights; Pier morning; Old town; Station steps
+
+@Scoopmap|Ice cream you have tried|Scoop/Scoops|gallery|Tasted
+f: Rating:n1-10; Shop:s=Harbour,High street,Park,Market
+s: Wanted,Queued,Tasted
+i: Black sesame; Honeycomb; Rum raisin; Lavender; Peanut brittle; Blood orange; Salted liquorice; Matcha; Cherry ripple; Earl grey; Toasted oat; Passion fruit
+
+@Gigbag|Setlists for the band|Song/Songs|board|Nailed
+f: Minutes:n2-9; Key:s=C,G,D,Am
+s: Learning,Rehearsing,Nailed
+i: Harbour Road; Paper Kite; Blue Hour; Run the Lights; Slow Tide; Copper Town; Last Bus; Marigold; Wire and Rain; Northern Sky; Kettle Blues; Goodnight Mill
+
+@Dropzone Kids|Pickup without the doubt|Child/Children|board|Collected
+f: Collector:p; Club:s=Art,Football,Choir,Homework
+s: In club,On way,Collected
+i: Ada; Bruno; Cleo; Dev; Elsie; Finn; Gia; Hamza; Isla; Jonah; Kaya; Luca
+
+@Winecellar Pocket|What to open tonight|Bottle/Bottles|ranking|Opened
+f: Value:$8-240; Style:s=Red,White,Sparkling,Fortified; Drink by:d
+s: Resting,Ready,Opened
+i: Rioja Reserva; Loire Chenin; Barolo; Vintage Port; Crémant; Grüner; Syrah North; Sauternes half; Beaujolais; Riesling dry; Madeira; Pinot Noir
+
+@Climbtick|Routes sent and projected|Route/Routes|ranking|Sent
+f: Grade points:n10-90; Style:s=Boulder,Sport,Trad,Top rope
+s: Project,Working,Sent
+i: Yellow slab; The overhang; Crimp ladder; Red corner; Pinch roof; Arete left; Crack classic; Dyno wall; Green traverse; Mantle shelf; Blue volume; Long pump
+
+@Catchlog|Fish, water and weather|Catch/Catches|gallery|Released
+f: Weight lbs:n1-24; Water:s=River,Lake,Sea,Canal; Date:d
+s: Hooked,Landed,Released
+i: Brown trout; Common carp; Pike; Perch; Sea bass; Chub; Barbel; Tench; Mackerel; Grayling; Bream; Zander
+
+@Studyblocks|Revision that covers everything|Topic/Topics|calendar|Mastered
+f: Review:d; Subject:s=Biology,History,Maths,Chemistry; Confidence:n1-5
+s: Not started,Revising,Mastered
+i: Cell division; Cold War origins; Quadratics; Moles and mass; Photosynthesis; Tudor religion; Trigonometry; Bonding; Homeostasis; Weimar years; Probability; Rates of reaction
+
+@Voteroom|Decide as a group, quickly|Option/Options|ranking|Chosen
+f: Votes:n0-18; Round:s=Dinner,Trip,Film,Gift
+s: Proposed,Shortlisted,Chosen
+i: Thai place; Pizza night; Lake weekend; City break; Old comedy; New thriller; Cookery voucher; Plant gift; Sushi counter; Camping; Documentary; Concert tickets
+
+@Declutter Sale|List it in thirty seconds|Listing/Listings|gallery|Sold
+f: Price:$2-180; Room:s=Lounge,Garage,Kids,Kitchen
+s: Listed,Offer in,Sold
+i: Floor lamp; Toolbox; High chair; Blender; Bookshelf; Roller skates; Coat stand; Pasta maker; Train set; Mirror; Camping chairs; Keyboard stand
+
+@Glucose Notes|Readings your nurse can follow|Reading/Readings|timeline|Reviewed
+f: Date:d; Level:n60-240; Moment:s=Waking,Before meal,After meal,Bedtime
+s: Logged,Flagged,Reviewed
+i: Monday waking; Monday lunch; Monday dinner; Tuesday waking; Tuesday post walk; Wednesday waking; Wednesday dinner; Thursday bedtime; Friday waking; Saturday brunch; Sunday waking; Sunday evening
+
+@Stocktap Bar|Count the bar before closing|Bottle/Bottles|table|Counted
+f: Level percent:n0-100; Shelf:s=Speed rail,Back bar,Fridge,Cellar
+s: To count,Low,Counted
+i: House vodka; London dry; White rum; Blanco tequila; Bourbon; Aperitif; Sweet vermouth; Triple sec; Bitters; Coffee liqueur; Prosecco split; Ginger beer
+
+@Allergy Aware|Safe plates when eating out|Place/Places|gallery|Visited
+f: Safety score:n40-100; Avoid:s=Nuts,Gluten,Dairy,Shellfish
+s: Suggested,Checked,Visited
+i: Fern Table; The Green Ladle; Oat and Olive; Blue Door Bistro; Rice House; Little Fig; Harvest Room; Salt Yard; Maize; Orchard Cafe; Noodle Lane; Hearth
+
+@Laundry Turn|Whose slot is the machine|Slot/Slots|calendar|Used
+f: Date:d; Flat:s=Flat 1,Flat 2,Flat 3,Flat 4; Loads:n1-4
+s: Free,Booked,Used
+i: Monday early; Monday late; Tuesday noon; Wednesday late; Thursday early; Friday noon; Saturday morning; Saturday afternoon; Sunday morning; Sunday night; Bedding slot; Spare slot
+
+@Dogtrain Steps|Small wins with your pup|Skill/Skills|board|Solid
+f: Reps:n3-40; Where:s=Home,Garden,Park,Street
+s: Introducing,Practising,Solid
+i: Sit; Stay; Recall; Loose lead; Leave it; Settle on mat; Wait at door; Paw; Drop toy; Heel; Ignore bikes; Crate calm
+
+@Harvest Hours|Pickers clock their rows|Row/Rows|ranking|Weighed
+f: Kilos:n4-90; Crop:s=Apple,Berry,Grape,Plum
+s: Picking,Tipped,Weighed
+i: Row 1; Row 2; Row 3; Row 4; Row 5; Row 6; Row 7; Row 8; Row 9; Row 10; Row 11; Row 12

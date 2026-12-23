@@ -1,0 +1,149 @@
+@Oakhurst Kitchens|Cabinets built around how you cook|Service/Services||Book a design visit
+f: Type:s=Design,Build,Refit; From:$150-18000
+s: Tell us about the room,We measure and draw,Fitted by our own team
+i: Shaker kitchen; Flat front kitchen; Larder unit; Island build; Worktop swap; Door respray; Utility room; Design only
+a: A four person joinery shop making painted and oak kitchens, with drawings and a fixed price before any timber is cut.
+
+@Pinefall Cabins|A week where the phone gives up|Cabin/Cabins||Check dates
+f: Sleeps:s=Two,Four,Six; Nightly:$95-340
+s: Pick a cabin,Send your dates,Collect the key from the box
+i: The Heron; The Larch; The Stoneroof; The Lookout; The Beekeeper; The Long Room; The Ferry House; The Nest
+a: Eight wood heated cabins above the loch, each out of sight of the next, with dry logs stacked by the door.
+
+@Marlowe and Finch|Plain answers about your will|Service/Services||Arrange a call
+f: Area:s=Wills,Property,Family; Fee from:$120-2400
+s: A free first call,A written quote,We draft and you sign
+i: Single will; Mirror wills; Power of attorney; Probate help; House purchase; House sale; Separation agreement; Lease review
+a: A two solicitor practice that quotes a fixed fee in writing and explains each page before you sign it.
+
+@Copperkettle Cafe|Breakfast until the bread runs out|Dish/Dishes||Reserve a table
+f: Served:s=Morning,Lunch,All day; Price:$4-18
+s: Choose a time,We hold the table,Come hungry
+i: Full breakfast; Mushroom and egg toast; Porridge with plums; Smoked fish hash; Ham hock sandwich; Leek soup; Cinnamon bun; Pot of tea
+a: A corner cafe with nine tables, its own bakery downstairs and a window seat people argue over.
+
+@Vanta Strength Club|Coached lifting without the mirrors|Class/Classes||Try a session
+f: Level:s=New,Regular,Competing; Monthly:$35-160
+s: Come to a free session,We check your movement,Train on your plan
+i: Foundations; Barbell hour; Women's strength; Over fifties; Open gym; Olympic lifts; Conditioning; One to one
+a: A converted print works with eight platforms, coaches on the floor at every session and classes capped at ten.
+
+@Little Acorns Nursery|Muddy knees and calm afternoons|Room/Rooms||Arrange a visit
+f: Ages:s=Under two,Two to three,Preschool; Per day:$38-72
+s: Visit us,Settle in slowly,Daily notes home
+i: Seedlings room; Saplings room; Oaks preschool; Garden days; Forest Fridays; Holiday club; Early start; Late finish
+a: A nursery with a real garden, a cook on site and the same key person for your child all year.
+
+@Halden Electrical|Safe wiring, explained first|Job/Jobs||Request a visit
+f: Type:s=Repair,Install,Test; From:$60-4200
+s: Describe the fault,We visit and quote,Certificate when done
+i: Fault finding; Fuse board upgrade; EV charger; Extra sockets; Garden lighting; Smoke alarms; Landlord report; Full rewire
+a: Registered electricians who turn up in the window we give and leave the certificate with you the same day.
+
+@Saltmarsh Pottery|Throw something lopsided and love it|Course/Courses||Book a wheel
+f: Level:s=Taster,Beginner,Open studio; Price:$28-220
+s: Pick a course,Make your pots,Collect them glazed
+i: Taster evening; Six week wheel; Hand building; Glaze day; Kids half term; Couples night; Open studio pass; Private lesson
+a: A light studio by the marsh with ten wheels, two kilns and a kettle that is never cold.
+
+@Brightwater Cleaning|The flat you forgot you had|Service/Services||Get a price
+f: Kind:s=Regular,Deep,Move out; From:$45-520
+s: Send room count,We confirm a fixed price,Same cleaner each visit
+i: Weekly clean; Fortnightly clean; Deep clean; End of tenancy; After builders; Oven clean; Window round; Office evenings
+a: A local team paid properly, insured, and matched to you so the same person comes back each time.
+
+@Kestrel Physio|Back to the things you stopped doing|Treatment/Treatments||Book an assessment
+f: Focus:s=Back,Sport,Post surgery; Price:$45-110
+s: Assessment,A plan you understand,Review and progress
+i: First assessment; Follow up session; Running clinic; Shoulder rehab; Knee after surgery; Desk back pain; Sports massage; Home visit
+a: Two physiotherapists with a small rehab gym who give you three exercises you will really do.
+
+@Thornbury Weddings|A barn, a lawn and one couple a weekend|Package/Packages||Check a date
+f: Season:s=Summer,Winter,Midweek; From:$1800-9800
+s: Walk the grounds,Hold your date,Plan with one coordinator
+i: Full weekend; One day; Midweek; Winter candlelight; Elopement; Marquee lawn; Rehearsal supper; Morning after brunch
+a: A stone barn on a working farm that takes one wedding per weekend so nobody shares your day.
+
+@Orchard Lane Vets|Gentle medicine for nervous pets|Service/Services||Book an appointment
+f: Pet:s=Dog,Cat,Small animal; Price:$25-480
+s: Choose a time,Quiet waiting room,Clear costs before treatment
+i: Health check; Vaccination; Dental clean; Neutering; Senior review; Microchip; Nail clip; Home visit
+a: An independent practice with separate cat and dog waiting rooms and longer appointments as standard.
+
+@Northlight Photography|Pictures where nobody is saying cheese|Session/Sessions||Enquire about a date
+f: Kind:s=Family,Business,Event; From:$140-1600
+s: A short chat,The shoot,Gallery within two weeks
+i: Family hour; Newborn at home; Headshots; Team day; Product set; Small wedding; Event coverage; Property shoot
+a: One photographer with a calm manner and a van full of lights who works mostly where you already are.
+
+@Greyfield Accountants|Books done before the deadline panic|Service/Services||Book a free call
+f: For:s=Sole trader,Company,Landlord; Monthly:$30-420
+s: Short call,Fixed monthly fee,Reminders before every date
+i: Self assessment; Company accounts; Payroll; VAT returns; Bookkeeping; Start up pack; Rental income; Tax review
+a: A small firm that answers the phone, sends plain reminders and tells you what to set aside each month.
+
+@Rosehip Florals|Seasonal stems, never wrapped in plastic|Arrangement/Arrangements||Order flowers
+f: For:s=Weddings,Events,Weekly; From:$25-1400
+s: Share the occasion,We suggest what is in season,Delivered and set up
+i: Bridal bouquet; Table jars; Arch dressing; Weekly desk flowers; Funeral tribute; Gift posy; Restaurant vases; Wreath workshop
+a: A studio florist growing a third of its own stems and buying the rest from growers within an hour.
+
+@Ironside Removals|Your sofa, unscratched|Move/Moves||Get a quote
+f: Size:s=Flat,House,Office; From:$120-2600
+s: List what you have,Fixed quote,Two or more movers on the day
+i: Studio flat; Two bed house; Family house; Office move; Single item; Packing service; Storage month; Piano move
+a: Uniformed movers with blankets for everything, who quote once and do not add stairs on the day.
+
+@Quillon Music School|Lessons that end with a gig|Lesson/Lessons||Book a trial
+f: Instrument:s=Guitar,Piano,Drums,Voice; Monthly:$40-180
+s: Free trial,Weekly lesson,Play at the termly show
+i: Guitar beginners; Piano grades; Drum kit; Singing; Ukulele group; Adult band; Music theory; Summer week
+a: Six teaching rooms, patient tutors and a stage night each term for anyone who wants it.
+
+@Fernhill Landscaping|Gardens that survive a real week|Service/Services||Book a garden visit
+f: Work:s=Design,Build,Care; From:$90-14000
+s: We walk the garden,Drawing and price,Built and planted
+i: Planting design; Patio laying; Fencing; Decking; Lawn renewal; Drainage; Tree work; Monthly care
+a: Designers who also dig, planning for your soil, your shade and how much time you really have.
+
+@Atlas Language House|Speak on day one|Course/Courses||Join a class
+f: Language:s=Spanish,French,German,Japanese; Price:$60-540
+s: Short level chat,Small group,Speak every session
+i: Beginner evenings; Weekend intensive; Conversation club; Exam prep; Business language; One to one; Holiday survival; Teen class
+a: Classes of eight or fewer where the textbook stays shut for the first half of every lesson.
+
+@Bramblewood Dog Stay|No kennels, just a house with a big garden|Stay/Stays||Ask about dates
+f: Size:s=Small,Medium,Large; Per night:$28-65
+s: Meet first,Trial afternoon,Daily photo while you are away
+i: Overnight stay; Day care; Weekend stay; Holiday week; Puppy day; Senior quiet stay; Pick up service; Bath before home
+a: A home boarder taking four dogs at most, with a fenced orchard and someone in all day.
+
+@Cobblestone Tours|The old town, told by someone who lives in it|Walk/Walks||Reserve a place
+f: Length:s=Ninety minutes,Half day,Evening; Price:$12-85
+s: Pick a walk,Meet at the fountain,Small groups only
+i: Harbour stories; Ghost lanterns; Food alleys; Architecture walk; Family trail; Brewery route; Private tour; Sunrise photo walk
+a: Guides born within a mile of the fountain, groups of twelve at most and a route that changes with the season.
+
+@Meridian Solar|Know what your roof can really do|Package/Packages||Request a survey
+f: System:s=Panels,Battery,Both; From:$2400-16000
+s: Roof survey,Honest yield estimate,Installed in two days
+i: Starter array; Family array; Battery add-on; Full home; Garage roof; Inverter swap; Panel clean; Performance check
+a: Installers who show you the shading model and tell you when a roof is not worth it.
+
+@Hollowbrook Brewery|Small tanks, short journeys|Beer/Beers||Book a tasting
+f: Style:s=Pale,Dark,Lager,Sour; Price:$3-48
+s: Pick a tasting,Tour the tanks,Take some home
+i: Weir Pale; Night Porter; Meadow Lager; Gooseberry Sour; Harvest Red; Low and Bright; Tasting flight; Mixed case
+a: A seven barrel brewery in an old dairy, open for tastings from Friday to Sunday.
+
+@Willowmere Spa|Two hours with nothing to answer|Ritual/Rituals||Reserve your time
+f: Type:s=Massage,Face,Day; Price:$45-260
+s: Choose a ritual,Arrive early for the pool,Leave slowly
+i: Back and neck; Full body; Facial; Hot stone; Couples room; Half day; Full day; Pregnancy massage
+a: A quiet day spa in a walled garden with a warm pool and phones left in the locker.
+
+@Stonebridge Tutoring|Confidence first, marks follow|Programme/Programmes||Arrange an assessment
+f: Stage:s=Primary,Secondary,Exam; Monthly:$60-340
+s: Friendly assessment,Matched tutor,Monthly progress note
+i: Maths catch up; Reading support; Science exam; English essays; Entrance prep; Homework club; Summer booster; Adult numeracy
+a: Qualified teachers working one to one or in threes, with a short plain report every month.

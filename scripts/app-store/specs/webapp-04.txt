@@ -1,0 +1,114 @@
+@Momo Counter|Steamed to order, ready fast|Plate/Menu|gallery|Add
+f: Type:s=Steamed,Fried,Soup,Drinks; Price:$3-14; Minutes:n5-18
+s: Hot,Popular,Off
+i: Chicken momo; Paneer momo; Chilli fried momo; Jhol bowl; Pork and chive; Spinach cheese; Sesame noodles; Masala chai; Pickle trio; Buff momo; Sweet dumpling; Lime soda
+
+@Slicehaus|Square pies, long ferment|Pizza/Pizzas|gallery|Add
+f: Base:s=Red,White,Vegan,Special; Price:$9-24; Minutes:n10-25
+s: Baking,Favourite,Limited
+i: Upside down margherita; Hot honey pepperoni; Potato rosemary; Mushroom cream; Nduja ricotta; Garden green; Four cheese; Anchovy olive; Smoked aubergine; Sausage fennel; Burrata dot; Garlic knots
+
+@Crate Meals|Cook it in fifteen|Kit/Meal kits|gallery|Add
+f: Plan:s=Quick,Family,Veggie,Treat; Price:$7-19; Cook minutes:n10-40
+s: This week,Next week,Retired
+i: Gochujang noodles; Lemon orzo; Black bean tacos; Butter chicken; Gnocchi traybake; Teriyaki salmon; Chickpea tagine; Smash burgers; Risotto verde; Katsu curry; Halloumi fajitas; Pea carbonara
+
+@Printmill|Upload, proof, collect|Product/Products|gallery|Configure
+f: Range:s=Cards,Signs,Apparel,Stationery; From:$8-160; Days:n1-10
+s: Open,Rush only,Paused
+i: Business cards; A frame sign; Tote bags; Wedding invites; Vinyl banner; Notebooks; Stickers roll; Team shirts; Roll up stand; Menu cards; Calendars; Rubber stamps
+
+@Dogwalk Circle|Walkers your dog already likes|Walker/Walkers|ranking|Book walk
+f: Area:s=North,River,Old town,Hill; Per walk:$9-28; Walks done:n10-900
+s: Available,Few slots,Away
+i: Robin Hale; Tess Ward; Amir Khan; Lola Perez; Ned Frost; Ida Holm; Sunny Rao; Bea Lowe; Owen Pratt; Kim Do; Rosa Vidal; Jules Meyer
+
+@Cornershop Live|Your street's shop, delivered|Grocery/Groceries|gallery|Add
+f: Aisle:s=Fresh,Cupboard,Chilled,Household; Price:$1-16; Stock:n0-60
+s: In stock,Low,Out
+i: Free range eggs; Oat milk; Vine tomatoes; Basmati rice; Cheddar block; Sliced loaf; Bananas; Washing liquid; Tinned chickpeas; Greek yoghurt; Ground coffee; Bin liners
+
+@Salon Sunday|Appointments that run on time|Treatment/Treatments|gallery|Book
+f: Menu:s=Nails,Brows,Facial,Massage; Price:$14-110; Minutes:n20-90
+s: Bookable,Busy week,Waitlist
+i: Gel manicure; Brow lamination; Glow facial; Deep tissue; Pedicure; Lash lift; Back massage; Threading; Hot stone; Express polish; Hydration mask; Hand ritual
+
+@Funfair Passes|Skip the ticket window|Pass/Passes|gallery|Buy
+f: Type:s=Day,Family,Evening,Season; Price:$7-160; Rides:n4-60
+s: On sale,Limited,Ended
+i: Little Riders; Thrill Seeker; Family Four; Twilight; Weekend Double; Season Gold; Toddler Trail; Birthday Bundle; School Trip; Fast Lane; Fireworks Night; Grandparent Free Pass
+
+@Tiffin Route|Home food on a monthly plan|Plan/Plans|gallery|Subscribe
+f: Meal:s=Lunch,Dinner,Both,Weekend; Monthly:$28-160; Dishes:n2-6
+s: Open,Full,Pausable
+i: Office Lunch; Student Saver; Family Dinner; Jain Thali; High Protein; Kerala Week; Punjabi Box; Light Supper; Sunday Special; Trial Five Days; Senior Soft; Twin Share
+
+@Hallhire|Community rooms by the hour|Room/Rooms|gallery|Enquire
+f: Use:s=Party,Class,Meeting,Rehearsal; Per hour:$8-75; Capacity:n8-240
+s: Available,Pencilled,Closed
+i: Main Hall; Green Room; Upper Studio; Kitchen Annexe; Garden Marquee; Library Nook; Dance Floor; Committee Room; Stage Space; Youth Den; Courtyard; Quiet Chapel
+
+@Refill Depot|Bring a jar, pay by weight|Refill/Refills|gallery|Add
+f: Bay:s=Grains,Nuts,Cleaning,Body; Per 100g:$1-6; Stock kg:n1-80
+s: Full,Running low,Empty
+i: Rolled oats; Red lentils; Cashews; Dish liquid; Shampoo; Fusilli; Almonds; Laundry powder; Cocoa nibs; Hand soap; Basmati; Dried mango
+
+@Snapbooth Hire|Booths that make the party|Booth/Booths|gallery|Hire
+f: Style:s=Mirror,Retro,Open air,Video; From:$120-900; Hours:n2-8
+s: Free dates,Few,Booked out
+i: Mirror Magic; Velvet Retro; Garden Arch; Spin Platform; Tiny Box; Neon Corner; Gif Station; Vintage Phone; Polaroid Wall; Green Screen; Audio Guestbook; Roaming Camera
+
+@Firewood Drop|Seasoned logs, stacked for you|Load/Loads|gallery|Order
+f: Wood:s=Oak,Ash,Birch,Mixed; Price:$9-260; Moisture percent:n12-20
+s: In yard,Drying,Sold out
+i: Net bag; Half crate; Full crate; Barrow load; Kindling sack; Ash logs; Oak blocks; Birch bundle; Fire pit box; Pizza oven splits; Winter pallet; Natural firelighters
+
+@Museum Hours|Timed entry and late nights|Visit/Visits|timeline|Book
+f: Wing:s=Art,Science,History,Family; Price:$0-24; Date:d; Places:n5-200
+s: Open,Busy,Full
+i: Tide and Time; Lights of Industry; Deep Sea Room; Toy Gallery; Printing Floor; Late Night Planets; Costume Stories; Fossil Lab; Harbour Lives; Map Makers; Sound Cave; Quiet Morning
+
+@Lensloan|Glass for the job|Lens/Lenses|ranking|Rent
+f: Mount:s=E,RF,Z,L; Per day:$9-85; Focal mm:n14-400
+s: In case,Out,Service
+i: Wide prime; Portrait prime; Standard zoom; Tele zoom; Macro; Fisheye; Tilt shift; Cine 35; Cine 85; Pancake; Super tele; Travel zoom
+
+@Picnic Press|Hampers packed this morning|Hamper/Hampers|gallery|Add
+f: Mood:s=Romantic,Family,Vegan,Celebration; Price:$18-120; Serves:n2-8
+s: Today,Pre-order,Seasonal
+i: Riverbank Two; Big Blanket; Green Feast; Cheese and Chutney; Birthday Basket; Summer Berry; Ploughman; Mezze Meadow; Afternoon Tea; Fizz and Strawberries; Kids Crunch; Autumn Walk
+
+@Alterations Lane|Hems, zips and fit fixes|Alteration/Alterations|gallery|Book fitting
+f: Garment:s=Trousers,Dresses,Outerwear,Formal; From:$8-140; Days:n2-14
+s: Open,Busy,Paused
+i: Shorten trousers; Replace zip; Take in waist; Bridal hem; Sleeve shorten; Patch repair; Let out seams; Relining coat; Strap adjust; Button set; Taper legs; Invisible mend
+
+@Poolpass|Swim lanes and family splash|Session/Sessions|timeline|Book
+f: Type:s=Lanes,Family,Lessons,Aqua; Price:$3-18; Date:d; Spaces:n0-60
+s: Open,Nearly full,Full
+i: Dawn lanes; Parent and baby; Stage two lessons; Aqua fit; Inflatable hour; Adult improvers; Quiet swim; Lifesaving; Teen splash; Evening lanes; Sunday family; Masters squad
+
+@Seedpost|Seeds matched to your window|Packet/Packets|gallery|Add
+f: Sow:s=Spring,Summer,Autumn,Indoors; Price:$1-9; Days to harvest:n20-180
+s: Stocked,Low,Next season
+i: Cherry tomato; Cut and come lettuce; Radish mix; Nasturtium; Dwarf bean; Coriander; Sunflower; Spring onion; Chard rainbow; Wildflower patch; Microgreens; Sweet pepper
+
+@Keycut Express|Copies posted tomorrow|Key/Keys|gallery|Order
+f: Type:s=House,Window,Vehicle,Cabinet; Price:$3-95; Days:n1-6
+s: Cutting,Backlog,Unavailable
+i: Cylinder key; Mortice key; Window lock key; Garage handle; Filing cabinet; Bike lock; Padlock spare; Meter box; Radiator bleed; Car blank; Postbox key; Caravan door
+
+@Stallfinder Eats|Food trucks, where they are today|Truck/Trucks|ranking|Preorder
+f: Food:s=Tacos,Noodles,Burgers,Sweets; From:$5-15; Rating:n70-98
+s: Parked,Moving,Closed
+i: Smoke Wagon; Noodle Barge; Little Taqueria; Crumb Van; Bao Bus; Fry Station; Sweet Axle; Curry Cart; Green Wheel; Waffle Rig; Kebab Keel; Scoop Scooter
+
+@Hobby Depot|Kits for a rainy weekend|Kit/Kits|gallery|Add
+f: Craft:s=Model,Needle,Paint,Electronics; Price:$8-95; Hours:n1-40
+s: In stock,Back order,Retired
+i: Balsa glider; Cross stitch fox; Acrylic pour; Line follower robot; Lighthouse model; Punch needle rug; Watercolour set; Crystal radio; Miniature greenhouse; Macrame hanger; Clay charms; Synth starter
+
+@Valet Curb|Car cleaned where it sits|Wash/Washes|gallery|Book
+f: Level:s=Exterior,Interior,Full,Detail; Price:$12-190; Minutes:n20-240
+s: Today,This week,Rain check
+i: Quick rinse; Hand wash and wax; Seat shampoo; Pet hair removal; Full valet; Engine bay; Headlight restore; Ceramic coat; Van deep clean; Child seat clean; Odour reset; Fleet bundle

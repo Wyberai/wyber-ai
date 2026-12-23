@@ -1,0 +1,129 @@
+@Breathcue|A minute of calm, on demand|Practice/Practices|board|Breathed
+f: Minutes:n1-15; Mood:s=Calm,Focus,Sleep,Reset
+s: Suggested,Started,Breathed
+i: Box breathing; Long exhale; Morning wake; Pre meeting; Wind down; Walking breath; Four seven eight; Desk pause; Commute calm; Anger cool; Exam nerves; Night return
+
+@Stepcrew|Team step challenge|Walker/Walkers|ranking|Synced
+f: Steps:n2000-24000; Team:s=Red,Blue,Green,Gold
+s: Joined,Walking,Synced
+i: Aisha; Ben; Carla; Dmitri; Esme; Farid; Gwen; Hiro; Ivy; Jamal; Kasia; Leo
+
+@Journal Jar|One line a day|Entry/Entries|timeline|Saved
+f: Date:d; Words:n4-140; Tone:s=Bright,Flat,Heavy,Curious
+s: Blank,Draft,Saved
+i: First snow; The interview; Dad called; New flat; Lost my keys; Lake swim; Quiet office; Big laugh; Missed the train; Planted bulbs; Old song; Late supper
+
+@Showtrack|Where you are in every series|Series/Series|gallery|Watched
+f: Episodes:n3-60; Service:s=Stream,Broadcast,Disc,Cinema
+s: Queued,Watching,Watched
+i: Lighthouse Nine; The Quiet Ward; Marrow Street; Orbit Diaries; Kitchen Wars; The Surveyor; Cold Harbour; Little Parliament; Night Shift Vets; Paper Empire; The Allotment; Signal Loss
+
+@Errand Stack|Group errands by street|Errand/Errands|board|Sorted
+f: Area:s=Centre,Retail park,Home,Work side; Minutes:n5-60
+s: Listed,On route,Sorted
+i: Post parcel; Return jeans; Collect glasses; Bank form; Buy bulbs; Dry cleaning; Key copy; Library hold; Chemist; Recycle batteries; Pay deposit; Pick up cake
+
+@Guitar Ten|Practice that moves forward|Drill/Drills|ranking|Practised
+f: Tempo:n50-180; Skill:s=Chords,Scales,Rhythm,Songs
+s: New,Shaky,Practised
+i: Open chord changes; Minor pentatonic; Down up strum; Barre F; Travis picking; Palm muting; Major scale; Riff study; Arpeggios; Hammer ons; Blues shuffle; Full song run
+
+@Stitchcount|Rows and patterns in hand|Project/Projects|gallery|Finished
+f: Rows:n10-400; Craft:s=Knit,Crochet,Cross stitch,Quilt
+s: Planned,On hooks,Finished
+i: Moss stitch scarf; Granny blanket; Fox sampler; Log cabin quilt; Baby cardigan; Market bag; Cable socks; Wall hanging; Amigurumi whale; Winter hat; Table runner; Cushion cover
+
+@Seedcalendar|Sow at the right week|Sowing/Sowings|calendar|Sown
+f: Date:d; Bed:s=One,Two,Three,Pots; Seeds:n5-120
+s: Planned,Due,Sown
+i: Broad beans; Early carrots; Beetroot; Peas; Spring onions; Rocket; Parsnips; Kale; Courgettes; French beans; Leeks; Winter lettuce
+
+@Fuelbook|What the car really costs|Fill/Fills|ranking|Logged
+f: Cost:$15-140; Date:d; Fuel:s=Petrol,Diesel,Electric,Hybrid
+s: Pending,Checked,Logged
+i: Motorway services; Supermarket pumps; Home charge; Coast trip; Work run; Village garage; Airport road; Night fill; Rapid charger; Moving day; Holiday top up; School week
+
+@Fridgefirst|Eat it before it turns|Food/Foods|calendar|Eaten
+f: Use by:d; Shelf:s=Fridge,Freezer,Pantry,Bowl
+s: Fresh,Use soon,Eaten
+i: Spinach bag; Greek yoghurt; Cooked rice; Half lemon; Chicken thighs; Ripe bananas; Soft tomatoes; Cream; Tofu block; Berries; Leftover curry; Cheese end
+
+@Meditrail|Streaks of stillness|Sit/Sits|timeline|Sat
+f: Date:d; Minutes:n3-45; Style:s=Guided,Silent,Walking,Body scan
+s: Planned,Skipped,Sat
+i: Dawn sit; Lunch pause; Evening scan; Garden walk; Weekend long; Train sit; Before bed; After run; Candle focus; Rain listening; Group sit; Short reset
+
+@Swimlap|Lengths and strokes logged|Swim/Swims|ranking|Swum
+f: Lengths:n10-120; Stroke:s=Free,Breast,Back,Fly
+s: Planned,In pool,Swum
+i: Monday drills; Tuesday distance; Thursday sprints; Saturday open water; Sunday easy; Kick set; Pull set; Time trial; Technique hour; Cold dip; Masters night; Recovery float
+
+@Outfit Rota|Wear what you own|Outfit/Outfits|gallery|Worn
+f: Worn count:n0-30; Season:s=Spring,Summer,Autumn,Winter
+s: Idea,Laid out,Worn
+i: Navy and linen; Green jumper; Interview look; Rain walk; Summer wedding; Studio black; Denim double; Sunday soft; Red scarf; Cycling kit; Dinner date; Office easy
+
+@Allowance Run|Jobs that pay the kids|Job/Jobs|ranking|Paid
+f: Pay:$1-15; Child:p; Kind:s=Indoor,Outdoor,Pet,Study
+s: Open,Claimed,Paid
+i: Wash the car; Rake leaves; Clean hutch; Reading hour; Fold laundry; Sweep path; Empty dishwasher; Feed fish; Tidy shed; Polish shoes; Weed border; Sort socks
+
+@Medals Race|Training toward the start line|Week/Weeks|calendar|Completed
+f: Week start:d; Distance km:n10-90; Phase:s=Base,Build,Peak,Taper
+s: Ahead,Underway,Completed
+i: Week one; Week two; Week three; Week four; Week five; Week six; Week seven; Week eight; Week nine; Week ten; Week eleven; Race week
+
+@Postcard Places|Pins you want to reach|Place/Places|gallery|Visited
+f: Days:n1-14; Continent:s=Europe,Asia,Africa,Americas
+s: Dreaming,Booked,Visited
+i: Faroe cliffs; Kyoto temples; Atlas villages; Andean lakes; Lofoten huts; Luang Prabang; Zanzibar coast; Oaxaca markets; Dolomite path; Jeju trails; Skeleton coast; Patagonia ice
+
+@Nightfeed|Who fed and when|Feed/Feeds|timeline|Fed
+f: Date:d; Millilitres:n30-240; By:p
+s: Due,Warming,Fed
+i: Midnight; Two o'clock; Four o'clock; Early morning; Breakfast; Mid morning; Noon; Mid afternoon; Teatime; Evening; Dream feed; Extra
+
+@Gymslot|Book the rack before you leave|Slot/Slots|spaces|Checked in
+f: Minutes:n30-90; Kit:s=Rack,Platform,Bench,Cable
+s: Free,Held,Checked in
+i: Rack 1; Rack 2; Rack 3; Platform A; Platform B; Bench 1; Bench 2; Bench 3; Cable 1; Cable 2; Sled lane; Stretch bay
+
+@Lostfound Local|Reunite things with people|Item/Items|gallery|Returned
+f: Days open:n0-60; Where:s=Bus,Park,School,Station
+s: Reported,Matched,Returned
+i: Blue backpack; Grey cat; House keys; Reading glasses; Teddy bear; Black umbrella; Wallet; Bike helmet; Violin case; Red glove; Camera; Lunch box
+
+@Quitline Coach|Count the days you did not|Day/Days|calendar|Held firm
+f: Date:d; Craving:n0-10; Trigger:s=Stress,Coffee,Social,Boredom
+s: Today,Wobbled,Held firm
+i: Day one; Day two; Day three; Day four; Day five; Day six; Day seven; Day eight; Day nine; Day ten; Day eleven; Day twelve
+
+@Ringside Scores|Judge the rounds yourself|Round/Rounds|table|Scored
+f: Points:n7-10; Corner:s=Red,Blue,Even,Stopped
+s: Upcoming,Live,Scored
+i: Round one; Round two; Round three; Round four; Round five; Round six; Round seven; Round eight; Round nine; Round ten; Round eleven; Round twelve
+
+@Chess Study|Openings you can trust|Line/Lines|ranking|Known
+f: Win percent:n30-75; Side:s=White,Black,Both,Endgame
+s: Learning,Testing,Known
+i: Italian main; Sicilian dragon; French advance; London setup; Caro classical; Queen's gambit; King's Indian; Ruy Berlin; Scandinavian; English four knights; Rook endings; Pawn races
+
+@Surfcheck|Sessions and the swell that day|Surf/Surfs|gallery|Surfed
+f: Wave feet:n1-12; Beach:s=North bay,Reef,Point,Cove; Date:d
+s: Watching,Going,Surfed
+i: Dawn glass; Offshore morning; Evening longboard; Winter overhead; Lunch dash; High tide mush; Cove peeler; Reef first time; Storm swell; Sunset slide; Club meet; Cold one
+
+@Prayer Times Circle|Gather your community|Gathering/Gatherings|calendar|Attended
+f: Date:d; Kind:s=Morning,Evening,Study,Service; People:n4-120
+s: Announced,Today,Attended
+i: Sunrise gathering; Midweek study; Friday service; Youth evening; Choir prayer; Newcomer tea; Quiet hour; Family service; Festival eve; Community meal; Memorial; Sunday school
+
+@Cube Timer|Shave seconds off your solve|Solve/Solves|ranking|Saved
+f: Seconds:n8-95; Event:s=Three,Two,Four,One handed
+s: Scramble,Solving,Saved
+i: Solve 1; Solve 2; Solve 3; Solve 4; Solve 5; Solve 6; Solve 7; Solve 8; Solve 9; Solve 10; Solve 11; Solve 12
+
+@Kitcheck Dive|Gear checked before the water|Check/Checks|board|Passed
+f: Pressure bar:n50-240; Group:s=Air,Mask,Weights,Computer
+s: Unchecked,Fix,Passed
+i: Cylinder one; Cylinder two; Primary regulator; Backup regulator; Inflator hose; Weight pockets; Mask strap; Fins; Dive computer; Surface marker; Torch; Knife

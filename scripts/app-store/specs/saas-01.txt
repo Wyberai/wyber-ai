@@ -1,0 +1,9 @@
+@Slotwise|Every chair, every hour|Booking/Bookings|calendar
+f: Client:p; Service:s=Cut,Colour,Blow-dry,Treatment; Date:d; Price:$25-180
+s: Requested,Confirmed,In chair,Done
+i: Root touch-up; Balayage refresh; Skin fade; Bridal trial; Fringe trim; Keratin smooth; Gloss and tone; Beard shape; Curly cut; Colour correction; Kids cut; Scalp treatment
+
+@Dealtide|A pipeline you can read at a glance|Deal/Deals|board
+f: Owner:p; Source:s=Referral,Website,Event,Outbound; Close date:d; Value:$800-48000
+s: Lead,Qualified,Proposal,Negotiation,Won
+i: Northwind fit-out; Harbor clinic rollout; Juniper annual plan; Cobalt pilot; Fern and Co renewal; Ridgeway training; Lumen lighting order; Orchard group licence; Tidewater retainer; Maple schools tender; Quarry safety audit; Basil cafe chain
