@@ -6222,5 +6222,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Guided audio; the bell needs the screen open; no app store packages."
+ },
+ "swimlap": {
+  "shots": [
+   {
+    "file": "swimlap-1.jpg",
+    "label": "Pool"
+   },
+   {
+    "file": "swimlap-2.jpg",
+    "label": "Log"
+   },
+   {
+    "file": "swimlap-3.jpg",
+    "label": "Bests"
+   }
+  ],
+  "port": 3265,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Sets logged at the poolside.",
+   "Pace per 100 and freestyle bests.",
+   "Weekly goal and export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Watch or lap sensor tracking; no app store packages."
+ },
+ "outfit-rota": {
+  "shots": [
+   {
+    "file": "outfit-rota-1.jpg",
+    "label": "Week"
+   },
+   {
+    "file": "outfit-rota-2.jpg",
+    "label": "Clothes"
+   },
+   {
+    "file": "outfit-rota-3.jpg",
+    "label": "Outfits"
+   }
+  ],
+  "port": 3266,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Pieces with photos; outfits from them.",
+   "Fills the week without repeats.",
+   "Washing and neglected clothes tracked.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Automatic styling or weather feeds; no app store packages."
  }
 }
