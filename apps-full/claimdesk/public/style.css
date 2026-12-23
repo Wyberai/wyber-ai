@@ -1,0 +1,12 @@
+/* Harbour office: navy ink, manila files and a brass stamp. */
+:root { --bg: #e9edf2; --card: #fff; --ink: #132238; --soft: #5a6a80; --line: #d3dbe6; --accent: #1b4a7a; --accent-ink: #fff; --good: #1b7550; --bad: #b02a37; --warn: #8d5d00; --r: 7px; --font: 'Segoe UI', system-ui, sans-serif; --display: Cambria, Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0b1420; --card: #132133; --ink: #e8eff8; --soft: #94a8c2; --line: #25384f; --accent: #7fb6ee; --accent-ink: #07223d; --good: #70d4a4; --bad: #ff8d97; --warn: #ebbd5f; } }
+.flow { display: grid; grid-template-columns: repeat(4, minmax(170px, 1fr)); gap: .8rem; overflow-x: auto; align-items: start; }
+.flow section { display: grid; gap: .9rem; } .flow h3 { display: flex; justify-content: space-between; text-transform: capitalize; border-bottom: 2px solid var(--accent); } .flow h3 em { font-style: normal; color: var(--soft); }
+.file { position: relative; display: grid; gap: .25rem; justify-items: start; text-align: left; margin-top: .5rem; background: linear-gradient(#f3e4bd, #ecd9a6); color: #33270d; border: 0; border-radius: 0 7px 7px 7px; animation: file .4s both; }
+.file::before { content: ''; position: absolute; top: -9px; left: 0; width: 45%; height: 10px; background: #f3e4bd; border-radius: 7px 7px 0 0; }
+.file .badge { background: #fff9; }
+.docs { list-style: none; padding: 0; } .docs li { display: flex; justify-content: space-between; padding: .35rem 0; border-bottom: 1px solid var(--line); } .docs li.in > span::before { content: '✓ '; color: var(--good); font-weight: 700; }
+.track { display: flex; gap: 4px; list-style: none; padding: 0; } .track li { flex: 1; text-align: center; font-size: .75rem; padding-top: .3rem; border-top: 6px solid var(--line); } .track li.done { border-color: var(--accent); }
+blockquote { margin: 0; border-left: 3px solid var(--accent); padding-left: .8rem; }
+@keyframes file { from { transform: translateX(-14px); opacity: 0; } }

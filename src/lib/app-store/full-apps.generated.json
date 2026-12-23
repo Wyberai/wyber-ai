@@ -910,5 +910,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card terminal or receipt printer link, sending text messages, delivery rounds."
+ },
+ "eventmill": {
+  "shots": [
+   {
+    "file": "eventmill-1.jpg",
+    "label": "Calendar"
+   },
+   {
+    "file": "eventmill-2.jpg",
+    "label": "Money"
+   },
+   {
+    "file": "eventmill-3.jpg",
+    "label": "Enquiry page"
+   }
+  ],
+  "port": 3037,
+  "features": [
+   "Public enquiry page and a month calendar.",
+   "Rooms that cannot be double-booked, with time to turn them round.",
+   "Priced proposals the client accepts; the deposit confirms the date.",
+   "A timed run of show to tick off on the day.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking card payments, sending email, legal e-signature, ticket sales."
+ },
+ "claimdesk": {
+  "shots": [
+   {
+    "file": "claimdesk-1.jpg",
+    "label": "Claims"
+   },
+   {
+    "file": "claimdesk-2.jpg",
+    "label": "Policies"
+   },
+   {
+    "file": "claimdesk-3.jpg",
+    "label": "Exposure"
+   }
+  ],
+  "port": 3038,
+  "features": [
+   "Cover and dates checked when a claim is notified, online or by phone.",
+   "Documents tracked, with a private page for the policyholder.",
+   "Excess and remaining cover applied; larger amounts need a manager.",
+   "A trail of every step, and reserves by type.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Making payments, fraud scoring, regulatory reporting, sending email."
  }
 }
