@@ -1,0 +1,9 @@
+/* Workshop steel, hazard tape and parts bins that slide out. */
+:root { --bg: #1c1e1d; --card: #272a29; --ink: #f0f2ee; --soft: #9fa59e; --line: #3c413f; --accent: #ffc400; --accent-ink: #221a00; --good: #7ad98a; --bad: #ff7d6e; --warn: #ffb347; --r: 3px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bahnschrift Condensed', 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #e8e9e4; --card: #fff; --ink: #191c1a; --soft: #535a54; --line: #cbcfc7; --accent: #7a5a00; --accent-ink: #fff; --good: #1a6e33; --bad: #ab2a1b; --warn: #8a4f00; } }
+body::before { content: ''; display: block; height: 10px; background: repeating-linear-gradient(-45deg, #ffc400 0 16px, #111 16px 32px); background-size: 45px 100%; animation: tape 1.6s linear infinite; }
+h1, h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; } h1 { font-size: 3rem; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+.bin { background: var(--card); border: 2px solid var(--line); border-top: 10px solid var(--accent); padding: .9rem; animation: slide .55s cubic-bezier(.2,1.2,.4,1) both; animation-delay: calc(var(--i) * .08s); }
+.sku { font: 700 1.25rem 'Consolas', monospace; letter-spacing: .08em; border-bottom: 2px dashed var(--line); }
+@keyframes tape { to { background-position: 45px 0; } } @keyframes slide { from { translate: -50px 0; opacity: 0; } }
