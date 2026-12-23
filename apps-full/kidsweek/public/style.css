@@ -1,0 +1,9 @@
+/* Summer sky, chunky buttons and balloons that rise. */
+:root { --bg: #e8f6ff; --card: #fff; --ink: #16324a; --soft: #52687c; --line: #cde5f5; --accent: #6b32c9; --accent-ink: #fff; --good: #1d7a3c; --bad: #b52a2a; --warn: #875200; --r: 22px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Comic Neue', 'Segoe Print', 'Trebuchet MS', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e1b2b; --card: #192b40; --ink: #ecf6ff; --soft: #a3bbd0; --line: #2c4461; --accent: #c4a2ff; --accent-ink: #22004d; --good: #86dfa0; --bad: #ff9292; --warn: #f4c25c; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.4rem; text-align: center; }
+.sky { position: relative; height: 130px; overflow: hidden; } .sky i { position: absolute; bottom: -70px; left: calc(var(--i) * 20% + 7%); width: 40px; height: 50px; border-radius: 50%; background: var(--c); animation: rise 7s ease-in infinite; animation-delay: calc(var(--i) * -1.4s); } .sky i::after { content: ''; position: absolute; left: 19px; top: 50px; width: 2px; height: 30px; background: var(--soft); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1rem; } .camp { border-bottom: 8px solid var(--line); }
+.days { display: flex; flex-wrap: wrap; gap: .3rem; } .days span { display: grid; place-items: center; min-width: 46px; padding: .2rem; border-radius: 12px; background: color-mix(in srgb, var(--good) 16%, transparent); font-size: .75rem; } .days b { font-size: 1.2rem; } .days .few { background: color-mix(in srgb, var(--warn) 22%, transparent); } .days .none { background: color-mix(in srgb, var(--bad) 20%, transparent); }
+@keyframes rise { to { translate: 0 -230px; rotate: 8deg; } }
+@media print { nav, button, a, input { display: none; } }

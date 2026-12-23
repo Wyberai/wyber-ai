@@ -3081,5 +3081,47 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, delivery, ID verification services. Check your local alcohol licensing rules before selling."
+ },
+ "costume-attic": {
+  "shots": [
+   {
+    "file": "costume-attic-1.jpg",
+    "label": "Rail"
+   },
+   {
+    "file": "costume-attic-2.jpg",
+    "label": "Desk"
+   }
+  ],
+  "port": 3136,
+  "features": [
+   "Looks made of counted pieces.",
+   "Dates that leave cleaning time between hires.",
+   "Returns checked piece by piece; deposit worked out.",
+   "Nothing goes out incomplete or unwashed.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or holding deposits."
+ },
+ "kidsweek": {
+  "shots": [
+   {
+    "file": "kidsweek-1.jpg",
+    "label": "Camps"
+   },
+   {
+    "file": "kidsweek-2.jpg",
+    "label": "Register"
+   }
+  ],
+  "port": 3137,
+  "features": [
+   "Places shown for every day; waiting list moves up.",
+   "Family page with children, medical notes and collectors.",
+   "Sibling discount and what is owing.",
+   "Register: sign in, and out only to a named person.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, childcare vouchers. You remain responsible for safeguarding and registration rules."
  }
 }
