@@ -4147,5 +4147,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, courier booking."
+ },
+ "errandly": {
+  "shots": [
+   {
+    "file": "errandly-1.jpg",
+    "label": "Board"
+   },
+   {
+    "file": "errandly-2.jpg",
+    "label": "Jobs"
+   },
+   {
+    "file": "errandly-3.jpg",
+    "label": "Runners"
+   }
+  ],
+  "port": 3183,
+  "features": [
+   "Checked runners take one job at a time.",
+   "A four digit code proves it was done.",
+   "Stale claims return to the board.",
+   "Shopping money, ratings, fees and disputes.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, identity or background checks, live tracking."
+ },
+ "charge-spot": {
+  "shots": [
+   {
+    "file": "charge-spot-1.jpg",
+    "label": "Find"
+   },
+   {
+    "file": "charge-spot-2.jpg",
+    "label": "Chargers"
+   },
+   {
+    "file": "charge-spot-3.jpg",
+    "label": "Sessions"
+   }
+  ],
+  "port": 3182,
+  "features": [
+   "Slots by road and plug, no double booking.",
+   "Start with a code; unused slots lapse.",
+   "Energy checked against charger power; overstay fee.",
+   "Fault reports cancel and tell drivers; host earnings.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Talking to charger hardware, card payments, maps."
  }
 }

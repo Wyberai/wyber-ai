@@ -1,0 +1,7 @@
+/* Sunshine yellow, ink black and a runner who never stops. */
+:root { --bg: #fff8dc; --card: #fffef6; --ink: #1e1a08; --soft: #6a6244; --line: #f0e3a8; --accent: #1e1a08; --accent-ink: #ffdd33; --good: #22682f; --bad: #ac2634; --warn: #7a5000; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17150a; --card: #262212; --ink: #fdf6d5; --soft: #bfb58c; --line: #453e1e; --accent: #ffd91f; --accent-ink: #2a2400; --good: #9bdfa0; --bad: #ff8e97; --warn: #f2c04e; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.4rem; text-align: center; letter-spacing: -.03em; }
+.dash { position: relative; height: 72px; overflow: hidden; border-bottom: 4px dashed var(--ink); } .dash span { position: absolute; top: 6px; font-size: 2.8rem; animation: sprint 4s linear infinite; } .dash i { position: absolute; left: 0; right: 0; bottom: 6px; height: 4px; background: repeating-linear-gradient(90deg, var(--soft) 0 12px, #0000 12px 46px); animation: road .5s linear infinite; }
+.jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .price { font-size: 1.8rem; font-family: var(--display); } .code { font: 700 3rem/1.2 ui-monospace, Consolas, monospace; letter-spacing: .3em; text-align: center; }
+@keyframes sprint { from { left: 100%; } to { left: -50px; } } @keyframes road { to { background-position: 46px 0; } }

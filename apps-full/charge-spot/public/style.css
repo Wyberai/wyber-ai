@@ -1,0 +1,7 @@
+/* Deep navy, electric lime and current running down the cable. */
+:root { --bg: #eff5f7; --card: #fff; --ink: #0c2435; --soft: #526c7d; --line: #d4e3ea; --accent: #3f6b00; --accent-ink: #fff; --good: #2a6b33; --bad: #ad2a38; --warn: #805100; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Black', 'Arial Black', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #08131f; --card: #102232; --ink: #eaf6fb; --soft: #99b4c5; --line: #223c51; --accent: #c4f542; --accent-ink: #1d2b00; --good: #9be3a0; --bad: #ff8d97; --warn: #f0bf55; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3rem; text-align: center; }
+.cable { position: relative; height: 70px; overflow: hidden; } .cable i { position: absolute; left: 0; right: 0; top: 32px; height: 6px; background: repeating-linear-gradient(90deg, var(--accent) 0 18px, var(--line) 18px 40px); animation: flow .8s linear infinite; } .cable span { position: absolute; left: calc(50% - 28px); top: 4px; width: 56px; height: 56px; line-height: 56px; text-align: center; font-size: 1.8rem; border-radius: 50%; background: var(--card); border: 3px solid var(--accent); }
+.spots { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .card.live { border-color: var(--good); } .code { font: 700 3rem/1 ui-monospace, Consolas, monospace; letter-spacing: .3em; text-align: center; color: var(--accent); }
+@keyframes flow { to { background-position: 40px 0; } }
