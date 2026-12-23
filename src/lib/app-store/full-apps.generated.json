@@ -7622,5 +7622,230 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or safeguarding records."
+ },
+ "bramblewood-dog-stay": {
+  "shots": [
+   {
+    "file": "bramblewood-dog-stay-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "bramblewood-dog-stay-2.jpg",
+    "label": "House"
+   },
+   {
+    "file": "bramblewood-dog-stay-3.jpg",
+    "label": "Dogs"
+   }
+  ],
+  "port": 3321,
+  "features": [
+   "Meet first, then ask for dates.",
+   "Never more than four dogs.",
+   "Vaccination dates checked against the stay.",
+   "Daily notes and photos home.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or boarding licence records."
+ },
+ "meridian-solar": {
+  "shots": [
+   {
+    "file": "meridian-solar-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "meridian-solar-2.jpg",
+    "label": "Surveys"
+   },
+   {
+    "file": "meridian-solar-3.jpg",
+    "label": "Installs"
+   }
+  ],
+  "port": 3323,
+  "features": [
+   "Estimate with its assumptions shown.",
+   "Survey, proposal or a plain no.",
+   "Installation milestones.",
+   "Monthly output against the promise.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "An engineering design or a financial guarantee."
+ },
+ "hollowbrook-brewery": {
+  "shots": [
+   {
+    "file": "hollowbrook-brewery-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "hollowbrook-brewery-2.jpg",
+    "label": "Tanks"
+   },
+   {
+    "file": "hollowbrook-brewery-3.jpg",
+    "label": "Bar"
+   }
+  ],
+  "port": 3324,
+  "features": [
+   "Tank by tank brew log with strength.",
+   "Only packaged beer goes on sale.",
+   "Collect-from-brewery orders.",
+   "Friday to Sunday tasting seats.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, duty returns or age verification beyond a declaration."
+ },
+ "stonebridge-tutoring": {
+  "shots": [
+   {
+    "file": "stonebridge-tutoring-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "stonebridge-tutoring-2.jpg",
+    "label": "Matching"
+   },
+   {
+    "file": "stonebridge-tutoring-3.jpg",
+    "label": "Learners"
+   }
+  ],
+  "port": 3326,
+  "features": [
+   "Assessment booking.",
+   "Teacher matched by subject, stage and time.",
+   "Session log with confidence.",
+   "Monthly note the parent sees when sent.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, safeguarding records or background checks."
+ },
+ "redwing-bicycles": {
+  "shots": [
+   {
+    "file": "redwing-bicycles-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "redwing-bicycles-2.jpg",
+    "label": "Bench"
+   },
+   {
+    "file": "redwing-bicycles-3.jpg",
+    "label": "Prices"
+   }
+  ],
+  "port": 3327,
+  "features": [
+   "Books by the hours a day holds.",
+   "Asks before any extra work.",
+   "A page for each bike with the running total.",
+   "Editable prices.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or parts stock."
+ },
+ "ashgrove-funeral-care": {
+  "shots": [
+   {
+    "file": "ashgrove-funeral-care-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "ashgrove-funeral-care-2.jpg",
+    "label": "Calls"
+   },
+   {
+    "file": "ashgrove-funeral-care-3.jpg",
+    "label": "Families"
+   }
+  ],
+  "port": 3328,
+  "features": [
+   "Call-back requests, urgent ones first.",
+   "Itemised estimate from printed prices.",
+   "Chapel never double booked.",
+   "Family approves wording before print.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Payments, legal registration or regulated funeral plans."
+ },
+ "pebblecove-surf-school": {
+  "shots": [
+   {
+    "file": "pebblecove-surf-school-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "pebblecove-surf-school-2.jpg",
+    "label": "Beach"
+   },
+   {
+    "file": "pebblecove-surf-school-3.jpg",
+    "label": "Tides"
+   }
+  ],
+  "port": 3329,
+  "features": [
+   "Sessions set around the tide.",
+   "Coach ratios never exceeded.",
+   "Wetsuits counted by size.",
+   "Call off a rough day and tell everyone.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, tide forecasts or safeguarding records."
+ },
+ "willowmere-spa": {
+  "shots": [
+   {
+    "file": "willowmere-spa-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "willowmere-spa-2.jpg",
+    "label": "Diary"
+   },
+   {
+    "file": "willowmere-spa-3.jpg",
+    "label": "Vouchers"
+   }
+  ],
+  "port": 3325,
+  "features": [
+   "Times only when therapist and room are free.",
+   "Pregnancy limits what can be booked.",
+   "Gift vouchers with a balance.",
+   "48 hour cancellation.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or a full medical consultation record."
+ },
+ "cobblestone-tours": {
+  "shots": [
+   {
+    "file": "cobblestone-tours-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "cobblestone-tours-2.jpg",
+    "label": "Fountain"
+   },
+   {
+    "file": "cobblestone-tours-3.jpg",
+    "label": "Walks"
+   }
+  ],
+  "port": 3322,
+  "features": [
+   "Dated walks with twelve places.",
+   "Ticket code checked at the meeting point.",
+   "Call a walk off and tell everyone.",
+   "Reviews from people who walked.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or refunds."
  }
 }
