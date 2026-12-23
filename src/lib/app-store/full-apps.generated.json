@@ -4197,5 +4197,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Talking to charger hardware, card payments, maps."
+ },
+ "stitchbay-workshop": {
+  "shots": [
+   {
+    "file": "stitchbay-workshop-1.jpg",
+    "label": "Benches"
+   },
+   {
+    "file": "stitchbay-workshop-2.jpg",
+    "label": "Studio"
+   },
+   {
+    "file": "stitchbay-workshop-3.jpg",
+    "label": "Members"
+   }
+  ],
+  "port": 3184,
+  "features": [
+   "Three sessions a day, no double booking.",
+   "Passes, credits and a notice period.",
+   "Induction needed for heavier machines.",
+   "Faults refund bookings; service reminders.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, door access."
+ },
+ "kettlewell-teas": {
+  "shots": [
+   {
+    "file": "kettlewell-teas-1.jpg",
+    "label": "Shop"
+   },
+   {
+    "file": "kettlewell-teas-2.jpg",
+    "label": "Orders"
+   },
+   {
+    "file": "kettlewell-teas-3.jpg",
+    "label": "Stock"
+   }
+  ],
+  "port": 3185,
+  "features": [
+   "Stock by weight and lot, oldest first.",
+   "Pouch sizes, basket and free postage.",
+   "Subscriptions that renew themselves.",
+   "Tasting notes, brew timer and ratings.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, courier labels, food labelling rules."
  }
 }

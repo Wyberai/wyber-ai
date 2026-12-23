@@ -1,0 +1,7 @@
+/* Celadon glaze, deep leaf green and slow steam. */
+:root { --bg: #eef4ee; --card: #fbfdfa; --ink: #13301f; --soft: #516c5b; --line: #d5e5d8; --accent: #1f5c3a; --accent-ink: #fff; --good: #25683a; --bad: #a92d32; --warn: #7d5300; --r: 24px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Palatino Linotype', 'Book Antiqua', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c1a12; --card: #15281d; --ink: #eaf7ee; --soft: #9fbcaa; --line: #2a4534; --accent: #8fd4a8; --accent-ink: #06291a; --good: #9fe0ab; --bad: #ff928f; --warn: #eec058; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.2rem; text-align: center; }
+.brew { position: relative; height: 120px; width: 150px; margin: 0 auto; } .brew span { position: absolute; left: 38px; bottom: 0; font-size: 4rem; } .brew i { position: absolute; bottom: 70px; left: 56px; width: 24px; height: 34px; border-left: 3px solid var(--soft); border-radius: 50%; opacity: 0; animation: steam 3.6s ease-in-out infinite; } .brew i:nth-of-type(2) { left: 78px; animation-delay: 1.8s; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+@keyframes steam { 30% { opacity: .7; } to { translate: 6px -40px; opacity: 0; scale: 1.5; } }
