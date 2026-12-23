@@ -1,0 +1,6 @@
+/* Deep-water navy with a high-visibility cyan; bubbles rising. */
+:root { --bg: #eef5f9; --card: #fff; --ink: #061f33; --soft: #456075; --line: #d3e4ee; --accent: #005f87; --accent-ink: #fff; --good: #1e6a3d; --bad: #b02a2a; --warn: #795000; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bahnschrift', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #020f1a; --card: #082033; --ink: #e2f4ff; --soft: #8db4cc; --line: #123650; --accent: #3fd0ff; --accent-ink: #002e42; --good: #8fdcae; --bad: #ff948f; --warn: #eabd4d; } }
+.deep { position: relative; height: 100px; overflow: hidden; border-radius: var(--r); background: linear-gradient(#1188bb, #032a45); } .deep i { position: absolute; bottom: -12px; width: 9px; height: 9px; border: 1.5px solid #cdeeff; border-radius: 50%; animation: bubble 3.2s ease-in calc(var(--i) * .43s) infinite; } .deep span { position: absolute; left: 44%; top: 30px; font-size: 2.2rem; animation: hover 3s ease-in-out infinite alternate; }
+.point { border-top: 1px solid var(--line); padding: 6px 0; }
+@keyframes bubble { to { translate: 6px -118px; scale: 1.7; opacity: 0; } } @keyframes hover { to { translate: 0 8px; } }

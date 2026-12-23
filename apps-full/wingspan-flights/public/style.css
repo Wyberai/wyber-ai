@@ -1,0 +1,5 @@
+/* Cockpit slate with an artificial horizon that banks and levels. */
+:root { --bg: #eef1f5; --card: #fff; --ink: #141f2e; --soft: #505f73; --line: #dae1ea; --accent: #20508f; --accent-ink: #fff; --good: #22683c; --bad: #a92e2e; --warn: #775000; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bahnschrift', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0b1018; --card: #161e2a; --ink: #e8eef8; --soft: #9badc4; --line: #273446; --accent: #7fb3ff; --accent-ink: #06234d; --good: #97d8a9; --bad: #ff9692; --warn: #eabd4d; } }
+.horizon { position: relative; width: 120px; height: 120px; margin: 2px auto; border-radius: 50%; overflow: hidden; border: 5px solid #3a434f; } .ball { position: absolute; inset: -30px; background: linear-gradient(#4aa3e0 0 49%, #fff 49% 51%, #8a5a2e 51%); animation: bank 7s ease-in-out infinite; } .horizon b { position: absolute; left: 25px; right: 25px; top: 53px; height: 4px; background: #ffc400; }
+@keyframes bank { 0%, 100% { rotate: 0deg; } 25% { rotate: -18deg; translate: 0 6px; } 70% { rotate: 14deg; translate: 0 -6px; } }

@@ -1,0 +1,5 @@
+/* Clinical white and calm teal-blue; a heartbeat trace drawing itself. */
+:root { --bg: #f2f6f8; --card: #fff; --ink: #102a36; --soft: #4b6674; --line: #dbe7ed; --accent: #045e75; --accent-ink: #fff; --good: #1d6a42; --bad: #ac2a33; --warn: #785000; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Semibold', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #08141a; --card: #10222b; --ink: #e6f3f8; --soft: #93b4c3; --line: #1f3a47; --accent: #5fd0e8; --accent-ink: #00333f; --good: #95dab4; --bad: #ff939c; --warn: #eabd4d; } }
+.ecg { width: 100%; height: 56px; } .ecg path { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 520; animation: trace 3s linear infinite; } .tickline { min-height: 36px; border-top: 1px solid var(--line); } summary { cursor: pointer; }
+@keyframes trace { from { stroke-dashoffset: 520; } 70%, to { stroke-dashoffset: 0; } }

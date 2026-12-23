@@ -6572,5 +6572,105 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Live forecast or tide data; no app store packages."
+ },
+ "kitcheck-dive": {
+  "shots": [
+   {
+    "file": "kitcheck-dive-1.jpg",
+    "label": "Checks"
+   },
+   {
+    "file": "kitcheck-dive-2.jpg",
+    "label": "Kit"
+   },
+   {
+    "file": "kitcheck-dive-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3279,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Buddy check done by the other diver.",
+   "Problems, low gas and overdue service block a pass.",
+   "Kit service dates and a record.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Dive planning or clearance to dive; no app store packages."
+ },
+ "hosepipe-log": {
+  "shots": [
+   {
+    "file": "hosepipe-log-1.jpg",
+    "label": "Jobs"
+   },
+   {
+    "file": "hosepipe-log-2.jpg",
+    "label": "Water"
+   },
+   {
+    "file": "hosepipe-log-3.jpg",
+    "label": "Year"
+   }
+  ],
+  "port": 3280,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Jobs that come round each year.",
+   "Which beds are thirsty; rain counts.",
+   "A shared garden list.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Weather feeds or plant identification; no app store packages."
+ },
+ "shiftmeds": {
+  "shots": [
+   {
+    "file": "shiftmeds-1.jpg",
+    "label": "Round"
+   },
+   {
+    "file": "shiftmeds-2.jpg",
+    "label": "History"
+   },
+   {
+    "file": "shiftmeds-3.jpg",
+    "label": "List"
+   }
+  ],
+  "port": 3281,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Checklist per bed number, no names.",
+   "Flags answered or handed to the next shift.",
+   "Signed record per shift.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A medical record or drug chart; get information governance approval before ward use; no app store packages."
+ },
+ "wingspan-flights": {
+  "shots": [
+   {
+    "file": "wingspan-flights-1.jpg",
+    "label": "Logbook"
+   },
+   {
+    "file": "wingspan-flights-2.jpg",
+    "label": "Log"
+   },
+   {
+    "file": "wingspan-flights-3.jpg",
+    "label": "Sign"
+   }
+  ],
+  "port": 3282,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Block times and running totals.",
+   "Recent-landing warnings.",
+   "Instructor signatures and export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "An approved official logbook or legal currency check; no app store packages."
  }
 }
