@@ -5472,5 +5472,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Veterinary advice, official movement filing, app store packages."
+ },
+ "cabcard": {
+  "shots": [
+   {
+    "file": "cabcard-1.jpg",
+    "label": "Shift"
+   },
+   {
+    "file": "cabcard-2.jpg",
+    "label": "Days"
+   },
+   {
+    "file": "cabcard-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3235,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Fares by cash, card or account; disputes.",
+   "Cash up against what the pouch should hold.",
+   "Net and hourly earnings, export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A taximeter, card payments, tax advice, app store packages."
+ },
+ "keywarden": {
+  "shots": [
+   {
+    "file": "keywarden-1.jpg",
+    "label": "Diary"
+   },
+   {
+    "file": "keywarden-2.jpg",
+    "label": "Visitor"
+   },
+   {
+    "file": "keywarden-3.jpg",
+    "label": "Again"
+   }
+  ],
+  "port": 3236,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Bookings with no double booking.",
+   "Who has which key, overdue ones flagged.",
+   "Visitor link and feedback per property.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Listings portals, calendar sync, app store packages."
  }
 }
