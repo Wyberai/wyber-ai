@@ -1,0 +1,7 @@
+/* Kraft paper and glass bins that pour full. */
+:root { --bg: #efe6d4; --card: #fbf7ee; --ink: #2b2a20; --soft: #6a6450; --line: #dccfb3; --accent: #3f6212; --accent-ink: #fff; --good: #2f6b25; --bad: #a92b1d; --warn: #7d4e00; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Courier New', Courier, monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b180f; --card: #292416; --ink: #f4ecd6; --soft: #b7ac8c; --line: #453d27; --accent: #b4d46a; --accent-ink: #1e2a03; --good: #a5d98d; --bad: #ff8e7c; --warn: #eebb55; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3rem; text-align: center; }
+.bins { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+.glass { position: relative; width: 82px; height: 118px; margin: 0 auto; border: 4px solid var(--soft); border-top-width: 10px; border-radius: 12px 12px 22px 22px; overflow: hidden; } .glass i { position: absolute; left: 0; right: 0; bottom: 0; height: var(--level); background: radial-gradient(#c8953f 3px, #0000 4px) 0 0 / 12px 11px, #a9782c; animation: pour 1.4s cubic-bezier(.3,.9,.3,1) both; } .glass i::before { content: ''; position: absolute; left: -20%; right: -20%; top: -5px; height: 10px; border-radius: 50%; background: #c8953f; animation: settle 1.8s ease-in-out infinite alternate; }
+@keyframes pour { from { height: 0; } } @keyframes settle { from { rotate: -3deg; } to { rotate: 3deg; } }
