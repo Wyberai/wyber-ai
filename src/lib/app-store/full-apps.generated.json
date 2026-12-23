@@ -3249,5 +3249,47 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, fire-risk data feeds, site licensing."
+ },
+ "bikeyard": {
+  "shots": [
+   {
+    "file": "bikeyard-1.jpg",
+    "label": "Bikes"
+   },
+   {
+    "file": "bikeyard-2.jpg",
+    "label": "Stand"
+   }
+  ],
+  "port": 3144,
+  "features": [
+   "Frame numbers checked against your stolen list.",
+   "Six-point stand checklist before sale or ride.",
+   "Test rides without clashes.",
+   "Receipt with frame number and a free first service.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, a national stolen-bike register lookup: you add entries yourself."
+ },
+ "charity-chest": {
+  "shots": [
+   {
+    "file": "charity-chest-1.jpg",
+    "label": "Window"
+   },
+   {
+    "file": "charity-chest-2.jpg",
+    "label": "Floor"
+   }
+  ],
+  "port": 3145,
+  "features": [
+   "Donors see what their things raised.",
+   "Coloured week tags, holds that lapse, stock rotation.",
+   "Takings, extra gifts and declared-donor totals.",
+   "What the month's sales have paid for.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or filing tax reclaims."
  }
 }
