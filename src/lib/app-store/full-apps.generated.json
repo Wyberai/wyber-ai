@@ -1106,5 +1106,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "HR system or account provisioning links, document signing, sending email."
+ },
+ "ordinance": {
+  "shots": [
+   {
+    "file": "ordinance-1.jpg",
+    "label": "Applications"
+   },
+   {
+    "file": "ordinance-2.jpg",
+    "label": "Permit types"
+   },
+   {
+    "file": "ordinance-3.jpg",
+    "label": "Public register"
+   }
+  ],
+  "port": 3045,
+  "features": [
+   "Apply online; the decision clock starts only when the documents are complete.",
+   "Deadlines that pause while you wait for information.",
+   "Public comment period that must close before a decision.",
+   "A public register without applicants' names.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Fee collection, mapping, legal decision wording, sending email."
+ },
+ "lotkeeper": {
+  "shots": [
+   {
+    "file": "lotkeeper-1.jpg",
+    "label": "Lots"
+   },
+   {
+    "file": "lotkeeper-2.jpg",
+    "label": "Consignors"
+   },
+   {
+    "file": "lotkeeper-3.jpg",
+    "label": "Public catalogue"
+   }
+  ],
+  "port": 3046,
+  "features": [
+   "Book items in with a receipt and catalogue them with a secret reserve.",
+   "Public catalogue with absentee bids.",
+   "Hammer, buyer's premium, seller commission and charges.",
+   "Sellers paid only after the buyer has paid, with a statement of their own.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Live online bidding, taking payments, photographs, tax handling."
  }
 }
