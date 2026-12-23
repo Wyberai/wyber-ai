@@ -1,5 +1,5 @@
 // Sample activity and screens for the store pictures.
-const screens = [['Family', '/', 'Skateboard'], ['Child', '/', 'Spare coins'], ['Me', 'Me⚙', 'home screen']]
+const screens = [['Family', '/', 'Skateboard'], ['Me', 'Me⚙', 'home screen'], ['Child', '/', 'Spare coins']]
 export default {
   async demo(api) {
     await api('/kids', 'POST', { name: 'Maya', weekly: 500 })
@@ -11,8 +11,7 @@ export default {
     await api(`/public/kid/${k2.token}/save`, 'POST', { goal: k2.goals[0].id, amount: 1500 })
     await api(`/public/kid/${k2.token}/job`, 'POST', { job: k2.jobs[0].id })
     // The child's own page is at their private link; the last picture returns home first.
-    screens[1][1] = `/?kid=${k2.token}`
-    screens.splice(2, 1, ['Family', '/', 'Walk the dog'])
+    screens[2][1] = `/?kid=${k2.token}`
   },
   screens,
 }

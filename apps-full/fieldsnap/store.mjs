@@ -15,14 +15,14 @@ function scene(wall, roof) {
   const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head.set([8, 2, 0, 0, 0], 8)
   return 'data:image/png;base64,' + Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]).toString('base64')
 }
-const screens = [['Jobs', '/', 'Roof repair'], ['Gallery', '/', 'completed'], ['Again', '/', 'Kitchen refit']]
+const screens = [['Jobs', '/', 'Roof repair'], ['Me', 'Me⚙', 'home screen'], ['Gallery', '/', 'completed']]
 export default {
   async demo(api) {
     const roof = await api('/jobs', 'POST', { name: 'Roof repair', address: '14 Orchard Lane', client: 'Mr Haines' })
     await api('/jobs', 'POST', { name: 'Kitchen refit', address: '3 Mill Court' })
     for (const [shot, caption, colour] of [['Before', 'Slipped tiles', [130, 110, 100]], ['During', 'Battens replaced', [176, 140, 96]], ['After', 'Retiled and pointed', [178, 70, 52]]]) await api(`/jobs/${roof.id}/photos`, 'POST', { shot, caption, data: scene([214, 196, 170], colour) })
     await api(`/jobs/${roof.id}/file`, 'POST', {})
-    screens[1][1] = `/?gallery=${(await api(`/jobs/${roof.id}`)).token}`
+    screens[2][1] = `/?gallery=${(await api(`/jobs/${roof.id}`)).token}`
   },
   screens,
 }

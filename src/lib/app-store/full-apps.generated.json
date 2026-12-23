@@ -5281,11 +5281,11 @@
    },
    {
     "file": "fieldsnap-2.jpg",
-    "label": "Gallery"
+    "label": "Me"
    },
    {
     "file": "fieldsnap-3.jpg",
-    "label": "Again"
+    "label": "Gallery"
    }
   ],
   "port": 3228,
@@ -5306,11 +5306,11 @@
    },
    {
     "file": "kidcoin-2.jpg",
-    "label": "Child"
+    "label": "Me"
    },
    {
     "file": "kidcoin-3.jpg",
-    "label": "Family"
+    "label": "Child"
    }
   ],
   "port": 3224,
@@ -5331,11 +5331,11 @@
    },
    {
     "file": "roundup-milk-2.jpg",
-    "label": "Customer"
+    "label": "Houses"
    },
    {
     "file": "roundup-milk-3.jpg",
-    "label": "Again"
+    "label": "Customer"
    }
   ],
   "port": 3229,
@@ -5406,11 +5406,11 @@
    },
    {
     "file": "chalkline-2.jpg",
-    "label": "Family"
+    "label": "Squad"
    },
    {
     "file": "chalkline-3.jpg",
-    "label": "Again"
+    "label": "Family"
    }
   ],
   "port": 3232,
@@ -5506,11 +5506,11 @@
    },
    {
     "file": "keywarden-2.jpg",
-    "label": "Visitor"
+    "label": "Homes"
    },
    {
     "file": "keywarden-3.jpg",
-    "label": "Again"
+    "label": "Visitor"
    }
   ],
   "port": 3236,
@@ -5522,5 +5522,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Listings portals, calendar sync, app store packages."
+ },
+ "snagit-list": {
+  "shots": [
+   {
+    "file": "snagit-list-1.jpg",
+    "label": "Log"
+   },
+   {
+    "file": "snagit-list-2.jpg",
+    "label": "List"
+   },
+   {
+    "file": "snagit-list-3.jpg",
+    "label": "Trade"
+   }
+  ],
+  "port": 3237,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Numbered faults by site and room.",
+   "Trades see and close their list from a link.",
+   "Fixes checked on site; handover report.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Photos on snags, drawings, app store packages."
+ },
+ "tipjar-tour": {
+  "shots": [
+   {
+    "file": "tipjar-tour-1.jpg",
+    "label": "Sets"
+   },
+   {
+    "file": "tipjar-tour-2.jpg",
+    "label": "Pays"
+   },
+   {
+    "file": "tipjar-tour-3.jpg",
+    "label": "Audience"
+   }
+  ],
+  "port": 3238,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Sets planned within each pitch's rules.",
+   "Songs logged live; hat counted after.",
+   "What pays per hour, and an audience page.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking tips by card, pitch permits, app store packages."
  }
 }

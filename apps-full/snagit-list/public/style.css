@@ -1,0 +1,5 @@
+/* Hazard tape, concrete grey and safety orange. */
+:root { --bg: #ecebe8; --card: #fdfdfc; --ink: #1e1d1a; --soft: #5e5b53; --line: #dad8d1; --accent: #a64200; --accent-ink: #fff; --good: #22693a; --bad: #ab2a22; --warn: #735100; --r: 4px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Franklin Gothic Medium', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161615; --card: #232320; --ink: #f1f0ea; --soft: #aeaba0; --line: #3c3b35; --accent: #ff8a1f; --accent-ink: #3a1900; --good: #9bd8a2; --bad: #ff9086; --warn: #e9bc4c; } }
+.tape { overflow: hidden; white-space: nowrap; background: repeating-linear-gradient(-45deg, #ffcf00 0 16px, #161616 16px 32px); padding: 8px 0; } .tape span { display: inline-block; background: #ffcf00; color: #161616; font-weight: 800; letter-spacing: .12em; animation: roll 14s linear infinite; }
+@keyframes roll { to { translate: -50% 0; } }

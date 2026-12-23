@@ -1,0 +1,6 @@
+/* Velvet plum, brass gold and notes drifting up. */
+:root { --bg: #f7f0f7; --card: #fff; --ink: #2a1030; --soft: #6a4d70; --line: #ead9ec; --accent: #7b1f6e; --accent-ink: #fff; --good: #246839; --bad: #a92d3a; --warn: #745000; --r: 18px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Georgia', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #160a18; --card: #27132a; --ink: #f8e9fa; --soft: #c4a3c9; --line: #452349; --accent: #f5c451; --accent-ink: #3a2800; --good: #9bd8a8; --bad: #ff949d; --warn: #e9bd54; } }
+.stage { position: relative; height: 110px; text-align: center; overflow: hidden; } .stage span { position: absolute; bottom: 4px; left: calc(50% - 28px); font-size: 3.4rem; animation: strum 1.1s ease-in-out infinite alternate; } .stage i { position: absolute; bottom: 30px; left: calc(30% + var(--i) * 13%); font-style: normal; font-size: 1.6rem; color: var(--accent); opacity: 0; animation: float 2.4s ease-out calc(var(--i) * .6s) infinite; }
+.hat { font: 700 2.6rem var(--display); margin: 0; }
+@keyframes strum { from { rotate: -6deg; } to { rotate: 6deg; } } @keyframes float { 20% { opacity: 1; } to { translate: 14px -80px; rotate: 20deg; opacity: 0; } }
