@@ -385,5 +385,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "File uploads (evidence is a note and a link), control libraries, sending email."
+ },
+ "sponsorgrid": {
+  "shots": [
+   {
+    "file": "sponsorgrid-1.jpg",
+    "label": "The grid"
+   },
+   {
+    "file": "sponsorgrid-2.jpg",
+    "label": "Pipeline"
+   },
+   {
+    "file": "sponsorgrid-3.jpg",
+    "label": "Prospectus"
+   }
+  ],
+  "port": 3016,
+  "features": [
+   "Packages with limited slots that cannot be oversold.",
+   "Pipeline from prospect to signed, with a goal bar and a slot wall.",
+   "Deliverables created on signing; sponsors send theirs through their own page.",
+   "Public prospectus with enquiries, payments and refunds.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Contracts and signatures, taking card payments, sending email."
+ },
+ "changedock": {
+  "shots": [
+   {
+    "file": "changedock-1.jpg",
+    "label": "Releases"
+   },
+   {
+    "file": "changedock-2.jpg",
+    "label": "Subscribers"
+   },
+   {
+    "file": "changedock-3.jpg",
+    "label": "Public changelog"
+   }
+  ],
+  "port": 3017,
+  "features": [
+   "Releases with typed changes and version numbers chosen for you.",
+   "Publish now or on a schedule; drafts stay private.",
+   "Public changelog with reactions, and email subscribers who confirm first.",
+   "Staff write, the owner publishes.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Sending the email (messages wait in the outbox), in-product popup widget, commit import."
+ },
+ "vendorfile": {
+  "shots": [
+   {
+    "file": "vendorfile-1.jpg",
+    "label": "Suppliers"
+   },
+   {
+    "file": "vendorfile-2.jpg",
+    "label": "Compare"
+   },
+   {
+    "file": "vendorfile-3.jpg",
+    "label": "Contracts"
+   }
+  ],
+  "port": 3018,
+  "features": [
+   "Suppliers upload their own certificates; expired ones block approval.",
+   "Offers scored with weights fixed up front; choosing against the score needs a reason.",
+   "Contracts with the date notice must be given by, including self-renewals.",
+   "Full activity trail.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "File uploads (a reference or link is stored), purchase orders, payments, reminder emails."
  }
 }

@@ -1,0 +1,8 @@
+/* Filing cabinet: manila and olive, each supplier a tabbed folder. */
+:root { --bg: #e9e7dc; --card: #fbf9ef; --ink: #25271b; --soft: #6a6d55; --line: #d0ccb4; --accent: #55631f; --accent-ink: #fff; --good: #2f7040; --bad: #a93a28; --warn: #8a5c00; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: Cambria, Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #16170f; --card: #212317; --ink: #efeedc; --soft: #a5a78b; --line: #393c28; --accent: #c3d36e; --accent-ink: #202608; --good: #8ed39a; --bad: #f49080; --warn: #e8bd5e; } }
+.folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2rem .9rem; padding-top: 1.4rem; }
+.folder { position: relative; display: grid; gap: .45rem; justify-items: start; text-align: left; padding: 1.1rem; border-radius: 0 var(--r) var(--r) var(--r); animation: rise .35s both; }
+.folder::before { content: attr(data-tab); position: absolute; left: -1px; bottom: 100%; background: var(--card); border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; padding: .2rem .8rem; font-size: .72rem; color: var(--soft); }
+.folder:hover { transform: translateY(-4px); }
+.offer input { width: 10rem; }

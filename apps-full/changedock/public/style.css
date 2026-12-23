@@ -1,0 +1,11 @@
+/* Harbour log: ink blue on fog, releases strung along a mooring line. */
+:root { --bg: #eef2f7; --card: #fff; --ink: #122033; --soft: #5a6a82; --line: #d3ddea; --accent: #1d4ed8; --accent-ink: #fff; --good: #0f7a55; --bad: #c02434; --warn: #935a00; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Palatino Linotype', 'Book Antiqua', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0b1320; --card: #121d2f; --ink: #e6eefb; --soft: #8fa0ba; --line: #23334d; --accent: #7aa6ff; --accent-ink: #06122b; --good: #63dca9; --bad: #ff8591; --warn: #f4c463; } }
+.line-of { display: grid; gap: 1rem; border-left: 3px solid var(--line); padding-left: 1.3rem; max-width: 48rem; }
+.line-of article { position: relative; animation: rise .45s both; }
+.line-of article::before { content: ''; position: absolute; left: calc(-1.3rem - 8px); top: 1.3rem; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px var(--bg); }
+.line-of article.draft::before, .line-of article.scheduled::before { background: var(--bg); border: 3px solid var(--accent); width: 7px; height: 7px; }
+.ver { font: 700 1.1rem Consolas, monospace; color: var(--accent); }
+.changes { list-style: none; padding: 0; display: grid; gap: .35rem; }
+.kind { display: inline-block; min-width: 5.6rem; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--accent); }
+.kind.new { color: var(--good); } .kind.fixed { color: var(--warn); } .kind.breaking { color: var(--bad); }
