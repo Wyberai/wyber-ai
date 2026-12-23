@@ -18,7 +18,7 @@ async function open(state, id) {
     all.length > 1 && form([field('This is the same as', select('into', all.filter((x) => x.id !== id).map((x) => [x.id, x.title]), ''))], 'Merge into it', async (v) => { await api(`/ideas/${id}/merge`, 'POST', v); d.close(); toast('Merged'); await state.show() })))
 }
 
-const card = (state, i) => h('button', { class: 'idea', onclick: guard(() => open(state, i.id)) }, h('span', { class: 'count' }, h('b', {}, i.votes), h('small', {}, i.votes === 1 ? 'vote' : 'votes')), h('span', { class: 'what' }, h('b', {}, i.title), h('small', {}, `${cash(i.value)}/month · effort ${i.effort}`)), badge(i.stage, tone[i.stage]))
+const card = (state, i) => h('button', { class: 'idea', onclick: guard(() => open(state, i.id)) }, h('span', { class: 'count' }, h('b', {}, i.votes), h('small', {}, i.votes === 1 ? 'vote' : 'votes')), h('span', { class: 'what' }, h('b', {}, i.title), h('small', {}, `${cash(i.value)}/month · effort ${i.effort} · score ${i.score}`)), badge(i.stage, tone[i.stage]))
 const addIdea = (state) => () => { const d = dialog('Log feedback', form([field('The idea', input('title', { required: true })), field('Detail', h('textarea', { name: 'detail', rows: 3 })), field('Who asked (email)', input('email', { type: 'email' }))], 'Add', async (v) => { await api('/ideas', 'POST', v); d.close(); await state.show() })) }
 
 const screens = {
