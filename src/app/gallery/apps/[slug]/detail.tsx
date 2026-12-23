@@ -3,9 +3,10 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
-type Props = { app: { slug: string; name: string; tagline: string; kind: string; label: string }; features: string[]; price: number }
+type Props = { app: { slug: string; name: string; tagline: string; kind: string; label: string }; features: string[]; price: number; full?: { shots: { file: string; label: string }[]; missing: string } }
 
-export default function Detail({ app, features, price }: Props) {
+export default function Detail({ app, features, price, full }: Props) {
+  const [shot, setShot] = useState(0)
   const [phone, setPhone] = useState(app.kind === 'mobile')
   const [busy, setBusy] = useState('')
   const [note, setNote] = useState('')
@@ -43,19 +44,34 @@ export default function Detail({ app, features, price }: Props) {
           <p style={{ color: '#9aa8bb', marginTop: 0 }}>{app.tagline}</p>
           <ul style={{ paddingLeft: 18, lineHeight: 1.9, listStyle: 'disc', margin: '14px 0 18px' }}>{features.map((f) => <li key={f}>{f}</li>)}</ul>
           <div style={{ display: 'grid', gap: 10 }}>
-            <button style={button(true)} disabled={!!busy} onClick={() => go('build')}>{busy === 'build' ? 'Opening…' : `Build on this · ${price} credits`}</button>
+            <button style={button(true)} disabled={!!busy} onClick={() => go('build')}>{busy === 'build' ? 'Opening…' : `${full ? 'Build on the screen-only starter' : 'Build on this'} · ${price} credits`}</button>
             <button style={button(false)} disabled={!!busy} onClick={() => go('use')}>{busy === 'use' ? 'Preparing…' : `Use this · ${price} credits`}</button>
           </div>
           <p role="status" style={{ minHeight: 22, color: '#ffd37a' }}>{note}</p>
-          <p style={{ color: '#7b8798', fontSize: 13 }}>Charged once per app for each button. The preview uses sample data; payments, email and messaging are not connected.</p>
+          {full ? (
+            <p style={{ color: '#7b8798', fontSize: 13 }}>Use this downloads the full app shown here, with its server, database and source. Build on this opens a simpler front-end version in the editor, without the server. Each button is charged once per app. Not included: {full.missing}</p>
+          ) : (
+            <p style={{ color: '#7b8798', fontSize: 13 }}>Charged once per app for each button. The preview uses sample data; payments, email and messaging are not connected.</p>
+          )}
         </section>
         <section style={{ flex: '3 1 520px', minWidth: 0 }}>
+          {full ? (
+            <>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+                {full.shots.map((s, i) => <button key={s.file} aria-pressed={shot === i} onClick={() => setShot(i)} style={{ ...button(shot === i), width: 'auto', padding: '6px 14px' }}>{s.label}</button>)}
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/app-previews/full/${full.shots[shot].file}`} alt={`${app.name}: ${full.shots[shot].label}`} width={1280} height={800} style={{ display: 'block', width: '100%', height: 'auto', border: '1px solid #2b3442', borderRadius: 12 }} />
+              <p style={{ color: '#7b8798', fontSize: 13 }}>Screens of the app itself, filled with sample data.</p>
+            </>
+          ) : (<>
           {app.kind !== 'mobile' && (
             <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
               {[[false, 'Desktop'], [true, 'Phone']].map(([v, label]) => <button key={String(label)} aria-pressed={phone === v} onClick={() => setPhone(v as boolean)} style={{ ...button(phone === v), width: 'auto', padding: '6px 14px' }}>{label as string}</button>)}
             </div>
           )}
           <iframe title={`${app.name} preview`} src={`/app-previews/${app.slug}.html`} sandbox="allow-scripts" style={{ display: 'block', width: phone ? 390 : '100%', maxWidth: '100%', height: '80vh', margin: '0 auto', border: '1px solid #2b3442', borderRadius: phone ? 34 : 12, background: '#fff' }} />
+          </>)}
         </section>
       </div>
     </main>

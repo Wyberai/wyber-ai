@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
-import { downloadFiles, ENGINE, findApp } from '@/lib/app-store/compose'
+import { downloadFiles, ENGINE, findApp, fullApp } from '@/lib/app-store/compose'
 import { supabaseLedger } from '@/lib/app-store/ledger'
 
 export const runtime = 'nodejs'
@@ -21,7 +21,8 @@ export async function GET(req: NextRequest) {
   const paid = await supabaseLedger(admin).find(user.id, app.slug, 'use')
   if (paid?.status !== 'done') return NextResponse.json({ error: 'Not purchased' }, { status: 402 })
 
-  const bundle = await readFile(join(process.cwd(), 'public', 'app-previews', `engine-${app.kind}.js`), 'utf8')
+  // Full apps carry their own files; the others are wrapped round a built engine.
+  const bundle = fullApp(app.slug) ? '' : await readFile(join(process.cwd(), 'public', 'app-previews', `engine-${app.kind}.js`), 'utf8')
   const zip = new JSZip()
   for (const [path, content] of Object.entries(downloadFiles(app, bundle))) zip.file(path, content)
   // The Windows runtime goes in the folder so nothing has to be installed. The

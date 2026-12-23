@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
-type Card = { slug: string; name: string; tagline: string; kind: string }
+type Card = { slug: string; name: string; tagline: string; kind: string; shots?: string[] }
 const KINDS = [['', 'All'], ['saas', 'SaaS'], ['webapp', 'Web apps'], ['mobile', 'Mobile'], ['website', 'Websites']]
 
 // The still picture is shown until the pointer is on the card; then the app
@@ -11,6 +11,16 @@ const KINDS = [['', 'All'], ['saas', 'SaaS'], ['webapp', 'Web apps'], ['mobile',
 function Preview({ app }: { app: Card }) {
   const [live, setLive] = useState(false)
   const phone = app.kind === 'mobile'
+  // A full app has a server, so its card shows real screens instead of running here.
+  if (app.shots) {
+    return (
+      <div onMouseEnter={() => setLive(true)} onMouseLeave={() => setLive(false)} style={{ position: 'relative', aspectRatio: '16/10', overflow: 'hidden', borderRadius: 12, background: '#1a1f27' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/app-previews/full/${app.shots[live ? 1 : 0] ?? app.shots[0]}`} alt={`${app.name} screen`} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />
+        <span style={{ position: 'absolute', right: 8, bottom: 8, padding: '3px 10px', borderRadius: 99, background: '#eef2f7', color: '#0c0f14', fontSize: 12, fontWeight: 700 }}>Full app</span>
+      </div>
+    )
+  }
   return (
     <div onMouseEnter={() => setLive(true)} onMouseLeave={() => setLive(false)} style={{ position: 'relative', aspectRatio: '16/10', overflow: 'hidden', borderRadius: 12, background: '#1a1f27' }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -31,7 +41,7 @@ export default function Grid({ apps }: { apps: Card[] }) {
   return (
     <main style={{ minHeight: '100vh', background: '#0c0f14', color: '#eef2f7', padding: '40px clamp(16px,4vw,56px)' }}>
       <h1 style={{ fontSize: 'clamp(30px,4vw,48px)', margin: 0 }}>Ready-made apps</h1>
-      <p style={{ color: '#9aa8bb', maxWidth: 560 }}>{apps.length} working apps. Point at one to see it move, open it to try it, then use it or build on it.</p>
+      <p style={{ color: '#9aa8bb', maxWidth: 560 }}>{apps.length} apps. Point at one to see more, open it, then use it or build on it. {apps.filter((a) => a.shots).length} are full apps with their own server and database.</p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '22px 0' }}>
         {KINDS.map(([id, label]) => (
           <button key={id} onClick={() => { setKind(id); setLimit(24) }} aria-pressed={kind === id}

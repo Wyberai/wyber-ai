@@ -1,0 +1,11 @@
+/* Editorial hiring: cream, forest green, coral; large serif headlines. */
+:root { --bg: #fbf7ee; --card: #fff; --ink: #172b20; --soft: #637067; --line: #e6dfcd; --accent: #1f6a47; --accent-ink: #fff; --good: #1f6a47; --bad: #c0392b; --warn: #a2540e; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Palatino Linotype', Palatino, Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101a14; --card: #17241c; --ink: #eef2e8; --soft: #95a698; --line: #2a3b30; --accent: #7fd6a4; --accent-ink: #062013; --good: #7fd6a4; --bad: #ff8f80; --warn: #ffb870; } }
+h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+.streams { display: grid; grid-template-columns: repeat(5, minmax(180px, 1fr)); gap: .6rem; overflow-x: auto; align-items: start; }
+.stream { border-top: 4px solid var(--accent); background: color-mix(in srgb, var(--card) 70%, transparent); border-radius: var(--r); padding: .5rem; display: grid; gap: .45rem; min-height: 45vh; align-content: start; }
+.stream.over { outline: 2px dashed var(--accent); }
+.person { display: grid; gap: .15rem; text-align: left; width: 100%; padding: .55rem .65rem; animation: rise .3s both; }
+.job { display: grid; gap: .5rem; padding: 1.3rem; }
+.job h2 { font-size: 1.4rem; }
+.pre { white-space: pre-wrap; }

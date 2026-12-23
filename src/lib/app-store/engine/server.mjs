@@ -1,5 +1,5 @@
 // The server that ships inside every downloaded app. No packages to install:
-// it uses only what comes with Node 22.5 or newer.
+// it uses only what comes with Node 22.13 or newer.
 import http from 'node:http'
 import { readFileSync } from 'node:fs'
 import { randomBytes, scryptSync, timingSafeEqual, createHmac, createHash } from 'node:crypto'

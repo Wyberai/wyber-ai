@@ -1,0 +1,20 @@
+/* Loom: deep violet, electric thread accents, pill shapes, mono references. */
+:root { --bg: #100e1c; --card: #19162b; --ink: #ece9fb; --soft: #9a93bd; --line: #2d2847; --accent: #b79bff; --accent-ink: #160c38; --good: #6fe0b0; --bad: #ff8b9e; --warn: #ffca6b; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f5f3fc; --card: #fff; --ink: #1b1533; --soft: #6c6590; --line: #e1dcf3; --accent: #5b33d6; --accent-ink: #fff; --good: #137a55; --bad: #b3233d; --warn: #8a5a00; } }
+nav { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%); }
+.board { display: grid; grid-template-columns: repeat(4, minmax(210px, 1fr)); gap: .7rem; overflow-x: auto; align-items: start; }
+.column { border: 1px dashed var(--line); border-radius: 16px; padding: .55rem; display: grid; gap: .5rem; min-height: 55vh; align-content: start; }
+.column.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.column.full h3 { color: var(--warn); }
+.issue { display: grid; gap: .3rem; text-align: left; width: 100%; border-radius: 12px; padding: .6rem .7rem; animation: rise .3s both; border-left: 4px solid var(--line); }
+.issue.urgent { border-left-color: var(--bad); } .issue.high { border-left-color: var(--warn); } .issue.medium { border-left-color: var(--accent); }
+.ref { font-family: Consolas, monospace; font-size: .75rem; color: var(--soft); }
+.points { justify-self: start; border-radius: 99px; background: color-mix(in srgb, var(--accent) 22%, transparent); padding: 0 .5rem; font-size: .75rem; }
+.list { display: grid; gap: .35rem; }
+.list .issue { grid-template-columns: 5rem minmax(0, 1fr) auto auto; align-items: center; gap: .7rem; }
+.drop { border: 1px solid var(--line); border-radius: 16px; padding: .7rem; display: grid; gap: .45rem; }
+.drop.over { border-color: var(--accent); }
+svg.chart { width: 100%; height: 220px; } svg.chart polyline { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg.chart .ideal { stroke: var(--line); stroke-dasharray: 5 5; } svg.chart .left { stroke: var(--accent); stroke-dasharray: 2000; animation: draw 1.2s ease-out both; }
+@keyframes draw { from { stroke-dashoffset: 2000; } }
+@media (max-width: 760px) { .list .issue { grid-template-columns: minmax(0, 1fr) auto; } }

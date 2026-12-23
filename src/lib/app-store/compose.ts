@@ -2,6 +2,7 @@
 // "Build on this", or a ready-to-run folder for "Use this". Server only.
 import catalog from './catalog.generated.json'
 import sources from './engine-sources.generated.json'
+import fullApps from './full-apps.generated.json'
 
 export type App = (typeof catalog)[number]
 export const APPS = catalog as App[]
@@ -10,6 +11,20 @@ export const ENGINE: Record<string, string> = { saas: 'saas', webapp: 'webapp', 
 export const KIND_LABEL: Record<string, string> = { saas: 'SaaS', webapp: 'Web app', mobile: 'Mobile', website: 'Website' }
 
 const src = sources as Record<string, string>
+
+// Apps that have their own server, database and screens (built from apps-full/).
+export type FullApp = { shots: { file: string; label: string }[]; port: number; features: string[]; missing: string; files: Record<string, string> }
+export const fullApp = (slug: string): FullApp | undefined => (fullApps as unknown as Record<string, FullApp>)[slug]
+
+function fullDownload(app: App, full: FullApp): Record<string, string> {
+  const url = `http://localhost:${full.port}`
+  return {
+    ...full.files,
+    'Start.cmd': `@echo off\r\ncd /d "%~dp0"\r\nstart "" ${url}\r\nif exist node.exe (node.exe ${app.slug}\\app.mjs) else (node ${app.slug}\\app.mjs)\r\npause\r\n`,
+    'start.sh': `cd "$(dirname "$0")" && node ${app.slug}/app.mjs\n`,
+    'README.md': `# ${app.name}\n\nWindows: double-click Start.cmd. Mac or Linux: run  sh start.sh\nNeeds Node 22.13 or newer unless a node.exe is in this folder. Then open ${url}\nThe first visit creates the owner account. What the app does, and what it does not, is in ${app.slug}/README.md.\n`,
+  }
+}
 
 export function projectFiles(app: App): Record<string, { path: string; content: string; language: string }> {
   const engine = ENGINE[app.kind]
@@ -33,7 +48,7 @@ function readme(app: App) {
 ${app.tagline}
 
 ## Start it
-Windows: double-click Start.cmd. Mac or Linux: run  sh start.sh  (needs Node 22.5 or newer).
+Windows: double-click Start.cmd. Mac or Linux: run  sh start.sh  (needs Node 22.13 or newer).
 Then open http://localhost:4321
 ${site ? 'The site is at /. Requests people send are at /admin, where you create your owner account the first time.' : 'The first visit asks you to create the owner account.'}
 
@@ -54,6 +69,8 @@ The source is in the source folder.
 
 /** The ready-to-run folder. `bundle` is the built engine for this app's type. */
 export function downloadFiles(app: App, bundle: string): Record<string, string> {
+  const full = fullApp(app.slug)
+  if (full) return fullDownload(app, full)
   const json = JSON.stringify(app).replace(/</g, '\\u003c')
   const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${app.name}</title></head><body><div id="root"></div><script>window.__SPEC__=${json}</script><script>${bundle.replace(/<\/script/gi, '<\\/script')}</script></body></html>`
   const out: Record<string, string> = {
