@@ -7247,5 +7247,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Taking payments or syncing other booking sites."
+ },
+ "little-acorns-nursery": {
+  "shots": [
+   {
+    "file": "little-acorns-nursery-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "little-acorns-nursery-2.jpg",
+    "label": "Rooms"
+   },
+   {
+    "file": "little-acorns-nursery-3.jpg",
+    "label": "Waiting"
+   }
+  ],
+  "port": 3307,
+  "features": [
+   "Public site showing space by room and day.",
+   "Waiting list; offers only when every day fits.",
+   "Monthly fee with sibling discount.",
+   "Daily notes on a private family page.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Safeguarding records, registers or payments; check data protection duties first."
+ },
+ "halden-electrical": {
+  "shots": [
+   {
+    "file": "halden-electrical-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "halden-electrical-2.jpg",
+    "label": "Board"
+   },
+   {
+    "file": "halden-electrical-3.jpg",
+    "label": "Prices"
+   }
+  ],
+  "port": 3308,
+  "features": [
+   "Public site with safety advice by symptom.",
+   "Visit windows sized to the vans.",
+   "Dangerous faults flagged and jumped.",
+   "Quotes, certificate records and renewal list.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A statutory electrical certificate; use your scheme's forms for that."
+ },
+ "vanta-strength-club": {
+  "shots": [
+   {
+    "file": "vanta-strength-club-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "vanta-strength-club-2.jpg",
+    "label": "Classes"
+   },
+   {
+    "file": "vanta-strength-club-3.jpg",
+    "label": "Lifters"
+   }
+  ],
+  "port": 3306,
+  "features": [
+   "Public timetable and free first session.",
+   "Capped classes with waiting lists.",
+   "Movement check before barbell work.",
+   "Member page with lift estimates.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking membership payments or health screening."
  }
 }
