@@ -1,0 +1,8 @@
+/* Evening classes: terracotta and chalk, a seat for every dot. */
+:root { --bg: #faf3ee; --card: #fff; --ink: #3b1f16; --soft: #8a6a5d; --line: #eddacd; --accent: #b3482a; --accent-ink: #fff; --good: #2e7550; --bad: #b0262f; --warn: #8f5a05; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Gill Sans', 'Gill Sans MT', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b100c; --card: #2a1a14; --ink: #fbece4; --soft: #c09f90; --line: #48302602; --accent: #ff9470; --accent-ink: #3a1003; --good: #7fd6a3; --bad: #ff918f; --warn: #efbe63; } }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.class-card { display: grid; gap: .45rem; justify-items: start; text-align: left; padding: 1.1rem; border-bottom: 6px solid var(--accent); animation: rise .35s both; }
+.seats { display: flex; flex-wrap: wrap; gap: 4px; } .seats i { width: 13px; height: 13px; border-radius: 4px 4px 2px 2px; border: 2px solid var(--accent); animation: seat .4s both; } .seats i.on { background: var(--accent); }
+.scroll { overflow-x: auto; }
+@keyframes seat { from { transform: scale(0); } }

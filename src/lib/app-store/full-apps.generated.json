@@ -706,5 +706,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Online travel agency sync, card payments, key cards."
+ },
+ "coursemint": {
+  "shots": [
+   {
+    "file": "coursemint-1.jpg",
+    "label": "Classes"
+   },
+   {
+    "file": "coursemint-2.jpg",
+    "label": "Fees"
+   },
+   {
+    "file": "coursemint-3.jpg",
+    "label": "Timetable"
+   }
+  ],
+  "port": 3029,
+  "features": [
+   "Public timetable where people take a place or join the waiting list.",
+   "A freed place is offered in order and held for a few days.",
+   "Register, fees, part payments and refunds.",
+   "Each student has a private page for their place.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking card payments, sending email, lesson content."
+ },
+ "printqueue": {
+  "shots": [
+   {
+    "file": "printqueue-1.jpg",
+    "label": "Shop floor"
+   },
+   {
+    "file": "printqueue-2.jpg",
+    "label": "Press"
+   },
+   {
+    "file": "printqueue-3.jpg",
+    "label": "Paper"
+   }
+  ],
+  "port": 3030,
+  "features": [
+   "Prices a run from paper, setup and markup as you type.",
+   "Customer approves the current proof before anything is plated.",
+   "Press schedule that will not overbook, and paper stock that runs down.",
+   "Reprints, free when it was your mistake.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "File preflight or upload (proofs are links), taking payment, sending email."
  }
 }
