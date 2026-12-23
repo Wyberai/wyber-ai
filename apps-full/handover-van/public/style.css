@@ -1,0 +1,6 @@
+/* Depot grey and hazard yellow; a van rolling along the lane. */
+:root { --bg: #f2f2f0; --card: #fff; --ink: #1e2024; --soft: #575c64; --line: #e1e2de; --accent: #6f5600; --accent-ink: #fff; --good: #25693a; --bad: #b02a24; --warn: #775200; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Arial Narrow', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111214; --card: #1d1f23; --ink: #f1f2ee; --soft: #a9aeb5; --line: #343840; --accent: #ffd21f; --accent-ink: #362800; --good: #97d8a4; --bad: #ff928a; --warn: #f0c24a; } }
+.road { position: relative; height: 78px; overflow: hidden; border-radius: var(--r); background: #3a3d42; } .road span { position: absolute; bottom: 16px; font-size: 2.4rem; transform: scaleX(-1); animation: roll 6s linear infinite; } .road i { position: absolute; left: -60px; right: -60px; bottom: 10px; height: 4px; background: repeating-linear-gradient(90deg, #ffd21f 0 30px, #0000 30px 60px); animation: lane 1s linear infinite; }
+.check { border-top: 1px solid var(--line); padding: 6px 0; } .fault { border-left: 4px solid var(--bad); padding-left: 8px; margin: 8px 0; } .photo { width: 100%; height: 130px; object-fit: cover; }
+@keyframes roll { from { left: -12%; } to { left: 108%; } } @keyframes lane { to { translate: -60px 0; } }

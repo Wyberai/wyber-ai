@@ -6872,5 +6872,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Collecting money, deposits or tenancy law advice; no app store packages."
+ },
+ "festival-plot": {
+  "shots": [
+   {
+    "file": "festival-plot-1.jpg",
+    "label": "Line-up"
+   },
+   {
+    "file": "festival-plot-2.jpg",
+    "label": "Group"
+   },
+   {
+    "file": "festival-plot-3.jpg",
+    "label": "Plan"
+   }
+  ],
+  "port": 3291,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Set times with clashes and walking time.",
+   "Each friend's plan by link.",
+   "What the group most wants.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Official line-up feeds; no app store packages."
+ },
+ "handover-van": {
+  "shots": [
+   {
+    "file": "handover-van-1.jpg",
+    "label": "Yard"
+   },
+   {
+    "file": "handover-van-2.jpg",
+    "label": "Log"
+   },
+   {
+    "file": "handover-van-3.jpg",
+    "label": "Fleet"
+   }
+  ],
+  "port": 3292,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Walkaround with defects and photos.",
+   "Serious defects hold the van.",
+   "Defect record and export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Telematics or a legal compliance guarantee; no app store packages."
+ },
+ "spark-ideas": {
+  "shots": [
+   {
+    "file": "spark-ideas-1.jpg",
+    "label": "Catch"
+   },
+   {
+    "file": "spark-ideas-2.jpg",
+    "label": "Ideas"
+   },
+   {
+    "file": "spark-ideas-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3293,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "One-box capture with tags.",
+   "Next steps, links and shipping.",
+   "Old ideas resurfaced; export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "AI suggestions or sharing between people; no app store packages."
  }
 }
