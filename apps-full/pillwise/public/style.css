@@ -1,0 +1,6 @@
+/* Calm clinic white, clear teal and a capsule that turns over. */
+:root { --bg: #eef7f7; --card: #fff; --ink: #0b2b33; --soft: #4a6a72; --line: #d3e8ea; --accent: #006978; --accent-ink: #fff; --good: #1f6b3c; --bad: #ad2733; --warn: #745000; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI', system-ui, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #07171b; --card: #0f262c; --ink: #e5f6f8; --soft: #99bcc3; --line: #1f424a; --accent: #62dbe8; --accent-ink: #00343b; --good: #95d9ab; --bad: #ff929b; --warn: #edbd52; } }
+body { font-size: 17px; }
+.capsule { display: flex; width: 130px; height: 52px; margin: 6px auto 10px; border-radius: 99px; overflow: hidden; animation: tumble 4.5s cubic-bezier(.7,0,.3,1) infinite; } .capsule i { flex: 1; background: var(--accent); } .capsule b { flex: 1; background: #f4b942; }
+@keyframes tumble { 0%, 60% { rotate: 0deg; } 100% { rotate: 360deg; } }

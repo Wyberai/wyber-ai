@@ -1,0 +1,5 @@
+/* Sunshine yellow, denim blue and a broom that sweeps. */
+:root { --bg: #fff8d9; --card: #fffef6; --ink: #142747; --soft: #53627c; --line: #f0e3ab; --accent: #1d4f9c; --accent-ink: #fff; --good: #246a3c; --bad: #a92c32; --warn: #765100; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Arial Rounded MT Bold', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101623; --card: #1a2336; --ink: #f1f4fb; --soft: #a6b3cc; --line: #2e3b58; --accent: #ffd84d; --accent-ink: #352900; --good: #98d9a8; --bad: #ff9193; --warn: #eebc55; } }
+.broom { font-size: 4rem; text-align: center; transform-origin: 80% 10%; animation: sweep 1.6s ease-in-out infinite alternate; }
+@keyframes sweep { from { rotate: -14deg; } to { rotate: 16deg; } }

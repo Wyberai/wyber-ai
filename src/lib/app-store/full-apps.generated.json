@@ -4772,5 +4772,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Medical or mental health advice, crisis support, app store packages."
+ },
+ "choreloop": {
+  "shots": [
+   {
+    "file": "choreloop-1.jpg",
+    "label": "Turns"
+   },
+   {
+    "file": "choreloop-2.jpg",
+    "label": "Split"
+   },
+   {
+    "file": "choreloop-3.jpg",
+    "label": "Jobs"
+   }
+  ],
+  "port": 3207,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Turns go to whoever has done least lately.",
+   "Offer and take swaps; skip while away.",
+   "Four week split everyone can see.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Push reminders, rewards money, app store packages."
+ },
+ "pillwise": {
+  "shots": [
+   {
+    "file": "pillwise-1.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "pillwise-2.jpg",
+    "label": "Medicines"
+   },
+   {
+    "file": "pillwise-3.jpg",
+    "label": "Week"
+   }
+  ],
+  "port": 3208,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Dose times with taken, due and missed.",
+   "Refuses a second tick; counts what is left.",
+   "A trusted person can see times taken, not names.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Alarms or push reminders, interaction checks, medical advice, app store packages."
  }
 }
