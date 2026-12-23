@@ -1,0 +1,6 @@
+/* Street-map greys and a signal blue, a pin that walks the route. */
+:root { --bg: #f1f1ee; --card: #fff; --ink: #1f2326; --soft: #545c62; --line: #dfe0da; --accent: #0a5fbe; --accent-ink: #fff; --good: #256a3b; --bad: #a92f2f; --warn: #765000; --r: 9px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Semibold', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111416; --card: #1d2225; --ink: #eef1f2; --soft: #a7b0b6; --line: #333b40; --accent: #6db4ff; --accent-ink: #00294f; --good: #9bd8a8; --bad: #ff948f; --warn: #e9bc51; } }
+.map { position: relative; height: 108px; border-radius: var(--r); background: var(--line); overflow: hidden; } .map i { position: absolute; background: var(--card); } .map i:nth-child(1) { left: 0; right: 0; top: 66px; height: 14px; } .map i:nth-child(2) { left: 30%; top: 0; bottom: 0; width: 14px; } .map i:nth-child(3) { left: 68%; top: 0; bottom: 0; width: 14px; }
+.map span { position: absolute; top: 40px; font-size: 1.9rem; left: 0; animation: route 6s ease-in-out infinite; }
+@keyframes route { 25% { translate: 100px 0; } 45% { translate: 100px -30px; } 70% { translate: 225px -30px; } 85% { translate: 225px 0; } 100% { translate: 330px 0; } }

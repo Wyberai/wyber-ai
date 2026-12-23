@@ -6022,5 +6022,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Encryption at rest or photo entries; no app store packages."
+ },
+ "showtrack": {
+  "shots": [
+   {
+    "file": "showtrack-1.jpg",
+    "label": "Now"
+   },
+   {
+    "file": "showtrack-2.jpg",
+    "label": "Queue"
+   },
+   {
+    "file": "showtrack-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3257,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "One tap for the next episode.",
+   "Queue, watching and finished with scores.",
+   "New season reminders; lists per person.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Streaming service links or episode data feeds; no app store packages."
+ },
+ "errand-stack": {
+  "shots": [
+   {
+    "file": "errand-stack-1.jpg",
+    "label": "Round"
+   },
+   {
+    "file": "errand-stack-2.jpg",
+    "label": "All"
+   },
+   {
+    "file": "errand-stack-3.jpg",
+    "label": "Order"
+   }
+  ],
+  "port": 3258,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Today's round in your walking order.",
+   "Claim, drop and sort as a household.",
+   "Repeating errands come back.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Maps or route finding, location tracking, app store packages."
  }
 }
