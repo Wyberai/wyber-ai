@@ -1,0 +1,11 @@
+/* A contact sheet on a light table: black rebate, film edge numbers. */
+:root { --bg: #101010; --card: #1b1b1b; --ink: #f4f1ea; --soft: #a19d93; --line: #32312e; --accent: #f2b33d; --accent-ink: #261800; --good: #8ed49a; --bad: #ff7f7a; --warn: #f2b33d; --r: 2px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Gill Sans', 'Segoe UI Light', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f5f3ee; --card: #fff; --ink: #191815; --soft: #615d54; --line: #ddd9ce; --accent: #845600; --accent-ink: #fff; --good: #256b34; --bad: #b12a25; --warn: #845600; } }
+h1, h2 { font-family: var(--display); font-weight: 300; letter-spacing: .12em; text-transform: uppercase; }
+.sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0; background: #050505; padding: 8px; }
+figure { margin: 0; padding: 14px 8px; border-block: 6px dotted #3a3a3a; color: #cfcabd; font: .75rem Consolas, monospace; animation: develop 1.4s ease-out both; }
+figure img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; transition: scale .3s; } figure:hover img { scale: 1.03; }
+figure.picked img { outline: 4px solid var(--accent); outline-offset: -4px; }
+.drop { border: 2px dashed var(--accent); padding: .6rem 1rem; cursor: pointer; }
+.tally { position: sticky; top: 0; z-index: 2; display: flex; gap: 1rem; align-items: center; background: var(--bg); padding: .6rem 0; }
+@keyframes develop { from { filter: brightness(3) contrast(.3) sepia(1); opacity: 0; } }

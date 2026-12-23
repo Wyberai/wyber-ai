@@ -1,0 +1,12 @@
+/* Chalk and iron: near black, volt green and filling rings. */
+:root { --bg: #0f1012; --card: #1a1c20; --ink: #f2f4f5; --soft: #979da6; --line: #2f333b; --accent: #b6ff3b; --accent-ink: #132100; --good: #7ee787; --bad: #ff6f7d; --warn: #ffc44d; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bahnschrift Condensed', 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f3f4f1; --card: #fff; --ink: #15171a; --soft: #595f67; --line: #dadcd5; --accent: #3f6b00; --accent-ink: #fff; --good: #22702f; --bad: #b8233b; --warn: #835600; } }
+h1, h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .03em; }
+h1 { font-size: 2.4rem; }
+.squad { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; }
+.athlete { display: grid; justify-items: center; gap: .35rem; padding: 1.2rem .6rem; animation: lift .5s cubic-bezier(.2,1.4,.4,1) both; }
+@property --fill { syntax: '<number>'; inherits: false; initial-value: 0; }
+.ring { --fill: var(--p); width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(var(--card) 58%, transparent 60%), conic-gradient(var(--accent) calc(var(--fill) * 1%), var(--line) 0); animation: wind 1.3s ease-out both; }
+fieldset { border: 1px solid var(--line); border-radius: var(--r); }
+.set { display: grid; grid-template-columns: 1fr 80px 70px; gap: .5rem; align-items: center; }
+@keyframes wind { from { --fill: 0; } } @keyframes lift { from { translate: 0 24px; opacity: 0; } }

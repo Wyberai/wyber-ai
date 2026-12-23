@@ -1867,5 +1867,64 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Till integration (sales are typed in), sending orders to suppliers, accounting."
+ },
+ "fitplan-studio": {
+  "shots": [
+   {
+    "file": "fitplan-studio-1.jpg",
+    "label": "Clients"
+   }
+  ],
+  "port": 3078,
+  "features": [
+   "Health screen before any programme; flags need recorded clearance.",
+   "Programmes by day, started when ready.",
+   "Clients log weights and effort from their own link.",
+   "Adherence and best lifts for every client.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Medical advice or a validated screening instrument, payments, wearable sync."
+ },
+ "waste-route": {
+  "shots": [
+   {
+    "file": "waste-route-1.jpg",
+    "label": "Rounds"
+   },
+   {
+    "file": "waste-route-2.jpg",
+    "label": "Customers"
+   },
+   {
+    "file": "waste-route-3.jpg",
+    "label": "Report"
+   }
+  ],
+  "port": 3079,
+  "features": [
+   "Weekday rounds in stop order, weekly or less often.",
+   "A driver's phone page: weight when collected, a reason when not.",
+   "Customers see their next date and history and ask for a return visit.",
+   "Four week report of success, reasons and weight.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Route optimisation, GPS, waste transfer notes or licensing paperwork, billing."
+ },
+ "framecount": {
+  "shots": [
+   {
+    "file": "framecount-1.jpg",
+    "label": "Shoots"
+   }
+  ],
+  "port": 3080,
+  "features": [
+   "Previews shrunk in the browser before upload.",
+   "Gallery opened with a link and a PIN that locks after wrong tries; it expires.",
+   "Clients choose and comment; extras over the package are priced.",
+   "Delivery by your own download link.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Storage of full resolution files, taking payments, sending email."
  }
 }
