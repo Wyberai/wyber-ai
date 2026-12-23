@@ -4097,5 +4097,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, insurance, automatic identity verification."
+ },
+ "greenroom-tickets": {
+  "shots": [
+   {
+    "file": "greenroom-tickets-1.jpg",
+    "label": "Shows"
+   },
+   {
+    "file": "greenroom-tickets-2.jpg",
+    "label": "Box office"
+   },
+   {
+    "file": "greenroom-tickets-3.jpg",
+    "label": "Performances"
+   }
+  ],
+  "port": 3181,
+  "features": [
+   "Seat map with price bands; best seats together.",
+   "Unpaid reservations released automatically.",
+   "Exchange to another night.",
+   "Door check-in once per booking.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, printed or scanned ticket barcodes."
+ },
+ "cardigan-club": {
+  "shots": [
+   {
+    "file": "cardigan-club-1.jpg",
+    "label": "Order"
+   },
+   {
+    "file": "cardigan-club-2.jpg",
+    "label": "Order book"
+   },
+   {
+    "file": "cardigan-club-3.jpg",
+    "label": "Yarn and knitters"
+   }
+  ],
+  "port": 3180,
+  "features": [
+   "Order book opens and closes with knitter hours.",
+   "Yarn reserved by colour and weight.",
+   "Measurements, deposit, progress and balance.",
+   "Knitters update from their own page.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, courier booking."
  }
 }
