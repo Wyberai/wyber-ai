@@ -1989,5 +1989,68 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Video analysis, league data feeds, registration paperwork, safeguarding advice."
+ },
+ "chairside-lab": {
+  "shots": [
+   {
+    "file": "chairside-lab-1.jpg",
+    "label": "Bench"
+   },
+   {
+    "file": "chairside-lab-2.jpg",
+    "label": "Practices"
+   },
+   {
+    "file": "chairside-lab-3.jpg",
+    "label": "Reports"
+   }
+  ],
+  "port": 3084,
+  "features": [
+   "Practices send prescriptions from their own link with patient references only.",
+   "A bench board by stage against each fit date.",
+   "Questions to the practice hold the case until answered.",
+   "Remake and on time rates, and a monthly billing list.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Scan or design file handling, medical device documentation, invoicing or payments."
+ },
+ "coachline": {
+  "shots": [
+   {
+    "file": "coachline-1.jpg",
+    "label": "Charters"
+   },
+   {
+    "file": "coachline-2.jpg",
+    "label": "Fleet"
+   }
+  ],
+  "port": 3085,
+  "features": [
+   "Quotes priced from day rate, hours and distance, accepted online.",
+   "Deposits and balances; no double booked coaches.",
+   "Driver clashes and daily hours checked.",
+   "A day sheet link for each driver.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Statutory drivers' hours or tachograph rules, route planning, taking card payments."
+ },
+ "buildsheet": {
+  "shots": [
+   {
+    "file": "buildsheet-1.jpg",
+    "label": "Parts"
+   }
+  ],
+  "port": 3086,
+  "features": [
+   "Parts proposed and approved by a second person.",
+   "Nested assemblies with rolled-up quantities and cost.",
+   "Numbered releases that never change, with what has drifted since.",
+   "Purchasing CSV of bought parts.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "CAD integration, stock control, supplier ordering."
  }
 }

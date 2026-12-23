@@ -1,0 +1,11 @@
+/* Clinical porcelain: cool white, ceramic trays and a teal stage rail. */
+:root { --bg: #f1f6f8; --card: #fff; --ink: #122a33; --soft: #54707b; --line: #d6e4e9; --accent: #0e6f83; --accent-ink: #fff; --good: #137052; --bad: #bd3047; --warn: #805600; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d171b; --card: #152329; --ink: #e8f4f7; --soft: #93acb5; --line: #27404a; --accent: #5ac8dd; --accent-ink: #052a32; --good: #6fd3ae; --bad: #ff8a9b; --warn: #eebd5c; } }
+h1, h2 { font-family: var(--display); } section h2 { font-size: .9rem; text-transform: capitalize; color: var(--soft); }
+.bench { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); gap: .8rem; overflow-x: auto; }
+.bench section { display: grid; align-content: start; gap: .7rem; }
+.tray { background: var(--card); border-radius: var(--r); padding: .9rem; display: grid; gap: .35rem; box-shadow: inset 0 2px 0 #fff3, 0 8px 22px -14px #0b3b4a80; border: 1px solid var(--line); animation: glaze .7s ease-out both; }
+.tray.late { border-color: var(--bad); } .tray.held { border-style: dashed; border-color: var(--warn); }
+.pips { display: flex; gap: 4px; } .pips i { flex: 1; height: 6px; border-radius: 6px; background: var(--line); } .pips i.on { background: var(--accent); animation: fire .6s ease-out both; }
+.pips i:nth-child(2) { animation-delay: .1s; } .pips i:nth-child(3) { animation-delay: .2s; } .pips i:nth-child(4) { animation-delay: .3s; } .pips i:nth-child(5) { animation-delay: .4s; }
+@keyframes glaze { from { opacity: 0; filter: brightness(1.6) blur(4px); } } @keyframes fire { from { transform: scaleX(0); transform-origin: left; } }
