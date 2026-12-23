@@ -3947,5 +3947,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, door access, VAT invoices."
+ },
+ "mapleside-farm-shop": {
+  "shots": [
+   {
+    "file": "mapleside-farm-shop-1.jpg",
+    "label": "Shop"
+   },
+   {
+    "file": "mapleside-farm-shop-2.jpg",
+    "label": "Orders"
+   },
+   {
+    "file": "mapleside-farm-shop-3.jpg",
+    "label": "Batches"
+   }
+  ],
+  "port": 3174,
+  "features": [
+   "Batches name the animal, herd and farm.",
+   "Collection only between ready and use-by.",
+   "Priced by the weight actually packed.",
+   "Recalls pull stock and tell buyers.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, scales integration, food-safety certification."
+ },
+ "screenfix-now": {
+  "shots": [
+   {
+    "file": "screenfix-now-1.jpg",
+    "label": "Prices"
+   },
+   {
+    "file": "screenfix-now-2.jpg",
+    "label": "Bench"
+   },
+   {
+    "file": "screenfix-now-3.jpg",
+    "label": "Parts and prices"
+   }
+  ],
+  "port": 3175,
+  "features": [
+   "Price per model and fault; parts counted.",
+   "Condition and IMEI noted at drop-off.",
+   "No fix, no fee; parts returned to stock.",
+   "Warranty returns booked free.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, data backup, supplier ordering."
  }
 }
