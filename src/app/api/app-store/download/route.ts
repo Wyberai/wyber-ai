@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
   // The Windows runtime goes in the folder so nothing has to be installed. The
   // server can only supply it from a Windows host or a path it is given.
   const runtime = process.env.APP_STORE_NODE_EXE || (process.platform === 'win32' ? process.execPath : '')
-  if (runtime) zip.file('node.exe', await readFile(runtime))
+  if (runtime) zip.file('node.exe', await readFile(/* turbopackIgnore: true */ runtime))
 
   const data = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 4 } })
   return new NextResponse(data as BodyInit, {

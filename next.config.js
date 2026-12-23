@@ -30,6 +30,10 @@ const nextConfig = {
     '/api/publish': ['./node_modules/@sparticuz/chromium/bin/**'],
     '/api/**': ['./node_modules/@sparticuz/chromium/bin/**'],
   },
+  // The download route never opens a browser; with it the function is over Vercel's 250 MB limit.
+  outputFileTracingExcludes: {
+    '/api/app-store/download': ['./node_modules/@sparticuz/chromium/**'],
+  },
   productionBrowserSourceMaps: false,
   typescript: {
     ignoreBuildErrors: true,
