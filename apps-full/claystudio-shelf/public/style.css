@@ -1,0 +1,8 @@
+/* Raw clay, kiln black and a wheel that keeps turning. */
+:root { --bg: #efe8df; --card: #f9f4ed; --ink: #2d221b; --soft: #6c5c50; --line: #dccfc0; --accent: #6f3b22; --accent-ink: #fff; --good: #2c683a; --bad: #a82e30; --warn: #7b5000; --r: 4px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Garamond', 'Cambria', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1a1512; --card: #27201b; --ink: #f2e9df; --soft: #bbaa9b; --line: #423730; --accent: #e3a277; --accent-ink: #3c1c08; --good: #98d8a4; --bad: #ff9089; --warn: #edbc55; } }
+h1, h2 { font-family: var(--display); font-weight: 600; } h1 { font-size: 3.4rem; text-align: center; }
+.wheel { position: relative; width: 150px; height: 90px; margin: 0 auto; overflow: hidden; } .wheel i { position: absolute; left: 10px; bottom: 6px; width: 130px; height: 22px; border-radius: 50%; background: repeating-linear-gradient(90deg, #6b5a4e 0 10px, #8a776a 10px 20px); animation: turn .7s linear infinite; } .wheel b { position: absolute; left: 49px; bottom: 16px; width: 52px; height: 58px; border-radius: 45% 45% 30% 30%; background: #b9825c; animation: wobble 1.4s ease-in-out infinite alternate; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .shelf .card { border-bottom: 8px solid #9c7a58; }
+.vessel { width: 92px; height: 104px; margin: 0 auto; border-radius: 30% 30% 46% 46% / 22% 22% 52% 52%; background: radial-gradient(circle at 32% 28%, #ffffff88, #0000 34%), var(--glaze); box-shadow: 0 10px 12px -8px #0006; }
+@keyframes turn { to { background-position: 20px 0; } } @keyframes wobble { to { scale: 1.08 .94; } }

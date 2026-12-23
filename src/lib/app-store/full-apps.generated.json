@@ -4247,5 +4247,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, courier labels, food labelling rules."
+ },
+ "pedal-courier-shop": {
+  "shots": [
+   {
+    "file": "pedal-courier-shop-1.jpg",
+    "label": "Send"
+   },
+   {
+    "file": "pedal-courier-shop-2.jpg",
+    "label": "Dispatch"
+   },
+   {
+    "file": "pedal-courier-shop-3.jpg",
+    "label": "Riders"
+   }
+  ],
+  "port": 3186,
+  "features": [
+   "Zone, weight and speed pricing with surge.",
+   "Dispatch with cargo bike rules.",
+   "Rider page: pick up, signed delivery.",
+   "Public tracking and late warnings.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Live GPS, maps, card payments."
+ },
+ "claystudio-shelf": {
+  "shots": [
+   {
+    "file": "claystudio-shelf-1.jpg",
+    "label": "Shelf"
+   },
+   {
+    "file": "claystudio-shelf-2.jpg",
+    "label": "Studio"
+   },
+   {
+    "file": "claystudio-shelf-3.jpg",
+    "label": "Makers"
+   }
+  ],
+  "port": 3187,
+  "features": [
+   "One hold per piece, with a queue behind.",
+   "Holds lapse and pass to the next.",
+   "Maker shares and payouts.",
+   "Commission requests.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, shipping."
  }
 }
