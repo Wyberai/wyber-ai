@@ -8,6 +8,10 @@ import manifest from './full-apps.generated.json'
 import { downloadFiles, findApp, fullApp } from './compose'
 
 const slugs = Object.keys(manifest)
+// Starting hundreds of servers inside the whole suite slows other tests past their limits.
+// A normal run starts a spread of them; FULL_APPS=all starts every one.
+const step = process.env.FULL_APPS === 'all' ? 1 : Math.ceil(slugs.length / 6)
+const started = slugs.filter((_, i) => i % step === 0)
 
 describe('full apps in the store', () => {
   it('are all in the catalogue and have their screens', () => {
@@ -18,7 +22,7 @@ describe('full apps in the store', () => {
   })
 
   // What a buyer gets must start on its own, away from this repository.
-  it.each(slugs)('%s starts from its download', async (slug) => {
+  it.each(started)('%s starts from its download', async (slug) => {
     const dir = mkdtempSync(join(tmpdir(), 'full-'))
     const files = downloadFiles(findApp(slug)!, '')
     for (const [path, content] of Object.entries(files)) {
