@@ -1,0 +1,7 @@
+/* Felt-green table, wooden boxes and tumbling dice. */
+:root { --bg: #0f3b2e; --card: #16493a; --ink: #f6f1e0; --soft: #b7cdbf; --line: #2b6350; --accent: #ffcf4d; --accent-ink: #2b2000; --good: #a8ec9a; --bad: #ff9d8e; --warn: #ffd477; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Rockwell', 'Cambria', serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #e9f1e6; --card: #fffdf6; --ink: #17301f; --soft: #506755; --line: #cfe0c8; --accent: #17603f; --accent-ink: #fff; --good: #1d6b30; --bad: #a92d20; --warn: #7d5200; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.2rem; text-align: center; }
+.die { display: flex; justify-content: center; gap: 1rem; font-size: 3.6rem; line-height: 1; } .die span { display: inline-block; animation: tumble 3.6s cubic-bezier(.4,1.6,.5,1) infinite; animation-delay: calc(var(--i) * .2s); }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .box { border-left: 14px solid hsl(calc(var(--i) * 77 + 8) 62% 52%); animation: lid .6s ease-out both; animation-delay: calc(var(--i) * .1s); transform-origin: left; }
+@keyframes tumble { 0%, 60% { rotate: 0deg; translate: 0 0; } 75% { translate: 0 -22px; } 100% { rotate: 360deg; } } @keyframes lid { from { transform: perspective(700px) rotateY(-55deg); opacity: 0; } }

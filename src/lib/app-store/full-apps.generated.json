@@ -3165,5 +3165,47 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, route mapping, emergency services. A missed door still needs a person to act."
+ },
+ "boardgame-cafe": {
+  "shots": [
+   {
+    "file": "boardgame-cafe-1.jpg",
+    "label": "Booking"
+   },
+   {
+    "file": "boardgame-cafe-2.jpg",
+    "label": "Shelf"
+   }
+  ],
+  "port": 3140,
+  "features": [
+   "Smallest table that fits; no double bookings.",
+   "Each copy of a game tracked, by player count.",
+   "A tab at the table with cover and orders.",
+   "Missing pieces noted when the game comes back.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, a till or receipt printer."
+ },
+ "greenhand": {
+  "shots": [
+   {
+    "file": "greenhand-1.jpg",
+    "label": "Groves"
+   },
+   {
+    "file": "greenhand-2.jpg",
+    "label": "Gifts"
+   }
+  ],
+  "port": 3141,
+  "features": [
+   "Each grove with a map position and a limit.",
+   "Trees numbered when the money arrives; certificate.",
+   "Planting days and survival checks, published.",
+   "Never plants or claims more than was paid for.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, tax relief claims, carbon credits or offset claims."
  }
 }
