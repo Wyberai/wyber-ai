@@ -3333,5 +3333,47 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, delivery, a receipt printer."
+ },
+ "slicehaus": {
+  "shots": [
+   {
+    "file": "slicehaus-1.jpg",
+    "label": "Menu"
+   },
+   {
+    "file": "slicehaus-2.jpg",
+    "label": "Dough"
+   }
+  ],
+  "port": 3148,
+  "features": [
+   "A fixed number of pies a night, set by the dough.",
+   "Collection times with an oven limit; limited specials.",
+   "Dough plan: what to mix and when.",
+   "Fire, box, collect; paid before it leaves.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or delivery."
+ },
+ "crate-meals": {
+  "shots": [
+   {
+    "file": "crate-meals-1.jpg",
+    "label": "Menu"
+   },
+   {
+    "file": "crate-meals-2.jpg",
+    "label": "Week"
+   }
+  ],
+  "port": 3149,
+  "features": [
+   "Weekly menu; subscribers choose before a cut-off.",
+   "Diet and avoid lists respected, defaults included.",
+   "Locked boxes, pack list and an exact shopping list.",
+   "Recipes with amounts for their household.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, couriers, food-labelling compliance."
  }
 }

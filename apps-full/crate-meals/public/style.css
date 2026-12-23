@@ -1,0 +1,8 @@
+/* Market green, crate wood and vegetables that drop in. */
+:root { --bg: #f3f8ec; --card: #fff; --ink: #1e2c12; --soft: #586a45; --line: #dbe7c8; --accent: #2f7d1f; --accent-ink: #fff; --good: #24702a; --bad: #ad2b1e; --warn: #855100; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111a0a; --card: #1d2a12; --ink: #eef8e2; --soft: #a9bd93; --line: #32451f; --accent: #9fe070; --accent-ink: #0e2a03; --good: #a0e28f; --bad: #ff8e80; --warn: #f0c05a; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.2rem; text-align: center; }
+.crate { position: relative; width: 250px; height: 130px; margin: 0 auto; } .crate b { position: absolute; bottom: 0; left: 0; right: 0; height: 62px; border-radius: 6px; background: repeating-linear-gradient(#c49456 0 18px, #8c6432 18px 22px); border: 4px solid #8c6432; z-index: 1; } .crate span { position: absolute; bottom: 44px; left: calc(14px + var(--i) * 45px); font-size: 2.2rem; animation: fall 4s cubic-bezier(.3,1.6,.5,1) infinite; animation-delay: calc(var(--i) * .18s); }
+.kits { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .kit { position: relative; border-top: 6px solid var(--accent); } .clock { position: absolute; right: .7rem; top: .7rem; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--accent); font-weight: 700; }
+textarea { width: 100%; }
+@keyframes fall { 0% { translate: 0 -70px; opacity: 0; } 14%, 100% { translate: 0 0; opacity: 1; } }
