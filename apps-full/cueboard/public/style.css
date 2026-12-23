@@ -1,0 +1,14 @@
+/* Newsroom wall: newsprint, heavy rules and section inks. */
+:root { --bg: #f3f1ec; --card: #fff; --ink: #141414; --soft: #616161; --line: #d5d2ca; --accent: #1d3bd1; --accent-ink: #fff; --good: #15714a; --bad: #bd1f36; --warn: #855700; --r: 0; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Times New Roman', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101011; --card: #1a1a1c; --ink: #f1efea; --soft: #9f9d97; --line: #323236; --accent: #8ea0ff; --accent-ink: #0a1253; --good: #6fd3a2; --bad: #ff8493; --warn: #eebc55; } }
+h1 { font-weight: 800; border-block: 4px double var(--ink); padding-block: .3rem; }
+.columns { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); overflow-x: auto; align-items: start; }
+.columns section { display: grid; gap: .7rem; padding: 0 .7rem; border-left: 1px solid var(--ink); min-height: 220px; align-content: start; } .columns h3 { text-transform: uppercase; letter-spacing: .2em; font-size: .72rem; border-bottom: 3px solid var(--ink); padding-bottom: .3rem; }
+.cue { --c: var(--accent); display: grid; justify-items: start; text-align: left; gap: .2rem; border: 0; border-top: 4px solid var(--c); animation: press .4s both; }
+.cue.news { --c: var(--bad); } .cue.reviews { --c: var(--good); } .cue.columns { --c: var(--warn); }
+.cue b { font: 700 1.15rem/1.15 var(--display); } .cue > small:first-child { color: var(--c); text-transform: uppercase; letter-spacing: .12em; }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
+.cell { min-height: 86px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: .25rem; display: flex; flex-direction: column; gap: 3px; } .cell > span { font: 700 .9rem var(--display); }
+.ev { font-size: .72rem; text-align: left; padding: .15rem .3rem; border: 0; border-left: 3px solid var(--warn); } .ev.published { border-color: var(--good); } .ev.writing { border-color: var(--accent); }
+.pre { white-space: pre-wrap; } blockquote { margin: 0; border-left: 4px solid var(--accent); padding-left: .8rem; }
+@keyframes press { from { transform: scale(1.06); opacity: 0; } }

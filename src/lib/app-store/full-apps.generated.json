@@ -1156,5 +1156,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Live online bidding, taking payments, photographs, tax handling."
+ },
+ "cueboard": {
+  "shots": [
+   {
+    "file": "cueboard-1.jpg",
+    "label": "Board"
+   },
+   {
+    "file": "cueboard-2.jpg",
+    "label": "Calendar"
+   },
+   {
+    "file": "cueboard-3.jpg",
+    "label": "Writers"
+   }
+  ],
+  "port": 3047,
+  "features": [
+   "Pitches, commissions with words, fee and deadline, and a month calendar.",
+   "Writers file from a private page; every version is kept.",
+   "Send back with a note, pass for publication, desk notes kept private.",
+   "What each writer is owed, marked paid once.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Collaborative live editing, publishing to your website, paying writers, sending email."
+ },
+ "loopback": {
+  "shots": [
+   {
+    "file": "loopback-1.jpg",
+    "label": "Demand"
+   },
+   {
+    "file": "loopback-2.jpg",
+    "label": "Roadmap"
+   },
+   {
+    "file": "loopback-3.jpg",
+    "label": "Public board"
+   }
+  ],
+  "port": 3048,
+  "features": [
+   "Public board where people suggest and vote; you choose what shows.",
+   "Demand weighted by what customers pay, against effort.",
+   "Merge duplicates without losing or doubling votes.",
+   "Everyone who asked is told when it is planned, shipped or declined.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "In-app widget, email sending, integrations with issue trackers or billing."
  }
 }

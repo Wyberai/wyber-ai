@@ -1,0 +1,11 @@
+/* Signal loop: ink violet with a coral pulse on every count. */
+:root { --bg: #0f0d1a; --card: #1a1729; --ink: #f1effb; --soft: #9c97b8; --line: #2e2a45; --accent: #ff7a59; --accent-ink: #331004; --good: #5fdcae; --bad: #ff7d93; --warn: #f5c261; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Black', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f7f6fc; --card: #fff; --ink: #1b1830; --soft: #67637f; --line: #e4e1f0; --accent: #c23d1c; --accent-ink: #fff; --good: #137553; --bad: #b92444; --warn: #865700; } }
+.list, .lanes section { display: grid; gap: .6rem; align-content: start; }
+.idea { display: grid; grid-template-columns: auto 1fr auto; gap: .9rem; align-items: center; text-align: left; animation: rise .4s both; }
+.count { display: grid; justify-items: center; min-width: 4rem; border: 2px solid var(--accent); border-radius: var(--r); padding: .35rem; color: var(--accent); }
+.count b { font: 1.6rem var(--display); }
+button.count:not(:disabled):hover { animation: pulse .7s; }
+.what { display: grid; gap: .15rem; } .what small { color: var(--soft); } .what em { border-left: 3px solid var(--accent); padding-left: .5rem; }
+.lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; } .lanes h3 { text-transform: capitalize; border-bottom: 2px solid var(--line); }
+@keyframes pulse { from { box-shadow: 0 0 0 0 var(--accent); } to { box-shadow: 0 0 0 14px transparent; } }
