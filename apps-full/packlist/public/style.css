@@ -1,0 +1,8 @@
+/* Airmail navy and red, a suitcase that hops and ticks that stamp. */
+:root { --bg: #f2f5fa; --card: #fff; --ink: #13213d; --soft: #546385; --line: #dbe2f0; --accent: #b02a2a; --accent-ink: #fff; --good: #206a3c; --bad: #ac2b33; --warn: #765100; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c1222; --card: #162038; --ink: #e9eefb; --soft: #9daccd; --line: #2a385c; --accent: #ff8d84; --accent-ink: #430300; --good: #96d9a9; --bad: #ff939b; --warn: #edbd53; } }
+.device header { border-bottom: 5px solid transparent; border-image: repeating-linear-gradient(-45deg, #c4383a 0 12px, #0000 12px 18px, #2b4c9b 18px 30px, #0000 30px 36px) 5; }
+.case { font-size: 5rem; text-align: center; animation: hop 2s cubic-bezier(.3,1.6,.5,1) infinite; }
+.thing { display: flex; align-items: center; gap: .6rem; padding: .6rem; } .thing .grow { flex: 1; min-width: 0; display: grid; justify-items: start; } .thing select { width: 92px; } .thing.packed strong { text-decoration: line-through; color: var(--soft); }
+.tick { width: 42px; height: 42px; border-radius: 50% !important; font-size: 1.2rem; padding: 0; flex: none; } .thing.packed .tick { background: var(--accent); color: var(--accent-ink); animation: stamp .35s cubic-bezier(.3,1.8,.5,1); }
+@keyframes hop { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 0 -14px; rotate: -5deg; } } @keyframes stamp { from { transform: scale(1.8); } }

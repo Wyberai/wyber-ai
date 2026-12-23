@@ -4972,5 +4972,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Sending invoices, bank feeds, tax advice, app store packages."
+ },
+ "packlist": {
+  "shots": [
+   {
+    "file": "packlist-1.jpg",
+    "label": "Pack"
+   },
+   {
+    "file": "packlist-2.jpg",
+    "label": "Trips"
+   },
+   {
+    "file": "packlist-3.jpg",
+    "label": "Kits"
+   }
+  ],
+  "port": 3215,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Trip lists from reusable kits, quantities by nights.",
+   "Needed, found, packed, shared between people.",
+   "Vital things flagged the day you leave.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Push reminders, weather, app store packages."
+ },
+ "cuppa-stamps": {
+  "shots": [
+   {
+    "file": "cuppa-stamps-1.jpg",
+    "label": "Join"
+   },
+   {
+    "file": "cuppa-stamps-2.jpg",
+    "label": "Counter"
+   },
+   {
+    "file": "cuppa-stamps-3.jpg",
+    "label": "Cards"
+   }
+  ],
+  "port": 3216,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Staff stamp by the customer's code.",
+   "Full cards become single use free cup codes.",
+   "Undo, hourly limit and per cafe report.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Till integration, QR scanning, app store packages."
  }
 }
