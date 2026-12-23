@@ -3123,5 +3123,47 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, childcare vouchers. You remain responsible for safeguarding and registration rules."
+ },
+ "vintage-volt": {
+  "shots": [
+   {
+    "file": "vintage-volt-1.jpg",
+    "label": "Shop"
+   },
+   {
+    "file": "vintage-volt-2.jpg",
+    "label": "Bench"
+   }
+  ],
+  "port": 3138,
+  "features": [
+   "A service record with parts and time on every unit.",
+   "Listed only after every test passes; later work voids it.",
+   "One buyer per unit; holds lapse; warranty on sale.",
+   "Fault reports judged against the warranty date.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments. Electrical safety testing is your responsibility."
+ },
+ "mealmate-senior": {
+  "shots": [
+   {
+    "file": "mealmate-senior-1.jpg",
+    "label": "Menu"
+   },
+   {
+    "file": "mealmate-senior-2.jpg",
+    "label": "Round"
+   }
+  ],
+  "port": 3139,
+  "features": [
+   "Diet and allergies matched to each day's dish.",
+   "Round in stop order with door notes and kitchen counts.",
+   "No answer alerts the contact and stays open until followed up.",
+   "Family page to skip days; monthly statement.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, route mapping, emergency services. A missed door still needs a person to act."
  }
 }

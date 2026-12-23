@@ -1,0 +1,11 @@
+/* Large, warm and high contrast; a pot that steams. */
+:root { --bg: #fbf6ec; --card: #fff; --ink: #1f1a12; --soft: #574e3f; --line: #e7dcc6; --accent: #1e5b3a; --accent-ink: #fff; --good: #1e6a34; --bad: #a82415; --warn: #7c4b00; --r: 12px; --font: 'Verdana', 'Segoe UI', sans-serif; --display: 'Georgia', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161712; --card: #23251d; --ink: #f8f5ea; --soft: #c2bda9; --line: #3d4032; --accent: #8fd8a8; --accent-ink: #06311a; --good: #9be0a8; --bad: #ff8e80; --warn: #f3c060; } }
+body { font-size: 1.06rem; } h1, h2 { font-family: var(--display); } h1 { font-size: 3rem; text-align: center; }
+.week { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1rem; } .week small { display: block; color: var(--soft); }
+.pot { position: relative; width: 120px; height: 110px; margin: 0 auto; } .pot b { position: absolute; left: 10px; right: 10px; bottom: 0; height: 52px; border-radius: 6px 6px 30px 30px; background: var(--accent); box-shadow: 0 -8px 0 -2px var(--soft); } .pot i { position: absolute; bottom: 62px; left: 34px; width: 9px; height: 30px; border-radius: 9px; background: var(--soft); opacity: 0; animation: steam 2.7s ease-out infinite; } .pot i:nth-child(2) { left: 56px; animation-delay: .9s; } .pot i:nth-child(3) { left: 78px; animation-delay: 1.8s; }
+.stops { list-style: none; padding: 0; display: grid; gap: .8rem; } .num { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.count { display: inline-flex; gap: .5rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: .35rem 1rem; } .count b { font-size: 1.5rem; }
+.alarm { border: 3px solid var(--bad); animation: pulse 1.8s ease-in-out infinite; }
+@keyframes steam { 20% { opacity: .7; } to { translate: 8px -34px; opacity: 0; } } @keyframes pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--bad) 25%, transparent); } }
+@media print { nav, button, a { display: none; } li { break-inside: avoid; } }
