@@ -1,0 +1,14 @@
+/* A kitchen table: soft butter, terracotta and jars that fill. */
+:root { --bg: #fdf3e7; --card: #fffdf9; --ink: #38241c; --soft: #826a5e; --line: #efdfcd; --accent: #b0492c; --accent-ink: #fff; --good: #3c6e3f; --bad: #a92c34; --warn: #8a5700; --r: 18px; --font: 'Segoe UI', system-ui, sans-serif; --display: Sitka, 'Palatino Linotype', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1e1411; --card: #2c1e19; --ink: #fbeadf; --soft: #c0a395; --line: #49332a; --accent: #ff9874; --accent-ink: #3f1203; --good: #93cf8b; --bad: #ff8b90; --warn: #efbd60; } }
+h1, h2 { font-family: var(--display); }
+.bill { display: grid; grid-template-columns: 56px 1fr auto auto auto; gap: 1rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: .7rem 1rem; animation: drop .45s ease-out both; }
+.date { display: grid; justify-items: center; border-radius: 12px; background: color-mix(in srgb, var(--accent) 14%, var(--card)); padding: .3rem; } .date b { font: 700 1.3rem var(--display); }
+.bill.paid { opacity: .7; } .bill.disputed { border-color: var(--bad); }
+.scale { display: grid; grid-template-columns: 130px 1fr 110px; gap: 1rem; align-items: center; }
+.beam { position: relative; height: 16px; background: var(--line); border-radius: 8px; } .beam i { position: absolute; top: 0; bottom: 0; border-radius: 8px; animation: grow .8s cubic-bezier(.2,.9,.3,1.2); } .beam .pos { left: 50%; background: var(--good); } .beam .neg { right: 50%; background: var(--bad); }
+.jars { display: flex; flex-wrap: wrap; gap: 1rem; }
+.jar { width: 220px; justify-items: center; }
+.glass { width: 96px; height: 120px; border: 3px solid var(--soft); border-top-width: 10px; border-radius: 14px 14px 30px 30px; display: flex; align-items: flex-end; overflow: hidden; } .glass i { display: block; width: 100%; background: linear-gradient(#ffd26f, var(--accent)); animation: pour 1.2s ease-out; }
+@keyframes drop { from { translate: 0 -14px; opacity: 0; } } @keyframes grow { from { width: 0; } } @keyframes pour { from { height: 0; } }
+@media (max-width: 640px) { .bill { grid-template-columns: 56px 1fr auto; } }

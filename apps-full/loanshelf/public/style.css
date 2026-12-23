@@ -1,0 +1,11 @@
+/* Pegboard workshop: dotted board, hanging tags and bright green pegs. */
+:root { --bg: #e9e1d2; --card: #fffaf0; --ink: #22301f; --soft: #62705c; --line: #d3c8b1; --accent: #2f6b34; --accent-ink: #fff; --good: #2b6a31; --bad: #ac3424; --warn: #805200; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #171c14; --card: #222a1e; --ink: #edf4e6; --soft: #9fb096; --line: #36422f; --accent: #8edc7c; --accent-ink: #123008; --good: #8edc7c; --bad: #ff8d7a; --warn: #efc05c; } }
+body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 18%, transparent) 2px, transparent 2.5px); background-size: 26px 26px; }
+h1, h2 { font-family: var(--display); }
+.shelves { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.4rem 1rem; padding-top: 12px; }
+.thing { position: relative; display: grid; gap: .4rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 1rem; transform-origin: 50% -10px; animation: hang 1.1s ease-out both; box-shadow: 0 8px 14px #0002; }
+.thing::before { content: ''; position: absolute; top: -10px; left: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
+.thing:hover { animation: hang 1.1s ease-out; } .thing.gone { opacity: .65; } .thing.gone::before { background: var(--warn); }
+.pegs { display: flex; gap: 4px; flex-wrap: wrap; } .pegs i { width: 18px; height: 6px; border-radius: 3px; background: var(--line); } .pegs i.on { background: var(--accent); }
+@keyframes hang { 0% { rotate: 4deg; } 35% { rotate: -2.5deg; } 65% { rotate: 1deg; } 100% { rotate: 0deg; } }
