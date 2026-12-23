@@ -360,5 +360,30 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Sending invoices, taking payment, timers, accounting export."
+ },
+ "auditrail": {
+  "shots": [
+   {
+    "file": "auditrail-1.jpg",
+    "label": "Findings"
+   },
+   {
+    "file": "auditrail-2.jpg",
+    "label": "Heat map"
+   },
+   {
+    "file": "auditrail-3.jpg",
+    "label": "Audits"
+   }
+  ],
+  "port": 3015,
+  "features": [
+   "Findings scored by likelihood and impact, due date set by severity, heat map.",
+   "A fix needs a plan and evidence, and someone else must verify it.",
+   "Accepted risks expire and come back.",
+   "Full history on every finding, CSV export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "File uploads (evidence is a note and a link), control libraries, sending email."
  }
 }

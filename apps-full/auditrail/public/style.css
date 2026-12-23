@@ -1,0 +1,11 @@
+/* Evidence room: cool white and deep teal-black, square edges, a risk matrix. */
+:root { --bg: #f4f5f7; --card: #fff; --ink: #10201f; --soft: #5b6b6a; --line: #d6dcdc; --accent: #0f5e57; --accent-ink: #fff; --good: #1b7a4a; --bad: #b4232c; --warn: #975a00; --r: 2px; --font: 'Segoe UI', system-ui, sans-serif; --display: Consolas, 'Courier New', monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0a1211; --card: #111c1b; --ink: #e2efed; --soft: #8ba5a2; --line: #233634; --accent: #5cd6c8; --accent-ink: #04201d; --good: #6fe0a6; --bad: #ff8289; --warn: #ffbf5e; } }
+.matrix { display: grid; grid-template-columns: auto minmax(0, 34rem); gap: .3rem; align-items: center; }
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.heat { aspect-ratio: 1.5; display: flex; flex-wrap: wrap; gap: 2px; align-content: center; justify-content: center; animation: rise .5s both; }
+.heat.low { background: color-mix(in srgb, var(--good) 22%, var(--card)); } .heat.medium { background: color-mix(in srgb, var(--warn) 24%, var(--card)); }
+.heat.high { background: color-mix(in srgb, var(--bad) 26%, var(--card)); } .heat.critical { background: color-mix(in srgb, var(--bad) 55%, var(--card)); }
+.heat button { font-size: .75rem; padding: .1rem .3rem; }
+.axis { color: var(--soft); font-size: .8rem; } .axis.y { writing-mode: vertical-rl; transform: rotate(180deg); } .axis.x { grid-column: 2; }
+.trail { display: grid; gap: .3rem; border-left: 2px solid var(--line); padding-left: 1.4rem; }
