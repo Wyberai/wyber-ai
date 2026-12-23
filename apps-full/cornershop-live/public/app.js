@@ -1,0 +1,46 @@
+import { $, h, api, toast, dialog, field, input, select, form, swap } from '/kit.js'
+import { guard, head, table, tr, badge, stat, money, toCents, adminCards, shell } from '/ui.js'
+
+const root = $('#root')
+const tone = { 'in stock': 'good', low: 'warn', out: 'bad', new: 'warn', 'out for delivery': 'warn', delivered: 'good', cancelled: 'bad' }
+const awning = () => h('div', { class: 'awning' }, Array.from({ length: 10 }, (_, i) => h('i', { style: `--i:${i}` })), h('span', {}, 'OPEN'))
+
+async function shopPage() {
+  const d = await api('/public/shop')
+  const basket = new Map()
+  const total = h('b', { class: 'total' })
+  const sum = () => { const goods = [...basket].reduce((s, [i, n]) => s + i.price * n, 0); const fee = goods && goods < d.free ? d.fee : 0; total.textContent = goods ? `${money(goods + fee, d.currency)} (delivery ${fee ? money(fee, d.currency) : 'free'})` : 'Basket empty' }
+  sum()
+  const card = (i) => { const n = h('b', {}, '0'); const step = (by) => () => { const q = Math.max(0, Math.min(i.max, (basket.get(i) ?? 0) + by)); q ? basket.set(i, q) : basket.delete(i); n.textContent = q; sum() }; return h('article', { class: 'card stack item' }, h('b', {}, i.name), h('small', {}, `${i.aisle}${i.age ? ` · ${i.age}+` : ''}`), h('div', { class: 'row' }, h('span', {}, money(i.price, d.currency)), badge(i.stage, tone[i.stage])), h('div', { class: 'row' }, h('button', { onclick: step(-1), disabled: !i.max }, '−'), n, h('button', { onclick: step(1), disabled: !i.max }, '+'))) }
+  const aisles = [...new Set(d.items.map((i) => i.aisle))]
+  const age = Math.max(0, ...d.items.map((i) => i.age))
+  swap(root, h('div', { class: 'page stack' }, awning(), h('h1', {}, d.shop), h('p', {}, d.open ? `Delivering to ${d.streets.join(', ')} until ${d.closes}.` : `Closed. We deliver ${d.opens} to ${d.closes}.`), aisles.map((a) => h('section', { class: 'stack' }, h('h2', {}, a), h('div', { class: 'shelf' }, d.items.filter((i) => i.aisle === a).map(card)))), h('div', { class: 'card stack' }, total, form([h('div', { class: 'row' }, field('Name', input('name', { required: true })), field('Email', input('email', { type: 'email', required: true })), field('Phone', input('phone', { required: true }))), h('div', { class: 'row' }, field('Street', select('street', d.streets.map((s) => [s, s]), d.streets[0])), field('House or flat', input('house', { required: true }))), h('label', { class: 'row' }, input('subs', { type: 'checkbox' }), 'Swap for something close if an item has gone (never at a higher price)'), age ? h('label', { class: 'row' }, input('over_age', { type: 'checkbox' }), `I am ${age} or over (needed for drinks)`) : null], 'Order', async (v) => { const r = await api('/public/order', 'POST', { ...v, subs: !!v.subs, over_age: !!v.over_age, items: Object.fromEntries([...basket].map(([i, n]) => [i.id, n])) }); location.search = '?order=' + r.token }))))
+}
+async function orderPage(token, given) {
+  const o = given ?? await api('/public/order/' + token)
+  swap(root, h('div', { class: 'page stack' }, awning(), h('p', {}, o.shop), h('h1', {}, o.ref), badge(o.state, tone[o.state]), table(['Item', 'Asked', 'Coming', 'Each', ''], o.lines.map((l) => tr([l.name, l.note.startsWith('swap') ? '' : l.qty, l.got ?? '…', money(l.price, o.currency), l.note])), ''), h('p', {}, `Total ${money(o.total, o.currency)}, delivery ${o.delivery ? money(o.delivery, o.currency) : 'free'}`), o.age > 0 && h('p', {}, `Bring ID: we check you are ${o.age} or over.`), o.canCancel && h('button', { onclick: guard(async () => { if (confirm('Cancel the order?')) await orderPage(token, await api(`/public/order/${token}/cancel`, 'POST', {})) }) }, 'Cancel')))
+}
+
+const screens = {
+  orders: { label: 'Orders', async render(state) {
+    const d = await api('/floor')
+    const post = async (path, body = {}) => { await api(path, 'POST', body); await state.show() }
+    const short = (o, l) => () => { const got = input('qty', { type: 'number', value: 0, min: 0, max: l.qty - 1 }), swapTo = select('swap', [['', 'No swap'], ...d.items.filter((i) => i.id !== l.item && i.stock > 0 && i.age <= o.age_check).map((i) => [i.id, `${i.name} (${i.stock})`])], ''); const x = dialog(`Short: ${l.name}`, form([field('How many did you find?', got), o.subs ? field('Swap the rest for', swapTo) : h('p', {}, 'No swaps on this order.')], 'Save', async () => { await post(`/orders/${o.id}/lines/${l.id}`, { qty: Number(got.value), swap: o.subs ? swapTo.value : '' }); x.close() })) }
+    const hand = (o) => () => { const how = select('method', ['cash', 'card', 'paid online'].map((m) => [m, m]), 'card'), seen = input('id_seen', { type: 'checkbox' }); const x = dialog(`Handover ${o.ref}: ${money(o.total, d.currency)}`, form([field('Paid by', how), o.age_check ? h('label', { class: 'row' }, seen, `ID checked, ${o.age_check} or over`) : null], 'Delivered', async () => { await post(`/orders/${o.id}/delivered`, { method: how.value, id_seen: seen.checked }); x.close() })) }
+    return [head('Orders', h('a', { href: '/?shop', target: '_blank' }, 'Shop page')), h('div', { class: 'row' }, badge(d.open ? 'open' : 'closed', d.open ? 'good' : 'bad'), d.takings.map((t) => stat(`${t.method} (${t.n})`, money(t.total, d.currency)))), h('div', { class: 'jobs' }, d.orders.map((o) => h('article', { class: 'card stack' }, h('div', { class: 'row' }, h('h2', {}, o.ref), badge(o.state, tone[o.state]), o.age_check ? badge(`${o.age_check}+ check`, 'bad') : null), h('b', {}, `${o.house} ${o.street}`), h('small', {}, `${o.name}, ${o.phone} · ${o.subs ? 'swaps ok' : 'no swaps'}`), o.lines.map((l) => h('div', { class: 'row line' }, h('span', {}, `${l.qty} × ${l.name}${l.note ? ` (${l.note})` : ''}`), o.state === 'new' && l.picked === null && [h('button', { class: 'primary', onclick: guard(() => post(`/orders/${o.id}/lines/${l.id}`, { qty: l.qty })) }, 'Got'), h('button', { onclick: short(o, l) }, 'Short')], l.picked !== null && badge(`${l.picked} in bag`, l.picked ? 'good' : 'bad'))), h('div', { class: 'row' }, o.state === 'new' && h('button', { class: 'primary', onclick: guard(() => post(`/orders/${o.id}/packed`)) }, 'Send out'), o.state === 'out for delivery' && h('button', { class: 'primary', onclick: hand(o) }, 'Hand over'), ['new', 'out for delivery'].includes(o.state) && h('button', { onclick: guard(async () => { if (confirm('Cancel and put stock back?')) await post(`/orders/${o.id}/cancel`) }) }, 'Cancel'), h('b', {}, money(o.total, d.currency))))), !d.orders.length && h('p', { class: 'muted' }, 'No orders today.'))]
+  } },
+  stock: { label: 'Stock', async render(state) {
+    const d = await api('/floor')
+    const post = async (path, body) => { await api(path, 'POST', body); await state.show() }
+    const count = (i) => () => { const n = input('add', { type: 'number', value: 12 }); const x = dialog(i.name, form([field('Add (or take away) units', n)], 'Save', async () => { await post(`/items/${i.id}/stock`, { add: Number(n.value) }); x.close() })) }
+    return [head('Stock'), table(['Item', 'Aisle', 'Price', 'In', '', ''], d.items.map((i) => tr([i.name + (i.age ? ` (${i.age}+)` : ''), i.aisle, money(i.price, d.currency), i.stock, badge(i.off ? 'not sold' : i.stage, tone[i.off ? 'out' : i.stage]), h('button', { onclick: count(i) }, 'Count')])), 'No items.'), state.me.role === 'owner' && h('div', { class: 'card' }, form([h('div', { class: 'row' }, field('Item', input('name', { required: true })), field('Aisle', input('aisle', { required: true })), field('Price', input('price', { type: 'number', step: '0.01', required: true }))), h('div', { class: 'row' }, field('Stock if new', input('stock', { type: 'number', value: 0 })), field('Low at', input('low', { type: 'number', value: 3 })), field('Age limit', input('age', { type: 'number', value: 0 })), h('label', { class: 'row' }, input('off', { type: 'checkbox' }), 'Stop selling'))], 'Add or update item', (v) => post('/items', { ...v, price: toCents(v.price), stock: Number(v.stock), low: Number(v.low), age: Number(v.age), off: !!v.off })))]
+  } },
+  settings: { label: 'Settings', owner: true, async render(state) {
+    const s = state.data
+    return [head('Settings'), h('div', { class: 'split' }, h('div', { class: 'card stack' }, h('h2', {}, 'Shop'), form([field('Name', input('shop', { value: s.shop, required: true })), field('Streets served, comma separated', input('streets', { value: s.streets })), h('div', { class: 'row' }, field('Opens', input('opens', { type: 'time', value: s.opens })), field('Closes', input('closes', { type: 'time', value: s.closes })), field('Delivery fee, cents', input('fee', { type: 'number', value: s.fee })), field('Free over, cents', input('free', { type: 'number', value: s.free })), field('Currency code', input('currency', { value: s.currency, maxlength: 3 })))], 'Save', async (v) => { await api('/settings', 'PATCH', v); await state.show() })), await adminCards(state.show))]
+  } },
+}
+
+const q = new URLSearchParams(location.search)
+const app = shell({ root, appName: 'Cornershop Live', screens, load: async () => { const s = await api('/settings'); return { title: s.shop, ...s } } })
+guard(() => (q.has('shop') ? shopPage() : q.has('order') ? orderPage(q.get('order')) : app.show()))()
