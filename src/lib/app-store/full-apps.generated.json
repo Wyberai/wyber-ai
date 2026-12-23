@@ -6272,5 +6272,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Automatic styling or weather feeds; no app store packages."
+ },
+ "allowance-run": {
+  "shots": [
+   {
+    "file": "allowance-run-1.jpg",
+    "label": "Jobs"
+   },
+   {
+    "file": "allowance-run-2.jpg",
+    "label": "Kids"
+   },
+   {
+    "file": "allowance-run-3.jpg",
+    "label": "Child"
+   }
+  ],
+  "port": 3267,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Own link per child to claim and finish.",
+   "Parents approve before anything is paid.",
+   "Balances, goals and cashing out.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Holding or sending real money; no app store packages."
+ },
+ "medals-race": {
+  "shots": [
+   {
+    "file": "medals-race-1.jpg",
+    "label": "Race"
+   },
+   {
+    "file": "medals-race-2.jpg",
+    "label": "Runs"
+   },
+   {
+    "file": "medals-race-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3268,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "A week plan with easy weeks and a taper.",
+   "Runs counted against each week.",
+   "Finish estimate and medals.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "GPS tracking or coaching advice; no app store packages."
  }
 }
