@@ -1,0 +1,14 @@
+/* Site cabin: blueprint blue, clipboards and hazard yellow. */
+:root { --bg: #0f3a5f; --card: #f7f9fc; --ink: #12233a; --soft: #5a6b84; --line: #cbd6e6; --accent: #f2b705; --accent-ink: #221a00; --good: #14754a; --bad: #c2262e; --warn: #8f5f00; --r: 4px; --font: 'Segoe UI', system-ui, sans-serif; --display: Bahnschrift, 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #081e33; --card: #102c47; --ink: #e8f1fb; --soft: #93abc6; --line: #234867; --good: #69dca2; --bad: #ff8d91; --warn: #ffc85c; } }
+body { background-image: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px); background-size: 28px 28px; }
+main > h1, main > p, main > div > h1, main > header h1, .side nav button { color: #eef5ff; }
+.boards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1.4rem .9rem; padding-top: .8rem; }
+.clip { position: relative; display: grid; gap: .35rem; justify-items: start; text-align: left; padding: 1.4rem 1rem 1rem; background: var(--card); color: var(--ink); animation: drop .4s both; }
+.clip::before { content: ''; position: absolute; top: -9px; left: calc(50% - 32px); width: 64px; height: 18px; background: #8c98a8; border-radius: 4px; }
+.clip em { color: var(--bad); font-weight: 700; font-style: normal; }
+.checks { list-style: none; padding: 0; } .checks li { display: flex; justify-content: space-between; gap: .6rem; align-items: center; border-bottom: 1px solid var(--line); padding: .4rem 0 .4rem .5rem; border-left: 4px solid transparent; }
+.checks li.pass { border-left-color: var(--good); } .checks li.fail { border-left-color: var(--bad); } .checks li.na { opacity: .65; }
+.checks button.on { background: var(--ink); color: var(--card); }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .5rem; } .photos img { width: 100%; border-radius: var(--r); } .photos figure { margin: 0; font-size: .75rem; }
+@keyframes drop { from { transform: translateY(-12px) rotate(-1.5deg); opacity: 0; } }

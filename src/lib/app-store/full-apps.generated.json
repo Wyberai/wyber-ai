@@ -756,5 +756,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "File preflight or upload (proofs are links), taking payment, sending email."
+ },
+ "sitelog": {
+  "shots": [
+   {
+    "file": "sitelog-1.jpg",
+    "label": "Inspections"
+   },
+   {
+    "file": "sitelog-2.jpg",
+    "label": "Defects"
+   },
+   {
+    "file": "sitelog-3.jpg",
+    "label": "Site diary"
+   }
+  ],
+  "port": 3032,
+  "features": [
+   "Checklists walked on a phone, with photos of defects.",
+   "Defects due by priority; fixed by the trade, closed by the manager.",
+   "Sign-off only when every check is answered and nothing is open.",
+   "A daily diary that cannot be rewritten.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Offline use, drawings and plan pins, statutory certificates."
+ },
+ "farmbook": {
+  "shots": [
+   {
+    "file": "farmbook-1.jpg",
+    "label": "Fields"
+   },
+   {
+    "file": "farmbook-2.jpg",
+    "label": "Jobs"
+   },
+   {
+    "file": "farmbook-3.jpg",
+    "label": "Seasons"
+   }
+  ],
+  "port": 3031,
+  "features": [
+   "Each field's crop and rotation, warning before the same family returns too soon.",
+   "Spray records with wind limit and waiting periods that block early harvest.",
+   "Field jobs, including ones that need dry ground.",
+   "Yield per hectare and margin by crop; spray record export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Satellite maps, weather feeds, machinery links, approval for any certification scheme."
  }
 }

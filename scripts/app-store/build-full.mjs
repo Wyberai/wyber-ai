@@ -62,7 +62,8 @@ try {
     await context.close()
     app.server.closeAllConnections()
     await app.close()
-    rmSync(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+    // Windows can hold the folder a moment longer; a leftover temp folder is not a failure.
+    try { rmSync(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }) } catch {}
 
     const readme = read(join(dir, 'README.md'))
     manifest[slug] = {
