@@ -15,10 +15,10 @@ async function open(state, n) {
   const who = select('ownerId', [['', 'No one'], ...people.map((p) => [p.id, p.name])], f.owner_id ?? '')
   who.addEventListener('change', guard(async () => { if (who.value) { await api(`/findings/${n}/assign`, 'POST', { ownerId: who.value }); await again() } }))
   const d = dialog(`F-${f.n} ${f.title}`, h('div', { class: 'stack' },
-    h('div', { class: 'row' }, badge(f.severity, tone[f.severity]), badge(f.status, tone[f.status]), f.overdue && badge('overdue', 'bad'), f.lapsed && badge('acceptance lapsed', 'bad')),
-    h('p', { class: 'muted' }, `${f.audit} · ${f.standard} ${f.control} · likelihood ${f.likelihood} × impact ${f.impact} · due ${f.due}`), f.detail && h('p', {}, f.detail), f.plan && h('p', {}, h('b', {}, 'Plan: '), f.plan),
+    h('div', { class: 'row' }, badge(f.severity, tone[f.severity]), badge(f.status, tone[f.status]), !!f.overdue && badge('overdue', 'bad'), !!f.lapsed && badge('acceptance lapsed', 'bad')),
+    h('p', { class: 'muted' }, `${f.audit} · ${f.standard} ${f.control} · likelihood ${f.likelihood} × impact ${f.impact} · due ${f.due}`), !!f.detail && h('p', {}, f.detail), !!f.plan && h('p', {}, h('b', {}, 'Plan: '), f.plan),
     boss && !['verified', 'accepted'].includes(f.status) ? field('Owner', who) : h('p', {}, 'Owner: ' + (f.owner ?? 'no one')),
-    h('h3', {}, 'Evidence'), f.evidence.map((e) => h('div', { class: 'card' }, h('small', { class: 'muted' }, `${e.who} · ${when(e.at)}`), h('p', {}, e.note), e.link && h('a', { href: e.link, target: '_blank', rel: 'noopener noreferrer' }, e.link))),
+    h('h3', {}, 'Evidence'), f.evidence.map((e) => h('div', { class: 'card' }, h('small', { class: 'muted' }, `${e.who} · ${when(e.at)}`), h('p', {}, e.note), !!e.link && h('a', { href: e.link, target: '_blank', rel: 'noopener noreferrer' }, e.link))),
     mine && f.status !== 'verified' && form([field('What this shows', input('note', { required: true })), field('Link to the file or ticket', input('link', { type: 'url' }))], 'Attach evidence', async (v) => { await api(`/findings/${n}/evidence`, 'POST', v); await again() }),
     mine && f.status === 'assigned' && form([field('What will you do?', h('textarea', { name: 'plan', rows: 3, required: true }))], 'Start fixing', (v) => step({ action: 'start', plan: v.plan })),
     mine && f.status === 'fixing' && h('button', { class: 'primary', onclick: guard(() => step({ action: 'fixed' })) }, 'Mark as fixed'),

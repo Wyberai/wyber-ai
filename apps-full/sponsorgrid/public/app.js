@@ -14,7 +14,7 @@ async function open(state, id) {
   stage.addEventListener('change', () => patch({ stage: stage.value }))
   pack.addEventListener('change', () => patch({ packageId: pack.value }))
   const boss = state.me.role === 'owner'
-  const d = dialog(s.company, h('div', { class: 'stack' }, h('p', { class: 'muted' }, `${s.contact} · ${s.email}`), s.note && h('p', {}, s.note),
+  const d = dialog(s.company, h('div', { class: 'stack' }, h('p', { class: 'muted' }, `${s.contact} · ${s.email}`), !!s.note && h('p', {}, s.note),
     h('div', { class: 'row' }, field('Stage', stage), field('Package', pack)),
     h('p', {}, `Worth ${cash(s.value)} · received ${cash(s.paid)}`),
     s.stage === 'signed' && h('a', { href: '/?sponsor=' + s.token, target: '_blank' }, 'Sponsor’s own page'),

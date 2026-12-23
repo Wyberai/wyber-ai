@@ -23,9 +23,9 @@ function card(state, s) {
   return h('div', { class: 'shift' + (s.published ? '' : ' draft') + (s.userId ? '' : ' open'), style: `--station:${s.color}`, tabindex: boss ? 0 : null, onclick: boss ? () => editShift(state, s) : null },
     h('b', {}, `${clock(s.start)}–${clock(s.finish)}`), h('span', {}, s.name ?? 'Open'), h('small', {}, s.station),
     s.offered ? badge('offered', 'warn') : null, s.clockIn ? badge(s.clockOut ? 'worked' : 'on shift', 'good') : null,
-    s.wantedBy && h('span', { class: 'row' }, badge(`${s.wantedName} asks`, 'warn'), boss && h('button', { onclick: post('settle', { approve: true }) }, 'Yes'), boss && h('button', { onclick: post('settle', { approve: false }) }, 'No')),
+    !!s.wantedBy && h('span', { class: 'row' }, badge(`${s.wantedName} asks`, 'warn'), boss && h('button', { onclick: post('settle', { approve: true }) }, 'Yes'), boss && h('button', { onclick: post('settle', { approve: false }) }, 'No')),
     !boss && !mine && (!s.userId || s.offered) && !s.wantedBy && s.date >= today && h('button', { onclick: post('want') }, 'Ask for it'),
-    mine && s.date >= today && s.published && h('button', { class: 'ghost', onclick: post('offer') }, s.offered ? 'Keep it' : 'Offer up'),
+    mine && s.date >= today && !!s.published && h('button', { class: 'ghost', onclick: post('offer') }, s.offered ? 'Keep it' : 'Offer up'),
     mine && s.date === today && !s.clockOut && h('button', { class: 'primary', onclick: post('punch') }, s.clockIn ? 'Clock out' : 'Clock in'))
 }
 

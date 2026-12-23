@@ -13,3 +13,4 @@ server: createApp({name,dir,dataDir,schema,seed,port,host,tools,now}); route(met
 common.mjs: COMMON_SCHEMA, defaults(run,obj), isoDay, addDays, common(app,{editable,onRemove}) → {setting,settings,notify} (+ /api/settings, /api/people, /api/outbox).
 UI: kit.js {$,h,api(path,method,body),toast,dialog,field,input,select,form(fields,label,fn),swap}; ui.js {guard,head,table(cols,rows,empty),tr(cells,onclick),badge,stat,bars,money,toCents,when,downloadCsv,adminCards(refresh),shell({root,appName,nav,screens,load})}.
 Test: harness(build,{now}) → ok, refused(status,…), test, owner(), staff(), mcp(), screens([[navLabel,text]],{publicPages}), done(). Demo api() in store.mjs omits /api.
+- In screens write `!!row.flag && ...`: database 0/1 flags otherwise print as a stray "0". Look at a screenshot by eye now and then; text checks miss this.

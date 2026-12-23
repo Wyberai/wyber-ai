@@ -46,11 +46,11 @@ async function openClaim(state, c) {
     h('div', { class: 'big' }, cash(c.amount)),
     h('p', {}, `${c.name} · ${c.category} · ${c.date}`, c.distance ? ` · ${c.distance} driven` : ''),
     h('div', { class: 'row' }, badge(c.status, tone[c.status]), c.flags.map((f) => badge(f, 'bad'))),
-    c.note && h('p', {}, c.note),
-    c.reason && h('p', { class: 'muted' }, `${c.decidedBy ?? ''}: ${c.reason}`),
+    !!c.note && h('p', {}, c.note),
+    !!c.reason && h('p', { class: 'muted' }, `${c.decidedBy ?? ''}: ${c.reason}`),
     receipt && h('img', { src: receipt, alt: 'Receipt', class: 'receipt' }),
     boss && why, boss && h('div', { class: 'row' }, h('button', { class: 'primary', onclick: decide(true) }, 'Approve'), h('button', { onclick: decide(false) }, 'Reject')),
-    c.userId === state.me.id && ['submitted', 'rejected'].includes(c.status) && h('button', { class: 'ghost', onclick: guard(async () => { await api('/claims/' + c.number, 'DELETE'); await done() }) }, 'Withdraw')))
+    c.userId === !!state.me.id && ['submitted', 'rejected'].includes(c.status) && h('button', { class: 'ghost', onclick: guard(async () => { await api('/claims/' + c.number, 'DELETE'); await done() }) }, 'Withdraw')))
 }
 
 const list = (state, rows, empty) => table(['#', 'Date', 'Who', 'Paid to', 'Category', 'Amount', 'Status'], rows.map((c) => tr([c.number, c.date, c.name, c.merchant, c.category, cash(c.amount), h('span', { class: 'row' }, badge(c.status, tone[c.status]), c.flags.length > 0 && c.status === 'submitted' && badge('check', 'bad'))], guard(() => openClaim(state, c)))), empty)

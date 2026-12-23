@@ -16,7 +16,7 @@ async function openMatter(state, n) {
   const open = m.stage !== 'closed'
   const d = dialog(`#${m.n} ${m.title}`, h('div', { class: 'stack' },
     h('p', {}, `${m.client}${m.other_party ? ' v. ' + m.other_party : ''} · ${m.area} · ${cash(m.rate)}/hour`),
-    m.conflict_note && h('p', { class: 'muted' }, 'Conflict cleared: ' + m.conflict_note),
+    !!m.conflict_note && h('p', { class: 'muted' }, 'Conflict cleared: ' + m.conflict_note),
     h('div', { class: 'row' }, field('Stage', pick('stage', STAGES, m.stage, 'stage')), field('Lawyer', pick('lawyer', [['', 'Unassigned'], ...people.map((p) => [p.id, p.name])], m.lawyer_id ?? '', 'lawyerId'))),
     h('h3', {}, 'Deadlines'), table(['Date', 'What', 'Type', ''], m.deadlines.map((x) => tr([x.doneAt ? x.date : due(x.date), x.title, x.kind, x.doneAt ? badge('done' + (x.doneBy ? ' · ' + x.doneBy : ''), 'good') : h('button', { onclick: guard(async () => { await api(`/deadlines/${x.id}/done`, 'POST', {}); await again() }) }, 'Done')])), 'None.'),
     open && form([h('div', { class: 'row' }, field('What is due', input('title', { required: true })), field('Date', input('date', { type: 'date', required: true })), field('Type', select('kind', [['court', 'Court'], ['filing', 'Filing'], ['internal', 'Internal']], 'filing')))], 'Add deadline', async (v) => { await api(`/matters/${n}/deadlines`, 'POST', v); await again() }),

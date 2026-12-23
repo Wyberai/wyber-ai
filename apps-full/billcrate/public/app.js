@@ -54,7 +54,7 @@ const sheet = (i, from, client) => h('div', { class: 'sheet stack' },
   h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, ['Description', 'Qty', 'Price', 'Tax', 'Amount'].map((x) => h('th', {}, x)))), h('tbody', {}, i.lines.map((l) => tr([l.description, l.quantity, cash(l.price), l.taxRate + '%', cash(Math.round(l.quantity * l.price))]))))),
   h('div', { class: 'totals' }, h('div', {}, 'Subtotal', h('span', {}, cash(i.subtotal))), i.discount > 0 && h('div', {}, `Discount ${i.discount}%`, h('span', {}, '−' + cash(Math.round((i.subtotal * i.discount) / 100)))),
     h('div', {}, 'Tax', h('span', {}, cash(i.tax))), h('div', {}, 'Total', h('span', {}, cash(i.total))), i.paid > 0 && h('div', {}, 'Paid', h('span', {}, '−' + cash(i.paid))), h('div', { class: 'due' }, 'Due', h('span', {}, cash(i.balance ?? i.total)))),
-  i.notes && h('p', {}, i.notes), from.payTo && h('p', { class: 'muted' }, 'How to pay: ' + from.payTo))
+  !!i.notes && h('p', {}, i.notes), !!from.payTo && h('p', { class: 'muted' }, 'How to pay: ' + from.payTo))
 
 async function open(state, iid) {
   const [i, clients] = await Promise.all([api('/invoices/' + iid), api('/clients')])

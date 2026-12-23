@@ -26,7 +26,7 @@ async function openTicket(state, number) {
     h('div', { class: 'row between' }, h('span', { class: 'muted' }, `${t.name} · ${t.email} · ${t.topic}`), target(t)),
     h('div', { class: 'row' }, field('Status', pick('status', STATUS, t.status, (v) => change({ status: v }))), field('Priority', pick('priority', PRIORITY, t.priority, (v) => change({ priority: v }))), field('Assigned to', pick('assignee', [['', 'No one'], ...people.map((p) => [p.id, p.name])], t.assignee ?? '', (v) => change({ assignee: v })))),
     bubbles(t.messages),
-    t.rating && h('p', {}, `Customer rated this ${t.rating}/5. ${t.ratingNote}`),
+    !!t.rating && h('p', {}, `Customer rated this ${t.rating}/5. ${t.ratingNote}`),
     t.status !== 'closed' && form([
       canned.length > 0 && pick('canned', [['', 'Insert a saved reply…'], ...canned.map((c) => [c.body, c.title])], '', (v) => { if (v) box.value = v }),
       box,

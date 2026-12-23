@@ -158,7 +158,7 @@ function openBooking(cat, b) {
   const d = dialog(b.client, h('div', { class: 'stack' },
     h('p', {}, `${b.service} · ${nice(b.date)} at ${clock(b.start)} · ${money(b.price)} `, badge(b.status)),
     h('p', { class: 'muted' }, [b.email, b.phone].filter(Boolean).join(' · ')),
-    b.note && h('p', {}, b.note),
+    !!b.note && h('p', {}, b.note),
     h('div', { class: 'row' }, actions.map((s) => h('button', { onclick: guard(async () => { await api('/bookings/' + b.id, 'PATCH', { status: s }); d.close(); await desk() }) }, words[s]))),
     ['booked', 'confirmed'].includes(b.status) && form([
       h('div', { class: 'row' }, input('date', { type: 'date', value: b.date, 'aria-label': 'New date' }), input('time', { type: 'time', value: clock(b.start), step: 900, 'aria-label': 'New time' }), select('staffId', cat.staff.map((s) => [s.id, s.name]), b.staffId)),

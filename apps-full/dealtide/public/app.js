@@ -39,8 +39,8 @@ async function openDeal(dealId) {
   kind.addEventListener('change', () => { due.style.display = kind.value === 'task' ? '' : 'none' })
   const d = dialog(x.title, h('div', { class: 'stack' },
     h('p', {}, h('b', {}, money(x.value)), ` · ${[x.company, x.contact].filter(Boolean).join(' · ') || 'No company yet'} · ${x.status === 'open' ? board.stages.find((s) => s.id === x.stageId)?.name : x.status}`),
-    x.contactEmail && h('a', { href: 'mailto:' + x.contactEmail, class: 'muted' }, x.contactEmail),
-    x.lostReason && h('p', { class: 'muted' }, 'Lost because: ' + x.lostReason),
+    !!x.contactEmail && h('a', { href: 'mailto:' + x.contactEmail, class: 'muted' }, x.contactEmail),
+    !!x.lostReason && h('p', { class: 'muted' }, 'Lost because: ' + x.lostReason),
     h('div', { class: 'row' }, x.status === 'open'
       ? [h('button', { class: 'primary', onclick: () => change({ status: 'won' }) }, 'Mark won'),
         h('button', { onclick: () => { const why = prompt('Why was it lost?'); if (why) change({ status: 'lost', lostReason: why }) } }, 'Mark lost')]

@@ -13,7 +13,7 @@ async function open(state, id) {
   const again = async () => { d.close(); await state.show(); await open(state, id) }
   const send = async (what, body) => { await api(`/manuscripts/${id}/${what}`, 'POST', body); await again() }
   const next = m.steps.find((s) => !s.done)
-  const d = dialog(m.title, h('div', { class: 'stack' }, h('p', { class: 'muted' }, `${m.author} · ${m.words.toLocaleString()} words · sent ${m.sent}`), h('div', { class: 'row' }, badge(m.stage, tone[m.stage]), m.average && h('b', {}, `${m.average} / 5`)), h('p', {}, m.synopsis),
+  const d = dialog(m.title, h('div', { class: 'stack' }, h('p', { class: 'muted' }, `${m.author} · ${m.words.toLocaleString()} words · sent ${m.sent}`), h('div', { class: 'row' }, badge(m.stage, tone[m.stage]), !!m.average && h('b', {}, `${m.average} / 5`)), h('p', {}, m.synopsis),
     h('h3', {}, 'Files'), h('ul', {}, m.versions.map((v) => h('li', {}, ext(v.link, 'Version ' + v.n), ` — ${v.note}${v.who ? ', ' + v.who : ''}, ${when(v.at)}`))),
     ['editing', 'proofing'].includes(m.stage) && form([h('div', { class: 'row' }, field('Link to a new version', input('link', { type: 'url', required: true })), field('What changed', input('note', { required: true })))], 'Add version', (v) => send('version', v)),
     m.reads.length > 0 && [h('h3', {}, 'Reader reports'), m.reads.map((r) => h('blockquote', {}, h('b', {}, `${'★'.repeat(r.score)}${'☆'.repeat(5 - r.score)} ${r.name ?? ''}`), h('p', {}, r.report)))],
@@ -26,7 +26,7 @@ async function open(state, id) {
 const screens = {
   pile: { label: 'Reading pile', async render(state) {
     const rows = (await api('/manuscripts')).filter((m) => m.stage === 'submitted')
-    return [head('Reading pile', h('a', { href: '/?submit', target: '_blank' }, 'Submission page')), h('div', { class: 'pile' }, rows.map((m) => h('button', { class: 'sheet', onclick: guard(() => open(state, m.id)) }, h('b', {}, m.title), h('span', {}, m.author), h('small', {}, `${m.words.toLocaleString()} words · ${m.sent}`), h('div', { class: 'row' }, badge(`${m.reads} read`, ''), m.read && badge('you', 'good'), m.average && badge(m.average + ' / 5', ''), m.waiting && badge('overdue reply', 'bad'))))), !rows.length && h('p', { class: 'muted' }, 'Nothing waiting.')]
+    return [head('Reading pile', h('a', { href: '/?submit', target: '_blank' }, 'Submission page')), h('div', { class: 'pile' }, rows.map((m) => h('button', { class: 'sheet', onclick: guard(() => open(state, m.id)) }, h('b', {}, m.title), h('span', {}, m.author), h('small', {}, `${m.words.toLocaleString()} words · ${m.sent}`), h('div', { class: 'row' }, badge(`${m.reads} read`, ''), !!m.read && badge('you', 'good'), !!m.average && badge(m.average + ' / 5', ''), !!m.waiting && badge('overdue reply', 'bad'))))), !rows.length && h('p', { class: 'muted' }, 'Nothing waiting.')]
   } },
   list: { label: 'Books', async render(state) {
     const rows = (await api('/manuscripts')).filter((m) => m.publish).sort((a, b) => a.publish.localeCompare(b.publish))
@@ -43,11 +43,11 @@ const screens = {
 
 async function submitPage() {
   const info = await api('/public/info')
-  swap(root, h('div', { class: 'page stack' }, h('h1', {}, info.press), h('p', {}, info.open ? `We read everything and reply within ${info.reply} weeks.` : 'Submissions are closed just now.'), info.open && h('div', { class: 'card' }, form([field('Title', input('title', { required: true })), field('Your name', input('author', { required: true })), field('Email', input('email', { type: 'email', required: true })), field('Word count', input('words', { type: 'number', required: true })), field('Synopsis', area('synopsis', 6)), field('Link to the manuscript', input('link', { type: 'url', required: true }))], 'Send manuscript', async (v) => { await api('/public/submit', 'POST', { ...v, words: Number(v.words) }); swap(root, h('div', { class: 'page' }, h('h1', {}, 'Received'), h('p', {}, 'Check your email for a link to follow it.'))) }))))
+  swap(root, h('div', { class: 'page stack' }, h('h1', {}, info.press), h('p', {}, info.open ? `We read everything and reply within ${info.reply} weeks.` : 'Submissions are closed just now.'), !!info.open && h('div', { class: 'card' }, form([field('Title', input('title', { required: true })), field('Your name', input('author', { required: true })), field('Email', input('email', { type: 'email', required: true })), field('Word count', input('words', { type: 'number', required: true })), field('Synopsis', area('synopsis', 6)), field('Link to the manuscript', input('link', { type: 'url', required: true }))], 'Send manuscript', async (v) => { await api('/public/submit', 'POST', { ...v, words: Number(v.words) }); swap(root, h('div', { class: 'page' }, h('h1', {}, 'Received'), h('p', {}, 'Check your email for a link to follow it.'))) }))))
 }
 async function authorPage(token) {
   const m = await api('/public/ms/' + token)
-  swap(root, h('div', { class: 'page card stack' }, h('p', {}, m.press), h('h1', {}, m.title), h('p', {}, `${m.author} · sent ${m.sent}`), badge(m.stage, tone[m.stage]), m.publish && h('p', {}, `Publication: ${m.publish}`), m.letter && h('blockquote', {}, m.letter), h('ol', { class: 'spine' }, m.steps.map((s) => h('li', { class: s.done ? 'done' : '' }, h('span', {}, s.name), h('small', {}, s.done ? 'done' : 'by ' + s.due)))),
+  swap(root, h('div', { class: 'page card stack' }, h('p', {}, m.press), h('h1', {}, m.title), h('p', {}, `${m.author} · sent ${m.sent}`), badge(m.stage, tone[m.stage]), !!m.publish && h('p', {}, `Publication: ${m.publish}`), !!m.letter && h('blockquote', {}, m.letter), h('ol', { class: 'spine' }, m.steps.map((s) => h('li', { class: s.done ? 'done' : '' }, h('span', {}, s.name), h('small', {}, s.done ? 'done' : 'by ' + s.due)))),
     ['editing', 'proofing'].includes(m.stage) && form([field('Link to your new version', input('link', { type: 'url', required: true })), field('What changed', input('note', { required: true }))], 'Send version', async (v) => { await api('/public/ms/' + token, 'POST', v); toast('Received') })))
 }
 

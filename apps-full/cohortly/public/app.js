@@ -36,9 +36,9 @@ async function learn(token, shown) {
   const c = await api('/public/learn/' + token)
   const l = c.lessons.find((x) => x.id === shown && x.open) ?? c.lessons.find((x) => x.open && x.state !== 'done') ?? c.lessons.find((x) => x.open)
   const mark = (x) => (!x.open ? '○' : x.state === 'done' ? '●' : '◐')
-  swap(root, h('div', { class: 'classroom' }, h('nav', { class: 'path' }, h('b', {}, c.course), h('small', { class: 'muted' }, `${c.done} of ${c.lessons.length} done`), c.lessons.map((x) => h('button', { class: x.id === l?.id ? 'on' : '', disabled: x.open ? null : true, onclick: guard(() => learn(token, x.id)) }, `${mark(x)} ${x.title}${x.open ? '' : ' · ' + x.opens}`)), c.certificate && h('a', { href: '/?certificate=' + c.certificate }, 'Your certificate')),
+  swap(root, h('div', { class: 'classroom' }, h('nav', { class: 'path' }, h('b', {}, c.course), h('small', { class: 'muted' }, `${c.done} of ${c.lessons.length} done`), c.lessons.map((x) => h('button', { class: x.id === l?.id ? 'on' : '', disabled: x.open ? null : true, onclick: guard(() => learn(token, x.id)) }, `${mark(x)} ${x.title}${x.open ? '' : ' · ' + x.opens}`)), !!c.certificate && h('a', { href: '/?certificate=' + c.certificate }, 'Your certificate')),
     l ? h('article', { class: 'stack lesson' }, h('h1', {}, l.title), l.body.split('\n').map((p) => h('p', {}, p)),
-      l.task && h('p', {}, h('b', {}, 'Your task: '), l.task), l.feedback && h('p', { class: 'card' }, h('b', {}, 'Feedback: '), l.feedback),
+      !!l.task && h('p', {}, h('b', {}, 'Your task: '), l.task), !!l.feedback && h('p', { class: 'card' }, h('b', {}, 'Feedback: '), l.feedback),
       l.state === 'done' ? badge('complete', 'good') : l.state === 'submitted' ? badge('waiting for feedback', 'warn') : form(l.task ? [field('Your work', h('textarea', { name: 'work', rows: 6, required: true }, l.work))] : [], l.task ? 'Hand in' : 'Mark as read', async (v) => { await api(`/public/learn/${token}/${l.id}`, 'POST', v); toast('Saved'); await learn(token, l.id) })) : h('p', {}, `The first lesson opens on ${c.lessons[0]?.opens}.`)))
 }
 async function certificate(code) {

@@ -12,7 +12,7 @@ async function open(state, id) {
   const boss = state.me.role === 'owner'
   const again = async () => { d.close(); await state.show(); await open(state, id) }
   const set = (status) => guard(async () => { await api('/vendors/' + id, 'PATCH', { status }); await again() })
-  const d = dialog(v.name, h('div', { class: 'stack' }, h('p', { class: 'muted' }, `${v.category} · ${v.contact} · ${v.email}`), v.note && h('p', {}, v.note), h('div', { class: 'row' }, badge(v.status, tone[v.status]), state_(v)),
+  const d = dialog(v.name, h('div', { class: 'stack' }, h('p', { class: 'muted' }, `${v.category} · ${v.contact} · ${v.email}`), !!v.note && h('p', {}, v.note), h('div', { class: 'row' }, badge(v.status, tone[v.status]), state_(v)),
     table(['Document', 'Reference', 'Expires', 'Checked'], v.docs.map((x) => tr([x.kind, x.ref, x.expires, x.checked ? 'yes' : boss ? h('button', { onclick: guard(async () => { await api(`/docs/${x.id}/check`, 'POST', {}); await again() }) }, 'I have checked it') : 'not yet'])), 'Nothing on file.'),
     h('a', { href: '/?supplier=' + v.token, target: '_blank' }, 'Supplier’s own upload page'),
     boss && h('div', { class: 'row' }, v.status !== 'approved' && h('button', { class: 'primary', onclick: set('approved') }, 'Approve'), v.status !== 'blocked' && h('button', { onclick: set('blocked') }, 'Block'))))
@@ -36,7 +36,7 @@ const screens = {
   } },
   compare: { label: 'Compare', async render(state) {
     const [list, vendors] = await Promise.all([api('/comparisons'), api('/vendors')])
-    return [head('Compare', vendors.length > 1 && h('button', { class: 'primary', onclick: () => newComparison(state, vendors) }, 'New comparison')), list.map((c) => h('section', { class: 'card stack' }, h('h2', {}, c.title), c.chosen && h('p', {}, badge('chosen: ' + c.rows.find((r) => r.vendorId === c.chosen).name, 'good'), c.reason && ' ' + c.reason),
+    return [head('Compare', vendors.length > 1 && h('button', { class: 'primary', onclick: () => newComparison(state, vendors) }, 'New comparison')), list.map((c) => h('section', { class: 'card stack' }, h('h2', {}, c.title), !!c.chosen && h('p', {}, badge('chosen: ' + c.rows.find((r) => r.vendorId === c.chosen).name, 'good'), c.reason && ' ' + c.reason),
       table(['Supplier', `Price (${c.priceWeight})`, ...c.criteria.map((x) => `${x.name} (${x.weight})`), 'Score', ''], c.rows.map((r) => tr([r.name, `${cash(r.price)} · ${r.priceMark}/5`, ...c.criteria.map((x, i) => c.chosen ? r.marks[i] ?? '—' : h('select', { 'aria-label': `${x.name} for ${r.name}`, onchange: guard(async (e) => { await api(`/comparisons/${c.id}/score`, 'POST', { vendorId: r.vendorId, criterion: i, score: Number(e.target.value) }); await state.show() }) }, h('option', { value: '' }, r.marks[i] ?? '—'), [1, 2, 3, 4, 5].map((n) => h('option', { value: n }, n)))), r.score == null ? '—' : h('b', {}, r.score), !c.chosen && state.me.role === 'owner' && r.score != null && h('button', { onclick: guard(async () => { const reason = r.score < c.rows[0].score ? prompt('This is not the top score. Why choose them?') : ''; if (reason === null) return; await api(`/comparisons/${c.id}/choose`, 'POST', { vendorId: r.vendorId, reason }); await state.show() }) }, 'Choose')])), ''))), !list.length && h('p', { class: 'muted' }, 'Add two suppliers, then compare their offers.')]
   } },
   contracts: { label: 'Contracts', async render(state) {

@@ -33,7 +33,7 @@ async function openQuote(state, n) {
     h('div', { class: 'row between' }, h('b', {}, `${q.customer} · ${q.title}`), badge(q.status, tone[q.status])),
     table(['Line', 'Qty', 'Price', 'Amount'], q.lines.map((l) => tr([l.name + (l.optional ? (l.chosen ? ' (chosen)' : ' (optional)') : ''), `${l.qty} ${l.unit}`, cash(l.price), cash(Math.round(l.qty * l.price))])), ''),
     h('p', {}, `Total ${cash(q.total)} including ${cash(q.tax === 0 ? 0 : q.total - q.net)} tax · deposit ${cash(q.depositDue)} · margin ${q.margin}%`),
-    q.signed && h('p', {}, `Accepted by ${q.signed}`), q.reason && h('p', {}, `Declined: ${q.reason}`), q.expires && h('p', { class: 'muted' }, `Valid until ${q.expires}${q.viewed ? ` · opened ${when(q.viewed)}` : ''}`),
+    !!q.signed && h('p', {}, `Accepted by ${q.signed}`), !!q.reason && h('p', {}, `Declined: ${q.reason}`), !!q.expires && h('p', { class: 'muted' }, `Valid until ${q.expires}${q.viewed ? ` · opened ${when(q.viewed)}` : ''}`),
     h('div', { class: 'row' }, q.status !== 'accepted' && h('button', { class: 'primary', onclick: guard(async () => { await api(`/quotes/${n}/send`, 'POST', {}); d.close(); toast('Sent'); await state.show() }) }, q.status === 'draft' ? 'Send to customer' : 'Send again'),
       q.status !== 'accepted' && h('button', { onclick: guard(async () => { d.close(); await editor(state, q) }) }, 'Edit'),
       q.status !== 'draft' && h('a', { href: '/?quote=' + q.token, target: '_blank' }, 'Customer view')),
@@ -71,7 +71,7 @@ async function customer(token) {
   const sum = () => { const net = q.lines.filter((l) => !l.optional || picked.has(l.id)).reduce((s, l) => s + Math.round(l.qty * l.price), 0); const all = net + Math.round(net * q.taxRate / 100); total.textContent = `Total ${cash(all)}${q.deposit ? ` · deposit ${cash(Math.round(all * q.deposit / 100))}` : ''}` }
   const answer = guard(async (body) => { await api('/public/quote/' + token, 'POST', { ...body, version: q.version }); await customer(token) })
   sum()
-  swap(root, h('div', { class: 'page stack paper' }, h('p', { class: 'muted' }, `${q.business} · quote ${q.number}`), h('h1', {}, q.title), h('p', {}, 'For ' + q.customer), q.note && h('p', {}, q.note),
+  swap(root, h('div', { class: 'page stack paper' }, h('p', { class: 'muted' }, `${q.business} · quote ${q.number}`), h('h1', {}, q.title), h('p', {}, 'For ' + q.customer), !!q.note && h('p', {}, q.note),
     table(['Item', 'Qty', 'Amount'], q.lines.map((l) => tr([l.optional ? h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: picked.has(l.id) ? true : null, disabled: open ? null : true, onchange: (e) => { e.target.checked ? picked.add(l.id) : picked.delete(l.id); sum() } }), l.name + ' (optional)') : l.name, `${l.qty} ${l.unit}`, cash(Math.round(l.qty * l.price))])), ''),
     total, h('p', { class: 'muted' }, `Includes ${q.taxRate}% tax. ${q.terms} Valid until ${q.expires}.`),
     q.status === 'accepted' ? h('p', { class: 'stamp' }, `Accepted by ${q.signed}`) : !open ? badge(q.status, 'bad') : h('div', { class: 'card stack' }, form([field('Type your full name to accept', input('signed', { required: true, autocomplete: 'name' }))], 'Accept quote', (v) => answer({ accept: true, signed: v.signed, options: [...picked] })), h('button', { class: 'ghost', onclick: () => { const reason = prompt('May we ask why?'); if (reason !== null) answer({ accept: false, reason }) } }, 'No thank you'))))
