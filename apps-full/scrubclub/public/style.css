@@ -1,0 +1,12 @@
+/* Laundromat: aqua tiles, a turning drum and rising suds. */
+:root { --bg: #e6f6f8; --card: #fff; --ink: #0e2b33; --soft: #4d6d76; --line: #c3e3e8; --accent: #0b6e80; --accent-ink: #fff; --good: #16724a; --bad: #ad2c39; --warn: #835400; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Black', 'Arial Black', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0b1c21; --card: #132c33; --ink: #e8f8fa; --soft: #97bac2; --line: #25474f; --accent: #5fd9e8; --accent-ink: #042b31; --good: #7fe0ae; --bad: #ff8e97; --warn: #f2c15c; } }
+body { background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 46px 46px; }
+h1, h2 { font-family: var(--display); text-transform: capitalize; } h1 { font-size: 2.8rem; text-align: center; }
+.drum { position: relative; width: 130px; height: 130px; margin: 0 auto; border-radius: 50%; border: 12px solid #c7d3d8; background: radial-gradient(circle, #8fdcea, #2a7f95); box-shadow: inset 0 0 18px #0006; }
+.clothes { position: absolute; inset: 12px; animation: spin 2.2s linear infinite; } .clothes i { position: absolute; width: 34px; height: 24px; border-radius: 45% 55% 40% 60%; } .clothes i:nth-child(1) { background: #ff6b6b; top: 4px; left: 28px; } .clothes i:nth-child(2) { background: #ffd166; bottom: 10px; left: 6px; } .clothes i:nth-child(3) { background: #fff; bottom: 18px; right: 4px; }
+.drum b { position: absolute; bottom: -4px; left: calc(var(--i) * 15px - 2px); width: calc(8px + var(--i) * 1.5px); aspect-ratio: 1; border-radius: 50%; border: 2px solid #fff; background: #fff6; animation: rise 3s ease-in infinite; animation-delay: calc(var(--i) * -.45s); }
+.lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .8rem; align-items: start; } .lane { display: grid; gap: .6rem; } .lane .card { animation: plop .4s cubic-bezier(.2,1.6,.4,1); }
+.between { justify-content: space-between; } .track { display: flex; list-style: none; padding: 0; gap: 4px; } .track li { flex: 1; text-align: center; font-size: .78rem; border-top: 6px solid var(--line); padding-top: .3rem; } .track .done { border-color: var(--accent); font-weight: 600; }
+@keyframes spin { to { rotate: 1turn; } } @keyframes rise { to { translate: 0 -150px; opacity: 0; } } @keyframes plop { from { scale: .85; opacity: 0; } }
+@media print { nav, button, input { display: none; } body { background: none; } }

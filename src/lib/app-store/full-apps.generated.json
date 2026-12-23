@@ -2871,5 +2871,47 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, printed or QR tickets, payouts."
+ },
+ "veg-ladder": {
+  "shots": [
+   {
+    "file": "veg-ladder-1.jpg",
+    "label": "Join"
+   },
+   {
+    "file": "veg-ladder-2.jpg",
+    "label": "This week"
+   }
+  ],
+  "port": 3127,
+  "features": [
+   "Box sizes with limited places and a waiting list.",
+   "Growers list the harvest; boxes avoid what each home will not eat.",
+   "Skip before the cut-off, change collection point, leave.",
+   "Packing list by collection point.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or recurring billing."
+ },
+ "scrubclub": {
+  "shots": [
+   {
+    "file": "scrubclub-1.jpg",
+    "label": "Book"
+   },
+   {
+    "file": "scrubclub-2.jpg",
+    "label": "Shop floor"
+   }
+  ],
+  "port": 3126,
+  "features": [
+   "Collection rounds with a bag limit.",
+   "Priced by item and kilo; pieces counted in and out.",
+   "Bags tracked stage by stage, with a customer link.",
+   "Driver route in street order; unpaid list.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, route optimisation."
  }
 }
