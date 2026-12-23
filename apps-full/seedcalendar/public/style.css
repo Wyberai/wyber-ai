@@ -1,0 +1,5 @@
+/* Dark soil and leaf green, seedlings pushing up in a row. */
+:root { --bg: #f3f6ec; --card: #fdfef9; --ink: #22301a; --soft: #546248; --line: #dee6d0; --accent: #3f6b12; --accent-ink: #fff; --good: #2c6b30; --bad: #a93326; --warn: #765000; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Cambria', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #12160c; --card: #1f2616; --ink: #eef5e3; --soft: #abba98; --line: #384428; --accent: #a5db6a; --accent-ink: #1d3400; --good: #9fdaa0; --bad: #ff968a; --warn: #e9bc4c; } }
+.bed { display: flex; justify-content: space-around; align-items: flex-end; height: 74px; border-bottom: 16px solid #6b4a2b; border-radius: 0 0 var(--r) var(--r); } .bed span { display: block; overflow: hidden; height: 42px; } .bed b { display: block; font-size: 1.8rem; font-weight: 400; transform-origin: bottom; animation: grow 1.4s cubic-bezier(.3,1.5,.5,1) calc(var(--i) * .18s) both, lean 3s ease-in-out calc(var(--i) * .4s) infinite alternate; }
+@keyframes grow { from { translate: 0 46px; scale: .4; } } @keyframes lean { from { rotate: -7deg; } to { rotate: 7deg; } }

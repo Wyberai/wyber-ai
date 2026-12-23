@@ -6122,5 +6122,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Pitch detection, tabs or lessons; no app store packages."
+ },
+ "seedcalendar": {
+  "shots": [
+   {
+    "file": "seedcalendar-1.jpg",
+    "label": "This week"
+   },
+   {
+    "file": "seedcalendar-2.jpg",
+    "label": "Sown"
+   },
+   {
+    "file": "seedcalendar-3.jpg",
+    "label": "Crops"
+   }
+  ],
+  "port": 3261,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Sowing weeks from your last frost.",
+   "Successions planned for you.",
+   "Germination and harvest dates.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Weather or frost data feeds; no app store packages."
+ },
+ "fuelbook": {
+  "shots": [
+   {
+    "file": "fuelbook-1.jpg",
+    "label": "Fill"
+   },
+   {
+    "file": "fuelbook-2.jpg",
+    "label": "Real cost"
+   },
+   {
+    "file": "fuelbook-3.jpg",
+    "label": "Costs"
+   }
+  ],
+  "port": 3262,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "True economy between full tanks.",
+   "All costs, per kilometre.",
+   "Renewal reminders; driver fills checked.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Pump receipts scanning or car telematics; no app store packages."
  }
 }
