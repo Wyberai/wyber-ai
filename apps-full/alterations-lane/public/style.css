@@ -1,0 +1,7 @@
+/* Tailor's chalk on indigo cloth, with a needle that stitches across. */
+:root { --bg: #f3f4f9; --card: #fff; --ink: #1d2140; --soft: #5a5f80; --line: #dadcea; --accent: #3b3aa0; --accent-ink: #fff; --good: #256b3f; --bad: #b02830; --warn: #825200; --r: 4px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bookman Old Style', 'Georgia', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111327; --card: #1b1e39; --ink: #eceefb; --soft: #a6aacd; --line: #30345a; --accent: #f4d35e; --accent-ink: #2d2400; --good: #90dbaa; --bad: #ff8b92; --warn: #efbd58; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3rem; text-align: center; }
+.stitch { position: relative; height: 44px; } .stitch i { position: absolute; left: 0; top: 22px; height: 3px; background: repeating-linear-gradient(90deg, var(--accent) 0 16px, #0000 16px 26px); animation: sew 6s linear infinite; } .stitch span { position: absolute; top: 0; font-size: 1.8rem; animation: needle 6s linear infinite; }
+.tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1rem; } .tickets .card { border: 2px dashed var(--line); } .garment { border-left: 4px solid var(--accent); padding-left: .6rem; } .line { justify-content: space-between; }
+@keyframes sew { from { width: 0; } 92%, 100% { width: 100%; } } @keyframes needle { from { left: 0; } 92%, 100% { left: calc(100% - 30px); } }

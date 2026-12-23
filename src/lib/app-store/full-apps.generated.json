@@ -3651,5 +3651,51 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or deposit holds, identity verification services."
+ },
+ "picnic-press": {
+  "shots": [
+   {
+    "file": "picnic-press-1.jpg",
+    "label": "Menu"
+   },
+   {
+    "file": "picnic-press-2.jpg",
+    "label": "Packing"
+   },
+   {
+    "file": "picnic-press-3.jpg",
+    "label": "Pantry"
+   }
+  ],
+  "port": 3162,
+  "features": [
+   "Availability worked out from ingredients.",
+   "Same-day cut-off and pre-orders; seasonal dates.",
+   "Short deliveries flagged against orders.",
+   "Packing list by collection time, allergens shown.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, delivery, food labelling compliance."
+ },
+ "alterations-lane": {
+  "shots": [
+   {
+    "file": "alterations-lane-1.jpg",
+    "label": "Prices"
+   },
+   {
+    "file": "alterations-lane-2.jpg",
+    "label": "Bench"
+   }
+  ],
+  "port": 3163,
+  "features": [
+   "Garments tagged and priced from a list.",
+   "Ready dates worked out from the bench load.",
+   "Extra work waits for the customer's yes.",
+   "Deposits on big jobs; paid before collection.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, label printing."
  }
 }

@@ -1,0 +1,7 @@
+/* Gingham, wicker brown and food that hops onto the blanket. */
+:root { --bg: #f7faf0; --card: #fff; --ink: #26301a; --soft: #626e50; --line: #dfe8cc; --accent: #9b2c2c; --accent-ink: #fff; --good: #2c6e2f; --bad: #b32121; --warn: #835300; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Lucida Handwriting', 'Segoe Script', cursive; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161b10; --card: #232a18; --ink: #f2f6e6; --soft: #adb99a; --line: #3a452a; --accent: #ff8b7a; --accent-ink: #43100a; --good: #9ddb92; --bad: #ff867c; --warn: #eebd58; } }
+h1, h2 { font-family: var(--display); font-weight: 400; } h1 { font-size: 3rem; text-align: center; }
+.blanket { display: flex; justify-content: center; gap: 1.4rem; padding: 1.4rem 0 .6rem; border-radius: var(--r); background-color: #fff; background-image: repeating-linear-gradient(0deg, #c8404055 0 22px, #0000 22px 44px), repeating-linear-gradient(90deg, #c8404055 0 22px, #0000 22px 44px); } .blanket span { font-size: 2.6rem; animation: hop 2.4s cubic-bezier(.3,1.6,.5,1) infinite; animation-delay: calc(var(--i) * .2s); }
+.hampers { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .hampers .card { border-top: 8px double #a8743f; } textarea { width: 100%; }
+@keyframes hop { 0%, 30%, 100% { translate: 0; } 12% { translate: 0 -18px; rotate: -8deg; } }
