@@ -1,0 +1,13 @@
+/* Clinic: clean aqua and ink, the day as a left-to-right flow. */
+:root { --bg: #f2f8fa; --card: #fff; --ink: #0c2530; --soft: #54707d; --line: #d3e6ec; --accent: #00798c; --accent-ink: #fff; --good: #17784f; --bad: #c2303c; --warn: #97610a; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Light', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #08151a; --card: #0f2229; --ink: #e3f4f8; --soft: #86a7b2; --line: #1e3a44; --accent: #3fd0e3; --accent-ink: #022429; --good: #66d9a4; --bad: #ff8d96; --warn: #f3bf5c; } }
+.rooms { display: flex; flex-wrap: wrap; gap: .5rem; } .rooms span { display: grid; border: 1px solid var(--line); border-radius: var(--r); padding: .4rem .9rem; background: var(--card); min-width: 8rem; }
+.rooms .busy { border-color: var(--good); box-shadow: inset 4px 0 var(--good); }
+.flow { display: grid; grid-template-columns: repeat(4, minmax(210px, 1fr)); gap: .8rem; overflow-x: auto; align-items: start; }
+.flow section { display: grid; gap: .5rem; align-content: start; }
+.slip { display: grid; gap: .3rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: .7rem; animation: slidein .35s both; }
+.slip.arrived { border-color: var(--warn); } .slip.no-show { opacity: .55; }
+.slip code { color: var(--soft); }
+.wall { min-height: 100vh; display: grid; place-content: center; text-align: center; gap: 2rem; font-size: 1.4rem; padding: 1rem; }
+.call { font-size: 3rem; animation: blink 1.2s 3; } .call b { color: var(--accent); }
+@keyframes slidein { from { transform: translateX(-14px); opacity: 0; } } @keyframes blink { 50% { opacity: .2; } }

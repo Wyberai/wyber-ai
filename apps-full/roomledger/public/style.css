@@ -1,0 +1,13 @@
+/* Old key rack: dark green baize, brass tags. */
+:root { --bg: #10291f; --card: #173629; --ink: #f5efdf; --soft: #a8bfb1; --line: #2b5141; --accent: #d9ac4a; --accent-ink: #2a1d02; --good: #8bd9a0; --bad: #ff9a86; --warn: #f4cd6b; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Book Antiqua', Palatino, serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f5f1e6; --card: #fffdf7; --ink: #173126; --soft: #61756a; --line: #ddd4bc; --accent: #8a6410; --accent-ink: #fff; --good: #23754a; --bad: #b43a26; --warn: #8a6000; } }
+.floor { display: grid; gap: .5rem; }
+.rack { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .8rem; }
+.key { display: grid; justify-items: center; gap: .15rem; padding: 1.4rem .5rem .7rem; border-radius: 50px 50px 10px 10px; border: 2px solid var(--line); position: relative; animation: hang .7s ease-out both; transform-origin: 50% 0; }
+.key::before { content: ''; position: absolute; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.key b { font: 700 1.5rem var(--display); } .key em { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; font-style: normal; }
+.key.inspected { border-color: var(--good); } .key.dirty, .key.out-of-order { border-color: var(--bad); border-style: dashed; } .key.cleaning, .key.clean, .key.due-out { border-color: var(--warn); }
+.key.occupied { background: color-mix(in srgb, var(--accent) 22%, var(--card)); border-color: var(--accent); }
+.key.first { box-shadow: 0 0 0 3px var(--bad); }
+.graph { display: flex; gap: 4px; align-items: flex-end; height: 140px; } .graph div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; } .graph i { background: var(--accent); min-height: 2px; border-radius: 3px 3px 0 0; animation: rise .5s both; }
+@keyframes hang { from { transform: rotate(7deg); opacity: 0; } 60% { transform: rotate(-3deg); } }

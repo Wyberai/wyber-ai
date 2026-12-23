@@ -656,5 +656,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Lab or imaging links, controlled-drug registers, taking card payments, sending email."
+ },
+ "chartline": {
+  "shots": [
+   {
+    "file": "chartline-1.jpg",
+    "label": "The day"
+   },
+   {
+    "file": "chartline-2.jpg",
+    "label": "Numbers"
+   },
+   {
+    "file": "chartline-3.jpg",
+    "label": "Waiting-room screen"
+   }
+  ],
+  "port": 3027,
+  "features": [
+   "Appointment types of different lengths with no double-booking.",
+   "Arrived, waiting, in room and done, with live waiting times.",
+   "A waiting-room screen that shows codes and rooms, never names.",
+   "No-show rate and average wait.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Clinical records, prescriptions, insurance claims, certification for any health regulation."
+ },
+ "roomledger": {
+  "shots": [
+   {
+    "file": "roomledger-1.jpg",
+    "label": "Room rack"
+   },
+   {
+    "file": "roomledger-2.jpg",
+    "label": "Bookings"
+   },
+   {
+    "file": "roomledger-3.jpg",
+    "label": "Occupancy"
+   }
+  ],
+  "port": 3028,
+  "features": [
+   "Bookings that cannot overlap, check-in only to an inspected room.",
+   "Housekeeping steps with supervisor inspection; arrivals marked to clean first.",
+   "Extras, early departure and a printed folio.",
+   "Out-of-order rooms and 14-night occupancy.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Online travel agency sync, card payments, key cards."
  }
 }
