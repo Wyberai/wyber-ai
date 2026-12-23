@@ -860,5 +860,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Collecting card payments or direct debits, door hardware, sending email."
+ },
+ "proofroom": {
+  "shots": [
+   {
+    "file": "proofroom-1.jpg",
+    "label": "Reading pile"
+   },
+   {
+    "file": "proofroom-2.jpg",
+    "label": "Books"
+   },
+   {
+    "file": "proofroom-3.jpg",
+    "label": "Submission page"
+   }
+  ],
+  "port": 3035,
+  "features": [
+   "Public submission page and an author page for each manuscript.",
+   "Blind reading: readers score without seeing the author or each other first.",
+   "Accepting sets a production schedule worked back from publication.",
+   "Versions of the file, and rescheduling that moves only unfinished steps.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "File upload or editing (manuscripts are links), contracts, royalties, sending email."
+ },
+ "washcycle": {
+  "shots": [
+   {
+    "file": "washcycle-1.jpg",
+    "label": "Tickets"
+   },
+   {
+    "file": "washcycle-2.jpg",
+    "label": "Till"
+   },
+   {
+    "file": "washcycle-3.jpg",
+    "label": "Settings"
+   }
+  ],
+  "port": 3036,
+  "features": [
+   "Tickets priced by the kilo and by the item, with a same-day surcharge.",
+   "Washers and dryers with capacity and cycle time, shown spinning.",
+   "Shelf location, and nothing handed back until paid.",
+   "Customer progress page and a daily till.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card terminal or receipt printer link, sending text messages, delivery rounds."
  }
 }
