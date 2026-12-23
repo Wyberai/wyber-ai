@@ -7397,5 +7397,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "A certified medical record system; check health data duties before real use."
+ },
+ "thornbury-weddings": {
+  "shots": [
+   {
+    "file": "thornbury-weddings-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "thornbury-weddings-2.jpg",
+    "label": "Dates"
+   },
+   {
+    "file": "thornbury-weddings-3.jpg",
+    "label": "Money"
+   }
+  ],
+  "port": 3312,
+  "features": [
+   "One wedding per weekend, held for two weeks.",
+   "Three-part payment schedule.",
+   "Shared run sheet for the day.",
+   "Money still to come.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking payments or contracts."
+ },
+ "orchard-lane-vets": {
+  "shots": [
+   {
+    "file": "orchard-lane-vets-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "orchard-lane-vets-2.jpg",
+    "label": "Patients"
+   },
+   {
+    "file": "orchard-lane-vets-3.jpg",
+    "label": "Records"
+   }
+  ],
+  "port": 3313,
+  "features": [
+   "Separate lists for dogs, cats and small pets.",
+   "Estimates approved before treatment.",
+   "Vaccination reminders.",
+   "A page per family with all their pets.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A dispensing or controlled drugs record."
+ },
+ "northlight-photography": {
+  "shots": [
+   {
+    "file": "northlight-photography-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "northlight-photography-2.jpg",
+    "label": "Shoots"
+   },
+   {
+    "file": "northlight-photography-3.jpg",
+    "label": "Rates"
+   }
+  ],
+  "port": 3314,
+  "features": [
+   "Half days that cannot be sold twice.",
+   "Written quote accepted online.",
+   "Private gallery with a pick limit.",
+   "Proofs shrunk in the browser.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or full-size file delivery."
  }
 }
