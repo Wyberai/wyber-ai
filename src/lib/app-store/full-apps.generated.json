@@ -239,5 +239,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Taking card payments, bank feeds, sending email, deposit scheme registration."
+ },
+ "gradebook-nine": {
+  "shots": [
+   {
+    "file": "gradebook-nine-1.jpg",
+    "label": "Marks"
+   },
+   {
+    "file": "gradebook-nine-2.jpg",
+    "label": "Register"
+   },
+   {
+    "file": "gradebook-nine-3.jpg",
+    "label": "Classes"
+   }
+  ],
+  "port": 3010,
+  "features": [
+   "Mark sheet you type straight into, with missing and excused.",
+   "Weighted categories and letter grades worked out for you.",
+   "Marks stay private until you return the work; each family gets a private report page to print.",
+   "Register with absences, classes assigned to teachers.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Timetabling, parent accounts, sending email, school system imports."
+ },
+ "caseboard": {
+  "shots": [
+   {
+    "file": "caseboard-1.jpg",
+    "label": "Matters"
+   },
+   {
+    "file": "caseboard-2.jpg",
+    "label": "Deadlines"
+   },
+   {
+    "file": "caseboard-3.jpg",
+    "label": "Billing"
+   }
+  ],
+  "port": 3011,
+  "features": [
+   "Conflict check against past clients and opposing parties before a matter opens.",
+   "Court, filing and internal deadlines; a matter cannot close with any open.",
+   "Time in six-minute units, bills that lock the time they charge.",
+   "Unbilled and owed totals, hours by person, file notes.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Document storage, client money accounts, court e-filing, sending bills by email."
+ },
+ "fleetnote": {
+  "shots": [
+   {
+    "file": "fleetnote-1.jpg",
+    "label": "Fleet"
+   },
+   {
+    "file": "fleetnote-2.jpg",
+    "label": "Bookings"
+   },
+   {
+    "file": "fleetnote-3.jpg",
+    "label": "Costs"
+   }
+  ],
+  "port": 3012,
+  "features": [
+   "Service due by date or distance, insurance and inspection warnings.",
+   "Bookings that cannot overlap; keys out and back with odometer readings.",
+   "Drivers report faults; an unsafe one takes the vehicle off the road.",
+   "Costs by vehicle and type, fuel use per 100 km.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "GPS tracking, fuel card imports, tolls, reminders by email or text."
  }
 }
