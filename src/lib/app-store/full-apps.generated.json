@@ -1478,5 +1478,51 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Payroll, tax, moving money, legal advice on tip rules."
+ },
+ "kilnlog": {
+  "shots": [
+   {
+    "file": "kilnlog-1.jpg",
+    "label": "Kiln"
+   },
+   {
+    "file": "kilnlog-2.jpg",
+    "label": "Programmes"
+   },
+   {
+    "file": "kilnlog-3.jpg",
+    "label": "Members"
+   }
+  ],
+  "port": 3061,
+  "features": [
+   "Firing programmes as ramps and holds, drawn against logged temperatures.",
+   "Members' pieces booked onto shelves and priced by size.",
+   "The kiln cannot be marked opened until a cool reading is logged.",
+   "What each member owes, and their own page.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Kiln controller or sensor connection, safety interlock, taking payments."
+ },
+ "dockside": {
+  "shots": [
+   {
+    "file": "dockside-1.jpg",
+    "label": "Harbour"
+   },
+   {
+    "file": "dockside-2.jpg",
+    "label": "Visitor booking"
+   }
+  ],
+  "port": 3062,
+  "features": [
+   "Map of pontoons showing empty, reserved, moored and due out.",
+   "Reservations that fit the boat and never overlap; visitors book online.",
+   "Bill by nights and length, extras, payments and overstays.",
+   "Move or extend a stay without clashing.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking payments, tide or weather data, VHF or gate systems, sending email."
  }
 }
