@@ -3039,5 +3039,47 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, chip timing."
+ },
+ "desk-lunch": {
+  "shots": [
+   {
+    "file": "desk-lunch-1.jpg",
+    "label": "Menu"
+   },
+   {
+    "file": "desk-lunch-2.jpg",
+    "label": "Kitchen"
+   }
+  ],
+  "port": 3135,
+  "features": [
+   "A link per office; each person picks their own.",
+   "Cut-off time and a company allowance per head.",
+   "One kitchen order with dish totals and name labels.",
+   "Monthly statement per office, as a download.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, courier tracking, invoicing."
+ },
+ "cellar-door": {
+  "shots": [
+   {
+    "file": "cellar-door-1.jpg",
+    "label": "Wine list"
+   },
+   {
+    "file": "cellar-door-2.jpg",
+    "label": "Orders"
+   }
+  ],
+  "port": 3134,
+  "features": [
+   "Pourer's notes and pairings on every bottle.",
+   "Age checked at order; photo ID recorded at hand-over.",
+   "Member allocations with a limit; case discount.",
+   "A monthly pick by style that avoids repeats.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, delivery, ID verification services. Check your local alcohol licensing rules before selling."
  }
 }
