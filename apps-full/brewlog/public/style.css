@@ -1,0 +1,12 @@
+/* Copper and hops: dark stout panels, amber liquid, rising bubbles. */
+:root { --bg: #15130e; --card: #221e15; --ink: #f6eedb; --soft: #a99f87; --line: #3b3424; --accent: #e8a020; --accent-ink: #2a1a00; --good: #9ccf6a; --bad: #ff7b66; --warn: #ffc857; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: Rockwell, 'Segoe UI', serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f5efdf; --card: #fffaed; --ink: #2a2313; --soft: #736749; --line: #e2d6b5; --accent: #8f5a00; --accent-ink: #fff; --good: #466f1c; --bad: #ac2f1b; --warn: #805600; } }
+h1, h2 { font-family: var(--display); }
+.tanks { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+.tank { display: grid; justify-items: center; gap: .4rem; width: 170px; white-space: normal; }
+.vessel { width: 90px; height: 150px; border: 3px solid #b8793d; border-radius: 45px 45px 18px 18px; overflow: hidden; display: flex; align-items: flex-end; }
+.vessel i { display: block; width: 100%; background: radial-gradient(circle, #fff6 1.5px, transparent 2px) 0 0 / 17px 23px, linear-gradient(#f4c04a, #b86f0c); animation: fill 1.2s ease-out; }
+.tank.fermenting .vessel i { animation: fill 1.2s ease-out, fizz 2.4s linear infinite 1.2s; border-top: 8px solid #fff3d6; }
+.kegs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .8rem; }
+.keg { display: grid; justify-items: center; gap: .2rem; padding: .8rem .5rem; border: 2px solid var(--accent); border-radius: 30px / 14px; background: var(--card); } .keg.empty { border-style: dashed; border-color: var(--line); }
+@keyframes fill { from { height: 0; } } @keyframes fizz { to { background-position: 0 -92px, 0 0; } }

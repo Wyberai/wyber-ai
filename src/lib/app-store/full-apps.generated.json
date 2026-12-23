@@ -1545,5 +1545,72 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "A patient record: no clinical notes. No sending of texts or email, no diary sync."
+ },
+ "basecamp-nine": {
+  "shots": [
+   {
+    "file": "basecamp-nine-1.jpg",
+    "label": "Trips"
+   },
+   {
+    "file": "basecamp-nine-2.jpg",
+    "label": "Kit store"
+   },
+   {
+    "file": "basecamp-nine-3.jpg",
+    "label": "Public trips"
+   }
+  ],
+  "port": 3064,
+  "features": [
+   "Trips with places, a minimum to run, deposits and automatic guarantee.",
+   "Each client's waiver, emergency contact, balance and permit dates checked.",
+   "Kit issued and returned; a trip cannot close with kit out.",
+   "Public trip page and a private page for every client.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking payments, issuing permits, legal waiver wording, safety or weather advice."
+ },
+ "signwell": {
+  "shots": [
+   {
+    "file": "signwell-1.jpg",
+    "label": "Contracts"
+   }
+  ],
+  "port": 3065,
+  "features": [
+   "Numbered versions; wording needs a second person's approval.",
+   "Signing links tied to the exact wording, with a fingerprint and time of signature.",
+   "Becomes active only when every signer has signed; declines return to draft.",
+   "Notice and end dates surfaced before they pass.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A certified or qualified e-signature service, legal advice, PDF upload, sending email."
+ },
+ "brewlog": {
+  "shots": [
+   {
+    "file": "brewlog-1.jpg",
+    "label": "Cellar"
+   },
+   {
+    "file": "brewlog-2.jpg",
+    "label": "Stock"
+   },
+   {
+    "file": "brewlog-3.jpg",
+    "label": "Kegs"
+   }
+  ],
+  "port": 3066,
+  "features": [
+   "Recipes that draw ingredients from stock when the mash starts.",
+   "Tank map that will not double fill or overfill.",
+   "Gravity log, ABV, and no conditioning until readings settle.",
+   "Every keg tracked from filling to return.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Duty or excise returns, sensor hardware, food safety certification."
  }
 }
