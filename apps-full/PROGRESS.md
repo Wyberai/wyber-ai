@@ -9,7 +9,7 @@ Each app needs its own domain rules, screens, look and tests. No data-only varia
 Ports: 3000 + position of creation (next free). Commit about every 10 apps; push now and then (hook takes ~10 min).
 
 ## Kit notes (so it need not be re-read)
-server: createApp({name,dir,dataDir,schema,seed,port,host,tools,now}); route(method,pattern,'anyone'|'staff'|'owner',({body,params,query,user,req})); all/get/run/tx/audit(who,what)/emit/now/limit(key,max); id must str text int day email. Body limit 200 KB.
+server: createApp({name,dir,dataDir,schema,seed,port,host,tools,now}); route(method,pattern,'anyone'|'staff'|'owner',({body,params,query,user,req}), query is a plain object); all/get/run/tx/audit(who,what)/emit/now/limit(key,max); id must str text int day email. Body limit 200 KB.
 common.mjs: COMMON_SCHEMA, defaults(run,obj), isoDay, addDays, common(app,{editable,onRemove}) → {setting,settings,notify} (+ /api/settings, /api/people, /api/outbox).
 UI: kit.js {$,h,api(path,method,body),toast,dialog,field,input,select,form(fields,label,fn),swap}; ui.js {guard,head,table(cols,rows,empty),tr(cells,onclick),badge,stat,bars,money,toCents,when,downloadCsv,adminCards(refresh),shell({root,appName,nav,screens,load})}.
 Test: harness(build,{now}) → ok, refused(status,…), test, owner(), staff(), mcp(), screens([[navLabel,text]],{publicPages}), done(). Demo api() in store.mjs omits /api.

@@ -556,5 +556,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Triggering lights or sound equipment, ticketing, contracts."
+ },
+ "pledgebook": {
+  "shots": [
+   {
+    "file": "pledgebook-1.jpg",
+    "label": "Campaigns"
+   },
+   {
+    "file": "pledgebook-2.jpg",
+    "label": "Pledges"
+   },
+   {
+    "file": "pledgebook-3.jpg",
+    "label": "Public page"
+   }
+  ],
+  "port": 3024,
+  "features": [
+   "Public campaign page with a filling jar and supporter wall.",
+   "One-off and monthly pledges, with overdue ones flagged.",
+   "Numbered receipts that can be voided but never removed.",
+   "Donor history, lapsed donors, CSV export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking card payments, tax-relief claims, sending email."
+ },
+ "kitbay": {
+  "shots": [
+   {
+    "file": "kitbay-1.jpg",
+    "label": "Shelf"
+   },
+   {
+    "file": "kitbay-2.jpg",
+    "label": "Calendar"
+   },
+   {
+    "file": "kitbay-3.jpg",
+    "label": "Repairs"
+   }
+  ],
+  "port": 3023,
+  "features": [
+   "Bookings that cannot overlap, with a longest loan per item.",
+   "A desk box: scan a tag to hand out or take back.",
+   "Damage on return sends the item to repair and warns later bookers.",
+   "Late items stay unavailable and block new bookings.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Barcode printing, deposits or fines, sending email."
  }
 }

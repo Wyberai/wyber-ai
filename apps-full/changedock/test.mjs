@@ -11,6 +11,7 @@ const rel = (title, kind, extra) => ok('/api/releases', 'POST', { title, entries
 const log = async () => (await ok('/api/public/changelog', 'GET', null, out)).releases
 
 await test('versions follow the kind of change', async () => {
+  assert.equal((await ok('/api/next-version?kind=new')).version, '0.1.0')
   assert.equal((await rel('a', 'new')).version, '0.1.0')
   assert.equal((await rel('b', 'fixed')).version, '0.1.1')
   assert.equal((await rel('c', 'breaking')).version, '1.0.0')

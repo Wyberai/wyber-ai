@@ -73,7 +73,7 @@ export function build(options = {}) {
   const feed = () => { due(); return all("SELECT * FROM releases WHERE status='published' ORDER BY published DESC LIMIT 50").map((r) => ({ id: r.id, version: r.version, title: r.title, date: isoDay(new Date(r.published)), entries: entries(r.id), moods: moods(r.id) })) }
 
   route('GET', '/api/releases', 'staff', list)
-  route('GET', '/api/next-version', 'staff', ({ query }) => ({ version: suggest([{ kind: query.get('kind') ?? 'fixed' }]) }))
+  route('GET', '/api/next-version', 'staff', ({ query }) => ({ version: suggest([{ kind: query.kind ?? 'fixed' }]) }))
   route('POST', '/api/releases', 'staff', ({ body, user }) => save(null, body, user.name))
   route('PATCH', '/api/releases/:id', 'staff', ({ params, body, user }) => { must(release(params.id).status !== 'published' || user.role === 'owner', 'Only the owner can change a published release', 403); return save(params.id, body, user.name) })
   route('POST', '/api/releases/:id/publish', 'owner', ({ params, body, user }) => schedule(params.id, body.at, user))
