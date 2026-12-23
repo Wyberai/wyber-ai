@@ -1206,5 +1206,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "In-app widget, email sending, integrations with issue trackers or billing."
+ },
+ "guardpost": {
+  "shots": [
+   {
+    "file": "guardpost-1.jpg",
+    "label": "Watch"
+   },
+   {
+    "file": "guardpost-2.jpg",
+    "label": "On duty"
+   },
+   {
+    "file": "guardpost-3.jpg",
+    "label": "Incidents"
+   }
+  ],
+  "port": 3049,
+  "features": [
+   "Checkpoint codes per site; guards check in from a phone.",
+   "Missed and overdue rounds flagged.",
+   "Incidents with severity that only move forward, closed by a supervisor.",
+   "Daily report, and a private page for each client without guard names.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "NFC or GPS hardware, live alarms or phone calls, sending email, payroll."
+ },
+ "volunteerly": {
+  "shots": [
+   {
+    "file": "volunteerly-1.jpg",
+    "label": "Rota"
+   },
+   {
+    "file": "volunteerly-2.jpg",
+    "label": "Volunteers"
+   },
+   {
+    "file": "volunteerly-3.jpg",
+    "label": "Sign-up"
+   }
+  ],
+  "port": 3050,
+  "features": [
+   "Shifts that repeat weekly, with numbers needed and required skills.",
+   "Each volunteer has a private page to book and cancel.",
+   "No double-booking or overfilling; reminders sent once.",
+   "Attendance and hours given per person.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Sending email or texts, background checks, payments."
  }
 }

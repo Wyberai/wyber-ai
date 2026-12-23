@@ -1,0 +1,12 @@
+/* Community noticeboard: warm cream, leaf green and pinned cards. */
+:root { --bg: #fbf6e9; --card: #fffefa; --ink: #2b2a1f; --soft: #736f58; --line: #e8dfc4; --accent: #47701f; --accent-ink: #fbfff4; --good: #37701f; --bad: #ad3420; --warn: #8b5a00; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe Print', 'Comic Sans MS', cursive; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1a1c12; --card: #25281a; --ink: #f2f0dd; --soft: #aaa88c; --line: #3d4129; --accent: #a9d46c; --accent-ink: #19280a; --good: #a9d46c; --bad: #ff9684; --warn: #edbd5c; } }
+h3 { font-family: var(--display); }
+.shifts { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 1rem; }
+.shift { position: relative; display: grid; gap: .3rem; justify-items: start; text-align: left; padding: 1.2rem .9rem .9rem; box-shadow: 2px 4px 10px #0000001f; rotate: -.6deg; animation: pin .5s both; }
+.shift:nth-child(even) { rotate: .7deg; } .shift:hover { rotate: 0deg; }
+.shift::before { content: ''; position: absolute; top: 6px; left: 50%; width: 11px; height: 11px; border-radius: 50%; background: var(--good); box-shadow: inset -2px -2px 3px #0005; }
+.shift.short::before { background: var(--bad); }
+.seats { display: flex; flex-wrap: wrap; gap: 4px; } .seats i { width: 14px; height: 14px; border-radius: 50%; border: 2px dashed var(--soft); } .seats i.on { background: var(--accent); border: 2px solid var(--accent); }
+.spread { justify-content: space-between; margin-bottom: .5rem; }
+@keyframes pin { from { translate: 0 -14px; opacity: 0; } }
