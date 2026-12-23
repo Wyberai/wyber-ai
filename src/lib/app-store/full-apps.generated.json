@@ -6772,5 +6772,105 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "A statutory official log or safety management system; no app store packages."
+ },
+ "tastebook": {
+  "shots": [
+   {
+    "file": "tastebook-1.jpg",
+    "label": "Places"
+   },
+   {
+    "file": "tastebook-2.jpg",
+    "label": "Add"
+   },
+   {
+    "file": "tastebook-3.jpg",
+    "label": "Share"
+   }
+  ],
+  "port": 3287,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Dishes scored, with photos.",
+   "Want-to-try list and a where-to-go pick.",
+   "A favourites link for friends.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Maps, bookings or public reviews; no app store packages."
+ },
+ "petdiary": {
+  "shots": [
+   {
+    "file": "petdiary-1.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "petdiary-2.jpg",
+    "label": "Health"
+   },
+   {
+    "file": "petdiary-3.jpg",
+    "label": "Pets"
+   }
+  ],
+  "port": 3288,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Ticks show who fed and walked.",
+   "Treatments and jabs falling due.",
+   "Weight history and a sitter page.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Veterinary advice or push notifications; no app store packages."
+ },
+ "sunrise-stretch": {
+  "shots": [
+   {
+    "file": "sunrise-stretch-1.jpg",
+    "label": "Stretch"
+   },
+   {
+    "file": "sunrise-stretch-2.jpg",
+    "label": "Make"
+   },
+   {
+    "file": "sunrise-stretch-3.jpg",
+    "label": "Mornings"
+   }
+  ],
+  "port": 3289,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Guided routines with a timer.",
+   "Stiffness before and after.",
+   "Morning streaks and your own routines.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Physiotherapy advice or video; keep the screen open; no app store packages."
+ },
+ "rentday": {
+  "shots": [
+   {
+    "file": "rentday-1.jpg",
+    "label": "Rent"
+   },
+   {
+    "file": "rentday-2.jpg",
+    "label": "Repairs"
+   },
+   {
+    "file": "rentday-3.jpg",
+    "label": "Tenant"
+   }
+  ],
+  "port": 3290,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Rent raised monthly; arrears worked out.",
+   "Tenant records payments; you confirm.",
+   "Repairs with photos and a timeline.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Collecting money, deposits or tenancy law advice; no app store packages."
  }
 }
