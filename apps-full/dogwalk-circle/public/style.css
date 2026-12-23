@@ -1,0 +1,8 @@
+/* A sunny park with a walk going past. */
+:root { --bg: #eef7ee; --card: #fff; --ink: #1d2b20; --soft: #57705c; --line: #d3e6d3; --accent: #a8501a; --accent-ink: #fff; --good: #21703a; --bad: #ab2c22; --warn: #815100; --r: 26px 26px 26px 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101a12; --card: #1b2a1e; --ink: #eef8ee; --soft: #a4bda8; --line: #2e4532; --accent: #ffa45c; --accent-ink: #381700; --good: #94dfa4; --bad: #ff8f83; --warn: #f2bf58; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.2rem; text-align: center; }
+.park { position: relative; height: 110px; overflow: hidden; border-bottom: 14px solid #6aa45a; } .park span { position: absolute; bottom: 2px; font-size: 2.8rem; scale: -1 1; animation: stroll 9s linear infinite; } .park .walker { left: -60px; } .park .dog { left: -140px; font-size: 2.2rem; animation-delay: .1s; } .park .ball { left: -200px; font-size: 1.3rem; animation: stroll 9s linear infinite, bounce .5s ease-in-out infinite alternate; }
+.park i { position: absolute; bottom: 0; width: 44px; height: 44px; border-radius: 50% 50% 46% 46%; background: #3f7d3a; opacity: .35; animation: breeze 4s ease-in-out infinite alternate; } .park i:nth-of-type(1) { left: 18%; } .park i:nth-of-type(2) { left: 52%; height: 70px; animation-delay: -1.3s; } .park i:nth-of-type(3) { left: 81%; animation-delay: -2.6s; }
+.walkers { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+@keyframes stroll { to { translate: 1100px 0; } } @keyframes bounce { to { margin-bottom: 26px; } } @keyframes breeze { to { rotate: 6deg; } }
