@@ -1,0 +1,8 @@
+/* Late bar: neon sign, brass and a row of table lamps. */
+:root { --bg: #14101c; --card: #201a2d; --ink: #f6f0ff; --soft: #ac9fc4; --line: #382e4e; --accent: #ffd23f; --accent-ink: #2b2000; --good: #63e6a8; --bad: #ff7b9c; --warn: #ffb14a; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f5f1fb; --card: #fff; --ink: #1d1530; --soft: #5f5378; --line: #e0d7f0; --accent: #6b2fc0; --accent-ink: #fff; --good: #12734a; --bad: #b01f4b; --warn: #8a5200; } }
+h1, h2 { font-family: var(--display); }
+.neon { font-size: 3rem; letter-spacing: .1em; text-transform: uppercase; text-align: center; color: var(--accent); text-shadow: 0 0 8px currentColor, 0 0 30px color-mix(in srgb, currentColor 60%, transparent); animation: buzz 4s linear infinite; }
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+.lamps { display: flex; flex-wrap: wrap; gap: 5px; } .lamps i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--soft); } .lamps i.on { border: 0; background: var(--accent); box-shadow: 0 0 9px var(--accent); animation: lit .4s ease-out both; animation-delay: calc(var(--i) * .07s); }
+@keyframes buzz { 0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; } 20%, 63% { opacity: .55; } } @keyframes lit { from { opacity: .1; scale: .4; } }

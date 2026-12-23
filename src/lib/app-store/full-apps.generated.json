@@ -2787,5 +2787,47 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, courier labels, photographs (garments show as cloth colours)."
+ },
+ "quizcircuit": {
+  "shots": [
+   {
+    "file": "quizcircuit-1.jpg",
+    "label": "Tonight"
+   },
+   {
+    "file": "quizcircuit-2.jpg",
+    "label": "Nights"
+   }
+  ],
+  "port": 3122,
+  "features": [
+   "Weekly quizzes by venue with a fixed number of tables.",
+   "Waiting list that moves up by itself; one quiz a night per team.",
+   "Host score sheets and a season league.",
+   "Cancelled nights tell every team.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, question sets."
+ },
+ "swaprack": {
+  "shots": [
+   {
+    "file": "swaprack-1.jpg",
+    "label": "Rail"
+   },
+   {
+    "file": "swaprack-2.jpg",
+    "label": "Club"
+   }
+  ],
+  "port": 3123,
+  "features": [
+   "Member rails; offer one of yours for one of theirs.",
+   "Contacts shared only on yes; done when both confirm.",
+   "Each member's swap record.",
+   "Reports, removal and pausing by moderators.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Photographs (items show as colour swatches), postage."
  }
 }
