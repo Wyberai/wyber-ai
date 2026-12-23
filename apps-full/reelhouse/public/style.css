@@ -1,0 +1,13 @@
+/* A dark auditorium: velvet red, a glowing screen and a marquee. */
+:root { --bg: #14080b; --card: #221014; --ink: #f8eee6; --soft: #c2a7a3; --line: #46232a; --accent: #f4b73f; --accent-ink: #2b1a00; --good: #7fd39a; --bad: #ff8686; --warn: #ffc261; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Impact', 'Haettenschweiler', sans-serif; }
+h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: .05em; text-transform: uppercase; } h1 { font-size: 3rem; color: var(--accent); text-shadow: 0 0 18px #f4b73f88; animation: marquee 2.4s steps(2) 3; }
+.bill { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+.poster { display: grid; gap: .5rem; align-content: space-between; justify-items: start; text-align: left; min-height: 240px; padding: 1rem; white-space: normal; border: 2px solid var(--line); background: linear-gradient(165deg, hsl(calc(var(--i) * 80 + 330) 55% 30%), #14080b 85%); color: #fff; animation: curtain .7s ease-out both; animation-delay: calc(var(--i) * .1s); transition: translate .2s; }
+.poster:hover { translate: 0 -6px; } .poster b { font: 1.9rem/1.05 var(--display); text-transform: uppercase; }
+.house { display: grid; gap: .35rem; justify-content: center; overflow-x: auto; }
+.silver { height: 46px; margin-bottom: 1rem; border-radius: 50% 50% 0 0 / 100% 100% 0 0; border-top: 4px solid #fff8e6; box-shadow: 0 -10px 30px -6px #fff3c466; text-align: center; color: var(--soft); padding-top: .8rem; }
+.seats { display: flex; gap: .3rem; align-items: center; } .seats small { width: 1.2rem; }
+.seat { width: 26px; height: 24px; padding: 0; border-radius: 8px 8px 3px 3px; background: #7d1f2c; border: 0; transition: scale .15s; } .seat:hover:not(:disabled) { scale: 1.2; } .seat[aria-pressed=true] { background: var(--accent); scale: 1.15; } .seat.gone { background: #3a2a2d; opacity: .5; }
+.fill { position: relative; min-width: 110px; height: 22px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; } .fill i { position: absolute; inset: 0 auto 0 0; background: #7d1f2c; animation: grow .8s ease-out; } .fill span { position: relative; padding-left: .4rem; }
+.stub { border: 2px dashed var(--accent); text-align: center; } .code { font: 3rem ui-monospace, monospace; letter-spacing: .2em; }
+@keyframes marquee { 50% { text-shadow: 0 0 4px #f4b73f44; } } @keyframes curtain { from { clip-path: inset(0 50%); } to { clip-path: inset(0); } } @keyframes grow { from { width: 0; } }

@@ -1,0 +1,11 @@
+/* Kraft paper and black wax: sleeves with the record sliding out. */
+:root { --bg: #d9c39c; --card: #efdfbd; --ink: #1d140b; --soft: #52422b; --line: #b59c70; --accent: #16306b; --accent-ink: #fff; --good: #1f5c2c; --bad: #93191d; --warn: #6e3f00; --r: 3px; --font: 'Courier New', ui-monospace, monospace; --display: 'Arial Black', 'Segoe UI Black', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #171310; --card: #241e18; --ink: #f0e2c6; --soft: #bba983; --line: #4a3e2e; --accent: #8fb0ff; --accent-ink: #0b1740; --good: #8fd39a; --bad: #ff8f8b; --warn: #f0b95c; } }
+h1, h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: -.02em; } h1 { font-size: 3rem; }
+.crates { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.6rem 1.2rem; }
+.record { display: grid; gap: .4rem; align-content: start; animation: flip .5s ease-out both; animation-delay: calc(var(--i) * .05s); transform-origin: bottom; }
+.sleeve { position: relative; aspect-ratio: 1; margin-right: 24px; }
+.art { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: .9rem; color: #fff; background: linear-gradient(140deg, hsl(var(--h) 55% 38%), hsl(calc(var(--h) + 50) 60% 18%)); box-shadow: 3px 4px 0 #0004; } .art b { font: 1.4rem/1.1 var(--display); text-transform: uppercase; }
+.disc { position: absolute; inset: 4% 4% 4% auto; aspect-ratio: 1; height: 92%; right: -6px; border-radius: 50%; background: radial-gradient(circle, hsl(var(--h) 70% 55%) 0 16%, #0000 16.5%), repeating-radial-gradient(circle, #111 0 2px, #262626 3px 4px); transition: translate .45s, rotate 1.2s; }
+.record:hover .disc { translate: 22px 0; rotate: 200deg; }
+@keyframes flip { from { transform: perspective(600px) rotateX(-55deg); opacity: 0; } }

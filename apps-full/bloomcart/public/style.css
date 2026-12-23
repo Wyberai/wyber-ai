@@ -1,0 +1,9 @@
+/* A florist's morning: pale green, deep leaf and flower heads that open. */
+:root { --bg: #f4f7f0; --card: #fff; --ink: #1f3326; --soft: #566b5c; --line: #dbe6d7; --accent: #9c2458; --accent-ink: #fff; --good: #256c3e; --bad: #ae2632; --warn: #865700; --r: 30px 6px 30px 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Gabriola', 'Palatino Linotype', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101a13; --card: #1b2a20; --ink: #e9f3e8; --soft: #9fb7a4; --line: #2f4536; --accent: #f28ab5; --accent-ink: #3f0a22; --good: #8dd6a0; --bad: #ff8d94; --warn: #ebc160; } }
+h1 { font: 400 4rem var(--display); } h2 { font: 400 1.8rem var(--display); }
+.stall { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; }
+.posy { position: relative; height: 130px; } .posy i { position: absolute; width: 56px; height: 56px; left: calc(50% - 28px + (var(--n) - 3) * 26px); top: calc(24px + (var(--n) - 3) * (var(--n) - 3) * 4px); border-radius: 50%; background: radial-gradient(circle, #ffe9a8 0 9px, var(--petal) 10px 100%); mask: conic-gradient(from calc(var(--n) * 20deg), #000 0 50deg, transparent 0 60deg, #000 0 110deg, transparent 0 120deg, #000 0 170deg, transparent 0 180deg, #000 0 230deg, transparent 0 240deg, #000 0 290deg, transparent 0 300deg, #000 0 350deg, transparent 0); animation: bloom .9s cubic-bezier(.2,1.5,.4,1) both, sway 5s ease-in-out infinite alternate; animation-delay: calc(var(--n) * .09s), calc(var(--n) * -.7s); }
+blockquote { font: 1.8rem var(--display); border-left: 3px solid var(--accent); padding-left: 1rem; margin: 0; }
+@keyframes bloom { from { scale: 0; rotate: -90deg; } } @keyframes sway { to { translate: 0 -6px; rotate: 14deg; } }
+@media print { nav, button, a { display: none; } }
