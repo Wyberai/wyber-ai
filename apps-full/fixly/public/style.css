@@ -1,0 +1,11 @@
+/* Workshop pegboard, hazard tape and kraft job tags. */
+:root { --bg: #e9e2d3; --card: #fffdf8; --ink: #231f18; --soft: #665d4c; --line: #d3c8b1; --accent: #1f4e79; --accent-ink: #fff; --good: #28683c; --bad: #a92c20; --warn: #855100; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Arial Narrow', 'Bahnschrift Condensed', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1a1813; --card: #28241c; --ink: #f1ead9; --soft: #b5ab95; --line: #423b2e; --accent: #ffb52e; --accent-ink: #2b1b00; --good: #8bd39c; --bad: #ff8d7f; --warn: #efb955; } }
+body { background-image: radial-gradient(#0003 2.5px, transparent 3px); background-size: 28px 28px; }
+h1, h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; }
+.tape { height: 14px; background: repeating-linear-gradient(-45deg, #ffcc19 0 16px, #1c1a15 16px 32px); animation: unroll .9s ease-out; }
+.bench { display: grid; grid-template-columns: repeat(5, minmax(170px, 1fr)); gap: .8rem; overflow-x: auto; align-items: start; }
+.tag { display: grid; gap: .35rem; width: 100%; margin-bottom: .7rem; text-align: left; white-space: normal; background: #e3c992; color: #2a2010; border: 0; padding: 1.3rem .8rem .8rem; position: relative; transform-origin: top center; animation: swing 1.4s ease-out; clip-path: polygon(14% 0, 86% 0, 100% 14px, 100% 100%, 0 100%, 0 14px); }
+.tag::before { content: ''; position: absolute; top: 5px; left: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: var(--bg); }
+.quote { border: 2px dashed var(--line); padding: 1rem; } .quote b { font: 2.4rem var(--display); }
+@keyframes swing { 0% { rotate: -7deg; } 35% { rotate: 4deg; } 65% { rotate: -2deg; } 100% { rotate: 0deg; } } @keyframes unroll { from { clip-path: inset(0 100% 0 0); } }

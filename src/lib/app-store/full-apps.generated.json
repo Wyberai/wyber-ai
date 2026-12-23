@@ -2535,5 +2535,131 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments for packs, recurring memberships, video classes."
+ },
+ "inkwell-books": {
+  "shots": [
+   {
+    "file": "inkwell-books-1.jpg",
+    "label": "Shelves"
+   },
+   {
+    "file": "inkwell-books-2.jpg",
+    "label": "Orders"
+   }
+  ],
+  "port": 3110,
+  "features": [
+   "Shelf stock with signed copies and ISBN check.",
+   "Set aside or special order, from distributor to collection.",
+   "Each reader's history and suggested next books.",
+   "Till sales and takings for the day.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, distributor ordering links, barcode scanner setup."
+ },
+ "parklot": {
+  "shots": [
+   {
+    "file": "parklot-1.jpg",
+    "label": "Driver page"
+   },
+   {
+    "file": "parklot-2.jpg",
+    "label": "Gate"
+   }
+  ],
+  "port": 3111,
+  "features": [
+   "Drivers hold a bay; holds lapse if they do not arrive.",
+   "Gate in and out by number plate, walk-ins included.",
+   "Tariff with free minutes, hourly rate and daily cap; monthly passes.",
+   "Takings by day and what is still owed.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Barrier or camera control, card payments."
+ },
+ "fixly": {
+  "shots": [
+   {
+    "file": "fixly-1.jpg",
+    "label": "Ask for a quote"
+   },
+   {
+    "file": "fixly-2.jpg",
+    "label": "Jobs"
+   }
+  ],
+  "port": 3112,
+  "features": [
+   "Requests online; written quotes the customer accepts or declines.",
+   "Diary by half day that stops clashes and wrong-trade bookings.",
+   "Hours and parts recorded; invoice from the agreed price.",
+   "Win rate, money owed and earnings per hour.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, maps and routing, accounting links."
+ },
+ "gallerywall": {
+  "shots": [
+   {
+    "file": "gallerywall-1.jpg",
+    "label": "The wall"
+   },
+   {
+    "file": "gallerywall-2.jpg",
+    "label": "Desk"
+   }
+  ],
+  "port": 3114,
+  "features": [
+   "Numbered editions that cannot be oversold.",
+   "Reservations that lapse; sales issue a checkable certificate.",
+   "Artist share on every sale, payments recorded, a page for each artist.",
+   "A public wall of the works.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, image upload (works show as colour studies), shipping."
+ },
+ "snoutbox": {
+  "shots": [
+   {
+    "file": "snoutbox-1.jpg",
+    "label": "Sign up"
+   },
+   {
+    "file": "snoutbox-2.jpg",
+    "label": "Packing"
+   }
+  ],
+  "port": 3115,
+  "features": [
+   "Plans with limited places; each pet's size and allergies.",
+   "A monthly run that picks safe items and avoids repeats.",
+   "Packing labels; sent only once paid and complete.",
+   "Owners pause, end, update and pick a favourite.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or recurring billing, courier labels."
+ },
+ "sipcart": {
+  "shots": [
+   {
+    "file": "sipcart-1.jpg",
+    "label": "Shop"
+   },
+   {
+    "file": "sipcart-2.jpg",
+    "label": "Roastery"
+   }
+  ],
+  "port": 3113,
+  "features": [
+   "Green bean stock and a roast log with weight loss.",
+   "Orders filled from the oldest fresh roast; a roast plan for what is short.",
+   "Repeat deliveries the drinker can skip, pause or stop.",
+   "Fresh, resting and last-bag states on the shop page.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, courier labels, roaster machine links."
  }
 }

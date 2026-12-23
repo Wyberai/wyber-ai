@@ -1,0 +1,12 @@
+/* Tarmac seen from above: painted bays and little cars that reverse in. */
+:root { --bg: #23262b; --card: #30343a; --ink: #f3f4f5; --soft: #a9afb8; --line: #474c55; --accent: #ffd21f; --accent-ink: #231c00; --good: #67d695; --bad: #ff7b7b; --warn: #ffb648; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bahnschrift', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #e6e8eb; --card: #fff; --ink: #1c1f24; --soft: #575d66; --line: #cdd1d7; --accent: #1d5fd0; --accent-ink: #fff; --good: #12703c; --bad: #b32525; --warn: #875100; } }
+h1, h2 { font-family: var(--display); }
+.tarmac { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 0 4px; background: #3a3e45; color: #fff; padding: 14px; border-radius: 14px; }
+.bay { position: relative; height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px 2px; background: none; color: inherit; border: 0; border-inline: 3px solid #f4f4f4; border-top: 3px solid #f4f4f4; border-radius: 0; margin-bottom: 14px; }
+.bay.free { background: #2f7d4f55; } .bay.free:hover:not(:disabled) { background: #3fae6c99; } .bay.closed { background: repeating-linear-gradient(45deg, #ffd21f55 0 8px, transparent 8px 16px); } .bay:disabled { opacity: 1; }
+.car { width: 44px; height: 74px; border-radius: 16px 16px 12px 12px; background: linear-gradient(#0000 16px, #cfe4ff 16px 30px, #0000 30px 52px, #cfe4ff 52px 62px, #0000 62px), hsl(calc(var(--i) * 47) 60% 55%); animation: reverse .9s cubic-bezier(.2,.9,.3,1) both; animation-delay: calc(var(--i) * .03s); }
+.held .car { background: none; border: 3px dashed var(--accent); animation: wait 1.2s ease-in-out infinite; }
+.bay b { font: .72rem ui-monospace, monospace; background: #fff; color: #111; padding: 1px 4px; border-radius: 3px; }
+.plate { font: 700 2.6rem ui-monospace, monospace; background: #ffd21f; color: #111; text-align: center; border: 3px solid #111; border-radius: 10px; padding: .4rem; }
+@keyframes reverse { from { translate: 0 90px; opacity: 0; } } @keyframes wait { 50% { opacity: .3; } }
