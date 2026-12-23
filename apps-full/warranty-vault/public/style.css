@@ -1,0 +1,12 @@
+/* Strongroom: gunmetal, brass handles and a dial that runs down. */
+:root { --bg: #1a1e22; --card: #252b30; --ink: #eef1f2; --soft: #98a3aa; --line: #3a4248; --accent: #d3a94f; --accent-ink: #231800; --good: #5ed39b; --bad: #ff7b7b; --warn: #e9b84f; --r: 5px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Palatino Linotype', Georgia, serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #e9ecee; --card: #fff; --ink: #182026; --soft: #58656e; --line: #cfd6db; --accent: #7d5a0a; --accent-ink: #fff; --good: #147249; --bad: #b32a2a; --warn: #835500; } }
+h1, h2 { font-family: var(--display); }
+.drawers { display: grid; gap: 6px; }
+.drawer { display: grid; grid-template-columns: auto 1fr auto auto; gap: 1rem; align-items: center; text-align: left; border: 1px solid var(--line); border-bottom: 4px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--card) 80%, #fff 6%), var(--card)); animation: slide .45s both; }
+.drawer:hover { translate: 8px 0; }
+.dial { --c: var(--good); width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle, var(--accent) 0 5px, var(--card) 6px 12px, transparent 13px), conic-gradient(var(--c) var(--p), var(--line) 0); }
+.drawer.ending .dial { --c: var(--warn); } .drawer.expired .dial { --c: var(--bad); } .drawer.expired { opacity: .65; }
+.what { display: grid; } .what small { color: var(--soft); }
+@keyframes slide { from { translate: -24px 0; opacity: 0; } }
+@media (max-width: 600px) { .drawer { grid-template-columns: auto 1fr; } }

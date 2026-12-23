@@ -1390,5 +1390,47 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Scale hardware, tax or deductions, paying money, legal wage compliance."
+ },
+ "warranty-vault": {
+  "shots": [
+   {
+    "file": "warranty-vault-1.jpg",
+    "label": "Vault"
+   },
+   {
+    "file": "warranty-vault-2.jpg",
+    "label": "Claims"
+   }
+  ],
+  "port": 3058,
+  "features": [
+   "Cover end dates worked out, with a warning sent once before they end.",
+   "One open claim per item, with a history and value recovered.",
+   "Customers can register purchases and claim from a private page.",
+   "Search and CSV export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Receipt file storage (links only), vendor integrations, sending email."
+ },
+ "seatplan": {
+  "shots": [
+   {
+    "file": "seatplan-1.jpg",
+    "label": "Floor"
+   },
+   {
+    "file": "seatplan-2.jpg",
+    "label": "Usage"
+   }
+  ],
+  "port": 3057,
+  "features": [
+   "Book a desk on a floor plan, one each a day, with team neighbourhoods.",
+   "Check in by a time or the desk is released.",
+   "Usage and no-show report.",
+   "Edit the floor plan; removing a desk cancels its bookings.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Room booking, calendar sync, badge or sensor integration."
  }
 }
