@@ -4822,5 +4822,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Alarms or push reminders, interaction checks, medical advice, app store packages."
+ },
+ "trailmark": {
+  "shots": [
+   {
+    "file": "trailmark-1.jpg",
+    "label": "Walks"
+   },
+   {
+    "file": "trailmark-2.jpg",
+    "label": "Record"
+   },
+   {
+    "file": "trailmark-3.jpg",
+    "label": "Year"
+   }
+  ],
+  "port": 3209,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Wishlist, planned and walked, with time estimates.",
+   "Records a route from the phone while open.",
+   "Share a walk; routes are never shared.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Maps or navigation, background tracking, app store packages."
+ },
+ "napnest": {
+  "shots": [
+   {
+    "file": "napnest-1.jpg",
+    "label": "Now"
+   },
+   {
+    "file": "napnest-2.jpg",
+    "label": "Week"
+   },
+   {
+    "file": "napnest-3.jpg",
+    "label": "Family"
+   }
+  ],
+  "port": 3210,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "One tap for settling, asleep and awake, shared by carers.",
+   "Today's total, night wakes and usual time awake.",
+   "Week chart and earlier sleeps added by hand.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Sleep or health advice, breathing or safety monitoring, app store packages."
  }
 }

@@ -1,0 +1,6 @@
+/* Moss green hills, peat brown and a boot on the ridge. */
+:root { --bg: #f0f3e8; --card: #fdfef9; --ink: #1f2a17; --soft: #57664b; --line: #dbe2cd; --accent: #3d6422; --accent-ink: #fff; --good: #246838; --bad: #a82f2d; --warn: #775100; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Cambria', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #12180e; --card: #1e2718; --ink: #edf3e2; --soft: #aab89b; --line: #354228; --accent: #b3e07e; --accent-ink: #1c3000; --good: #98d9a4; --bad: #ff928c; --warn: #ebbd52; } }
+.hills { position: relative; height: 96px; overflow: hidden; border-radius: var(--r); background: linear-gradient(#bfe0f2, #eef6e6); } .hills i, .hills b { position: absolute; bottom: -60px; width: 260px; height: 110px; border-radius: 50%; } .hills i { left: -30px; background: #7fa85c; } .hills b { right: -40px; background: #52793a; } .hills span { position: absolute; z-index: 1; bottom: 30px; font-size: 1.7rem; animation: hike 8s linear infinite; }
+.route { width: 100%; max-width: 260px; display: block; margin: .4rem auto; }
+@keyframes hike { 0% { left: -30px; translate: 0 0; } 25% { translate: 0 -12px; } 50% { translate: 0 4px; } 75% { translate: 0 -14px; } 100% { left: 100%; translate: 0 0; } }
