@@ -1,0 +1,11 @@
+/* Honeycomb: warm wax ground and hexagon cells coloured by hive state. */
+:root { --bg: #fff6dc; --card: #fffdf4; --ink: #33250a; --soft: #776437; --line: #efdcab; --accent: #9a6200; --accent-ink: #fff; --good: #3f6f22; --bad: #b32d16; --warn: #8a5300; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1a1405; --card: #282008; --ink: #fbf0cf; --soft: #bda874; --line: #463a14; --accent: #ffc229; --accent-ink: #2d1f00; --good: #a5d672; --bad: #ff8066; --warn: #ffb648; } }
+h1, h2 { font-family: var(--display); }
+.comb { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 30px; }
+.cell { width: 128px; height: 146px; display: grid; align-content: center; justify-items: center; gap: .1rem; border: 0; border-radius: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: color-mix(in srgb, var(--good) 26%, var(--card)); animation: wax .5s both; transition: scale .2s; }
+.cell:hover { scale: 1.07; } .cell:nth-child(2n) { animation-delay: .08s; }
+.cell.watch { background: color-mix(in srgb, var(--warn) 45%, var(--card)); } .cell.treat { background: color-mix(in srgb, var(--bad) 45%, var(--card)); } .cell.harvest { background: linear-gradient(#ffd45c, #e59a12); color: #2d1f00; }
+.cell b { font-size: 1.3rem; } .cell.overdue small:first-of-type { text-decoration: underline wavy var(--bad); }
+.tick { display: inline-flex; gap: .3rem; align-items: center; }
+@keyframes wax { from { scale: .4; opacity: 0; } }
