@@ -4672,5 +4672,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Push reminders, health app sync, medical advice, app store packages."
+ },
+ "liftlog": {
+  "shots": [
+   {
+    "file": "liftlog-1.jpg",
+    "label": "Train"
+   },
+   {
+    "file": "liftlog-2.jpg",
+    "label": "Progress"
+   },
+   {
+    "file": "liftlog-3.jpg",
+    "label": "Routines"
+   }
+  ],
+  "port": 3203,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Routines, sets and warm-ups; offline sets sent later.",
+   "Last time shown beside today.",
+   "Personal bests and past volume.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Coaching or injury advice, wearables, app store packages."
+ },
+ "pagecount": {
+  "shots": [
+   {
+    "file": "pagecount-1.jpg",
+    "label": "Reading"
+   },
+   {
+    "file": "pagecount-2.jpg",
+    "label": "Shelf"
+   },
+   {
+    "file": "pagecount-3.jpg",
+    "label": "Year"
+   }
+  ],
+  "port": 3204,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Page tracking, offline updates sent later.",
+   "Pages a day to finish by your date; streak.",
+   "Yearly target, ratings and kept quotes.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Book database or barcode lookup, app store packages."
  }
 }

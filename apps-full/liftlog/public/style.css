@@ -1,0 +1,7 @@
+/* Iron black, chalk and competition red plates that clank into place. */
+:root { --bg: #efefef; --card: #fff; --ink: #161616; --soft: #5e5e5e; --line: #dcdcdc; --accent: #b51f24; --accent-ink: #fff; --good: #226a39; --bad: #a8272c; --warn: #765100; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Impact', 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111; --card: #1d1d1d; --ink: #f1f1f1; --soft: #ababab; --line: #333; --accent: #ff6b6f; --accent-ink: #3a0205; --good: #97d9a7; --bad: #ff9092; --warn: #eebc52; } }
+h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: .02em; }
+.bell { font-size: 4.5rem; text-align: center; animation: lift 1.8s cubic-bezier(.6,0,.3,1) infinite alternate; }
+.plate { border-radius: 99px !important; border: 3px solid var(--accent) !important; font-variant-numeric: tabular-nums; animation: clank .4s cubic-bezier(.3,1.8,.5,1) both; } .plate.warm { border-style: dashed !important; opacity: .7; }
+@keyframes lift { from { translate: 0 10px; } to { translate: 0 -10px; } } @keyframes clank { from { transform: translateY(-16px); opacity: 0; } }
