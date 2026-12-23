@@ -1432,5 +1432,51 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Room booking, calendar sync, badge or sensor integration."
+ },
+ "parishbook": {
+  "shots": [
+   {
+    "file": "parishbook-1.jpg",
+    "label": "Week"
+   },
+   {
+    "file": "parishbook-2.jpg",
+    "label": "Hires"
+   },
+   {
+    "file": "parishbook-3.jpg",
+    "label": "What’s on"
+   }
+  ],
+  "port": 3059,
+  "features": [
+   "Repeating services that hold their rooms.",
+   "Online hire requests checked for clashes, with set-up time between.",
+   "Approval, fee and deposit, and the deposit returned afterwards.",
+   "A public what's-on page that never shows who hired.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking payments, giving or donations, membership records, sending email."
+ },
+ "splitshift": {
+  "shots": [
+   {
+    "file": "splitshift-1.jpg",
+    "label": "Pools"
+   },
+   {
+    "file": "splitshift-2.jpg",
+    "label": "Team"
+   }
+  ],
+  "port": 3060,
+  "features": [
+   "Cash and card split by hours and role points, exact to the cent.",
+   "Each person sees how their share was worked out and agrees or queries it.",
+   "Any change clears agreement; paid pools lock.",
+   "Monthly totals with CSV export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Payroll, tax, moving money, legal advice on tip rules."
  }
 }

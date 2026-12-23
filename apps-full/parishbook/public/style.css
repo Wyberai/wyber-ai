@@ -1,0 +1,10 @@
+/* Stained glass on stone: ruby and deep blue over warm limestone. */
+:root { --bg: #efe9de; --card: #fbf8f1; --ink: #232033; --soft: #6b6578; --line: #d8cfbd; --accent: #6d2350; --accent-ink: #fff; --good: #1f6e4c; --bad: #a82631; --warn: #84560a; --r: 4px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Book Antiqua', Palatino, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17141f; --card: #221e2e; --ink: #f1ecf4; --soft: #a59db4; --line: #3a3349; --accent: #e492c2; --accent-ink: #3d0a27; --good: #74d0a6; --bad: #ff8d97; --warn: #e9bc62; } }
+h1 { font-family: var(--display); } h1::after { content: ''; display: block; height: 5px; width: 9rem; background: linear-gradient(90deg, #a5243d 0 25%, #d9a21b 0 50%, #1f6e4c 0 75%, #2b4a9b 0); }
+h3 { font-family: var(--display); font-style: italic; }
+.psalter { display: grid; grid-template-columns: repeat(7, minmax(130px, 1fr)); overflow-x: auto; gap: .5rem; align-items: start; }
+.psalter section { background: var(--card); border: 1px solid var(--line); border-radius: 60px 60px var(--r) var(--r); padding: 1.1rem .5rem .6rem; min-height: 260px; animation: rise2 .5s both; }
+.psalter h3 { text-align: center; font-size: .9rem; } .psalter .sunday { border: 2px solid var(--accent); }
+.entry { display: grid; border-left: 4px solid #2b4a9b; padding: .3rem .4rem; margin-bottom: .4rem; font-size: .85rem; } .entry.service { border-color: var(--accent); } .entry.requested, .entry.approved { border-left-style: dashed; border-color: var(--warn); } .entry small { color: var(--soft); }
+@keyframes rise2 { from { translate: 0 22px; opacity: 0; } }
