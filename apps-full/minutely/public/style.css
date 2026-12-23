@@ -1,0 +1,12 @@
+/* Legal pad: ruled yellow paper, blue ink and a red margin. */
+:root { --bg: #fbf4c9; --card: #fffdea; --ink: #13264a; --soft: #546384; --line: #e2d99c; --accent: #1f4fbf; --accent-ink: #fff; --good: #1b6b3f; --bad: #b52b27; --warn: #7d5400; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe Print', 'Bradley Hand', 'Segoe UI', cursive; }
+@media (prefers-color-scheme: dark) { :root { --bg: #16192a; --card: #1f2338; --ink: #eef0ff; --soft: #a0a8c8; --line: #343a5a; --accent: #8fb0ff; --accent-ink: #0c1c4a; --good: #7cd6a1; --bad: #ff8f8a; --warn: #efc469; } }
+body { background-image: repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--accent) 16%, transparent) 31px 32px); }
+h1, h2 { font-family: var(--display); }
+.act { display: grid; grid-template-columns: 22px 1fr auto auto; gap: .8rem; align-items: center; border-bottom: 1px solid var(--line); padding: .5rem 0; animation: write .6s ease-out both; }
+.ring { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--soft); }
+.act.accepted .ring { border-color: var(--accent); } .act.in-progress .ring { border-color: var(--accent); background: conic-gradient(var(--accent) 180deg, transparent 0); }
+.act.done .ring { border-color: var(--good); background: var(--good); } .act.done b { text-decoration: line-through; } .act.late .ring { border-color: var(--bad); }
+.item { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; align-items: center; } .notes { white-space: pre-wrap; }
+@keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (max-width: 640px) { .act { grid-template-columns: 22px 1fr; } .item { grid-template-columns: 1fr; } }

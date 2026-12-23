@@ -1771,5 +1771,101 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Referee scheduling, pitch booking, player registration or payments."
+ },
+ "pressroom-nine": {
+  "shots": [
+   {
+    "file": "pressroom-nine-1.jpg",
+    "label": "Desk"
+   },
+   {
+    "file": "pressroom-nine-2.jpg",
+    "label": "Journalists"
+   },
+   {
+    "file": "pressroom-nine-3.jpg",
+    "label": "Coverage"
+   }
+  ],
+  "port": 3074,
+  "features": [
+   "Journalist list, stories with embargoes and a pitch board.",
+   "No duplicate pitches, a weekly cap per person and a single follow up.",
+   "Opt-out link that stops all pitching.",
+   "Coverage log with readers, tone, embargo breaks and CSV.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A media database, sending email, monitoring the web for mentions."
+ },
+ "greenhouse-log": {
+  "shots": [
+   {
+    "file": "greenhouse-log-1.jpg",
+    "label": "Glasshouse"
+   },
+   {
+    "file": "greenhouse-log-2.jpg",
+    "label": "Plan"
+   },
+   {
+    "file": "greenhouse-log-3.jpg",
+    "label": "Availability"
+   }
+  ],
+  "port": 3075,
+  "features": [
+   "Plan a sowing back from the date the plants are needed.",
+   "Bench space that cannot be overfilled.",
+   "Germination counts, potting on, losses and sales with a history.",
+   "Jobs due today and a public availability page.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Climate control or sensors, ordering seed, till or card payments."
+ },
+ "minutely": {
+  "shots": [
+   {
+    "file": "minutely-1.jpg",
+    "label": "Meetings"
+   },
+   {
+    "file": "minutely-2.jpg",
+    "label": "Actions"
+   },
+   {
+    "file": "minutely-3.jpg",
+    "label": "Team"
+   }
+  ],
+  "port": 3076,
+  "features": [
+   "Agenda, decisions, notes and actions, then closed and sent.",
+   "One owner and a date for every action; moved dates are counted.",
+   "Open actions carry into the next meeting of the series.",
+   "A page for each owner, and follow-through per person.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Audio recording or transcription, calendar sync, sending email."
+ },
+ "cellarman": {
+  "shots": [
+   {
+    "file": "cellarman-1.jpg",
+    "label": "Stock"
+   },
+   {
+    "file": "cellarman-2.jpg",
+    "label": "Count"
+   }
+  ],
+  "port": 3077,
+  "features": [
+   "Stock on hand with part bottles, par levels and value.",
+   "Counts compared with till sales to show what is missing.",
+   "One-press orders by supplier in whole packs, never doubled.",
+   "Deliveries booked in, short ones flagged.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Till integration (sales are typed in), sending orders to suppliers, accounting."
  }
 }

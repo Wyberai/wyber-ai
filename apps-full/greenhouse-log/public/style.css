@@ -1,0 +1,14 @@
+/* Under glass: pale light through panes, leaf green and terracotta trays. */
+:root { --bg: #edf6ec; --card: #fbfffa; --ink: #16301c; --soft: #567260; --line: #cfe4cd; --accent: #2f7d32; --accent-ink: #fff; --good: #256b2a; --bad: #a93a26; --warn: #805600; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: Constantia, Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e1a11; --card: #17281b; --ink: #e8f6e6; --soft: #93b498; --line: #2a432f; --accent: #8fe07c; --accent-ink: #0d2b08; --good: #8fe07c; --bad: #ff9580; --warn: #edc064; } }
+body { background-image: linear-gradient(90deg, transparent 119px, var(--line) 119px 121px), linear-gradient(transparent 179px, var(--line) 179px 181px); background-size: 121px 181px; }
+h1, h2 { font-family: var(--display); }
+.bench { background: var(--card); border: 1px solid var(--line); border-bottom: 10px solid #a9764b; border-radius: var(--r) var(--r) 3px 3px; padding: .6rem 1rem 1rem; margin-bottom: 1rem; }
+.trays { display: flex; flex-wrap: wrap; gap: .8rem; }
+.tray { display: grid; justify-items: center; gap: .2rem; width: 140px; border-bottom: 8px solid #b85c38; }
+.plant { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 48px; }
+.plant i { width: 9px; height: 8px; background: var(--good); border-radius: 80% 0 80% 0; transform-origin: bottom; animation: sprout 1s cubic-bezier(.3,1.6,.5,1) both, sway 3.5s ease-in-out infinite 1s; }
+.plant i:nth-child(2) { animation-delay: .12s, 1.4s; } .plant i:nth-child(3) { animation-delay: .24s, 1.8s; }
+.g2 i { width: 11px; height: 18px; } .g3 i { width: 14px; height: 30px; } .g4 i { width: 16px; height: 42px; }
+.g4 i:nth-child(2) { background: #e2572b; border-radius: 50%; height: 16px; margin-bottom: 30px; }
+@keyframes sprout { from { scale: 1 0; } } @keyframes sway { 50% { rotate: 7deg; } }

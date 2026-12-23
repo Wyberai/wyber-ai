@@ -1,0 +1,12 @@
+/* Newsprint: column rules, ink black and a headline red. */
+:root { --bg: #f3efe6; --card: #fffdf7; --ink: #15130f; --soft: #625d51; --line: #cfc8b6; --accent: #b3141c; --accent-ink: #fff; --good: #1b6a3c; --bad: #b3141c; --warn: #7f5600; --r: 2px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Times New Roman', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14130f; --card: #1f1d18; --ink: #f2ecdd; --soft: #aaa391; --line: #3a372d; --accent: #ff6b6b; --accent-ink: #3a0005; --good: #7ed0a0; --bad: #ff8a8a; --warn: #e9bb5e; } }
+h1, h2, h3 { font-family: var(--display); }
+h1 { font-size: 2.6rem; border-bottom: 4px double var(--ink); }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.column { border-left: 1px solid var(--line); padding: 0 .8rem; display: grid; align-content: start; gap: .6rem; } .column h2 { text-transform: uppercase; font-size: 1rem; border-bottom: 2px solid var(--ink); }
+.clip { display: grid; text-align: left; white-space: normal; gap: .15rem; animation: press .5s both; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), 92% 100%, 78% calc(100% - 4px), 60% 100%, 42% calc(100% - 5px), 22% 100%, 8% calc(100% - 3px), 0 100%); padding-bottom: .8rem; }
+.clip b { font: 700 1.1rem var(--display); }
+.front { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.release { white-space: pre-wrap; }
+@keyframes press { from { scale: 1.12; opacity: 0; filter: blur(3px); } }
