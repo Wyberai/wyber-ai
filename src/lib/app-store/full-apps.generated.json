@@ -4922,5 +4922,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Built-in dictionaries, audio, app store packages."
+ },
+ "plantwater": {
+  "shots": [
+   {
+    "file": "plantwater-1.jpg",
+    "label": "Water"
+   },
+   {
+    "file": "plantwater-2.jpg",
+    "label": "Add"
+   },
+   {
+    "file": "plantwater-3.jpg",
+    "label": "Away"
+   }
+  ],
+  "port": 3213,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Each plant's own interval, longer in cool months.",
+   "Still damp pushes it back and learns.",
+   "A dated link for whoever minds them.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Push reminders, plant identification, app store packages."
+ },
+ "gigpay": {
+  "shots": [
+   {
+    "file": "gigpay-1.jpg",
+    "label": "Shifts"
+   },
+   {
+    "file": "gigpay-2.jpg",
+    "label": "Totals"
+   },
+   {
+    "file": "gigpay-3.jpg",
+    "label": "Payers"
+   }
+  ],
+  "port": 3214,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Shifts from worked to invoiced to paid; late ones flagged.",
+   "Real hourly rate after costs.",
+   "Tax set-aside guide and spreadsheet export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Sending invoices, bank feeds, tax advice, app store packages."
  }
 }

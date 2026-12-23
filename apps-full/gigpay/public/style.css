@@ -1,0 +1,5 @@
+/* Night shift violet and a neon yellow running total. */
+:root { --bg: #f4f2fa; --card: #fff; --ink: #1c1636; --soft: #5e5780; --line: #e3def2; --accent: #4a2bb8; --accent-ink: #fff; --good: #206a3f; --bad: #ab2a3c; --warn: #725200; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bahnschrift', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d0a1c; --card: #191331; --ink: #efebfc; --soft: #aaa2cf; --line: #30265a; --accent: #e4ff4d; --accent-ink: #2b3300; --good: #95dba9; --bad: #ff919f; --warn: #edbe52; } }
+.owed { text-align: center; padding: 1.4rem; border-radius: var(--r); background: #1d1150; color: #e4ff4d; animation: neon 2.8s ease-in-out infinite alternate; } .owed span { display: block; color: #d9d2ff; } .owed strong { font-size: 2.6rem; font-family: var(--display); }
+@keyframes neon { from { box-shadow: 0 0 6px #7a5cff66; } to { box-shadow: 0 0 28px #7a5cffcc; } }
