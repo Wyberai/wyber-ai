@@ -1,0 +1,7 @@
+/* Pistachio, strawberry and a cone stacked three high. */
+:root { --bg: #f4fbef; --card: #fff; --ink: #22351c; --soft: #546a4c; --line: #ddedd4; --accent: #ad2457; --accent-ink: #fff; --good: #24693a; --bad: #a92d3c; --warn: #765000; --r: 24px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #141c11; --card: #222e1c; --ink: #eef8e8; --soft: #b0c6a5; --line: #3a4c31; --accent: #ff8fb4; --accent-ink: #4c0522; --good: #9cdba9; --bad: #ff949e; --warn: #e9bd54; } }
+h2 { text-transform: capitalize; }
+.cone { position: relative; height: 150px; width: 90px; margin: 0 auto; } .cone b { position: absolute; bottom: 0; left: 17px; border-left: 28px solid #0000; border-right: 28px solid #0000; border-top: 64px solid #d79a52; } .cone i { position: absolute; left: 16px; width: 58px; height: 46px; border-radius: 50% 50% 42% 42%; bottom: 52px; background: #f79ac0; animation: plop .5s cubic-bezier(.3,1.7,.5,1) both; } .cone i:nth-child(2) { bottom: 80px; background: #b6dc8d; animation-delay: .25s; } .cone i:nth-child(3) { bottom: 106px; background: #fbe3a0; animation-delay: .5s; }
+.rank { font: 700 1.8rem var(--display); margin: .2rem 0; color: var(--accent); }
+@keyframes plop { from { translate: 0 -60px; opacity: 0; scale: 1.2 .8; } }

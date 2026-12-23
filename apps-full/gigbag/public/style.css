@@ -1,0 +1,6 @@
+/* Black stage, hot magenta and a bouncing level meter. */
+:root { --bg: #f4f2f4; --card: #fff; --ink: #1c1420; --soft: #5f5266; --line: #e4dde8; --accent: #a3157a; --accent-ink: #fff; --good: #22693a; --bad: #aa2c38; --warn: #745000; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Arial Narrow', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0b080d; --card: #19131d; --ink: #f6eefa; --soft: #b4a5bc; --line: #352a3c; --accent: #ff5ec4; --accent-ink: #3c0029; --good: #98dba6; --bad: #ff939c; --warn: #e9bc52; } }
+.amp { display: flex; align-items: flex-end; justify-content: center; gap: 5px; height: 64px; } .amp i { width: 10px; border-radius: 3px; background: linear-gradient(#ffd23f, var(--accent)); height: 20%; animation: level .7s ease-in-out calc(var(--i) * -.17s) infinite alternate; }
+.stageview { text-align: center; } .huge { font: 700 3rem/1.1 var(--display); text-transform: uppercase; margin: .4rem 0; } .big { font-size: 1.5rem; }
+@keyframes level { from { height: 12%; } to { height: 100%; } }

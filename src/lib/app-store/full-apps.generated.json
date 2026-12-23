@@ -5572,5 +5572,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Taking tips by card, pitch permits, app store packages."
+ },
+ "scoopmap": {
+  "shots": [
+   {
+    "file": "scoopmap-1.jpg",
+    "label": "List"
+   },
+   {
+    "file": "scoopmap-2.jpg",
+    "label": "Best"
+   },
+   {
+    "file": "scoopmap-3.jpg",
+    "label": "Parlours"
+   }
+  ],
+  "port": 3239,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Wish list, queue and tasted.",
+   "Scores from everyone, averaged.",
+   "Leaderboard and parlours.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A built-in map, opening hours feeds, app store packages."
+ },
+ "gigbag": {
+  "shots": [
+   {
+    "file": "gigbag-1.jpg",
+    "label": "Set"
+   },
+   {
+    "file": "gigbag-2.jpg",
+    "label": "Songs"
+   },
+   {
+    "file": "gigbag-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3240,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Songs with key, tempo, tuning and readiness.",
+   "Setlists timed to the slot, retunes flagged.",
+   "Big-type stage view.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Audio, chord charts, app store packages."
  }
 }
