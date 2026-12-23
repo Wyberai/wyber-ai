@@ -6172,5 +6172,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Pump receipts scanning or car telematics; no app store packages."
+ },
+ "fridgefirst": {
+  "shots": [
+   {
+    "file": "fridgefirst-1.jpg",
+    "label": "Eat first"
+   },
+   {
+    "file": "fridgefirst-2.jpg",
+    "label": "Add"
+   },
+   {
+    "file": "fridgefirst-3.jpg",
+    "label": "Shop"
+   }
+  ],
+  "port": 3263,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Soonest use-by first; freeze to reset.",
+   "Shopping list from what ran out.",
+   "What gets binned and its cost.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Barcode scanning or food safety advice; no app store packages."
+ },
+ "meditrail": {
+  "shots": [
+   {
+    "file": "meditrail-1.jpg",
+    "label": "Sit"
+   },
+   {
+    "file": "meditrail-2.jpg",
+    "label": "Trail"
+   },
+   {
+    "file": "meditrail-3.jpg",
+    "label": "Plan"
+   }
+  ],
+  "port": 3264,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Timer with opening and closing bells.",
+   "Rest days that do not break a streak.",
+   "A four-week trail and export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Guided audio; the bell needs the screen open; no app store packages."
  }
 }
