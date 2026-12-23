@@ -5972,5 +5972,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Audio guidance or medical care; no app store packages."
+ },
+ "stepcrew": {
+  "shots": [
+   {
+    "file": "stepcrew-1.jpg",
+    "label": "Board"
+   },
+   {
+    "file": "stepcrew-2.jpg",
+    "label": "Crew"
+   },
+   {
+    "file": "stepcrew-3.jpg",
+    "label": "Walker"
+   }
+  ],
+  "port": 3255,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Own link per walker to enter steps.",
+   "Teams ranked by average, streaks.",
+   "Shared route and full export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Phone pedometer or watch sync; no app store packages."
+ },
+ "journal-jar": {
+  "shots": [
+   {
+    "file": "journal-jar-1.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "journal-jar-2.jpg",
+    "label": "Past"
+   },
+   {
+    "file": "journal-jar-3.jpg",
+    "label": "Mood"
+   }
+  ],
+  "port": 3256,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "A line and mood a day, private per person.",
+   "On this day, search and shake the jar.",
+   "Mood by month and full export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Encryption at rest or photo entries; no app store packages."
  }
 }

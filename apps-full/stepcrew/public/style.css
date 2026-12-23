@@ -1,0 +1,6 @@
+/* Running-track orange and sky, a walker crossing the trail. */
+:root { --bg: #f4f7fb; --card: #fff; --ink: #14233d; --soft: #4e5f7c; --line: #dfe6f1; --accent: #b34308; --accent-ink: #fff; --good: #1f6b3c; --bad: #a92e36; --warn: #755000; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Impact', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c1220; --card: #161f34; --ink: #eaf0fb; --soft: #a3b2cd; --line: #2a3756; --accent: #ff9a52; --accent-ink: #401800; --good: #98d9ac; --bad: #ff949c; --warn: #e9bd53; } }
+.trail { position: relative; height: 52px; border-bottom: 6px dashed var(--accent); } .trail span { position: absolute; bottom: 0; font-size: 2rem; transform: scaleX(-1); animation: bob .6s ease-in-out infinite alternate; transition: left 1s; } .trail b { position: absolute; right: 0; bottom: 2px; font-size: 1.6rem; }
+.huge { font: 400 3.2rem var(--display); margin: 0; letter-spacing: .02em; }
+@keyframes bob { to { translate: 0 -6px; } }
