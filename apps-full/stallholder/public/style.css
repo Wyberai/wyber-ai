@@ -1,0 +1,9 @@
+/* Market day: awning stripes, cobbles and bunting colours. */
+:root { --bg: #f7efe2; --card: #fffaf1; --ink: #2f241c; --soft: #7c6c5e; --line: #e3d3bd; --accent: #c0392b; --accent-ink: #fff; --good: #2c7446; --bad: #b32318; --warn: #8b5c00; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Cooper Black', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1a1511; --card: #261f19; --ink: #f6ede0; --soft: #b3a191; --line: #43372b; --accent: #ff7a66; --accent-ink: #3a0a04; --good: #7ed39a; --bad: #ff8f84; --warn: #edbd5c; } }
+body::before { content: ''; display: block; height: 22px; background: repeating-linear-gradient(90deg, var(--accent) 0 28px, var(--card) 28px 56px); -webkit-mask: radial-gradient(14px at 14px 8px, #000 98%, #0000) 0 100% / 28px 100%, linear-gradient(#000 0 8px, #0000 0); mask: radial-gradient(14px at 14px 8px, #000 98%, #0000) 0 100% / 28px 100%, linear-gradient(#000 0 8px, #0000 0); }
+.yard { display: grid; gap: 14px; padding: 1rem; background: radial-gradient(var(--line) 2px, #0000 3px) 0 0 / 18px 18px; overflow-x: auto; border-radius: var(--r); }
+.pitch { --c: var(--line); display: grid; gap: .1rem; min-height: 86px; align-content: end; border-top: 16px solid var(--c); animation: rise .35s both; }
+.pitch.empty { border-style: dashed; opacity: .75; } .pitch.power::after { content: '⚡'; font-size: .8rem; }
+.pitch.food { --c: #e8743b; } .pitch.drink { --c: #2f8fbf; } .pitch.craft { --c: #8e5bbd; } .pitch.produce { --c: #4f9d48; } .pitch.vintage { --c: #c79a2b; }
+.pitch small { color: var(--bad); font-weight: 700; }

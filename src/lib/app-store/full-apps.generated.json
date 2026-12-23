@@ -806,5 +806,59 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Satellite maps, weather feeds, machinery links, approval for any certification scheme."
+ },
+ "stallholder": {
+  "shots": [
+   {
+    "file": "stallholder-1.jpg",
+    "label": "Pitch map"
+   },
+   {
+    "file": "stallholder-2.jpg",
+    "label": "Traders"
+   },
+   {
+    "file": "stallholder-3.jpg",
+    "label": "Takings"
+   }
+  ],
+  "port": 3034,
+  "features": [
+   "Traders apply online; only approved and insured ones get dates.",
+   "A map of pitches per date, with power and category limits.",
+   "Fees, attendance, and cancelling a date with refunds listed.",
+   "Each trader has a page to ask for dates.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking card payments, sending email, street-trading licences."
+ },
+ "membrify": {
+  "shots": [
+   {
+    "file": "membrify-1.jpg",
+    "label": "Door"
+   },
+   {
+    "file": "membrify-2.jpg",
+    "label": "Members"
+   },
+   {
+    "file": "membrify-3.jpg",
+    "label": "Health"
+   },
+   {
+    "file": "membrify-4.jpg",
+    "label": "Join page"
+   }
+  ],
+  "port": 3033,
+  "features": [
+   "Plans, free trial week, public join page and a member card.",
+   "Renewals that never lose or give away days, with a grace period.",
+   "Freeze that adds the days back.",
+   "Door check-in by code, reminders, and who has stopped coming.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Collecting card payments or direct debits, door hardware, sending email."
  }
 }

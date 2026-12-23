@@ -1,0 +1,10 @@
+/* Climbing wall: charcoal rock and chalk, holds in bright violet. */
+:root { --bg: #1c1b22; --card: #27252f; --ink: #f4f2fa; --soft: #a9a4bb; --line: #3a3746; --accent: #a78bfa; --accent-ink: #1b0f3d; --good: #5fe3a1; --bad: #ff7f8e; --warn: #ffc857; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Arial Black', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f4f2f8; --card: #fff; --ink: #221d33; --soft: #6c6482; --line: #e0dbec; --accent: #6d28d9; --accent-ink: #fff; --good: #157a4c; --bad: #c22340; --warn: #8e5d00; } }
+.door { max-width: 26rem; margin-inline: auto; } .code { font: 700 2rem Consolas, monospace; text-align: center; letter-spacing: .2em; text-transform: uppercase; }
+.verdict { display: grid; place-content: center; text-align: center; min-height: 180px; border-radius: 24px; border: 2px dashed var(--line); }
+.verdict strong { font: 2.2rem var(--display); } .verdict.yes, .verdict.warn, .verdict.no { border: 0; color: #0d0b14; animation: pop .35s both; } .verdict.yes { background: var(--good); } .verdict.warn { background: var(--warn); } .verdict.no { background: var(--bad); }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; } .price { font: 2rem var(--display); }
+.pass { max-width: 22rem; margin: 2rem auto; padding: 1.6rem; border-radius: 24px; background: linear-gradient(145deg, #6d28d9, #db2777); color: #fff; text-align: center; box-shadow: 0 20px 50px #0007; animation: pop .5s both; }
+.passcode { font: 700 1.9rem Consolas, monospace; letter-spacing: .25em; background: #fff; color: #111; border-radius: 10px; padding: .6rem; }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } }
