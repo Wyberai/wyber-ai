@@ -1,0 +1,7 @@
+/* Steel tins, turmeric paper and a stack that clicks together. */
+:root { --bg: #fdf6e1; --card: #fffdf6; --ink: #2f2410; --soft: #736240; --line: #eddfb2; --accent: #9a4a00; --accent-ink: #fff; --good: #2b6a2f; --bad: #ac2a1c; --warn: #7f5300; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Candara', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1d1609; --card: #2b2210; --ink: #fdf0cc; --soft: #c0ac7d; --line: #4a3a18; --accent: #ffb23a; --accent-ink: #3a2000; --good: #9bda8b; --bad: #ff8f7c; --warn: #f4c65c; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.2rem; text-align: center; }
+.tiffin { display: flex; flex-direction: column; align-items: center; width: 130px; margin: 0 auto; } .tiffin i { width: 70px; height: 34px; border: 6px solid #9aa4ab; border-bottom: 0; border-radius: 40px 40px 0 0; } .tiffin b { width: 120px; height: 34px; margin-top: 3px; border-radius: 8px 8px 14px 14px; background: linear-gradient(90deg, #7d868d, #eef2f4 30%, #aab3ba 55%, #f6f8f9 70%, #6f787f); animation: stack .55s cubic-bezier(.3,1.6,.5,1) both; } .tiffin b:nth-of-type(1) { animation-delay: .3s; } .tiffin b:nth-of-type(2) { animation-delay: .15s; }
+.plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1rem; }
+@keyframes stack { from { translate: 0 -40px; opacity: 0; } }
