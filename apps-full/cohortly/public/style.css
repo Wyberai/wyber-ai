@@ -1,0 +1,13 @@
+/* Exercise book: cream paper, ruled margin, a fountain-pen green. */
+:root { --bg: #fbf6e9; --card: #fffdf6; --ink: #23302a; --soft: #6e7b72; --line: #e4dcc3; --accent: #1f6f52; --accent-ink: #fff; --good: #2c7a3f; --bad: #b0362b; --warn: #8d5d00; --r: 4px; --font: Georgia, 'Times New Roman', serif; --display: Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121612; --card: #1a201b; --ink: #e9efe6; --soft: #97a598; --line: #2e372f; --accent: #6fd1a6; --accent-ink: #06271a; --good: #8ad596; --bad: #f4948a; --warn: #e6bd66; } }
+.page-note { border-left: 4px double var(--bad); animation: rise .4s both; }
+.work { white-space: pre-wrap; background: repeating-linear-gradient(transparent 0 1.55em, var(--line) 1.55em 1.6em); line-height: 1.6; }
+.classroom { display: grid; grid-template-columns: 16rem minmax(0, 40rem); gap: 2.5rem; padding: 1.5rem; justify-content: center; align-items: start; }
+.path { display: grid; gap: .3rem; position: sticky; top: 1rem; }
+.path button { text-align: left; background: none; border: 0; border-left: 3px solid var(--line); border-radius: 0; }
+.path button.on { border-left-color: var(--accent); font-weight: 700; }
+.lesson { line-height: 1.7; animation: rise .4s both; }
+.certificate { text-align: center; border: 10px double var(--accent); padding: 3rem 1.5rem; margin-top: 3rem; }
+progress { accent-color: var(--accent); }
+@media (max-width: 720px) { .classroom { grid-template-columns: 1fr; gap: 1rem; } .path { position: static; } }

@@ -1,0 +1,10 @@
+/* River trust: deep teal and warm sand, deadlines as a dated ledger. */
+:root { --bg: #f3efe6; --card: #fdfbf6; --ink: #132f33; --soft: #597074; --line: #dcd3bf; --accent: #0e7490; --accent-ink: #fff; --good: #1d7848; --bad: #b73a2b; --warn: #94600a; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: Constantia, Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0b1719; --card: #112224; --ink: #e8f2ef; --soft: #8ca8a8; --line: #234043; --accent: #4fd1e0; --accent-ink: #04242a; --good: #79dba4; --bad: #ff9283; --warn: #f0c26a; } }
+.timeline { display: grid; gap: .5rem; }
+.ticket { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 8rem 6rem 8rem; gap: .8rem; align-items: center; text-align: left; border-left: 5px solid var(--accent); animation: rise .35s both; }
+.ticket:hover { transform: translateX(4px); }
+.date { font: 700 1rem var(--display); }
+.question textarea { width: 100%; line-height: 1.6; }
+.over { color: var(--bad); font-weight: 700; }
+@media (max-width: 680px) { .ticket { grid-template-columns: 1fr 1fr; } }

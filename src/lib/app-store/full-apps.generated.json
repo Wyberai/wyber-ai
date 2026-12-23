@@ -460,5 +460,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "File uploads (a reference or link is stored), purchase orders, payments, reminder emails."
+ },
+ "cohortly": {
+  "shots": [
+   {
+    "file": "cohortly-1.jpg",
+    "label": "Cohorts"
+   },
+   {
+    "file": "cohortly-2.jpg",
+    "label": "Review"
+   },
+   {
+    "file": "cohortly-3.jpg",
+    "label": "Courses"
+   }
+  ],
+  "port": 3019,
+  "features": [
+   "Lessons open by day from each cohort's start date.",
+   "Students join with limited seats and learn through a private link.",
+   "Hand-ins reviewed with feedback, pass or try again.",
+   "Certificates anyone can check by code.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Video hosting, live sessions, taking payment, sending email."
+ },
+ "grantline": {
+  "shots": [
+   {
+    "file": "grantline-1.jpg",
+    "label": "Deadlines"
+   },
+   {
+    "file": "grantline-2.jpg",
+    "label": "Overview"
+   },
+   {
+    "file": "grantline-3.jpg",
+    "label": "Standard answers"
+   }
+  ],
+  "port": 3020,
+  "features": [
+   "Deadlines at a glance, with how much of each application is ready.",
+   "Draft the funder's questions with word limits and reusable answers; no silent overwrites.",
+   "Budget lines that cannot be overspent once awarded.",
+   "Funder reports scheduled automatically.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Funder search, submitting to funder portals, accounting export, reminder emails."
  }
 }
