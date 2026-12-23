@@ -4047,5 +4047,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, licensing checks, contracts."
+ },
+ "homecook-classes": {
+  "shots": [
+   {
+    "file": "homecook-classes-1.jpg",
+    "label": "Classes"
+   },
+   {
+    "file": "homecook-classes-2.jpg",
+    "label": "Kitchen"
+   },
+   {
+    "file": "homecook-classes-3.jpg",
+    "label": "Vouchers"
+   }
+  ],
+  "port": 3178,
+  "features": [
+   "Seat limits and a minimum to run.",
+   "Waiting list offered seats in turn.",
+   "Gift vouchers, spent and restored.",
+   "Allergies gathered; call-offs refund.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, food hygiene registration."
+ },
+ "gearshare-film": {
+  "shots": [
+   {
+    "file": "gearshare-film-1.jpg",
+    "label": "Kit"
+   },
+   {
+    "file": "gearshare-film-2.jpg",
+    "label": "Hires"
+   },
+   {
+    "file": "gearshare-film-3.jpg",
+    "label": "Members"
+   }
+  ],
+  "port": 3179,
+  "features": [
+   "Listings with day rates and weekly pricing.",
+   "ID check before anyone can hire.",
+   "Owner accepts; condition noted out and in.",
+   "Late days, claims and service fees.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, insurance, automatic identity verification."
  }
 }
