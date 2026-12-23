@@ -6947,5 +6947,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "AI suggestions or sharing between people; no app store packages."
+ },
+ "weighway": {
+  "shots": [
+   {
+    "file": "weighway-1.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "weighway-2.jpg",
+    "label": "Goal"
+   },
+   {
+    "file": "weighway-3.jpg",
+    "label": "History"
+   }
+  ],
+  "port": 3294,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Smoothed trend that allows for missed days.",
+   "Weekly rate and goal estimate.",
+   "Private per person, with export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Medical or diet advice, or scales that sync; no app store packages."
+ },
+ "tarot-notebook": {
+  "shots": [
+   {
+    "file": "tarot-notebook-1.jpg",
+    "label": "Draw"
+   },
+   {
+    "file": "tarot-notebook-2.jpg",
+    "label": "Notebook"
+   },
+   {
+    "file": "tarot-notebook-3.jpg",
+    "label": "Patterns"
+   }
+  ],
+  "port": 3295,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "A 78-card deck in three spreads.",
+   "Notes, then a look back later.",
+   "Repeat cards and suits; export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Predictions or advice; card art is symbols; no app store packages."
+ },
+ "allotment-swap": {
+  "shots": [
+   {
+    "file": "allotment-swap-1.jpg",
+    "label": "Board"
+   },
+   {
+    "file": "allotment-swap-2.jpg",
+    "label": "Growers"
+   },
+   {
+    "file": "allotment-swap-3.jpg",
+    "label": "Swap"
+   }
+  ],
+  "port": 3296,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Neighbours offer and claim by link.",
+   "Secretary approves who joins.",
+   "Offers expire when veg would.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Payments, messaging or food safety checks; no app store packages."
  }
 }
