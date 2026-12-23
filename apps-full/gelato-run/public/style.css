@@ -1,0 +1,10 @@
+/* Parlour stripes and scoops that drop on to their cones. */
+:root { --bg: #fff4f0; --card: #fff; --ink: #3b1f2b; --soft: #7d5a68; --line: #f6d5d5; --accent: #c2334d; --accent-ink: #fff; --good: #1f7048; --bad: #b0222f; --warn: #865000; --r: 24px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Arial Rounded MT Bold', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #241319; --card: #351d25; --ink: #ffeaee; --soft: #d0a6b2; --line: #54303b; --accent: #ff8fa3; --accent-ink: #45040f; --good: #8bdcab; --bad: #ff8b94; --warn: #f2c05a; } }
+body::before { content: ''; display: block; height: 18px; background: repeating-linear-gradient(90deg, var(--accent) 0 34px, var(--card) 34px 68px); }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.2rem; color: var(--accent); text-align: center; }
+.freezer { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+.cone { position: relative; height: 130px; } .cone i { position: absolute; left: 50%; top: 14px; width: 74px; height: 66px; margin-left: -37px; border-radius: 50% 50% 42% 42%; background: radial-gradient(circle at 32% 28%, #ffffff90, transparent 32%), var(--c); animation: plop .8s cubic-bezier(.3,1.8,.5,1) both; animation-delay: calc(var(--i) * .15s); }
+.cone b { position: absolute; left: 50%; top: 66px; margin-left: -34px; border: 34px solid transparent; border-top: 62px solid #d79a4e; border-bottom: 0; }
+@keyframes plop { from { translate: 0 -70px; opacity: 0; scale: .8 1.2; } }
+@media print { nav, button, a { display: none; } }

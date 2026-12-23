@@ -2955,5 +2955,47 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Money of any kind, video calls."
+ },
+ "gelato-run": {
+  "shots": [
+   {
+    "file": "gelato-run-1.jpg",
+    "label": "Menu"
+   },
+   {
+    "file": "gelato-run-2.jpg",
+    "label": "Van"
+   }
+  ],
+  "port": 3131,
+  "features": [
+   "Batches with use-by dates; oldest goes out first.",
+   "Timed van runs with a tub limit and area fees.",
+   "Allergens on every flavour; seasonal ones.",
+   "Loading and delivery list; cancel returns stock.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, live van tracking."
+ },
+ "motorloan": {
+  "shots": [
+   {
+    "file": "motorloan-1.jpg",
+    "label": "Cars"
+   },
+   {
+    "file": "motorloan-2.jpg",
+    "label": "Fleet"
+   }
+  ],
+  "port": 3130,
+  "features": [
+   "Drivers approved against their licence.",
+   "Bookings that cannot overlap; readings at both ends.",
+   "Time, mileage, late and refuel charges with a receipt.",
+   "Damage log; off-road cars cancel their bookings.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, keyless unlocking, a licence authority check."
  }
 }
