@@ -1,0 +1,19 @@
+/* Sage and glass on a fine grid; section links down the right edge; things ease
+   closer as they arrive. */
+:root { --bg: #eef4ec; --card: rgb(255 255 255 / .72); --ink: #17281a; --soft: #46604b; --line: #cfdfcd; --accent: #2a6b32; --accent-ink: #fff; --good: #23693a; --bad: #a92c2c; --warn: #765100; --r: 8px; --font: 'Work Sans', 'Segoe UI', system-ui, sans-serif; --display: 'Archivo', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e1710; --card: rgb(31 46 33 / .72); --ink: #e8f3e8; --soft: #9fbda4; --line: #2c4330; --accent: #8fdc97; --accent-ink: #06300d; --good: #9bdaa6; --bad: #ff9a95; --warn: #eabd4d; } }
+body { background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 34px 34px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 34px 34px, var(--bg); }
+.card { backdrop-filter: blur(10px); }
+.site { max-width: 1180px; margin: 0 auto; padding: 1.5rem 7.5rem 3rem 1.2rem; display: grid; gap: 3.5rem; }
+aside { position: fixed; right: 1rem; top: 50%; translate: 0 -50%; display: grid; gap: .5rem; text-align: right; } aside a { text-decoration: none; padding: .35rem .6rem; border-right: 3px solid var(--accent); font-size: .85rem; }
+.hero { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 2rem; min-height: 72vh; } .hero h1 { font-size: clamp(2.2rem, 6vw, 4.4rem); text-transform: uppercase; letter-spacing: -.02em; line-height: 1; margin: .3rem 0 1rem; } .eyebrow { text-transform: uppercase; letter-spacing: .2em; font-size: .75rem; color: var(--accent); }
+.arch { justify-self: center; width: min(330px, 100%); animation: zoom 1.1s cubic-bezier(.2,1.3,.3,1) both; } .arch path { fill: var(--card); stroke: var(--accent); stroke-width: 4; } .arch .shine { fill: none; stroke-linecap: round; stroke-dasharray: 60; animation: glint 4s ease-in-out infinite; }
+.cta { display: inline-block; margin: 1.1rem 0 .5rem; padding: .8rem 1.6rem; background: var(--accent); color: var(--accent-ink); border-radius: var(--r); font-weight: 700; text-decoration: none; }
+h2 { text-transform: uppercase; letter-spacing: -.02em; margin-bottom: 1rem; }
+.line { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem .4rem; border-bottom: 1px solid var(--line); animation: zoom .6s calc(var(--i) * .06s) both; } .line small { display: block; color: var(--soft); }
+.steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; counter-reset: s; } .steps li { counter-increment: s; border-top: 3px solid var(--accent); padding-top: .6rem; } .steps li::before { content: counter(s); display: block; font: 700 2rem var(--display); }
+.times { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: .35rem; } .times [aria-checked=true] { background: var(--accent); color: var(--accent-ink); }
+fieldset { border: 1px solid var(--line); border-radius: var(--r); padding: .5rem .8rem; } .tick { display: flex; gap: .4rem; margin: .2rem 0; } .worry { border-left: 3px solid var(--warn); padding-left: .6rem; }
+.site.narrow { max-width: 480px; padding: 2rem 1rem; gap: 1rem; }
+@media (max-width: 760px) { .site { padding: 1rem 1rem 3rem; gap: 2.2rem; } aside { position: static; translate: none; display: flex; justify-content: center; } aside a { border-right: 0; border-bottom: 3px solid var(--accent); } .hero { grid-template-columns: 1fr; min-height: 0; } .arch { width: 180px; } .steps { grid-template-columns: 1fr; } }
+@keyframes zoom { from { opacity: 0; scale: .88; } } @keyframes glint { 0% { stroke-dashoffset: 60; } 40%, 100% { stroke-dashoffset: 0; } }

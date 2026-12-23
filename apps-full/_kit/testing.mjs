@@ -36,7 +36,7 @@ export async function harness(build, options = {}) {
 
   // Visits each screen as the owner, then checks phone width. Any script error
   // or failed request fails the check.
-  h.screens = (screens, { publicPages = [], extra } = {}) => h.test('screens, desktop and phone', async () => {
+  h.screens = (screens, { publicPages = [], extra, start = '/' } = {}) => h.test('screens, desktop and phone', async () => {
     const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
     const puppeteer = createRequire(join(root, 'package.json'))('puppeteer-core')
     const browser = await puppeteer.launch({ executablePath: ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync), headless: true })
@@ -57,7 +57,7 @@ export async function harness(build, options = {}) {
       const shot = (name) => shots && page.screenshot({ path: join(shots, name + '.jpg'), type: 'jpeg', quality: 65 })
       const [name, value] = h.cookie.split('=')
       await page.setCookie({ name, value, url: base })
-      await page.goto(base, { waitUntil: 'networkidle0' })
+      await page.goto(base + start, { waitUntil: 'networkidle0' })
       for (const [label, expect] of screens) { await click(label, 'nav button'); await has(expect); await shot(`${h.app.name}-${label.toLowerCase().replaceAll(' ', '-')}`) }
       if (extra) await extra({ page, click, has, shot })
       await page.setViewport({ width: 390, height: 800, isMobile: true, hasTouch: true })

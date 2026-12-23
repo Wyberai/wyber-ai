@@ -7097,5 +7097,155 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Taking card payments; passengers pay the crew; no app store packages."
+ },
+ "larkspur-dental": {
+  "shots": [
+   {
+    "file": "larkspur-dental-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "larkspur-dental-2.jpg",
+    "label": "Confirm"
+   },
+   {
+    "file": "larkspur-dental-3.jpg",
+    "label": "Waiting"
+   }
+  ],
+  "port": 3300,
+  "features": [
+   "Public website with treatments and prices.",
+   "Real free times across two chairs, emergency time held.",
+   "Patients say what worries them; staff see it.",
+   "Confirm, attend, recalls and messages.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Clinical records, payments or a medical-device system; check data protection duties before real patient use."
+ },
+ "tindall-roofing": {
+  "shots": [
+   {
+    "file": "tindall-roofing-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "tindall-roofing-2.jpg",
+    "label": "Board"
+   },
+   {
+    "file": "tindall-roofing-3.jpg",
+    "label": "Prices"
+   }
+  ],
+  "port": 3301,
+  "features": [
+   "Public website with services and from prices.",
+   "Quote requests with photos; leaks jump the queue.",
+   "Surveys, written quotes that expire, online acceptance.",
+   "Before and after photos on the customer's page.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Payments, deposits or accounting."
+ },
+ "oakhurst-kitchens": {
+  "shots": [
+   {
+    "file": "oakhurst-kitchens-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "oakhurst-kitchens-2.jpg",
+    "label": "Visits"
+   },
+   {
+    "file": "oakhurst-kitchens-3.jpg",
+    "label": "Prices"
+   }
+  ],
+  "port": 3302,
+  "features": [
+   "Public website with a live rough estimate.",
+   "Design visits booked, two a day.",
+   "Fixed price in three stage payments.",
+   "One fitting at a time, chosen by the customer.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking payments or CAD drawings."
+ },
+ "marlowe-and-finch": {
+  "shots": [
+   {
+    "file": "marlowe-and-finch-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "marlowe-and-finch-2.jpg",
+    "label": "Desk"
+   },
+   {
+    "file": "marlowe-and-finch-3.jpg",
+    "label": "Fees"
+   }
+  ],
+  "port": 3304,
+  "features": [
+   "Public site with fixed fees and call booking.",
+   "Conflict check against every name on file.",
+   "Written quote signed by typed name.",
+   "Papers checklist and draft approval.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Regulated practice management, client money or e-signature certification."
+ },
+ "copperkettle-cafe": {
+  "shots": [
+   {
+    "file": "copperkettle-cafe-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "copperkettle-cafe-2.jpg",
+    "label": "Floor"
+   },
+   {
+    "file": "copperkettle-cafe-3.jpg",
+    "label": "Kitchen"
+   }
+  ],
+  "port": 3305,
+  "features": [
+   "Public menu that sells out with the bread.",
+   "Table booking with the window seat.",
+   "Floor plan with walk-ins.",
+   "Kitchen count and daily bake.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or a till."
+ },
+ "pinefall-cabins": {
+  "shots": [
+   {
+    "file": "pinefall-cabins-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "pinefall-cabins-2.jpg",
+    "label": "Stays"
+   },
+   {
+    "file": "pinefall-cabins-3.jpg",
+    "label": "Calendar"
+   }
+  ],
+  "port": 3303,
+  "features": [
+   "Public site with live nightly availability.",
+   "Priced by night, weekend, season and dog.",
+   "Holds that lapse; no double booking.",
+   "Changeover rounds and key codes.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Taking payments or syncing other booking sites."
  }
 }
