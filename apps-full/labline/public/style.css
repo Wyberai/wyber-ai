@@ -1,0 +1,13 @@
+/* Clean bench: cold white, petrol teal and a rack of filling tubes. */
+:root { --bg: #f2f7f8; --card: #fff; --ink: #07242b; --soft: #51707a; --line: #d2e3e7; --accent: #00707f; --accent-ink: #fff; --good: #11704a; --bad: #b4232f; --warn: #855800; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: Consolas, 'Segoe UI', monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg: #04161b; --card: #0a232a; --ink: #dcf3f7; --soft: #84aab4; --line: #173c46; --accent: #35d0e0; --accent-ink: #002a30; --good: #66d7a8; --bad: #ff8a93; --warn: #eec061; } }
+h1, h2 { font-family: var(--display); }
+.rack { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+.tube { display: grid; justify-items: center; gap: .25rem; text-align: center; padding: 1rem .5rem; } .tube b { font-family: var(--display); }
+.glass { position: relative; width: 34px; height: 100px; border: 2px solid var(--soft); border-top-width: 5px; border-radius: 0 0 18px 18px; overflow: hidden; }
+.glass i { position: absolute; inset: auto 0 0; height: var(--fill); background: var(--accent); animation: pour 1s ease-out; }
+.glass i::before { content: ''; position: absolute; left: 30%; bottom: 0; width: 6px; height: 6px; border-radius: 50%; background: #fff9; animation: bubble 2.5s linear infinite; }
+.tube.failed .glass i { background: var(--bad); } .tube.reported .glass i { background: var(--good); }
+.chain { border-left: 2px dashed var(--line); } .cert { max-width: 760px; } fieldset { border: 1px solid var(--line); }
+@keyframes pour { from { height: 0; } } @keyframes bubble { to { translate: 0 -80px; opacity: 0; } }
+@media print { button { display: none; } }

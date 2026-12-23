@@ -1302,5 +1302,47 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Reading tender documents for you, exporting a formatted submission, AI writing."
+ },
+ "labline": {
+  "shots": [
+   {
+    "file": "labline-1.jpg",
+    "label": "Bench"
+   },
+   {
+    "file": "labline-2.jpg",
+    "label": "Tests"
+   }
+  ],
+  "port": 3053,
+  "features": [
+   "Book samples in with a reference, due date and chain of custody.",
+   "Results judged against limits; a second person must check each one.",
+   "Changes need a reason and are kept.",
+   "Sealed certificates anyone with the link can verify.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Instrument connections, accreditation compliance, sending email."
+ },
+ "crewcall": {
+  "shots": [
+   {
+    "file": "crewcall-1.jpg",
+    "label": "Jobs"
+   },
+   {
+    "file": "crewcall-2.jpg",
+    "label": "Crew"
+   }
+  ],
+  "port": 3054,
+  "features": [
+   "Jobs with roles; pencils queue in first and second order.",
+   "Away days and confirmed bookings block clashes.",
+   "Crew accept or decline from a private page, with the call sheet once confirmed.",
+   "Crew cost against budget.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Sending email or texts, contracts, invoicing or paying crew."
  }
 }
