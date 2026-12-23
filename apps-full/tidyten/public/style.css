@@ -1,0 +1,6 @@
+/* Fresh linen, spearmint and a twinkle. */
+:root { --bg: #edfaf6; --card: #fff; --ink: #0c2e28; --soft: #49706a; --line: #d2ede6; --accent: #006e5a; --accent-ink: #fff; --good: #226a3b; --bad: #a92e3a; --warn: #765100; --r: 24px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #07191a; --card: #0f2a28; --ink: #e3f8f2; --soft: #97c0b6; --line: #1f4742; --accent: #5ff0c8; --accent-ink: #003b2e; --good: #97d9a8; --bad: #ff939c; --warn: #ecbd54; } }
+.sparkle { text-align: center; font-size: 4rem; animation: twinkle 1.8s ease-in-out infinite alternate; }
+.clock { --p: 0; display: block; text-align: center; font-size: 4rem; font-family: var(--display); font-variant-numeric: tabular-nums; margin: .6rem 0; border-bottom: 8px solid; border-image: linear-gradient(90deg, var(--accent) calc(var(--p) * 1%), var(--line) 0) 1; }
+@keyframes twinkle { from { scale: .85; rotate: -12deg; opacity: .7; } to { scale: 1.15; rotate: 12deg; opacity: 1; } }

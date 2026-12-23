@@ -5022,5 +5022,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Till integration, QR scanning, app store packages."
+ },
+ "tidyten": {
+  "shots": [
+   {
+    "file": "tidyten-1.jpg",
+    "label": "Go"
+   },
+   {
+    "file": "tidyten-2.jpg",
+    "label": "Spots"
+   },
+   {
+    "file": "tidyten-3.jpg",
+    "label": "Week"
+   }
+  ],
+  "port": 3217,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Picks the most overdue corner for you.",
+   "Ten minute timer; unfinished stays on the list.",
+   "Weekly minutes, streak and who did what.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Push reminders, app store packages."
+ },
+ "coachcue": {
+  "shots": [
+   {
+    "file": "coachcue-1.jpg",
+    "label": "Next"
+   },
+   {
+    "file": "coachcue-2.jpg",
+    "label": "Log"
+   },
+   {
+    "file": "coachcue-3.jpg",
+    "label": "Squad"
+   }
+  ],
+  "port": 3218,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Coach writes sessions for one or many.",
+   "Athletes start, tick parts and rate effort.",
+   "Weekly load, big jumps and sessions kept.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Watch or GPS sync, injury advice, app store packages."
  }
 }
