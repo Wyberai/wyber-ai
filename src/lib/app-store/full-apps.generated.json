@@ -2913,5 +2913,47 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, route optimisation."
+ },
+ "tutorfinder": {
+  "shots": [
+   {
+    "file": "tutorfinder-1.jpg",
+    "label": "Find"
+   },
+   {
+    "file": "tutorfinder-2.jpg",
+    "label": "Pupils"
+   }
+  ],
+  "port": 3128,
+  "features": [
+   "Matching by subject, level, day and budget, with reasons.",
+   "Only background-checked tutors are offered; places limited.",
+   "Lesson notes for families; first lesson half price.",
+   "Fees owed and tutor pay due.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, video lessons, running the background check itself."
+ },
+ "skillswap-nights": {
+  "shots": [
+   {
+    "file": "skillswap-nights-1.jpg",
+    "label": "Evenings"
+   },
+   {
+    "file": "skillswap-nights-2.jpg",
+    "label": "Admin"
+   }
+  ],
+  "port": 3129,
+  "features": [
+   "Members propose evenings; staff approve them.",
+   "Places with a waiting list that moves up.",
+   "Teach to earn a credit, attend to spend one; no overspending.",
+   "Attendance settles the credits, with a history.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Money of any kind, video calls."
  }
 }

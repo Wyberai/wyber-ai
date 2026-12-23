@@ -1,0 +1,8 @@
+/* Ruled exercise book with a highlighter that draws itself. */
+:root { --bg: #fbfaf4; --card: #fff; --ink: #16233f; --soft: #56617d; --line: #d9deea; --accent: #2440c8; --accent-ink: #fff; --good: #16714a; --bad: #b32b33; --warn: #835500; --r: 4px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe Print', 'Comic Sans MS', cursive; }
+@media (prefers-color-scheme: dark) { :root { --bg: #16221d; --card: #1e2d27; --ink: #eef5ee; --soft: #a7bbae; --line: #36493f; --accent: #ffe066; --accent-ink: #332900; --good: #8be0a8; --bad: #ff9590; --warn: #ffc766; } }
+body { background-image: repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px); }
+h1, h2 { font-family: var(--display); } h1 { font-size: 2.8rem; background: linear-gradient(#ffd93b80, #ffd93b80) no-repeat 0 82% / 100% 34%; width: fit-content; animation: mark 1.1s ease-out; }
+.matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1rem; } .matches .card { animation: turn .6s ease-out both; animation-delay: calc(var(--i) * .15s); transform-origin: left; border-left: 4px double var(--bad); }
+.note { background: var(--card); border: 1px solid var(--line); padding: .7rem 1rem; } .dots i { display: inline-block; width: 11px; height: 11px; margin-right: 3px; border-radius: 50%; border: 2px solid var(--accent); } .dots i.on { background: var(--accent); }
+@keyframes mark { from { background-size: 0 34%; } } @keyframes turn { from { rotate: y -55deg; opacity: 0; } }
