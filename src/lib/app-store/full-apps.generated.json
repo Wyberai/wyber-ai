@@ -5372,5 +5372,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Billing, photo reading, smart meter links, app store packages."
+ },
+ "queuebuddy": {
+  "shots": [
+   {
+    "file": "queuebuddy-1.jpg",
+    "label": "Desk"
+   },
+   {
+    "file": "queuebuddy-2.jpg",
+    "label": "Ticket"
+   },
+   {
+    "file": "queuebuddy-3.jpg",
+    "label": "Join"
+   }
+  ],
+  "port": 3231,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Join by phone and watch your place.",
+   "Waits from how fast the queue really moves.",
+   "Call, serve, no-show, put back.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Text messages, appointment booking, app store packages."
+ },
+ "chalkline": {
+  "shots": [
+   {
+    "file": "chalkline-1.jpg",
+    "label": "Register"
+   },
+   {
+    "file": "chalkline-2.jpg",
+    "label": "Family"
+   },
+   {
+    "file": "chalkline-3.jpg",
+    "label": "Again"
+   }
+  ],
+  "port": 3232,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "One tap register with medical notes in view.",
+   "Families report absence from their link.",
+   "Attendance rate and who has stopped coming.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Fees, fixtures and scores, app store packages."
  }
 }

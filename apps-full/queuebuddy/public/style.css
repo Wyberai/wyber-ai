@@ -1,0 +1,7 @@
+/* Ticket-stub pink and ink, a queue that shuffles forward. */
+:root { --bg: #fbf0f4; --card: #fff; --ink: #2d0f22; --soft: #72505f; --line: #f2d9e3; --accent: #a81f5d; --accent-ink: #fff; --good: #22693e; --bad: #a82c2c; --warn: #765000; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Impact', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #180a11; --card: #2a131f; --ink: #fbe7ef; --soft: #cda3b5; --line: #492436; --accent: #ff8fbc; --accent-ink: #4b0426; --good: #98d8ac; --bad: #ff948f; --warn: #ebbc55; } }
+.queue { display: flex; justify-content: center; gap: .5rem; font-size: 2.4rem; } .queue span { animation: shuffle 1.8s ease-in-out calc(var(--i) * .15s) infinite; }
+.stub { background: var(--accent); color: var(--accent-ink); border-radius: var(--r); padding: 1rem; text-align: center; border: 3px dashed var(--accent-ink); outline: 6px solid var(--accent); margin: 6px; } .stub strong { display: block; font: 5rem/1.1 var(--display); letter-spacing: .06em; } .stub.called { animation: ring .7s ease-in-out infinite alternate; }
+.say { font-size: 1.3rem; text-align: center; } .big { width: 100%; font-size: 1.3rem; padding: .8rem; }
+@keyframes shuffle { 0%, 70%, 100% { translate: 0 0; } 82% { translate: -8px -5px; } } @keyframes ring { from { scale: 1; } to { scale: 1.05; } }
