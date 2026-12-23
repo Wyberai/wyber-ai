@@ -3997,5 +3997,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, data backup, supplier ordering."
+ },
+ "sunday-market-online": {
+  "shots": [
+   {
+    "file": "sunday-market-online-1.jpg",
+    "label": "Market"
+   },
+   {
+    "file": "sunday-market-online-2.jpg",
+    "label": "Tent"
+   },
+   {
+    "file": "sunday-market-online-3.jpg",
+    "label": "Stalls"
+   }
+  ],
+  "port": 3176,
+  "features": [
+   "One basket across stalls; weekly limits.",
+   "Orders close before market day.",
+   "Each stall packs its own part; shorts refunded off.",
+   "Collection tent view and stall settlement.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, delivery, stallholder payouts by bank."
+ },
+ "venuescout": {
+  "shots": [
+   {
+    "file": "venuescout-1.jpg",
+    "label": "Search"
+   },
+   {
+    "file": "venuescout-2.jpg",
+    "label": "Bookings"
+   },
+   {
+    "file": "venuescout-3.jpg",
+    "label": "Rooms"
+   }
+  ],
+  "port": 3177,
+  "features": [
+   "Search by numbers, access, budget and night.",
+   "One hold per night that lapses if unanswered.",
+   "Hosts accept or decline and block nights.",
+   "Deposits confirm; balances tracked.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, licensing checks, contracts."
  }
 }
