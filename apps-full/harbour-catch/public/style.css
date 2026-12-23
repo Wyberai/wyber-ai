@@ -1,0 +1,9 @@
+/* Slate boards, sea water and a boat that bobs. */
+:root { --bg: #0b1f2a; --card: #152f3c; --ink: #eef7f7; --soft: #9fbec4; --line: #28505f; --accent: #ffb38a; --accent-ink: #3a1605; --good: #7fe0b2; --bad: #ff9088; --warn: #ffd069; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Rockwell', 'Cambria', serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #eef5f4; --card: #fff; --ink: #0d2733; --soft: #4a6772; --line: #cbdfe0; --accent: #a8481a; --accent-ink: #fff; --good: #12714a; --bad: #ac2b25; --warn: #815400; } }
+h1, h2 { font-family: var(--display); }
+.sea { position: relative; height: 230px; overflow: hidden; background: linear-gradient(#f7c9a0, #7fb3c8 55%, #1d5f7a); display: grid; place-items: center; } .sea h1 { position: relative; z-index: 2; color: #fff; font-size: 3rem; text-shadow: 0 2px 14px #0009; }
+.boat { position: absolute; left: 14%; bottom: 52px; font-size: 3.4rem; animation: bob 3.4s ease-in-out infinite; }
+.wave { position: absolute; bottom: -34px; left: -10%; width: 220%; height: 90px; background: radial-gradient(circle at 40px -12px, transparent 40px, #0e4560 41px) 0 0/80px 100%; animation: roll 7s linear infinite; } .wave.b { bottom: -46px; opacity: .65; animation-duration: 11s; animation-direction: reverse; }
+.slate { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; } .slate .card { animation: surface .7s ease-out both; animation-delay: calc(var(--i) * .1s); border-top: 4px solid var(--accent); } .slate .gone { opacity: .5; }
+@keyframes bob { 50% { translate: 0 -12px; rotate: 7deg; } } @keyframes roll { to { translate: -80px 0; } } @keyframes surface { from { translate: 0 24px; opacity: 0; } }

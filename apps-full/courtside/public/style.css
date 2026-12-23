@@ -1,0 +1,13 @@
+/* Painted courts, white lines and a ball that bounces in. */
+:root { --bg: #0f3b2e; --card: #17503f; --ink: #f4fbf3; --soft: #b4d2c4; --line: #2f6d59; --accent: #d9f14a; --accent-ink: #1c2400; --good: #8ff0ae; --bad: #ff9a8f; --warn: #ffce62; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #e8f2ea; --card: #fff; --ink: #0f2a20; --soft: #4b665a; --line: #c5dbcd; --accent: #1b6b4c; --accent-ink: #fff; --good: #156b3c; --bad: #ac2b22; --warn: #825200; } }
+h1, h2 { font-family: var(--display); }
+.sheet { display: grid; grid-template-columns: 4rem repeat(var(--courts), minmax(90px, 1fr)); gap: 3px; overflow-x: auto; }
+.court { padding: .6rem; text-align: center; border: 3px solid #fff; color: #fff; background: #2b6ca3; display: grid; } .court.clay { background: #b5582f; } .court.grass { background: #3d8a3a; } .court.carpet { background: #6b4a8e; }
+.hr { align-self: center; color: var(--soft); }
+.slot { min-height: 40px; display: grid; place-items: center; padding: .2rem; border: 1px solid var(--line); border-radius: 4px; font-size: .85rem; white-space: normal; }
+.slot.free { background: transparent; color: var(--soft); transition: background .2s, scale .2s; } .slot.free:hover { background: var(--accent); color: var(--accent-ink); scale: 1.05; }
+.slot.mine { background: var(--accent); color: var(--accent-ink); font-weight: 600; } .slot.open { background: #fff; color: #113; border: 2px dashed #e06b2a; animation: call 1.8s ease-in-out infinite; }
+.slot.gone, .slot.block { background: repeating-linear-gradient(-45deg, var(--line) 0 6px, transparent 6px 12px); }
+.ball { width: 58px; height: 58px; border-radius: 50%; margin: 0 auto; background: radial-gradient(circle at -18% 50%, transparent 0 44%, #fff 45% 49%, transparent 50%), radial-gradient(circle at 118% 50%, transparent 0 44%, #fff 45% 49%, transparent 50%), #cfe63a; animation: bounce 1.6s cubic-bezier(.3,.6,.4,1) both; }
+@keyframes bounce { 0% { translate: -140px -80px; } 30% { translate: -70px 8px; } 50% { translate: -40px -36px; } 72% { translate: -16px 6px; } 86% { translate: -6px -10px; } 100% { translate: 0 0; rotate: 1turn; } } @keyframes call { 50% { scale: .96; } }

@@ -1,0 +1,12 @@
+/* Icing pink and cocoa, with tiered cakes and a flickering candle. */
+:root { --bg: #fde9ee; --card: #fffafb; --ink: #3d1f27; --soft: #805a64; --line: #f4cdd6; --accent: #a8325a; --accent-ink: #fff; --good: #2e6b45; --bad: #ad2638; --warn: #875300; --r: 26px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Lucida Calligraphy', 'Monotype Corsiva', cursive; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1f1116; --card: #2f1a21; --ink: #fbe7ec; --soft: #cfa5b0; --line: #4d2c36; --accent: #ff93b4; --accent-ink: #460a20; --good: #8ed4a5; --bad: #ff8d9c; --warn: #eebc5e; } }
+h1, h2 { font-family: var(--display); font-weight: 400; } h1 { font-size: 2.8rem; color: var(--accent); text-align: center; }
+.stand { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; }
+.cake { height: 150px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.cake i { height: 30px; border-radius: 10px 10px 3px 3px; background: radial-gradient(circle at 10px 0, #fff 0 9px, transparent 10px) 0 0/20px 100% repeat-x, hsl(calc(var(--i) * 70 + 340) 60% calc(72% - var(--t) * 7%)); animation: stack .5s cubic-bezier(.2,1.5,.4,1) both; animation-delay: calc((3 - var(--t)) * .18s); }
+.cake b { width: 100%; height: 8px; border-radius: 50%; background: #c9c2c6; } .candle { width: 6px; height: 22px; background: repeating-linear-gradient(45deg, #fff 0 4px, #5aa9e0 4px 8px); }
+.flame { width: 10px; height: 15px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: radial-gradient(circle at 50% 70%, #fff6a8, #ff9a1f 70%); animation: flicker .5s ease-in-out infinite alternate; }
+.week { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
+.day { position: relative; height: 90px; overflow: hidden; border-radius: 12px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: .3rem; } .day i { position: absolute; inset: auto 0 0; background: #e8749955; } .day b, .day small { position: relative; } .day.shut { background: repeating-linear-gradient(45deg, var(--line) 0 6px, transparent 6px 12px); }
+@keyframes stack { from { translate: 0 -60px; opacity: 0; } } @keyframes flicker { to { scale: .85 1.15; rotate: 4deg; } }

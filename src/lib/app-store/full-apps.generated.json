@@ -2661,5 +2661,110 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, courier labels, roaster machine links."
+ },
+ "courtside": {
+  "shots": [
+   {
+    "file": "courtside-1.jpg",
+    "label": "Sign up"
+   },
+   {
+    "file": "courtside-2.jpg",
+    "label": "Courts"
+   }
+  ],
+  "port": 3116,
+  "features": [
+   "Court sheet by hour with peak and weekend prices.",
+   "Limits on how much one player can hold.",
+   "Open games others can join, with contacts shared only then.",
+   "Weekly coaching blocks; fees received and use per court.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, floodlight or door control."
+ },
+ "gymkit-outlet": {
+  "shots": [
+   {
+    "file": "gymkit-outlet-1.jpg",
+    "label": "Shop"
+   },
+   {
+    "file": "gymkit-outlet-2.jpg",
+    "label": "Floor"
+   }
+  ],
+  "port": 3119,
+  "features": [
+   "Intake, a test checklist per section, listed only if all pass.",
+   "Short reservations that lapse.",
+   "Warranty page per sale with claims tracked to the serial.",
+   "Margin by where the kit came from.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, delivery booking, photographs."
+ },
+ "harbour-catch": {
+  "shots": [
+   {
+    "file": "harbour-catch-1.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "harbour-catch-2.jpg",
+    "label": "Counter"
+   }
+  ],
+  "port": 3120,
+  "features": [
+   "Landings by boat, method and ground, with a lot number.",
+   "Reserve by weight; the price follows the counter scales.",
+   "No-shows go back on sale; old fish is binned and counted.",
+   "Every parcel shows its boat; waste and takings per boat.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, a scales integration, delivery."
+ },
+ "plantparent": {
+  "shots": [
+   {
+    "file": "plantparent-1.jpg",
+    "label": "Finder"
+   },
+   {
+    "file": "plantparent-2.jpg",
+    "label": "Shop"
+   }
+  ],
+  "port": 3121,
+  "features": [
+   "Finder that rules plants out by light and pets, and says why.",
+   "Reserve from stock that cannot be oversold.",
+   "A watering diary and reminders for each plant taken home.",
+   "Questions to the shop; which plants survive.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, delivery, scheduled reminder sending (press the button)."
+ },
+ "sweetmargin": {
+  "shots": [
+   {
+    "file": "sweetmargin-1.jpg",
+    "label": "Cakes"
+   },
+   {
+    "file": "sweetmargin-2.jpg",
+    "label": "Orders"
+   }
+  ],
+  "port": 3118,
+  "features": [
+   "Notice periods and a daily baking capacity.",
+   "Price by servings; a deposit holds the date or it lapses.",
+   "Order diary with allergies and words for the cake.",
+   "Margin per cake from ingredients and your hours.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, ingredient stock."
  }
 }

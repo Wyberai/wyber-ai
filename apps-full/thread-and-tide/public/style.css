@@ -1,0 +1,12 @@
+/* Undyed cloth and tide ink: fabric panels that sway on a rail. */
+:root { --bg: #f1ede4; --card: #fbf9f4; --ink: #1f2b33; --soft: #5b6870; --line: #dad3c4; --accent: #1f4e5f; --accent-ink: #fff; --good: #2d6b47; --bad: #a53a2c; --warn: #865a0b; --r: 2px; --font: 'Segoe UI Light', 'Segoe UI', sans-serif; --display: 'Constantia', 'Georgia', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #12181c; --card: #1c242a; --ink: #ece8de; --soft: #9fadb5; --line: #303c44; --accent: #8fd0d9; --accent-ink: #062a31; --good: #8fd3a8; --bad: #ff8f80; --warn: #eabf63; } }
+h1, h2 { font-family: var(--display); font-weight: 400; } h1 { font-size: 3rem; letter-spacing: .08em; }
+.rail { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2.4rem 1.6rem; border-top: 3px solid var(--soft); padding-top: 1.4rem; }
+.hang { display: grid; gap: .6rem; transform-origin: top center; animation: sway 2.2s ease-out both; animation-delay: calc(var(--i) * .15s); }
+.cloth { height: 260px; background: repeating-linear-gradient(0deg, #ffffff10 0 2px, transparent 2px 4px), repeating-linear-gradient(90deg, #0000000d 0 2px, transparent 2px 4px), repeating-linear-gradient(98deg, transparent 0 38px, #0002 56px, transparent 72px), var(--c); clip-path: polygon(30% 0, 70% 0, 100% 12%, 90% 28%, 82% 22%, 86% 100%, 14% 100%, 18% 22%, 10% 28%, 0 12%); transition: scale .4s; }
+.hang:hover .cloth { scale: 1.03; }
+.size { min-width: 2.6rem; } .size.last { border-bottom: 3px solid var(--bad); } .size:disabled { text-decoration: line-through; opacity: .4; }
+.meter { position: relative; height: 22px; border: 1px solid var(--line); } .meter i { position: absolute; inset: 0 auto 0 0; background: #c9a55c66; transition: width .8s; animation: grow 1s ease-out; } .meter span { position: relative; padding-left: .5rem; }
+@keyframes sway { 0% { rotate: 5deg; opacity: 0; } 30% { rotate: -3deg; opacity: 1; } 55% { rotate: 1.6deg; } 80% { rotate: -.6deg; } 100% { rotate: 0deg; } } @keyframes grow { from { width: 0; } }
+@media print { nav, button, a { display: none; } }
