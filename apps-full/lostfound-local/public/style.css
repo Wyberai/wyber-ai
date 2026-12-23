@@ -1,0 +1,6 @@
+/* Noticeboard kraft and ink violet; a radar sweep looking for the keys. */
+:root { --bg: #f4efe6; --card: #fffdf8; --ink: #262033; --soft: #5d5669; --line: #e6ddcd; --accent: #5b3a9e; --accent-ink: #fff; --good: #24683a; --bad: #ab2f2b; --warn: #785000; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #15111f; --card: #221c31; --ink: #f1edf9; --soft: #b3abc5; --line: #3a3252; --accent: #c3a6ff; --accent-ink: #290d66; --good: #9bd8a6; --bad: #ff9690; --warn: #eabc4c; } }
+.radar { position: relative; width: 110px; height: 110px; margin: 2px auto; border-radius: 50%; border: 2px solid var(--line); background: repeating-radial-gradient(circle, #0000 0 17px, var(--line) 17px 19px); } .radar i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#8a63d255, #0000 90deg); animation: sweep 3s linear infinite; } .radar span { position: absolute; left: 62%; top: 24%; font-size: 1.3rem; animation: ping 3s .4s infinite; }
+.photo { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; } button.on { outline: 2px solid var(--accent); }
+@keyframes sweep { to { rotate: 360deg; } } @keyframes ping { 0% { scale: 1.6; } 20%, 100% { scale: 1; opacity: .75; } }

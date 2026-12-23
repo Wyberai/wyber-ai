@@ -1,0 +1,6 @@
+/* Quiet dusk: warm lamp light on parchment and deep blue. */
+:root { --bg: #f7f3ea; --card: #fffdf7; --ink: #232a42; --soft: #596079; --line: #e9e1cf; --accent: #2f3f7a; --accent-ink: #fff; --good: #24683a; --bad: #a93030; --warn: #785000; --r: 18px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Constantia', 'Cambria', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e1224; --card: #191f38; --ink: #f2ecdc; --soft: #aeb2cc; --line: #2d355a; --accent: #f0c66a; --accent-ink: #3a2800; --good: #9bd8a6; --bad: #ff9692; --warn: #f0c66a; } }
+.glow { position: relative; height: 96px; } .glow i { position: absolute; left: 50%; top: 8px; width: 80px; height: 80px; margin-left: -40px; border-radius: 50%; background: radial-gradient(circle, #ffd98a 0 12%, #ffb54a55 40%, #0000 70%); animation: breathe 4.5s ease-in-out infinite; } .glow span { position: absolute; left: 50%; top: 32px; width: 16px; height: 28px; margin-left: -8px; border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%; background: #ffb42e; transform-origin: bottom; animation: flicker 1.8s ease-in-out infinite alternate; }
+.time { font: 700 2rem var(--display); margin: .2rem 0; font-variant-numeric: tabular-nums; }
+@keyframes breathe { 50% { scale: 1.35; opacity: .7; } } @keyframes flicker { 30% { scale: .92 1.06; rotate: -3deg; } 70% { scale: 1.06 .94; rotate: 3deg; } }

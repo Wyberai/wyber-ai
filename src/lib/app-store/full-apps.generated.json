@@ -6322,5 +6322,255 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "GPS tracking or coaching advice; no app store packages."
+ },
+ "postcard-places": {
+  "shots": [
+   {
+    "file": "postcard-places-1.jpg",
+    "label": "Places"
+   },
+   {
+    "file": "postcard-places-2.jpg",
+    "label": "Add"
+   },
+   {
+    "file": "postcard-places-3.jpg",
+    "label": "Been"
+   }
+  ],
+  "port": 3269,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Places with photos, months and cost.",
+   "Household votes, booking and memories.",
+   "A shareable postcard for one place.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Maps or travel booking; no app store packages."
+ },
+ "nightfeed": {
+  "shots": [
+   {
+    "file": "nightfeed-1.jpg",
+    "label": "Now"
+   },
+   {
+    "file": "nightfeed-2.jpg",
+    "label": "Log"
+   },
+   {
+    "file": "nightfeed-3.jpg",
+    "label": "Week"
+   }
+  ],
+  "port": 3270,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Big one-thumb buttons and a feed timer.",
+   "Likely next feed; nappies and sleep.",
+   "Shared by both parents, with export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Medical advice; no app store packages."
+ },
+ "quitline-coach": {
+  "shots": [
+   {
+    "file": "quitline-coach-1.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "quitline-coach-2.jpg",
+    "label": "Patterns"
+   },
+   {
+    "file": "quitline-coach-3.jpg",
+    "label": "Plan"
+   }
+  ],
+  "port": 3273,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Days, cigarettes not smoked and money saved.",
+   "Three-minute craving wait and triggers.",
+   "A supporter link that shows days only.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Medical care or nicotine advice; no app store packages."
+ },
+ "gymslot": {
+  "shots": [
+   {
+    "file": "gymslot-1.jpg",
+    "label": "Floor"
+   },
+   {
+    "file": "gymslot-2.jpg",
+    "label": "Kit"
+   },
+   {
+    "file": "gymslot-3.jpg",
+    "label": "Member"
+   }
+  ],
+  "port": 3271,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Own booking link per member.",
+   "Fair daily limit; no double booking.",
+   "No-shows released; kit closures.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Door access or membership payments; no app store packages."
+ },
+ "lostfound-local": {
+  "shots": [
+   {
+    "file": "lostfound-local-1.jpg",
+    "label": "Posts"
+   },
+   {
+    "file": "lostfound-local-2.jpg",
+    "label": "Mail"
+   },
+   {
+    "file": "lostfound-local-3.jpg",
+    "label": "Board"
+   }
+  ],
+  "port": 3272,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Public board; hidden proof detail.",
+   "Suggested matches and private claims.",
+   "Emails swapped only on acceptance.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Sending email without a mail service set up; no app store packages."
+ },
+ "ringside-scores": {
+  "shots": [
+   {
+    "file": "ringside-scores-1.jpg",
+    "label": "Card"
+   },
+   {
+    "file": "ringside-scores-2.jpg",
+    "label": "Add"
+   },
+   {
+    "file": "ringside-scores-3.jpg",
+    "label": "Room"
+   }
+  ],
+  "port": 3274,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Ten-point scoring with knockdowns and fouls.",
+   "Friends score by link without peeking.",
+   "Room verdict against the official result.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Fight schedules or live results feeds; no app store packages."
+ },
+ "chess-study": {
+  "shots": [
+   {
+    "file": "chess-study-1.jpg",
+    "label": "Drill"
+   },
+   {
+    "file": "chess-study-2.jpg",
+    "label": "Lines"
+   },
+   {
+    "file": "chess-study-3.jpg",
+    "label": "Progress"
+   }
+  ],
+  "port": 3275,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Drill your side of each line.",
+   "Spaced repetition by result.",
+   "Progress, most missed and export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A chess engine or move legality checking; no app store packages."
+ },
+ "prayer-times-circle": {
+  "shots": [
+   {
+    "file": "prayer-times-circle-1.jpg",
+    "label": "Week"
+   },
+   {
+    "file": "prayer-times-circle-2.jpg",
+    "label": "Times"
+   },
+   {
+    "file": "prayer-times-circle-3.jpg",
+    "label": "Member"
+   }
+  ],
+  "port": 3277,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Weekly times with one-off changes.",
+   "Members say they are coming by link.",
+   "Notices and expected numbers.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Calculated prayer times; no app store packages."
+ },
+ "cube-timer": {
+  "shots": [
+   {
+    "file": "cube-timer-1.jpg",
+    "label": "Timer"
+   },
+   {
+    "file": "cube-timer-2.jpg",
+    "label": "Times"
+   },
+   {
+    "file": "cube-timer-3.jpg",
+    "label": "Club"
+   }
+  ],
+  "port": 3278,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Fresh scrambles; hold-and-release timer.",
+   "Ao5 and Ao12, +2 and DNF.",
+   "Club table and export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Competition-certified scrambles or timing hardware; no app store packages."
+ },
+ "surfcheck": {
+  "shots": [
+   {
+    "file": "surfcheck-1.jpg",
+    "label": "Call"
+   },
+   {
+    "file": "surfcheck-2.jpg",
+    "label": "Log"
+   },
+   {
+    "file": "surfcheck-3.jpg",
+    "label": "Spots"
+   }
+  ],
+  "port": 3276,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Ratings against what each spot likes.",
+   "Crew call and who is going.",
+   "Session log per person.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Live forecast or tide data; no app store packages."
  }
 }
