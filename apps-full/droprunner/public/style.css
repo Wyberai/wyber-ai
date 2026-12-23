@@ -1,0 +1,5 @@
+/* Road asphalt, safety lime and a van that keeps rolling. */
+:root { --bg: #f3f4ef; --card: #fff; --ink: #1b2110; --soft: #5a6446; --line: #dfe4d2; --accent: #44690a; --accent-ink: #fff; --good: #246837; --bad: #ab2b2f; --warn: #795300; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Arial Narrow', 'Roboto Condensed', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #12150e; --card: #1f241a; --ink: #eef5e0; --soft: #aebb96; --line: #363f2b; --accent: #c4f24a; --accent-ink: #1f2d00; --good: #98dca6; --bad: #ff9292; --warn: #eebe52; } }
+.lane { position: relative; height: 62px; overflow: hidden; border-radius: var(--r); background: #363a3f; } .lane::after { content: ''; position: absolute; left: 0; right: 0; bottom: 9px; height: 4px; background: repeating-linear-gradient(90deg, #f5e663 0 22px, #0000 22px 44px); animation: road .45s linear infinite; } .lane span { position: absolute; top: 8px; font-size: 2rem; scale: -1 1; animation: go 7s linear infinite; }
+@keyframes go { from { left: -50px; } to { left: 100%; } } @keyframes road { to { background-position: -44px 0; } }

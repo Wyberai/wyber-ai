@@ -1,0 +1,9 @@
+/* Sunrise coral and a flame that keeps flickering. */
+:root { --bg: #fff2ec; --card: #fff; --ink: #3a1a10; --soft: #805a4d; --line: #f6dbd0; --accent: #bf3b14; --accent-ink: #fff; --good: #226a3c; --bad: #a92b30; --warn: #7b5100; --r: 18px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1d100b; --card: #2d1a13; --ink: #ffeae2; --soft: #cca596; --line: #4a2d22; --accent: #ff8f66; --accent-ink: #401200; --good: #97daa9; --bad: #ff9293; --warn: #efbc52; } }
+.habit { flex-wrap: nowrap; } .grow { flex: 1; min-width: 0; } .big { font-size: 1.9rem; } .habit.done .big { animation: pop .5s cubic-bezier(.3,1.8,.5,1); } .habit.skipped { opacity: .6; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; } .week .dot { padding: 0; aspect-ratio: 1; min-height: 0 !important; border-radius: 50%; }
+.dot.done { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); } .dot.skipped { border-style: dashed; } .dot.missed { color: var(--bad); } .dot.off, .dot.before { opacity: .4; }
+.pick { display: flex; align-items: center; gap: .15rem; } .pick input { width: auto; }
+.device header strong::after { content: ' 🔥'; display: inline-block; animation: flame 1.1s ease-in-out infinite alternate; }
+@keyframes flame { to { scale: 1.2; rotate: 6deg; } } @keyframes pop { 50% { scale: 1.6; } }
