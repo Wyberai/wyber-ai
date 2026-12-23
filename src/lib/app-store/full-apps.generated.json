@@ -3747,5 +3747,205 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, seed-marketing or plant health certification."
+ },
+ "stallfinder-eats": {
+  "shots": [
+   {
+    "file": "stallfinder-eats-1.jpg",
+    "label": "Find"
+   },
+   {
+    "file": "stallfinder-eats-2.jpg",
+    "label": "Pitches"
+   },
+   {
+    "file": "stallfinder-eats-3.jpg",
+    "label": "Trucks"
+   }
+  ],
+  "port": 3167,
+  "features": [
+   "One truck per pitch, booked ahead.",
+   "Trucks check in, post delays and mark sold out.",
+   "Live list and map; follower emails with stop link.",
+   "Pitch fees for days attended.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, real maps or GPS, licence verification."
+ },
+ "hobby-depot": {
+  "shots": [
+   {
+    "file": "hobby-depot-1.jpg",
+    "label": "Shop"
+   },
+   {
+    "file": "hobby-depot-2.jpg",
+    "label": "To send"
+   },
+   {
+    "file": "hobby-depot-3.jpg",
+    "label": "Kits"
+   }
+  ],
+  "port": 3168,
+  "features": [
+   "Kit finder by age, hours and skill.",
+   "Back orders filled in turn on delivery.",
+   "Retired kits sell through and stop.",
+   "Free spares for missing parts; packing list.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, courier labels."
+ },
+ "valet-curb": {
+  "shots": [
+   {
+    "file": "valet-curb-1.jpg",
+    "label": "Book"
+   },
+   {
+    "file": "valet-curb-2.jpg",
+    "label": "Rounds"
+   },
+   {
+    "file": "valet-curb-3.jpg",
+    "label": "Vans and prices"
+   }
+  ],
+  "port": 3169,
+  "features": [
+   "Times by postcode, car size and travel gaps.",
+   "Van rounds with on-the-way messages.",
+   "Rain checks rebooked at the same price.",
+   "Damage noted before work starts.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, route mapping, photo uploads."
+ },
+ "keycut-express": {
+  "shots": [
+   {
+    "file": "keycut-express-1.jpg",
+    "label": "Order"
+   },
+   {
+    "file": "keycut-express-2.jpg",
+    "label": "Bench"
+   },
+   {
+    "file": "keycut-express-3.jpg",
+    "label": "Blanks"
+   }
+  ],
+  "port": 3166,
+  "features": [
+   "Key codes checked per blank; stock counted.",
+   "Honest dispatch day from bench limit and cut-off.",
+   "Restricted keys verified before cutting.",
+   "Codes masked once posted.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, courier booking, locksmith licensing checks."
+ },
+ "tidepool-charters": {
+  "shots": [
+   {
+    "file": "tidepool-charters-1.jpg",
+    "label": "Trips"
+   },
+   {
+    "file": "tidepool-charters-2.jpg",
+    "label": "Harbour"
+   },
+   {
+    "file": "tidepool-charters-3.jpg",
+    "label": "Plan trips"
+   }
+  ],
+  "port": 3171,
+  "features": [
+   "Seats or whole boat, never over licence.",
+   "Named manifest with contacts and waivers.",
+   "Deposits, balances and refunds tracked.",
+   "Weather stand-downs tell everyone.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, tide or weather feeds, maritime compliance checks."
+ },
+ "notecraft-lessons": {
+  "shots": [
+   {
+    "file": "notecraft-lessons-1.jpg",
+    "label": "Hire"
+   },
+   {
+    "file": "notecraft-lessons-2.jpg",
+    "label": "Lessons"
+   },
+   {
+    "file": "notecraft-lessons-3.jpg",
+    "label": "Instruments"
+   }
+  ],
+  "port": 3172,
+  "features": [
+   "Numbered instruments: in store, hired, repair.",
+   "Weekly lessons with teacher clash checks.",
+   "Monthly hire charges raised once.",
+   "Damage and arrears settled from deposits.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, automatic direct debits, safeguarding checks."
+ },
+ "flatpack-friend": {
+  "shots": [
+   {
+    "file": "flatpack-friend-1.jpg",
+    "label": "Book"
+   },
+   {
+    "file": "flatpack-friend-2.jpg",
+    "label": "Diary"
+   },
+   {
+    "file": "flatpack-friend-3.jpg",
+    "label": "Fitters and items"
+   }
+  ],
+  "port": 3170,
+  "features": [
+   "Priced and timed from an item list.",
+   "Only offers times a skilled crew is free.",
+   "Delivery delays move at no charge.",
+   "Fitter pages; missing parts open a return.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, retailer delivery feeds, route mapping."
+ },
+ "daypass-desk": {
+  "shots": [
+   {
+    "file": "daypass-desk-1.jpg",
+    "label": "Desks"
+   },
+   {
+    "file": "daypass-desk-2.jpg",
+    "label": "Floor"
+   },
+   {
+    "file": "daypass-desk-3.jpg",
+    "label": "Desks list"
+   }
+  ],
+  "port": 3173,
+  "features": [
+   "Numbered desks with features; no double booking.",
+   "Day-pass bundles spent and returned.",
+   "Unpaid no-shows released after the hold time.",
+   "Front-desk floor view and takings.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, door access, VAT invoices."
  }
 }

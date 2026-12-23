@@ -1,0 +1,7 @@
+/* Rain on the window, a warm table and a puzzle piece that tumbles. */
+:root { --bg: #eef0f6; --card: #fff; --ink: #252a41; --soft: #5b617c; --line: #d9dcea; --accent: #a2431d; --accent-ink: #fff; --good: #24693c; --bad: #ab2b32; --warn: #7f5300; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #141726; --card: #20243a; --ink: #eef0fb; --soft: #a5abc8; --line: #353a58; --accent: #ffa36b; --accent-ink: #411900; --good: #92dbaa; --bad: #ff8e94; --warn: #f0bd58; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.2rem; text-align: center; }
+.rain { position: relative; height: 110px; overflow: hidden; border-radius: var(--r); background: linear-gradient(#3d4668, #66709a); } .rain i { position: absolute; top: -20px; width: 2px; height: 18px; background: #cfe0ff99; animation: drop 1.4s linear infinite; } .rain span { position: absolute; left: calc(50% - 24px); top: 30px; font-size: 3rem; animation: tumble 5s cubic-bezier(.5,0,.3,1.4) infinite; }
+.kits { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .kits .card { border-bottom: 6px solid var(--accent); }
+@keyframes drop { to { translate: -12px 140px; } } @keyframes tumble { 0%, 60% { rotate: 0deg; } 80%, 100% { rotate: 360deg; } }
