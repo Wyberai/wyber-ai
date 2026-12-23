@@ -5422,5 +5422,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Fees, fixtures and scores, app store packages."
+ },
+ "rosterpal": {
+  "shots": [
+   {
+    "file": "rosterpal-1.jpg",
+    "label": "Mine"
+   },
+   {
+    "file": "rosterpal-2.jpg",
+    "label": "Swaps"
+   },
+   {
+    "file": "rosterpal-3.jpg",
+    "label": "Team"
+   }
+  ],
+  "port": 3233,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Offer, confirm and repeat weekly shifts.",
+   "Swaps with a taker and the manager's approval.",
+   "Clashes refused, overnight included; weekly hours.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Payroll, clocking in, app store packages."
+ },
+ "dosebarn": {
+  "shots": [
+   {
+    "file": "dosebarn-1.jpg",
+    "label": "Due"
+   },
+   {
+    "file": "dosebarn-2.jpg",
+    "label": "Herd"
+   },
+   {
+    "file": "dosebarn-3.jpg",
+    "label": "Book"
+   }
+  ],
+  "port": 3234,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Courses that fall due, with batch and giver.",
+   "Meat and milk withdrawal holds.",
+   "Medicine book export for an inspector.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Veterinary advice, official movement filing, app store packages."
  }
 }

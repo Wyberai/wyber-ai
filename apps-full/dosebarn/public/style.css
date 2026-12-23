@@ -1,0 +1,6 @@
+/* Barn red on straw, the herd nodding in the field. */
+:root { --bg: #f7f2e2; --card: #fffdf4; --ink: #2b2410; --soft: #6b603e; --line: #e8dfc0; --accent: #93291f; --accent-ink: #fff; --good: #2b6630; --bad: #a3271f; --warn: #725000; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Rockwell', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17140a; --card: #262111; --ink: #f4edd6; --soft: #beb28c; --line: #423a1f; --accent: #ff9079; --accent-ink: #4a0b02; --good: #a3d99a; --bad: #ff938a; --warn: #e9bd50; } }
+.field { display: flex; justify-content: space-around; align-items: flex-end; height: 76px; font-size: 2.6rem; border-bottom: 10px solid #7b8f3a; border-radius: 0 0 6px 6px; } .field span { transform-origin: 50% 100%; animation: graze 2.6s ease-in-out infinite; } .field span:nth-child(2) { animation-delay: .9s; } .field span:nth-child(3) { animation-delay: 1.7s; }
+.tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: .3rem; }
+@keyframes graze { 0%, 60%, 100% { rotate: 0deg; } 75%, 85% { rotate: -12deg; translate: 0 4px; } }
