@@ -4872,5 +4872,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Sleep or health advice, breathing or safety monitoring, app store packages."
+ },
+ "fastlane-timer": {
+  "shots": [
+   {
+    "file": "fastlane-timer-1.jpg",
+    "label": "Timer"
+   },
+   {
+    "file": "fastlane-timer-2.jpg",
+    "label": "History"
+   },
+   {
+    "file": "fastlane-timer-3.jpg",
+    "label": "Pattern"
+   }
+  ],
+  "port": 3211,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Start, schedule and end with a live countdown.",
+   "History, streak and how often the aim was met.",
+   "Safety note first; nothing beyond 18 hours.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Push reminders, diet or medical advice, app store packages."
+ },
+ "wordnest": {
+  "shots": [
+   {
+    "file": "wordnest-1.jpg",
+    "label": "Learn"
+   },
+   {
+    "file": "wordnest-2.jpg",
+    "label": "Words"
+   },
+   {
+    "file": "wordnest-3.jpg",
+    "label": "Add"
+   }
+  ],
+  "port": 3212,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Your own lists; ten new words a day.",
+   "Words return at widening gaps until learned.",
+   "Accuracy, streak and progress.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Built-in dictionaries, audio, app store packages."
  }
 }
