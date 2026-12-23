@@ -1,0 +1,7 @@
+/* Calm clinic blue-green, a single pulsing drop. */
+:root { --bg: #f1f7f8; --card: #fff; --ink: #10272f; --soft: #49626b; --line: #dae9ec; --accent: #075e74; --accent-ink: #fff; --good: #20693a; --bad: #b02a2a; --warn: #7a4d00; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Semibold', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #09171c; --card: #12262d; --ink: #e6f4f7; --soft: #98b9c2; --line: #224049; --accent: #6fd3ea; --accent-ink: #00323f; --good: #9ad9a8; --bad: #ff948f; --warn: #ebbb4e; } }
+.drop { display: flex; justify-content: center; padding: 14px 0 6px; } .drop i { width: 38px; height: 38px; background: #c43b4e; border-radius: 0 50% 50% 50%; rotate: 45deg; animation: beat 1.8s ease-in-out infinite; }
+.value { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.dots { display: flex; gap: 3px; height: 130px; margin-bottom: 18px; } .dots div { flex: 1; position: relative; border-left: 1px solid var(--line); } .dots i { position: absolute; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; animation: in .5s both; } .dots i.ok { background: var(--good); } .dots i.low { background: var(--bad); border-radius: 0; rotate: 45deg; } .dots i.high { background: var(--warn); border-radius: 1px; } .dots small { position: absolute; bottom: -17px; font-size: .6rem; color: var(--soft); }
+@keyframes beat { 50% { scale: 1.14; } } @keyframes in { from { scale: 0; } }

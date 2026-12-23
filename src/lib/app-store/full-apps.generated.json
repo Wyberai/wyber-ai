@@ -5672,5 +5672,305 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Label scanning, price feeds, app store packages."
+ },
+ "climbtick": {
+  "shots": [
+   {
+    "file": "climbtick-1.jpg",
+    "label": "Wall"
+   },
+   {
+    "file": "climbtick-2.jpg",
+    "label": "Progress"
+   },
+   {
+    "file": "climbtick-3.jpg",
+    "label": "Setting"
+   }
+  ],
+  "port": 3243,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Fell or sent in one tap; flashes spotted.",
+   "Grade pyramid per climber.",
+   "Wall resets keep the history.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Route photos, outdoor topo data, app store packages."
+ },
+ "catchlog": {
+  "shots": [
+   {
+    "file": "catchlog-1.jpg",
+    "label": "Log"
+   },
+   {
+    "file": "catchlog-2.jpg",
+    "label": "What works"
+   },
+   {
+    "file": "catchlog-3.jpg",
+    "label": "Waters"
+   }
+  ],
+  "port": 3244,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Catches with bait and conditions.",
+   "Close seasons enforced per water.",
+   "Best baits, times and biggest fish.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "GPS marks, tide or weather feeds, app store packages."
+ },
+ "studyblocks": {
+  "shots": [
+   {
+    "file": "studyblocks-1.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "studyblocks-2.jpg",
+    "label": "Subjects"
+   },
+   {
+    "file": "studyblocks-3.jpg",
+    "label": "Week"
+   }
+  ],
+  "port": 3245,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Paste a topic list; new topics paced to the exam.",
+   "Spaced reviews and timed blocks.",
+   "Weak topics flagged before the paper.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Lesson content, flashcards, app store packages."
+ },
+ "voteroom": {
+  "shots": [
+   {
+    "file": "voteroom-1.jpg",
+    "label": "Rooms"
+   },
+   {
+    "file": "voteroom-2.jpg",
+    "label": "Ask"
+   },
+   {
+    "file": "voteroom-3.jpg",
+    "label": "Ballot"
+   }
+  ],
+  "port": 3246,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Own link per voter; no accounts needed.",
+   "Suggest, shortlist, then rank.",
+   "Instant run-off with each round shown.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Secret ballot audit, emailed invites, app store packages."
+ },
+ "declutter-sale": {
+  "shots": [
+   {
+    "file": "declutter-sale-1.jpg",
+    "label": "Stall"
+   },
+   {
+    "file": "declutter-sale-2.jpg",
+    "label": "Add"
+   },
+   {
+    "file": "declutter-sale-3.jpg",
+    "label": "Buyers"
+   }
+  ],
+  "port": 3247,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Photo, name and price make a listing.",
+   "Stall page with offers; a private floor.",
+   "Accept one, the rest are told.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, posting, app store packages."
+ },
+ "glucose-notes": {
+  "shots": [
+   {
+    "file": "glucose-notes-1.jpg",
+    "label": "Log"
+   },
+   {
+    "file": "glucose-notes-2.jpg",
+    "label": "Trend"
+   },
+   {
+    "file": "glucose-notes-3.jpg",
+    "label": "Clinic"
+   }
+  ],
+  "port": 3248,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Target ranges by time of day.",
+   "Time in range and a two-week chart.",
+   "Timed read-only link for the clinic.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A medical device, meter pairing or dosing advice; no app store packages."
+ },
+ "stocktap-bar": {
+  "shots": [
+   {
+    "file": "stocktap-bar-1.jpg",
+    "label": "Count"
+   },
+   {
+    "file": "stocktap-bar-2.jpg",
+    "label": "Order"
+   },
+   {
+    "file": "stocktap-bar-3.jpg",
+    "label": "Bottles"
+   }
+  ],
+  "port": 3249,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Shelf-by-shelf count in tenths.",
+   "Usage and its cost per night.",
+   "Order lists by supplier.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Till integration, scales or barcodes, app store packages."
+ },
+ "allergy-aware": {
+  "shots": [
+   {
+    "file": "allergy-aware-1.jpg",
+    "label": "Eat"
+   },
+   {
+    "file": "allergy-aware-2.jpg",
+    "label": "Card"
+   },
+   {
+    "file": "allergy-aware-3.jpg",
+    "label": "People"
+   }
+  ],
+  "port": 3250,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Allergens per person; verdicts for who is coming.",
+   "May-contain and out-of-date answers flagged.",
+   "A card to show the kitchen.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Restaurant menus or a guarantee of safety; no app store packages."
+ },
+ "laundry-turn": {
+  "shots": [
+   {
+    "file": "laundry-turn-1.jpg",
+    "label": "Slots"
+   },
+   {
+    "file": "laundry-turn-2.jpg",
+    "label": "Block"
+   },
+   {
+    "file": "laundry-turn-3.jpg",
+    "label": "Flat"
+   }
+  ],
+  "port": 3251,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Two-hour slots with a weekly limit.",
+   "Each flat books from its own link.",
+   "Faults clear bookings and tell flats.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Payments or machine sensors, app store packages."
+ },
+ "dogtrain-steps": {
+  "shots": [
+   {
+    "file": "dogtrain-steps-1.jpg",
+    "label": "Train"
+   },
+   {
+    "file": "dogtrain-steps-2.jpg",
+    "label": "Dogs"
+   },
+   {
+    "file": "dogtrain-steps-3.jpg",
+    "label": "Me"
+   }
+  ],
+  "port": 3252,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Skills in steps, ready-made or your own.",
+   "Score ten tries; moves on or back a step.",
+   "Streaks and several dogs.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Training videos or vet advice, app store packages."
+ },
+ "harvest-hours": {
+  "shots": [
+   {
+    "file": "harvest-hours-1.jpg",
+    "label": "Field"
+   },
+   {
+    "file": "harvest-hours-2.jpg",
+    "label": "Scale"
+   },
+   {
+    "file": "harvest-hours-3.jpg",
+    "label": "Picker"
+   }
+  ],
+  "port": 3253,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "Clock on, rows picked, tipped and weighed.",
+   "Piece pay topped up to the minimum.",
+   "Week pay sheet export.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Payroll, tax or scale hardware; no app store packages."
+ },
+ "breathcue": {
+  "shots": [
+   {
+    "file": "breathcue-1.jpg",
+    "label": "Breathe"
+   },
+   {
+    "file": "breathcue-2.jpg",
+    "label": "Helps"
+   },
+   {
+    "file": "breathcue-3.jpg",
+    "label": "Patterns"
+   }
+  ],
+  "port": 3254,
+  "features": [
+   "Installs to a phone home screen; screens work offline.",
+   "A circle that paces each pattern.",
+   "Before and after check, and what helps.",
+   "Make your own patterns.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Audio guidance or medical care; no app store packages."
  }
 }

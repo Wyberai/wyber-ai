@@ -1,0 +1,6 @@
+/* Late-harvest plum and stubble gold, fruit swaying on the wire. */
+:root { --bg: #f8f3e6; --card: #fffdf6; --ink: #2e2410; --soft: #6b5c39; --line: #e9dfc2; --accent: #6a2c6e; --accent-ink: #fff; --good: #2d6832; --bad: #a92f2a; --warn: #7a4d00; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bookman Old Style', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #18120b; --card: #271e12; --ink: #f8efda; --soft: #c3b28a; --line: #443519; --accent: #e3a5ea; --accent-ink: #3b0c40; --good: #9fd8a0; --bad: #ff948b; --warn: #ebbb49; } }
+.vines { display: flex; justify-content: space-around; border-top: 4px solid #7a5a2a; padding-top: 0; height: 52px; } .vines i { font-style: normal; font-size: 1.7rem; transform-origin: top center; animation: sway 2.4s ease-in-out calc(var(--i) * -.35s) infinite alternate; }
+.big { width: 100%; font-size: 1.3rem; padding: 16px; } .huge { font: 700 2.4rem var(--display); margin: 0; }
+@keyframes sway { from { rotate: -13deg; } to { rotate: 13deg; } }

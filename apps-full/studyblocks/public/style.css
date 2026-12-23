@@ -1,0 +1,6 @@
+/* Indigo ink on ruled paper, building blocks that stack up. */
+:root { --bg: #f5f5fb; --card: #fff; --ink: #1b1c3d; --soft: #53557a; --line: #e0e1f0; --accent: #4136b4; --accent-ink: #fff; --good: #226a3d; --bad: #a92f40; --warn: #765000; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Rockwell', 'Segoe UI', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1022; --card: #1a1c36; --ink: #ecedfb; --soft: #a9abcf; --line: #2f3258; --accent: #a9a1ff; --accent-ink: #170f5c; --good: #99d9ac; --bad: #ff959f; --warn: #e9bd55; } }
+.blocks { display: grid; grid-template-columns: repeat(3, 34px); gap: 5px; justify-content: center; transform: skewY(-4deg); margin: 6px 0; } .blocks i { height: 22px; border-radius: 3px; background: hsl(calc(232 + var(--i) * 14) 60% 56%); animation: drop .5s calc((8 - var(--i)) * .09s) cubic-bezier(.3,1.6,.5,1) both; }
+.timer { font: 700 3.2rem var(--display); text-align: center; margin: .2rem 0; font-variant-numeric: tabular-nums; }
+@keyframes drop { from { translate: 0 -90px; opacity: 0; rotate: 20deg; } }

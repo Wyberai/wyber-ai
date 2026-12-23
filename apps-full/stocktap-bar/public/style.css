@@ -1,0 +1,5 @@
+/* A dim back bar: amber bottles that light up along the shelf. */
+:root { --bg: #f5f2ec; --card: #fffefb; --ink: #241d10; --soft: #625742; --line: #e5ddcc; --accent: #8a5200; --accent-ink: #fff; --good: #27663a; --bad: #a92f28; --warn: #755000; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Copperplate', 'Segoe UI', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #100d08; --card: #1e1910; --ink: #f7efdc; --soft: #bcae8f; --line: #3a311f; --accent: #ffb53d; --accent-ink: #3a2400; --good: #9bd8a0; --bad: #ff948b; --warn: #eabc4b; } }
+.shelf { display: flex; align-items: flex-end; justify-content: center; gap: 9px; height: 84px; border-bottom: 6px solid #6b4a1f; } .shelf i { width: 18px; height: calc(42px + (var(--i) * 13px) % 34px); border-radius: 4px 4px 2px 2px; background: hsl(calc(22 + var(--i) * 17) 70% 40%); position: relative; animation: glow 2.8s ease-in-out calc(var(--i) * .25s) infinite; } .shelf i::before { content: ''; position: absolute; top: -12px; left: 6px; width: 6px; height: 12px; background: inherit; }
+@keyframes glow { 50% { filter: brightness(1.7); box-shadow: 0 0 14px #ffb53d88; } }
