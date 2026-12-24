@@ -46,7 +46,7 @@ function fullDownload(app: App, full: FullApp): Record<string, string> {
 export function projectFiles(app: App): Record<string, { path: string; content: string; language: string }> {
   const engine = ENGINE[app.kind]
   const files: Record<string, string> = {
-    'src/App.tsx': `import Screen from './engine/${engine}'\nimport spec from './spec'\n\n// Everything that makes this app its own is in spec.ts.\nexport default function App() {\n  return <Screen spec={spec} />\n}\n`,
+    'src/App.tsx': `import Screen from './engine/${engine}'\nimport spec from './spec'\n\n// Everything that makes this app its own is in spec.ts: its name, words, colours, layout and sample\n// records. The screen is drawn from those settings by the code in ./engine. Change spec.ts, or ask\n// for a change in the chat.\nexport default function App() {\n  return <Screen spec={spec} />\n}\n`,
     'src/spec.ts': `export default ${JSON.stringify(app, null, 2)}\n`,
     'src/engine/core.tsx': src['core.tsx'],
     'src/engine/theme.ts': src['theme.ts'],
