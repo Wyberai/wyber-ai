@@ -8502,5 +8502,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or tide predictions."
+ },
+ "driftwood-gallery": {
+  "shots": [
+   {
+    "file": "driftwood-gallery-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "driftwood-gallery-2.jpg",
+    "label": "Sales"
+   },
+   {
+    "file": "driftwood-gallery-3.jpg",
+    "label": "Wall"
+   }
+  ],
+  "port": 3357,
+  "features": [
+   "One of one pieces held for three days.",
+   "Interest free instalments on larger work.",
+   "Openings with limited places.",
+   "What each maker is owed.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, photo uploads (pieces are drawn) or consumer credit compliance."
+ },
+ "pennyroyal-herbalist": {
+  "shots": [
+   {
+    "file": "pennyroyal-herbalist-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "pennyroyal-herbalist-2.jpg",
+    "label": "Clients"
+   },
+   {
+    "file": "pennyroyal-herbalist-3.jpg",
+    "label": "Dispensary"
+   }
+  ],
+  "port": 3358,
+  "features": [
+   "History and medicines before booking.",
+   "Warning signs and cautions flagged.",
+   "Blends, repeats and monthly review.",
+   "Referral to a doctor stops blends.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Medical advice, a full interaction database or card payments. Cautions are a short starter list to replace with your own."
+ },
+ "redbrick-lofts": {
+  "shots": [
+   {
+    "file": "redbrick-lofts-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "redbrick-lofts-2.jpg",
+    "label": "Jobs"
+   },
+   {
+    "file": "redbrick-lofts-3.jpg",
+    "label": "Money"
+   }
+  ],
+  "port": 3359,
+  "features": [
+   "Honest head height check.",
+   "Fixed price with optional extras.",
+   "Changes approved by the customer.",
+   "Payments follow finished stages.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Structural design, planning advice or card payments. Height figures are rules of thumb to replace with your own."
  }
 }
