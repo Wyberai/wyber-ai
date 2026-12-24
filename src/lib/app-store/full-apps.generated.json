@@ -9354,5 +9354,97 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Listed building consent or card payments. Treat the material figures as a starting point."
+ },
+ "orbit-planetarium-van": {
+  "shots": [
+   {
+    "file": "orbit-planetarium-van-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "orbit-planetarium-van-2.jpg",
+    "label": "Visits"
+   },
+   {
+    "file": "orbit-planetarium-van-3.jpg",
+    "label": "Unanswered"
+   }
+  ],
+  "port": 3393,
+  "features": [
+   "Classes into shows of thirty.",
+   "Hall size check.",
+   "Question cards answered.",
+   "Teacher pack after the visit.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Route mapping or card payments."
+ },
+ "stillwater-acupuncture": {
+  "shots": [
+   {
+    "file": "stillwater-acupuncture-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "stillwater-acupuncture-2.jpg",
+    "label": "Diary"
+   },
+   {
+    "file": "stillwater-acupuncture-3.jpg",
+    "label": "Patients"
+   }
+  ],
+  "port": 3394,
+  "features": [
+   "Health flags checked first.",
+   "Score before each session.",
+   "Review point stops a course.",
+   "Session and payment record.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A certified clinical record system or card payments. Health data needs proper data protection care before real use."
+ },
+ "corner-glaze-glaziers": {
+  "shots": [
+   {
+    "file": "corner-glaze-glaziers-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "corner-glaze-glaziers-2.jpg",
+    "label": "Call outs"
+   }
+  ],
+  "port": 3395,
+  "features": [
+   "Open windows go first.",
+   "Price from the measured size.",
+   "Safety glass where needed.",
+   "Glass order list.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Building regulations certification, supplier ordering or card payments. Check the safety glass rules that apply to you."
+ },
+ "sorrel-lane-nutrition": {
+  "shots": [
+   {
+    "file": "sorrel-lane-nutrition-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "sorrel-lane-nutrition-2.jpg",
+    "label": "Clients"
+   }
+  ],
+  "port": 3396,
+  "features": [
+   "Food diary from a private link.",
+   "Two changes at a time.",
+   "Daily ticks.",
+   "Check in after two weeks.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A certified clinical record system, a nutrient database or card payments. Health data needs proper data protection care before real use."
  }
 }
