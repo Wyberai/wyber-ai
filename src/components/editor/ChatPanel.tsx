@@ -600,6 +600,9 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   const isFirstBuild = !hasGeneratedFiles;
   // Holiday offer: shown in place of the price while this project's first build is free.
   const [freeFirst, setFreeFirst] = useState(false);
+  // A plan is free only before the free build has been taken, which is why it is asked about without a project.
+  const [freePlan, setFreePlan] = useState(false);
+  useEffect(() => { if (isFirstBuild) fetchFreeFirstProject().then(setFreePlan); }, [isFirstBuild]);
   useEffect(() => {
     let on = true;
     if (!isFirstBuild) setFreeFirst(false);
@@ -3912,7 +3915,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               }}
               style={{ flex:1, padding:'7px 0', borderRadius:7, border:'none', background:'var(--accent)', color:'var(--app-on-solid)', fontSize:12, fontWeight:700, cursor:'pointer' }}
             >
-              {t('showPlanButton').replace('{credits}', String(creditCost('plan', 'default')))}
+              {t('showPlanButton').replace('{credits}', String(freePlan ? 0 : creditCost('plan', 'default')))}
             </button>
             <button
               onClick={async () => {
