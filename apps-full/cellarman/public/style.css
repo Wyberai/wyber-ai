@@ -1,0 +1,11 @@
+/* Back bar at night: oxblood wood, brass and lit bottles. */
+:root { --bg: #1b0f12; --card: #2a181d; --ink: #f8ece6; --soft: #bb9c97; --line: #48292f; --accent: #d9a441; --accent-ink: #2b1a00; --good: #8fce8a; --bad: #ff7d78; --warn: #f2bd55; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bodoni MT', 'Didot', Georgia, serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f7efe9; --card: #fffbf7; --ink: #35151b; --soft: #7d5c59; --line: #e6d3cb; --accent: #8c5d00; --accent-ink: #fff; --good: #2e6e36; --bad: #ae262d; --warn: #855300; } }
+h1, h2 { font-family: var(--display); letter-spacing: .02em; }
+.rack { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; }
+.slot { display: grid; justify-items: center; text-align: center; gap: .3rem; padding: .8rem; border-bottom: 8px solid #6b3a2a; background: linear-gradient(transparent 55%, color-mix(in srgb, var(--accent) 10%, transparent)); }
+.bottle { position: relative; width: 44px; height: 92px; display: flex; align-items: flex-end; overflow: hidden; border: 2px solid var(--soft); border-radius: 16px 16px 6px 6px; }
+.bottle i { display: block; width: 100%; background: linear-gradient(90deg, #a86a14, #f3c25c 45%, #a86a14); animation: rise 1.1s cubic-bezier(.3,.7,.3,1) both; }
+.slot::after { content: ''; width: 60%; height: 2px; background: var(--accent); filter: blur(2px); animation: glint 3s ease-in-out infinite alternate; }
+.count { display: grid; grid-template-columns: 1fr 110px 110px; gap: .8rem; align-items: center; border-left: 4px solid var(--line); padding: .4rem .8rem; transition: border-color .3s; } .count.saved { border-color: var(--good); }
+@keyframes rise { from { height: 0; } } @keyframes glint { from { opacity: .2; } }

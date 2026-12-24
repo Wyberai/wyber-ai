@@ -1,0 +1,6 @@
+/* Carriage navy and signal orange; a train running through. */
+:root { --bg: #f1f3f9; --card: #fff; --ink: #151d38; --soft: #4d5878; --line: #dde2f0; --accent: #9a4200; --accent-ink: #fff; --good: #23683a; --bad: #ab2a2a; --warn: #7a5200; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bahnschrift', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0b0f1f; --card: #151b33; --ink: #ecf0fd; --soft: #a3aed0; --line: #293257; --accent: #ffa25c; --accent-ink: #451d00; --good: #97d9a8; --bad: #ff9491; --warn: #eabd4d; } }
+.line { position: relative; height: 66px; overflow: hidden; } .line i { position: absolute; left: 0; right: 0; bottom: 8px; height: 8px; border-top: 3px solid var(--soft); background: repeating-linear-gradient(90deg, var(--soft) 0 4px, #0000 4px 22px); } .line span { position: absolute; bottom: 12px; font-size: 2.4rem; transform: scaleX(-1); animation: run 7s linear infinite; }
+.goods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .good { position: relative; min-height: 66px; display: flex; flex-direction: column; justify-content: center; } .good b { position: absolute; top: 4px; right: 8px; font: 700 1.1rem var(--display); }
+@keyframes run { from { left: -14%; } to { left: 110%; } }

@@ -1,0 +1,12 @@
+/* Letterpress gig posters and torn ticket stubs. */
+:root { --bg: #efe4cf; --card: #fbf5e8; --ink: #231a12; --soft: #6e5e4c; --line: #d8c7a6; --accent: #b3261e; --accent-ink: #fff; --good: #2d6a3b; --bad: #a3201a; --warn: #855000; --r: 3px; --font: 'Franklin Gothic Medium', 'Segoe UI', sans-serif; --display: 'Rockwell Extra Bold', 'Rockwell', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17130f; --card: #241e17; --ink: #f4e9d3; --soft: #b6a488; --line: #43382a; --accent: #ff6a52; --accent-ink: #2f0600; --good: #8bd39a; --bad: #ff8b80; --warn: #edbc5a; } }
+h1, h2 { font-family: var(--display); text-transform: uppercase; } h1 { font-size: 3.6rem; letter-spacing: -.01em; border-block: 6px double var(--ink); text-align: center; }
+.stub { display: grid; grid-template-columns: 96px 1fr auto; background: var(--card); box-shadow: 0 10px 20px -14px #000a; animation: tear .7s cubic-bezier(.2,1.2,.4,1) both; animation-delay: calc(var(--i) * .1s); }
+.when { display: grid; place-content: center; text-align: center; background: var(--accent); color: var(--accent-ink); } .when b { font: 2.4rem var(--display); }
+.what { display: grid; gap: .3rem; justify-items: start; padding: 1rem; } .buy { display: grid; place-content: center; gap: .5rem; padding: 1rem; border-left: 3px dashed var(--line); position: relative; }
+.buy::before, .buy::after { content: ''; position: absolute; left: -11px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); } .buy::before { top: -9px; } .buy::after { bottom: -9px; }
+.spent { opacity: .45; filter: grayscale(1); } .code { font: 1.5rem 'Consolas', monospace; letter-spacing: .15em; }
+.verdict { min-height: 2.6rem; padding: .6rem; text-align: center; font-size: 1.3rem; } .verdict.yes { background: var(--good); color: var(--bg); } .verdict.no { background: var(--bad); color: var(--bg); }
+@keyframes tear { from { translate: -40px 0; rotate: -2deg; opacity: 0; } }
+@media (max-width: 520px) { .stub { grid-template-columns: 72px 1fr; } .buy { grid-column: 1 / -1; border-left: 0; border-top: 3px dashed var(--line); } .buy::before, .buy::after { display: none; } }

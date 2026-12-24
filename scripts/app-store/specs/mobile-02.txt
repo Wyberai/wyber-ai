@@ -1,0 +1,129 @@
+@Sipwise|Water, without the nagging|Drink/Drinks|board|Drank
+f: Size ml:n150-750; When:s=Morning,Midday,Afternoon,Night
+s: Planned,Skipped,Logged
+i: Wake up glass; Desk bottle; Before lunch; With lunch; Post walk; Mid afternoon; Gym bottle; After gym; With dinner; Evening tea; Bedside glass; Extra hot day
+
+@Liftlog|Every set counted|Exercise/Exercises|ranking|Logged
+f: Weight kg:n10-160; Reps:n3-20; Day:s=Push,Pull,Legs,Full
+s: Planned,Warming up,Done
+i: Bench press; Back squat; Deadlift; Overhead press; Barbell row; Pull up; Lunge; Hip thrust; Incline curl; Dips; Calf raise; Face pull
+
+@Pagecount|Finish the books you start|Book/Books|ranking|Finished
+f: Pages:n90-700; Shelf:s=Fiction,Nonfiction,Poetry,Audio
+s: To read,Reading,Finished
+i: The Salt Orchard; Small Habits of Rivers; Night Trains; A House of Maps; The Slow Kitchen; Moon Letters; Deep Field Notes; The Glazier; North of Here; Bright Errors; Tidewater; The Last Ledger
+
+@Spendsnap|Money in the moment|Purchase/Purchases|table|Checked
+f: Amount:$1-240; Date:d; Category:s=Food,Transport,Fun,Home
+s: New,Sorted,Reviewed
+i: Morning coffee; Bus pass; Cinema tickets; Weekly veg; Phone bill; Lunch out; Birthday gift; Taxi home; Paint tin; Gym day pass; Bookshop; Pharmacy
+
+@Moodmap|Notice how you really are|Check-in/Check-ins|timeline|Noted
+f: Date:d; Energy:n1-10; Weather inside:s=Clear,Cloudy,Stormy,Foggy
+s: Fresh,Reflected,Shared
+i: Slow start; Good meeting; Long commute; Sunny walk; Argument; Quiet evening; Deadline day; Friends over; Poor sleep; Finished project; Rainy Sunday; New recipe
+
+@Choreloop|Fair shares at home|Chore/Chores|board|Done
+f: Who:p; Due:d; Points:n1-10
+s: To do,Doing,Done
+i: Bins out; Dishwasher; Hoover stairs; Feed the cat; Clean bathroom; Water plants; Change sheets; Cook Tuesday; Mop kitchen; Wash windows; Sort recycling; Walk the dog
+
+@Pillwise|The right one at the right time|Dose/Doses|timeline|Taken
+f: Date:d; Time:s=Breakfast,Lunch,Dinner,Bed; Amount mg:n5-500
+s: Due,Missed,Taken
+i: Vitamin D; Iron tablet; Blood pressure; Inhaler; Antihistamine; Omega oil; Thyroid; Magnesium; Probiotic; Eye drops; B12; Calcium
+
+@Trailmark|Walks worth repeating|Walk/Walks|ranking|Walked
+f: Distance km:n2-24; Terrain:s=Coast,Woods,Hill,Town
+s: Wishlist,Planned,Walked
+i: Fern Gully loop; Beacon ridge; Canal towpath; Quarry rim; Old town walls; Heron marsh; Bluebell wood; Cliff stairs; Reservoir circuit; Drovers track; Waterfall path; Orchard lane
+
+@Napnest|Baby sleep at a glance|Sleep/Sleeps|timeline|Woke
+f: Date:d; Minutes:n20-600; Where:s=Cot,Pram,Car,Arms
+s: Settling,Asleep,Awake
+i: Early nap; Mid morning; Lunch nap; Pram walk; Car doze; Late nap; Bedtime; Night wake one; Night wake two; Dawn stir; Contact nap; Teething night
+
+@Fastlane Timer|Eating windows without fuss|Window/Windows|timeline|Completed
+f: Date:d; Hours:n12-20; Plan:s=16 8,18 6,14 10,Custom
+s: Scheduled,Fasting,Completed
+i: Monday window; Tuesday window; Wednesday window; Thursday window; Friday window; Saturday window; Sunday reset; Travel day; Training day; Late dinner; Early start; Rest day
+
+@Wordnest|Ten new words that stick|Word/Words|board|Learned
+f: Strength:n0-5; Deck:s=Travel,Food,Work,Daily
+s: New,Practising,Learned
+i: la estación; el billete; la cuenta; madrugar; el mercado; aprovechar; la sobremesa; el atasco; estrenar; la reunión; el recado; trasnochar
+
+@Plantwater|Nothing wilts on your watch|Plant/Plants|calendar|Watered
+f: Next water:d; Room:s=Kitchen,Bedroom,Office,Balcony; Every days:n2-21
+s: Thirsty,Soon,Watered
+i: Monstera Mo; Basil pot; Snake plant; Fern Phyllis; Orchid; Cactus Carl; Peace lily; Spider plant; Lemon tree; Pothos trail; Aloe; Rubber plant
+
+@Gigpay|What you earned per shift|Shift/Shifts|ranking|Paid
+f: Earned:$18-260; Date:d; Platform:s=Rides,Food,Parcels,Events
+s: Worked,Pending,Paid
+i: Monday lunch; Monday dinner; Tuesday parcels; Wednesday airport; Thursday rush; Friday late; Saturday market; Saturday night; Sunday brunch; Stadium night; Rain surge; Early commute
+
+@Packlist|Never forget the charger|Thing/Things|board|Packed
+f: Bag:s=Carry on,Suitcase,Day pack,Car; Count:n1-8
+s: Needed,Found,Packed
+i: Passport; Phone charger; Rain jacket; Toothbrush; Swim things; Travel adapter; Medication; Headphones; Walking shoes; Sunscreen; Snacks; Tickets
+
+@Cuppa Stamps|Coffee cards that live on your phone|Cafe/Cafes|gallery|Stamped
+f: Stamps:n0-9; Area:s=Station,Harbour,Old town,Campus
+s: Collecting,One to go,Free cup
+i: Bean There; The Pour; Little Grounds; Steam and Stone; Daily Drip; Kettle Black; Sunny Side Cafe; Roastworks; Corner Cup; Morning Glory; Percolate; The Nook
+
+@Tidyten|Ten minutes, one corner|Spot/Spots|gallery|Cleared
+f: Minutes:n5-15; Zone:s=Kitchen,Bedroom,Bathroom,Desk
+s: Messy,Started,Cleared
+i: Junk drawer; Fridge shelf; Shoe pile; Desk cables; Medicine box; Wardrobe rail; Under the sink; Paper stack; Spice rack; Sock drawer; Car boot; Phone photos
+
+@Coachcue|Your plan in your pocket|Session/Sessions|calendar|Completed
+f: Date:d; Minutes:n20-90; Focus:s=Run,Ride,Swim,Strength
+s: Planned,Started,Completed
+i: Easy five; Hill repeats; Tempo ride; Pool drills; Long run; Core circuit; Recovery spin; Interval swim; Track night; Mobility; Brick session; Time trial
+
+@Birdbook|What you saw and where|Sighting/Sightings|gallery|Confirmed
+f: Count:n1-60; Habitat:s=Garden,Wetland,Woodland,Coast; Date:d
+s: Heard,Seen,Confirmed
+i: Goldfinch; Grey heron; Kingfisher; Tawny owl; Oystercatcher; Wren; Red kite; Nuthatch; Curlew; Blackcap; Dipper; Siskin
+
+@Splitmate|Who owes who on the trip|Cost/Costs|table|Settled
+f: Paid by:p; Amount:$4-640; Kind:s=Stay,Food,Travel,Fun
+s: Added,Agreed,Settled
+i: Cabin deposit; Fuel to coast; First night dinner; Boat hire; Market snacks; Museum entry; Taxi split; Groceries; Firewood; Parking; Farewell lunch; Bike hire
+
+@Focusforest|One deep block at a time|Block/Blocks|board|Finished
+f: Minutes:n15-90; Project:s=Study,Writing,Admin,Code
+s: Queued,Focusing,Finished
+i: Draft chapter two; Clear inbox; Revise statistics; Refactor login; Tax folder; Read paper; Plan lesson; Edit photos; Outline talk; Fix tests; Cover letter; Flashcards
+
+@Parkpin|Remember where you left it|Spot/Spots|timeline|Collected
+f: Date:d; Level:n0-8; Lot:s=Station,Mall,Airport,Street
+s: Parked,Expiring,Collected
+i: Blue zone B; Level three lift; By the ticket machine; Row F pillar; Behind library; Short stay; Long stay east; Market street; Cinema rear; Hospital bay; Park and ride; Kerb on Elm
+
+@Recipebox Go|Cook from what you saved|Recipe/Recipes|gallery|Cooked
+f: Minutes:n10-120; Meal:s=Breakfast,Lunch,Dinner,Sweet
+s: Saved,Shopping,Cooked
+i: Green shakshuka; Peanut noodles; Lemon traybake; Bean stew; Banana pancakes; Miso greens; Apple crumble; Tomato rice; Herb omelette; Flatbreads; Carrot soup; Dark brownies
+
+@Kidcoin|Pocket money with a purpose|Goal/Goals|ranking|Earned
+f: Saved:$1-120; Child:p; Jar:s=Spend,Save,Give
+s: Dreaming,Saving,Earned
+i: Skateboard; Art set; Zoo day; Football boots; Puzzle box; Animal donation; Bike bell; New game; Science kit; Cinema trip; Friend's present; Kite
+
+@Commutly|Leave at the right minute|Trip/Trips|timeline|Arrived
+f: Date:d; Minutes:n8-95; Mode:s=Train,Bus,Bike,Walk
+s: Planned,En route,Arrived
+i: Home to office; Office to gym; School drop; Station dash; Evening return; Late shift in; Airport run; Grandma's; Market Saturday; Choir night; Clinic visit; Night bus home
+
+@Sleepshift|Rest around rotating shifts|Night/Nights|calendar|Rested
+f: Date:d; Hours:n3-10; Shift:s=Day,Evening,Night,Off
+s: Planned,Short,Rested
+i: After first night; Between earlies; Recovery day; Split sleep; Pre night nap; Weekend reset; Training day; Double shift; Swap cover; Holiday eve; Long turnaround; Quick turnaround
+
+@Thankful Three|Three good things nightly|Moment/Moments|gallery|Kept
+f: Date:d; About:s=People,Place,Self,Work
+s: Draft,Written,Kept
+i: Warm bread; A kind message; Finished the run; Quiet train; Laughing at dinner; Sun on the desk; A good book; Help from a stranger; Fixed the tap; Old friend; Clean sheets; First frost

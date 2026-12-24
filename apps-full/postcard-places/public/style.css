@@ -1,0 +1,9 @@
+/* Airmail paper, red and blue edges, a plane crossing the sky. */
+:root { --bg: #f7f2e6; --card: #fffdf7; --ink: #1f2540; --soft: #575d77; --line: #e9e0c9; --accent: #1f4e9c; --accent-ink: #fff; --good: #24683a; --bad: #ab2f2b; --warn: #785000; --r: 4px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe Script', 'Bradley Hand', cursive; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101322; --card: #1b1f34; --ink: #eef0fb; --soft: #a9aec9; --line: #333857; --accent: #9dbcff; --accent-ink: #0c2457; --good: #9bd8a6; --bad: #ff9690; --warn: #eabc4c; } }
+.card { border-top: 6px solid transparent; border-image: repeating-linear-gradient(135deg, #c8372d 0 10px, #fff 10px 20px, #1f4e9c 20px 30px, #fff 30px 40px) 6 0 0 0; }
+.sky { position: relative; height: 56px; overflow: hidden; } .sky span { position: absolute; top: 12px; font-size: 1.7rem; animation: fly 7s linear infinite; } .sky i { position: absolute; right: 8px; bottom: 4px; font-style: normal; font-size: 1.8rem; }
+.photo { display: block; width: 100%; height: 150px; object-fit: cover; margin-bottom: 8px; } .blank { display: grid; place-items: center; font: 3.6rem var(--display); color: #fff; background: linear-gradient(160deg, #2c6fb5, #63b3c4 55%, #e7c27a 56%); }
+.memory { font-family: var(--display); font-size: 1.05rem; } .months { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; } .months button { flex: none; }
+fieldset { border: 1px solid var(--line); margin: 8px 0; } .tick { display: inline-flex; gap: 4px; margin: 3px 8px 3px 0; }
+@keyframes fly { from { left: -12%; rotate: 8deg; } 50% { top: 2px; } to { left: 108%; rotate: 8deg; } }

@@ -1,0 +1,14 @@
+/* Friendly surgery: mint and apricot, round everything. */
+:root { --bg: #eefaf5; --card: #fff; --ink: #14362c; --soft: #5a7a70; --line: #cfe8dd; --accent: #d9622b; --accent-ink: #fff; --good: #1b7d55; --bad: #bd3434; --warn: #98620a; --r: 24px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Comic Sans MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c1a16; --card: #142721; --ink: #e5f7ef; --soft: #8fb3a6; --line: #254238; --accent: #ffa06b; --accent-ink: #321403; --good: #73dcab; --bad: #ff9590; --warn: #f3c160; } }
+.pets { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .9rem; }
+.pet { display: grid; justify-items: center; gap: .3rem; padding: 1.1rem; text-align: center; animation: rise .35s both; }
+.pet:hover .face { animation: wag .5s; } .pet.gone { opacity: .55; }
+.face { font-size: 2.6rem; background: var(--bg); border-radius: 50%; width: 4.2rem; height: 4.2rem; display: grid; place-items: center; }
+.diary { list-style: none; padding: 0; max-width: 40rem; }
+.diary li { display: flex; gap: .8rem; align-items: center; border-bottom: 1px dashed var(--line); padding: .2rem 0; }
+.diary time { font-variant-numeric: tabular-nums; color: var(--soft); width: 3.4rem; }
+.booking { flex: 1; text-align: left; border-left: 6px solid var(--accent); }
+.alert { background: color-mix(in srgb, var(--bad) 16%, transparent); border-radius: 12px; padding: .6rem .9rem; font-weight: 700; }
+.weights { width: 100%; max-width: 280px; } .weights polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+@keyframes wag { 33% { transform: rotate(-12deg); } 66% { transform: rotate(12deg); } }

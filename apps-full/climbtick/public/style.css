@@ -1,0 +1,8 @@
+/* Chalk, plywood and bright holds, with a climber going up. */
+:root { --bg: #f2eee8; --card: #fffdfa; --ink: #241f1a; --soft: #635a50; --line: #e3dbd0; --accent: #0b6560; --accent-ink: #fff; --good: #286a38; --bad: #a93029; --warn: #7a4e00; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Arial Black', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #171412; --card: #25211d; --ink: #f3eee7; --soft: #b8ada0; --line: #40382f; --accent: #4fd8cc; --accent-ink: #00302c; --good: #9cd8a4; --bad: #ff958b; --warn: #ecbb4d; } }
+.wall { position: relative; height: 130px; border-radius: var(--r); background: #b98e5e repeating-linear-gradient(90deg, #0000 0 58px, #0002 58px 60px); overflow: hidden; }
+.wall i { position: absolute; width: 18px; height: 13px; border-radius: 50% 40% 55% 45%; background: hsl(calc(var(--i) * 52) 75% 48%); left: calc(8% + var(--i) * 13%); top: calc(96px - var(--i) * 13px); animation: pop .4s calc(var(--i) * .08s) cubic-bezier(.3,1.8,.5,1) both; }
+.wall span { position: absolute; font-size: 2.2rem; left: 4%; bottom: 0; animation: climb 3.6s ease-in-out infinite; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; border: 1px solid var(--soft); }
+@keyframes pop { from { scale: 0; } } @keyframes climb { 30% { translate: 70px -30px; } 60% { translate: 150px -55px; } 90% { translate: 240px -90px; } }

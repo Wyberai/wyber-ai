@@ -1,0 +1,11 @@
+/* Showtime: midnight plum with a follow-spot and marquee gold. */
+:root { --bg: #170f22; --card: #231833; --ink: #f7f0ff; --soft: #ab9cc2; --line: #3a2a52; --accent: #ffc94d; --accent-ink: #2b1c00; --good: #62dfa4; --bad: #ff7b93; --warn: #ffb45e; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Franklin Gothic Medium', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f8f4fc; --card: #fff; --ink: #24163a; --soft: #6f6088; --line: #e5dbf0; --accent: #6b2fb3; --accent-ink: #fff; --good: #157a4f; --bad: #c02149; --warn: #8a5400; } }
+body { background-image: radial-gradient(ellipse 60% 40% at 50% -5%, color-mix(in srgb, var(--accent) 16%, transparent), transparent); background-attachment: fixed; }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cell { min-height: 82px; background: var(--card); border-radius: 8px; padding: .3rem; display: flex; flex-direction: column; gap: 3px; } .cell > span { font-size: .75rem; color: var(--soft); }
+.ev { font-size: .72rem; padding: .15rem .35rem; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border-radius: 5px; animation: spot .5s both; }
+.ev.enquiry { border: 1px dashed var(--warn); } .ev.proposal { border: 1px solid var(--warn); } .ev.confirmed { background: var(--accent); color: var(--accent-ink); }
+.run { list-style: none; padding: 0; } .run li { display: grid; grid-template-columns: 4.5rem 1fr auto; gap: .6rem; align-items: center; border-left: 3px solid var(--accent); padding: .3rem .7rem; margin-bottom: 4px; background: var(--card); } .run li.done { opacity: .5; } .run time { font: 700 1.1rem var(--display); }
+.warn { color: var(--bad); font-weight: 700; }
+@keyframes spot { from { filter: brightness(2.4); opacity: 0; } }

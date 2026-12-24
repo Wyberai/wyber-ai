@@ -1,0 +1,7 @@
+/* Dusk lavender to sea, one circle that breathes with you. */
+:root { --bg: #f2f1fa; --card: #fff; --ink: #211f3d; --soft: #575479; --line: #e2e0f1; --accent: #35618c; --accent-ink: #fff; --good: #256a4a; --bad: #a93346; --warn: #765000; --r: 26px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Light', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #11101f; --card: #1d1b33; --ink: #eeedfb; --soft: #aca9ce; --line: #312e52; --accent: #94c8f2; --accent-ink: #052c4a; --good: #98d9b8; --bad: #ff97a5; --warn: #e9bd56; } }
+.orb { width: 210px; height: 210px; margin: 18px auto; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d9ccff, #7fb6d9 55%, #3d6f8f); box-shadow: 0 0 60px #7fb6d966; scale: .45; transition-property: scale; transition-timing-function: ease-in-out; }
+.orb.idle { width: 130px; height: 130px; scale: 1; animation: calm 9s ease-in-out infinite; }
+.centre { text-align: center; } .phase { font: 300 1.9rem var(--display); } .faces button { font-size: 1.6rem; flex: 1; }
+@keyframes calm { 50% { scale: .72; } }

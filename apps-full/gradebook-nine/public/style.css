@@ -1,0 +1,15 @@
+/* Exercise book: blue ink, ruled paper, red-pen grades. */
+:root { --bg: #fbfcff; --card: #fff; --ink: #14254d; --soft: #5d6b8f; --line: #cfd9f0; --accent: #1d4ed8; --accent-ink: #fff; --good: #15703f; --bad: #c81e3a; --warn: #9a5b00; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Comic Sans MS', 'Segoe Print', cursive; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0b1020; --card: #121a30; --ink: #e6ecff; --soft: #93a0c6; --line: #283456; --accent: #8fb0ff; --accent-ink: #0a1638; --good: #6ee7a8; --bad: #ff7d90; --warn: #ffc163; } }
+body { background-image: repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--line) 55%, transparent) 31px 32px); }
+.sheet { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); }
+.sheet th, .sheet td { border: 1px solid var(--line); padding: .2rem .4rem; white-space: nowrap; }
+.sheet tbody th { position: sticky; left: 0; background: var(--card); text-align: left; }
+.col { display: grid; font-size: .8rem; }
+.mark { width: 4rem; text-align: center; border: 0; background: transparent; }
+.mark:focus { outline: 2px solid var(--accent); }
+.mark.missing { color: var(--bad); font-weight: 700; } .mark.late { color: var(--warn); }
+.grade { font: 700 1.2rem var(--display); color: var(--bad); display: inline-block; transform: rotate(-6deg); }
+.grade.big { font-size: 2.6rem; border: 3px solid var(--bad); border-radius: 50%; padding: 0 .7rem; animation: stamp .5s both; }
+.on.present { background: var(--good); color: var(--bg); } .on.late { background: var(--warn); color: var(--bg); } .on.absent { background: var(--bad); color: var(--bg); }
+@keyframes stamp { from { transform: scale(2) rotate(10deg); opacity: 0; } }

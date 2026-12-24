@@ -1,0 +1,9 @@
+/* Night shift: black blue with a red torch and amber lamps, easy on tired eyes. */
+:root { --bg: #05070c; --card: #0e131d; --ink: #dfe4ee; --soft: #828da2; --line: #202a3b; --accent: #ffa53d; --accent-ink: #2b1600; --good: #6fcf97; --bad: #ff6f61; --warn: #ffbe4d; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Semibold', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #edeff3; --card: #fff; --ink: #131a27; --soft: #56627a; --line: #d6dbe5; --accent: #8a4d00; --accent-ink: #fff; --good: #146a3c; --bad: #b42a1d; --warn: #7d5300; } }
+h1, h2 { font-family: var(--display); }
+.note { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: var(--r); padding: 1rem 1.2rem; animation: torch .9s ease-out both; }
+.note.urgent { border-left-color: var(--bad); } .note.important { border-left-color: var(--warn); }
+.note.unseen.urgent { animation: torch .9s ease-out both, lantern 2s ease-in-out infinite .9s; }
+.reply { border-left: 2px solid var(--line); padding-left: .8rem; color: var(--soft); } .handover { border: 2px solid var(--accent); }
+@keyframes torch { from { clip-path: circle(0 at 0 0); } to { clip-path: circle(150% at 0 0); } } @keyframes lantern { 50% { box-shadow: 0 0 22px -4px var(--bad); } }

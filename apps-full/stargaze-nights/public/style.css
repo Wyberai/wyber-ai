@@ -1,0 +1,7 @@
+/* A deep night sky with twinkling stars; red-torch friendly. */
+:root { --bg: #070b1c; --card: #111833; --ink: #e9edff; --soft: #9ca6d0; --line: #263059; --accent: #9db4ff; --accent-ink: #0b1440; --good: #93dcae; --bad: #ff8b97; --warn: #f1c261; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Segoe UI', sans-serif; color-scheme: dark; }
+@media (prefers-color-scheme: light) { :root { --bg: #eef1fb; --card: #fff; --ink: #141b3d; --soft: #575f8a; --line: #d8ddf2; --accent: #2b3f9e; --accent-ink: #fff; --good: #236a45; --bad: #ac2a40; --warn: #7a5000; color-scheme: light; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.2rem; text-align: center; }
+.sky { position: relative; height: 150px; border-radius: var(--r); overflow: hidden; background: linear-gradient(#050818, #1b2350); } .sky i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; animation: twinkle 2.8s ease-in-out infinite; } .sky span { position: absolute; left: calc(50% - 34px); bottom: 0; font-size: 4rem; }
+.nights { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .moon { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(90deg, #f4ecc6 var(--lit), #3c4266 var(--lit)); display: inline-block; }
+@keyframes twinkle { 50% { opacity: .15; scale: .6; } }

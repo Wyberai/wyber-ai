@@ -1,0 +1,124 @@
+@Pawsheet|Every paw, vaccine and visit|Patient/Patients|calendar
+f: Vet:p; Next visit:d; Species:s=Dog,Cat,Rabbit,Bird; Bill:$25-640
+s: Booked,Checked in,Treating,Discharged
+i: Biscuit; Mango; Pepper; Luna; Otis; Clover; Ziggy; Hazel; Fig; Rocket; Juno; Toast
+
+@Chartline|The clinic day in one view|Appointment/Appointments|timeline
+f: Clinician:p; Date:d; Visit:s=New,Follow-up,Review,Procedure; Minutes:n10-60
+s: Booked,Arrived,In room,Done
+i: M. Okoro; L. Hansen; T. Banerjee; S. Moreau; J. Kowalski; A. Farouk; C. Jimenez; R. Sorensen; H. Yamada; D. Mensah; E. Rossi; P. Walsh
+
+@Roomledger|Housekeeping in step with front desk|Room/Rooms|spaces
+f: Attendant:p; Rate:$70-420; Checkout:d; Type:s=Single,Double,Twin,Suite
+s: Dirty,Cleaning,Inspected,Occupied
+i: 101; 102; 103; 104; 201; 202; 203; 204; 301; 302; 303; Penthouse
+
+@Coursemint|Enrolments without the paperwork|Enrolment/Enrolments|table
+f: Advisor:p; Course:s=Barista,First aid,Forklift,Bookkeeping; Start:d; Fee:$60-900
+s: Enquiry,Applied,Paid,Attending
+i: Jordan Blake; Sana Iqbal; Piotr Zielinski; Maya Cohen; Luis Ortega; Freya Nilsen; Kofi Asante; Hana Kim; Marco Bellini; Nia Thomas; Youssef Amr; Elsa Weber
+
+@Printqueue|Orders off the press on time|Print job/Print jobs|board
+f: Operator:p; Due:d; Copies:n25-5000; Stock:s=Matte,Gloss,Recycled,Card
+s: Proofing,Plated,Printing,Finishing,Collected
+i: Spring menus; Election leaflets; Wedding suites; Trade show banner; Annual report; Raffle tickets; Vinyl window set; Loyalty cards; Theatre posters; Product labels; Memorial booklet; Estate brochures
+
+@Farmbook|Fields, crops and what comes next|Field task/Field tasks|calendar
+f: Worker:p; Date:d; Field:s=Top,River,Orchard,Glasshouse; Hours:n1-12
+s: Planned,Ready,Under way,Logged
+i: Sow winter wheat; Drench lambs; Prune apple rows; Soil sampling; Mend east fence; Harvest squash; Spread compost; Irrigation check; Move cattle; Service baler; Net the brassicas; Cut second silage
+
+@Sitelog|The building site, on record|Inspection/Inspections|timeline
+f: Inspector:p; Date:d; Stage:s=Groundworks,Frame,Fit out,Handover; Defects:n0-18
+s: Scheduled,Walked,Actions open,Signed off
+i: Footings pour; Damp course; Steel frame; First fix electrics; Roof trusses; Window install; Screed; Drainage test; Fire stopping; Plaster check; Snag list; Final handover
+
+@Membrify|Renewals that do not slip|Member/Members|table
+f: Host:p; Plan:s=Monthly,Annual,Family,Student; Renews:d; Fee:$12-480
+s: Trial,Active,Lapsing,Lapsed
+i: Ines Duarte; Mikael Strom; Ada Eze; Ryu Nakamura; Lila Haddad; Oscar Reyes; Vera Popov; Samir Das; Nadia Karim; Tobias Kern; June Park; Emeka Ude
+
+@Stallholder|Market pitches filled|Pitch/Pitches|spaces
+f: Trader:p; Fee:$15-120; Market day:d; Goods:s=Food,Craft,Plants,Vintage
+s: Free,Requested,Allocated,Paid
+i: A1; A2; A3; A4; B1; B2; B3; B4; C1; C2; C3; C4
+
+@Proofroom|Manuscripts that keep moving|Manuscript/Manuscripts|board
+f: Editor:p; Deadline:d; Pages:n40-620; List:s=Fiction,Nonfiction,Poetry,Children
+s: Submitted,Editing,Proofing,At print
+i: Salt Harbour; The Ninth Orchard; Quiet Engines; A Field Guide to Rain; Paper Moons; The Cartographer's Aunt; Slow Bread; Night Ferry; Small Planets; The Glass Year; Uncle Bear; Northern Words
+
+@Washcycle|Laundry orders, start to fold|Order/Orders|board
+f: Customer:p; Ready by:d; Kilos:n2-30; Service:s=Wash and fold,Dry clean,Press,Linen
+s: Received,Washing,Drying,Ready,Collected
+i: Ticket 204; Ticket 205; Ticket 206; Ticket 207; Ticket 208; Ticket 209; Ticket 210; Ticket 211; Ticket 212; Ticket 213; Ticket 214; Ticket 215
+
+@Eventmill|Run of show, minus the panic|Booking/Bookings|calendar
+f: Planner:p; Date:d; Format:s=Wedding,Conference,Launch,Dinner; Budget:$900-60000
+s: Enquiry,Proposal,Confirmed,Delivered
+i: Ashby wedding; Fintech summit; Gallery opening; Charity gala; Product reveal; Alumni dinner; Trade breakfast; Retirement party; Seed swap; Awards night; Team offsite; Book launch
+
+@Claimdesk|Claims that move|Claim/Claims|table
+f: Handler:p; Line:s=Motor,Home,Travel,Pet; Reserve:$100-24000; Reported:d
+s: Notified,Assessing,Approved,Settled
+i: Rear-end collision; Burst pipe; Lost luggage; Vet surgery; Storm damaged fence; Cracked windscreen; Stolen bicycle; Cancelled trip; Kitchen fire; Phone drop; Flooded cellar; Key replacement
+
+@Tankwatch|Water quality without guesswork|Test/Tests|timeline
+f: Tester:p; Date:d; Pool:s=Lap,Learner,Spa,Splash; Chlorine:n1-6
+s: Due,Sampled,Adjusting,Cleared
+i: Morning lap reading; Learner pool noon; Spa weekly culture; Splash pad start; Filter backwash; Evening lap reading; Balance check; Plant room walk; Weekend spa; Dosing calibration; Lifeguard log; Cover inspection
+
+@Seedround|Investor updates that close|Investor/Investors|board
+f: Partner:p; Stage:s=Angel,Pre-seed,Seed,Series A; Cheque:$5000-250000; Next call:d
+s: Target,Intro,Meeting,Diligence,Committed
+i: Larkfield Capital; Ada Morgan; Fen Ventures; The Hopper Fund; Blue Kite; Ravi Shah; North Quay; Seven Oaks Angels; Tamarind; Elm Partners; Ola Berg; Harbour Syndicate
+
+@Menucost|Know the margin on every plate|Recipe/Recipes|ranking
+f: Chef:p; Menu:s=Lunch,Dinner,Brunch,Bar; Plate cost:$1-14; Margin:n42-82
+s: Idea,Costed,Trialling,On menu
+i: Ricotta hotcakes; Braised short rib; Beetroot tartare; Fish tacos; Mushroom toast; Lamb koftas; Citrus tart; Shakshuka; Duck hash; Burrata plate; Ramen bowl; Affogato
+
+@Tutorloop|Lessons, notes and payments|Session/Sessions|calendar
+f: Tutor:p; Date:d; Subject:s=Maths,English,Science,Music; Fee:$18-70
+s: Booked,Taught,Noted,Paid
+i: Aria algebra; Ben essay help; Chi piano; Dana chemistry; Eli fractions; Farah reading; Gus physics; Hina violin; Ivan mock exam; Jade grammar; Kian geometry; Lou theory
+
+@Shipmate|Parcels out the door|Shipment/Shipments|table
+f: Packer:p; Carrier:s=Road,Air,Sea,Local; Ship date:d; Cost:$5-900
+s: Picking,Packed,Dispatched,Delivered
+i: Order 7781; Order 7782; Order 7783; Order 7784; Order 7785; Order 7786; Order 7787; Order 7788; Order 7789; Order 7790; Order 7791; Order 7792
+
+@Onboardly|Day one without the scramble|Step/Steps|board
+f: Buddy:p; Team:s=Product,Sales,Finance,Support; Due:d; Minutes:n10-180
+s: To do,In progress,Blocked,Complete
+i: Laptop and logins; Sign contract; Payroll details; Meet the team; Security training; First ticket; Read handbook; Desk setup; Product tour; Shadow a call; Set goals; Week one review
+
+@Ordinance|Permits with a paper trail|Permit/Permits|timeline
+f: Officer:p; Type:s=Event,Street trading,Building,Parking; Decision by:d; Fee:$20-800
+s: Lodged,Checking,Consultation,Granted
+i: Summer street fair; Coffee cart licence; Loft conversion; Skip on road; Night market; Shop sign; Tree works; Pavement seating; Film shoot; Scaffold licence; Resident bay; Fireworks display
+
+@Lotkeeper|Consignments from intake to payout|Lot/Lots|ranking
+f: Consignor:p; Estimate:$30-9000; Sale date:d; Category:s=Furniture,Art,Jewellery,Books
+s: Intake,Catalogued,Sold,Paid out
+i: Walnut bureau; Seascape in oils; Garnet brooch; First edition atlas; Brass telescope; Art deco lamp; Silver tea set; Persian runner; Studio pottery; Pocket watch; Map chest; Poster collection
+
+@Cueboard|Editorial calendar that holds|Story/Stories|calendar
+f: Writer:p; Publish:d; Desk:s=News,Features,Opinion,Video; Words:n200-3200
+s: Pitched,Writing,Editing,Published
+i: Ferry timetable changes; Profile of a beekeeper; Rates explained; Night bus returns; School garden prize; Interview with the mayor; Flood defences; Best winter walks; Bakery reopens; Library funding; Cycling lanes; Local election guide
+
+@Loopback|Feedback that turns into work|Idea/Ideas|ranking
+f: Submitter:p; Product:s=Web,Mobile,API,Billing; Votes:n1-320; Added:d
+s: Under review,Planned,Building,Released
+i: Dark mode; CSV import; Two-factor sign-in; Recurring tasks; Custom fields; Slack alerts; Offline mode; Keyboard shortcuts; Multi-currency; Guest access; Public roadmap; Bulk edit
+
+@Guardpost|Patrols logged, incidents closed|Incident/Incidents|table
+f: Guard:p; Site:s=Retail park,Depot,Campus,Tower; When:d; Severity:n1-5
+s: Reported,Attending,Actioned,Closed
+i: Gate left open; Alarm zone 3; Lost visitor pass; Van in fire lane; Broken camera; Water on stairs; After hours entry; Graffiti north wall; Unattended bag; Lift entrapment; Fence damage; Noise complaint
+
+@Volunteerly|Rotas people actually turn up to|Slot/Slots|calendar
+f: Volunteer:p; Date:d; Role:s=Driver,Sorter,Greeter,Cook; Hours:n2-8
+s: Open,Claimed,Reminded,Attended
+i: Monday sorting; Tuesday soup run; Van to depot; Front table; Saturday cook; Stock count; Tea rota; School collection; Warehouse lift; Phone line; Sunday setup; Evening close

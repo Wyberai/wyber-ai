@@ -1,0 +1,10 @@
+/* Tactics board: midnight navy, chalk lines and drawn radar shapes. */
+:root { --bg: #0b1426; --card: #132038; --ink: #edf3ff; --soft: #94a5c6; --line: #263a5e; --accent: #22d3a6; --accent-ink: #022b20; --good: #4ade9b; --bad: #ff7b8d; --warn: #ffbd45; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #eef3fb; --card: #fff; --ink: #0f1d38; --soft: #52627f; --line: #d3deef; --accent: #07705a; --accent-ink: #fff; --good: #0e6b43; --bad: #b62a42; --warn: #805400; } }
+h1, h2 { font-family: var(--display); } section h2 { text-transform: uppercase; font-size: .85rem; letter-spacing: .14em; color: var(--soft); }
+.pitch { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border: 2px solid var(--line); border-radius: var(--r); background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 2px), var(--line) calc(25% - 2px) 25%); }
+.pitch section { padding: .8rem; display: grid; align-content: start; gap: .5rem; }
+.chip { display: grid; gap: .2rem; animation: pass .55s cubic-bezier(.2,.9,.3,1.1) both; } .chip button { display: grid; text-align: left; border-radius: 30px; padding: .5rem 1rem; }
+.radar { width: 100%; max-width: 300px; justify-self: center; } .radar .grid { fill: none; stroke: var(--line); } .radar .shape { stroke-width: 2.5; transform-origin: center; animation: bloom .9s cubic-bezier(.2,1.3,.4,1) both; } .radar text { fill: var(--soft); font-size: 11px; }
+.compare { display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; } .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+@keyframes pass { from { translate: -40px 0; opacity: 0; } } @keyframes bloom { from { scale: 0; } }

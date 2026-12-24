@@ -1,0 +1,16 @@
+/* Floodlit pitch: deep turf stripes, chalk type and a scoreboard. */
+:root { --bg: #0c2a1a; --card: #123a25; --ink: #f2fbf3; --soft: #a2c7ac; --line: #23553a; --accent: #c8f23c; --accent-ink: #1c2900; --good: #9ee86a; --bad: #ff8577; --warn: #ffd166; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: Impact, 'Arial Narrow Bold', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #eaf6e4; --card: #fff; --ink: #0f2c18; --soft: #53715b; --line: #cde4c6; --accent: #2d6a14; --accent-ink: #fff; --good: #2d6a14; --bad: #b3261e; --warn: #815400; } }
+body { background-image: repeating-linear-gradient(90deg, transparent 0 90px, #ffffff08 90px 180px); }
+h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: .06em; text-transform: uppercase; }
+.standings { list-style: none; padding: 0; display: grid; gap: 4px; }
+.standings li { display: grid; grid-template-columns: 34px 1fr repeat(6, 42px); align-items: center; background: var(--card); border-left: 8px solid var(--team, transparent); padding: .55rem .6rem; border-radius: 4px; animation: slot .5s ease-out both; animation-delay: calc(var(--i, 0) * 60ms); }
+.standings .hd { background: none; color: var(--soft); font-size: .8rem; }
+.standings b { font: 400 1.3rem var(--display); }
+.fixture { display: grid; gap: .3rem; width: 100%; text-align: left; margin-bottom: .5rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: .6rem 1rem; }
+.scoreline { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: center; } .scoreline span:first-child { text-align: right; }
+.scoreline b { font: 400 1.5rem var(--display); background: #000; color: #ffd33d; padding: .1rem .7rem; border-radius: 4px; }
+.champion { font: 400 1.8rem var(--display); text-align: center; padding: 1rem; background: var(--accent); color: var(--accent-ink); border-radius: var(--r); animation: slot .7s ease-out; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+@keyframes slot { from { translate: -24px 0; opacity: 0; } }
+@media (max-width: 600px) { .standings li { grid-template-columns: 24px 1fr repeat(6, 28px); font-size: .85rem; } }

@@ -1,0 +1,9 @@
+@Streakly|Small wins, kept daily|Habit/Habits|ranking|Done
+f: Time of day:s=Morning,Afternoon,Evening; Streak:n1-120
+s: Today,Skipped,Done
+i: Drink a litre of water; Ten minute walk; Read twenty pages; Stretch hips; No phone at breakfast; Practise Spanish; Write three lines; Floss; Plan tomorrow; Sunlight before nine; Call someone; Lights out by eleven
+
+@Droprunner|Every parcel, stop by stop|Stop/Stops|timeline|Delivered
+f: Customer:p; Date:d; Parcels:n1-9; Zone:s=North,South,East,West
+s: Loaded,En route,Delivered
+i: 14 Alder Row; Unit 3 Canal Works; 88 Station Road; The Old Dairy; 5 Kestrel Close; Harbour Office; 21 Mill Lane; Green Street Pharmacy; 9 Orchard Way; Civic Library; 47 Birch Avenue; Depot Returns

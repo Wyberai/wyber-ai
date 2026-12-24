@@ -1,0 +1,8 @@
+/* Chambers: oxblood and parchment, serif headings, matters as file folders. */
+:root { --bg: #efe9df; --card: #fbf8f1; --ink: #261a1c; --soft: #766568; --line: #d9cfc0; --accent: #6d1a2b; --accent-ink: #fff; --good: #2c6e49; --bad: #a3162b; --warn: #8a5a00; --r: 3px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Book Antiqua', Palatino, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #151011; --card: #201819; --ink: #f0e7e4; --soft: #a99598; --line: #3b2e30; --accent: #e8959f; --accent-ink: #2b070e; --good: #80cfa1; --bad: #ff8791; --warn: #e9b866; } }
+.shelves { display: grid; grid-template-columns: repeat(4, minmax(200px, 1fr)); gap: .8rem; overflow-x: auto; align-items: start; }
+.shelves section { display: grid; gap: .9rem; align-content: start; border-top: 3px double var(--accent); padding-top: .4rem; }
+.file { position: relative; display: grid; gap: .2rem; text-align: left; justify-items: start; padding: .8rem; margin-top: .5rem; border-radius: 0 4px 4px 4px; animation: rise .35s both; }
+.file::before { content: ''; position: absolute; left: -1px; top: -9px; width: 40%; height: 9px; background: var(--card); border: 1px solid var(--line); border-bottom: 0; border-radius: 6px 6px 0 0; }
+.file b { font-family: var(--display); font-size: 1.05rem; }

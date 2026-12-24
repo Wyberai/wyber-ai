@@ -1,0 +1,7 @@
+/* Midnight plum with stage lights that sweep the room. */
+:root { --bg: #f6f2f8; --card: #fff; --ink: #2a1630; --soft: #6b5672; --line: #e5d9ea; --accent: #8c1f6f; --accent-ink: #fff; --good: #1e6a44; --bad: #ac2740; --warn: #805000; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Candara', 'Optima', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #150a19; --card: #241329; --ink: #f7e9fa; --soft: #bda3c4; --line: #3d2545; --accent: #ff86d0; --accent-ink: #480f34; --good: #8fdbab; --bad: #ff8ea0; --warn: #f0bc58; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.4rem; text-align: center; }
+.lights { position: relative; height: 130px; overflow: hidden; border-radius: var(--r); background: #1a0b22; } .lights b { position: absolute; top: -20px; left: 20%; width: 90px; height: 220px; transform-origin: top center; background: linear-gradient(#ff5fc4cc, #ff5fc400); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); mix-blend-mode: screen; animation: sweep 4s ease-in-out infinite alternate; } .lights b:nth-of-type(2) { left: 68%; background: linear-gradient(#4fd9ffcc, #4fd9ff00); animation-direction: alternate-reverse; animation-duration: 5s; } .lights span { position: absolute; left: calc(50% - 24px); top: 22px; font-size: 3rem; }
+.rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1rem; } @media (max-width: 420px) { .rooms { grid-template-columns: minmax(0, 1fr); } }
+@keyframes sweep { from { rotate: 32deg; } to { rotate: -32deg; } }

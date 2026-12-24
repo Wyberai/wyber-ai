@@ -1,0 +1,6 @@
+/* Playground sky, sunshine yellow, a kite on the breeze. */
+:root { --bg: #eef7ff; --card: #fff; --ink: #0f2b47; --soft: #4a6580; --line: #d6e8f8; --accent: #1558c0; --accent-ink: #fff; --good: #226a3c; --bad: #aa2f38; --warn: #765000; --r: 20px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0a1522; --card: #142639; --ink: #e8f3fd; --soft: #9bb6d0; --line: #264059; --accent: #ffdc4d; --accent-ink: #362b00; --good: #99d9ab; --bad: #ff959b; --warn: #e9bd53; } }
+.sky { position: relative; height: 96px; border-radius: var(--r); overflow: hidden; background: linear-gradient(#8fd0ff, #d9f1ff 70%, #7fbf5a 70%); } .sky span { position: absolute; font-size: 2.4rem; left: 24%; top: 10px; animation: drift 4s ease-in-out infinite alternate; } .sky span:last-child { left: 68%; top: 22px; animation-delay: -2s; }
+.say { font-size: 1.25rem; }
+@keyframes drift { from { translate: -14px 6px; rotate: -10deg; } to { translate: 18px -6px; rotate: 12deg; } }

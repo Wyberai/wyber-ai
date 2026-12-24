@@ -1,0 +1,5 @@
+/* Meter dials that roll into place, safety green on graphite. */
+:root { --bg: #f0f2ee; --card: #fff; --ink: #1a211b; --soft: #56635a; --line: #dce2da; --accent: #1f6a2e; --accent-ink: #fff; --good: #22692f; --bad: #aa2f27; --warn: #745100; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bahnschrift', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101311; --card: #1c211d; --ink: #ecf2ec; --soft: #a3b0a6; --line: #333c35; --accent: #7df28f; --accent-ink: #003d0c; --good: #98dba2; --bad: #ff928a; --warn: #ebbd52; } }
+.dial { display: flex; justify-content: center; gap: 4px; margin: .5rem 0; } .dial b { width: 38px; height: 52px; display: grid; place-items: center; font: 700 1.9rem ui-monospace, monospace; background: linear-gradient(#000, #333 50%, #000); color: #fff; border-radius: 4px; animation: roll .6s cubic-bezier(.2,1.5,.4,1) calc(var(--i) * .09s) both; } .dial b:last-child { background: linear-gradient(#601, #c23 50%, #601); }
+@keyframes roll { from { transform: rotateX(110deg); } }

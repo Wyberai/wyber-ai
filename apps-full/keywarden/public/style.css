@@ -1,0 +1,6 @@
+/* Brass keys swinging on a dark green board. */
+:root { --bg: #f2f3ec; --card: #fffef8; --ink: #1c2a1f; --soft: #56655a; --line: #dfe2d2; --accent: #1f5540; --accent-ink: #fff; --good: #256638; --bad: #a93026; --warn: #745000; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Garamond', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c1511; --card: #15251d; --ink: #edf1e5; --soft: #a5b5a6; --line: #2a4235; --accent: #e3bd62; --accent-ink: #362600; --good: #9bd8a6; --bad: #ff948a; --warn: #eabd52; } }
+.hooks { display: flex; justify-content: space-around; padding: 6px 0 16px; border-radius: var(--r); background: #1d4232; border-top: 8px solid #c79a3f; font-size: 1.9rem; } .hooks span { transform-origin: 50% 0; animation: dangle 2.4s ease-in-out calc(var(--i) * -.45s) infinite alternate; }
+.when { font: 600 1.5rem var(--display); } .tag { border: 2px solid var(--accent); border-radius: 99px; padding: .1rem .7rem; }
+@keyframes dangle { from { rotate: -14deg; } to { rotate: 14deg; } }

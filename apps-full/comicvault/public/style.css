@@ -1,0 +1,8 @@
+/* Newsprint, primary red and blue, halftone dots and a spinning burst. */
+:root { --bg: #fdf4d8; --card: #fffdf3; --ink: #14142a; --soft: #55557a; --line: #14142a; --accent: #c3101f; --accent-ink: #fff; --good: #1f6b34; --bad: #b0121f; --warn: #7a4d00; --r: 4px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Impact', 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111126; --card: #1c1c3a; --ink: #fdf6dc; --soft: #b4b4d8; --line: #55558a; --accent: #ffd21f; --accent-ink: #2a2000; --good: #97e0a4; --bad: #ff8d92; --warn: #f1bf4a; } }
+body { background-image: radial-gradient(var(--soft) 1px, transparent 1.4px); background-size: 14px 14px; background-attachment: fixed; }
+h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: .03em; } h1 { font-size: 3.8rem; text-align: center; text-shadow: 3px 3px 0 var(--accent); }
+.burst { position: relative; width: 120px; height: 120px; margin: 0 auto; overflow: hidden; } .burst i { position: absolute; inset: 12px; background: #ffd21f; clip-path: polygon(50% 0, 61% 32%, 98% 20%, 72% 50%, 98% 80%, 61% 68%, 50% 100%, 39% 68%, 2% 80%, 28% 50%, 2% 20%, 39% 32%); animation: whirl 9s linear infinite; } .burst b { position: absolute; left: 0; right: 0; top: 46px; text-align: center; font-family: var(--display); font-size: 1.6rem; color: #b0121f; }
+.longbox { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .longbox .card { border: 3px solid var(--line); box-shadow: 5px 5px 0 var(--line); } .grade { font-family: var(--display); font-weight: 400; font-size: 1.4rem; }
+@keyframes whirl { to { rotate: 1turn; } }

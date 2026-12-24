@@ -1,0 +1,7 @@
+/* Honey amber, comb hexagons and bees on their rounds. */
+:root { --bg: #fdf3d3; --card: #fffbea; --ink: #32230a; --soft: #6e5a30; --line: #efdc9e; --accent: #84550a; --accent-ink: #fff; --good: #2d6633; --bad: #a82e2a; --warn: #775100; --r: 18px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Comic Sans MS', 'Candara', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b1405; --card: #2a200a; --ink: #fdf0c8; --soft: #c3b184; --line: #4a3a14; --accent: #ffc53d; --accent-ink: #382600; --good: #a0d995; --bad: #ff928a; --warn: #eebd48; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.2rem; text-align: center; }
+.buzz { position: relative; height: 110px; width: 220px; margin: 0 auto; overflow: hidden; } .buzz span { position: absolute; left: 82px; top: 34px; font-size: 3.6rem; } .buzz i { position: absolute; left: 96px; top: 40px; font-style: normal; font-size: 1.4rem; animation: orbit 3.4s linear infinite; } .buzz i:nth-of-type(2) { animation-duration: 4.6s; animation-delay: -1.5s; } .buzz i:nth-of-type(3) { animation-duration: 5.4s; animation-delay: -3s; animation-direction: reverse; }
+.hives { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .hives .card { border-top: 8px solid #e0a12a; }
+@keyframes orbit { from { transform: rotate(0deg) translateX(70px) rotate(0deg); } to { transform: rotate(360deg) translateX(70px) rotate(-360deg); } }

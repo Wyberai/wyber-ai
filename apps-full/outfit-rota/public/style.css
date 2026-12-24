@@ -1,0 +1,6 @@
+/* Boutique cream and berry; clothes swinging on a rail. */
+:root { --bg: #f8f3f0; --card: #fffdfb; --ink: #31201f; --soft: #6b5453; --line: #ecded9; --accent: #9a2448; --accent-ink: #fff; --good: #2a6838; --bad: #a92b2b; --warn: #795000; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Didot', 'Bodoni MT', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #181011; --card: #261b1c; --ink: #f8ecea; --soft: #c3a9a8; --line: #443233; --accent: #ff8fae; --accent-ink: #4b0820; --good: #9cd8a2; --bad: #ff948e; --warn: #eabc4c; } }
+.rail { display: flex; justify-content: center; gap: 12px; border-top: 4px solid #8c8c8c; height: 92px; } .rail i { width: 40px; height: 58px; margin-top: 14px; background: var(--c); clip-path: polygon(30% 0, 70% 0, 100% 24%, 84% 38%, 78% 30%, 78% 100%, 22% 100%, 22% 30%, 16% 38%, 0 24%); transform-origin: top center; animation: hang 2.4s ease-in-out calc(var(--i) * -.45s) infinite alternate; }
+.swatch { display: inline-block; width: 34px; height: 34px; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); } fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 8px 0; } .tick { display: inline-flex; gap: 4px; margin: 3px 10px 3px 0; }
+@keyframes hang { from { rotate: -7deg; } to { rotate: 7deg; } }

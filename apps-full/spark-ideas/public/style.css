@@ -1,0 +1,6 @@
+/* Ink black and electric amber; a burst of sparks around a bulb. */
+:root { --bg: #f8f7f2; --card: #fff; --ink: #191826; --soft: #57556c; --line: #e8e5da; --accent: #4f2fd0; --accent-ink: #fff; --good: #25693a; --bad: #ac2a3a; --warn: #7a5200; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e0d18; --card: #1a1829; --ink: #f2f0fc; --soft: #aca9c6; --line: #2f2c47; --accent: #ffc42e; --accent-ink: #3a2a00; --good: #98d9a8; --bad: #ff949f; --warn: #f0c24a; } }
+.flint { position: relative; height: 112px; } .flint b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-size: 2.6rem; font-weight: 400; animation: glow 2.4s ease-in-out infinite; } .flint i { position: absolute; left: 50%; top: 50%; width: 3px; height: 13px; margin: -6px 0 0 -1px; border-radius: 2px; background: #ffb000; rotate: var(--a); opacity: 0; animation: fly 1.6s ease-out calc(var(--i) * .31s) infinite; }
+textarea { width: 100%; } summary { cursor: pointer; font-weight: 600; }
+@keyframes fly { 10% { opacity: 1; translate: 0 0; } 80% { opacity: 0; } 0% { translate: 0 0; } 100% { translate: calc(cos(var(--a) - 90deg) * 62px) calc(sin(var(--a) - 90deg) * 62px); opacity: 0; } } @keyframes glow { 50% { scale: 1.14; filter: drop-shadow(0 0 14px #ffc42e); } }

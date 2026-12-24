@@ -1,0 +1,7 @@
+/* Iron black and safety orange; a loaded bar going up and down. */
+:root { --bg: #f3f3f1; --card: #fff; --ink: #1c1c1c; --soft: #555; --line: #e1e1dd; --accent: #a84300; --accent-ink: #fff; --good: #256838; --bad: #a92d28; --warn: #765000; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Impact', 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101010; --card: #1d1d1d; --ink: #f2f2ee; --soft: #ababa5; --line: #353533; --accent: #ff9147; --accent-ink: #3a1700; --good: #9bd8a4; --bad: #ff948c; --warn: #eabc4c; } }
+.lift { display: flex; align-items: center; justify-content: center; height: 76px; animation: press 2.2s ease-in-out infinite; } .lift b { width: 150px; height: 7px; background: #8b8b8b; } .lift i { width: 16px; height: 50px; border-radius: 4px; background: var(--accent); box-shadow: 20px 0 0 -0px #0000; }
+.days { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; } .days button { flex: none; }
+.hours { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .slot { padding: 8px 2px; font-variant-numeric: tabular-nums; } .slot small { display: block; font-size: .65rem; overflow: hidden; } .held, .checked-in { background: var(--line); color: var(--soft); } .checked-in { border-color: var(--good); } .slot.mine { background: var(--accent); color: var(--accent-ink); }
+@keyframes press { 0%, 100% { translate: 0 10px; } 50% { translate: 0 -10px; } }

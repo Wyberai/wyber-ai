@@ -1,0 +1,11 @@
+/* Community noticeboard: coloured flyers pinned at a slant. */
+:root { --bg: #c9a57b; --card: #fdf8ee; --ink: #241c12; --soft: #6b5a44; --line: #e2d3ba; --accent: #1d5c4a; --accent-ink: #fff; --good: #1e6b42; --bad: #a8302a; --warn: #855100; --r: 3px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #2b2117; --card: #3a2e21; --ink: #f7edda; --soft: #c0ac8e; --line: #55442f; --accent: #7fd6b5; --accent-ink: #053025; --good: #8fdfa9; --bad: #ff9a8f; --warn: #f3c15f; } }
+body { background-image: radial-gradient(#0002 1px, transparent 2px), radial-gradient(#fff2 1px, transparent 2px); background-size: 13px 13px, 17px 17px; }
+h1, h2 { font-family: var(--display); } h1 { font-size: 2.6rem; }
+.wallboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1.6rem; }
+.poster { position: relative; background: hsl(var(--h) 75% 88%); color: #221a10; padding: 1.4rem 1rem 1rem; box-shadow: 4px 8px 16px -8px #0009; rotate: calc((var(--i) - 1) * .7deg); animation: pin .7s cubic-bezier(.2,1.7,.4,1) both; animation-delay: calc(var(--i) * .12s); }
+.poster::before { content: ''; position: absolute; top: 6px; left: 50%; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff9d9d, #b01e1e); box-shadow: 0 3px 3px #0006; }
+.poster button { justify-self: start; } .chairs { display: flex; flex-wrap: wrap; gap: 4px; } .chairs i { width: 13px; height: 13px; border: 2px solid #221a10; border-radius: 3px 3px 7px 7px; } .chairs .sat { background: #221a10; animation: sit .35s ease-out both; animation-delay: calc(var(--i) * .08s); }
+.coins { font-size: 1.6rem; }
+@keyframes pin { from { scale: 1.25; opacity: 0; } } @keyframes sit { from { translate: 0 -10px; opacity: 0; } }

@@ -1,0 +1,17 @@
+/* A phone-sized column: full screen on a phone, a framed device on a wide one. */
+body { min-height: 100dvh; }
+.device { max-width: 440px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); }
+.device header { display: flex; justify-content: space-between; align-items: center; padding: max(.9rem, env(safe-area-inset-top)) 1.1rem .5rem; font-family: var(--display, var(--font)); font-size: 1.25rem; }
+.device main { flex: 1; padding: .6rem 1.1rem 1.4rem; }
+.tabs { position: sticky; bottom: 0; flex-wrap: nowrap; justify-content: space-around; background: var(--card); border: 0; border-top: 1px solid var(--line); padding: .4rem .4rem max(.5rem, env(safe-area-inset-bottom)); }
+.tabs button { flex: 1; display: flex; flex-direction: column-reverse; align-items: center; border: 0; background: none; color: var(--soft); font-size: .72rem; padding: .25rem; }
+.tabs button i { font-style: normal; font-size: 1.3rem; line-height: 1.2; transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
+.tabs button.on { background: none; color: var(--accent); font-weight: 700; } .tabs button.on i { transform: translateY(-3px) scale(1.18); }
+.ring { --p: 0; width: 170px; height: 170px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0); animation: ring-in .8s ease both; }
+.ring > div { width: 138px; height: 138px; border-radius: 50%; background: var(--card); display: grid; place-content: center; text-align: center; } .ring strong { font-size: 2rem; font-family: var(--display, var(--font)); } .ring span { color: var(--soft); font-size: .8rem; }
+.device .card { animation: rise-in .4s both; }
+.device button:not(.ghost) { min-height: 42px; }
+@keyframes ring-in { from { opacity: 0; transform: rotate(-90deg) scale(.8); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } }
+@media (min-width: 700px) { body { padding: 20px 0; background: color-mix(in srgb, var(--accent) 16%, var(--bg)); min-height: 0; } .device { min-height: calc(100dvh - 40px); border: 9px solid #15151a; border-radius: 42px; overflow: clip; box-shadow: 0 30px 70px -30px #0009; } }
+@media (prefers-reduced-motion: reduce) { .ring, .device .card, .tabs button i { animation: none; transition: none; } }

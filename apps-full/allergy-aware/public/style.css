@@ -1,0 +1,7 @@
+/* Clean plate white and leaf green; a tick that draws itself in. */
+:root { --bg: #f3f8f1; --card: #fff; --ink: #172c1a; --soft: #4c6450; --line: #dcead9; --accent: #1d6b33; --accent-ink: #fff; --good: #1d6b33; --bad: #ae2b2b; --warn: #7a4d00; --r: 18px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Candara', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e170f; --card: #19271b; --ink: #eaf5ea; --soft: #a3bda6; --line: #2d442f; --accent: #82d992; --accent-ink: #00370e; --good: #82d992; --bad: #ff948f; --warn: #ebbb4e; } }
+.plate { width: 104px; height: 104px; margin: 6px auto; border-radius: 50%; background: #fff; box-shadow: 0 0 0 9px #fff, 0 0 0 11px #c8d8c5, 0 8px 18px #0002; display: grid; place-items: center; animation: spin .9s cubic-bezier(.3,1.5,.5,1); } .plate span { font-size: 3.4rem; color: #1d6b33; animation: tick .7s .5s both; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 8px 0; } .tick { display: inline-flex; gap: 4px; margin: 3px 10px 3px 0; }
+.kitchen { background: #fff; color: #111; border: 6px solid #ae2b2b; border-radius: var(--r); padding: 16px; text-align: center; } .kitchen .big { font-size: 1.5rem; font-weight: 700; text-transform: uppercase; }
+@keyframes spin { from { rotate: -140deg; scale: .4; } } @keyframes tick { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

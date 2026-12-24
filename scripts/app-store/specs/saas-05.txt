@@ -1,0 +1,124 @@
+@Brewlog|Batches from mash to keg|Batch/Batches|board
+f: Brewer:p; Brewed:d; Style:s=Pale,Stout,Lager,Sour; Litres:n200-2400
+s: Planned,Mashing,Fermenting,Conditioning,Packaged
+i: Batch 101; Batch 102; Batch 103; Batch 104; Batch 105; Batch 106; Batch 107; Batch 108; Batch 109; Batch 110; Batch 111; Batch 112
+
+@Hivekeeper|Hive checks you will thank yourself for|Hive/Hives|spaces
+f: Keeper:p; Last check:d; Temper:s=Calm,Lively,Defensive,Queenless; Frames:n3-20
+s: Healthy,Watch,Treat,Harvest
+i: North 1; North 2; North 3; Meadow 1; Meadow 2; Orchard 1; Orchard 2; Roof 1; Roof 2; Wood 1; Wood 2; Nuc
+
+@Couriery|Dispatch without the radio noise|Run/Runs|board
+f: Rider:p; Pickup:d; Vehicle:s=Bike,Cargo bike,Scooter,Van; Fare:$6-90
+s: Booked,Assigned,Collected,Delivered
+i: Law firm envelopes; Florist morning; Lab samples; Bakery trays; Print proofs; Pharmacy round; Catering lunch; Spare parts; Gallery frame; Legal bundle; Wine case; Return parcel
+
+@Loanshelf|Lend things, get them back|Loan/Loans|timeline
+f: Borrower:p; Due:d; Shelf:s=Tools,Games,Camping,Kitchen; Deposit:$5-150
+s: Reserved,Out,Due soon,Returned
+i: Pressure washer; Six person tent; Pasta machine; Hedge trimmer; Projector; Carpet cleaner; Jam pan; Tile cutter; Gazebo; Sewing machine; Wallpaper steamer; Ladder
+
+@Quillroom|Proposals that read like you|Proposal/Proposals|table
+f: Author:p; Value:$900-64000; Sent:d; Pages:n4-48
+s: Draft,Internal review,Sent,Accepted
+i: Brand overhaul; Clinic website; Warehouse audit; Staff training; Data clean-up; Event strategy; Packaging study; App prototype; Energy survey; Content retainer; Store redesign; Hiring plan
+
+@Scorepad League|Fixtures, results and tables|Team/Teams|ranking
+f: Captain:p; Points:n0-48; Next fixture:d; Division:s=First,Second,Social,Juniors
+s: Registered,Active,Play-off,Champion
+i: Canal Rovers; The Lintmen; Hill Street; Dynamo Depot; Seaside Athletic; Old Boys; Night Shift; Park Rangers; Mill United; Red Lions; Quay Wanderers; Allotment FC
+
+@Sparkplug|Bay by bay, job by job|Repair/Repairs|board
+f: Mechanic:p; In:d; Estimate:$45-2600; Work:s=Service,Brakes,Diagnosis,Bodywork
+s: Booked,On ramp,Parts,Ready
+i: Blue hatchback; Silver estate; Red coupe; White van; Green SUV; Black saloon; Camper; Motorbike; Pickup; Electric city car; Classic roadster; Minibus
+
+@Nestfund|Household money, together|Bill/Bills|calendar
+f: Paid by:p; Due:d; Pot:s=Home,Food,Kids,Fun; Amount:$8-1600
+s: Upcoming,Due,Paid,Disputed
+i: Rent; Electricity; Broadband; Groceries; School trip; Car insurance; Streaming; Water; Gym; Birthday present; Vet; Council charge
+
+@Pressroom Nine|Journalists, pitches, coverage|Pitch/Pitches|board
+f: Publicist:p; Outlet:s=Print,Online,Radio,TV; Follow up:d; Reach:n500-900000
+s: Researching,Sent,Replied,Covered
+i: Launch story; Founder profile; Data report; Charity tie-in; Holiday guide; Expert comment; Product review; Award news; Local angle; Podcast slot; Opinion piece; Photo call
+
+@Greenhouse Log|Plants propagated on schedule|Tray/Trays|calendar
+f: Grower:p; Sown:d; House:s=Heated,Cold,Tunnel,Outdoor; Seedlings:n24-400
+s: Sown,Germinated,Potted on,Ready
+i: Tomato Sungold; Basil Genovese; Sweet pea mix; Courgette; Cosmos; Lettuce oakleaf; Chilli cayenne; Foxglove; Kale nero; Zinnia; Leek; Snapdragon
+
+@Minutely|Meetings that end in actions|Action/Actions|table
+f: Owner:p; Due:d; Meeting:s=Board,Ops,Product,Safety; Effort:n1-8
+s: Raised,Accepted,In progress,Done
+i: Draft budget note; Call landlord; Review incident; Update risk list; Book venue; Share figures; Fix sign-off flow; Hire shortlist; Test fire alarm; Renew policy; Plan offsite; Send agenda
+
+@Cellarman|Stock takes that add up|Line/Lines|ranking
+f: Counted by:p; Counted:d; Group:s=Draught,Wine,Spirits,Soft; Value:$40-2200
+s: Full,Running,Reorder,Delivered
+i: House lager keg; Guest ale cask; Dry white; Rioja; London gin; Dark rum; Tonic cases; Cola syrup; Prosecco; Cider keg; Vodka; Elderflower
+
+@Fitplan Studio|Programmes your clients follow|Programme/Programmes|board
+f: Coach:p; Review:d; Goal:s=Strength,Endurance,Mobility,Rehab; Weeks:n4-24
+s: Assessed,Writing,Active,Completed
+i: Marta strength block; Sol 10k plan; Ken knee rehab; Ana mobility; Raj deadlift cycle; Bea couch to run; Leo shoulder; Mia triathlon; Tom return to sport; Eva posture; Ola first pull-up; Zed cut phase
+
+@Waste Route|Collections on the round, proven|Pickup/Pickups|timeline
+f: Driver:p; Date:d; Stream:s=Mixed,Glass,Food,Card; Kilos:n20-900
+s: Scheduled,En route,Collected,Missed
+i: Harbour cafe; Station kiosk; School canteen; Office park A; Market square; Hotel rear yard; Clinic bins; Gym block; Brewery; Flats on Vine St; Retail park; Church hall
+
+@Framecount|Galleries delivered to clients|Shoot/Shoots|calendar
+f: Photographer:p; Date:d; Package:s=Mini,Half day,Full day,Wedding; Fee:$120-2800
+s: Booked,Shot,Editing,Delivered
+i: Ivy family; Cafe launch; Newborn Noor; School portraits; Engagement walk; Product set; Rugby final; Headshots team; House interiors; Band promo; Pet session; Graduation
+
+@Rulebook|Policies everyone has read|Policy/Policies|table
+f: Owner:p; Review:d; Domain:s=Safety,Data,People,Finance; Read by percent:n20-100
+s: Drafting,Approval,Published,Due review
+i: Lone working; Password rules; Annual leave; Expense limits; Safeguarding; Data retention; Grievance; Fire procedure; Remote work; Gifts and hospitality; Driving at work; Social media
+
+@Allotly|Plots, waiting list and dues|Plot/Plots|spaces
+f: Holder:p; Annual rent:$20-140; Renewal:d; Size:s=Half,Full,Raised bed,Greenhouse
+s: Vacant,Offered,Tended,Needs care
+i: Plot 1; Plot 2; Plot 3; Plot 4; Plot 5; Plot 6; Plot 7; Plot 8; Plot 9; Plot 10; Plot 11; Plot 12
+
+@Scoutline|Spot talent, keep notes|Player/Players|ranking
+f: Scout:p; Position:s=Keeper,Defence,Midfield,Forward; Watched:d; Rating:n40-95
+s: Spotted,Following,Trial,Signed
+i: K. Ansah; L. Moreno; D. Petrov; F. Hakimi; A. Nilsson; J. Okoye; M. Santos; R. Kaya; T. Dlamini; S. Verma; N. Laurent; E. Kowal
+
+@Chairside Lab|Dental lab cases on time|Case/Cases|timeline
+f: Technician:p; Due:d; Work:s=Crown,Bridge,Denture,Aligner; Units:n1-14
+s: Received,Design,Milling,Finishing,Shipped
+i: Case 4410; Case 4411; Case 4412; Case 4413; Case 4414; Case 4415; Case 4416; Case 4417; Case 4418; Case 4419; Case 4420; Case 4421
+
+@Coachline|Charters quoted and crewed|Charter/Charters|calendar
+f: Driver:p; Date:d; Coach:s=16 seat,33 seat,53 seat,Double deck; Price:$180-2400
+s: Quoted,Deposit,Crewed,Completed
+i: School museum trip; Wedding shuttle; Away match; Airport transfer; Seniors coast day; Festival run; Factory shift bus; Choir tour; Ski weekend; Rail replacement; Garden club; Corporate tour
+
+@Buildsheet|Bills of materials without drift|Part/Parts|table
+f: Engineer:p; Unit cost:$1-460; Lead days:n2-60; Class:s=Mechanical,Electrical,Fastener,Packaging
+s: Proposed,Approved,Sourcing,Released
+i: Motor bracket; Control board; M4 cap screw; Gasket ring; Power supply; Side panel; Wire loom; Bearing 608; Display module; Carton insert; Drive belt; Rubber foot
+
+@Kindred Care|Home visits with nothing forgotten|Visit/Visits|timeline
+f: Carer:p; Date:d; Type:s=Morning,Lunch,Evening,Overnight; Minutes:n20-600
+s: Planned,Checked in,Notes added,Completed
+i: Mrs Alder; Mr Boone; Ms Carter; Mr Dhillon; Mrs Egan; Mr Ferro; Ms Grant; Mrs Hale; Mr Ito; Ms Jarvis; Mr Kemp; Mrs Lowe
+
+@Bakeplan|Tomorrow's bake, decided today|Bake/Bakes|board
+f: Baker:p; Bake date:d; Oven:s=Deck,Rack,Pastry,Stone; Trays:n1-24
+s: Ordered,Mixing,Proving,Baked
+i: Country sourdough; Butter croissants; Rye tin; Cardamom buns; Focaccia; Baguettes; Seeded rolls; Cinnamon knots; Brioche; Pain au chocolat; Bagels; Fruit loaf
+
+@Rentadesk|Coworking members and rooms|Room booking/Room bookings|calendar
+f: Member:p; Date:d; Room:s=Booth,Huddle,Studio,Boardroom; Credits:n1-12
+s: Requested,Booked,In use,Billed
+i: Investor call; Design crit; Interview loop; Podcast record; Workshop; Client pitch; Team sync; Photo session; Focus block; Training; Board prep; Demo day rehearsal
+
+@Signalboard|Outages told honestly|Incident/Incidents|timeline
+f: Responder:p; Started:d; Service:s=Website,API,Payments,Email; Minutes down:n2-240
+s: Investigating,Identified,Monitoring,Resolved
+i: Slow checkout; Login errors; Delayed emails; Image uploads failing; API timeouts; Search stale; Webhook backlog; Database failover; DNS wobble; Export queue stuck; Mobile push delay; Payment retries

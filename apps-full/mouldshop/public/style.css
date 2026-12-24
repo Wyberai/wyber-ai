@@ -1,0 +1,11 @@
+/* Machine shop: steel grey, safety yellow, presses that clamp while running. */
+:root { --bg: #26292d; --card: #32363c; --ink: #f0f1f2; --soft: #a9afb8; --line: #4a5058; --accent: #ffcc00; --accent-ink: #241d00; --good: #6fe39a; --bad: #ff7a6b; --warn: #ffc247; --r: 3px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bahnschrift', 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #e8eaed; --card: #fff; --ink: #1c2024; --soft: #555d67; --line: #cbd0d7; --accent: #7a5d00; --accent-ink: #fff; --good: #116c39; --bad: #b32b1c; --warn: #7d5600; } }
+h1, h2 { font-family: var(--display); text-transform: uppercase; }
+.presses { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }
+.press { background: var(--card); border: 2px solid var(--line); border-top: 10px solid var(--line); padding: 1rem; display: grid; gap: .5rem; animation: bolt .5s cubic-bezier(.3,1.6,.5,1) both; } .press.on { border-top-color: var(--accent); }
+.platen { height: 66px; display: grid; place-items: center; border-inline: 14px solid var(--line); color: var(--soft); } .press.on .platen { border-inline-color: var(--accent); animation: clamp 3.2s ease-in-out infinite; }
+.meter { position: relative; background: var(--line); height: 22px; overflow: hidden; } .meter i { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(45deg, var(--accent) 0 8px, color-mix(in srgb, var(--accent) 70%, #000) 8px 16px); animation: feed 1.2s ease-out; } .meter.due i { background: var(--bad); }
+.meter span { position: relative; font-size: .75rem; padding-left: .4rem; line-height: 22px; background: color-mix(in srgb, var(--card) 80%, transparent); }
+.alarm { border: 3px solid var(--bad); }
+@keyframes bolt { from { translate: 0 -30px; opacity: 0; } } @keyframes clamp { 45%, 55% { border-inline-width: 40px; } } @keyframes feed { from { width: 0; } }

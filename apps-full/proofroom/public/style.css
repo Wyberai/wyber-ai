@@ -1,0 +1,13 @@
+/* Reading room: laid paper, oxblood cloth and gilt spines. */
+:root { --bg: #efe9dc; --card: #fbf7ec; --ink: #2a211c; --soft: #766a5e; --line: #d9ceb8; --accent: #7c2231; --accent-ink: #f8ead0; --good: #2f6b45; --bad: #a32a23; --warn: #835c00; --r: 3px; --font: Georgia, 'Times New Roman', serif; --display: 'Palatino Linotype', 'Book Antiqua', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17120f; --card: #231c17; --ink: #efe6d3; --soft: #ab9d89; --line: #3d3228; --accent: #d9a441; --accent-ink: #231603; --good: #85cc9d; --bad: #ff9186; --warn: #e8bd5e; } }
+h1, h2 { font-style: italic; }
+.pile { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.3rem; }
+.sheet { display: grid; gap: .4rem; justify-items: start; text-align: left; min-height: 170px; align-content: start; padding: 1.2rem; background: var(--card); box-shadow: 4px 4px 0 -1px var(--card), 4px 4px 0 0 var(--line), 8px 8px 0 -1px var(--card), 8px 8px 0 0 var(--line); animation: turn .45s both; transform-origin: left; }
+.sheet b { font: italic 700 1.2rem var(--display); }
+.shelf { display: flex; gap: 5px; align-items: flex-end; min-height: 40px; border-bottom: 10px solid var(--line); overflow-x: auto; padding: 0 .5rem; }
+.book { writing-mode: vertical-rl; width: 52px; flex: none; background: var(--accent); color: var(--accent-ink); border-radius: 4px 4px 0 0; box-shadow: inset 0 12px 0 -9px var(--accent-ink), inset 0 -12px 0 -9px var(--accent-ink); animation: rise .5s both; }
+.book:nth-child(3n+2) { background: #2f4858; color: #f2e7c9; } .book:nth-child(3n) { background: #54603a; color: #f4ecd0; }
+.spine { list-style: none; padding: 0; border-left: 3px solid var(--line); } .spine li { display: flex; gap: .7rem; align-items: center; padding: .35rem 0 .35rem 1rem; } .spine li.done { opacity: .6; text-decoration: line-through; } .spine li.late small { color: var(--bad); font-weight: 700; }
+blockquote { margin: 0; border-left: 3px solid var(--accent); padding-left: .8rem; }
+@keyframes turn { from { transform: rotateY(-55deg); opacity: 0; } }

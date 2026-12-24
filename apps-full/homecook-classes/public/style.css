@@ -1,0 +1,7 @@
+/* Terracotta kitchen, flour-white cards and steam off the pot. */
+:root { --bg: #fbf3ec; --card: #fffaf5; --ink: #38201a; --soft: #775d53; --line: #efddcf; --accent: #a63d1f; --accent-ink: #fff; --good: #2b6a38; --bad: #ac2633; --warn: #805100; --r: 18px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Sitka', 'Cambria', 'Georgia', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1e120e; --card: #2d1c16; --ink: #faeae1; --soft: #c9aa9d; --line: #4b3026; --accent: #ff9d74; --accent-ink: #481500; --good: #97d9a4; --bad: #ff8f97; --warn: #efbc57; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.2rem; text-align: center; }
+.pot { position: relative; height: 130px; width: 160px; margin: 0 auto; } .pot span { position: absolute; left: 45px; bottom: 0; font-size: 4rem; animation: simmer .6s ease-in-out infinite alternate; } .pot i { position: absolute; bottom: 66px; width: 10px; height: 30px; border-radius: 50%; background: var(--soft); opacity: 0; filter: blur(3px); animation: vapour 2.4s ease-out infinite; } .pot i:nth-of-type(1) { left: 62px; } .pot i:nth-of-type(2) { left: 80px; animation-delay: .8s; } .pot i:nth-of-type(3) { left: 98px; animation-delay: 1.6s; }
+.classes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+@keyframes simmer { to { rotate: 3deg; translate: 0 -2px; } } @keyframes vapour { 20% { opacity: .5; } to { translate: 8px -52px; opacity: 0; scale: 1.8; } }

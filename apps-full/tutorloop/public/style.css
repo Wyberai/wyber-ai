@@ -1,0 +1,11 @@
+/* Exercise book: ruled paper, blue ink and highlighter. */
+:root { --bg: #fdfcf5; --card: #fff; --ink: #1d2a57; --soft: #626c91; --line: #cfd9f0; --accent: #2849c9; --accent-ink: #fff; --good: #1c7a4c; --bad: #c22f3e; --warn: #875b00; --r: 9px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe Print', 'Comic Sans MS', cursive; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111527; --card: #1a2039; --ink: #e8ecff; --soft: #99a3cb; --line: #2c365c; --accent: #8ea6ff; --accent-ink: #0c1747; --good: #7bd7a4; --bad: #ff8e99; --warn: #edc064; } }
+body { background-image: repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px); }
+h1 { background: linear-gradient(transparent 58%, #ffe45c80 58% 92%, transparent 92%); display: inline-block; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(108px, 1fr)); gap: .5rem; overflow-x: auto; align-items: start; }
+.week section { display: grid; gap: .4rem; align-content: start; min-height: 130px; border-top: 3px solid var(--accent); padding-top: .3rem; }
+.lesson { display: grid; justify-items: start; text-align: left; transform: rotate(-.6deg); animation: stick .35s both; } .lesson:nth-child(even) { transform: rotate(.7deg); }
+.lesson.booked { background: var(--card); } .lesson.noted { border-color: var(--good); } .lesson.taught { border-color: var(--warn); } .lesson.cancelled { opacity: .45; text-decoration: line-through; } .lesson.missed, .lesson.late-cancel { border-color: var(--bad); }
+.nudge { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: 1rem; border-left: 6px solid #ffd633; }
+@keyframes stick { from { scale: 1.25; opacity: 0; } }

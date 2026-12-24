@@ -1,0 +1,109 @@
+@Kettle and Crumb|Tomorrow's loaves, reserved today|Bake/Bakes|gallery|Reserve
+f: Kind:s=Bread,Pastry,Cake,Savoury; Price:$3-34; Left:n1-30
+s: Fresh,Selling fast,Sold out
+i: Country sourdough; Cardamom knot; Almond croissant; Seeded rye; Olive focaccia; Plum galette; Sausage roll; Lemon loaf; Morning bun; Walnut bread; Carrot cake; Cheese twist
+
+@Bloomcart|Flowers that arrive looking cut today|Bouquet/Bouquets|gallery|Send
+f: Occasion:s=Birthday,Sympathy,Thanks,Just because; Price:$22-140; Stems:n8-40
+s: Available,Seasonal,Limited
+i: Morning Market; Quiet White; Wild Hedgerow; Peach Parade; Blue Hour; Garden Armful; Red Letter; Meadow Jar; Tulip Stack; Winter Berry; Sunny Side; Orchid Pot
+
+@Reelhouse|Pick a seat, skip the queue|Screening/Screenings|timeline|Book seat
+f: Genre:s=Drama,Comedy,Family,Documentary; Price:$6-18; Date:d; Seats left:n2-120
+s: On sale,Few left,Sold out
+i: The Long Ferry; Paper Lanterns; Small Hours; Harbour Lights; The Beekeeper; Northbound; Sunday Roast; Orbit Kids; Cold Spring; Night Bakery; Two Rivers; The Last Kiosk
+
+@Spindle Records|Crates worth digging|Record/Records|gallery|Add
+f: Genre:s=Jazz,Soul,Electronic,Folk; Price:$12-60; Year:n1962-2026
+s: New in,Used,Rare
+i: Tide Charts; Brass Garden; Night Tram; Hollow Pines; Satin Static; Kitchen Waltz; Copper Sky; Low Season; Glass Arcade; River Choir; Slow Motor; Paper Sun
+
+@Trailhead Rentals|Gear for the weekend, not forever|Kit/Gear|gallery|Rent
+f: Activity:s=Camping,Paddling,Climbing,Snow; Per day:$6-75; Available:n0-14
+s: Ready,Low,Out
+i: Two person tent; Down sleeping bag; Stand up paddleboard; Climbing harness; Snowshoes; Camp stove; Dry bag set; Kayak single; Bear canister; Headlamp pair; Trekking poles; Avalanche beacon
+
+@Plateful|Cooked at home nearby|Meal/Meals|gallery|Order
+f: Cuisine:s=South Indian,Levantine,West African,Italian; Price:$7-19; Portions:n1-20
+s: Cooking,Ready,Gone
+i: Lemon rice and poriyal; Chicken musakhan; Jollof with plantain; Lasagne al forno; Masala dosa box; Lentil soup and bread; Egusi stew; Aubergine parmigiana; Vegetable biryani; Fattoush bowl; Puff puff; Tiramisu jar
+
+@Barberline|Choose your chair and time|Service/Services|gallery|Book
+f: Barber:s=Ari,Bo,Cam,Dee; Price:$12-70; Minutes:n15-75
+s: Today,This week,Waitlist
+i: Skin fade; Scissor cut; Beard sculpt; Hot towel shave; Father and child; Buzz cut; Line up; Long hair trim; Grey blend; Head shave; Brow tidy; Full service
+
+@Studio Sweat|Claim your mat|Class/Classes|timeline|Book
+f: Style:s=Yoga,Spin,Barre,Strength; Price:$8-28; Date:d; Spots:n0-24
+s: Open,Filling,Waitlist
+i: Sunrise flow; Power spin; Barre basics; Deadlift clinic; Yin evening; Hill ride; Core express; Mobility hour; Prenatal flow; Box circuit; Saturday reformer; Breath and reset
+
+@Inkwell Books|A shop that remembers what you like|Book/Books|gallery|Add
+f: Shelf:s=Fiction,History,Cooking,Children; Price:$6-42; Pages:n32-720
+s: In store,Order in,Signed
+i: The Salt Orchard; Lighthouse Accounts; Weeknight Beans; Moss the Mole; A City in Maps; The Clockmaker's Niece; Bread Without Fuss; Six Winters; The Tin Boat; Roads of the Silk; Soup Season; Little Comet
+
+@Parklot|A space waiting for you|Space/Spaces|spaces|Reserve
+f: Zone:s=Covered,Open,EV,Accessible; Per day:$4-30; Level:n0-5
+s: Free,Held,Taken
+i: A01; A02; A03; A04; B01; B02; B03; B04; C01; C02; C03; C04
+
+@Fixly|A trusted pair of hands by Thursday|Job/Jobs|gallery|Request
+f: Trade:s=Handyman,Electric,Plumbing,Garden; From:$25-220; Response hours:n1-48
+s: Available,Busy,Booked out
+i: Hang a door; Mount a television; Clear the gutters; Fix a dripping tap; Assemble wardrobes; Replace a socket; Mow and edge; Seal a bathroom; Fit a smart lock; Patch plaster; Jet wash patio; Replace blinds
+
+@Sipcart|Coffee roasted this week|Coffee/Coffees|ranking|Add
+f: Roast:s=Light,Medium,Dark,Decaf; Price:$9-32; Cup score:n80-93
+s: Fresh,Resting,Last bags
+i: Huila Sunrise; Sidamo Bloom; Sumatra Night; Antigua Cocoa; Nyeri Berry; Minas Nut; Kona Cloud; Cajamarca Honey; Toraja Spice; Sleeper Decaf; Yirga Lemon; Marcala Plum
+
+@Gallerywall|Original prints from working artists|Print/Prints|gallery|Collect
+f: Medium:s=Screen,Riso,Lino,Giclee; Price:$18-260; Edition:n10-250
+s: Available,Low,Sold
+i: Harbour Cranes; Orange Tree; Night Swimmers; Tower Block Bloom; Fox at Dawn; Map of Rain; Blue Stairwell; Market Stripes; Two Herons; Paper Moon; Allotment; Tram Lines
+
+@Snoutbox|Treats and toys by the month|Box/Boxes|gallery|Subscribe
+f: Pet:s=Small dog,Big dog,Cat,Rabbit; Monthly:$12-48; Items:n3-9
+s: Open,Limited,Paused
+i: The Chewer; Puzzle Paws; Whisker Pack; Hay There; Senior Comfort; Puppy Start; Fish Feast; Outdoor Scout; Quiet Night; Big Fetch; Catnip Club; Nibble Garden
+
+@Courtside|Book the court, find a partner|Court/Courts|spaces|Book
+f: Sport:s=Padel,Tennis,Badminton,Squash; Per hour:$8-40; Floor:n1-3
+s: Open,Held,Booked
+i: Court 1; Court 2; Court 3; Court 4; Court 5; Court 6; Court 7; Court 8; Hall A; Hall B; Cage 1; Cage 2
+
+@Thread and Tide|Small runs, natural fibres|Garment/Garments|gallery|Add
+f: Type:s=Tops,Trousers,Outerwear,Knitwear; Price:$28-240; Units:n0-60
+s: In stock,Pre-order,Final run
+i: Linen boxy shirt; Canvas work jacket; Merino crew; Wide leg trouser; Organic tee; Waxed anorak; Ribbed cardigan; Corduroy overshirt; Pleated short; Fisherman jumper; Quilted vest; Drawstring pant
+
+@Sweetmargin|Cakes made to the hour|Cake/Cakes|gallery|Order
+f: Occasion:s=Birthday,Wedding,Office,Holiday; Price:$24-380; Serves:n6-80
+s: Bookable,Few dates,Full
+i: Brown butter sponge; Dark chocolate tier; Pistachio rose; Carrot and pecan; Lemon curd dome; Coffee walnut; Berry pavlova; Vanilla bean stack; Sticky toffee; Coconut lime; Cupcake dozen; Cheesecake ring
+
+@Gymkit Outlet|Refurbished weights, tested|Item/Items|ranking|Buy
+f: Group:s=Free weights,Machines,Cardio,Storage; Price:$15-1900; Condition score:n60-99
+s: Listed,Reserved,Sold
+i: Rubber plates 100kg; Adjustable bench; Rowing machine; Squat rack; Air bike; Kettlebell set; Cable tower; Dumbbell pair 30; Spin bike; Sled; Barbell 20kg; Plate tree
+
+@Harbour Catch|Off the boat this morning|Catch/Catch|gallery|Reserve
+f: Type:s=White fish,Oily fish,Shellfish,Smoked; Per kilo:$7-48; Kilos left:n1-40
+s: Landed,Limited,Tomorrow
+i: Line caught bass; Cornish mackerel; Brown crab; Smoked haddock; Hand dived scallops; Hake fillet; Sardines; Mussels net; Lemon sole; Hot smoked trout; Langoustine; Gurnard
+
+@Plantparent|Houseplants with honest light advice|Plant/Plants|gallery|Adopt
+f: Light:s=Low,Medium,Bright,Full sun; Price:$6-85; Height:n10-160
+s: In stock,Few,Out
+i: Snake plant; Monstera; Pilea; Calathea; Fiddle leaf fig; ZZ plant; String of pearls; Parlour palm; Aloe; Pothos; Rubber plant; Olive tree
+
+@Quizcircuit|Find tonight's quiz table|Quiz night/Quiz nights|calendar|Join
+f: Theme:s=General,Music,Film,Sport; Entry:$2-10; Date:d; Tables:n2-20
+s: Booking,Nearly full,Full
+i: The Anchor; Brew Lab; Station Tap; The Fox; Library Bar; Cricket Club; Vine Cellar; Old Forge; Canal House; The Bell; Union Rooms; Seaview
+
+@Swaprack|Trade clothes, not money|Listing/Listings|gallery|Offer swap
+f: Size:s=XS,S,M,L; Credits:n1-30; Worn:n0-20
+s: Listed,Offered,Swapped
+i: Denim chore coat; Floral midi; Wool blazer; Band tee; Trail runners; Silk scarf; Rain mac; Cargo trousers; Knit vest; Leather satchel; Party top; Winter boots

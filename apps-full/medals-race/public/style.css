@@ -1,0 +1,6 @@
+/* Red running track, lane lines, a medal at the end. */
+:root { --bg: #f8f4f2; --card: #fff; --ink: #2b1a16; --soft: #67524d; --line: #ecdfda; --accent: #b0361c; --accent-ink: #fff; --good: #23683b; --bad: #a92b2b; --warn: #785000; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Franklin Gothic Medium', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #150f0d; --card: #241a17; --ink: #f8ece8; --soft: #c2a9a2; --line: #43312b; --accent: #ff8a6b; --accent-ink: #481204; --good: #9bd8a8; --bad: #ff9490; --warn: #eabc4c; } }
+.track { position: relative; height: 72px; border-radius: var(--r); background: repeating-linear-gradient(0deg, #c04a2c 0 22px, #fff 22px 24px); overflow: hidden; } .track span { position: absolute; top: 12px; font-size: 2.1rem; transform: scaleX(-1); animation: race 4.5s cubic-bezier(.4,0,.6,1) infinite; } .track b { position: absolute; right: 10px; top: 18px; font-size: 1.9rem; }
+.week.underway { border-color: var(--accent); border-width: 2px; } .week.ahead { opacity: .7; }
+@keyframes race { from { left: -12%; } to { left: 82%; } }

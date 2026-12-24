@@ -1,0 +1,11 @@
+/* Calm help desk: teal on soft slate, rounded, conversation bubbles. */
+:root { --bg: #f1f6f7; --card: #fff; --ink: #0f2a30; --soft: #597178; --line: #d5e3e6; --accent: #0a7c86; --accent-ink: #fff; --good: #17794c; --bad: #b42332; --warn: #955f00; --r: 12px; --font: ui-rounded, 'Segoe UI', system-ui, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c1719; --card: #132427; --ink: #e4f3f5; --soft: #8fabb0; --line: #24393d; --accent: #4fd1db; --accent-ink: #042528; --good: #6edca6; --bad: #ff8f9a; --warn: #ffc56b; } }
+.side nav { background: var(--card); }
+.thread { display: grid; gap: .6rem; }
+.msg { border: 1px solid var(--line); background: var(--card); border-radius: 16px 16px 16px 4px; padding: .6rem .8rem; max-width: 90%; animation: rise .3s both; white-space: pre-wrap; }
+.msg.agent { justify-self: end; border-radius: 16px 16px 4px 16px; background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+.msg.note { justify-self: stretch; max-width: none; border-style: dashed; border-color: var(--warn); }
+.article { display: block; text-align: left; width: 100%; padding: .9rem 1rem; border-radius: 16px; }
+.stars button { font-size: 1.5rem; line-height: 1; }
+.hero { text-align: center; display: grid; gap: .8rem; }

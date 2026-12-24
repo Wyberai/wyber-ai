@@ -1,0 +1,14 @@
+/* Under water: deep blue with caustic light and water that sits in each card. */
+:root { --bg: #04202e; --card: #0a3143; --ink: #e3f7ff; --soft: #8ab8ca; --line: #17495f; --accent: #2fd6c4; --accent-ink: #00302b; --good: #67e8a4; --bad: #ff7d86; --warn: #ffcb63; --r: 20px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Light', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #e6f6fb; --card: #fff; --ink: #06293a; --soft: #4f7687; --line: #c4e2ee; --accent: #007d8c; --accent-ink: #fff; --good: #14754b; --bad: #c0283c; --warn: #885700; } }
+.tanks { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.tank { --water: var(--accent); position: relative; overflow: hidden; display: grid; gap: .7rem; text-align: left; padding: 1.1rem; min-height: 180px; align-content: start; }
+.tank::after { content: ''; position: absolute; left: -50%; width: 200%; height: 200%; bottom: -176%; border-radius: 45%; background: var(--water); opacity: .28; animation: swell 9s linear infinite; }
+.tank.due, .tank.retest, .tank.adjusting { --water: var(--warn); } .tank.closed { --water: var(--bad); border-color: var(--bad); }
+.tank > * { position: relative; z-index: 1; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; } .chips span { display: grid; border: 1px solid var(--line); border-radius: 10px; padding: .25rem .6rem; } .chips small { color: var(--soft); } .chips .in { border-color: var(--good); } .chips .out { border-color: var(--bad); color: var(--bad); }
+.trend { width: 100%; height: 60px; } .trend .band { fill: var(--good); opacity: .18; } .trend polyline { fill: none; stroke: var(--accent); stroke-width: 2; } .trend circle { fill: var(--accent); } .trend circle.out { fill: var(--bad); }
+.todo { list-style: none; padding: 0; } .todo li { display: flex; justify-content: space-between; gap: .6rem; padding: .4rem 0; border-bottom: 1px solid var(--line); }
+.board { text-align: center; } .board .chips { justify-content: center; }
+.sign { font: 3.5rem var(--display); border-radius: 30px; padding: 1.5rem; color: #06131a; } .sign.open { background: var(--good); } .sign.shut { background: var(--bad); }
+@keyframes swell { to { transform: rotate(1turn); } }

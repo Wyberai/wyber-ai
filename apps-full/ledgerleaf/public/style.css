@@ -1,0 +1,12 @@
+/* Paper ledger: leaf green on warm paper, ruled tables, budget jars that fill. */
+:root { --bg: #f6f3ea; --card: #fffdf6; --ink: #22301f; --soft: #6c7563; --line: #dcd6c2; --accent: #3f6b2f; --accent-ink: #fff; --good: #3f6b2f; --bad: #b03a26; --warn: #95600a; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: Constantia, Cambria, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #131711; --card: #1b2117; --ink: #e9eee0; --soft: #99a38d; --line: #333c2b; --accent: #a5d67f; --accent-ink: #13240a; --good: #a5d67f; --bad: #ff8b76; --warn: #f2b95c; } }
+td { border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.big { font: 700 2.4rem var(--display); }
+.receipt { max-width: 100%; border: 1px solid var(--line); border-radius: var(--r); }
+.jars { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .8rem; }
+.jar { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; min-height: 170px; border-radius: 6px 6px 28px 28px; padding: .9rem; }
+.jar i { position: absolute; inset: auto 0 0 0; background: color-mix(in srgb, var(--accent) 24%, transparent); animation: fill 1s cubic-bezier(.2,.8,.2,1) both; }
+.jar.over i { background: color-mix(in srgb, var(--bad) 30%, transparent); }
+.jar b, .jar span { position: relative; }
+@keyframes fill { from { height: 0; } }

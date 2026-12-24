@@ -1,0 +1,8 @@
+/* Seed-packet paper, soil lines and vegetables that sprout. */
+:root { --bg: #f3edda; --card: #fffaea; --ink: #2b2a14; --soft: #6b6744; --line: #ddd3a9; --accent: #4f6b12; --accent-ink: #fff; --good: #33691e; --bad: #a83a22; --warn: #855300; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bookman Old Style', 'Georgia', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17180d; --card: #232516; --ink: #f3f0d8; --soft: #b0ac83; --line: #3d4024; --accent: #b4d455; --accent-ink: #212a02; --good: #a5d46a; --bad: #ff9277; --warn: #eebc55; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3rem; text-align: center; }
+.bed { display: flex; flex-wrap: wrap; gap: .5rem; padding: 1rem .6rem .7rem; border-bottom: 10px solid #6b4a2b; } .veg { padding: .35rem .8rem; border-radius: 40% 40% 50% 50% / 55% 55% 45% 45%; background: hsl(var(--h) 55% 34%); color: #fff; transform-origin: bottom; animation: sprout .8s cubic-bezier(.2,1.7,.4,1) both; animation-delay: calc(var(--i) * .12s); }
+.ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; align-items: end; }
+.rung { display: grid; gap: .3rem; justify-items: start; background: var(--card); border: 2px solid var(--line); padding: 1rem; padding-top: calc(1rem + var(--i) * 26px); animation: climb .6s ease-out both; animation-delay: calc(var(--i) * .18s); }
+@keyframes sprout { from { scale: .2 0; opacity: 0; } } @keyframes climb { from { translate: 0 40px; opacity: 0; } }

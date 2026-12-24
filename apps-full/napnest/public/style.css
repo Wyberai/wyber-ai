@@ -1,0 +1,7 @@
+/* Soft night indigo, warm milk and drifting z's. */
+:root { --bg: #f5f1fa; --card: #fffdf8; --ink: #27214a; --soft: #625c85; --line: #e6dff0; --accent: #4b42a8; --accent-ink: #fff; --good: #256a43; --bad: #a62f49; --warn: #755200; --r: 22px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Comic Sans MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e0c1c; --card: #1a1730; --ink: #ebe8fa; --soft: #a9a3cc; --line: #2f2a52; --accent: #ffd48a; --accent-ink: #3b2600; --good: #98d8ac; --bad: #ff93a8; --warn: #e9bb58; } }
+.sky { position: relative; height: 104px; border-radius: var(--r); overflow: hidden; background: linear-gradient(#bfe3ff, #fff1d6); transition: background 1s; } .sky.night { background: linear-gradient(#191746, #463c86); }
+.sky span { position: absolute; left: 44%; top: 26px; font-size: 2.8rem; animation: bob 4s ease-in-out infinite alternate; } .sky i { position: absolute; left: 60%; top: 46px; color: #fff; font-style: normal; font-weight: 700; opacity: 0; animation: zz 3s ease-out infinite; } .sky i:nth-of-type(2) { animation-delay: 1s; } .sky i:nth-of-type(3) { animation-delay: 2s; }
+.row.big button { flex: 1; min-height: 58px !important; font-size: 1.1rem; }
+@keyframes bob { to { translate: 0 -10px; } } @keyframes zz { 20% { opacity: 1; } to { translate: 40px -40px; opacity: 0; scale: 1.6; } }

@@ -101,6 +101,7 @@ export default function GalleryPage() {
             {apps.length > 0 ? `${apps.length}` : ''} free, ready-to-use apps
           </h1>
           <p style={{ fontSize: 15, color: 'var(--app-text-3)', maxWidth: 500 }}>Every app here is free to load — 0 credits. Click one to open it instantly, or go to the dashboard and describe something completely custom — AI builds it from scratch in minutes.</p>
+          <p style={{ fontSize: 15, marginTop: 10 }}><a href="/gallery/apps" style={{ color: 'var(--app-text)', fontWeight: 700 }}>New: ready-made apps with live previews →</a></p>
         </div>
 
         {/* Search + Sort bar */}

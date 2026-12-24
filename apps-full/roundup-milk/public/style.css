@@ -1,0 +1,5 @@
+/* Cream bottles clinking in a blue crate. */
+:root { --bg: #eef5fb; --card: #fffdf6; --ink: #102a44; --soft: #4c6580; --line: #d5e3f0; --accent: #14579e; --accent-ink: #fff; --good: #226a40; --bad: #a93038; --warn: #765100; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Rockwell', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #09131f; --card: #132436; --ink: #e8f2fc; --soft: #99b4ce; --line: #243d57; --accent: #ffe9a8; --accent-ink: #362800; --good: #97d8ab; --bad: #ff959a; --warn: #eabc55; } }
+.crate { display: flex; justify-content: center; align-items: flex-end; gap: 8px; height: 70px; border-bottom: 14px solid #1d63ad; border-radius: 0 0 8px 8px; } .crate i { width: 22px; height: 48px; border-radius: 6px 6px 4px 4px; background: linear-gradient(#e33 0 8px, #fbf8ee 8px); border: 1px solid #c9c4b0; animation: clink 1.6s ease-in-out calc(var(--i) * .13s) infinite; }
+@keyframes clink { 0%, 60%, 100% { translate: 0 0; rotate: 0deg; } 75% { translate: 0 -10px; rotate: 4deg; } }

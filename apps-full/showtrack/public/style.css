@@ -1,0 +1,6 @@
+/* Late-night navy with a flickering screen. */
+:root { --bg: #f3f3f8; --card: #fff; --ink: #191a2e; --soft: #555870; --line: #e1e2ee; --accent: #b1124a; --accent-ink: #fff; --good: #22693c; --bad: #aa2c38; --warn: #765000; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #07070f; --card: #141425; --ink: #ecedf8; --soft: #a6a8c4; --line: #2a2b44; --accent: #ff5f8f; --accent-ink: #47001a; --good: #98d9ab; --bad: #ff949b; --warn: #e9bc53; } }
+.screen { width: 190px; height: 106px; margin: 6px auto; border: 6px solid #2a2b3c; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(120deg, #24307a, #7a2469, #1c6a72); background-size: 300% 300%; animation: flick 7s ease infinite; box-shadow: 0 0 40px #7a246955; } .screen span { color: #fff; font-size: 2rem; }
+.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--accent); transition: width .6s; }
+@keyframes flick { 25% { background-position: 80% 20%; filter: brightness(1.15); } 50% { background-position: 100% 100%; } 75% { background-position: 10% 80%; filter: brightness(.85); } }

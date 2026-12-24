@@ -1,0 +1,9 @@
+/* Parchment and ink; a glass jar that fills with coloured marbles. */
+:root { --bg: #f7f2e7; --card: #fffdf7; --ink: #2b2620; --soft: #6b6153; --line: #e7ddc8; --accent: #2f4f8a; --accent-ink: #fff; --good: #2b6738; --bad: #a93230; --warn: #765000; --r: 8px; --font: Georgia, 'Segoe UI', serif; --display: 'Palatino Linotype', Palatino, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #171410; --card: #24201a; --ink: #f2ecdf; --soft: #b9ad98; --line: #40382c; --accent: #a5bdf5; --accent-ink: #0e2250; --good: #9cd8a4; --bad: #ff958d; --warn: #eabc4f; } }
+.jar { width: 150px; min-height: 150px; margin: 8px auto 0; border: 3px solid var(--soft); border-top: 9px solid var(--soft); border-radius: 14px 14px 36px 36px; display: flex; flex-wrap: wrap-reverse; align-content: flex-start; gap: 3px; padding: 8px; }
+.jar i { width: 17px; height: 17px; border-radius: 50%; box-shadow: inset -3px -3px 5px #0004; } .jar .new { animation: plink .8s cubic-bezier(.3,1.6,.5,1); }
+.m1 { background: #5d7290; } .m2 { background: #8c9bb0; } .m3 { background: #7fb38a; } .m4 { background: #e9b44c; } .m5 { background: #df6d8b; }
+.centre { text-align: center; } .faces button { font-size: 1.4rem; flex: 1; } textarea { width: 100%; }
+.slip { rotate: -.5deg; } .slip:nth-child(even) { rotate: .5deg; } .shake:active { animation: rattle .3s; }
+@keyframes plink { from { translate: 0 -120px; opacity: 0; } } @keyframes rattle { 25% { rotate: -5deg; } 75% { rotate: 5deg; } }

@@ -1,0 +1,12 @@
+/* Loading bay: concrete and safety orange, labelled bins. */
+:root { --bg: #e6e4df; --card: #fbfaf8; --ink: #1d1c1a; --soft: #66625b; --line: #cbc7bd; --accent: #c2410c; --accent-ink: #fff; --good: #24723f; --bad: #b4231f; --warn: #8a5a00; --r: 7px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Arial Black', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #151412; --card: #211f1c; --ink: #edebe6; --soft: #a19c92; --line: #38342e; --accent: #fb923c; --accent-ink: #2a1203; --good: #6fd68f; --bad: #ff8a80; --warn: #f2bd58; } }
+.scanner { background: var(--card); border: 2px solid var(--ink); border-radius: var(--r); padding: 1rem; background-image: repeating-linear-gradient(135deg, var(--accent) 0 12px, var(--ink) 12px 24px); background-size: 100% 7px; background-repeat: no-repeat; padding-top: 1.3rem; }
+.scanner input { font-family: Consolas, monospace; font-size: 1.05rem; }
+.scan-result { font-weight: 700; min-height: 1.2em; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .8rem; }
+.bin { display: grid; gap: .3rem; justify-items: start; text-align: left; border-top: 8px solid var(--good); padding: .9rem; animation: rise .35s both; }
+.bin.out, .bin.reserved { border-top-color: var(--warn); } .bin.late, .bin.in-repair { border-top-color: var(--bad); }
+.bin code { background: var(--ink); color: var(--card); padding: .1rem .4rem; border-radius: 3px; letter-spacing: .08em; }
+.scroll { overflow-x: auto; } .plan td, .plan th { border: 1px solid var(--line); text-align: center; min-width: 2rem; } .plan td:first-child { text-align: left; white-space: nowrap; }
+.plan td.held { background: color-mix(in srgb, var(--warn) 35%, transparent); } .plan td.out { background: var(--accent); color: var(--accent-ink); } .plan td.fix { background: repeating-linear-gradient(45deg, var(--line) 0 4px, transparent 4px 8px); }

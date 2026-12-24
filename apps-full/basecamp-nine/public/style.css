@@ -1,0 +1,10 @@
+/* High camp at dawn: slate sky, snow cards and an orange marker flag. */
+:root { --bg: #dfe6ee; --card: #fbfcfe; --ink: #172333; --soft: #566578; --line: #ccd6e2; --accent: #d1520f; --accent-ink: #fff; --good: #156c4a; --bad: #b32b35; --warn: #855700; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Arial Narrow', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d1420; --card: #172132; --ink: #e8eff8; --soft: #93a4bb; --line: #2b3a52; --accent: #ff8a3d; --accent-ink: #311100; --good: #6dd5a6; --bad: #ff8a93; --warn: #eec061; } }
+body { background-image: linear-gradient(180deg, color-mix(in srgb, #f2a65a 22%, transparent), transparent 300px); background-repeat: no-repeat; }
+h1, h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; }
+.range { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.peak { display: grid; gap: .5rem; text-align: left; white-space: normal; clip-path: polygon(0 16px, 50% 0, 100% 16px, 100% 100%, 0 100%); padding-top: 1.6rem; animation: climb .6s both; }
+.ridge { display: flex; align-items: flex-end; gap: 3px; height: 44px; }
+.ridge i { flex: 1; min-width: 4px; background: var(--line); clip-path: polygon(50% 0, 100% 100%, 0 100%); } .ridge i.on { background: var(--ink); } .ridge i.held { background: var(--soft); } .ridge i.flag { outline: 2px solid var(--accent); clip-path: none; }
+@keyframes climb { from { translate: 0 30px; opacity: 0; } }

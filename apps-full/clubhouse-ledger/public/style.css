@@ -1,0 +1,8 @@
+/* The old club ledger: ruled cream paper, pavilion green and brass. */
+:root { --bg: #16301f; --card: #f6f0dc; --ink: #22301f; --soft: #5c6450; --line: #d6ccac; --accent: #7a5a10; --accent-ink: #fff; --good: #1f6134; --bad: #99271c; --warn: #7d5200; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Palatino Linotype', 'Book Antiqua', Georgia, serif; }
+body { color: #f3edd6; } .card, table, dialog, input, select { color: var(--ink); } body .muted, body .page > p { color: #cfc9ad; }
+h1, h2 { font-family: var(--display); } .card h2 { color: var(--ink); }
+table { background: repeating-linear-gradient(var(--card) 0 43px, #9fb7c955 43px 44px); border-radius: var(--r); box-shadow: inset 46px 0 0 -44px #b8493f88; } tbody tr { animation: ink .7s ease-out both; }
+.stats .card { border-top: 4px double var(--accent); animation: turn .8s cubic-bezier(.2,.8,.3,1) both; transform-origin: left; }
+.balance { font: 700 2.2rem var(--display); } .line { display: flex; justify-content: space-between; align-items: center; } .line input { width: 80px; }
+@keyframes ink { from { opacity: 0; filter: blur(3px); } } @keyframes turn { from { transform: perspective(700px) rotateY(-70deg); opacity: 0; } }

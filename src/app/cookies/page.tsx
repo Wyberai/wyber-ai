@@ -37,14 +37,35 @@ const COOKIES = [
     duration: 'Session',
     provider: 'Vercel',
   },
+  {
+    name: '_ga, _ga_*',
+    type: 'Analytics',
+    purpose: 'Google Analytics, to count visits and pages. Only if you accept.',
+    duration: 'Up to 2 years',
+    provider: 'Google',
+  },
+  {
+    name: '_fbp, _fbc',
+    type: 'Advertising',
+    purpose: 'Meta Pixel, to measure adverts. Only if you accept.',
+    duration: 'Up to 90 days',
+    provider: 'Meta',
+  },
+  {
+    name: '_rdt_uuid',
+    type: 'Advertising',
+    purpose: 'Reddit Pixel, to measure adverts. Only if you accept.',
+    duration: 'Up to 90 days',
+    provider: 'Reddit',
+  },
 ];
 
 const SECTIONS = [
   ['What are cookies?', 'Cookies are small text files stored on your device when you visit a website. They help websites remember information about your visit — like whether you\'re signed in, your preferences, and how you use the site.'],
-  ['What cookies do we use?', 'WyberAi uses only essential and functional cookies. We do not use advertising cookies, tracking cookies, or third-party analytics cookies. We do not sell data to advertisers.'],
+  ['What cookies do we use?', 'Essential and functional cookies are always on. Analytics and advertising cookies from Google Analytics, Meta and Reddit are set only if you accept them in the cookie banner. We do not sell your data.'],
   ['Essential cookies', 'These cookies are required for WyberAi to function. They enable core features like authentication and security. You cannot opt out of essential cookies while using the service.'],
   ['Functional cookies', 'These cookies remember your preferences (like dark/light mode) to improve your experience. They are not strictly necessary but make the product more comfortable to use.'],
-  ['Third-party cookies', 'We use Supabase for authentication and Vercel for hosting. These services may set their own cookies necessary for their operation. We do not use Google Analytics, Facebook Pixel, or any advertising network cookies.'],
+  ['Third-party cookies', 'We use Supabase for authentication and Vercel for hosting. These services may set their own cookies necessary for their operation. If you accept, Google Analytics, the Meta Pixel and the Reddit Pixel load and set their own cookies, which tell us and them which pages were visited and whether an advert led to a sign-up. Separately from cookies, when you sign up, buy or book a call, our server may report that event to Meta with your email address in hashed form, to measure our adverts.'],
   ['How to control cookies', 'You can control cookies through the cookie consent banner shown on your first visit. You can also clear cookies through your browser settings at any time. Note that clearing essential cookies will sign you out of your account.'],
   ['Changes to this policy', 'We may update this cookie policy from time to time. We will notify you of significant changes via email or a notice on the site.'],
   ['Contact', 'Questions about cookies? Email us at hello@wyberai.com · SignalPulse Technologies · Wyoming, USA'],
@@ -68,7 +89,7 @@ export default function CookiePolicyPage() {
       <div style={S.content}>
         <div style={S.tag}>Legal</div>
         <h1 style={S.h1}>Cookie Policy</h1>
-        <p style={S.meta}>Last updated: May 2026 · WyberAi · wyberai.com</p>
+        <p style={S.meta}>Last updated: December 2026 · WyberAi · wyberai.com</p>
 
         {SECTIONS.map(([title, body]) => (
           <div key={title as string} style={S.section}>

@@ -1,0 +1,9 @@
+/* A bookcase: ink blue paper, spines on an oak shelf, one pulled out to look. */
+:root { --bg: #f5f0e4; --card: #fffdf6; --ink: #182544; --soft: #56607a; --line: #ddd3bd; --accent: #7a1f2b; --accent-ink: #fff; --good: #24663f; --bad: #a3202d; --warn: #855300; --r: 4px; --font: 'Cambria', Georgia, serif; --display: 'Garamond', 'Palatino Linotype', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #11151f; --card: #1b2130; --ink: #efe8d6; --soft: #a9aec0; --line: #333c52; --accent: #e5b45c; --accent-ink: #2a1a00; --good: #8fd3a4; --bad: #ff8d93; --warn: #ecbd60; } }
+h1, h2 { font-family: var(--display); font-weight: 500; } h1 { font-size: 3rem; font-style: italic; }
+.bookcase { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; row-gap: 26px; border-bottom: 14px solid #7b5630; padding: 0 8px; }
+.spine { width: 58px; padding: 10px 4px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; border: 0; border-radius: 3px 3px 0 0; color: #fff; white-space: normal; background: linear-gradient(90deg, #0005, transparent 18% 80%, #0006), hsl(var(--h) 45% 34%); box-shadow: inset 0 14px 0 -10px #e8c97a, inset 0 -14px 0 -10px #e8c97a; transform-origin: bottom; animation: shelve .5s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i) * .05s); transition: translate .25s, rotate .25s; }
+.spine b { writing-mode: vertical-rl; font: 600 .92rem/1.15 var(--display); max-height: 70%; overflow: hidden; } .spine small { font-size: .62rem; text-align: center; } .spine i { font-style: normal; }
+.spine:hover, .spine:focus-visible { translate: 0 -18px; rotate: -3deg; }
+@keyframes shelve { from { rotate: 14deg; translate: 0 -30px; opacity: 0; } }

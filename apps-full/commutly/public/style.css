@@ -1,0 +1,6 @@
+/* Departure board amber on charcoal, a bus on its way. */
+:root { --bg: #f2f2ee; --card: #fff; --ink: #1c1d1f; --soft: #5b5e63; --line: #e0e0da; --accent: #8a4b00; --accent-ink: #fff; --good: #226a39; --bad: #ab2c2c; --warn: #765000; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Consolas', ui-monospace, monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e0f10; --card: #191b1d; --ink: #f0f0ea; --soft: #a5a8ab; --line: #303336; --accent: #ffb000; --accent-ink: #2e1d00; --good: #98d8a3; --bad: #ff928d; --warn: #ebbc50; } }
+.board { font: 700 3rem var(--display); letter-spacing: .08em; background: #111; color: #ffb000; border-radius: var(--r); text-align: center; margin: .4rem 0; animation: flip .5s ease-out; }
+.road { position: relative; height: 62px; overflow: hidden; border-bottom: 4px solid var(--ink); background: repeating-linear-gradient(90deg, var(--soft) 0 16px, #0000 16px 34px) bottom 8px left 0 / 100% 3px no-repeat; } .road span { position: absolute; bottom: 4px; font-size: 2.3rem; scale: -1 1; animation: drive 5s linear infinite; }
+@keyframes drive { from { left: -50px; } to { left: 100%; } } @keyframes flip { from { transform: rotateX(90deg); } }

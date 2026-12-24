@@ -1,0 +1,8 @@
+/* Wool cream, heather purple and needles that click together. */
+:root { --bg: #f7f3ee; --card: #fffcf8; --ink: #34253a; --soft: #716075; --line: #e8dde4; --accent: #713b77; --accent-ink: #fff; --good: #2a6940; --bad: #ac2b3c; --warn: #7f5200; --r: 20px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Constantia', 'Georgia', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1a1320; --card: #281d30; --ink: #f6ecf6; --soft: #bfa9c2; --line: #43314d; --accent: #e0a8e8; --accent-ink: #3b0f43; --good: #97d9ab; --bad: #ff919c; --warn: #efbc59; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.2rem; text-align: center; }
+.needles { position: relative; width: 160px; height: 110px; margin: 0 auto; } .needles i { position: absolute; left: 30px; top: 40px; width: 110px; height: 7px; border-radius: 4px; background: #b98c55; rotate: 28deg; animation: click 1.2s ease-in-out infinite alternate; } .needles i:nth-of-type(2) { left: 22px; rotate: -28deg; animation-direction: alternate-reverse; } .needles span { position: absolute; left: 56px; bottom: 0; font-size: 3rem; }
+.patterns { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .swatch { display: inline-flex; align-items: center; gap: .4rem; } .swatch::before { content: ''; width: 20px; height: 20px; border-radius: 50%; background: var(--c); border: 1px solid var(--line); }
+.knit { height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; } .knit b { display: block; height: 100%; background-image: repeating-linear-gradient(60deg, #ffffff44 0 4px, #0000 4px 9px); }
+@keyframes click { from { translate: -5px 0; } to { translate: 6px -4px; } }

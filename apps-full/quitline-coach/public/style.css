@@ -1,0 +1,8 @@
+/* Clear morning air: a sun coming up over a calm teal. */
+:root { --bg: #eff7f5; --card: #fff; --ink: #10302c; --soft: #49675f; --line: #d8ebe6; --accent: #00695a; --accent-ink: #fff; --good: #1f6a3c; --bad: #a93028; --warn: #765000; --r: 22px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Semibold', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #081715; --card: #112724; --ink: #e5f5f1; --soft: #93bab1; --line: #21403b; --accent: #62dcc6; --accent-ink: #003730; --good: #98d9ac; --bad: #ff958c; --warn: #e9bd53; } }
+.dawn { height: 90px; overflow: hidden; border-radius: var(--r); background: linear-gradient(#9fd4e8, #fde6b8); position: relative; } .dawn span { position: absolute; left: 50%; bottom: -34px; width: 68px; height: 68px; margin-left: -34px; border-radius: 50%; background: #ffb52e; box-shadow: 0 0 40px 14px #ffd27599; animation: rise 3s ease-out both; }
+.lungs { width: 120px; height: 120px; margin: 20px auto; border-radius: 50%; background: var(--accent); animation: inhale 10s ease-in-out infinite; }
+.huge { font: 700 4.2rem var(--display); text-align: center; margin: 0; } .centre { text-align: center; } .big { width: 100%; font-size: 1.3rem; padding: 18px; } .breathe-word { font-size: 1.5rem; margin: 0; }
+.dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; } .dots span { aspect-ratio: 1; border-radius: 50%; } .dots .held-firm { background: var(--good); } .dots .wobbled { background: var(--warn); } .dots .today { border: 2px solid var(--accent); }
+@keyframes rise { from { translate: 0 46px; } } @keyframes inhale { 0% { scale: .55; } 40% { scale: 1.1; } 100% { scale: .55; } }

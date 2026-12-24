@@ -1,0 +1,15 @@
+/* Cutting room: charcoal, tally red and film strips with sprocket holes. */
+:root { --bg: #121212; --card: #1d1d1f; --ink: #f4f4f2; --soft: #999a9e; --line: #333336; --accent: #ff3d3d; --accent-ink: #fff; --good: #55d68b; --bad: #ff6b6b; --warn: #ffc24d; --r: 4px; --font: 'Segoe UI', system-ui, sans-serif; --display: Impact, 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f4f3f1; --card: #fff; --ink: #161616; --soft: #63646a; --line: #dedcd8; --accent: #c71f1f; --good: #147546; --bad: #b81f1f; --warn: #855500; } }
+h1, h3 { font-family: var(--display); font-weight: 400; letter-spacing: .06em; text-transform: uppercase; }
+.strip { margin-bottom: 1rem; }
+.reel { display: flex; gap: 8px; overflow-x: auto; padding: 18px 10px; background: #000; border-radius: var(--r); position: relative;
+  background-image: repeating-linear-gradient(90deg, #444 0 9px, transparent 9px 21px), repeating-linear-gradient(90deg, #444 0 9px, transparent 9px 21px); background-size: 100% 7px; background-repeat: no-repeat; background-position: 0 5px, 0 calc(100% - 5px); min-height: 110px; }
+.reel > .muted { color: #888; align-self: center; }
+.frame { flex: 0 0 210px; display: grid; gap: .25rem; align-content: start; text-align: left; white-space: normal; background: var(--card); color: var(--ink); border-bottom: 3px solid var(--warn); animation: feed .5s both; } .frame.published { border-bottom-color: var(--good); } .frame.idea { border-bottom-color: var(--line); } .frame small { color: var(--soft); }
+.shots { list-style: none; padding: 0; }
+.prompter { background: #000; color: #fff; border: 0; width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; }
+.glass { height: 85vh; overflow: hidden; position: relative; }
+.roll { font: 600 2.6rem/1.5 var(--font); max-width: 22ch; margin: 0 auto; white-space: pre-wrap; animation: prompt linear forwards; } .roll.paused { animation-play-state: paused; }
+@keyframes prompt { from { transform: translateY(70vh); } to { transform: translateY(-100%); } }
+@keyframes feed { from { translate: 40px 0; opacity: 0; } }

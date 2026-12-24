@@ -1,0 +1,10 @@
+/* Terracotta, leaves that unfurl and a room that brightens with the light. */
+:root { --bg: #f4f1e6; --card: #fffdf6; --ink: #1f2d1d; --soft: #5a6a55; --line: #ddd8c2; --accent: #2f6b3a; --accent-ink: #fff; --good: #2a6a35; --bad: #a9382b; --warn: #855600; --r: 18px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Georgia', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111a12; --card: #1a261b; --ink: #edf3e6; --soft: #a7b8a1; --line: #2e4030; --accent: #9bd86a; --accent-ink: #14280a; --good: #93da92; --bad: #ff8f80; --warn: #eabe5c; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 2.8rem; }
+.room { display: flex; flex-wrap: wrap; gap: .5rem; padding: 1.4rem; border-radius: var(--r); transition: background .8s; background: linear-gradient(100deg, #3c4636, #3c4636); } .room button { background: #fffdf6; color: #1f2d1d; } .room button.primary { background: var(--accent); color: var(--accent-ink); }
+.room.l1 { background: linear-gradient(100deg, #56664a, #8c9a6b); } .room.l2 { background: linear-gradient(100deg, #9db276, #eee6b4); } .room.l3 { background: linear-gradient(100deg, #f3c85a, #fff3bd); }
+.bench { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .no { opacity: .55; filter: saturate(.3); }
+.pot { position: relative; height: 130px; } .pot b { position: absolute; bottom: 0; left: calc(50% - 30px); width: 60px; height: 48px; background: linear-gradient(#c96f45 0 10px, #b45c36 10px); clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%); }
+.pot i { position: absolute; bottom: 40px; left: 50%; width: 28px; height: calc(56px + var(--i) * 0px + var(--n) * 6px); border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #6fae4a, #27632f); transform-origin: bottom left; rotate: calc((var(--n) - 2) * 30deg - 20deg); animation: unfurl 1.1s cubic-bezier(.2,1.4,.4,1) both, breeze 4s ease-in-out infinite; animation-delay: calc(var(--n) * .1s), calc(var(--n) * .3s + 1.2s); }
+@keyframes unfurl { from { scale: 0; } } @keyframes breeze { 50% { translate: 0 -2px; transform: rotate(4deg); } }

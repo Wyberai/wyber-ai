@@ -1,0 +1,20 @@
+/* Backstage: black box, gaffer-tape yellow, a big GO. */
+:root { --bg: #0d0d0f; --card: #17171b; --ink: #f2f2ee; --soft: #9a9aa3; --line: #2c2c33; --accent: #ffd60a; --accent-ink: #171300; --good: #4ade80; --bad: #ff5d5d; --warn: #ffae42; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: Impact, 'Arial Narrow', sans-serif; }
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 1.2rem; align-items: center; background: var(--card); border: 2px dashed var(--accent); padding: 1rem 1.3rem; border-radius: var(--r); }
+.desk div { display: grid; } .desk strong { font: 2rem var(--display); letter-spacing: .02em; }
+.clock { font: 700 2.4rem Consolas, monospace; } .clock.over { color: var(--bad); }
+.go { font: 2.2rem var(--display); width: 6.5rem; height: 6.5rem; border-radius: 50%; background: #16a34a; color: #fff; border: 6px solid #0b4d23; }
+.go:active { transform: scale(.93); }
+tr.live td { background: color-mix(in srgb, var(--accent) 22%, transparent); font-weight: 700; animation: pulse 1.6s infinite; }
+tr.done td { color: var(--soft); }
+.dept { font-size: .72rem; text-transform: uppercase; font-weight: 700; padding: .1rem .4rem; border-radius: 3px; color: #111; }
+.dept.sound { background: #7dd3fc; } .dept.light { background: #fde047; } .dept.video { background: #d8b4fe; } .dept.stage { background: #86efac; }
+.stage { position: relative; aspect-ratio: 16 / 9; max-width: 52rem; border: 2px solid var(--line); background: repeating-linear-gradient(90deg, #1c1712 0 48px, #221c15 48px 50px); border-radius: var(--r); touch-action: none; }
+.front { position: absolute; bottom: 4px; width: 100%; text-align: center; color: var(--soft); font-size: .75rem; letter-spacing: .3em; text-transform: uppercase; }
+.item { position: absolute; transform: translate(-50%, -50%); cursor: grab; font-size: .78rem; border: 2px solid var(--accent); background: #000c; color: #fff; }
+.item.drums, .item.riser { padding: 1rem; border-radius: 50%; } .item.mic { border-radius: 99px; }
+.posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+.poster { display: grid; gap: .4rem; justify-items: start; text-align: left; aspect-ratio: 3 / 4; align-content: end; background: linear-gradient(160deg, #3b0764, #0d0d0f 70%); color: #fff; animation: rise .4s both; }
+.poster b { font: 1.7rem var(--display); line-height: 1; }
+@keyframes pulse { 50% { opacity: .65; } }
+@media (max-width: 600px) { .desk { grid-template-columns: 1fr auto; } }

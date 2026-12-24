@@ -1,0 +1,8 @@
+/* Charcoal and ember, with a fire that flickers over two logs. */
+:root { --bg: #17120e; --card: #241b14; --ink: #fbeee0; --soft: #c2ab94; --line: #3f3024; --accent: #ff8c2b; --accent-ink: #3a1700; --good: #a5dc88; --bad: #ff8a76; --warn: #ffc75a; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Rockwell', 'Georgia', serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f8f1e8; --card: #fffaf4; --ink: #2c1d10; --soft: #755b44; --line: #e8d6c0; --accent: #a8480a; --accent-ink: #fff; --good: #31691c; --bad: #ab2a17; --warn: #855100; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.4rem; text-align: center; }
+.fire { position: relative; height: 112px; width: 150px; margin: 0 auto; } .fire i { position: absolute; bottom: 20px; left: 45px; width: 60px; height: 60px; border-radius: 50% 0 50% 50%; rotate: -45deg; background: #e8531c; animation: flicker .7s ease-in-out infinite alternate; } .fire i:nth-of-type(2) { left: 55px; width: 40px; height: 40px; background: #ffa62b; animation-duration: .5s; } .fire i:nth-of-type(3) { left: 64px; width: 22px; height: 22px; background: #ffe27a; animation-duration: .38s; }
+.fire b { position: absolute; bottom: 4px; left: 12px; width: 126px; height: 18px; border-radius: 9px; background: linear-gradient(90deg, #c98d52 0 12px, #6b431f 12px); rotate: 9deg; } .fire b:last-child { rotate: -9deg; scale: -1 1; }
+.woods { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .woods .card { border-left: 8px solid #8a5a30; }
+@keyframes flicker { from { scale: 1; translate: -2px 0; } to { scale: 1.14 1.22; translate: 2px -5px; } }

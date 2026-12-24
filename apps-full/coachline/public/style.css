@@ -1,0 +1,9 @@
+/* Printed coach tickets: cream card, torn stub, oxblood livery. */
+:root { --bg: #efe7d8; --card: #fffaf0; --ink: #33191c; --soft: #7a5b58; --line: #dccfb8; --accent: #8e2432; --accent-ink: #fff; --good: #2c6436; --bad: #a81f30; --warn: #835500; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Franklin Gothic Demi', 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b1112; --card: #2a1a1c; --ink: #f8ecdf; --soft: #c0a49a; --line: #472e30; --accent: #f08a86; --accent-ink: #3a0b10; --good: #93d29b; --bad: #ff8f9b; --warn: #ecbb5e; } }
+h1, h2 { font-family: var(--display); letter-spacing: .02em; }
+.ticket { display: grid; grid-template-columns: 90px 1fr; background: var(--card); border-radius: var(--r); animation: punch .5s cubic-bezier(.3,1.5,.5,1) both; -webkit-mask: radial-gradient(circle 9px at 90px 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 90px 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; mask: radial-gradient(circle 9px at 90px 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 90px 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+.stub { display: grid; place-content: center; text-align: center; border-right: 2px dashed var(--line); background: var(--accent); color: var(--accent-ink); } .stub b { font: 2rem var(--display); }
+.ticket .body { padding: .9rem 1rem; display: grid; gap: .35rem; } .ticket.quoted .stub { background: var(--line); color: var(--ink); }
+.price { font: 2.6rem var(--display); color: var(--accent); }
+@keyframes punch { from { opacity: 0; translate: 60px 0; rotate: 2deg; } }

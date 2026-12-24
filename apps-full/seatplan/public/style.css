@@ -1,0 +1,12 @@
+/* Architect's floor plan: soft sage carpet, pale oak desks, lilac for yours. */
+:root { --bg: #eef0ee; --card: #fff; --ink: #1f2724; --soft: #64706b; --line: #d6ddd9; --accent: #5b45c9; --accent-ink: #fff; --good: #1c7550; --bad: #b12a34; --warn: #865a00; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #151a18; --card: #1f2623; --ink: #e9f0ec; --soft: #98a7a0; --line: #333e39; --accent: #b0a0ff; --accent-ink: #1b1050; --good: #74d5a8; --bad: #ff8c94; --warn: #ecbd5e; } }
+h1, h2 { font-family: var(--display); }
+.plan { display: grid; grid-template-columns: repeat(var(--cols), minmax(92px, 130px)); grid-auto-rows: 86px; gap: .8rem; padding: 1.4rem; overflow-x: auto; border: 3px solid var(--ink); border-radius: 4px; margin: 1rem 0;
+  background: repeating-linear-gradient(45deg, transparent 0 14px, color-mix(in srgb, var(--line) 50%, transparent) 14px 15px); }
+.desk { display: grid; place-content: center; text-align: center; border: 2px solid var(--line); background: #e8d3ac; color: #2e2410; box-shadow: 0 5px 0 #b59a6c; animation: drop .5s both; }
+.desk.free:hover { translate: 0 -4px; } .desk.taken { background: var(--card); color: var(--soft); box-shadow: none; }
+.desk.mine { background: var(--accent); color: var(--accent-ink); } .desk.home { border-color: var(--accent); border-style: dashed; border-width: 3px; }
+.desk small { overflow: hidden; text-overflow: ellipsis; max-width: 110px; white-space: nowrap; }
+.meter { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 35%, transparent) var(--p), transparent 0); padding: .1rem .4rem; min-width: 8rem; }
+@keyframes drop { from { scale: 1.15; opacity: 0; } }

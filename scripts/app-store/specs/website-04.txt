@@ -1,0 +1,143 @@
+@Tallow and Wick|Candles poured in small batches|Candle/Candles||Order candles
+f: Scent family:s=Woody,Floral,Citrus; Price:$9-64
+s: Choose a scent,We pour to order,Posted in a week
+i: Cedar Smoke; Fig Leaf; Sea Mist; Orange Grove; Rain on Stone; Tomato Vine; Winter Spice; Refill pouch
+a: Soy and rapeseed candles poured by two people, in jars you can send back to be filled.
+
+@Northgate Storage|Your things, dry and yours to visit|Unit/Units||Reserve a unit
+f: Size:s=Locker,Room,Garage; Monthly:$18-260
+s: Pick a size,Sign once,Get your gate code
+i: Small locker; Wardrobe unit; One room; Two rooms; Three bed house; Vehicle bay; Document store; Student summer
+a: Indoor units with your own lock, gate access from six to midnight and no minimum term.
+
+@Amberfield Farm Camp|Feed the lambs before breakfast|Stay/Stays||Book a stay
+f: Sleeps:s=Two,Four,Family; Nightly:$55-210
+s: Choose dates,Arrive after three,Join the morning round
+i: Bell tent; Shepherd wagon; Farmhouse room; Barn loft; Tent pitch; Lambing weekend; Harvest week; Day visit
+a: A working sheep farm where guests are welcome on the morning round and wellies are lent free.
+
+@Sable Tailoring|Made to your shoulders, not a chart|Commission/Commissions||Book a fitting
+f: Garment:s=Suit,Jacket,Trousers; From:$120-2400
+s: Measure and talk,Basted fitting,Final press
+i: Two piece suit; Three piece; Sport jacket; Trousers; Waistcoat; Shirt; Overcoat; Remodelling
+a: A tailor with a cutting table in the window who fits twice before finishing anything.
+
+@Coral Street Dental Studio|Straight answers about straighter teeth|Treatment/Treatments||Book a consult
+f: Plan:s=Aligners,Whitening,Implants; From:$80-4200
+s: Scan and chat,Written plan,Treatment at your pace
+i: Clear aligners; Fixed brace; Retainers; Whitening kit; Bonding; Veneers; Implant; Hygiene visit
+a: A cosmetic dental studio that shows you the scan and names every price before you decide.
+
+@Heron Point Marina|A berth with someone watching|Service/Services||Enquire about a berth
+f: Boat length:s=Under eight metres,Eight to twelve,Over twelve; From:$45-4800
+s: Tell us about the boat,We offer a berth,Fuel and water on the pontoon
+i: Annual berth; Summer berth; Visitor night; Winter storage; Lift and wash; Hull repair; Engine service; Mooring check
+a: A small marina with a night watch, a crane, and a harbour master who knows every boat.
+
+@Maple Court Residences|Later living with your own front door|Home/Homes||Arrange a viewing
+f: Type:s=One bed,Two bed,Bungalow; Monthly:$980-3200
+s: Come for lunch,View the flats,Move when you are ready
+i: Garden flat; Upper flat; Courtyard bungalow; Guest suite; Short stay; Care add-on; Dining plan; Parking bay
+a: Forty flats around a planted court, with a warden on site and lunch for anyone who wants company.
+
+@Driftwood Gallery|Art made within sight of the sea|Exhibition/Exhibitions||Reserve a visit
+f: Medium:s=Painting,Ceramic,Print; From:$0-900
+s: See what is on,Visit or reserve,Delivery arranged
+i: Winter Light; Tide Lines; Clay and Salt; New Voices; Printmakers Room; Harbour Studies; Open Studio; Members Evening
+a: A two room gallery showing coastal makers, with interest free payments on larger pieces.
+
+@Pennyroyal Herbalist|Plants with careful advice|Consultation/Consultations||Book a consultation
+f: Format:s=In person,Online,Follow up; Price:$25-95
+s: Full history first,A blend made for you,Review after a month
+i: First consultation; Follow up; Sleep support; Digestion review; Tea blending; Workshop; Foraging walk; Repeat blend
+a: A qualified herbalist who asks about your prescriptions first and refers you on when that is wiser.
+
+@Redbrick Lofts|Attics that earn their keep|Conversion/Conversions||Get a survey
+f: Type:s=Velux,Dormer,Hip to gable; From:$9000-48000
+s: Head height check,Drawings and fixed price,Built without you moving out
+i: Storage boarding; Roof light room; Rear dormer; Hip to gable; Mansard; Ensuite add-on; Stairs design; Insulation upgrade
+a: Loft specialists who start by measuring whether it will work, and say so when it will not.
+
+@Fable Street Bookbinding|Your pages, sewn and covered|Binding/Bindings||Send a project
+f: Cover:s=Cloth,Leather,Paper; Price:$18-260
+s: Describe the book,We quote and sample,Bound by hand
+i: Thesis binding; Guest book; Photo album; Family recipes; Repair a spine; Journal set; Presentation box; Gilt lettering
+a: A hand bindery that repairs old favourites and binds new ones to lie flat when open.
+
+@Skyline Window Cleaning|Glass you stop noticing|Round/Rounds||Join the round
+f: Property:s=Flat,House,Commercial; Price:$12-240
+s: Send a photo,Fixed price,We text the day before
+i: Terraced house; Semi detached; Detached; Conservatory roof; Shopfront weekly; Office block; Gutter clear; Solar panel rinse
+a: Pure water pole cleaning on a regular round, paid after the job and only when the glass is done.
+
+@Elderflower Events|Parties that run themselves|Event/Events||Start planning
+f: Kind:s=Birthday,Corporate,Community; From:$300-12000
+s: Tell us the occasion,A costed plan,We run the day
+i: Garden party; Milestone birthday; Summer fete; Product launch; Staff away day; Anniversary; Christmas do; Street party
+a: Two planners with a van of trestles and lights, who handle the toilets so you do not have to.
+
+@Highfield Equestrian|Calm horses, patient teaching|Lesson/Lessons||Book a ride
+f: Level:s=First time,Improving,Advanced; Price:$30-140
+s: Meet your horse,Lesson in the school,Out on the bridleway
+i: First lesson; Group hack; Private lesson; Pony day; Jumping clinic; Own a pony week; Livery; Beach ride
+a: A riding yard with horses chosen for their temper and lessons of four riders at most.
+
+@Canopy Treehouses|Sleep where the owls are|Treehouse/Treehouses||Check availability
+f: Height:s=Low,Mid,High; Nightly:$120-420
+s: Pick your tree,Arrive before dusk,Breakfast in a basket
+i: Beech Loft; Oak Nest; Pine Perch; Owl Box; Rope Bridge House; Family Platform; Stargazer; Snug
+a: Six timber treehouses in managed woodland, heated, plumbed and reached by a proper stair.
+
+@Mosaic Community Clinic|Same week counselling, honest fees|Service/Services||Request a session
+f: Format:s=One to one,Couples,Group; Fee:$15-90
+s: A short first call,Matched counsellor,Review at six sessions
+i: Individual counselling; Couples sessions; Young people; Bereavement group; Anxiety course; Online session; Evening slot; Low cost place
+a: A counselling service with sliding fees, registered practitioners and no long silence after you write.
+
+@Brickyard Makerspace|Borrow a workshop|Membership/Memberships||Book an induction
+f: Bench:s=Wood,Metal,Electronics; Monthly:$20-130
+s: Tour the space,Machine induction,Build when you like
+i: Day pass; Evening member; Full member; Laser induction; Lathe course; Welding taster; Family Saturday; Storage shelf
+a: Shared benches, a laser cutter and members who will show you the thing you are stuck on.
+
+@Silvershore Yacht Lessons|Learn the ropes, then the tides|Course/Courses||Join a course
+f: Level:s=Start,Crew,Skipper; Price:$90-780
+s: Shore briefing,Days on the water,Certificate logbook
+i: Taster sail; Start yachting; Competent crew; Day skipper; Night hours; Dinghy basics; Women's week; Family charter
+a: A sailing school with four students a boat and instructors who let you make the small mistakes.
+
+@Willow and Rye Catering|Food people ask about afterwards|Menu/Menus||Request a quote
+f: Service:s=Delivered,Staffed,Canapes; Per head:$11-75
+s: Numbers and date,Tasting for bigger days,We cook and clear
+i: Office platters; Wake spread; Wedding feast; Canape evening; Supper club; Picnic boxes; Vegetarian banquet; Cheese table
+a: A catering kitchen that cooks from the week's market and labels every allergen on every dish.
+
+@Forge Lane Metalwork|Gates that close properly for decades|Piece/Pieces||Commission a piece
+f: Work:s=Gates,Railings,Fireside; From:$140-7800
+s: Site visit,Drawing and sample,Forged and hung
+i: Garden gate; Driveway gates; Stair railing; Balustrade; Fire basket; Door furniture; Pot rack; Repair weld
+a: A blacksmith working hot iron, with drawings you approve and galvanising where weather asks for it.
+
+@Quiet Harbour Hypnotherapy|One habit at a time|Programme/Programmes||Book a first talk
+f: Focus:s=Sleep,Confidence,Habits; Price:$0-360
+s: Free first talk,Agree a goal,Sessions with recordings
+i: Sleep programme; Stop smoking; Exam nerves; Flying fear; Public speaking; Stress reset; Sports focus; Single session
+a: A registered practitioner who says at the first talk whether this is likely to help you.
+
+@Saddlestone Leather|Bags that improve with scuffs|Good/Goods||Order yours
+f: Leather:s=Tan,Chestnut,Black; Price:$25-420
+s: Choose leather,Stitched by hand,Lifetime restitching
+i: Card wallet; Belt; Satchel; Tote; Camera strap; Dog lead; Tool roll; Weekend holdall
+a: One maker, vegetable tanned hides and a promise to restitch anything that ever comes undone.
+
+@Meadowsweet Midwives|Care that remembers your name|Service/Services||Arrange a chat
+f: Stage:s=Before,Birth,After; Fee:$40-3200
+s: A no cost chat,Your own midwife,Visits at home
+i: Antenatal course; Birth support; Home visits; Feeding help; Scan referral; Postnatal plan; Partner class; Second opinion
+a: Registered independent midwives offering long appointments and the same face from first visit to last.
+
+@Copper Fox Escape Rooms|Sixty minutes, one locked study|Room/Rooms||Book a game
+f: Difficulty:s=Gentle,Tricky,Fiendish; Per team:$48-140
+s: Pick a room,Short briefing,Beat the clock
+i: The Cartographer; Night Ferry; The Beekeeper's Secret; Radio Silence; The Alchemist; Junior Heist; Office Team Game; Outdoor Trail
+a: Hand built rooms with no padlock filler, a game master who nudges kindly and tea after you escape.

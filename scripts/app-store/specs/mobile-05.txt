@@ -1,0 +1,99 @@
+@Hosepipe Log|Garden jobs by season|Job/Jobs|calendar|Done
+f: Date:d; Minutes:n10-180; Bed:s=Front,Back,Veg,Pots
+s: Planned,Started,Done
+i: Prune roses; Mow lawn; Turn compost; Plant bulbs; Net fruit; Clean tools; Cut hedge; Feed tomatoes; Weed path; Mulch borders; Clear leaves; Sharpen shears
+
+@Shiftmeds|Ward round checklist|Check/Checks|board|Checked
+f: Bay:s=A,B,C,D; Minutes:n2-20
+s: Pending,Flagged,Checked
+i: Fluids chart; Mobility help; Skin check; Meal support; Call bell; Family update; Dressing; Observations; Turn schedule; Discharge bag; Water jug; Night note
+
+@Wingspan Flights|Log the hours you fly|Flight/Flights|ranking|Signed
+f: Minutes:n20-240; Date:d; Type:s=Dual,Solo,Cross country,Night
+s: Flown,Reviewed,Signed
+i: Circuits; Stall practice; Navigation leg; Crosswind landings; First solo area; Radio work; Forced landing drill; Night circuits; Instrument hood; Land away; Steep turns; Skills check
+
+@Marketday Till|Sales on the stall|Sale/Sales|table|Banked
+f: Amount:$2-90; Paid:s=Cash,Card,Transfer,Token; Date:d
+s: Open,Counted,Banked
+i: Jam pair; Honey jar; Large loaf; Candle set; Plant tray; Print A4; Soap bundle; Egg box; Cheese wedge; Scarf; Mug; Cookie bag
+
+@Reps and Rest|Intervals that keep you honest|Circuit/Circuits|board|Smashed
+f: Rounds:n2-10; Minutes:n8-45; Level:s=Easy,Steady,Hard,Brutal
+s: Lined up,Going,Smashed
+i: Morning burner; Core ladder; Leg day blast; Tabata classic; Hotel room; Park bench; Kettlebell flow; Skipping sets; Sprint hills; Mobility finisher; Upper pump; Full body 20
+
+@Readaloud Stars|Bedtime books tracked|Story/Stories|gallery|Read
+f: Minutes:n4-30; Reader:p; Shelf:s=Picture,Chapter,Poems,Facts
+s: Waiting,Halfway,Read
+i: The Sleepy Heron; Pip and the Kite; Moon Soup; Ten Small Boats; The Button Fox; Where Rain Goes; Gruff the Gardener; Little Lantern; A Whale of a Day; Nine Mittens; Owl's Lost Hat; The Quiet Drum
+
+@Ferry Crew Log|Deck checks before sailing|Check/Checks|board|Passed
+f: Area:s=Deck,Bridge,Engine,Passenger; Minutes:n2-25
+s: Due,Attention,Passed
+i: Lifejackets; Ramp chains; Radio test; Bilge level; Fire pumps; Nav lights; Muster signs; First aid kit; Life ring; Fuel gauge; Horn; Gangway
+
+@Tastebook|Meals out worth repeating|Meal/Meals|gallery|Loved
+f: Stars:n1-5; Spent:$6-90; Kind:s=Brunch,Lunch,Dinner,Snack
+s: Want,Tried,Loved
+i: Smoked eel toast; Lamb ragu; Coconut laksa; Burnt cheesecake; Fish pie; Aubergine bun; Short rib taco; Pistachio soft serve; Mushroom udon; Charred leeks; Duck wrap; Lemon posset
+
+@Petdiary|Walks, meals and vet notes|Care/Cares|timeline|Done
+f: Date:d; Minutes:n2-90; Pet:s=Dog,Cat,Rabbit,Bird
+s: Due,Missed,Done
+i: Morning walk; Breakfast; Flea drops; Brush coat; Litter change; Evening walk; Claw trim; Fresh water; Training game; Vet weigh in; Hutch clean; Dinner
+
+@Sunrise Stretch|Loosen up in five|Stretch/Stretches|board|Held
+f: Seconds:n20-120; Area:s=Neck,Back,Hips,Legs
+s: Next,Holding,Held
+i: Child's pose; Cat cow; Hip flexor; Hamstring reach; Chest opener; Neck roll; Figure four; Calf wall; Side bend; Thread needle; Quad pull; Downward dog
+
+@Rentday|Tenant's rent and repairs|Item/Items|calendar|Settled
+f: Due:d; Amount:$5-1400; Type:s=Rent,Repair,Bill,Deposit
+s: Upcoming,Raised,Settled
+i: January rent; February rent; Boiler fault; Water bill; Window latch; Broadband; March rent; Damp patch; Council charge; Key replacement; Electric; Deposit return
+
+@Festival Plot|Your weekend line-up|Act/Acts|timeline|Seen
+f: Date:d; Set minutes:n30-90; Stage:s=Main,Tent,Woods,Late
+s: Want,Clash,Seen
+i: The Low Tides; Marigold Choir; DJ Fennel; Harbour Brass; Paper Lions; Night Orchard; Kite Theory; The Weir; Ember and Ash; Slow Parade; Velvet Gorse; Last Lantern
+
+@Handover Van|Vehicle walkaround before driving|Check/Checks|board|OK
+f: Zone:s=Front,Side,Rear,Cab; Seconds:n10-90
+s: Unchecked,Defect,OK
+i: Tyres; Lights; Mirrors; Windscreen; Wipers; Oil level; Coolant; Horn; Seatbelts; Load straps; Number plates; Fire extinguisher
+
+@Spark Ideas|Catch it before it goes|Spark/Sparks|gallery|Shipped
+f: Heat:n1-10; Kind:s=Product,Story,Gift,Business
+s: Caught,Growing,Shipped
+i: Tool library app; Window seed box; Night market map; Poem on receipts; Shared ladder scheme; Soup subscription; Bench with stories; Rain alarm for washing; Skill postcards; Bike repair kiosk; Street book swap; Quiet hour cafe
+
+@Weighway|Trend, not daily noise|Weigh-in/Weigh-ins|timeline|Logged
+f: Date:d; Kilos:n50-110; Feel:s=Great,Fine,Tired,Heavy
+s: Planned,Skipped,Logged
+i: Week one start; Week two; Week three; Holiday week; Week five; Week six; Week seven; Week eight; Week nine; Week ten; Week eleven; Week twelve
+
+@Tarot Notebook|Cards drawn and reflections|Draw/Draws|gallery|Reflected
+f: Date:d; Weight:n1-10; Suit:s=Cups,Wands,Swords,Pentacles
+s: Drawn,Pondering,Reflected
+i: The Star; The Hermit; Three of Cups; Ace of Wands; The Moon; Queen of Swords; Six of Pentacles; The Sun; Temperance; Page of Cups; The Wheel; Strength
+
+@Allotment Swap|Surplus veg to neighbours|Offer/Offers|gallery|Collected
+f: Kilos:n1-12; Kind:s=Veg,Fruit,Herbs,Seedlings; Pick by:d
+s: Offered,Claimed,Collected
+i: Courgette glut; Runner beans; Bramley apples; Mint bunches; Tomato seedlings; Rhubarb; Plums; Chard; Squash; Raspberries; Coriander; Marrow
+
+@Onboard Snacks|Trolley sales on the line|Order/Orders|table|Served
+f: Total:$2-24; Coach:s=A,B,C,D; Items:n1-6
+s: Ordered,Making,Served
+i: Seat 4A; Seat 7C; Seat 12B; Seat 15D; Seat 21A; Seat 23C; Seat 30B; Seat 34A; Seat 41D; Seat 44B; Seat 52C; Seat 60A
+
+@Kindness Loop|Small good deeds tracked|Deed/Deeds|board|Done
+f: Minutes:n1-60; For:s=Neighbour,Friend,Stranger,Planet
+s: Idea,Planned,Done
+i: Bake for next door; Call gran; Litter pick; Give blood; Write a thank you; Lend a tool; Carry shopping; Donate coats; Leave a review; Water street tree; Offer a lift; Share seeds
+
+@Drumpad Practice|Beats you can count|Groove/Grooves|ranking|Tight
+f: Tempo:n60-190; Feel:s=Straight,Swing,Shuffle,Latin
+s: New,Loose,Tight
+i: Basic rock; Money beat; Bossa nova; Half time; Train beat; Funk ghost; Samba feet; Jazz ride; One drop; Disco hats; Purdie shuffle; Fill study

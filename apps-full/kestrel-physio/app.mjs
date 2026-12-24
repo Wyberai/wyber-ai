@@ -1,0 +1,53 @@
+// Kestrel Physio: back to the things you stopped doing. Assessments booked with
+// one of two physios, a plan of three exercises at most, a daily tick and pain
+// score from home, and a review that shows what actually changed.
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+import { createApp, id, must, str, text, int, day, email } from '../_kit/server.mjs'
+import { common, COMMON_SCHEMA, defaults, isoDay, addDays } from '../_kit/common.mjs'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const schema = COMMON_SCHEMA + `
+CREATE TABLE IF NOT EXISTS treatments(id TEXT PRIMARY KEY, name TEXT UNIQUE NOT NULL, focus TEXT NOT NULL, price INTEGER NOT NULL, minutes INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS physios(id TEXT PRIMARY KEY, name TEXT UNIQUE NOT NULL);
+CREATE TABLE IF NOT EXISTS patients(id TEXT PRIMARY KEY, token TEXT UNIQUE NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL, goal TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions_(id TEXT PRIMARY KEY, patient TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE, treatment TEXT NOT NULL REFERENCES treatments(id), physio TEXT NOT NULL REFERENCES physios(id), date TEXT NOT NULL, time TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'booked', note TEXT NOT NULL DEFAULT '', UNIQUE(physio, date, time));
+CREATE TABLE IF NOT EXISTS exercises(id TEXT PRIMARY KEY, patient TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE, name TEXT NOT NULL, how TEXT NOT NULL, sets TEXT NOT NULL, started TEXT NOT NULL, stopped TEXT);
+CREATE TABLE IF NOT EXISTS logs(patient TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE, date TEXT NOT NULL, done TEXT NOT NULL, pain INTEGER NOT NULL, PRIMARY KEY(patient, date));
+`
+const TREATMENTS = [['First assessment', 'Back', 7500, 60], ['Follow up session', 'Back', 5500, 30], ['Running clinic', 'Sport', 6500, 45], ['Shoulder rehab', 'Sport', 5500, 45], ['Knee after surgery', 'Post surgery', 6000, 45], ['Desk back pain', 'Back', 5500, 30], ['Sports massage', 'Sport', 4800, 45], ['Home visit', 'Post surgery', 11000, 60]]
+const TIMES = ['08:30', '09:30', '10:30', '11:30', '14:00', '15:00', '16:00', '17:30']
+export function build(options = {}) {
+  const tools = []
+  const app = createApp({ name: 'kestrel-physio', dir: here, dataDir: options.dataDir ?? join(here, 'data'), schema, port: options.port ?? Number(process.env.PORT || 3311), host: options.host ?? process.env.HOST ?? '127.0.0.1', now: options.now, tools, seed: ({ run, get }) => { defaults(run, { clinic: 'Kestrel Physio', currency: 'GBP', phone: '01234 000000' }); if (!get('SELECT 1 FROM treatments LIMIT 1')) { for (const t of TREATMENTS) run('INSERT INTO treatments VALUES(?,?,?,?,?)', id(), ...t); for (const p of ['Physio A', 'Physio B']) run('INSERT INTO physios VALUES(?,?)', id(), p) } } })
+  const { route, all, get, run, tx, audit, emit, now, limit } = app
+  const { setting, notify } = common(app, { editable: ['clinic', 'currency', 'phone'] })
+  const today = () => isoDay(now())
+  const free = (physio, date, time) => !get("SELECT 1 FROM sessions_ WHERE physio=? AND date=? AND time=? AND state<>'cancelled'", physio, date, time)
+  const slots = () => { const out = []; for (let i = 1; out.length < 40 && i < 28; i++) { const d = addDays(today(), i); if ([0, 6].includes(new Date(d + 'T12:00:00').getDay())) continue; for (const t of TIMES) for (const p of all('SELECT * FROM physios ORDER BY name')) if (free(p.id, d, t)) out.push({ date: d, time: t, physio: p.id, who: p.name }) } return out }
+  const put = (patient, b) => { const t = get('SELECT * FROM treatments WHERE id=?', String(b.treatment)); must(t, 'Choose a treatment', 404); must(slots().some((s) => s.date === b.date && s.time === b.time && s.physio === b.physio), 'That time has gone', 409); run("DELETE FROM sessions_ WHERE physio=? AND date=? AND time=? AND state='cancelled'", b.physio, b.date, b.time); run('INSERT INTO sessions_(id,patient,treatment,physio,date,time) VALUES(?,?,?,?,?,?)', id(), patient.id, t.id, b.physio, b.date, b.time); notify(patient.email, `${t.name} on ${b.date} at ${b.time}`, 'Wear something you can move in.') }
+  const register = (b) => tx(() => { const token = id() + id(), pid = id(), mail = email(b.email); run('INSERT INTO patients VALUES(?,?,?,?,?,?)', pid, token, str(b.name, 'Your name', 80), mail, str(b.phone, 'Phone', 30), str(b.goal, 'What you want back', 300)); put({ id: pid, email: mail }, b); emit('assessment.booked', { date: b.date }); return { token } })
+  const patient = (pid) => { const p = get('SELECT * FROM patients WHERE id=?', String(pid)); must(p, 'Patient not found', 404); return p }
+  // Days in the last fortnight with every current exercise done, and the pain trend.
+  const progress = (pid) => { const logs = all('SELECT * FROM logs WHERE patient=? ORDER BY date', pid); const live = all('SELECT id FROM exercises WHERE patient=? AND stopped IS NULL', pid).map((e) => e.id); const recent = logs.filter((l) => l.date > addDays(today(), -14)); const full = recent.filter((l) => live.length && live.every((e) => l.done.split(',').includes(e))).length; const avg = (a) => (a.length ? Math.round((a.reduce((n, l) => n + l.pain, 0) / a.length) * 10) / 10 : null); return { full_days: full, logged_days: recent.length, pain_first: avg(logs.slice(0, 3)), pain_now: avg(logs.slice(-3)), pain: logs.slice(-14).map((l) => ({ name: l.date.slice(8), value: l.pain })) } }
+  const file = (p) => ({ name: p.name, goal: p.goal, exercises: all('SELECT * FROM exercises WHERE patient=? AND stopped IS NULL ORDER BY rowid', p.id), sessions: all('SELECT s.id, s.date, s.time, s.state, t.name treatment, t.price, y.name who FROM sessions_ s JOIN treatments t ON t.id=s.treatment JOIN physios y ON y.id=s.physio WHERE s.patient=? ORDER BY s.date DESC, s.time DESC', p.id), progress: progress(p.id) })
+  const own = (token) => { const p = get('SELECT * FROM patients WHERE token=?', token); must(p, 'Not found', 404); return p }
+  const theirs = (p) => ({ clinic: setting('clinic'), phone: setting('phone'), currency: setting('currency'), today: today(), logged: get('SELECT done, pain FROM logs WHERE patient=? AND date=?', p.id, today()) ?? null, ...file(p), slots: slots().slice(0, 24), treatments: all('SELECT id, name FROM treatments') })
+
+  route('GET', '/api/public/clinic', 'anyone', () => ({ clinic: setting('clinic'), phone: setting('phone'), currency: setting('currency'), treatments: all('SELECT * FROM treatments ORDER BY rowid'), slots: slots() }))
+  route('POST', '/api/public/patients', 'anyone', ({ body, req }) => { limit('a:' + req.socket.remoteAddress, 8); return register(body) })
+  route('GET', '/api/public/patient/:token', 'anyone', ({ params, req }) => { limit('p:' + req.socket.remoteAddress, 60); return theirs(own(params.token)) })
+  route('POST', '/api/public/patient/:token', 'anyone', ({ params, body, req }) => { limit('pw:' + req.socket.remoteAddress, 30); const p = own(params.token); tx(() => { if (body.what === 'log') { const live = all('SELECT id FROM exercises WHERE patient=? AND stopped IS NULL', p.id).map((e) => e.id); must(live.length, 'No plan yet', 409); run('INSERT INTO logs VALUES(?,?,?,?) ON CONFLICT(patient,date) DO UPDATE SET done=excluded.done, pain=excluded.pain', p.id, today(), live.filter((e) => Array.isArray(body.done) && body.done.includes(e)).join(','), int(body.pain, 'Pain', 0, 10)) } else if (body.what === 'book') put(p, body); else { must(body.what === 'cancel', 'Unknown action'); const s = get("SELECT * FROM sessions_ WHERE id=? AND patient=? AND state='booked'", String(body.session), p.id); must(s && s.date > addDays(today(), 1), 'With less than a day to go, please ring', 409); run("UPDATE sessions_ SET state='cancelled' WHERE id=?", s.id) } }); return theirs(own(params.token)) })
+  route('GET', '/api/diary', 'staff', () => ({ today: today(), currency: setting('currency'), sessions: all("SELECT s.id, s.date, s.time, s.state, t.name treatment, y.name who, p.id patient, p.name FROM sessions_ s JOIN treatments t ON t.id=s.treatment JOIN physios y ON y.id=s.physio JOIN patients p ON p.id=s.patient WHERE s.date>=? AND s.state<>'cancelled' ORDER BY s.date, s.time", today()), patients: all('SELECT id, name, goal FROM patients ORDER BY rowid DESC'), physios: all('SELECT * FROM physios ORDER BY name') }))
+  route('GET', '/api/patients/:id', 'staff', ({ params, user }) => { const p = patient(params.id); audit(user.name, `opened ${p.name}`); return { ...file(p), email: p.email, phone: p.phone, notes: all("SELECT date, note FROM sessions_ WHERE patient=? AND note<>'' ORDER BY date DESC", p.id) } })
+  route('POST', '/api/patients/:id/exercises', 'staff', ({ params, body }) => tx(() => { const p = patient(params.id); must(get('SELECT COUNT(*) n FROM exercises WHERE patient=? AND stopped IS NULL', p.id).n < 3, 'Three exercises is the limit. Stop one first.', 409); run('INSERT INTO exercises(id,patient,name,how,sets,started) VALUES(?,?,?,?,?,?)', id(), p.id, str(body.name, 'Exercise', 80), str(body.how, 'How to do it', 400), str(body.sets, 'How many', 40), today()); notify(p.email, 'Your plan has changed', 'Open your page to see it.') }))
+  route('POST', '/api/exercises/:id/stop', 'staff', ({ params }) => { must(run('UPDATE exercises SET stopped=? WHERE id=? AND stopped IS NULL', today(), params.id).changes, 'Not found', 404) })
+  route('POST', '/api/sessions/:id', 'staff', ({ params, body }) => { const s = get('SELECT * FROM sessions_ WHERE id=?', params.id); must(s && s.state === 'booked', 'Already closed', 409); must(['seen', 'missed', 'cancelled'].includes(body.state), 'Unknown state'); must(body.state === 'cancelled' || s.date <= today(), 'Not yet', 409); run('UPDATE sessions_ SET state=?, note=? WHERE id=?', body.state, text(body.note, 2000), s.id) })
+  route('POST', '/api/physios/:id', 'owner', ({ params, body }) => { must(run('UPDATE physios SET name=? WHERE id=?', str(body.name, 'Name', 40), params.id).changes, 'Not found', 404) })
+
+  const object = (properties, required = []) => ({ type: 'object', properties, required })
+  tools.push({ name: 'clinic_diary', description: 'Upcoming appointment times per physio. No patient details or notes.', inputSchema: object({}), run: () => all("SELECT s.date, s.time, y.name physio, t.name treatment FROM sessions_ s JOIN physios y ON y.id=s.physio JOIN treatments t ON t.id=s.treatment WHERE s.date>=? AND s.state='booked' ORDER BY s.date, s.time", today()) })
+  return app
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(`Kestrel Physio is running: http://localhost:${await build().listen()}`)

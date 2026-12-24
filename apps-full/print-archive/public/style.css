@@ -1,0 +1,8 @@
+/* Sepia paper, darkroom red and a strip of film rolling by. */
+:root { --bg: #f1eadd; --card: #fbf7ee; --ink: #2b2219; --soft: #6a5d4c; --line: #ded2bd; --accent: #7d2a1c; --accent-ink: #fff; --good: #31653a; --bad: #a32e2e; --warn: #765000; --r: 3px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Baskerville Old Face', 'Georgia', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #15110d; --card: #221c16; --ink: #f1e9da; --soft: #b6a893; --line: #3b3127; --accent: #e8927f; --accent-ink: #3d0e05; --good: #9bd4a1; --bad: #ff9188; --warn: #e9bc58; } }
+h1, h2 { font-family: var(--display); font-weight: 400; } h1 { font-size: 3.4rem; text-align: center; }
+.film { overflow: hidden; background: #17120e; padding: 12px 0; border-top: 6px dotted #d9cdb4; border-bottom: 6px dotted #d9cdb4; } .film div { display: flex; gap: 8px; width: max-content; animation: roll 18s linear infinite; } .film i { display: block; width: 90px; height: 60px; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.2rem; } .plate { position: relative; aspect-ratio: 3 / 2; border: 10px solid #fdfaf2; box-shadow: 0 6px 14px -8px #0008; } .plate span { position: absolute; right: 8px; bottom: 6px; color: #fdfaf2; font-family: var(--display); }
+.t0 { background: linear-gradient(170deg, #d9c7a3 0 45%, #7a6244 45% 62%, #3f3022); } .t1 { background: linear-gradient(#c3c0b4 0 55%, #6d6f68 55% 70%, #41423d); } .t2 { background: radial-gradient(circle at 70% 30%, #efe6cf, #9d8b6c 55%, #4a3b28); } .t3 { background: linear-gradient(100deg, #5c4a35 0 30%, #b49d76 30% 62%, #806a4a 62%); }
+@keyframes roll { to { translate: -50% 0; } }

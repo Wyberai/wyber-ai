@@ -1,0 +1,119 @@
+@Billcrate|Invoices that chase themselves|Invoice/Invoices|table
+f: Client:p; Due:d; Amount:$120-9800; Terms:s=7 days,14 days,30 days
+s: Draft,Sent,Overdue,Paid
+i: Website retainer; Brand refresh; Event staging; March bookkeeping; Photo licensing; Server migration; Menu redesign; Fleet livery; Training day; Annual support; Catalogue print; Audio edit
+
+@Sprintloom|Plans that survive Monday|Task/Tasks|board
+f: Assignee:p; Due:d; Points:n1-13; Area:s=Design,Build,Content,Ops
+s: Backlog,Doing,Review,Shipped
+i: Checkout redesign; Fix date picker; Write release notes; Import old contacts; Onboarding emails; Audit image sizes; Invoice PDF layout; Search ranking; Dark theme pass; Webhook retries; Pricing page copy; Backup drill
+
+@Deskwise|No ticket left waiting|Ticket/Tickets|board
+f: Requester:p; Priority:s=Low,Normal,High,Urgent; Opened:d; Replies:n0-14
+s: New,Open,Waiting,Solved
+i: Cannot reset password; Charged twice; Export times out; Wrong VAT on invoice; App closes on upload; Change account owner; Missing delivery; Slow dashboard; Add a second branch; Refund request; Calendar not syncing; Printer prints blank
+
+@Stockpilot|Know what to reorder before it runs out|Item/Items|table
+f: Warehouse:s=Main,North,Overflow; On hand:n0-240; Unit cost:$2-90; Next delivery:d
+s: Healthy,Low,Ordered,Out
+i: Kraft mailer large; Thermal labels; Bubble wrap roll; Packing tape; Shipping box 30cm; Pallet wrap; Desiccant sachets; Barcode ribbons; Void fill paper; Cable ties; Safety gloves; Box cutters
+
+@Hirestream|Candidates, not chaos|Candidate/Candidates|board
+f: Recruiter:p; Role:s=Engineer,Designer,Sales,Support; Interview:d; Score:n40-98
+s: Applied,Screen,Interview,Offer,Hired
+i: Amara Nwosu; Felix Brandt; Priya Raman; Hugo Lemaire; Yuna Park; Omar Siddiqui; Greta Lind; Mateo Vargas; Zainab Bello; Nils Aker; Chloe Martin; Dev Kapoor
+
+@Ledgerleaf|Spending you can explain|Expense/Expenses|table
+f: Spender:p; Category:s=Travel,Meals,Software,Equipment; Date:d; Amount:$6-1400
+s: Submitted,Approved,Rejected,Reimbursed
+i: Train to client; Team lunch; Design licence; Laptop stand; Conference ticket; Airport taxi; Cloud storage; Hotel two nights; Office chairs; Courier fee; Coffee beans; Domain renewal
+
+@Rosterly|Shifts sorted by Friday|Shift/Shifts|calendar
+f: Staff:p; Day:d; Station:s=Floor,Bar,Kitchen,Door; Hours:n4-10
+s: Open,Offered,Confirmed,Worked
+i: Saturday early; Saturday close; Sunday brunch; Stocktake night; Private party; Monday open; Tuesday prep; Quiz night cover; Holiday relief; Training shadow; Delivery intake; Late licence
+
+@Leasehold|Every unit, lease and leak|Unit/Units|spaces
+f: Tenant:p; Rent:$650-3400; Lease ends:d; Type:s=Studio,One bed,Two bed,Shop
+s: Vacant,Offered,Occupied,Notice
+i: 1A; 1B; 2A; 2B; 3A; 3B; 4A; 4B; Shop 1; Shop 2; Loft; Annexe
+
+@Gradebook Nine|Marks without the spreadsheet|Assignment/Assignments|ranking
+f: Teacher:p; Class:s=Year 7,Year 8,Year 9,Year 10; Due:d; Average:n38-96
+s: Set,Collected,Marking,Returned
+i: Fractions quiz; River systems essay; Cell diagram; Sonnet analysis; Coding a maze; French dialogue; Industrial Revolution poster; Forces lab report; Portrait study; Budget project; Poetry recital; Map reading
+
+@Caseboard|Matters, dates and nothing missed|Matter/Matters|timeline
+f: Lawyer:p; Practice:s=Property,Employment,Family,Commercial; Hearing:d; Fees:$400-22000
+s: Intake,Active,Hearing,Closed
+i: Boundary dispute; Unfair dismissal claim; Lease assignment; Share purchase; Custody review; Debt recovery; Trademark filing; Will contest; Supplier contract; Planning appeal; Probate file; Data request
+
+@Fleetnote|Vehicles that stay roadworthy|Vehicle/Vehicles|table
+f: Driver:p; Next service:d; Mileage:n8000-180000; Kind:s=Van,Truck,Car,Trailer
+s: Ready,Booked,In workshop,Off road
+i: Van KD21; Van LM68; Truck PX70; Car RB19; Trailer T4; Van HG22; Truck NS18; Car EV03; Van QA71; Flatbed F2; Pickup J9; Minibus M1
+
+@Retainerly|Hours used, hours left|Retainer/Retainers|ranking
+f: Lead:p; Monthly fee:$900-12000; Hours used:n4-120; Renews:d
+s: Onboarding,Healthy,At risk,Paused
+i: Aurora Labs; Pinewood Hotels; Cedar Dental; Marlow Cycles; Ibis Studios; Ferncliff School; Granite Gym; Saffron Foods; Blue Harbour; Northgate Homes; Poppy Florists; Kite Logistics
+
+@Quotesmith|Quotes out before the kettle boils|Quote/Quotes|board
+f: Customer:p; Total:$200-18000; Expires:d; Trade:s=Joinery,Electrical,Plumbing,Painting
+s: Drafting,Sent,Viewed,Accepted
+i: Fitted wardrobes; Rewire ground floor; Boiler swap; Shopfront repaint; Oak staircase; EV charger; Bathroom refit; Fence and gates; Office partitions; Loft insulation; Garden lighting; Sash window repair
+
+@Auditrail|Findings closed, evidence attached|Finding/Findings|table
+f: Owner:p; Severity:s=Minor,Major,Critical; Due:d; Risk score:n5-95
+s: Logged,Assigned,Fixing,Verified
+i: Missing fire door seal; Expired extinguisher; Unlocked server room; No allergen label; Ladder damaged; Spill kit empty; Old admin accounts; Untested backup; Trailing cables; Unsigned training log; Blocked exit; Chemical store vent
+
+@Sponsorgrid|Sponsors, slots and signatures|Sponsorship/Sponsorships|board
+f: Contact:p; Tier:s=Headline,Gold,Silver,Community; Value:$500-30000; Deadline:d
+s: Prospect,Pitched,Verbal yes,Signed
+i: Main stage banner; Volunteer shirts; Kids tent; Coffee cart; Lanyards; Opening night; Shuttle bus; Photo wall; Water stations; Programme back cover; Wristbands; After party
+
+@Changedock|Ship updates people notice|Release/Releases|timeline
+f: Author:p; Channel:s=Web,iOS,Android,API; Date:d; Changes:n1-24
+s: Planned,Building,Rolling out,Live
+i: Faster search; New billing page; Offline drafts; Passkey sign-in; Bulk export; Calendar sync; Widget redesign; Rate limit headers; Audit log; Team roles; Photo upload; Weekly digest
+
+@Vendorfile|Suppliers you can compare|Supplier/Suppliers|ranking
+f: Buyer:p; Category:s=Packaging,Food,Services,Hardware; Annual spend:$800-64000; Review date:d
+s: Trial,Approved,Preferred,On hold
+i: Alder Packaging; Riverside Produce; Kestrel Cleaning; Brass and Bolt; Meadow Dairy; Orbit Print; Stonewall Security; Quill Stationery; Harvest Grains; Volt Electrics; Linen House; Tern Couriers
+
+@Cohortly|Run a course without the thread chaos|Lesson/Lessons|calendar
+f: Tutor:p; Air date:d; Module:s=Foundations,Practice,Project,Review; Minutes:n20-90
+s: Outline,Recorded,Scheduled,Published
+i: Welcome and goals; Colour basics; Composition drills; Reading light; First critique; Brush control; Limited palette; Still life; Portrait intro; Edges and focus; Final project brief; Portfolio review
+
+@Grantline|Applications in on time|Grant/Grants|timeline
+f: Writer:p; Funder:s=Council,Trust,Lottery,Corporate; Deadline:d; Amount:$1500-90000
+s: Researching,Drafting,Submitted,Awarded
+i: Youth music bursary; Canal restoration; Food bank van; Library of things; Community garden; Digital skills; Warm spaces; Heritage trail; Sports kit; Accessible toilets; Mural project; Repair cafe
+
+@Meterly|Readings in, bills out|Meter/Meters|table
+f: Reader:p; Site:s=Block A,Block B,Block C,Yard; Reading:n1200-98000; Read on:d
+s: Due,Captured,Checked,Billed
+i: Flat 101 water; Flat 102 water; Gym electric; Laundry gas; Car park lights; Cafe electric; Roof solar; Pump house; Office 3 heat; Flat 204 water; Lift supply; Garden tap
+
+@Stageplot|Every show, every cue|Show/Shows|calendar
+f: Producer:p; Date:d; Room:s=Main hall,Studio,Cellar; Tickets sold:n12-640
+s: Held,Contracted,On sale,Sold out
+i: Winter strings; Open mic; Comedy triple bill; Youth theatre; Jazz supper; Folk weekend; Silent film night; Dance showcase; Author talk; Tribute act; Choir concert; Puppet matinee
+
+@Kitbay|Who has the camera|Asset/Assets|spaces
+f: Holder:p; Value:$40-4200; Return by:d; Type:s=Camera,Audio,Laptop,Lighting
+s: On shelf,Booked,Out,Repair
+i: Cam 01; Cam 02; Lens 35; Lens 85; Mic kit; Recorder; Laptop 4; Laptop 7; Softbox; LED panel; Tripod; Drone
+
+@Pledgebook|Donors thanked, gifts tracked|Gift/Gifts|table
+f: Fundraiser:p; Campaign:s=Winter appeal,Roof fund,General,Events; Amount:$10-5000; Received:d
+s: Pledged,Received,Thanked,Receipted
+i: Hollis family; The Varga trust; Monday choir; Dr Aziz; Pennant Bakery; Anonymous; Scout troop 8; R and J Cole; Mill Lane residents; Lions club; Ada Quinn; Weir Brewery
+
+@Jobcard|From first call to final photo|Job/Jobs|board
+f: Technician:p; Visit:d; Charge:$60-2400; Trade:s=HVAC,Electrical,Plumbing,Locks
+s: Logged,Scheduled,On site,Invoiced
+i: No hot water; AC not cooling; Tripped breaker; Locked out office; Leaking cistern; Thermostat swap; Smoke alarm fit; Blocked drain; Shutter motor; Radiator bleed; Outdoor socket; Extractor fan

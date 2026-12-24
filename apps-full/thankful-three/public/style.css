@@ -1,0 +1,6 @@
+/* Warm dusk paper and three lanterns that light as you write. */
+:root { --bg: #fbf2ee; --card: #fffaf7; --ink: #3a1f2b; --soft: #7a5966; --line: #f0dcd8; --accent: #9c3b63; --accent-ink: #fff; --good: #276a40; --bad: #a82c38; --warn: #765000; --r: 20px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Palatino Linotype', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #170d18; --card: #271829; --ink: #f8e9f0; --soft: #c4a4b7; --line: #44294a; --accent: #ffb3a1; --accent-ink: #4c1408; --good: #9bd8ac; --bad: #ff949c; --warn: #eabc58; } }
+.lanterns { display: flex; justify-content: center; gap: 1.4rem; font-size: 3.2rem; padding: .6rem 0; } .lanterns span { filter: grayscale(1) opacity(.35); transform-origin: top; } .lanterns span.lit { filter: drop-shadow(0 0 14px #ffab4a); animation: swing 3s ease-in-out infinite alternate; } .lanterns span:nth-child(2) { animation-delay: -1s; } .lanterns span:nth-child(3) { animation-delay: -2s; }
+textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .6rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); }
+@keyframes swing { from { rotate: -7deg; } to { rotate: 7deg; } }

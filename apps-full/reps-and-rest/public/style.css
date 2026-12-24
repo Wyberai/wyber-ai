@@ -1,0 +1,7 @@
+/* Neon on black rubber; an equaliser beating time. */
+:root { --bg: #f3f4f0; --card: #fff; --ink: #14170f; --soft: #52594a; --line: #e0e4d8; --accent: #3f6400; --accent-ink: #fff; --good: #2b6a1e; --bad: #ab2c24; --warn: #775000; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Impact', 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0b0d08; --card: #171b11; --ink: #f2f7e6; --soft: #a9b396; --line: #2c3420; --accent: #c4f542; --accent-ink: #1c2e00; --good: #b0e36b; --bad: #ff958c; --warn: #eabd4d; } }
+.beat { display: flex; justify-content: center; align-items: flex-end; gap: 7px; height: 70px; } .beat i { width: 11px; height: 100%; border-radius: 3px; background: var(--accent); transform-origin: bottom; animation: bounce .9s ease-in-out calc(var(--i) * -.17s) infinite alternate; }
+.stage { border-radius: var(--r); padding: 30px 12px; text-align: center; background: var(--card); border: 3px solid var(--line); } .stage[data-kind=work] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--card)); } .count { font: 8rem/1 var(--display); margin: 0; font-variant-numeric: tabular-nums; }
+.big { width: 100%; font-size: 1.2rem; padding: 14px; } .centre { text-align: center; }
+@keyframes bounce { from { scale: 1 .15; } to { scale: 1 1; } }

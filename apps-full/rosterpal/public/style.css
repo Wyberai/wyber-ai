@@ -1,0 +1,5 @@
+/* Teal shift clock with hands going round. */
+:root { --bg: #edf7f7; --card: #fff; --ink: #0c2b30; --soft: #466a70; --line: #d0e8e9; --accent: #086a74; --accent-ink: #fff; --good: #226a3d; --bad: #a92f3a; --warn: #745100; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Semibold', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #07181b; --card: #0f282d; --ink: #e2f6f7; --soft: #93bdc2; --line: #1e454c; --accent: #5ee3ee; --accent-ink: #00363c; --good: #98d9ab; --bad: #ff949c; --warn: #ebbd54; } }
+.dialface { position: relative; width: 96px; height: 96px; margin: .3rem auto; border-radius: 50%; border: 6px solid var(--accent); background: var(--card); } .dialface i { position: absolute; left: calc(50% - 3px); bottom: 50%; width: 6px; height: 34px; border-radius: 6px; background: var(--ink); transform-origin: bottom center; animation: turn 6s linear infinite; } .dialface i:last-child { height: 24px; background: var(--accent); animation-duration: 72s; }
+@keyframes turn { to { rotate: 1turn; } }

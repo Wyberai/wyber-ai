@@ -1,0 +1,7 @@
+/* A striped stall awning that sways, chalk-bright tiles. */
+:root { --bg: #fbf5ea; --card: #fffdf8; --ink: #2b2016; --soft: #675845; --line: #ece0cc; --accent: #9d3a1b; --accent-ink: #fff; --good: #2a6a38; --bad: #a92a2a; --warn: #785000; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Rockwell', 'Cambria', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #18120c; --card: #261d14; --ink: #f8efe0; --soft: #c0ae94; --line: #43352a; --accent: #ff9a6c; --accent-ink: #461400; --good: #9dd8a6; --bad: #ff948f; --warn: #eabd4d; } }
+.awning { height: 54px; overflow: hidden; } .awning i { display: block; height: 70px; margin: 0 -20px; background: radial-gradient(circle at 20px 34px, #0000 0, #0000 100%), repeating-linear-gradient(90deg, #c8432a 0 40px, #fff3e0 40px 80px); -webkit-mask: radial-gradient(20px at 50% 0, #000 98%, #0000) bottom / 40px 30px repeat-x, linear-gradient(#000 0 0) top / 100% 26px no-repeat; animation: sway 4s ease-in-out infinite alternate; }
+.goods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .good { min-height: 70px; display: flex; flex-direction: column; justify-content: center; font: 700 1.05rem var(--display); } .good small { font: .8rem var(--font); }
+.huge { font: 700 1.9rem var(--display); } .chip { margin: 4px 4px 4px 0; } .voided { text-decoration: line-through; opacity: .5; }
+@keyframes sway { from { translate: -10px 0; } to { translate: 10px 0; } }

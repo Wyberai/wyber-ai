@@ -1,0 +1,74 @@
+@Scriptbay|Videos from idea to upload|Video/Videos|board
+f: Editor:p; Publish:d; Format:s=Short,Long,Live,Series; Minutes:n1-45
+s: Idea,Scripted,Filmed,Edited,Published
+i: Desk setup tour; Sourdough in a day; Budget camera test; Five minute yoga; City walk; Unboxing week; Reader questions; Behind the studio; Tiny kitchen; Bike repair; Night photography; Year in review
+
+@Tenderflow|Bids written and won|Bid/Bids|timeline
+f: Lead:p; Sector:s=Health,Education,Transport,Housing; Closes:d; Value:$10000-900000
+s: Qualifying,Writing,Review,Submitted,Won
+i: Hospital catering; School cleaning; Bus shelter refit; Estate painting; Clinic software; Campus grounds; Care home laundry; Road signage; Library shelving; Housing repairs; Sports hall floor; Fleet charging
+
+@Labline|Samples traced end to end|Sample/Samples|table
+f: Analyst:p; Received:d; Assay:s=Micro,Metals,Allergen,Moisture; Turnaround:n1-14
+s: Received,Prepped,Running,Reported
+i: S-1041; S-1042; S-1043; S-1044; S-1045; S-1046; S-1047; S-1048; S-1049; S-1050; S-1051; S-1052
+
+@Crewcall|Book the right freelancers|Call/Calls|calendar
+f: Coordinator:p; Shoot:d; Craft:s=Camera,Sound,Light,Makeup; Day rate:$180-900
+s: Pencilled,Offered,Confirmed,Wrapped
+i: Bakery advert; Charity film; Fashion lookbook; Wedding feature; Podcast visuals; Car review; Museum piece; Cooking series; Sports promo; Music video; Training module; Estate tour
+
+@Ramp Ready|Line maintenance at a glance|Work order/Work orders|board
+f: Engineer:p; Due:d; Bay:s=Hangar 1,Hangar 2,Apron; Man hours:n1-40
+s: Raised,Parts wait,In work,Certified
+i: Tyre change; Cabin light; Brake wear check; Oil top-up; Seat repair; Sensor swap; Wiper blade; Galley latch; Fuel cap seal; Battery test; Paint touch-up; Door slide check
+
+@Harvestpay|Piece-rate pay, worked out fairly|Tally/Tallies|ranking
+f: Picker:p; Block:s=North,South,East,West; Date:d; Kilos:n40-640
+s: Weighed,Checked,Approved,Paid
+i: Team Robin; Team Wren; Team Finch; Team Lark; Team Swift; Team Heron; Team Teal; Team Plover; Team Kite; Team Jay; Team Rook; Team Tern
+
+@Seatplan|Who sits where on Thursday|Desk/Desks|spaces
+f: Booked by:p; Day:d; Zone:s=Quiet,Team,Window,Lab; Screens:n1-3
+s: Free,Held,Booked,Checked in
+i: D1; D2; D3; D4; D5; D6; D7; D8; D9; D10; D11; D12
+
+@Warranty Vault|Claims before cover runs out|Product/Products|table
+f: Registrant:p; Expires:d; Line:s=Appliance,Power tool,Bicycle,Furniture; Value:$40-3200
+s: Registered,Claimed,Repairing,Resolved
+i: Washer W700; Drill D18; E-bike Trek; Sofa Oslo; Oven C2; Mower M40; Fridge F9; Saw S5; Desk rise; Dryer T8; Kettle K1; Sander R3
+
+@Parishbook|Halls, services and bookings|Booking/Bookings|calendar
+f: Contact:p; Date:d; Space:s=Hall,Chapel,Kitchen,Garden; Donation:$10-600
+s: Requested,Approved,Confirmed,Held
+i: Toddler group; Yoga class; Blood drive; Baptism tea; Choir practice; Quiz supper; Repair cafe; Youth band; AA meeting; Plant sale; Memorial; Polling station
+
+@Splitshift|Tips shared without argument|Pool/Pools|ranking
+f: Server:p; Night:d; Area:s=Bar,Floor,Terrace,Private; Tips:$40-720
+s: Open,Counted,Agreed,Paid
+i: Friday one; Friday two; Saturday one; Saturday two; Sunday lunch; Bank holiday; Quiz night; Match day; Gig night; Wine tasting; Staff party cover; New year
+
+@Kilnlog|Firings you can repeat|Firing/Firings|timeline
+f: Potter:p; Date:d; Cone:s=04,6,10,Raku; Peak temp:n990-1300
+s: Loading,Firing,Cooling,Unloaded
+i: Bisque mugs; Celadon bowls; Tenmoku jars; Student shelf; Tile order; Commission vases; Raku afternoon; Glaze tests; Planter run; Teapot set; Plates batch; Gift ornaments
+
+@Dockside|Berths, boats and fees|Berth/Berths|spaces
+f: Skipper:p; Nightly:$15-90; Departs:d; Boat:s=Sail,Motor,Narrowboat,Rib
+s: Empty,Reserved,Moored,Due out
+i: P1; P2; P3; P4; P5; P6; S1; S2; S3; S4; S5; S6
+
+@Recallist|Follow-ups that bring people back|Recall/Recalls|table
+f: Caller:p; Reason:s=Hygiene,Eye test,Hearing,Physio; Due:d; Attempts:n0-4
+s: Due,Contacted,Booked,Declined
+i: O. Ferrier; Q. Adeyemi; W. Novak; R. Lund; T. Shah; Y. Abara; U. Costa; I. Mahmoud; K. Olsen; Z. Petit; B. Ortiz; V. Hahn
+
+@Basecamp Nine|Expedition kit and permits|Trip/Trips|timeline
+f: Guide:p; Departs:d; Grade:s=Easy,Moderate,Hard,Technical; Places:n4-16
+s: Planning,Selling,Guaranteed,Returned
+i: Ridge traverse; Glacier walk; Desert stars; River source; Volcano rim; Winter skills; Coast path; Cave system; Summit week; Forest bivvy; Island hop; Canyon loop
+
+@Signwell|Contracts signed, dates watched|Contract/Contracts|table
+f: Owner:p; Kind:s=Supply,Employment,Lease,Service; Renews:d; Value:$300-120000
+s: Drafting,In review,Out to sign,Active
+i: Cleaning agreement; Office lease; Courier terms; Designer retainer; Cloud order form; Uniform supply; Coffee machine rental; Security cover; Waste contract; Print framework; Consultant SOW; Vending deal

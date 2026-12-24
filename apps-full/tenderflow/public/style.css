@@ -1,0 +1,13 @@
+/* Drafting table: pale blueprint paper, cobalt rules and a deadline clock. */
+:root { --bg: #edf3fb; --card: #fff; --ink: #0f2447; --soft: #56688a; --line: #cbdaf0; --accent: #1b50c8; --accent-ink: #fff; --good: #10704d; --bad: #b8232f; --warn: #865700; --r: 3px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0a1830; --card: #102343; --ink: #e3edfc; --soft: #8fa5cb; --line: #24406f; --accent: #7fb0ff; --accent-ink: #06214f; --good: #6fd6ab; --bad: #ff8c94; --warn: #efc063; } }
+body { background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 32px 32px; }
+h1, h2 { font-family: var(--display); }
+.runway { display: grid; gap: .6rem; }
+.bid { display: grid; grid-template-columns: 5rem 1fr auto; gap: 1rem; align-items: center; text-align: left; border-left: 6px solid var(--accent); animation: draw .5s both; }
+.countdown { display: grid; justify-items: center; border-right: 1px dashed var(--line); } .countdown b { font: 700 2rem var(--display); } .countdown.hot b { color: var(--bad); animation: tick 1s steps(2) infinite; }
+.what { display: grid; gap: .25rem; } .what small { color: var(--soft); }
+.fill { height: 8px; border: 1px solid var(--accent); background: linear-gradient(90deg, var(--accent) var(--p), transparent 0); }
+.q.approved { border-left: 4px solid var(--good); } .q summary { cursor: pointer; }
+.pre { white-space: pre-wrap; }
+@keyframes draw { from { clip-path: inset(0 100% 0 0); } } @keyframes tick { 50% { opacity: .55; } }

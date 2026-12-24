@@ -1,0 +1,6 @@
+/* Sunny yellow and grass, a runner chasing coins. */
+:root { --bg: #fffbe8; --card: #fff; --ink: #2d2a08; --soft: #66612f; --line: #f0e9bd; --accent: #1f6f2b; --accent-ink: #fff; --good: #1f6f2b; --bad: #aa2f28; --warn: #785000; --r: 20px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Arial Rounded MT Bold', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #171604; --card: #26240c; --ink: #fbf7d2; --soft: #c4bd7c; --line: #45421a; --accent: #8fe09b; --accent-ink: #00370c; --good: #8fe09b; --bad: #ff958c; --warn: #eabc48; } }
+.run { position: relative; height: 66px; border-bottom: 6px solid #6aa83c; overflow: hidden; } .run span { position: absolute; bottom: 0; left: 16%; font-size: 2.2rem; transform: scaleX(-1); animation: hop .45s ease-in-out infinite alternate; } .run i { position: absolute; bottom: 10px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3a8, #e8b400); animation: come 2.4s linear infinite; left: 110%; } .run i:nth-of-type(2) { animation-delay: .8s; } .run i:nth-of-type(3) { animation-delay: 1.6s; }
+.huge { font: 700 2.6rem var(--display); margin: .2rem 0; } .pays { font: 700 1.2rem var(--display); }
+@keyframes hop { to { translate: 0 -10px; } } @keyframes come { to { left: 20%; } }

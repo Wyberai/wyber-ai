@@ -1,0 +1,16 @@
+/* A white wall with picture lights, thin frames and red sold dots. */
+:root { --bg: #ecebe8; --card: #fff; --ink: #141414; --soft: #5e5d59; --line: #d6d4cf; --accent: #141414; --accent-ink: #fff; --good: #256a41; --bad: #b3202a; --warn: #835500; --r: 0px; --font: 'Segoe UI Light', 'Segoe UI', sans-serif; --display: 'Didot', 'Bodoni MT', 'Times New Roman', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111112; --card: #1c1c1e; --ink: #f1efea; --soft: #a3a19b; --line: #333235; --accent: #f1efea; --accent-ink: #111; --good: #86d1a0; --bad: #ff7d84; --warn: #ebbd62; } }
+h1 { font: 400 3.4rem var(--display); letter-spacing: .12em; text-transform: uppercase; text-align: center; } h2 { font-family: var(--display); font-weight: 400; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 3.5rem 2.5rem; align-items: start; }
+.piece { position: relative; display: grid; gap: 1rem; background: radial-gradient(ellipse 80% 45% at 50% 0, #fff9e02e, transparent); border: 0; padding: 14px 6px; text-align: left; white-space: normal; animation: hang 1s ease-out both; animation-delay: calc(var(--i) * .15s); }
+.frame { border: 9px solid #17120d; background: #fff; padding: 14px; box-shadow: 0 22px 30px -18px #0009; transition: translate .35s, box-shadow .35s; } .piece:hover .frame { translate: 0 -6px; box-shadow: 0 34px 34px -20px #000a; }
+.art { aspect-ratio: 4 / 5; }
+.art.v0 { background: radial-gradient(circle at 50% 38%, var(--b) 0 26%, transparent 26.5%), linear-gradient(var(--c) 0 62%, var(--a) 62%); }
+.art.v1 { background: conic-gradient(from 210deg at 62% 58%, var(--a) 0 25%, var(--b) 0 55%, var(--c) 0); }
+.art.v2 { background: repeating-linear-gradient(115deg, var(--a) 0 12%, var(--c) 12% 15%, var(--b) 15% 24%, var(--c) 24% 30%); }
+.art.v3 { background: radial-gradient(ellipse at 30% 100%, var(--a) 0 45%, transparent 45.5%), radial-gradient(ellipse at 80% 105%, var(--b) 0 55%, transparent 55.5%), var(--c); }
+.label { display: grid; justify-items: start; gap: .2rem; } .label b { font: italic 1.2rem var(--display); }
+.dot { position: absolute; right: 10px; bottom: 18px; width: 14px; height: 14px; border-radius: 50%; background: #d21f2b; }
+.certificate { text-align: center; border: 3px double var(--ink); padding: 3rem; margin-top: 2rem; } .number { font: 3rem var(--display); }
+@keyframes hang { from { translate: 0 -18px; opacity: 0; } }

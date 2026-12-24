@@ -1,0 +1,6 @@
+/* Dim by design: deep indigo and soft amber that will not wake anyone. */
+:root { --bg: #16142b; --card: #221f3d; --ink: #f1e8d8; --soft: #b7aecd; --line: #3a3560; --accent: #f0b75a; --accent-ink: #2e1d00; --good: #a3d6a0; --bad: #ff9a90; --warn: #f0c060; --r: 26px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Light', 'Segoe UI', sans-serif; color-scheme: dark; }
+.night { position: relative; height: 84px; } .moon { position: absolute; left: 50%; top: 12px; width: 56px; height: 56px; margin-left: -28px; border-radius: 50%; box-shadow: -16px 8px 0 0 #f4d58d; transform: translateX(12px); animation: rock 6s ease-in-out infinite alternate; } .night i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #f4ecd8; animation: twinkle 3s calc(var(--i) * .4s) infinite; }
+.since { font: 200 3.6rem var(--display); text-align: center; margin: 0; } .centre { text-align: center; }
+.pads { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .huge { min-height: 76px; font-size: 1.35rem; width: 100%; } .huge small { display: block; font-size: .75rem; opacity: .75; }
+@keyframes rock { from { rotate: -10deg; } to { rotate: 10deg; } } @keyframes twinkle { 50% { opacity: .15; } }

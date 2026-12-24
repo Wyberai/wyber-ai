@@ -1,0 +1,14 @@
+/* Night watch: deep navy, hazard amber and a sweeping radar. */
+:root { --bg: #08111f; --card: #101c30; --ink: #dfeaf8; --soft: #8598b3; --line: #22344f; --accent: #ffb000; --accent-ink: #1c1300; --good: #46d6a0; --bad: #ff6464; --warn: #ffb000; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: Bahnschrift, 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #eef2f7; --card: #fff; --ink: #0d1a2e; --soft: #55677f; --line: #d3dce8; --accent: #8a5a00; --accent-ink: #fff; --good: #0f7350; --bad: #b32626; --warn: #8a5a00; } }
+h1, h3 { font-family: var(--display); text-transform: uppercase; letter-spacing: .05em; }
+.radar { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.post { position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: var(--r); padding: 1rem; }
+.post > * { position: relative; } .post p { margin: .3rem 0; }
+.post.live { border-top-color: var(--good); } .post.live::after { content: ''; position: absolute; width: 260px; height: 260px; right: -130px; top: -130px; border-radius: 50%; background: conic-gradient(from 0deg, color-mix(in srgb, var(--good) 35%, transparent), transparent 25%); animation: sweep 4s linear infinite; pointer-events: none; }
+.post.alarm { border-color: var(--bad); animation: alarm 1.2s steps(2) infinite; } .post.alarm .due { color: var(--bad); font-weight: 800; }
+.round { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: p; }
+.round li { counter-increment: p; background: var(--card); border: 1px solid var(--line); border-left: 8px solid var(--line); padding: .8rem; } .round li::before { content: counter(p) '. '; } .round li.done { border-left-color: var(--good); opacity: .7; } .round li.done::after { content: ' ✓'; color: var(--good); }
+.plate { font-size: 1.1rem; letter-spacing: .2em; border: 2px dashed var(--accent); padding: .15rem .5rem; }
+@keyframes sweep { to { rotate: 1turn; } } @keyframes alarm { 50% { border-top-color: var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .post.live::after, .post.alarm { animation: none; } }

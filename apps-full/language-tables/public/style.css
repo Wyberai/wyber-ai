@@ -1,0 +1,8 @@
+/* Coffee brown, warm cream and greetings that bob around the table. */
+:root { --bg: #f8f0e3; --card: #fffaf1; --ink: #33231a; --soft: #725c4d; --line: #ead9c1; --accent: #7a4a1d; --accent-ink: #fff; --good: #2b683a; --bad: #aa2d30; --warn: #7d5100; --r: 999px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Candara', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1c130d; --card: #2b1e15; --ink: #f8ecdd; --soft: #c2ac98; --line: #483426; --accent: #f0b472; --accent-ink: #3f2000; --good: #99d8a3; --bad: #ff9189; --warn: #efbc55; } }
+:root { --r: 18px; }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.2rem; text-align: center; }
+.hellos { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem; padding-top: 14px; overflow: hidden; } .hellos span { padding: .4rem .9rem; border-radius: 18px 18px 18px 4px; background: var(--card); border: 2px solid var(--line); animation: bob 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.5s); }
+.tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+@keyframes bob { 50% { translate: 0 -10px; } }

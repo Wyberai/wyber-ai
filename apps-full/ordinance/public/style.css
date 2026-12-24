@@ -1,0 +1,13 @@
+/* Town hall: civic green, ledger lines and a wax seal. */
+:root { --bg: #eef1ea; --card: #fbfcf7; --ink: #16281f; --soft: #5b6f63; --line: #cbd6c9; --accent: #14583f; --accent-ink: #f6fbf2; --good: #1d7348; --bad: #9e2a2b; --warn: #805800; --r: 2px; --font: 'Segoe UI', system-ui, sans-serif; --display: Constantia, 'Times New Roman', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e1713; --card: #16231c; --ink: #e6f2ea; --soft: #92aa9c; --line: #2a3f33; --accent: #6fd0a3; --accent-ink: #06281a; --good: #7fdca9; --bad: #ff8f88; --warn: #e6bb5c; } }
+h1 { font-variant: small-caps; letter-spacing: .03em; }
+.docket { display: grid; border-top: 3px double var(--accent); }
+.slip { display: grid; grid-template-columns: 9.5rem 1fr auto 6.5rem; gap: .9rem; align-items: center; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: .8rem .5rem; animation: unroll .4s both; }
+.what { display: grid; } .what small { color: var(--soft); }
+.clock { font: 700 .85rem var(--display); padding: .2rem .6rem; border: 1px solid var(--line); border-radius: 20px; white-space: nowrap; } .clock.near { border-color: var(--warn); color: var(--warn); } .clock.over { border-color: var(--bad); color: var(--bad); } .clock.paused { border-style: dashed; }
+.seal { justify-self: end; font: italic .8rem var(--display); text-transform: capitalize; border: 2px double currentColor; border-radius: 50px; padding: .2rem .7rem; rotate: -5deg; }
+.granted .seal { color: var(--good); } .refused .seal { color: var(--bad); }
+blockquote { margin: 0; border-left: 3px solid var(--accent); padding-left: .8rem; }
+@media (max-width: 640px) { .slip { grid-template-columns: 1fr auto; } .slip .seal { display: none; } }
+@keyframes unroll { from { clip-path: inset(0 100% 0 0); } }

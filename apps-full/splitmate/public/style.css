@@ -1,0 +1,6 @@
+/* Coral and teal, a coin tossed between friends. */
+:root { --bg: #eef8f7; --card: #fff; --ink: #12303a; --soft: #4d6c74; --line: #d4ebe9; --accent: #c23b4e; --accent-ink: #fff; --good: #216a3f; --bad: #a92b3b; --warn: #765100; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Verdana', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0a181c; --card: #132a30; --ink: #e5f6f6; --soft: #9abdc1; --line: #24464d; --accent: #ff8e99; --accent-ink: #450410; --good: #96d9ac; --bad: #ff929e; --warn: #edbd54; } }
+.toss { position: relative; display: flex; justify-content: space-between; padding: 26px 20% 0; font-size: 3rem; } .toss i { position: absolute; top: 30px; font-style: normal; font-size: 1.6rem; animation: toss 2.4s ease-in-out infinite alternate; }
+.shares { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: .4rem; font-size: .85rem; }
+@keyframes toss { 0% { left: 28%; translate: 0 0; rotate: 0deg; } 50% { translate: 0 -30px; } 100% { left: 66%; translate: 0 0; rotate: 1turn; } }

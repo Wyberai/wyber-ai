@@ -1,0 +1,13 @@
+/* On set: black boards, chalk white and a snapping clapper. */
+:root { --bg: #e9e7e2; --card: #fff; --ink: #151515; --soft: #5f5f5c; --line: #d2cfc7; --accent: #c2410c; --accent-ink: #fff; --good: #166f46; --bad: #ba1f2b; --warn: #845600; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Arial Black', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e0e0f; --card: #1a1a1c; --ink: #f3f2ee; --soft: #9d9c96; --line: #303033; --accent: #ff8a4c; --accent-ink: #2f1000; --good: #69d5a0; --bad: #ff8289; --warn: #edbc55; } }
+h1 { font-family: var(--display); }
+.boards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.6rem 1rem; padding-top: .8rem; }
+.clap { display: grid; gap: .35rem; justify-items: start; text-align: left; background: #17171a; color: #f5f3ee; border: 0; border-radius: 0 0 var(--r) var(--r); padding: 0 1rem 1rem; --good: #69d5a0; --bad: #ff8289; }
+.clap small { color: #a9a7a0; } .clap b { font: 1.15rem var(--display); }
+.stripes { justify-self: stretch; height: 22px; margin: 0 -1rem .5rem; background: repeating-linear-gradient(115deg, #f5f3ee 0 22px, #17171a 22px 44px); transform-origin: left bottom; animation: snap .7s ease-in; }
+.date { font-family: Consolas, monospace; border: 1px solid #555; padding: 0 .4rem; }
+.slots { display: flex; gap: 4px; } .slots i { width: 22px; height: 8px; border: 1px solid #888; } .slots i.on { background: #69d5a0; border-color: #69d5a0; }
+.hold.released, .hold.declined { opacity: .5; }
+.sheet { border-left: 4px solid var(--accent); padding-left: .8rem; font-family: Consolas, monospace; }
+@keyframes snap { 0% { rotate: -18deg; } 80% { rotate: 1deg; } }

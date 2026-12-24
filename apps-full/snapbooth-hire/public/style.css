@@ -1,0 +1,7 @@
+/* Party plum, flash white and a photo strip that develops. */
+:root { --bg: #1d0f24; --card: #2d1838; --ink: #fff2fb; --soft: #cbabd3; --line: #49295a; --accent: #ff6ad5; --accent-ink: #3d0730; --good: #8cf0c0; --bad: #ff8d97; --warn: #ffd166; --r: 22px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #fff3fa; --card: #fff; --ink: #33103a; --soft: #7a4d80; --line: #f2d3ea; --accent: #b0177f; --accent-ink: #fff; --good: #146d46; --bad: #b5202f; --warn: #855300; } }
+h1, h2 { font-family: var(--display); font-weight: 700; } h1 { font-size: 3.2rem; text-align: center; }
+.strip { position: relative; display: flex; gap: 6px; width: fit-content; margin: 0 auto; padding: 10px 10px 26px; background: #fff; border-radius: 4px; rotate: -3deg; overflow: hidden; } .strip span { display: grid; place-items: center; width: 58px; height: 58px; background: #2d1838; font-size: 2rem; animation: develop 1s both; animation-delay: calc(var(--i) * .35s); } .strip i { position: absolute; inset: 0; background: #fff; pointer-events: none; animation: flash 4s 1.6s infinite; opacity: 0; }
+.booths, .jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .quote { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+@keyframes develop { from { filter: brightness(4) sepia(1); opacity: .2; } } @keyframes flash { 0%, 6%, 100% { opacity: 0; } 2% { opacity: .85; } }

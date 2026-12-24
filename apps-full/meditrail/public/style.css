@@ -1,0 +1,8 @@
+/* Moss and stone; rings spreading on still water. */
+:root { --bg: #f1f3ee; --card: #fdfdfa; --ink: #232b23; --soft: #576255; --line: #dee3d9; --accent: #46603f; --accent-ink: #fff; --good: #3c6b35; --bad: #a93a30; --warn: #765000; --r: 30px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Light', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101410; --card: #1b211b; --ink: #e9efe6; --soft: #a7b3a3; --line: #303a2f; --accent: #a9d19b; --accent-ink: #16300f; --good: #a9d19b; --bad: #ff988d; --warn: #e6bc55; } }
+.still { position: relative; height: 170px; } .still i { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px; border: 2px solid var(--accent); border-radius: 50%; animation: spread 6s ease-out infinite; opacity: 0; } .still i:nth-child(2) { animation-delay: 2s; } .still i:nth-child(3) { animation-delay: 4s; }
+.big { width: 100%; font-size: 1.25rem; padding: 18px; } .time { font: 200 4.4rem var(--display); margin: 0; font-variant-numeric: tabular-nums; } .centre { text-align: center; }
+.trail { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; } .trail span { aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line); } .trail .sat { background: var(--accent); animation: stone .4s both; } .trail .rest { background: var(--line); } .trail .planned { border: 2px dashed var(--accent); }
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 8px 0; } .tick { display: inline-flex; gap: 4px; margin: 3px 10px 3px 0; }
+@keyframes spread { 10% { opacity: .9; } to { scale: 3.2; opacity: 0; } } @keyframes stone { from { scale: 0; } }

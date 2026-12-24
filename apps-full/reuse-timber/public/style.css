@@ -1,0 +1,7 @@
+/* Sawdust, old oak and a blade that bites. */
+:root { --bg: #efe6d6; --card: #fbf6ea; --ink: #2c2013; --soft: #6b5a43; --line: #ddcdb0; --accent: #74480f; --accent-ink: #fff; --good: #2d6736; --bad: #a82f2a; --warn: #7a5000; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bookman Old Style', 'Georgia', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #191209; --card: #271d10; --ink: #f6ecd9; --soft: #bcaa8d; --line: #43331d; --accent: #e8b562; --accent-ink: #3a2400; --good: #9ad79c; --bad: #ff9088; --warn: #edbc4e; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.2rem; text-align: center; }
+.mill { position: relative; height: 90px; overflow: hidden; } .mill b { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: repeating-linear-gradient(90deg, #a9743a 0 90px, #8a5a26 90px 94px, #b98249 94px 150px); border-radius: var(--r); } .mill i { position: absolute; bottom: 14px; left: calc(50% - 34px); z-index: 1; width: 68px; height: 68px; border-radius: 50%; background: repeating-conic-gradient(#b9bec2 0 12deg, #82888d 12deg 24deg); border: 4px solid #596066; animation: spin 1s linear infinite; }
+.yard { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .yard .card { border-left: 10px solid #a9743a; }
+@keyframes spin { to { rotate: 1turn; } }

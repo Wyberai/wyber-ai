@@ -1,0 +1,13 @@
+/* A shelf of ring binders: spines on wood, clean pages inside. */
+:root { --bg: #eceae6; --card: #fff; --ink: #1d2228; --soft: #5c646e; --line: #d5d2cb; --accent: #23595f; --accent-ink: #fff; --good: #1d6a42; --bad: #aa2e33; --warn: #815500; --r: 5px; --font: 'Segoe UI', system-ui, sans-serif; --display: Georgia, 'Times New Roman', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14171a; --card: #1e2328; --ink: #edf0f2; --soft: #9ba4ae; --line: #333a42; --accent: #6cc7ce; --accent-ink: #06292c; --good: #79d3a0; --bad: #ff8d91; --warn: #ecbd61; } }
+h1, h2 { font-family: var(--display); }
+.binder { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; border-bottom: 12px solid #8a6a47; padding: 0 10px; }
+.spine { width: 92px; height: 290px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; border: 0; border-radius: 6px 6px 0 0; padding: .8rem .3rem; background: #2e6f75; color: #fff; animation: shelve .55s cubic-bezier(.2,.9,.3,1.15) both; white-space: normal; }
+.spine b { writing-mode: vertical-rl; rotate: 180deg; font: 600 1.05rem var(--display); max-height: 180px; overflow: hidden; }
+.spine.drafting { background: #6b7280; } .spine.approval { background: #8a6014; } .spine.due-review { background: #9b3338; }
+.spine:hover { translate: 0 -10px; } .spine .badge { background: #fff; }
+.leafpage { font: 1rem/1.7 var(--display); white-space: pre-wrap; background: var(--card); color: var(--ink); border: 1px solid var(--line); padding: 1.4rem 1.8rem 1.4rem 3rem; background-image: radial-gradient(circle at 1.3rem 2rem, var(--bg) 7px, transparent 8px); background-size: 100% 9rem; width: 100%; box-sizing: border-box; }
+.old { white-space: pre-wrap; color: var(--soft); }
+.meter { height: 10px; background: var(--line); border-radius: 10px; overflow: hidden; } .meter i { display: block; height: 100%; background: var(--good); animation: fill 1s ease-out; }
+@keyframes shelve { from { translate: 0 -40px; opacity: 0; } } @keyframes fill { from { width: 0; } }

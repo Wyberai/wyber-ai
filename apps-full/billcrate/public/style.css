@@ -1,0 +1,14 @@
+/* Paper ledger: warm white, ink blue, square corners, serif figures. */
+:root { --bg: #f7f5ef; --card: #fffdf8; --ink: #1c2433; --soft: #6b6f7a; --line: #dcd6c6; --accent: #24439b; --accent-ink: #fff; --good: #1c7a4a; --bad: #b02a1f; --warn: #9a6200; --r: 3px; --font: 'Segoe UI', system-ui, sans-serif; --display: Cambria, Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111520; --card: #181d2b; --ink: #e8ebf3; --soft: #99a0b3; --line: #2c3347; --accent: #8fa8ff; --accent-ink: #0b1230; --good: #6fd39c; --bad: #ff8d80; --warn: #ffc466; } }
+.side nav { background: var(--card); }
+.card { box-shadow: 0 1px 0 var(--line), 0 6px 18px -14px rgb(20 20 40 / .5); }
+.stats .card { border-top: 3px solid var(--accent); }
+td:last-child { font-variant-numeric: tabular-nums; }
+.sheet { background: var(--card); border: 1px solid var(--line); padding: clamp(1rem, 4vw, 2.5rem); animation: rise .4s both; }
+.sheet .totals { margin-left: auto; width: min(280px, 100%); }
+.sheet .totals div { display: flex; justify-content: space-between; padding: .2rem 0; }
+.sheet .due { font-family: var(--display); font-size: 1.6rem; border-top: 2px solid var(--ink); }
+.lines { display: grid; grid-template-columns: minmax(0, 3fr) 4.5rem 6rem 4.5rem auto; gap: .3rem; align-items: center; }
+@media print { nav, .noprint { display: none !important; } body { background: #fff; color: #000; } .sheet { border: 0; padding: 0; } }
+@media (max-width: 560px) { .lines { grid-template-columns: 1fr 1fr; } }

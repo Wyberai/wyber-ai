@@ -1,0 +1,16 @@
+/* Night-wash maroon with a dotted ground and hard edges; a centred top, an
+   enormous headline, price rows like a ticket and sections that drop. */
+:root { --bg: #1f0807; --card: #2e0e0c; --ink: #fde6e3; --soft: #cf9d97; --line: #6d2b26; --accent: #ff8d82; --accent-ink: #4a0702; --good: #9bd9ab; --bad: #ffb0a6; --warn: #f0bf52; --r: 14px; --font: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif; --display: var(--font); color-scheme: dark; }
+@media (prefers-color-scheme: light) { :root { --bg: #fdeeec; --card: #fffaf9; --ink: #3c0d09; --soft: #7c433d; --line: #dc9a93; --accent: #a01f13; --accent-ink: #fff; --good: #246b3a; --bad: #a3152f; --warn: #745000; color-scheme: light; } }
+body { background: radial-gradient(color-mix(in srgb, var(--accent) 24%, transparent) 1.3px, transparent 1.7px) 0 0 / 22px 22px, var(--bg); color: var(--ink); } .card { background: var(--card); border: 3px solid var(--line); box-shadow: none; }
+.site { max-width: 1060px; margin: 0 auto; } header { display: grid; justify-items: center; gap: .7rem; padding: 1.3rem 1rem; border-bottom: 3px solid var(--line); font-weight: 700; } header nav { display: flex; gap: 1.5rem; } header a { text-decoration: none; }
+.site main { gap: 3.5rem; padding: 2.2rem 1.2rem 3rem; grid-template-columns: minmax(0, 1fr); } .site section { animation: drop .8s cubic-bezier(.3,1.4,.4,1) both; }
+.giant { display: grid; justify-items: center; text-align: center; gap: 1.2rem; } .giant h1 { font-size: clamp(3rem, 9vw, 7rem); line-height: .98; letter-spacing: -.035em; max-width: 11ch; } .giant p { max-width: 46ch; font-size: 1.12rem; }
+.cta { background: var(--accent); color: var(--accent-ink); border-radius: var(--r); padding: 1rem 2.4rem; font-weight: 700; text-decoration: none; }
+h2 { font-size: 1.8rem; letter-spacing: -.02em; margin-bottom: 1rem; text-align: center; } .narrow h2 { font-size: 1.2rem; margin: 0; text-align: left; }
+.rows { list-style: none; padding: 0; max-width: 640px; margin: 0 auto; } .rows li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .95rem .6rem; border-bottom: 2px dashed var(--line); font-size: 1.15rem; transition: background .2s, padding .2s; } .rows li:hover { background: var(--card); padding-left: 1.4rem; } .rows b { font-size: 1.35rem; color: var(--accent); }
+.steps { list-style: none; padding: 0; counter-reset: s; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; } .steps li { counter-increment: s; border: 3px solid var(--line); border-radius: var(--r); padding: 1.3rem; font-weight: 700; } .steps li::before { content: counter(s); display: block; font-size: 3rem; color: var(--accent); }
+#book { max-width: 580px; width: 100%; margin: 0 auto; } summary { cursor: pointer; } .counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .5rem; }
+select option { color: #111; background: #fff; }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr; } .site main { gap: 2.4rem; padding: 1.4rem 1rem; } }
+@keyframes drop { from { opacity: 0; translate: 0 -40px; } }

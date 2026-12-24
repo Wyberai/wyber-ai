@@ -1,0 +1,9 @@
+/* Deep sea blue and a glass that really fills, with a moving surface. */
+:root { --bg: #e9f6fb; --card: #fbfeff; --ink: #082d3f; --soft: #466c7d; --line: #cbe7f1; --accent: #05668c; --accent-ink: #fff; --good: #236a45; --bad: #a82f36; --warn: #765100; --r: 22px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Candara', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #04151e; --card: #0c2533; --ink: #e0f5fd; --soft: #93bdcf; --line: #1c4154; --accent: #5ed4ff; --accent-ink: #00303f; --good: #94daae; --bad: #ff9297; --warn: #edbd53; } }
+.glass { position: relative; width: 180px; height: 240px; margin: 0 auto 8px; border: 5px solid var(--accent); border-top: 0; border-radius: 8px 8px 46px 46px; overflow: hidden; }
+.water { position: absolute; left: -60%; width: 220%; height: 240px; top: calc(100% - var(--level)); background: color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 44% 40% 0 0; animation: slosh 5s linear infinite alternate; transition: top .8s cubic-bezier(.3,1.4,.5,1); }
+.reading { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; } .reading strong { font-size: 2.6rem; font-family: var(--display); }
+.mid { text-align: center; } .cups { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: .6rem; margin: .8rem 0; } .cups button { display: grid; }
+@keyframes slosh { from { translate: -10% 0; border-radius: 44% 38% 0 0; } to { translate: 10% 0; border-radius: 38% 46% 0 0; } }
+@media (prefers-reduced-motion: reduce) { .water { animation: none; transition: none; } }

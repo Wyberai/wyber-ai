@@ -1,0 +1,9 @@
+/* Aerial view: a patchwork of fields, each family its own furrow. */
+:root { --bg: #f1eee0; --card: #fdfcf4; --ink: #27301a; --soft: #6b7354; --line: #dad5b8; --accent: #5b7a1e; --accent-ink: #fff; --good: #2f7a37; --bad: #ab3b22; --warn: #8c6200; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: Rockwell, Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14180d; --card: #1f2515; --ink: #eef1de; --soft: #a2ab86; --line: #39422a; --accent: #b5d362; --accent-ink: #1b2503; --good: #8fd48a; --bad: #ff957d; --warn: #ecc264; } }
+.patchwork { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-auto-flow: dense; gap: 6px; }
+.plot { --a: #c9b458; --b: #b9a243; min-height: 130px; display: grid; align-content: end; justify-items: start; gap: .1rem; color: #191c0d; text-shadow: 0 0 6px #fff9; background: repeating-linear-gradient(115deg, var(--a) 0 9px, var(--b) 9px 18px); border: 0; animation: grow .6s both; }
+.plot b { font: 700 1.15rem var(--display); }
+.plot.brassica { --a: #7fae86; --b: #6c9d75; } .plot.legume { --a: #a9c96a; --b: #97ba55; } .plot.potato { --a: #c2a17a; --b: #b08e66; } .plot.root { --a: #d99a6c; --b: #cc875a; } .plot.grass { --a: #8cc152; --b: #7db143; } .plot.allium { --a: #b9a8d0; --b: #a996c2; } .plot.fallow { --a: #a88f72; --b: #9b8165; }
+.plot:hover { filter: brightness(1.08); }
+@keyframes grow { from { transform: scaleY(.6); opacity: 0; } }

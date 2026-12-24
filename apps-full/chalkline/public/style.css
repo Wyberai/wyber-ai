@@ -1,0 +1,6 @@
+/* Hardwood court, chalk white lines and a ball that bounces. */
+:root { --bg: #f9f1e6; --card: #fffcf7; --ink: #2b1c0e; --soft: #6e5842; --line: #ecdcc5; --accent: #a34c0c; --accent-ink: #fff; --good: #216a39; --bad: #a92c2c; --warn: #745000; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #16100a; --card: #251b11; --ink: #f7ebdc; --soft: #c0a98e; --line: #433220; --accent: #ffa04d; --accent-ink: #3e1800; --good: #99d8a4; --bad: #ff938d; --warn: #eabd52; } }
+.court { position: relative; height: 96px; border-radius: var(--r); background: repeating-linear-gradient(90deg, #c98a4b 0 22px, #bd7f42 22px 44px); border: 3px solid #fff; overflow: hidden; } .court i { position: absolute; left: calc(50% - 30px); top: 15px; width: 60px; height: 60px; border: 3px solid #fff; border-radius: 50%; } .court span { position: absolute; left: 22%; font-size: 2.2rem; animation: bounce .8s cubic-bezier(.5,0,1,.6) infinite alternate, across 6s ease-in-out infinite alternate; }
+.player { display: flex; align-items: center; gap: .5rem; padding: .6rem; } .player .grow { flex: 1; min-width: 0; display: grid; } .player button { width: 44px; height: 44px; padding: 0; flex: none; }
+@keyframes bounce { from { top: 4px; } to { top: 54px; } } @keyframes across { to { left: 70%; } }

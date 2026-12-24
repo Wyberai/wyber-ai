@@ -1,0 +1,8 @@
+/* Black pan, tomato red and a square pie that lands slice by slice. */
+:root { --bg: #171310; --card: #231d18; --ink: #fbf0e2; --soft: #bfae9a; --line: #3d332a; --accent: #ff5a36; --accent-ink: #2e0800; --good: #a7d977; --bad: #ff8576; --warn: #ffc457; --r: 4px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Impact', 'Haettenschweiler', 'Arial Narrow Bold', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f7f1e6; --card: #fff; --ink: #201812; --soft: #665746; --line: #e5d9c3; --accent: #b92f10; --accent-ink: #fff; --good: #3a6b15; --bad: #ab2416; --warn: #835100; } }
+h1, h2 { font-family: var(--display); letter-spacing: .04em; font-weight: 400; } h1 { font-size: 4.6rem; text-align: center; text-transform: uppercase; }
+.pie { display: grid; grid-template-columns: repeat(3, 46px); grid-auto-rows: 46px; gap: 3px; width: fit-content; margin: 0 auto; padding: 8px; border-radius: 8px; background: #3a2a1c; rotate: -4deg; }
+.pie i { background: radial-gradient(circle at 34% 40%, #fff6dc 9px, #0000 10px), radial-gradient(circle at 70% 66%, #8f1f12 8px, #0000 9px), #d6421f; border: 4px solid #e8b45c; border-radius: 4px; animation: drop .5s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(var(--i) * .09s); }
+.menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .menu .card { border-top: 6px solid var(--accent); }
+@keyframes drop { from { translate: 0 -60px; rotate: 25deg; opacity: 0; } }

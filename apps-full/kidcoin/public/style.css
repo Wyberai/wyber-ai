@@ -1,0 +1,7 @@
+/* Grape and sunshine, coins dropping into a jar. */
+:root { --bg: #f8f1fd; --card: #fff; --ink: #2a1140; --soft: #684f7d; --line: #e9dbf4; --accent: #7a2fb5; --accent-ink: #fff; --good: #216a3c; --bad: #a92c4a; --warn: #765000; --r: 22px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Comic Sans MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #150b22; --card: #24153a; --ink: #f4eafd; --soft: #bda8d3; --line: #3e2a5c; --accent: #ffd447; --accent-ink: #382700; --good: #98d9a9; --bad: #ff93a8; --warn: #edbd52; } }
+.jar { position: relative; height: 118px; text-align: center; overflow: hidden; } .jar span { position: absolute; left: calc(50% - 36px); bottom: 0; font-size: 4.5rem; } .jar i { position: absolute; top: 0; left: calc(50% - 14px); font-style: normal; font-size: 1.6rem; animation: coin 1.8s ease-in infinite; z-index: 1; } .jar i:nth-child(2) { animation-delay: .6s; margin-left: -10px; } .jar i:nth-child(3) { animation-delay: 1.2s; margin-left: 10px; }
+.spare { text-align: center; } .spare strong { display: block; font: 700 2.6rem var(--display); color: var(--accent); }
+.meter { height: 14px; border-radius: 99px; background: var(--line); overflow: hidden; margin: .4rem 0; } .meter i { display: block; height: 100%; background: linear-gradient(90deg, #7a2fb5, #ffb703); border-radius: 99px; animation: fill .9s ease-out; }
+@keyframes coin { from { translate: 0 -10px; rotate: 0deg; } 80% { opacity: 1; } to { translate: 0 72px; rotate: 1turn; opacity: 0; } } @keyframes fill { from { width: 0; } }

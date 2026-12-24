@@ -102,3 +102,6 @@ scripts/template-gen/_pilot-output*/
 
 # visual regression screenshots (npm run ui:snap)
 ui-snapshots/
+
+# app store test output
+/public/app-previews/*results.json

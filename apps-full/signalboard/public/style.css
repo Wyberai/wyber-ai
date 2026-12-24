@@ -1,0 +1,13 @@
+/* A signal tower at night: indicator lamps and a ninety day spectrum. */
+:root { --bg: #07090d; --card: #10141c; --ink: #e9eef7; --soft: #8b97ab; --line: #232b39; --accent: #4cc9ff; --accent-ink: #042433; --good: #3ddc84; --bad: #ff5c6c; --warn: #ffb020; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bahnschrift', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f5f7fb; --card: #fff; --ink: #101623; --soft: #56627a; --line: #dde3ee; --accent: #05648f; --accent-ink: #fff; --good: #0f7040; --bad: #bd2336; --warn: #835500; } }
+h1, h2 { font-family: var(--display); font-weight: 600; }
+.banner { padding: 1.2rem; border-radius: var(--r); font: 600 1.4rem var(--display); border: 2px solid var(--good); color: var(--good); } .banner.degraded, .banner.partial-outage { border-color: var(--warn); color: var(--warn); } .banner.major-outage { border-color: var(--bad); color: var(--bad); } .banner.maintenance { border-color: var(--accent); color: var(--accent); }
+.lamp { width: 12px; height: 12px; border-radius: 50%; background: var(--good); box-shadow: 0 0 10px 2px var(--good); animation: beacon 2.4s ease-in-out infinite; }
+.lamp.degraded, .lamp.partial-outage { background: var(--warn); box-shadow: 0 0 10px 2px var(--warn); } .lamp.major-outage { background: var(--bad); box-shadow: 0 0 12px 3px var(--bad); animation-duration: .8s; } .lamp.maintenance { background: var(--accent); box-shadow: 0 0 10px 2px var(--accent); }
+.spectrum { display: grid; grid-template-columns: repeat(90, 1fr); gap: 2px; height: 34px; margin-top: .4rem; }
+.spectrum i { background: var(--good); border-radius: 1px; transform-origin: bottom; animation: equalise .5s ease-out both; }
+.spectrum i:nth-child(3n) { animation-delay: .12s; } .spectrum i:nth-child(3n+1) { animation-delay: .24s; }
+.spectrum .none { background: var(--line); } .spectrum .degraded, .spectrum .partial-outage { background: var(--warn); } .spectrum .major-outage { background: var(--bad); } .spectrum .maintenance { background: var(--accent); }
+.log { border-left: 2px solid var(--line); list-style: none; padding-left: 1rem; } .log p { margin: .2rem 0 1rem; }
+@keyframes beacon { 50% { opacity: .45; } } @keyframes equalise { from { transform: scaleY(0); } }

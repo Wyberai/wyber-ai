@@ -1,0 +1,7 @@
+/* Running track red, chalk lines and a runner going round. */
+:root { --bg: #fbf1ee; --card: #fff; --ink: #2d1512; --soft: #75534d; --line: #f1dbd5; --accent: #b4321c; --accent-ink: #fff; --good: #226a3a; --bad: #a82535; --warn: #755000; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Arial Narrow', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b0f0d; --card: #2b1916; --ink: #fbebe7; --soft: #c8a69f; --line: #472b26; --accent: #ff8a72; --accent-ink: #470d02; --good: #97d9a7; --bad: #ff919e; --warn: #ecbc53; } }
+h1, h2 { text-transform: uppercase; letter-spacing: .03em; }
+.track { position: relative; height: 64px; border-radius: 99px; overflow: hidden; background: #b9492f; border: 3px solid #fff; } .track::before, .track::after { content: ''; position: absolute; left: 0; right: 0; height: 2px; background: #fff9; top: 33%; } .track::after { top: 66%; } .track span { position: absolute; top: 12px; z-index: 1; font-size: 1.8rem; scale: -1 1; animation: lap 4s linear infinite; }
+.parts { list-style: none; padding: 0; display: grid; gap: .35rem; margin: .5rem 0; } .parts button { width: 100%; text-align: left; } .parts button.on { border-color: var(--accent); text-decoration: line-through; } .reply { border-left: 3px solid var(--accent); padding-left: .5rem; }
+@keyframes lap { from { left: -40px; } to { left: 100%; } }

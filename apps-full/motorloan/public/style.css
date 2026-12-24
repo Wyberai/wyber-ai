@@ -1,0 +1,9 @@
+/* Night asphalt, road markings and number plates. */
+:root { --bg: #16181d; --card: #22252d; --ink: #f1f3f7; --soft: #9aa2b1; --line: #373c47; --accent: #3fd0c9; --accent-ink: #032b29; --good: #74e39c; --bad: #ff7f7a; --warn: #ffc857; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bahnschrift', 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #eceef2; --card: #fff; --ink: #171a21; --soft: #545c6b; --line: #d3d7df; --accent: #0a726d; --accent-ink: #fff; --good: #13703e; --bad: #b0271f; --warn: #835500; } }
+h1, h2 { font-family: var(--display); letter-spacing: .03em; } h1 { font-size: 3rem; }
+.road { position: relative; height: 74px; overflow: hidden; background: #2a2d34; border-radius: var(--r); } .road::after { content: ''; position: absolute; left: 0; right: -80px; bottom: 14px; height: 4px; background: repeating-linear-gradient(90deg, #f5f5f5 0 40px, #0000 40px 80px); animation: lane .7s linear infinite; }
+.car { position: absolute; bottom: 14px; left: 0; font-size: 2.6rem; transform: scaleX(-1); animation: drive 7s ease-in-out infinite alternate; }
+.garage { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .garage .card { animation: park .7s cubic-bezier(.2,1.2,.4,1) both; animation-delay: calc(var(--i) * .1s); }
+.plate { justify-self: start; width: fit-content; background: #ffd21f; color: #111; font: 700 1.1rem var(--display); letter-spacing: .14em; padding: .15rem .6rem; border: 2px solid #111; border-radius: 4px; }
+@keyframes lane { to { translate: -80px 0; } } @keyframes drive { from { left: 2%; } to { left: 88%; } } @keyframes park { from { translate: 60px 0; opacity: 0; } }

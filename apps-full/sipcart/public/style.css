@@ -1,0 +1,11 @@
+/* Roast brown and crema, with stand-up bags and a curl of steam. */
+:root { --bg: #efe6da; --card: #fbf7f0; --ink: #2b1b12; --soft: #715a4a; --line: #ddcdb9; --accent: #6d3b1d; --accent-ink: #fff4e6; --good: #3c6b33; --bad: #a53021; --warn: #8a5500; --r: 999px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Avenir', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17100c; --card: #241a14; --ink: #f4e7d8; --soft: #c0a58e; --line: #443227; --accent: #e2a56f; --accent-ink: #2d1606; --good: #9dcd8c; --bad: #ff8f7f; --warn: #ebb65b; } }
+h1, h2 { font-family: var(--display); letter-spacing: .02em; }
+.card, article { border-radius: 16px; }
+.counter { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1.6rem; }
+.bag { position: relative; height: 230px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .4rem; text-align: center; padding: 1rem; color: #fff; background: linear-gradient(100deg, #0004, transparent 30% 70%, #0005), hsl(var(--h) 38% 30%); border-radius: 8px 8px 26px 26px; border-top: 20px double #f1dfc3; animation: pour .8s cubic-bezier(.2,1.2,.4,1) both; animation-delay: calc(var(--i) * .1s); }
+.bag span { font: 600 1.4rem var(--display); border-block: 1px solid #fff8; padding: .5rem 0; width: 100%; }
+.bag::after { content: ''; position: absolute; top: -58px; width: 9px; height: 34px; border-radius: 9px; background: linear-gradient(transparent, #a68d7b99); filter: blur(2px); animation: curl 3s ease-in-out infinite; animation-delay: calc(var(--i) * .5s); }
+.plan { border-left: 6px solid var(--warn); border-radius: 8px; }
+@keyframes pour { from { clip-path: inset(100% 0 0 0); } } @keyframes curl { 0% { opacity: 0; translate: 0 12px; } 50% { opacity: 1; translate: 8px 0; } 100% { opacity: 0; translate: -6px -14px; } }

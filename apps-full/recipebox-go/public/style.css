@@ -1,0 +1,8 @@
+/* Gingham red, cream paper and steam off the pan. */
+:root { --bg: #fdf6e9; --card: #fffdf8; --ink: #311d14; --soft: #735a4b; --line: #efdfc8; --accent: #b3282d; --accent-ink: #fff; --good: #27683a; --bad: #a82a2a; --warn: #745000; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Cambria', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #19120d; --card: #291e16; --ink: #f9ebda; --soft: #c5ab94; --line: #473428; --accent: #ff8b80; --accent-ink: #4a0306; --good: #9bd8a4; --bad: #ff958f; --warn: #e9bc55; } }
+.device header { background-image: linear-gradient(90deg, #b3282d22 50%, #0000 50%), linear-gradient(#b3282d22 50%, #0000 50%); background-size: 18px 18px; }
+.pan { position: relative; text-align: center; font-size: 4rem; padding-top: 32px; } .pan i { position: absolute; top: 8px; width: 8px; height: 30px; border-radius: 9px; background: var(--soft); opacity: 0; animation: rise 2.1s ease-out infinite; left: 44%; } .pan i:nth-child(2) { left: 50%; animation-delay: .7s; } .pan i:nth-child(3) { left: 56%; animation-delay: 1.4s; }
+textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .5rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); color: var(--ink); }
+.line { display: flex; justify-content: space-between; align-items: center; gap: .5rem; width: 100%; text-align: left; margin-bottom: .3rem; } .line small { color: var(--soft); text-align: right; } .line.done span { text-decoration: line-through; opacity: .6; } .step { font-size: 1.4rem; min-height: 5em; }
+@keyframes rise { 25% { opacity: .45; } to { translate: 7px -24px; opacity: 0; } }

@@ -1,0 +1,6 @@
+/* Trattoria tomato and linen; a plate that turns under the fork. */
+:root { --bg: #fbf4ee; --card: #fffdfa; --ink: #2f1d17; --soft: #6d534a; --line: #efe0d6; --accent: #a83220; --accent-ink: #fff; --good: #2a6a36; --bad: #a92a2a; --warn: #7a5000; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Garamond', 'Book Antiqua', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #19100d; --card: #281a16; --ink: #f9ebe4; --soft: #c5a89d; --line: #46302a; --accent: #ff9078; --accent-ink: #480f03; --good: #9ed8a4; --bad: #ff949a; --warn: #eabd4d; } }
+.plate { position: relative; width: 104px; height: 104px; margin: 4px auto; } .plate i { position: absolute; inset: 0; border-radius: 50%; background: #fff; border: 9px solid #e9dfd4; box-shadow: inset 0 0 0 2px #c9b9aa; border-top-color: var(--accent); animation: turn 9s linear infinite; } .plate span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.5rem; animation: toss 3s ease-in-out infinite; }
+.photo { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; } .meal { border-top: 1px solid var(--line); padding: 6px 0; }
+@keyframes turn { to { rotate: 360deg; } } @keyframes toss { 50% { translate: 0 -7px; rotate: -8deg; } }

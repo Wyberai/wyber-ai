@@ -1,0 +1,7 @@
+/* Sheet-music ivory, violin varnish and notes that rise off the stave. */
+:root { --bg: #faf6ee; --card: #fffdf8; --ink: #2c1d14; --soft: #6f5c4e; --line: #e8dccb; --accent: #8a3514; --accent-ink: #fff; --good: #2a6535; --bad: #a92732; --warn: #7d5100; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Didot', 'Bodoni MT', 'Georgia', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1a120d; --card: #271c14; --ink: #f8eee0; --soft: #c2ad9a; --line: #433124; --accent: #ffad75; --accent-ink: #431a02; --good: #9ad79f; --bad: #ff9094; --warn: #edbc57; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.3rem; text-align: center; font-style: italic; }
+.stave { display: flex; justify-content: space-around; align-items: flex-end; height: 92px; overflow: hidden; border-radius: var(--r); background: repeating-linear-gradient(var(--card) 0 15px, var(--line) 15px 16px); } .stave span { font-size: 2.4rem; color: var(--accent); animation: rise 3.5s ease-in-out infinite; animation-delay: calc(var(--i) * .45s); }
+.units { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .units .card { border-top: 5px solid var(--accent); }
+@keyframes rise { 0% { translate: 0 30px; opacity: 0; } 30%, 70% { opacity: 1; } 100% { translate: 0 -70px; opacity: 0; rotate: 14deg; } }

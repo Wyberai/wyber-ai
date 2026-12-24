@@ -1,0 +1,13 @@
+/* Firebrick and ash: a kiln mouth glow and a drawn heat curve. */
+:root { --bg: #1c1512; --card: #2a201b; --ink: #faeee4; --soft: #b39d8e; --line: #453329; --accent: #ff7a2f; --accent-ink: #2d0f00; --good: #7fce96; --bad: #ff6a52; --warn: #ffbf4d; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Franklin Gothic Medium', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f6efe8; --card: #fffcf8; --ink: #2d1d13; --soft: #7b6456; --line: #e5d5c7; --accent: #b34708; --accent-ink: #fff; --good: #1f7442; --bad: #b32e18; --warn: #875800; } }
+h1, h2 { font-family: var(--display); text-transform: uppercase; }
+.firings { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.firing { display: grid; gap: .4rem; text-align: left; white-space: normal; } .firing .row { justify-content: space-between; }
+.firing.firing, .firing.cooling { animation: glow 2s ease-in-out infinite alternate; }
+.curve { width: 100%; height: auto; } .curve polyline { fill: none; stroke-width: 2.5; stroke-linejoin: round; } .curve .plan { stroke: var(--soft); stroke-dasharray: .012 .008; } .curve .actual { stroke: var(--accent); stroke-dasharray: 1; animation: draw 1.4s ease-out; } .curve circle { fill: var(--accent); }
+.kiln { display: grid; gap: 0; border: 8px solid #7c4632; border-radius: 40px 40px 6px 6px; padding: 1rem .8rem .4rem; }
+.shelf { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; min-height: 48px; border-bottom: 6px solid var(--line); padding: .3rem 0; }
+.pot { border-radius: 4px 4px 14px 14px; background: color-mix(in srgb, var(--accent) 18%, var(--card)); }
+@keyframes glow { from { box-shadow: 0 0 0 #ff7a2f00; } to { box-shadow: 0 0 26px #ff7a2f66; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }

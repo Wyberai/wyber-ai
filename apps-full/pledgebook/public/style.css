@@ -1,0 +1,12 @@
+/* Community kitchen: berry and butter, campaigns as jars that fill. */
+:root { --bg: #fff6e9; --card: #fff; --ink: #3a1229; --soft: #85627a; --line: #f0dcc9; --accent: #9d174d; --accent-ink: #fff; --good: #25724a; --bad: #b91c1c; --warn: #92580a; --r: 22px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1c0f17; --card: #291823; --ink: #fdeef6; --soft: #c39cb4; --line: #47283b; --accent: #f472b6; --accent-ink: #3b0620; --good: #7fdca5; --bad: #ff938c; --warn: #f5c164; } }
+.jars { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+.jar { position: relative; width: 110px; height: 140px; border: 4px solid var(--ink); border-radius: 14px 14px 36px 36px; overflow: hidden; display: grid; place-items: center; }
+.jar::before { content: ''; position: absolute; top: 0; left: 18%; right: 18%; height: 8px; background: var(--ink); }
+.jar i { position: absolute; bottom: 0; left: 0; right: 0; background: color-mix(in srgb, var(--accent) 45%, #fbbf24); animation: fill 1.2s cubic-bezier(.3,.7,.2,1); }
+.jar span { position: relative; font: 700 1.2rem var(--display); }
+.wall { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .7rem; }
+.wall li { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: .8rem 1rem; animation: rise .4s both; }
+.slip { text-align: center; margin-top: 2rem; border-top: 10px solid var(--accent); } .big { font: 700 2.4rem var(--display); }
+@keyframes fill { from { height: 0; } }

@@ -1,0 +1,10 @@
+/* Blueprint: drafting blue, white linework on a measured grid. */
+:root { --bg: #0d3566; --card: #114078; --ink: #eef6ff; --soft: #a9c6e8; --line: #3c6ba6; --accent: #ffe08a; --accent-ink: #25200a; --good: #9df0c0; --bad: #ffb0a8; --warn: #ffd66b; --r: 2px; --font: Consolas, 'Cascadia Mono', monospace; --display: 'Bahnschrift', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f4f8fd; --card: #fff; --ink: #0e2c52; --soft: #4d688b; --line: #bdd1ea; --accent: #134e99; --accent-ink: #fff; --good: #12663f; --bad: #b32c22; --warn: #7d5600; } }
+body { background-image: linear-gradient(#7fb0e81c 1px, transparent 1px), linear-gradient(90deg, #7fb0e81c 1px, transparent 1px); background-size: 28px 28px; }
+h1, h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .08em; }
+.drawers { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.drawer { display: grid; text-align: left; gap: .3rem; padding: 1.1rem; border: 2px solid var(--ink); outline: 1px solid var(--line); outline-offset: 4px; animation: draft .8s ease-out both; }
+.tree { list-style: none; padding: 0; } .tree li { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; padding: .4rem 0 .4rem calc(var(--depth) * 2rem); border-bottom: 1px dashed var(--line); animation: trace .5s ease-out both; }
+.tree li.assembly { font-weight: 700; } .drift { border: 2px solid var(--warn); }
+@keyframes draft { from { clip-path: inset(0 100% 100% 0); } to { clip-path: inset(-8px); } } @keyframes trace { from { opacity: 0; translate: -18px 0; } }

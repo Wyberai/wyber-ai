@@ -1,0 +1,10 @@
+/* Legal stationery: cream paper, ink blue and a red wax mark. */
+:root { --bg: #ece7dc; --card: #fffdf7; --ink: #161b33; --soft: #5b607a; --line: #d8d0bd; --accent: #27348b; --accent-ink: #fff; --good: #17643f; --bad: #a3202a; --warn: #835500; --r: 3px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Palatino Linotype', Palatino, Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #11131f; --card: #1b1e2e; --ink: #eee9dc; --soft: #9da0b8; --line: #30344b; --accent: #9fadff; --accent-ink: #10165a; --good: #74d3a3; --bad: #ff909a; --warn: #e8bd69; } }
+h1, h2 { font-family: var(--display); font-weight: 500; }
+.paper { font: 1rem/1.7 var(--display); white-space: pre-wrap; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-left: 4px double var(--bad); padding: 1.6rem 2rem; box-shadow: 0 10px 30px #0002; width: 100%; box-sizing: border-box; }
+.trail { display: flex; gap: 0; list-style: none; padding: 0; margin: 0 0 1rem; } .trail li { flex: 1; text-align: center; padding: .4rem; border-bottom: 3px solid var(--line); color: var(--soft); text-transform: capitalize; } .trail li.done { border-color: var(--good); } .trail li.now { border-color: var(--accent); color: var(--ink); font-weight: 700; animation: ink .8s both; }
+.print { font-family: Consolas, monospace; color: var(--soft); word-break: break-all; }
+.notice { border-left: 4px solid var(--bad); }
+.stamp { justify-self: start; border: 3px double var(--good); color: var(--good); rotate: -2deg; display: grid; animation: stamp .45s cubic-bezier(.2,1.8,.4,1) both; }
+@keyframes stamp { from { scale: 1.8; opacity: 0; } } @keyframes ink { from { border-bottom-width: 0; } }

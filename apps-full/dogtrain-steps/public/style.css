@@ -1,0 +1,6 @@
+/* Biscuit tan and collar red, paw prints walking across. */
+:root { --bg: #fbf4e8; --card: #fffdf9; --ink: #35230f; --soft: #725b41; --line: #eee0c9; --accent: #a8341f; --accent-ink: #fff; --good: #2a6838; --bad: #a92a2a; --warn: #7a4d00; --r: 22px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Comic Sans MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b130a; --card: #2b2014; --ink: #faeeda; --soft: #c6ad8c; --line: #493822; --accent: #ff9478; --accent-ink: #481003; --good: #9ed8a4; --bad: #ff948e; --warn: #ebbb4e; } }
+.paws { display: flex; justify-content: center; gap: 12px; height: 46px; align-items: center; } .paws span { font-size: 1.4rem; opacity: 0; rotate: 90deg; animation: step 2.6s calc(var(--i) * .3s) infinite; } .paws span:nth-child(even) { translate: 0 10px; }
+.scores { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; } .news { font: 700 1.1rem var(--display); color: var(--good); animation: bounce .7s cubic-bezier(.3,1.8,.5,1); }
+@keyframes step { 15%, 70% { opacity: 1; } 90% { opacity: 0; } } @keyframes bounce { from { scale: .5; } }

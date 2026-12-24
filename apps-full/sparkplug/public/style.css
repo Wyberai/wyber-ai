@@ -1,0 +1,12 @@
+/* Workshop floor: graphite, hazard stripe and spark orange. */
+:root { --bg: #18191b; --card: #24262a; --ink: #f1f1ee; --soft: #a2a5a8; --line: #393c42; --accent: #ff6a13; --accent-ink: #2a0e00; --good: #6fd68a; --bad: #ff6e64; --warn: #ffc53d; --r: 4px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Franklin Gothic Heavy', 'Arial Black', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #e9e9e6; --card: #fff; --ink: #1b1c1f; --soft: #595d63; --line: #d0d1cd; --accent: #b04200; --accent-ink: #fff; --good: #1d7038; --bad: #b32b22; --warn: #805700; } }
+body { border-top: 10px solid transparent; border-image: repeating-linear-gradient(45deg, #ffc53d 0 14px, #18191b 14px 28px) 10; }
+h1, h2 { font-family: var(--display); text-transform: uppercase; }
+.ramps { display: grid; gap: .5rem; overflow-x: auto; }
+.ruler { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-left: 60px; color: var(--soft); font-size: .75rem; min-width: 640px; }
+.lane { display: grid; grid-template-columns: 60px 1fr; align-items: center; min-width: 700px; }
+.track { position: relative; height: 62px; background: repeating-linear-gradient(90deg, var(--card) 0 calc(10% - 1px), var(--line) calc(10% - 1px) 10%); border-bottom: 4px solid var(--line); }
+.car { position: absolute; top: 5px; bottom: 5px; display: grid; align-content: center; overflow: hidden; border-left: 6px solid var(--soft); padding: 0 .5rem; text-align: left; animation: roll .6s cubic-bezier(.2,.8,.2,1) both; }
+.car.on-ramp { border-color: var(--warn); animation: roll .6s both, spark 1.6s ease-in-out infinite .6s; } .car.parts { border-color: var(--bad); } .car.ready { border-color: var(--good); }
+@keyframes roll { from { translate: -60px 0; opacity: 0; } } @keyframes spark { 50% { box-shadow: 0 0 14px var(--accent); } }

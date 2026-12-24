@@ -1,0 +1,6 @@
+/* Warm biscuit and teal collar; paw prints padding across. */
+:root { --bg: #f9f4ea; --card: #fffdf8; --ink: #2d261b; --soft: #665b49; --line: #ece3d0; --accent: #126a66; --accent-ink: #fff; --good: #2b6a35; --bad: #a92c2a; --warn: #7c5200; --r: 18px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #16130d; --card: #242016; --ink: #f6efdf; --soft: #bdb097; --line: #413a2a; --accent: #66d6cd; --accent-ink: #00332f; --good: #9fd8a4; --bad: #ff948f; --warn: #eabd4d; } }
+.paws { position: relative; height: 62px; } .paws span { position: absolute; font-size: 1.2rem; rotate: 80deg; animation: step 3.6s calc(var(--i) * .45s) infinite both; }
+.job { border-top: 1px solid var(--line); padding: 6px 0; }
+@keyframes step { 0% { opacity: 0; scale: .5; } 15%, 60% { opacity: .9; scale: 1; } 85%, 100% { opacity: 0; } }

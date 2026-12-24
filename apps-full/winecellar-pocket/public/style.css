@@ -1,0 +1,6 @@
+/* Claret and cellar stone, a glass that fills and swirls. */
+:root { --bg: #f6f1ee; --card: #fffdfb; --ink: #2c1218; --soft: #6e5158; --line: #eaded9; --accent: #7a1632; --accent-ink: #fff; --good: #2a6636; --bad: #a92a2a; --warn: #765000; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Baskerville Old Face', Garamond, Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #150a0d; --card: #241217; --ink: #f6e8e4; --soft: #c2a2a7; --line: #43222b; --accent: #f08ca0; --accent-ink: #45071a; --good: #9fd8a3; --bad: #ff948c; --warn: #e9bd53; } }
+.glass { position: relative; width: 70px; height: 84px; margin: .4rem auto 34px; border: 3px solid var(--soft); border-top: 0; border-radius: 0 0 36px 36px; overflow: hidden; } .glass i { position: absolute; left: -20px; right: -20px; bottom: 0; height: 52%; background: #8c1c3c; border-radius: 42%; animation: pour 1.4s ease-out, swirl 3s ease-in-out 1.4s infinite alternate; }
+.glass::after { content: ''; }
+@keyframes pour { from { height: 0; } } @keyframes swirl { from { rotate: -5deg; } to { rotate: 5deg; } }

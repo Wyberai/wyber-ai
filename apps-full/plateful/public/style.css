@@ -1,0 +1,10 @@
+/* A kitchen table: gingham, enamel plates and steam off the pot. */
+:root { --bg: #f6ead8; --card: #fffdf8; --ink: #2f1d14; --soft: #76594a; --line: #e5d0b6; --accent: #14665c; --accent-ink: #fff; --good: #276b3a; --bad: #a82d22; --warn: #8a5200; --r: 22px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe Print', 'Bradley Hand', cursive; }
+@media (prefers-color-scheme: dark) { :root { --bg: #191210; --card: #2a1f1a; --ink: #f8ecdf; --soft: #c4a794; --line: #47362c; --accent: #5fd0bd; --accent-ink: #00332c; --good: #8ed6a0; --bad: #ff9186; --warn: #edba62; } }
+body { background-image: repeating-linear-gradient(0deg, #c2452a14 0 22px, transparent 22px 44px), repeating-linear-gradient(90deg, #c2452a14 0 22px, transparent 22px 44px); }
+h1, h2 { font-family: var(--display); }
+.table { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2.4rem 1.2rem; padding-top: 1.6rem; }
+.plate { position: relative; background: var(--card); border: 6px double #3d6d9e; border-radius: var(--r); padding: 1.1rem; display: grid; gap: .45rem; animation: set .7s cubic-bezier(.2,1.3,.4,1) both; animation-delay: calc(var(--i) * .12s); }
+.plate.gone { filter: grayscale(1); opacity: .55; }
+.steam { position: absolute; top: -34px; right: 22px; display: flex; gap: 9px; } .steam i { width: 6px; height: 30px; border-radius: 6px; background: linear-gradient(transparent, #9b8a80aa); filter: blur(2px); animation: steam 2.4s ease-in-out infinite; } .steam i:nth-child(2) { animation-delay: .6s; } .steam i:nth-child(3) { animation-delay: 1.2s; }
+@keyframes set { from { rotate: -8deg; translate: 0 26px; opacity: 0; } } @keyframes steam { 0% { translate: 0 12px; opacity: 0; } 50% { opacity: 1; translate: 5px 0; } 100% { translate: -4px -16px; opacity: 0; } }

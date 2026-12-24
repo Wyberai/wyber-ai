@@ -1,0 +1,7 @@
+/* Workshop teal, safety yellow and cogs that mesh. */
+:root { --bg: #eaf5f4; --card: #fbfffe; --ink: #0d302f; --soft: #49706e; --line: #cee6e3; --accent: #0a645f; --accent-ink: #fff; --good: #236a3b; --bad: #a92d31; --warn: #785200; --r: 12px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Verdana', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #081918; --card: #112826; --ink: #e4f7f5; --soft: #99bfbc; --line: #224441; --accent: #ffd54a; --accent-ink: #372900; --good: #97dba7; --bad: #ff9191; --warn: #eebd50; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3rem; text-align: center; }
+.cogs { display: flex; justify-content: center; align-items: center; gap: .2rem; font-size: 3.6rem; overflow: hidden; height: 90px; } .cogs span:nth-child(1) { animation: turn 4s linear infinite; } .cogs span:nth-child(2) { animation: tap 1s ease-in-out infinite alternate; font-size: 2.6rem; } .cogs span:nth-child(3) { animation: turn 4s linear infinite reverse; }
+.sessions { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+@keyframes turn { to { rotate: 1turn; } } @keyframes tap { to { rotate: -30deg; } }

@@ -1,0 +1,11 @@
+/* Road at night: asphalt, lane paint and a signal-yellow ticket stripe. */
+:root { --bg: #14161a; --card: #1f2229; --ink: #f4f5f7; --soft: #9ba1ad; --line: #343946; --accent: #ffd400; --accent-ink: #1d1800; --good: #5fd39a; --bad: #ff6b6b; --warn: #ffb84d; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: Bahnschrift, 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #eef0f3; --card: #fff; --ink: #171a20; --soft: #5b6270; --line: #d5d9e0; --accent: #ffd400; --accent-ink: #1d1800; --good: #16704a; --bad: #bd2b2b; --warn: #855700; } a { color: #6b5800; } }
+h1, h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; }
+.lanes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 0; overflow-x: auto; }
+.lane { display: grid; align-content: start; gap: .6rem; padding: 0 .8rem; border-left: 3px dashed var(--line); }
+.ticket { display: grid; text-align: left; white-space: normal; border-left: 7px solid var(--accent); animation: drive .45s ease-out both; }
+.ticket.urgent { border-left-color: var(--bad); } .ticket.late { animation: drive .45s ease-out both, flash 1.4s ease-in-out infinite; }
+.route { display: flex; justify-content: space-between; border-top: 4px solid var(--line); } .route span { padding-top: .4rem; margin-top: -4px; border-top: 4px solid transparent; flex: 1; text-transform: capitalize; color: var(--soft); } .route span.on { border-color: var(--accent); color: var(--ink); font-weight: 700; }
+.big { padding: 1rem; font-size: 1.1rem; }
+@keyframes drive { from { translate: -30px 0; opacity: 0; } } @keyframes flash { 50% { box-shadow: 0 0 0 2px var(--bad); } }

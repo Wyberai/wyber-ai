@@ -1,0 +1,6 @@
+/* Chlorine blue, lane ropes and a swimmer doing lengths. */
+:root { --bg: #edf7fb; --card: #fff; --ink: #0b2b3d; --soft: #47657a; --line: #d4eaf3; --accent: #00639c; --accent-ink: #fff; --good: #1e6b41; --bad: #aa2f36; --warn: #765000; --r: 18px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bahnschrift', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #04151f; --card: #0c2636; --ink: #e3f5fd; --soft: #8fb8cf; --line: #1a4057; --accent: #5cd0ff; --accent-ink: #00324a; --good: #98d9b0; --bad: #ff959b; --warn: #e9bd53; } }
+.pool { position: relative; height: 96px; border-radius: var(--r); overflow: hidden; background: repeating-linear-gradient(100deg, #1c9ed8 0 26px, #2fb0e4 26px 52px); } .pool i { position: absolute; left: 0; right: 0; top: 22px; height: 8px; background: repeating-linear-gradient(90deg, #e2453c 0 14px, #fff 14px 28px); } .pool i + i { top: 68px; } .pool span { position: absolute; top: 28px; font-size: 2rem; animation: lengths 8s linear infinite; }
+.huge { font: 700 3.4rem var(--display); text-align: center; margin: .2rem 0 0; } .centre { text-align: center; }
+@keyframes lengths { 0% { left: 2%; transform: scaleX(-1); } 49% { left: 86%; transform: scaleX(-1); } 50% { left: 86%; transform: scaleX(1); } 99% { left: 2%; transform: scaleX(1); } 100% { left: 2%; transform: scaleX(-1); } }

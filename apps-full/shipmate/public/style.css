@@ -1,0 +1,12 @@
+/* Packing bench: kraft paper, tape and shipping-label black. */
+:root { --bg: #e9dcc4; --card: #fffdf8; --ink: #24190c; --soft: #75644c; --line: #cdb98f; --accent: #e2551b; --accent-ink: #fff; --good: #256b3f; --bad: #ad2318; --warn: #7d5200; --r: 3px; --font: 'Segoe UI', system-ui, sans-serif; --display: Impact, 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1c160d; --card: #2a2115; --ink: #f7ecd8; --soft: #baa784; --line: #47381f; --accent: #ff844c; --accent-ink: #331002; --good: #82d49d; --bad: #ff8d7e; --warn: #edbb58; } }
+h1 { font-weight: 400; letter-spacing: .04em; text-transform: uppercase; }
+.belt { display: grid; grid-template-columns: repeat(4, minmax(170px, 1fr)); gap: .8rem; overflow-x: auto; align-items: start; padding-bottom: 14px; background: repeating-linear-gradient(90deg, var(--line) 0 18px, transparent 18px 30px) bottom / 100% 6px no-repeat; }
+.belt section { display: grid; gap: .6rem; } .belt h3 { text-transform: uppercase; letter-spacing: .16em; font-size: .75rem; }
+.parcel { position: relative; display: grid; gap: .15rem; justify-items: start; text-align: left; padding: 1.3rem .8rem .8rem; background: var(--card); box-shadow: 3px 3px 0 var(--line); animation: slide .45s both; }
+.parcel::before { content: ''; position: absolute; top: 0; left: 30%; width: 40%; height: 12px; background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.parcel b { font: 1.4rem var(--display); }
+.box { list-style: none; padding: 0; } .box li { display: grid; grid-template-columns: 4rem 1fr auto; gap: .6rem; padding: .4rem 0; border-bottom: 1px dashed var(--line); } .box li.in { color: var(--good); }
+.route { display: flex; gap: 4px; list-style: none; padding: 0; } .route li { flex: 1; text-align: center; font-size: .75rem; border-bottom: 8px solid var(--line); } .route li.done { border-color: var(--accent); }
+@keyframes slide { from { transform: translateX(-30px); opacity: 0; } }

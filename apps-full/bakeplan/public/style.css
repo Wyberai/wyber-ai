@@ -1,0 +1,12 @@
+/* Flour and crust: kraft paper, oven amber that rises as a batch moves on. */
+:root { --bg: #e9dcc4; --card: #fbf5e8; --ink: #3b2413; --soft: #7c5f47; --line: #d8c6a6; --accent: #92450e; --accent-ink: #fff; --good: #3d6422; --bad: #a82c1c; --warn: #855000; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Rockwell', 'Georgia', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1e140c; --card: #2e2015; --ink: #f7e9d2; --soft: #c2a98a; --line: #4a3523; --accent: #ffad55; --accent-ink: #3a1c02; --good: #a8d279; --bad: #ff8d78; --warn: #ffc55c; } }
+h1, h2 { font-family: var(--display); }
+.racks { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1rem; }
+.loaf { background: var(--card); border-radius: 36px 36px var(--r) var(--r); padding: 1.2rem; display: grid; gap: .6rem; border: 1px solid var(--line); animation: rise .65s cubic-bezier(.2,1.5,.4,1) both; transform-origin: bottom; }
+.count { font: 2.4rem var(--display); color: var(--accent); min-width: 3rem; }
+.heat { display: flex; gap: 3px; } .heat i { flex: 1; font: normal .7rem var(--font); text-align: center; padding: .25rem 0; background: var(--line); border-radius: 4px; } .heat i.on { background: linear-gradient(90deg, #d98a2b, #a8500f); color: #fff; animation: glow 1s ease-out; }
+.loaf ul { list-style: none; padding: 0; margin: 0; } .loaf li { display: flex; justify-content: space-between; border-bottom: 1px dotted var(--line); }
+.short { border: 2px solid var(--bad); } .line { display: flex; justify-content: space-between; gap: 1rem; align-items: center; } .line input { width: 80px; }
+@keyframes rise { from { transform: scaleY(.5); opacity: 0; } } @keyframes glow { from { filter: brightness(2); } }
+@media print { nav, button, input { display: none; } body { background: #fff; color: #000; } }

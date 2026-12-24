@@ -1,0 +1,5 @@
+/* Soil and seed-packet green; veg pushing up through the bed. */
+:root { --bg: #f3f6ea; --card: #fffefa; --ink: #25301a; --soft: #566245; --line: #e1e8d0; --accent: #45660f; --accent-ink: #fff; --good: #2b6a2e; --bad: #a93226; --warn: #7a5300; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Cooper Black', 'Rockwell', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #11150b; --card: #1c2213; --ink: #eff5e0; --soft: #aeba96; --line: #333d24; --accent: #b9e063; --accent-ink: #233400; --good: #a3da8e; --bad: #ff958a; --warn: #eabd4d; } }
+.beds { position: relative; height: 82px; overflow: hidden; } .beds i { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; border-radius: 10px; background: repeating-linear-gradient(100deg, #6b4a2f 0 16px, #5a3d27 16px 32px); } .beds span { position: absolute; bottom: 12px; font-size: 2.2rem; animation: sprout 4s cubic-bezier(.3,1.5,.5,1) calc(var(--i) * .35s) infinite both; }
+@keyframes sprout { 0% { translate: 0 60px; } 25%, 80% { translate: 0 0; } 100% { translate: 0 60px; } }

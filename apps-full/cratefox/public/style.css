@@ -1,0 +1,11 @@
+/* A larder shelf: sage paint, coloured jar labels and a plank of oak. */
+:root { --bg: #e4e9dc; --card: #fdfcf6; --ink: #232b1f; --soft: #5d6a55; --line: #cdd5c2; --accent: #9a3f12; --accent-ink: #fff; --good: #2f6a37; --bad: #a8261f; --warn: #825500; --r: 14px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Palatino Linotype', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #151a12; --card: #222a1e; --ink: #eef2e6; --soft: #a5b39a; --line: #384431; --accent: #f29a62; --accent-ink: #3a1300; --good: #93d39a; --bad: #ff8f86; --warn: #ecbd5e; } }
+h1, h2 { font-family: var(--display); font-style: italic; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2.4rem 1.2rem; }
+.jar { display: grid; gap: .6rem; justify-items: center; text-align: center; border-bottom: 12px solid #8a6238; padding-bottom: .8rem; animation: stock .7s cubic-bezier(.2,1.3,.4,1) both; animation-delay: calc(var(--i) * .08s); }
+.label { width: 150px; min-height: 170px; display: grid; align-content: center; gap: .3rem; padding: .8rem; color: #221a10; border-radius: 26px 26px 40px 40px; background: linear-gradient(105deg, #fff8 0 8%, transparent 9%), linear-gradient(hsl(var(--hue) 55% 72%), hsl(var(--hue) 50% 58%)); border-top: 14px solid #6b6f66; transition: rotate .25s; }
+.label b { font: 700 1.05rem var(--display); background: #fffaf0; padding: .3rem; border-radius: 4px; } .jar:hover .label { rotate: -2deg; }
+.back-soon .label { filter: grayscale(.9) opacity(.6); } .crate { border: 3px dashed #8a6238; }
+@keyframes stock { from { translate: 0 -40px; opacity: 0; } }
+@media print { nav, button, a { display: none; } }

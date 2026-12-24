@@ -1,0 +1,7 @@
+/* Wet-look paint and a polishing light that sweeps across the car. */
+:root { --bg: #eef3f5; --card: #fff; --ink: #0f2a2e; --soft: #4d6a6f; --line: #d2e2e5; --accent: #066a63; --accent-ink: #fff; --good: #1c6a3a; --bad: #ac2c2c; --warn: #7d5300; --r: 10px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #081a1d; --card: #102a2e; --ink: #e6f7f6; --soft: #97bbbc; --line: #1e4247; --accent: #3fe0cc; --accent-ink: #003029; --good: #8fe0a8; --bad: #ff908c; --warn: #f2c05a; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3.2rem; text-align: center; letter-spacing: -.02em; }
+.shine { position: relative; height: 120px; overflow: hidden; border-radius: var(--r); background: linear-gradient(160deg, #0b4d5a, #092d38); } .shine span { position: absolute; left: calc(50% - 36px); top: 18px; font-size: 4.4rem; } .shine i { position: absolute; top: -20px; bottom: -20px; width: 60px; left: -90px; rotate: 18deg; background: linear-gradient(90deg, #0000, #ffffff70, #0000); animation: polish 3.6s ease-in-out infinite; } .shine b { position: absolute; left: calc(50% + 40px); top: 14px; font-size: 1.6rem; animation: twinkle 3.6s ease-in-out infinite; }
+.jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .jobs .card { border-left: 6px solid var(--accent); }
+@keyframes polish { 55%, 100% { left: calc(100% + 40px); } } @keyframes twinkle { 0%, 40%, 100% { scale: 0; } 60% { scale: 1.4; rotate: 40deg; } }

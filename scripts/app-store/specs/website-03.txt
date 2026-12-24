@@ -1,0 +1,137 @@
+@Redwing Bicycles|Fixed by the person who answers the phone|Service/Services||Book it in
+f: Bike:s=Road,City,Electric; Price:$15-160
+s: Book a day,Drop it off,Ride home the same evening
+i: Basic tune; Full service; Brake fix; Wheel true; Puncture; Drivetrain swap; E-bike check; Bike fit
+a: A two stand workshop that texts before doing anything that costs more than you expected.
+
+@Ashgrove Funeral Care|Unhurried help at a hard time|Service/Services||Speak to us
+f: Kind:s=Attended,Direct,Green; From:$1100-4800
+s: Call at any hour,We explain the choices,Arrange at your pace
+i: Simple cremation; Attended service; Woodland burial; Celebration gathering; Prepaid plan; Memorial stone; Flowers; Order of service
+a: A family funeral director with printed prices, a quiet room and someone awake at any hour.
+
+@Pebblecove Surf School|Stand up on the first morning|Lesson/Lessons||Book a lesson
+f: Group:s=Kids,Adults,Private; Price:$30-110
+s: Pick a tide,Suit up with us,Surf with a coach
+i: Taster lesson; Three day course; Family lesson; Private coaching; Paddleboard tour; Kids club; Winter sessions; Board hire
+a: Qualified coaches on a gentle sandy bay, with warm wetsuits and hot showers included.
+
+@Lumen Optics|Frames you forget you are wearing|Service/Services||Book an eye test
+f: For:s=Adults,Children,Contacts; Price:$0-320
+s: Eye test,Try frames at leisure,Adjusted until right
+i: Full eye test; Children's test; Contact lens fit; Varifocal fitting; Sunglasses; Repairs; Screen lenses; Home visit
+a: An independent optician who gives the test forty minutes and never pushes the dearer lens.
+
+@Tamsin Bakes|Cakes that taste as good as they look|Cake/Cakes||Order a cake
+f: Occasion:s=Birthday,Wedding,Corporate; From:$30-600
+s: Tell us the day,Choose flavours,Collect or delivery
+i: Celebration sponge; Three tier; Cupcake tower; Brownie box; Logo biscuits; Vegan layer; Cheesecake; Tasting box
+a: A home bakery with a registered kitchen, taking eight orders a week so each gets proper time.
+
+@Harrow and Sons Plumbing|Hot water back today if we can|Job/Jobs||Request a plumber
+f: Urgency:s=Emergency,This week,Planned; From:$70-3800
+s: Tell us the problem,We give an arrival window,Price agreed before work
+i: Leak repair; Boiler service; Radiator fit; Bathroom refit; Blocked drain; Tap replacement; Cylinder swap; Power flush
+a: Three generations of plumbers with stocked vans and a rule that the price is agreed before the spanner.
+
+@Juniper Yoga Loft|A slower hour above the bookshop|Class/Classes||Save a mat
+f: Pace:s=Gentle,Flow,Restorative; Price:$8-95
+s: Pick a class,Mats provided,Stay for tea
+i: Gentle start; Morning flow; Yin evening; Prenatal; Over sixties; Breathwork; Ten class card; Weekend retreat
+a: Twelve mats under the roof beams, teachers who learn your name and tea after every class.
+
+@Caldera Coffee Roasters|Roasted on Monday, with you by Friday|Coffee/Coffees||Start a supply
+f: For:s=Home,Office,Cafe; From:$9-340
+s: Taste samples,Choose a schedule,Pause any time
+i: House blend; Single origin; Decaf; Office box; Cafe wholesale; Grinder hire; Barista course; Gift month
+a: A small roastery that prints the farm, the date and how to brew it on every bag.
+
+@Morrow Architects|Extensions that bring the light in|Service/Services||Book a site chat
+f: Stage:s=Ideas,Planning,Build; From:$450-12000
+s: Site conversation,Sketch options,Drawings for planning and build
+i: Feasibility study; Rear extension; Loft conversion; Planning drawings; Building regulations; Barn conversion; Interior layout; Site visits
+a: A two person studio that sketches three honest options, including the cheapest one that works.
+
+@Silverbirch Care at Home|The same friendly face at the door|Support/Support||Ask about care
+f: Visit:s=Daily,Weekly,Overnight; Hourly:$22-48
+s: A home visit to listen,A matched carer,Family updates
+i: Morning help; Meal visit; Companionship; Medication prompt; Respite day; Night sitting; Hospital discharge; Shopping trip
+a: A local care provider with small rotas, so people see two or three carers and not twenty.
+
+@Foxglove Interiors|Rooms that look like you live there|Service/Services||Book a consultation
+f: Scope:s=One room,Whole home,Styling; From:$160-9000
+s: Visit and listen,Mood board and budget,We order and install
+i: Room consultation; Colour plan; Living room; Bedroom; Home office; Curtain making; Styling day; Full renovation
+a: An interior designer who starts with the things you already love and shows the budget line by line.
+
+@Granite Peak Climbing|First rope, first summit of the wall|Session/Sessions||Book a taster
+f: Who:s=Children,Adults,Teams; Price:$12-240
+s: Taster,Learn to belay,Climb on your own card
+i: Taster hour; Belay course; Kids club; Birthday climb; Team day; Lead course; Monthly pass; Outdoor trip
+a: A wall with forty lines, a separate bouldering cave and instructors who do not rush the knots.
+
+@Kite and Anchor Inn|Six rooms above a proper pub|Room/Rooms||Reserve a room
+f: View:s=Harbour,Garden,Street; Nightly:$70-180
+s: Pick your nights,We confirm by email,Breakfast until ten
+i: Harbour double; Garden twin; Family room; Snug single; Attic suite; Dog friendly; Sunday package; Winter midweek
+a: A two hundred year old inn with a fire, six rooms and a kitchen that buys from the boats.
+
+@Paperlane Print|Short runs without the minimums|Product/Products||Get a price
+f: Range:s=Business,Events,Art; From:$12-900
+s: Upload your file,We proof it,Ready in three days
+i: Business cards; Leaflets; Posters; Booklets; Invitations; Banners; Art prints; Stickers
+a: A high street print shop that checks your file by eye and tells you before it prints wrong.
+
+@Evergreen Tree Care|Climb, cut, clear|Job/Jobs||Request a survey
+f: Work:s=Prune,Fell,Stump; From:$90-2400
+s: Free look,Written quote,Site left tidy
+i: Crown reduction; Dead wood removal; Sectional felling; Stump grinding; Hedge reduction; Storm call out; Planting; Safety report
+a: Certified tree surgeons who check for nests and permits before a saw starts.
+
+@Velvet Chair Salon|Cuts that still work in three weeks|Service/Services||Book your chair
+f: Stylist:s=Senior,Stylist,Junior; Price:$18-190
+s: Choose a time,A proper consultation,Aftercare you can follow
+i: Cut and finish; Colour; Highlights; Curly cut; Blow dry; Bridal hair; Barber cut; Treatment
+a: A five chair salon that books extra minutes for the talk before the scissors.
+
+@Waypoint Driving School|Pass without dreading the next lesson|Course/Courses||Book a lesson
+f: Gearbox:s=Manual,Automatic,Refresher; From:$30-780
+s: Assessment drive,Weekly lessons,Mock test before the real one
+i: First lesson; Ten lesson block; Intensive week; Motorway lesson; Night driving; Nervous driver; Mock test; Test day car
+a: Patient instructors in dual control cars who write down what to practise after every lesson.
+
+@Lantern Lane Theatre Arts|Every child gets a line|Class/Classes||Join a term
+f: Age:s=Little,Junior,Senior; Per term:$80-240
+s: Free first class,Weekly rehearsal,End of term show
+i: Tiny actors; Junior drama; Teen company; Musical theatre; Stage craft; Holiday show; Audition prep; Adult improv
+a: A Saturday theatre school where the shy ones are given time and everyone is on the programme.
+
+@Clearwater Pools|Blue water, no guesswork|Service/Services||Book a visit
+f: Pool:s=Home,Holiday let,Hot tub; Monthly:$60-420
+s: Water test,Regular round,Report after each visit
+i: Weekly clean; Spring opening; Winter cover; Pump repair; Liner patch; Chemical delivery; Hot tub refill; Safety cover
+a: A pool care round that leaves a written water reading every visit so you can see it was done.
+
+@Holloway Antiques Restoration|The chair your grandmother sat in|Craft/Crafts||Send photos
+f: Material:s=Wood,Upholstery,Metal; From:$40-1800
+s: Send photos,Honest estimate,Restored and returned
+i: Chair re-glue; French polishing; Reupholstery; Caning; Drawer repair; Brass cleaning; Veneer patch; Clock case
+a: A bench restorer who repairs rather than replaces and says when a piece is better left alone.
+
+@Southgate Dance Studio|Two left feet welcome|Class/Classes||Try a class
+f: Style:s=Ballroom,Latin,Swing; Price:$9-260
+s: Come once free,Learn in pairs or solo,Friday social
+i: Ballroom basics; Salsa night; Swing class; Wedding first dance; Line dance; Private lesson; Kids ballet; Social evening
+a: A sprung floor above the old bank, beginner nights every week and no partner needed.
+
+@Beacon IT Support|A human who fixes the printer|Plan/Plans||Book support
+f: Size:s=Home,Small office,Growing team; Monthly:$15-600
+s: Tell us what is broken,Remote fix first,Visit if needed
+i: One off fix; Home cover; Office cover; New laptop setup; Backup setup; Email move; Security check; Wifi survey
+a: Local support that explains the fault in ordinary words and keeps your passwords in your hands.
+
+@Primrose Celebrants|A ceremony that sounds like the two of you|Ceremony/Ceremonies||Arrange a chat
+f: Kind:s=Wedding,Naming,Memorial; From:$180-780
+s: Coffee and stories,A draft to edit,The day itself
+i: Wedding ceremony; Vow renewal; Naming day; Memorial; Elopement words; Bilingual ceremony; Script only; Rehearsal
+a: A celebrant who writes every ceremony from scratch after listening for longer than you expect.

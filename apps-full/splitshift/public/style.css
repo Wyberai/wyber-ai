@@ -1,0 +1,10 @@
+/* After closing: dark plum bar top, copper and mint coins. */
+:root { --bg: #1b1220; --card: #291c30; --ink: #fbeff8; --soft: #b7a0bd; --line: #43304d; --accent: #f29a5c; --accent-ink: #361500; --good: #67dbab; --bad: #ff8598; --warn: #f4c466; --r: 20px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #faf3f6; --card: #fff; --ink: #2e1736; --soft: #755e7c; --line: #eddce7; --accent: #a84e14; --accent-ink: #fff; --good: #137551; --bad: #b92742; --warn: #855600; } }
+h1, h2 { font-family: var(--display); }
+.pool { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: start; margin-top: 1rem; }
+.pie { width: 150px; height: 150px; border-radius: 50%; display: grid; place-content: center; position: relative; animation: spin .8s ease-out; }
+.pie::before { content: ''; position: absolute; inset: 24px; border-radius: 50%; background: var(--card); } .pie b { position: relative; font: 700 1.2rem var(--display); }
+.big { font: 800 2.6rem var(--display); margin: 0; color: var(--accent); }
+@media (max-width: 700px) { .pool { grid-template-columns: 1fr; } }
+@keyframes spin { from { rotate: -200deg; scale: .5; opacity: 0; } }

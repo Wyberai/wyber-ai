@@ -1,0 +1,7 @@
+/* Linen, indigo thread and a needle that runs the seam. */
+:root { --bg: #f4f1ea; --card: #fdfbf6; --ink: #1d2250; --soft: #5f6485; --line: #ddd8ca; --accent: #2f3c9e; --accent-ink: #fff; --good: #276a3e; --bad: #ac2b3a; --warn: #7d5200; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Century Gothic', 'Futura', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #11132a; --card: #1b1f3f; --ink: #edeefc; --soft: #a6abd0; --line: #323866; --accent: #a9b6ff; --accent-ink: #131a57; --good: #97dbab; --bad: #ff919d; --warn: #efbd58; } }
+h1, h2 { font-family: var(--display); } h1 { font-size: 3rem; text-align: center; }
+.seam { position: relative; height: 56px; overflow: hidden; } .seam i { position: absolute; left: 0; top: 30px; height: 0; border-top: 4px dashed var(--accent); animation: stitch 5s linear infinite; } .seam span { position: absolute; top: 2px; font-size: 2rem; animation: needle 5s linear infinite; }
+.benches { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .benches .card { border: 2px dashed var(--line); } button.taken { opacity: .45; text-decoration: line-through; }
+@keyframes stitch { from { width: 0; } to { width: 100%; } } @keyframes needle { from { left: 0; } to { left: 100%; } }

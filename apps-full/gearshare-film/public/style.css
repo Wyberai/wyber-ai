@@ -1,0 +1,7 @@
+/* Black set, tungsten orange and a clapperboard that snaps. */
+:root { --bg: #151515; --card: #212121; --ink: #f4f1ec; --soft: #aca7a0; --line: #393735; --accent: #ffa630; --accent-ink: #321b00; --good: #8fd99a; --bad: #ff8579; --warn: #f3c14f; --r: 6px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bahnschrift', 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f4f2ee; --card: #fff; --ink: #1d1b18; --soft: #625d54; --line: #ded9d0; --accent: #94500a; --accent-ink: #fff; --good: #256a32; --bad: #ac2a1f; --warn: #7d5200; } }
+h1, h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; } h1 { font-size: 3.2rem; text-align: center; }
+.clapper { position: relative; width: 230px; height: 110px; margin: 0 auto; } .clapper i { position: absolute; left: 0; top: 14px; width: 230px; height: 22px; background: repeating-linear-gradient(115deg, #fff 0 24px, #111 24px 48px); transform-origin: left bottom; animation: snap 3.4s cubic-bezier(.6,0,.4,1.6) infinite; } .clapper b { position: absolute; left: 0; top: 38px; width: 230px; height: 70px; background: #111; border: 2px solid #777; box-sizing: border-box; } .clapper span { position: absolute; left: 16px; top: 62px; color: #fff; font-family: var(--display); letter-spacing: .1em; }
+.gear { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; } .gear .card { border-top: 4px solid var(--accent); }
+@keyframes snap { 0%, 45%, 100% { rotate: -18deg; } 55%, 85% { rotate: 0deg; } }

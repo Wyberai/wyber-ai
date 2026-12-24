@@ -1,0 +1,64 @@
+// Poolpass: swim lanes and family splash. A session has a swimmer limit and a
+// lane limit, lane swimming and family splash never overlap the water, children
+// need adults in ratio, passes are punched per visit, and the desk counts heads.
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+import { createApp, id, must, str, text, int, day, email } from '../_kit/server.mjs'
+import { common, COMMON_SCHEMA, defaults, isoDay, addDays } from '../_kit/common.mjs'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const schema = COMMON_SCHEMA + `
+CREATE TABLE IF NOT EXISTS timetable(id TEXT PRIMARY KEY, weekday INTEGER NOT NULL, starts TEXT NOT NULL, minutes INTEGER NOT NULL, kind TEXT NOT NULL, capacity INTEGER NOT NULL, lanes INTEGER NOT NULL DEFAULT 0, adult INTEGER NOT NULL, child INTEGER NOT NULL, off INTEGER NOT NULL DEFAULT 0, UNIQUE(weekday, starts));
+CREATE TABLE IF NOT EXISTS swimmers(id TEXT PRIMARY KEY, token TEXT UNIQUE NOT NULL, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, visits INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS bookings(id TEXT PRIMARY KEY, swimmer TEXT NOT NULL REFERENCES swimmers(id), session TEXT NOT NULL, date TEXT NOT NULL, adults INTEGER NOT NULL, children INTEGER NOT NULL, lane INTEGER, price INTEGER NOT NULL, used_visits INTEGER NOT NULL, state TEXT NOT NULL DEFAULT 'booked');
+CREATE TABLE IF NOT EXISTS cancelled_sessions(session TEXT NOT NULL, date TEXT NOT NULL, why TEXT NOT NULL, PRIMARY KEY(session, date));
+`
+export function build(options = {}) {
+  const tools = []
+  const app = createApp({ name: 'poolpass', dir: here, dataDir: options.dataDir ?? join(here, 'data'), schema, port: options.port ?? Number(process.env.PORT || 3164), host: options.host ?? process.env.HOST ?? '127.0.0.1', now: options.now, tools,
+    seed: ({ run, all }) => {
+      defaults(run, { pool: 'Poolpass', currency: 'USD', ratio: '2', passVisits: '10', passPrice: '5000', perLane: '5' })
+      if (process.env.SAMPLE !== 'off' && !all('SELECT 1 FROM timetable').length) for (let w = 0; w < 7; w++) for (const [s, m, k, c, l, a, ch] of [['07:00', 60, 'Lane swim', 30, 6, 650, 400], ['10:00', 90, 'Family splash', 40, 0, 600, 350], ['18:00', 60, 'Lane swim', 30, 6, 700, 450]]) run('INSERT INTO timetable(id,weekday,starts,minutes,kind,capacity,lanes,adult,child) VALUES(?,?,?,?,?,?,?,?,?)', id(), w, s, m, k, c, l, a, ch)
+    } })
+  const { route, all, get, run, tx, audit, emit, now, limit } = app
+  const { setting, notify } = common(app, { editable: ['pool', 'currency', 'ratio', 'passVisits', 'passPrice', 'perLane'] })
+  const today = () => isoDay(now())
+  const clock = () => `${String(now().getHours()).padStart(2, '0')}:${String(now().getMinutes()).padStart(2, '0')}`
+  const weekday = (d) => new Date(d + 'T12:00:00Z').getUTCDay()
+  const heads = (sid, date) => get("SELECT COALESCE(SUM(adults+children),0) n FROM bookings WHERE session=? AND date=? AND state<>'cancelled'", sid, date).n
+  const laneUse = (sid, date) => all("SELECT lane, SUM(adults+children) n FROM bookings WHERE session=? AND date=? AND state<>'cancelled' AND lane IS NOT NULL GROUP BY lane", sid, date)
+  const lanesFor = (s, date) => Array.from({ length: s.lanes }, (_, i) => ({ lane: i + 1, left: Math.max(0, Number(setting('perLane')) - (laneUse(s.id, date).find((x) => x.lane === i + 1)?.n ?? 0)) }))
+  const sessions = (date) => all('SELECT * FROM timetable WHERE weekday=? AND off=0 ORDER BY starts', weekday(date)).filter((s) => date > today() || s.starts > clock()).map((s) => { const why = get('SELECT why FROM cancelled_sessions WHERE session=? AND date=?', s.id, date)?.why ?? null; const taken = heads(s.id, date); const left = why ? 0 : Math.max(0, Math.min(s.capacity - taken, s.lanes ? lanesFor(s, date).reduce((n, l) => n + l.left, 0) : s.capacity)); return { ...s, left, cancelled: why, stage: left === 0 ? 'full' : left <= s.capacity * 0.2 ? 'nearly full' : 'open', free_lanes: s.lanes ? lanesFor(s, date) : [] } })
+
+  const swimmer = (t) => { const s = get('SELECT * FROM swimmers WHERE token=?', t); must(s, 'That link does not work', 404); return s }
+  const register_ = (b) => { const to = email(b.email); must(!get('SELECT 1 FROM swimmers WHERE email=?', to), 'You are registered: use your link', 409); const token = id() + id(); run('INSERT INTO swimmers(id,token,name,email) VALUES(?,?,?,?)', id(), token, str(b.name, 'Name', 60), to); notify(to, `Your ${setting('pool')} pass`, `/?me=${token}`); return { token } }
+  const book = (who, b) => tx(() => { const date = day(b.date); must(date >= today() && date <= addDays(today(), 7), 'Book up to a week ahead'); const s = sessions(date).find((x) => x.id === b.session); must(s, 'That session is not running', 409); must(!s.cancelled, `Cancelled: ${s.cancelled}`, 409); const adults = int(b.adults, 'Adults', 0, 6), children = int(b.children || 0, 'Children', 0, 12), n = adults + children; must(n > 0, 'Who is swimming?'); must(!s.lanes || n <= Number(setting('perLane')), `A lane takes ${setting('perLane')}`); must(!children || adults * Number(setting('ratio')) >= children, `One adult for every ${setting('ratio')} children`, 409); must(!get("SELECT 1 FROM bookings WHERE swimmer=? AND session=? AND date=? AND state<>'cancelled'", who.id, s.id, date), 'You are booked on that one', 409); must(s.left >= n, s.left ? `Only ${s.left} place(s) left` : 'That session is full', 409); let lane = null; if (s.lanes) { const free = s.free_lanes.filter((l) => l.left >= n); must(free.length, 'No single lane has room for you all', 409); lane = b.lane ? free.find((l) => l.lane === Number(b.lane))?.lane : free.sort((x, y) => y.left - x.left)[0].lane; must(lane, 'That lane is full', 409) } // A pass punch covers one person.
+    const punches = b.usePass ? Math.min(n, who.visits) : 0; const prices = [...Array(adults).fill(s.adult), ...Array(children).fill(s.child)]; const price = prices.slice(punches).reduce((t, p) => t + p, 0); run('UPDATE swimmers SET visits=visits-? WHERE id=?', punches, who.id); run('INSERT INTO bookings(id,swimmer,session,date,adults,children,lane,price,used_visits) VALUES(?,?,?,?,?,?,?,?,?)', id(), who.id, s.id, date, adults, children, lane, price, punches); notify(who.email, `${s.kind}, ${date} ${s.starts}${lane ? `, lane ${lane}` : ''}`, `/?me=${who.token}`); emit('swim.booked', { date, people: n }) })
+  const release = (bk) => { run("UPDATE bookings SET state='cancelled' WHERE id=?", bk.id); run('UPDATE swimmers SET visits=visits+? WHERE id=?', bk.used_visits, bk.swimmer) }
+  const cancel = (who, bid) => tx(() => { const bk = get('SELECT b.*, t.starts FROM bookings b JOIN timetable t ON t.id=b.session WHERE b.id=? AND b.swimmer=?', String(bid), who.id); must(bk && bk.state === 'booked', 'Nothing to cancel', 404); const hours = (new Date(`${bk.date}T${bk.starts}:00`) - now()) / 36e5; must(hours >= 2, 'Under two hours before: the place cannot be released', 409); release(bk) })
+  const arrive = (bid, user) => tx(() => { const bk = get('SELECT * FROM bookings WHERE id=?', String(bid)); must(bk && bk.date === today() && bk.state === 'booked', 'Not waiting to come in', 409); run("UPDATE bookings SET state='in' WHERE id=?", bk.id); audit(user.name, `${bk.adults + bk.children} in`) })
+  // Calling a session off returns punches and tells everyone.
+  const callOff = (b, user) => tx(() => { const date = day(b.date); const s = get('SELECT * FROM timetable WHERE id=?', String(b.session)); must(s && s.weekday === weekday(date) && date >= today(), 'Not a session on that day', 404); const why = str(b.why, 'Why', 200); must(!get('SELECT 1 FROM cancelled_sessions WHERE session=? AND date=?', s.id, date), 'Already called off', 409); run('INSERT INTO cancelled_sessions VALUES(?,?,?)', s.id, date, why); const hit = all("SELECT b.*, w.email FROM bookings b JOIN swimmers w ON w.id=b.swimmer WHERE b.session=? AND b.date=? AND b.state='booked'", s.id, date); for (const bk of hit) { release(bk); notify(bk.email, `${s.kind} on ${date} at ${s.starts} is off`, `${why}. Any pass visits are back on your pass.`) } audit(user.name, `${s.kind} ${date} called off`); return { told: hit.length } })
+  const topUp = (b, user) => { const s = get('SELECT * FROM swimmers WHERE email=?', email(b.email)); must(s, 'No swimmer with that email', 404); run('UPDATE swimmers SET visits=visits+? WHERE id=?', Number(setting('passVisits')), s.id); audit(user.name, `pass sold to ${s.name}`); return { visits: s.visits + Number(setting('passVisits')) } }
+
+  route('GET', '/api/desk', 'staff', ({ query }) => { const date = query.date ? day(query.date) : today(); const list = all('SELECT * FROM timetable WHERE weekday=? AND off=0 ORDER BY starts', weekday(date)).map((s) => ({ ...s, heads: heads(s.id, date), cancelled: get('SELECT why FROM cancelled_sessions WHERE session=? AND date=?', s.id, date)?.why ?? null, bookings: all("SELECT b.*, w.name FROM bookings b JOIN swimmers w ON w.id=b.swimmer WHERE b.session=? AND b.date=? AND b.state<>'cancelled' ORDER BY b.lane, w.name", s.id, date) })); return { today: today(), date, currency: setting('currency'), sessions: list, timetable: all('SELECT * FROM timetable ORDER BY weekday, starts'), swimmers: all('SELECT name, email, visits FROM swimmers ORDER BY name LIMIT 500') } })
+  route('POST', '/api/bookings/:id/in', 'staff', ({ params, user }) => arrive(params.id, user))
+  route('POST', '/api/passes', 'staff', ({ body, user }) => topUp(body, user))
+  route('POST', '/api/calloff', 'staff', ({ body, user }) => callOff(body, user))
+  route('POST', '/api/timetable', 'owner', ({ body }) => { const starts = str(body.starts, 'Starts', 5); must(/^\d\d:\d\d$/.test(starts), 'A time like 07:00'); must(['Lane swim', 'Family splash'].includes(body.kind), 'Lane swim or Family splash'); const w = int(body.weekday, 'Day', 0, 6), minutes = int(body.minutes, 'Minutes', 15, 600); const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3)); const clash = all('SELECT * FROM timetable WHERE weekday=? AND off=0 AND starts<>?', w, starts).find((s) => mins(starts) < mins(s.starts) + s.minutes && mins(s.starts) < mins(starts) + minutes); must(body.off || !clash, `The pool is in use: ${clash?.kind} at ${clash?.starts}`, 409); run('INSERT INTO timetable(id,weekday,starts,minutes,kind,capacity,lanes,adult,child,off) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(weekday,starts) DO UPDATE SET minutes=excluded.minutes, kind=excluded.kind, capacity=excluded.capacity, lanes=excluded.lanes, adult=excluded.adult, child=excluded.child, off=excluded.off', id(), w, starts, minutes, body.kind, int(body.capacity, 'Swimmers', 1, 1000), body.kind === 'Lane swim' ? int(body.lanes, 'Lanes', 1, 12) : 0, int(body.adult, 'Adult price', 0, 1e6), int(body.child, 'Child price', 0, 1e6), body.off ? 1 : 0) })
+
+  route('GET', '/api/public/sessions', 'anyone', ({ query }) => { const date = query.date ? day(query.date) : today(); return { pool: setting('pool'), currency: setting('currency'), today: today(), date, ratio: Number(setting('ratio')), passVisits: Number(setting('passVisits')), passPrice: Number(setting('passPrice')), sessions: sessions(date) } })
+  route('POST', '/api/public/register', 'anyone', ({ body, req }) => { limit('pool:' + req.socket.remoteAddress, 8); return register_(body) })
+  const view = (w) => ({ pool: setting('pool'), currency: setting('currency'), name: w.name, visits: w.visits, today: today(), bookings: all("SELECT b.id, b.date, b.adults, b.children, b.lane, b.price, b.used_visits, b.state, t.starts, t.kind FROM bookings b JOIN timetable t ON t.id=b.session WHERE b.swimmer=? AND b.state<>'cancelled' AND b.date>=? ORDER BY b.date, t.starts", w.id, today()) })
+  route('GET', '/api/public/me/:token', 'anyone', ({ params }) => view(swimmer(params.token)))
+  route('POST', '/api/public/me/:token', 'anyone', ({ params, body, req }) => { limit('swim:' + req.socket.remoteAddress, 40); const w = swimmer(params.token); if (body.action === 'book') book(w, body); else { must(body.action === 'cancel', 'Unknown action'); cancel(w, body.booking) } return view(swimmer(params.token)) })
+
+  const object = (properties, required = []) => ({ type: 'object', properties, required })
+  tools.push(
+    { name: 'sessions', description: 'Swim sessions on a date with places left', inputSchema: object({ date: { type: 'string' } }, ['date']), run: (a) => sessions(day(a.date)).map((s) => ({ starts: s.starts, kind: s.kind, left: s.left, cancelled: s.cancelled })) },
+    { name: 'today_heads', description: 'Booked and checked-in swimmers today', inputSchema: object({}), run: () => all("SELECT state, SUM(adults+children) people FROM bookings WHERE date=? AND state<>'cancelled' GROUP BY state", today()) },
+  )
+  return app
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(`Poolpass is running: http://localhost:${await build().listen()}`)

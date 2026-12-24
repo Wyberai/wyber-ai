@@ -1,0 +1,13 @@
+/* Harbour from above: moving water, timber pontoons and hulls. */
+:root { --bg: #dff0f4; --card: #fff; --ink: #0a2a38; --soft: #4d6e7c; --line: #c2dde4; --accent: #0b6e8f; --accent-ink: #fff; --good: #12704c; --bad: #b52a32; --warn: #8a5800; --r: 8px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Gill Sans', 'Trebuchet MS', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #061c26; --card: #0d2c3a; --ink: #e0f4f8; --soft: #86adbb; --line: #1c4556; --accent: #4cc9e8; --accent-ink: #002d3b; --good: #6ad8aa; --bad: #ff8a92; --warn: #efc163; } }
+h1, h2 { font-family: var(--display); letter-spacing: .03em; }
+.water { display: grid; gap: 1.6rem; padding: 1.2rem; border-radius: var(--r); background: repeating-radial-gradient(ellipse at 50% 120%, #1b7a9c 0 18px, #1a7092 18px 36px); animation: tide 9s ease-in-out infinite alternate; }
+.walk { background: repeating-linear-gradient(90deg, #a9875c 0 14px, #9a7950 14px 16px); color: #21160a; font-weight: 700; padding: .35rem .8rem; border-radius: 3px; }
+.fingers { display: flex; flex-wrap: wrap; gap: .8rem; padding: 0 .6rem; }
+.berth { width: calc(60px + var(--len) * 6px); display: grid; justify-items: center; gap: .25rem; border-top: 0; border-radius: 0 0 var(--r) var(--r); }
+.hull { width: 34px; height: calc(var(--len) * 6px); border: 2px dashed var(--line); border-radius: 0 0 50% 50% / 0 0 40% 40%; }
+.berth.moored .hull, .berth.due-out .hull { border: 0; background: var(--ink); animation: bob 3s ease-in-out infinite; } .berth.due-out .hull { background: var(--bad); } .berth.reserved .hull { border-color: var(--warn); }
+.berth:disabled { opacity: .85; }
+@keyframes tide { to { background-position: 30px 14px; } } @keyframes bob { 50% { translate: 0 4px; rotate: 2deg; } }
+@media (prefers-reduced-motion: reduce) { .water, .hull { animation: none !important; } }

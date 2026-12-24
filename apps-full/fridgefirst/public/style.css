@@ -1,0 +1,6 @@
+/* Cool white enamel and fresh teal; a fridge door that swings open. */
+:root { --bg: #eef6f6; --card: #fff; --ink: #123033; --soft: #4a6769; --line: #d8eaea; --accent: #0a6b6b; --accent-ink: #fff; --good: #256a37; --bad: #aa2e28; --warn: #795000; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Segoe UI Semibold', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0a1718; --card: #132729; --ink: #e6f5f4; --soft: #97bab9; --line: #23403f; --accent: #6ee0d6; --accent-ink: #003634; --good: #9bd8a4; --bad: #ff948e; --warn: #eabc4c; } }
+.fridge { position: relative; width: 150px; height: 116px; margin: 4px auto; perspective: 500px; } .inside { position: absolute; inset: 0; background: #fdf7d8; border-radius: 10px; display: flex; align-items: center; justify-content: space-evenly; font-size: 1.7rem; color: #000; } .door { position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(100deg, #f7fbfc, #cfe0e3); border: 1px solid #b5cbd0; transform-origin: left center; animation: swing 2s ease-in-out .3s forwards; } .door::after { content: ''; position: absolute; right: 12px; top: 34px; width: 7px; height: 44px; border-radius: 4px; background: #8aa4aa; }
+.done { opacity: .55; text-decoration: line-through; }
+@keyframes swing { to { transform: rotateY(-108deg); } }

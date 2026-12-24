@@ -1,0 +1,10 @@
+/* Warehouse: graphite and safety amber, tight rows, condensed headings. */
+:root { --bg: #15161a; --card: #1d1f25; --ink: #f0efe9; --soft: #9c9b93; --line: #33363f; --accent: #ffb020; --accent-ink: #231600; --good: #63d29a; --bad: #ff7b6b; --warn: #ffb020; --r: 4px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Bahnschrift', 'Arial Narrow', sans-serif; }
+@media (prefers-color-scheme: light) { :root { --bg: #f3f3f0; --card: #fff; --ink: #1d1e22; --soft: #65645d; --line: #d9d8d0; --accent: #a85d00; --accent-ink: #fff; --good: #177a4c; --bad: #b3291b; --warn: #8a5200; } }
+h1 { text-transform: uppercase; letter-spacing: .04em; }
+nav { border-bottom: 3px solid var(--accent); }
+th, td { padding: .42rem .5rem; }
+.qty { font-family: var(--display); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.qty.low { color: var(--warn); } .qty.out { color: var(--bad); }
+.stats .card { border-left: 4px solid var(--accent); }
+.plus { color: var(--good); } .minus { color: var(--bad); }

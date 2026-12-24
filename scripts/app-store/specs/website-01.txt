@@ -1,0 +1,11 @@
+@Larkspur Dental|Calm care for nervous teeth|Treatment/Treatments||Book a visit
+f: Area:s=General,Cosmetic,Children; Price:$40-900
+s: Tell us what is wrong,We confirm a time,Come in and relax
+i: Check-up and clean; White fillings; Gentle whitening; Children's first visit; Clear aligners; Emergency slot; Night guard; Crown fitting
+a: A two-chair practice that books long appointments, explains every step and stops whenever you raise a hand.
+
+@Tindall Roofing|Dry rooms before the next storm|Service/Services||Get a quote
+f: Type:s=Repair,Replacement,Survey; From:$90-6500
+s: Send photos,We survey the roof,Fixed price in writing
+i: Slipped tile repair; Flat roof replacement; Chimney flashing; Gutter clear and reline; Full re-slate; Skylight fitting; Storm damage cover; Annual inspection
+a: A family crew covering the valley, with photos of every job before and after so you can see what you paid for.

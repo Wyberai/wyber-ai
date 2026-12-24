@@ -1,0 +1,18 @@
+# Cornershop Live
+
+Your street's shop, delivered. Needs Node 22.13 or newer. Nothing to install.
+
+    node app.mjs
+
+Open http://localhost:3152 and create the owner account. Keep the `_kit` folder beside this one.
+Set `SAMPLE=off` before the first run to start empty. Data is in `data/app.db`.
+
+## What it does
+- Real stock, held when ordered.
+- Picking with short items and allowed swaps.
+- Served streets, opening hours, delivery fee.
+- Age check at the door for restricted goods.
+- Owner and staff accounts, API keys, signed webhooks, MCP at `/mcp`.
+
+## Not included
+Card processing, driver maps, licensing advice. Put it behind HTTPS before using it on the internet.

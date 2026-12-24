@@ -1,0 +1,12 @@
+/* A barber's pole, black and cream tile, brass trim. */
+:root { --bg: #f3efe6; --card: #fffdf7; --ink: #15202b; --soft: #55626f; --line: #d9d1bd; --accent: #1b3f73; --accent-ink: #fff; --good: #236c44; --bad: #a8232c; --warn: #835500; --r: 2px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Rockwell', 'Georgia', serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f141a; --card: #1a222b; --ink: #f1ece0; --soft: #a5afb9; --line: #33404d; --accent: #d8b06a; --accent-ink: #231600; --good: #86d3a6; --bad: #ff8f96; --warn: #ecbb60; } }
+h1, h2 { font-family: var(--display); }
+.pole { height: 14px; background: repeating-linear-gradient(115deg, #b3262d 0 16px, #fff 16px 28px, #1b3f73 28px 44px, #fff 44px 56px); animation: spin 2s linear infinite; }
+.chip { border-radius: 30px; } .chip.on { background: var(--accent); color: var(--accent-ink); }
+.times { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: .5rem; } .times button { animation: snip .35s ease-out both; animation-delay: calc(var(--i) * .02s); }
+.floor { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(180px, 1fr); gap: .8rem; overflow-x: auto; }
+.column { position: relative; background: repeating-linear-gradient(var(--card) 0 71px, var(--line) 71px 72px); border: 1px solid var(--line); }
+.slot { position: absolute; left: 3px; right: 3px; overflow: hidden; text-align: left; padding: .2rem .4rem; line-height: 1.2; background: var(--accent); color: var(--accent-ink); border: 0; animation: snip .5s cubic-bezier(.2,1.4,.4,1); }
+.slot.done { opacity: .55; } .slot.no-show { background: repeating-linear-gradient(45deg, #a8232c 0 8px, #8a1a22 8px 16px); color: #fff; }
+@keyframes spin { to { background-position: 64px 0; } } @keyframes snip { from { scale: 1 0; opacity: 0; } }

@@ -1,0 +1,12 @@
+/* Flour-dusted board and dark crust, with loaves that rise into place. */
+:root { --bg: #efe4d2; --card: #fbf6ec; --ink: #33200f; --soft: #725a41; --line: #decbab; --accent: #8c4a12; --accent-ink: #fff5e4; --good: #3f6326; --bad: #9d2c1f; --warn: #86540a; --r: 6px 6px 22px 22px; --font: 'Trebuchet MS', 'Segoe UI', sans-serif; --display: 'Baskerville Old Face', 'Book Antiqua', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17100a; --card: #261b11; --ink: #f6e8d2; --soft: #c2a883; --line: #443121; --accent: #eaa453; --accent-ink: #2e1700; --good: #a9cc85; --bad: #f58d7c; --warn: #edbd63; } }
+body { background-image: radial-gradient(#8c4a1214 1px, transparent 1.5px); background-size: 14px 14px; }
+h1 { font: 400 3.2rem var(--display); text-align: center; } h2 { font-family: var(--display); font-weight: 400; }
+.racks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.3rem; }
+.loaf { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 1rem; display: grid; gap: .5rem; }
+.crust { height: 84px; border-radius: 120px 120px 24px 24px; background: repeating-linear-gradient(120deg, transparent 0 34px, #f6dca8 34px 40px, transparent 40px 52px), radial-gradient(at 50% 0, #d99a4e, #8a4b17 80%); transform-origin: bottom; animation: rise 1.1s cubic-bezier(.3,1.5,.4,1) both; animation-delay: calc(var(--i) * .1s); }
+.sold-out .crust { filter: grayscale(1) opacity(.35); }
+.code { font: 4.5rem ui-monospace, monospace; letter-spacing: .25em; text-align: center; border-block: 3px dashed var(--line); animation: rise .8s cubic-bezier(.3,1.5,.4,1); }
+@keyframes rise { from { scale: 1 .15; opacity: 0; } }
+@media print { nav, button, a, form { display: none; } }

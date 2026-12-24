@@ -1,0 +1,7 @@
+/* Deep pine at dusk, trees that pop up and sway. */
+:root { --bg: #eef4ee; --card: #fbfefb; --ink: #132a1b; --soft: #4c6655; --line: #d6e6da; --accent: #1f6b45; --accent-ink: #fff; --good: #226a39; --bad: #a53434; --warn: #745100; --r: 16px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Gill Sans', 'Segoe UI', sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #08150f; --card: #10241a; --ink: #e2f2e7; --soft: #97bba6; --line: #20402f; --accent: #6fe0a4; --accent-ink: #00361e; --good: #96d9a8; --bad: #ff9591; --warn: #e9bd56; } }
+.growing { --g: .25; text-align: center; font-size: 8rem; line-height: 1.1; transform: scale(var(--g)); transform-origin: bottom; transition: transform .5s; }
+.clock { display: block; text-align: center; font-size: 3.6rem; font-family: var(--display); font-variant-numeric: tabular-nums; margin: .4rem 0 .8rem; }
+.grove { display: grid; grid-template-columns: repeat(6, 1fr); gap: .2rem; text-align: center; font-size: 1.9rem; padding: .8rem; border-radius: var(--r); background: linear-gradient(#17324a, #2b5a48); color: #fff; } .grove p { grid-column: 1 / -1; font-size: 1rem; } .grove span { transform-origin: bottom; animation: sprout .5s cubic-bezier(.3,1.7,.5,1) calc(var(--i) * 40ms) both, lean 4s ease-in-out calc(var(--i) * -310ms) infinite alternate; }
+@keyframes sprout { from { scale: 0; } } @keyframes lean { from { rotate: -3deg; } to { rotate: 3deg; } }

@@ -1,0 +1,7 @@
+/* Robin's egg blue, twig brown and a card that flips. */
+:root { --bg: #e8f5f3; --card: #fffdf7; --ink: #2c2016; --soft: #6c5a49; --line: #d4e6e2; --accent: #7a4a1e; --accent-ink: #fff; --good: #24683c; --bad: #a82f30; --warn: #765000; --r: 18px; --font: 'Segoe UI', system-ui, sans-serif; --display: 'Sitka Text', Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #10201f; --card: #1a2f2d; --ink: #f4ece0; --soft: #bcae9c; --line: #2f4a47; --accent: #f0b678; --accent-ink: #3d2100; --good: #98d9a7; --bad: #ff9391; --warn: #eabd56; } }
+.nest { font-size: 4.5rem; text-align: center; animation: rock 3s ease-in-out infinite alternate; }
+.flash { min-height: 320px; display: grid; align-content: center; gap: .8rem; text-align: center; } .word { font-family: var(--display); font-size: 2.8rem; overflow-wrap: anywhere; } .meaning { font-size: 1.25rem; margin-bottom: .6rem; } .back .row { justify-content: center; } .flash.turned { animation: turnover .45s ease; }
+textarea { resize: vertical; }
+@keyframes rock { from { rotate: -7deg; } to { rotate: 7deg; } } @keyframes turnover { from { transform: perspective(600px) rotateY(70deg); } }
