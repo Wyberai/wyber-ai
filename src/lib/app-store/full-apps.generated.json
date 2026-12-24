@@ -8143,5 +8143,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or legal advice on tree protection."
+ },
+ "waypoint-driving-school": {
+  "shots": [
+   {
+    "file": "waypoint-driving-school-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "waypoint-driving-school-2.jpg",
+    "label": "Diary"
+   },
+   {
+    "file": "waypoint-driving-school-3.jpg",
+    "label": "Pupils"
+   }
+  ],
+  "port": 3343,
+  "features": [
+   "Hourly booking with your instructor.",
+   "Ten lesson blocks and 48 hour cancellation.",
+   "Written note of what to practise.",
+   "Skills record before a test date is saved.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or booking the official test."
+ },
+ "lantern-lane-theatre-arts": {
+  "shots": [
+   {
+    "file": "lantern-lane-theatre-arts-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "lantern-lane-theatre-arts-2.jpg",
+    "label": "Register"
+   },
+   {
+    "file": "lantern-lane-theatre-arts-3.jpg",
+    "label": "Show"
+   }
+  ],
+  "port": 3344,
+  "features": [
+   "Free first class and waiting list.",
+   "Register with named people who can collect.",
+   "Allergies and photo consent on the register.",
+   "Cast list that needs a line for every child.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or background checks on staff."
+ },
+ "velvet-chair-salon": {
+  "shots": [
+   {
+    "file": "velvet-chair-salon-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "velvet-chair-salon-2.jpg",
+    "label": "Clients"
+   },
+   {
+    "file": "velvet-chair-salon-3.jpg",
+    "label": "Patch tests"
+   }
+  ],
+  "port": 3342,
+  "features": [
+   "Times that include the consultation.",
+   "Prices by stylist grade, no double booking.",
+   "Patch test required before colour.",
+   "Aftercare and colour formula per visit.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or deposits."
  }
 }
