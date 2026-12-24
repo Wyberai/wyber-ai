@@ -9446,5 +9446,76 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "A certified clinical record system, a nutrient database or card payments. Health data needs proper data protection care before real use."
+ },
+ "pinwheel-party-entertainers": {
+  "shots": [
+   {
+    "file": "pinwheel-party-entertainers-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "pinwheel-party-entertainers-2.jpg",
+    "label": "Parties"
+   },
+   {
+    "file": "pinwheel-party-entertainers-3.jpg",
+    "label": "Team"
+   }
+  ],
+  "port": 3397,
+  "features": [
+   "Acts matched to age.",
+   "Only staff with checks in date.",
+   "Travel time between parties.",
+   "Run sheet and arrival time.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Verifying background checks with any authority, or card payments."
+ },
+ "loxley-clock-repair": {
+  "shots": [
+   {
+    "file": "loxley-clock-repair-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "loxley-clock-repair-2.jpg",
+    "label": "Clocks"
+   }
+  ],
+  "port": 3398,
+  "features": [
+   "Booked in with condition notes.",
+   "Estimate answered online.",
+   "Two week test with readings.",
+   "Guarantee from collection.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Parts ordering, courier booking or card payments."
+ },
+ "fennel-and-fig-kitchen-school": {
+  "shots": [
+   {
+    "file": "fennel-and-fig-kitchen-school-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "fennel-and-fig-kitchen-school-2.jpg",
+    "label": "Classes"
+   },
+   {
+    "file": "fennel-and-fig-kitchen-school-3.jpg",
+    "label": "Shopping"
+   }
+  ],
+  "port": 3399,
+  "features": [
+   "Ten benches, never more.",
+   "Gift vouchers.",
+   "Shopping list per class.",
+   "Recipe after cooking.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, or allergen management certified for food safety law."
  }
 }
