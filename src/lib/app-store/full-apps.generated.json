@@ -8932,5 +8932,55 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or listing on booking sites."
+ },
+ "silvershore-yacht-lessons": {
+  "shots": [
+   {
+    "file": "silvershore-yacht-lessons-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "silvershore-yacht-lessons-2.jpg",
+    "label": "Courses"
+   },
+   {
+    "file": "silvershore-yacht-lessons-3.jpg",
+    "label": "Students"
+   }
+  ],
+  "port": 3376,
+  "features": [
+   "Four berths a boat.",
+   "Weather moves the date.",
+   "Signed logbook of miles.",
+   "Logbook unlocks skipper courses.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "An accredited certification body, tide data or card payments."
+ },
+ "willow-and-rye-catering": {
+  "shots": [
+   {
+    "file": "willow-and-rye-catering-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "willow-and-rye-catering-2.jpg",
+    "label": "Events"
+   },
+   {
+    "file": "willow-and-rye-catering-3.jpg",
+    "label": "Dishes"
+   }
+  ],
+  "port": 3377,
+  "features": [
+   "Instant quote by head.",
+   "Allergens on every dish.",
+   "Deposit holds the date.",
+   "Daily kitchen limit.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Food safety compliance records or card payments."
  }
 }
