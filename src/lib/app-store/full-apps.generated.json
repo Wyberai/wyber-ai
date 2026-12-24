@@ -8577,5 +8577,76 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Structural design, planning advice or card payments. Height figures are rules of thumb to replace with your own."
+ },
+ "fable-street-bookbinding": {
+  "shots": [
+   {
+    "file": "fable-street-bookbinding-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "fable-street-bookbinding-2.jpg",
+    "label": "Projects"
+   }
+  ],
+  "port": 3360,
+  "features": [
+   "Project described and quoted with a sample.",
+   "Lettering confirmed before approval.",
+   "Ready dates from the bench queue.",
+   "Messages and staged payment.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, file uploads or postage labels."
+ },
+ "skyline-window-cleaning": {
+  "shots": [
+   {
+    "file": "skyline-window-cleaning-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "skyline-window-cleaning-2.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "skyline-window-cleaning-3.jpg",
+    "label": "Customers"
+   }
+  ],
+  "port": 3361,
+  "features": [
+   "Fixed price then join the round.",
+   "Round days grouped by area.",
+   "Day before reminders and rain days.",
+   "Payment only after the clean.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, photo upload or route mapping. Reminders are queued for an email sender, not texted."
+ },
+ "elderflower-events": {
+  "shots": [
+   {
+    "file": "elderflower-events-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "elderflower-events-2.jpg",
+    "label": "Events"
+   },
+   {
+    "file": "elderflower-events-3.jpg",
+    "label": "To do"
+   }
+  ],
+  "port": 3362,
+  "features": [
+   "Costed plan against the budget.",
+   "Two planners, two parties a day.",
+   "Checklist counting back from the date.",
+   "Run sheet for the day.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or ordering from suppliers."
  }
 }
