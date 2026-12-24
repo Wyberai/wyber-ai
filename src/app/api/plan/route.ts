@@ -5,6 +5,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createAnthropic } from '@/lib/ai-usage'
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { MODEL_IDS, creditCost } from '@/lib/credits';
+import { claimFreePlan } from '@/lib/offers/holiday-server';
 import { detectDeps } from '@/lib/detect-deps';
 
 const client = createAnthropic('app/api/plan', { apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeholder' });
@@ -126,25 +127,29 @@ export async function POST(req: NextRequest) {
     const admin = await createAdminClient();
     const { data: profile } = await admin.from('profiles').select('credits').eq('id', user.id).single();
     const balance = profile?.credits ?? 0;
-    if (balance < PLAN_COST) {
+    // Holiday offer: a plan made before the free first project costs nothing.
+    const free = await claimFreePlan(admin, user.id, balance);
+    if (!free && balance < PLAN_COST) {
       return NextResponse.json({
         error: `Not enough credits. A build plan costs ${PLAN_COST} credits and you have ${balance}.`,
         needed: PLAN_COST, balance,
       }, { status: 402 });
     }
-    // Atomic deduct via deduct_credits RPC — SET runs as `credits - PLAN_COST`
-    // in Postgres, guarded by `credits >= PLAN_COST`, so two concurrent plan
-    // requests with the same stale local balance can't both write balance - PLAN_COST.
-    const { data: deductRpc, error: deductErr } = await admin.rpc('deduct_credits', { p_user_id: user.id, p_amount: PLAN_COST });
-    if (deductErr || deductRpc?.new_credits === undefined) {
-      return NextResponse.json({ error: 'Insufficient credits' }, { status: 402 });
+    if (!free) {
+      // Atomic deduct via deduct_credits RPC — SET runs as `credits - PLAN_COST`
+      // in Postgres, guarded by `credits >= PLAN_COST`, so two concurrent plan
+      // requests with the same stale local balance can't both write balance - PLAN_COST.
+      const { data: deductRpc, error: deductErr } = await admin.rpc('deduct_credits', { p_user_id: user.id, p_amount: PLAN_COST });
+      if (deductErr || deductRpc?.new_credits === undefined) {
+        return NextResponse.json({ error: 'Insufficient credits' }, { status: 402 });
+      }
+      deducted = PLAN_COST;
+      const newBalance = deductRpc.new_credits;
+      admin.from('credit_usage').insert({
+        user_id: user.id, amount: PLAN_COST, reason: 'plan',
+        credits_before: newBalance + PLAN_COST, credits_after: newBalance,
+      }).then(() => {}, () => {});
     }
-    deducted = PLAN_COST;
-    const newBalance = deductRpc.new_credits;
-    admin.from('credit_usage').insert({
-      user_id: user.id, amount: PLAN_COST, reason: 'plan',
-      credits_before: newBalance + PLAN_COST, credits_after: newBalance,
-    }).then(() => {}, () => {});
   }
   const refund = async (reason: string) => {
     if (deducted <= 0) return;

@@ -7,6 +7,7 @@ import { loadSkillsFor } from '@/lib/user-skills'
 import { createClient, createAdminClient, createServiceClient } from '@/lib/supabase/server'
 import { getTemplateReference } from '@/lib/template-reference'
 import { buildCosts, editCost, planCost } from '@/lib/pricing-facts'
+import { claimFreeFirstBuild } from '@/lib/offers/holiday-server'
 import { MODEL_IDS, creditCost, tierAllowedForPlan, resolveBuildTier, computeOverageCharge, computeEditSettlement, resolveEditTierFromTokens, type ModelTier } from '@/lib/credits'
 import { runStage } from '@/lib/pipeline/stage'
 import { sendCreditLowEmail, sendFirstBuildEmail } from '@/lib/email'
@@ -4335,6 +4336,8 @@ async function handlePost(req: NextRequest) {
     // user tier pick already prices off its own real tier.
     const pricingTier: ModelTier = (!explicitClaudeTier && buildTier && newBuildComplexity === true) ? 'default' : tier
     let cost = creditCost(actionType, pricingTier, buildTier)
+    // Holiday offer: set when this build is the person's free first project, so nothing is charged for it, overage included.
+    let holidayFree = false
 
     // Fetch profile and enforce balance (skip for 'plan' stage — no generation happens).
     // Self-heal/autofix passes are FREE (they repair an already-paid turn), so they
@@ -4592,6 +4595,11 @@ async function handlePost(req: NextRequest) {
       // Their own Claude key does the work, so they pay Anthropic directly and nothing is taken here for generation. (Pictures
       // are made with our image service and are still charged where they are made.)
       if (ownKeyInUse()) cost = 0
+
+      if (isNewBuild && (stage === 'full' || stage === 'scaffold') && !ownKeyInUse() && await claimFreeFirstBuild(admin, user.id, projectId, balance)) {
+        holidayFree = true
+        cost = 0
+      }
 
       if (balance < cost) {
         // Highest-intent email moment: they just tried to build and were
@@ -5008,7 +5016,7 @@ ${code}
         // this buildId so far. The idempotency check below still ensures it
         // only ever charges once per build regardless of how many requests it
         // runs on, so checking early/often is free, not repeated cost.
-        if (buildTier && buildId && authedUserId && !ownKeyInUse()) {
+        if (buildTier && buildId && authedUserId && !ownKeyInUse() && !holidayFree) {
           // Idempotency: a prior sentinel row means this buildId was already
           // charged — covers both finalPass firing twice for the same build
           // AND this check now running on every request. Bounded to the last

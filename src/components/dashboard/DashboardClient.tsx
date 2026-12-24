@@ -36,6 +36,7 @@ import { isLocale, LOCALE_SPEECH_CODE } from '@/lib/i18n/locales';
 import { WebsiteCreditGate } from '@/components/websites/WebsiteCreditGate';
 import { websiteLaunchEstimate } from '@/lib/credits';
 import { firstBuildPriceRange, firstBuildPriceText, FIRST_BUILD_PRICE_NOTE } from '@/lib/first-build-price';
+import { fetchFreeFirstProject, HOLIDAY_OFFER_LINE } from '@/lib/offers/holiday';
 import { PLAN_FACTS, LARGE_PLAN_CREDITS } from '@/lib/plans';
 
 // Deterministic, timezone/locale-independent date label. toLocaleDateString()
@@ -174,6 +175,8 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
   // On their own AI key, building takes no credits, so the price label says that instead of a range. (The route answers 404 while the feature is off.)
   // null until the check has answered, so a price range is never shown first and then swapped for "0 cr".
   const [onOwnKey, setOnOwnKey] = useState<boolean | null>(null);
+  const [freeFirst, setFreeFirst] = useState(false);
+  useEffect(() => { fetchFreeFirstProject().then(setFreeFirst); }, []);
   useEffect(() => {
     let live = true;
     const check = () => fetch('/api/own-key')
@@ -740,7 +743,9 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                   ))}
                 </div>
                 <span style={{ fontSize: 12, color: credits <= 10 ? 'var(--app-bad)' : 'var(--app-text-3)', fontWeight: credits <= 10 ? 600 : 400 }}>{credits} {t('creditsWord')}</span>
-                {onOwnKey === false && credits < firstBuildPriceRange(buildMode).low
+                {freeFirst
+                  ? <span title={HOLIDAY_OFFER_LINE} data-testid="holiday-free-build" style={{ fontSize: 12, fontWeight: 600, color: 'var(--app-accent)' }}>First project free until 5 January</span>
+                  : onOwnKey === false && credits < firstBuildPriceRange(buildMode).low
                   ? <Link href="/pricing" title={FIRST_BUILD_PRICE_NOTE} data-testid="build-short-of-credits" style={{ fontSize: 12, fontWeight: 600, color: 'var(--app-warn)' }}>A first build takes {firstBuildPriceText(buildMode)}. Add credits</Link>
                   : <span title={FIRST_BUILD_PRICE_NOTE} style={{ fontSize: 12, color: 'var(--app-text-3)', whiteSpace: 'nowrap' }}>{onOwnKey === null ? '' : onOwnKey ? 'On your own key: 0 cr' : firstBuildPriceText(buildMode)} {isMobile ? '' : onOwnKey === null ? '' : '·'} {isMobile ? '' : t('enterToBuild')}</span>}
                 <OwnKeySwitch />

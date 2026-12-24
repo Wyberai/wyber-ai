@@ -28,6 +28,9 @@ export function friendlyCreditReason(reason: string | null | undefined): string 
   // A check run from the Actions panel is named as it is on its button.
   const action = raw.match(/^dev-action:(.+)$/i)
   if (action) return ACTIONS.find(a => a.id === action[1])?.label ?? sentence(words(action[1]))
+  // The holiday offer's zero-credit lines carry the project id after the colon.
+  if (/^holiday-free:/i.test(raw)) return 'Free first project (holiday offer)'
+  if (raw === 'holiday-free-plan') return 'Free plan (holiday offer)'
   // Purchases carry the store's event id after the colon.
   if (/^topup:/i.test(raw)) return 'Credit top-up'
   if (/^sub:/i.test(raw)) return 'Plan credits'
