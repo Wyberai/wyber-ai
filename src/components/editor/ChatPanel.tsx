@@ -8,6 +8,7 @@ import { PLAIN_CHAT_KEYS } from '@/lib/plain-words';
 import { explainableNoChange } from '@/lib/no-change-reply';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
+import { fetchFreeFirstProject } from '@/lib/offers/holiday';
 import { useLeaveWarning } from '@/lib/use-leave-warning';
 import { isRepeatSend, type LastSend } from '@/lib/repeat-send';
 import { isPlanLimitResponse, PLAN_LIMIT_NOTE } from '@/lib/plan-limit-note';
@@ -597,6 +598,17 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   const [editingText, setEditingText] = useState('');
   const [elapsed, setElapsed] = useState(0);
   const isFirstBuild = !hasGeneratedFiles;
+  // Holiday offer: shown in place of the price while this project's first build is free.
+  const [freeFirst, setFreeFirst] = useState(false);
+  // A plan is free only before the free build has been taken, which is why it is asked about without a project.
+  const [freePlan, setFreePlan] = useState(false);
+  useEffect(() => { if (isFirstBuild) fetchFreeFirstProject().then(setFreePlan); }, [isFirstBuild]);
+  useEffect(() => {
+    let on = true;
+    if (!isFirstBuild) setFreeFirst(false);
+    else fetchFreeFirstProject(resolvedProjectId).then(f => { if (on) setFreeFirst(f); });
+    return () => { on = false; };
+  }, [isFirstBuild, resolvedProjectId]);
   const BUILD_MSGS = isFirstBuild
     ? [t('planningAppMsg'), t('settingUpDesignMsg'), t('writingComponentsMsg'), t('wiringInteractionsMsg'), t('addingDataMsg'), t('polishingUiMsg'), t('almostThereMsg')]
     : [t('applyingChangesMsg'), t('updatingComponentsMsg'), t('refiningCodeMsg'), t('almostDoneMsg')];
@@ -1467,7 +1479,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
 
     // Out of credits → block builds/edits (self-heal is free, so let it through).
     // Conversational messages never reach here; they go through handleConversational.
-    if (!opts?.silent && credits <= 0) {
+    if (!opts?.silent && credits <= 0 && !(!useEditorStore.getState().hasGeneratedFiles && await fetchFreeFirstProject(resolvedProjectId))) {
       addMessage({ id: uid(), role: 'user', content: userMsg, timestamp: Date.now(), status: 'done' });
       addMessage({ id: uid(), role: 'assistant', content: t('outOfCreditsMsg'), timestamp: Date.now(), status: 'done' });
       return false;
@@ -2977,7 +2989,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
       // Read credits fresh from the store — the closure value can be stale if
       // a real-time subscription updated the balance after the last render.
       const freshCredits = useEditorStore.getState().credits ?? 0;
-      if (freshCredits < estimatedCost) {
+      if (freshCredits < estimatedCost && !(!useEditorStore.getState().hasGeneratedFiles && await fetchFreeFirstProject(resolvedProjectId))) {
         // "Not enough credits" (verbatim) is what the message-renderer below
         // matches on to show the Upgrade button — same reusable upsell moment
         // a post-hoc 402 already triggers, just surfaced before any credits
@@ -3903,7 +3915,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               }}
               style={{ flex:1, padding:'7px 0', borderRadius:7, border:'none', background:'var(--accent)', color:'var(--app-on-solid)', fontSize:12, fontWeight:700, cursor:'pointer' }}
             >
-              {t('showPlanButton').replace('{credits}', String(creditCost('plan', 'default')))}
+              {t('showPlanButton').replace('{credits}', String(freePlan ? 0 : creditCost('plan', 'default')))}
             </button>
             <button
               onClick={async () => {
@@ -4675,7 +4687,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             }}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
-            placeholder={credits <= 0 ? t('noCreditsPlaceholder') : planMode ? t('planModePlaceholder') : pendingGenArgs ? (developerView ? t('pendingKeysPlaceholder') : PLAIN_CHAT_KEYS.placeholder) : isGenerating ? 'Type your next change — it runs as soon as this one finishes' : t('defaultPlaceholder')}
+            placeholder={credits <= 0 && !freeFirst ? t('noCreditsPlaceholder') : planMode ? t('planModePlaceholder') : pendingGenArgs ? (developerView ? t('pendingKeysPlaceholder') : PLAIN_CHAT_KEYS.placeholder) : isGenerating ? 'Type your next change — it runs as soon as this one finishes' : t('defaultPlaceholder')}
             disabled={!!pendingPlan || !!pendingGenArgs || !!pendingPlanOffer}
             rows={1}
             style={{ width:'100%', border:'none', outline:'none', background:'transparent', resize:'none', padding:'10px 12px 6px', fontFamily:'var(--font-sans)', fontSize:13, color:'var(--ide-text)', lineHeight:1.55, minHeight:44, maxHeight:160, overflowY:'auto', letterSpacing:'-0.01em' }}
@@ -4699,7 +4711,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                 const est = creditCost(isFirstBuild ? 'web-build' : 'small-edit', 'fast');
                 return (
                   <span title={t('costEstimateTooltip')} style={{ fontSize: 12, padding:'2px 7px', borderRadius:5, border:'1px solid var(--ide-border)', background:'transparent', color:'var(--ide-text3)', fontFamily:'var(--font-sans)', letterSpacing:'-0.01em', display:'inline-flex', alignItems:'center', gap:3 }}>
-                    ~{est}cr
+                    {freeFirst ? 'Free first build' : `~${est}cr`}
                   </span>
                 );
               })()}

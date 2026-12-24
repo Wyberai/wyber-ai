@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BuildTheatre } from './BuildTheatre'
 import { RfPrompt } from './RfPrompt'
+import { HolidayOfferNote } from '@/components/HolidayOfferNote'
 import { HERO } from '@/content/refresh/home'
 
 /**
@@ -57,6 +58,7 @@ export function OpenHero({ adapt }: { adapt?: HeroAdapt } = {}) {
               <p className="rf-lede">{adapt?.lede ?? HERO.lede}</p>
               <RfPrompt onIdea={onIdea} placeholder={adapt?.placeholder} />
               <p className="rf-fine">{HERO.fine}</p>
+              <HolidayOfferNote />
             </div>
           </div>
         </div>

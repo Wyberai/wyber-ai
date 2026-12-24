@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { holidayLockResponse } from '@/lib/offers/holiday-server'
 import { currentWplMonth } from '@/lib/challenge'
 import { sendChallengeEntryAlert, sendWplEntryConfirmation } from '@/lib/email'
 
@@ -30,6 +31,8 @@ export async function POST(req: NextRequest) {
 
   const db = createServiceClient()
   const period = currentWplMonth()
+  const locked = await holidayLockResponse(db, user.id)
+  if (locked) return locked
 
   // Project/live URL is required — real cash prizes need a working link to
   // judge and to vote on. Optionally attach one of their own projects (verified

@@ -8,6 +8,7 @@ import { I18N_ENABLED } from '@/lib/i18n/locales'
 import { PRICING_STRINGS } from '@/lib/i18n/dict/pricing'
 import { LanguageToggle } from '@/components/shared/LanguageToggle'
 import { LaunchStrip } from '@/components/shared/LaunchStrip'
+import { HolidayOfferNote } from '@/components/HolidayOfferNote'
 import { creditCost, estimateFeatureCost, PREVIEW_ACCESS_GAME_COST, IMAGE_GEN_COST } from '@/lib/credits'
 import { track } from '@/lib/track'
 import { PLAN_FACTS, TOPUP_PACKS } from '@/lib/plans'
@@ -380,6 +381,7 @@ export function PricingClient({ initialCurrency }: { initialCurrency: Currency }
         <p style={{ fontSize: 'clamp(15px,1.5vw,18px)', color: 'var(--sg-ink3)', maxWidth: 520, margin: '0 auto 36px', lineHeight: 1.65 }}>
           {t('heroSubtitle')}
         </p>
+        <HolidayOfferNote style={{ margin: '-18px auto 36px', color: 'var(--sg-hot)' }} />
 
         {/* Annual toggle */}
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, background: 'var(--sg-card)', border: '1px solid var(--sg-line)', borderRadius: 30, padding: '5px 6px', marginBottom: 56 }}>

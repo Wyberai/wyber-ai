@@ -2,6 +2,7 @@ import { afterAnswer } from '@/lib/after-answer'
 import { isInternalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { holidayLockResponse } from '@/lib/offers/holiday-server'
 import { sendTeamInviteEmail as sendCollaboratorInviteEmail } from '@/lib/email'
 import { invitePath } from '@/lib/collaborator-invites'
 
@@ -51,6 +52,9 @@ export async function POST(req: NextRequest, { params }: Params) {
   const db = createServiceClient()
   const { data: project } = await db.from('projects').select('id, name').eq('id', id).eq('user_id', user.id).single()
   if (!project) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+
+  const locked = await holidayLockResponse(db, user.id)
+  if (locked) return locked
 
   const body = await req.json() as { email?: string; role?: string }
   const email = (body.email ?? '').trim().toLowerCase()

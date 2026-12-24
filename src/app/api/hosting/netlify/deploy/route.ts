@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { holidayLockResponse } from '@/lib/offers/holiday-server'
 import { rateLimit } from '@/lib/rate-limit'
 import { ownKeyEnabled } from '@/lib/own-key'
 import { sanitizeFiles } from '@/lib/sanitize-files'
@@ -23,6 +24,8 @@ export async function POST(req: NextRequest) {
     const db = createServiceClient()
     const { data: project } = await db.from('projects').select('id, name, files, project_type').eq('id', projectId).eq('user_id', user.id).maybeSingle()
     if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
+    const locked = await holidayLockResponse(db, user.id)
+    if (locked) return locked
     if (project.project_type === 'mobile') return NextResponse.json({ error: 'Mobile apps are not deployed to Netlify. Use WyberAi Go or an APK build.' }, { status: 400 })
 
     const cred = await loadHosting(db, user.id, 'netlify')

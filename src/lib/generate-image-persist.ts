@@ -7,6 +7,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { IMAGE_GEN_COST } from '@/lib/credits'
+import { holidayPicturesFree } from '@/lib/offers/holiday-server'
 
 export const GENERATED_IMAGES_BUCKET = 'generated-images'
 
@@ -204,6 +205,7 @@ export async function generateAndPersistImage(
  * complexity for a ~$0.05 COGS line item — unlike regenerate, which is a
  * single explicit user action worth gating up front. */
 export async function billBuildImage(admin: SupabaseClient, userId: string, projectId: string): Promise<{ free: boolean; charged: boolean }> {
+  if (await holidayPicturesFree(admin, userId, projectId)) return { free: true, charged: false }
   try {
     const { data: gotFreeSlot } = await admin.rpc('consume_free_image_slot', { p_project_id: projectId })
     if (gotFreeSlot) return { free: true, charged: false }

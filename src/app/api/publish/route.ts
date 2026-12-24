@@ -4,6 +4,7 @@ import { alertFounder } from '@/lib/ops/alert'
 import { MOBILE_WEB_OFF, mobileWebPage, mobileWebPublishEnabled } from '@/lib/mobile-web-publish'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { holidayLockResponse } from '@/lib/offers/holiday-server'
 import { sanitizeFiles } from '@/lib/sanitize-files'
 import { runSmokeTest } from '@/lib/smoke-test'
 import { scanForExposedSecrets } from '@/lib/security-scan'
@@ -124,6 +125,12 @@ export async function POST(req: NextRequest) {
     // Three small fields decide the live-site question, so the person is asked at once. The whole project (every file) is loaded after.
     const { data: gate } = await admin.from('projects').select('user_id, published_url, is_demo').eq('id', projectId).single()
     if (!gate) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
+
+    // The free holiday build goes live only after a first payment.
+    if (!isAdminEmail(user.email)) {
+      const locked = await holidayLockResponse(admin, gate.user_id)
+      if (locked) return locked
+    }
 
     // Plan limit on live sites (src/lib/plan-limits.ts). It applies only when a NEW site goes live: updating a site that is already live
     // is never limited, and support-mode admins and demo projects are exempt. Past the limit the person is asked first and is only

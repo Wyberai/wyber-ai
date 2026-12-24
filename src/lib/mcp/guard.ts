@@ -67,3 +67,18 @@ export function guardTools(server: { tool: unknown }): void {
     return original(...args)
   }) as ToolFn
 }
+
+/** Wraps `server.tool` so that every tool registered afterwards answers with the refusal, when there is one. */
+export function lockTools(server: { tool: unknown }, refusal: (extra: { authInfo?: unknown } | undefined) => Promise<string | null>): void {
+  const original = (server.tool as ToolFn).bind(server)
+  server.tool = ((...args: unknown[]) => {
+    const last = args.length - 1
+    const cb = args[last]
+    if (typeof cb !== 'function') return original(...args)
+    args[last] = async (...cbArgs: unknown[]) => {
+      const text = await refusal(cbArgs[cbArgs.length - 1] as { authInfo?: unknown } | undefined)
+      return text ? { content: [{ type: 'text' as const, text }], isError: true } : (cb as ToolFn)(...cbArgs)
+    }
+    return original(...args)
+  }) as ToolFn
+}

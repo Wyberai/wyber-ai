@@ -2,6 +2,7 @@ import { buildFilesUrl } from '@/lib/build-files-link'
 import { isInternalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { holidayLockResponse } from '@/lib/offers/holiday-server'
 import { scanForExposedSecrets, secretBlockedMessage } from '@/lib/security-scan'
 
 const BUILD_COST = 50
@@ -83,6 +84,9 @@ export async function POST(req: NextRequest) {
       .eq('user_id', user.id)
       .single()
     if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
+
+    const locked = await holidayLockResponse(admin, user.id)
+    if (locked) return locked
 
     // A key compiled into an app can be read out of it. Checked before any credits are taken.
     const secrets = scanForExposedSecrets((project.files ?? {}) as Record<string, { content?: string }>)

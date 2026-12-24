@@ -249,6 +249,10 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
           const a = document.createElement('a');
           a.href = url; a.download = `${project?.name ?? 'wyber-app'}.zip`; a.click();
           URL.revokeObjectURL(url);
+        } else {
+          // Say why, for instance that this account is on the free holiday build.
+          const { error } = await res.json().catch(() => ({ error: '' }));
+          if (error) alert(error);
         }
       } else {
         const JSZip = (await import('jszip')).default;

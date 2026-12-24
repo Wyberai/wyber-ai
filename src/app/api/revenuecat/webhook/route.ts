@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { markHolidayPaid } from '@/lib/offers/holiday-server'
 import { createAdminClient } from '@/lib/supabase/server';
 import { subPlanForProduct, subGrant, FREE_ON_CANCEL } from '@/lib/plan-grants';
 
@@ -104,6 +105,7 @@ export async function POST(req: NextRequest) {
         } catch {
           /* audit is best-effort — never fail the grant on a log write */
         }
+        await markHolidayPaid(supabase, userId);
         return NextResponse.json({ ok: true, credited: packCredits, balance: newBalance });
       } catch (e) {
         // Release the idempotency claim so the retry re-runs the grant.
@@ -175,6 +177,7 @@ export async function POST(req: NextRequest) {
       } catch {
         /* audit is best-effort — never fail the grant on a log write */
       }
+      await markHolidayPaid(supabase, userId);
       return NextResponse.json({ ok: true, granted: grant.plan, balance: newBalance });
     } catch (e) {
       // Release the idempotency claim so the retry re-runs the grant.

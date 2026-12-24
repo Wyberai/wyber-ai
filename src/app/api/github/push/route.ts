@@ -2,6 +2,7 @@ import { openToken } from '@/lib/github/token'
 import { isInternalSecret } from '@/lib/internal-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { holidayLockResponse } from '@/lib/offers/holiday-server'
 import { sanitizeFiles } from '@/lib/sanitize-files'
 import { paymentsExportNote } from '@/lib/app-functions/export-note'
 import { buildExpoProject } from '@/lib/expo-project'
@@ -42,6 +43,8 @@ export async function POST(req: NextRequest) {
     const admin = createServiceClient()
     const { data: conn } = await admin.from('github_connections')
       .select('access_token, github_username').eq('user_id', userId).single()
+    const locked = await holidayLockResponse(admin, userId)
+    if (locked) return locked
     if (!conn) return NextResponse.json({ error: 'GitHub not connected' }, { status: 400 })
 
     const { access_token: stored, github_username: username } = conn

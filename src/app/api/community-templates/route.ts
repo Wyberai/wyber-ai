@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
+import { holidayLockResponse } from '@/lib/offers/holiday-server'
 
 export async function GET(req: NextRequest) {
   const category = req.nextUrl.searchParams.get('category') ?? '';
@@ -35,6 +36,8 @@ export async function POST(req: NextRequest) {
   }
 
   const admin = await createAdminClient();
+  const locked = await holidayLockResponse(admin, user.id)
+  if (locked) return locked
   const { data, error } = await admin.from('community_templates').insert({
     user_id: user.id,
     project_id: projectId ?? null,

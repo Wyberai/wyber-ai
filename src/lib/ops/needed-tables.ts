@@ -75,6 +75,7 @@ export const NEEDED_TABLES = [
   'gtm_sequence_enrollments',
   'gtm_suppressions',
   'gtm_visitors',
+  'holiday_claims',
   'intent_events',
   'launch_checklist',
   'launch_readiness_scans',

@@ -1,6 +1,7 @@
 import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
+import { holidayLockResponse } from '@/lib/offers/holiday-server'
 import { sendDeploySuccessEmail } from '@/lib/email';
 import { sanitizeFiles } from '@/lib/sanitize-files';
 import { stripPlaceholderFiles } from '@/lib/seo/placeholder-domains';
@@ -144,6 +145,9 @@ export async function POST(req: NextRequest) {
       const { data: owned } = await supabase.from('projects').select('id').eq('id', projectId).eq('user_id', user.id).maybeSingle();
       if (!owned) return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     }
+
+    const locked = await holidayLockResponse(await createAdminClient(), user.id)
+    if (locked) return locked
 
     const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
     if (!VERCEL_TOKEN) {
