@@ -8356,5 +8356,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or courier labels."
+ },
+ "northgate-storage": {
+  "shots": [
+   {
+    "file": "northgate-storage-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "northgate-storage-2.jpg",
+    "label": "Lets"
+   },
+   {
+    "file": "northgate-storage-3.jpg",
+    "label": "Units"
+   }
+  ],
+  "port": 3351,
+  "features": [
+   "Live availability by unit size.",
+   "Agreement signed online.",
+   "Gate code after the first month is paid.",
+   "Monthly bills; code stops when two weeks overdue.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or the gate hardware: it gives a keypad an endpoint to call."
+ },
+ "amberfield-farm-camp": {
+  "shots": [
+   {
+    "file": "amberfield-farm-camp-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "amberfield-farm-camp-2.jpg",
+    "label": "Round"
+   },
+   {
+    "file": "amberfield-farm-camp-3.jpg",
+    "label": "Guests"
+   }
+  ],
+  "port": 3352,
+  "features": [
+   "Availability for tents, wagon and rooms.",
+   "Morning round with eight places.",
+   "Welly sizes and daily notes.",
+   "Arrivals, payment and departures.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or listing on booking sites."
+ },
+ "sable-tailoring": {
+  "shots": [
+   {
+    "file": "sable-tailoring-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "sable-tailoring-2.jpg",
+    "label": "Orders"
+   },
+   {
+    "file": "sable-tailoring-3.jpg",
+    "label": "Diary"
+   }
+  ],
+  "port": 3353,
+  "features": [
+   "Fitting times booked online.",
+   "Measurements kept per client.",
+   "Half paid before cloth is cut.",
+   "The basted fitting cannot be skipped.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or pattern drafting."
  }
 }
