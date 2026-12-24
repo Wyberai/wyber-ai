@@ -8072,5 +8072,76 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments, legal advice on waivers or a safety management system."
+ },
+ "kite-and-anchor-inn": {
+  "shots": [
+   {
+    "file": "kite-and-anchor-inn-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "kite-and-anchor-inn-2.jpg",
+    "label": "Desk"
+   },
+   {
+    "file": "kite-and-anchor-inn-3.jpg",
+    "label": "Rooms"
+   }
+  ],
+  "port": 3339,
+  "features": [
+   "Availability by room and night.",
+   "Winter midweek, dog and Sunday pricing.",
+   "Confirm, check in, take payment, check out.",
+   "Room chart and breakfast list.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or listing on booking sites."
+ },
+ "paperlane-print": {
+  "shots": [
+   {
+    "file": "paperlane-print-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "paperlane-print-2.jpg",
+    "label": "Jobs"
+   }
+  ],
+  "port": 3340,
+  "features": [
+   "Instant price with quantity breaks.",
+   "File upload checked by its contents.",
+   "Nothing prints until the proof is approved.",
+   "Three working day job list.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or automatic print preflight."
+ },
+ "evergreen-tree-care": {
+  "shots": [
+   {
+    "file": "evergreen-tree-care-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "evergreen-tree-care-2.jpg",
+    "label": "Jobs"
+   },
+   {
+    "file": "evergreen-tree-care-3.jpg",
+    "label": "Diary"
+   }
+  ],
+  "port": 3341,
+  "features": [
+   "Free survey requests, storm calls first.",
+   "Written quotes that hold for 30 days.",
+   "No booking for a protected tree without its permit.",
+   "No job closed without a nest check.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or legal advice on tree protection."
  }
 }
