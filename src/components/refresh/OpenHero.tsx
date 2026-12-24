@@ -26,11 +26,15 @@ export function OpenHero({ adapt }: { adapt?: HeroAdapt } = {}) {
     const el = root.current, sl = slot.current; if (!el || !sl) return
     const measure = () => {
       const stick = el.querySelector('.op-stick') as HTMLElement
-      const r = sl.getBoundingClientRect(), s = stick.getBoundingClientRect()
-      el.style.setProperty('--ix', `${r.left - s.left}px`)
-      el.style.setProperty('--iy', `${r.top - s.top}px`)
-      el.style.setProperty('--ico', `${r.width}px`)
-      el.style.setProperty('--s0', String(r.width / window.innerHeight))
+      // Layout offsets, not getBoundingClientRect: the row is still sliding into focus when this runs, and a measured
+      // box would include that slide, leaving the animated icon below the printed one (two logos).
+      let x = 0, y = 0
+      for (let n: HTMLElement | null = sl; n && n !== stick; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop }
+      const w = sl.offsetWidth
+      el.style.setProperty('--ix', `${x}px`)
+      el.style.setProperty('--iy', `${y}px`)
+      el.style.setProperty('--ico', `${w}px`)
+      el.style.setProperty('--s0', String(w / window.innerHeight))
     }
     measure(); el.classList.add('op-ready')
     const ro = new ResizeObserver(measure); ro.observe(sl)

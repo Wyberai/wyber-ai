@@ -38,7 +38,7 @@
 .sg .sg-post-note { font-size: 14px; color: var(--sg-ink3); margin-top: 28px; }
 
 /* Blog index */
-.sg .sg-blog { padding: clamp(40px, 6vw, 72px) 0 clamp(56px, 8vw, 96px); }
+.sg .sg-blog { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(56px, 8vw, 96px); }
 .sg .sg-blog-head { max-width: 720px; margin-bottom: 40px; }
 .sg .sg-blog-head h1 { font-size: clamp(32px, 5vw, 52px); margin-bottom: 14px; }
 .sg .sg-blog-head p { color: var(--sg-ink2); font-size: 18px; margin: 0; }

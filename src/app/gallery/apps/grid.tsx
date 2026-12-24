@@ -40,6 +40,7 @@ export default function Grid({ apps }: { apps: Card[] }) {
   const list = apps.filter((a) => (!kind || a.kind === kind) && `${a.name} ${a.tagline}`.toLowerCase().includes(q.toLowerCase()))
   return (
     <main style={{ minHeight: '100vh', background: '#0c0f14', color: '#eef2f7', padding: '40px clamp(16px,4vw,56px)' }}>
+      <Link href="/" style={{ display: 'inline-block', marginBottom: 14, color: '#9aa8bb', textDecoration: 'none' }}>&larr; WyberAi</Link>
       <h1 style={{ fontSize: 'clamp(30px,4vw,48px)', margin: 0 }}>Ready-made apps</h1>
       <p style={{ color: '#9aa8bb', maxWidth: 560 }}>{apps.length} apps. Point at one to see more, open it, then use it or build on it. {apps.filter((a) => a.shots).length} are full apps with their own server and database.</p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '22px 0' }}>

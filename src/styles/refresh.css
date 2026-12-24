@@ -361,9 +361,12 @@
 
 @media (max-width: 600px) { .rf .rf-hero { padding-top: 188px; } .rf .rf-kicker { margin-bottom: 14px; } }
 
-/* the bar's logo arrives once the hero (which carries the big logo) has scrolled away, so the logo is never shown twice */
+/* the bar's logo arrives once the hero (which carries the big logo) has scrolled away, so the logo is never shown twice.
+   Where scroll-driven animation is missing (many iPhones, Firefox) or motion is reduced, RfNav adds .logo-in instead. */
+.rf .rf-nav.late-logo .rf-logo.is-sm { opacity: 0; pointer-events: none; transition: opacity .25s; }
+.rf .rf-nav.late-logo.logo-in .rf-logo.is-sm { opacity: 1; pointer-events: auto; }
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {
-  .rf .rf-nav.late-logo .rf-logo.is-sm { animation: rf-logo-in linear both; animation-timeline: scroll(root block); animation-range: 160px 480px; }
+  .rf .rf-nav.late-logo .rf-logo.is-sm { pointer-events: auto; animation: rf-logo-in linear both; animation-timeline: scroll(root block); animation-range: 160px 480px; }
   @keyframes rf-logo-in { from { opacity: 0; translate: -10px 0; } to { opacity: 1; translate: 0 0; } }
 } }
 

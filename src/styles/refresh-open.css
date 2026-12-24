@@ -28,6 +28,8 @@
     .rf .op-clip { animation-name: op-clip; animation-timing-function: cubic-bezier(.65, 0, .25, 1); }
     .rf .op-scene { animation-name: op-scene; animation-timing-function: cubic-bezier(.65, 0, .25, 1); }
     .rf .op-face { animation-name: op-face; }
+    /* the animated icon sits exactly over the printed one and then stays put while the words lift away: show only one */
+    .rf .op.op-ready .op-slot { visibility: hidden; }
     .rf .op-hero { animation-name: op-hero; }
     .rf .op-shadow { animation: op-shadow linear both; animation-timeline: --o; animation-range: cover var(--S) cover calc(var(--S) + var(--W)); }
     @keyframes op-clip { 60%, 100% { clip-path: inset(0px 0px 0px 0px round 0px); } }
@@ -49,6 +51,9 @@
 .rf .op-side .rf-lede { max-width: 46ch; }
 @media (max-width: 960px) { .rf .op-grid { grid-template-columns: 1fr; } .rf .op-grid .op-h1 { max-width: none; } }
 .rf .op-fallback { display: none; }
+/* without the opening animation the printed icon stands alone */
+@supports not (animation-timeline: view()) { .rf .op-shadow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .rf .op-shadow { display: none; } }
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
   @keyframes op-hero { 0% { opacity: 1; translate: 0 0; pointer-events: auto; } 8% { pointer-events: none; } 15%, 100% { opacity: 0; translate: 0 -28px; pointer-events: none; } }
 } }

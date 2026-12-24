@@ -28,6 +28,16 @@ export function RfNav({ compact = false, themeToggle = !compact, lateLogo = fals
     import('@/lib/supabase/client').then(({ createClient }) => createClient().auth.getUser()).then(({ data }) => { if (live) setSignedIn(!!data.user) }).catch(() => {})
     return () => { live = false; mo.disconnect() }
   }, [])
+  const [logoIn, setLogoIn] = useState(false)
+  useEffect(() => {
+    if (!lateLogo) return
+    const big = document.querySelector('.rf .op-row')
+    if (!big || !('IntersectionObserver' in window)) { setLogoIn(true); return }
+    // 64px is the bar itself: the big logo counts as gone once it is behind it
+    const io = new IntersectionObserver(([e]) => setLogoIn(!e.isIntersecting), { rootMargin: '-64px 0px 0px 0px' })
+    io.observe(big)
+    return () => io.disconnect()
+  }, [lateLogo])
   const toggle = () => {
     const next = !dark; setDark(next)
     const rf = document.querySelector('.rf')
@@ -35,7 +45,7 @@ export function RfNav({ compact = false, themeToggle = !compact, lateLogo = fals
     try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); localStorage.setItem('wyber-theme', next ? 'dark' : 'light') } catch {}
   }
   return (
-    <header className={`${compact ? 'rf-nav is-flow' : 'rf-nav'}${lateLogo ? ' late-logo' : ''}`}>
+    <header className={`${compact ? 'rf-nav is-flow' : 'rf-nav'}${lateLogo ? ' late-logo' : ''}${lateLogo && logoIn ? ' logo-in' : ''}`}>
       <div className="rf-wrap">
         {compact && (
           <Link href="/" className="rf-logo is-sm" aria-label="WyberAi home">
