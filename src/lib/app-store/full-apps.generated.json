@@ -8289,5 +8289,72 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or private lesson diary."
+ },
+ "beacon-it-support": {
+  "shots": [
+   {
+    "file": "beacon-it-support-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "beacon-it-support-2.jpg",
+    "label": "Queue"
+   }
+  ],
+  "port": 3348,
+  "features": [
+   "Tickets with a reply deadline by plan.",
+   "Remote fix tried before a visit.",
+   "Time logged and priced.",
+   "Passwords removed from anything typed.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Remote control software or card payments."
+ },
+ "primrose-celebrants": {
+  "shots": [
+   {
+    "file": "primrose-celebrants-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "primrose-celebrants-2.jpg",
+    "label": "Diary"
+   }
+  ],
+  "port": 3349,
+  "features": [
+   "One ceremony a day, held by deposit.",
+   "Couple's stories in their own words.",
+   "Numbered drafts with notes and approval.",
+   "Balance due two weeks before.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or legal marriage registration."
+ },
+ "tallow-and-wick": {
+  "shots": [
+   {
+    "file": "tallow-and-wick-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "tallow-and-wick-2.jpg",
+    "label": "Pour"
+   },
+   {
+    "file": "tallow-and-wick-3.jpg",
+    "label": "Orders"
+   }
+  ],
+  "port": 3350,
+  "features": [
+   "Basket with refills and free postage over forty.",
+   "Pour list from paid orders.",
+   "Wax and oil stock that stops a short pour.",
+   "Posting within a week.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or courier labels."
  }
 }
