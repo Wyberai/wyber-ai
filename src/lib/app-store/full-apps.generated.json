@@ -8431,5 +8431,76 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or pattern drafting."
+ },
+ "coral-street-dental-studio": {
+  "shots": [
+   {
+    "file": "coral-street-dental-studio-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "coral-street-dental-studio-2.jpg",
+    "label": "Patients"
+   }
+  ],
+  "port": 3354,
+  "features": [
+   "Scan and chat booking.",
+   "Every price written before agreeing.",
+   "Optional extras the patient ticks.",
+   "Stages and interest free instalments.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A clinical record system, card payments or consumer credit compliance."
+ },
+ "maple-court-residences": {
+  "shots": [
+   {
+    "file": "maple-court-residences-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "maple-court-residences-2.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "maple-court-residences-3.jpg",
+    "label": "People"
+   }
+  ],
+  "port": 3356,
+  "features": [
+   "Lunch viewings and a fair waiting list.",
+   "Monthly charge with chosen extras.",
+   "Lunch choices that close at ten.",
+   "Daily all well check.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "An emergency alarm system, a care record or card payments."
+ },
+ "heron-point-marina": {
+  "shots": [
+   {
+    "file": "heron-point-marina-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "heron-point-marina-2.jpg",
+    "label": "Boats"
+   },
+   {
+    "file": "heron-point-marina-3.jpg",
+    "label": "Pontoon"
+   }
+  ],
+  "port": 3355,
+  "features": [
+   "Berths matched to length and draught.",
+   "Offers that lapse after a week.",
+   "No arrival without insurance.",
+   "Crane diary and night watch log.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or tide predictions."
  }
 }
