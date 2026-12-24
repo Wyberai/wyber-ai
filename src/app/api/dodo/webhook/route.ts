@@ -1,4 +1,5 @@
 import { afterAnswer } from '@/lib/after-answer'
+import { markHolidayPaid } from '@/lib/offers/holiday-server'
 import { NextRequest, NextResponse } from 'next/server'
 import { alertFounder } from '@/lib/ops/alert'
 import { createClient } from '@supabase/supabase-js'
@@ -494,6 +495,7 @@ export async function POST(req: NextRequest) {
           if (updErr) throw updErr
         }
         console.log(`Topup +${topupCredits} for ${userId}`)
+        await markHolidayPaid(admin, userId)
         if (userEmail) {
           afterAnswer(sendTopupEmail(userEmail, topupCredits, newBalance).catch(() => {}))
           afterAnswer(sendAdminPaymentAlert(userEmail, `Top-up: ${topupCredits} credits`).catch(() => {}))
@@ -558,6 +560,7 @@ export async function POST(req: NextRequest) {
       }
       const { error: planErr } = await admin.from('profiles').update(planUpdate).eq('id', userId)
       if (planErr) throw planErr // unacked → Dodo retries (all claims released below)
+      await markHolidayPaid(admin, userId)
       console.log(`Plan activated: ${planConfig.plan} for ${userId} (credits ${grantCredits ? `+${planConfig.credits}` : 'already granted'})`)
       if (userEmail && grantCredits) {
         afterAnswer(sendUpgradeConfirmEmail(userEmail, planConfig.label, planConfig.credits).catch(() => {}))

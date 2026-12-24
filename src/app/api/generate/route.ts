@@ -7,7 +7,7 @@ import { loadSkillsFor } from '@/lib/user-skills'
 import { createClient, createAdminClient, createServiceClient } from '@/lib/supabase/server'
 import { getTemplateReference } from '@/lib/template-reference'
 import { buildCosts, editCost, planCost } from '@/lib/pricing-facts'
-import { claimFreeFirstBuild } from '@/lib/offers/holiday-server'
+import { claimFreeFirstBuild, claimantFrom } from '@/lib/offers/holiday-server'
 import { MODEL_IDS, creditCost, tierAllowedForPlan, resolveBuildTier, computeOverageCharge, computeEditSettlement, resolveEditTierFromTokens, type ModelTier } from '@/lib/credits'
 import { runStage } from '@/lib/pipeline/stage'
 import { sendCreditLowEmail, sendFirstBuildEmail } from '@/lib/email'
@@ -4596,7 +4596,7 @@ async function handlePost(req: NextRequest) {
       // are made with our image service and are still charged where they are made.)
       if (ownKeyInUse()) cost = 0
 
-      if (isNewBuild && (stage === 'full' || stage === 'scaffold') && !ownKeyInUse() && await claimFreeFirstBuild(admin, user.id, projectId, balance)) {
+      if (isNewBuild && (stage === 'full' || stage === 'scaffold') && !ownKeyInUse() && await claimFreeFirstBuild(admin, claimantFrom(user, req), projectId, balance)) {
         holidayFree = true
         cost = 0
       }

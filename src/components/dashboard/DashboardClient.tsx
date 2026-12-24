@@ -744,7 +744,7 @@ export function DashboardClient({ profile, projects: initialProjects, securityBy
                 </div>
                 <span style={{ fontSize: 12, color: credits <= 10 ? 'var(--app-bad)' : 'var(--app-text-3)', fontWeight: credits <= 10 ? 600 : 400 }}>{credits} {t('creditsWord')}</span>
                 {freeFirst
-                  ? <span title={HOLIDAY_OFFER_LINE} data-testid="holiday-free-build" style={{ fontSize: 12, fontWeight: 600, color: 'var(--app-accent)' }}>First project free until 5 January</span>
+                  ? <span title={HOLIDAY_OFFER_LINE} data-testid="holiday-free-build" style={{ fontSize: 12, fontWeight: 600, color: 'var(--app-accent)' }}>First project free to build until 5 January</span>
                   : onOwnKey === false && credits < firstBuildPriceRange(buildMode).low
                   ? <Link href="/pricing" title={FIRST_BUILD_PRICE_NOTE} data-testid="build-short-of-credits" style={{ fontSize: 12, fontWeight: 600, color: 'var(--app-warn)' }}>A first build takes {firstBuildPriceText(buildMode)}. Add credits</Link>
                   : <span title={FIRST_BUILD_PRICE_NOTE} style={{ fontSize: 12, color: 'var(--app-text-3)', whiteSpace: 'nowrap' }}>{onOwnKey === null ? '' : onOwnKey ? 'On your own key: 0 cr' : firstBuildPriceText(buildMode)} {isMobile ? '' : onOwnKey === null ? '' : '·'} {isMobile ? '' : t('enterToBuild')}</span>}

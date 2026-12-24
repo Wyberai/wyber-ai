@@ -5,7 +5,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createAnthropic } from '@/lib/ai-usage'
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { MODEL_IDS, creditCost } from '@/lib/credits';
-import { claimFreePlan } from '@/lib/offers/holiday-server';
+import { claimFreePlan, claimantFrom } from '@/lib/offers/holiday-server';
 import { detectDeps } from '@/lib/detect-deps';
 
 const client = createAnthropic('app/api/plan', { apiKey: process.env.ANTHROPIC_API_KEY ?? 'placeholder' });
@@ -128,7 +128,7 @@ export async function POST(req: NextRequest) {
     const { data: profile } = await admin.from('profiles').select('credits').eq('id', user.id).single();
     const balance = profile?.credits ?? 0;
     // Holiday offer: a plan made before the free first project costs nothing.
-    const free = await claimFreePlan(admin, user.id, balance);
+    const free = await claimFreePlan(admin, claimantFrom(user, req), balance);
     if (!free && balance < PLAN_COST) {
       return NextResponse.json({
         error: `Not enough credits. A build plan costs ${PLAN_COST} credits and you have ${balance}.`,

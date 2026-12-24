@@ -1,6 +1,7 @@
 import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
+import { holidayLockResponse } from '@/lib/offers/holiday-server'
 import { sendTemplatePublishedEmail } from '@/lib/email';
 
 export async function POST(req: NextRequest) {
@@ -15,6 +16,8 @@ export async function POST(req: NextRequest) {
     if (!name?.trim()) return NextResponse.json({ error: 'Name required' }, { status: 400 });
 
     const admin = await createAdminClient();
+    const locked = await holidayLockResponse(admin, user.id)
+    if (locked) return locked
 
     // Build prompt from files for regeneration
     const fileList = Object.keys(files ?? {}).join(', ');

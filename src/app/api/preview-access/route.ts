@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { holidayLockResponse } from '@/lib/offers/holiday-server'
 import { creditCost, PREVIEW_ACCESS_GAME_COST } from '@/lib/credits'
 import { detectGame } from '@/lib/game-detect'
 
@@ -26,6 +27,10 @@ export async function POST(req: NextRequest) {
     if (project.user_id === user.id) {
       return NextResponse.json({ ok: true, free: true })
     }
+
+    // A free holiday build cannot be shared with anyone else.
+    const locked = await holidayLockResponse(admin, project.user_id)
+    if (locked) return locked
 
     // Computed here, never trusted from the client — this determines a real
     // charge against the project OWNER's balance, and the caller (any viewer

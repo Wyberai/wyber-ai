@@ -7,7 +7,9 @@ import { z } from 'zod'
 import { headers } from 'next/headers'
 import { createServiceClient } from '@/lib/supabase/server'
 import { verifyToken, userIdFromAuth } from '@/lib/mcp/auth'
-import { guardTools } from '@/lib/mcp/guard'
+import { guardTools, lockTools } from '@/lib/mcp/guard'
+import { holidayLocked } from '@/lib/offers/holiday-server'
+import { HOLIDAY_LOCK_MESSAGE } from '@/lib/offers/holiday'
 import { buildProjectReport } from '@/lib/mcp/project-report'
 import { getProjectSupabase } from '@/lib/mcp/project-db'
 import { runSql } from '@/lib/supabase-management'
@@ -102,6 +104,11 @@ const handler = createMcpHandler(
   (server) => {
     // A read-only key may only call tools that only read. One rule in front of every tool below.
     guardTools(server)
+    // Every tool can read or move project files, so all of them are closed to an account on a locked free holiday build.
+    lockTools(server, async (extra) => {
+      const userId = userIdFromAuth(extra?.authInfo as AuthInfo | undefined)
+      return !!userId && (await holidayLocked(createServiceClient() as never, userId)) ? HOLIDAY_LOCK_MESSAGE : null
+    })
     server.tool(
       'list_projects',
       'List the projects in your WyberAi workspace (most recently updated first).',

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isPhoneProject } from '@/lib/is-phone-project'
 import { createClient, createServiceClient } from '@/lib/supabase/server';
+import { holidayLockResponse } from '@/lib/offers/holiday-server'
 import { sanitizeFiles } from '@/lib/sanitize-files';
 import { paymentsExportNote } from '@/lib/app-functions/export-note';
 import { scanForExposedSecrets } from '@/lib/security-scan';
@@ -55,6 +56,9 @@ async function handleExport(projectId: string | null, format: string | null, sna
   // Gate: the owner, or a workspace member / editor collaborator. The service client is used only after this check.
   const { canEditProject } = await import('@/lib/project-access')
   if (!project || !(await canEditProject(supabase, user.id, projectId))) return NextResponse.json({ error: 'Project not found' }, { status: 404 });
+
+  const locked = await holidayLockResponse(supabase, project.user_id)
+  if (locked) return locked
 
   if (format === 'json') {
     // Return all project data as JSON

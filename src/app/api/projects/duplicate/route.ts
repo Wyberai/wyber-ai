@@ -1,6 +1,7 @@
 import { detachCrashReports } from '@/lib/crash-reports'
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createServiceClient } from '@/lib/supabase/server';
+import { holidayLockResponse } from '@/lib/offers/holiday-server'
 import { detachPayments } from '@/lib/app-functions/client-file';
 
 export async function POST(req: NextRequest) {
@@ -27,6 +28,10 @@ export async function POST(req: NextRequest) {
   if (original.user_id !== user.id && !original.is_public) {
     return NextResponse.json({ error: 'Not authorized to duplicate this project' }, { status: 403 });
   }
+
+  // Neither the person copying nor the owner of the original may be on a locked free build.
+  const locked = await holidayLockResponse(supabase, user.id) ?? await holidayLockResponse(supabase, original.user_id)
+  if (locked) return locked
 
   // A copy can be made inside an agency workspace so teammates can open it. The caller must be able to create there.
   let forkOrgId: string | null = null
