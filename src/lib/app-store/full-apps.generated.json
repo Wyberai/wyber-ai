@@ -9220,5 +9220,72 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "A certification body, label guidance for products or card payments."
+ },
+ "cairn-outdoor-guides": {
+  "shots": [
+   {
+    "file": "cairn-outdoor-guides-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "cairn-outdoor-guides-2.jpg",
+    "label": "Days"
+   }
+  ],
+  "port": 3388,
+  "features": [
+   "Leader to client limits.",
+   "Kit list to tick.",
+   "Forecast and go call.",
+   "Day log with turn-backs.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A live weather feed, a leader qualification check or card payments. Medical notes need proper data protection care before real use."
+ },
+ "thimble-curtain-makers": {
+  "shots": [
+   {
+    "file": "thimble-curtain-makers-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "thimble-curtain-makers-2.jpg",
+    "label": "Jobs"
+   }
+  ],
+  "port": 3389,
+  "features": [
+   "Measure visits in slots.",
+   "Fabric metres with pattern repeat.",
+   "Quote, deposit and stages.",
+   "Cutting list.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or fabric stock control. Check the fabric working against your own workroom rules."
+ },
+ "aster-grove-florist-school": {
+  "shots": [
+   {
+    "file": "aster-grove-florist-school-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "aster-grove-florist-school-2.jpg",
+    "label": "Classes"
+   },
+   {
+    "file": "aster-grove-florist-school-3.jpg",
+    "label": "Flower order"
+   }
+  ],
+  "port": 3387,
+  "features": [
+   "Eight places a class.",
+   "Waiting list moves up.",
+   "Flower order from bookings.",
+   "Printable course certificate.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or an accredited qualification."
  }
 }
