@@ -35,6 +35,7 @@ await test('labelled pictures, hidden until delivered', async () => {
   await no(409, { what: 'deliver', summary: 's' })
   await no(400, { what: 'shot', label: 'x', image: 'data:text/html;base64,PGI+' })
   await no(400, { what: 'shot', label: 'x', image: PIC, x: 140, y: 10 })
+  await no(400, { what: 'shot', label: 'x', image: 'data:image/jpeg;base64,' + 'A'.repeat(190000) })
   await act({ what: 'shot', label: 'North ridge', image: PIC, finding: 'Two tiles lifted', x: 40, y: 55 })
   assert.equal((await see()).shots.length, 0)
   await act({ what: 'deliver', summary: 'Two tiles to refix' })

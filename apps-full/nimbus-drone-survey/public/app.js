@@ -26,7 +26,7 @@ async function flightPage(token) {
 }
 
 // Shrinks a photo to fit the store limit before it is sent.
-const shrink = (file) => new Promise((done, fail) => { const img = new Image(); img.onload = () => { const k = Math.min(1, 1000 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); done(c.toDataURL('image/jpeg', .72)) }; img.onerror = () => fail(new Error('Not a picture')); img.src = URL.createObjectURL(file) })
+const shrink = (file) => new Promise((done, fail) => { const img = new Image(); img.onload = () => { const k = Math.min(1, 1000 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); let out = c.toDataURL('image/jpeg', .72); for (let q = .6; out.length > 180000 && q > .25; q -= .1) out = c.toDataURL('image/jpeg', q); done(out) }; img.onerror = () => fail(new Error('Not a picture')); img.src = URL.createObjectURL(file) })
 
 function card(f, state, d) {
   const post = async (body) => { await api(`/flights/${f.id}`, 'POST', body); await state.show() }
