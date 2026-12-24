@@ -8790,5 +8790,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or postage labels."
+ },
+ "copper-fox-escape-rooms": {
+  "shots": [
+   {
+    "file": "copper-fox-escape-rooms-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "copper-fox-escape-rooms-2.jpg",
+    "label": "Games"
+   },
+   {
+    "file": "copper-fox-escape-rooms-3.jpg",
+    "label": "Rooms"
+   }
+  ],
+  "port": 3370,
+  "features": [
+   "Slots per room by team size.",
+   "Game clock with two minute nudges.",
+   "Leaderboard of real times.",
+   "Rooms closed for repair.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or control of the room's locks."
+ },
+ "ravenscroft-surveyors": {
+  "shots": [
+   {
+    "file": "ravenscroft-surveyors-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "ravenscroft-surveyors-2.jpg",
+    "label": "Surveys"
+   },
+   {
+    "file": "ravenscroft-surveyors-3.jpg",
+    "label": "Diary"
+   }
+  ],
+  "port": 3371,
+  "features": [
+   "Fee from level, price and age.",
+   "Inspection diary.",
+   "Rated findings with repair costs.",
+   "Phone headlines before release.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A professional body's report format or card payments."
+ },
+ "meadowsweet-midwives": {
+  "shots": [
+   {
+    "file": "meadowsweet-midwives-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "meadowsweet-midwives-2.jpg",
+    "label": "Families"
+   },
+   {
+    "file": "meadowsweet-midwives-3.jpg",
+    "label": "Diary"
+   }
+  ],
+  "port": 3369,
+  "features": [
+   "One named midwife, small caseload.",
+   "Visits with private notes.",
+   "Urgent signs say ring 999.",
+   "Birth wishes in your own words.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A maternity record system or an emergency line. Messages are queued for email, so check clinical and data protection duties before use."
  }
 }
