@@ -9287,5 +9287,72 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or an accredited qualification."
+ },
+ "glasshouse-garden-cafe": {
+  "shots": [
+   {
+    "file": "glasshouse-garden-cafe-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "glasshouse-garden-cafe-2.jpg",
+    "label": "Tables"
+   }
+  ],
+  "port": 3390,
+  "features": [
+   "Smallest table that fits.",
+   "Private glasshouse for groups.",
+   "Allergies on the floor list.",
+   "This morning's picking.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card deposits or a till."
+ },
+ "peartree-after-school": {
+  "shots": [
+   {
+    "file": "peartree-after-school-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "peartree-after-school-2.jpg",
+    "label": "Register"
+   },
+   {
+    "file": "peartree-after-school-3.jpg",
+    "label": "Children"
+   }
+  ],
+  "port": 3392,
+  "features": [
+   "Places per weekday.",
+   "Family form and collection password.",
+   "Sign in and out register.",
+   "Monthly fees.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Safeguarding records, a regulator's approval or card payments. Children's data needs proper data protection care before real use."
+ },
+ "fieldstone-masonry": {
+  "shots": [
+   {
+    "file": "fieldstone-masonry-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "fieldstone-masonry-2.jpg",
+    "label": "Jobs"
+   }
+  ],
+  "port": 3391,
+  "features": [
+   "Stone and lime estimate.",
+   "Sample panel approval.",
+   "Stage payments.",
+   "No lime below 5°.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Listed building consent or card payments. Treat the material figures as a starting point."
  }
 }
