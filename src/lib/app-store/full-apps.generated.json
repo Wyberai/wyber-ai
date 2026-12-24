@@ -9149,5 +9149,76 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "A live airspace chart, aviation authority approval or card payments."
+ },
+ "maplewood-piano-tuning": {
+  "shots": [
+   {
+    "file": "maplewood-piano-tuning-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "maplewood-piano-tuning-2.jpg",
+    "label": "Round"
+   },
+   {
+    "file": "maplewood-piano-tuning-3.jpg",
+    "label": "Pianos"
+   }
+  ],
+  "port": 3384,
+  "features": [
+   "Times with travel kept free.",
+   "Pitch and humidity record.",
+   "Honest repair verdict.",
+   "Due reminders.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Route mapping or card payments."
+ },
+ "lowtide-seafood-shack": {
+  "shots": [
+   {
+    "file": "lowtide-seafood-shack-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "lowtide-seafood-shack-2.jpg",
+    "label": "Hatch"
+   },
+   {
+    "file": "lowtide-seafood-shack-3.jpg",
+    "label": "Catch"
+   }
+  ],
+  "port": 3385,
+  "features": [
+   "Board with portions that sell out.",
+   "Pickup times with a limit.",
+   "Ticket number and queue.",
+   "Hatch screen and takings.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments (customers pay at the hatch) or food safety records."
+ },
+ "harbinger-pest-control": {
+  "shots": [
+   {
+    "file": "harbinger-pest-control-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "harbinger-pest-control-2.jpg",
+    "label": "Cases"
+   }
+  ],
+  "port": 3386,
+  "features": [
+   "Urgent cases first.",
+   "Gentlest method before poison.",
+   "Entry points sealed to close.",
+   "Product log and contracts.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A certification body, label guidance for products or card payments."
  }
 }
