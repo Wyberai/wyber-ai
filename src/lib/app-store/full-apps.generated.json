@@ -8648,5 +8648,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or ordering from suppliers."
+ },
+ "highfield-equestrian": {
+  "shots": [
+   {
+    "file": "highfield-equestrian-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "highfield-equestrian-2.jpg",
+    "label": "Diary"
+   },
+   {
+    "file": "highfield-equestrian-3.jpg",
+    "label": "Horses"
+   }
+  ],
+  "port": 3363,
+  "features": [
+   "Horses matched by weight and level.",
+   "Four riders at most.",
+   "Daily limits and resting horses.",
+   "Guardian consent and hat check.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or livery billing."
+ },
+ "canopy-treehouses": {
+  "shots": [
+   {
+    "file": "canopy-treehouses-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "canopy-treehouses-2.jpg",
+    "label": "Stays"
+   },
+   {
+    "file": "canopy-treehouses-3.jpg",
+    "label": "Round"
+   }
+  ],
+  "port": 3364,
+  "features": [
+   "Seasonal and weekend rates.",
+   "Stepped refunds on cancelling.",
+   "Door code on the day, once paid.",
+   "Baskets, cleaning round and closures.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, electronic locks or booking site sync."
+ },
+ "mosaic-community-clinic": {
+  "shots": [
+   {
+    "file": "mosaic-community-clinic-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "mosaic-community-clinic-2.jpg",
+    "label": "Caseload"
+   },
+   {
+    "file": "mosaic-community-clinic-3.jpg",
+    "label": "Diary"
+   }
+  ],
+  "port": 3365,
+  "features": [
+   "Fee chosen on a sliding scale.",
+   "Urgent messages flagged with crisis numbers.",
+   "Notes seen only by their counsellor.",
+   "Review at six sessions.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A certified clinical record system, encrypted storage or card payments. Check data protection duties before real use."
  }
 }
