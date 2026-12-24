@@ -9007,5 +9007,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Door access control, safety certification or card payments."
+ },
+ "cinder-track-running-club": {
+  "shots": [
+   {
+    "file": "cinder-track-running-club-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "cinder-track-running-club-2.jpg",
+    "label": "Runs"
+   },
+   {
+    "file": "cinder-track-running-club-3.jpg",
+    "label": "Runners"
+   }
+  ],
+  "port": 3378,
+  "features": [
+   "Pace groups for every run.",
+   "Register needs a back runner.",
+   "Runs and week streaks.",
+   "Call a run off and tell people.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "GPS tracking, race timing or card payments."
+ },
+ "vellum-translation": {
+  "shots": [
+   {
+    "file": "vellum-translation-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "vellum-translation-2.jpg",
+    "label": "Documents"
+   },
+   {
+    "file": "vellum-translation-3.jpg",
+    "label": "Translators"
+   }
+  ],
+  "port": 3379,
+  "features": [
+   "Quote from the word count.",
+   "Mother tongue translators only.",
+   "Second reader on official work.",
+   "Payment before delivery.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Machine translation, file uploads (text is pasted) or legal certification."
+ },
+ "sandpiper-ice-house": {
+  "shots": [
+   {
+    "file": "sandpiper-ice-house-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "sandpiper-ice-house-2.jpg",
+    "label": "Churn and collect"
+   },
+   {
+    "file": "sandpiper-ice-house-3.jpg",
+    "label": "Flavours"
+   }
+  ],
+  "port": 3380,
+  "features": [
+   "Seasonal flavours with allergens.",
+   "Daily churn limit.",
+   "Collection slots.",
+   "Morning churn sheet.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, delivery or food safety records."
  }
 }
