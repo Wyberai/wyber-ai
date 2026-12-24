@@ -7847,5 +7847,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or refunds."
+ },
+ "tamsin-bakes": {
+  "shots": [
+   {
+    "file": "tamsin-bakes-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "tamsin-bakes-2.jpg",
+    "label": "Requests"
+   },
+   {
+    "file": "tamsin-bakes-3.jpg",
+    "label": "Bake list"
+   }
+  ],
+  "port": 3331,
+  "features": [
+   "Allergens and notice shown before ordering.",
+   "Price the customer accepts.",
+   "Deposit and balance record.",
+   "Eight orders a week.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or food safety paperwork."
+ },
+ "harrow-and-sons-plumbing": {
+  "shots": [
+   {
+    "file": "harrow-and-sons-plumbing-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "harrow-and-sons-plumbing-2.jpg",
+    "label": "Queue"
+   },
+   {
+    "file": "harrow-and-sons-plumbing-3.jpg",
+    "label": "Rounds"
+   }
+  ],
+  "port": 3332,
+  "features": [
+   "Requests sorted by urgency.",
+   "Arrival windows that never clash.",
+   "Price agreed before work, again if it changes.",
+   "Rounds for each plumber.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, maps or gas certification records."
+ },
+ "lumen-optics": {
+  "shots": [
+   {
+    "file": "lumen-optics-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "lumen-optics-2.jpg",
+    "label": "Diary"
+   },
+   {
+    "file": "lumen-optics-3.jpg",
+    "label": "Lab"
+   }
+  ],
+  "port": 3330,
+  "features": [
+   "Forty minute appointments.",
+   "Prescription written up on a private page.",
+   "Glasses tracked from lab to fitting.",
+   "Recalls when the next test is due.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A clinical record system or card payments."
  }
 }
