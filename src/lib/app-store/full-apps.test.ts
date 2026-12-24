@@ -13,6 +13,10 @@ const slugs = Object.keys(manifest)
 const step = process.env.FULL_APPS === 'all' ? 1 : Math.ceil(slugs.length / 6)
 const started = slugs.filter((_, i) => i % step === 0)
 
+// The apps keep their data in node:sqlite (Node 22.13+). CI runs an older Node, so only the file checks run there;
+// the pre-push run on a current Node starts them.
+const canStart = Boolean((process as { getBuiltinModule?: (id: string) => unknown }).getBuiltinModule?.('node:sqlite'))
+
 describe('full apps in the store', () => {
   it('are all in the catalogue and have their screens', () => {
     for (const slug of slugs) {
@@ -22,7 +26,7 @@ describe('full apps in the store', () => {
   })
 
   // What a buyer gets must start on its own, away from this repository.
-  it.each(started)('%s starts from its download', async (slug) => {
+  it.skipIf(!canStart).each(started)('%s starts from its download', async (slug) => {
     const dir = mkdtempSync(join(tmpdir(), 'full-'))
     const files = downloadFiles(findApp(slug)!, '')
     for (const [path, content] of Object.entries(files)) {
