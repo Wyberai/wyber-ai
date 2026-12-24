@@ -8865,5 +8865,72 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "A maternity record system or an emergency line. Messages are queued for email, so check clinical and data protection duties before use."
+ },
+ "bluebell-laundry-house": {
+  "shots": [
+   {
+    "file": "bluebell-laundry-house-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "bluebell-laundry-house-2.jpg",
+    "label": "Van and wash"
+   }
+  ],
+  "port": 3372,
+  "features": [
+   "Van rounds with limited stops.",
+   "Pieces counted in and back.",
+   "Weekly repeats and missed calls.",
+   "Invoices from delivered work.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Route mapping or card payments."
+ },
+ "ember-oven-company": {
+  "shots": [
+   {
+    "file": "ember-oven-company-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "ember-oven-company-2.jpg",
+    "label": "Ovens"
+   }
+  ],
+  "port": 3373,
+  "features": [
+   "Planner offers only ovens that fit.",
+   "Site advice and price.",
+   "Thirty percent orders it.",
+   "Seven curing fires then a lesson.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A building regulations or fire safety assessment, or card payments."
+ },
+ "larch-hill-retreat": {
+  "shots": [
+   {
+    "file": "larch-hill-retreat-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "larch-hill-retreat-2.jpg",
+    "label": "Weekends"
+   },
+   {
+    "file": "larch-hill-retreat-3.jpg",
+    "label": "Vouchers"
+   }
+  ],
+  "port": 3374,
+  "features": [
+   "Twelve beds, single and shared.",
+   "Waiting list moves up.",
+   "Meal needs in one list.",
+   "Gift vouchers once paid.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or listing on booking sites."
  }
 }
