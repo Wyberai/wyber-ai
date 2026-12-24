@@ -8,7 +8,7 @@ const { test, ok, refused } = h
 await h.owner()
 let sam, token, other, laser, lathe
 const out = { cookie: '' }
-const join = async (name, plan) => (await ok('/api/public/members', 'POST', { name, plan, machine: laser, date: '2027-03-11', phone: '1', email: `${name}@example.test` }, out)).token
+const join = async (name, plan, date = '2027-03-11') => (await ok('/api/public/members', 'POST', { name, plan, machine: laser, date, phone: '1', email: `${name}@example.test` }, out)).token
 const floor = () => ok('/api/floor')
 const see = (t = token) => ok('/api/public/bench/' + t, 'GET', null, out)
 const say = (b, t = token) => ok('/api/public/bench/' + t, 'POST', b, out)
@@ -54,7 +54,7 @@ await test('a fault takes the machine out', async () => {
   await say(book(14))
   await ok(`/api/members/${await member('Bob')}`, 'POST', { what: 'end' }, { cookie: sam })
   assert.equal((await see(other)).slots.length, 0)
-  token = await join('Zed', 'Day pass')
+  token = await join('Zed', 'Day pass', '2027-03-20')
 })
 await test('MCP', async () => { const mcp = await h.mcp(); const t = (await mcp('machines', {})).content[0].text; assert.ok(t.includes('Metal mill') && !t.includes('Ann')) })
 await h.screens([['Members', 'Zed'], ['Admin', 'API keys'], ['Floor', 'Zed']], { start: '/?admin', publicPages: ['/?bench=' + token] })

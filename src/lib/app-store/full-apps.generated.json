@@ -8982,5 +8982,30 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Food safety compliance records or card payments."
+ },
+ "brickyard-makerspace": {
+  "shots": [
+   {
+    "file": "brickyard-makerspace-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "brickyard-makerspace-2.jpg",
+    "label": "Floor"
+   },
+   {
+    "file": "brickyard-makerspace-3.jpg",
+    "label": "Members"
+   }
+  ],
+  "port": 3375,
+  "features": [
+   "Induction unlocks each machine.",
+   "Hours follow the membership.",
+   "One person per machine per hour.",
+   "Faults take a machine out.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Door access control, safety certification or card payments."
  }
 }
