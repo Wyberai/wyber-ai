@@ -7922,5 +7922,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "A clinical record system or card payments."
+ },
+ "juniper-yoga-loft": {
+  "shots": [
+   {
+    "file": "juniper-yoga-loft-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "juniper-yoga-loft-2.jpg",
+    "label": "Classes"
+   },
+   {
+    "file": "juniper-yoga-loft-3.jpg",
+    "label": "Members"
+   }
+  ],
+  "port": 3333,
+  "features": [
+   "Twelve mats a class.",
+   "Ten class cards.",
+   "Waiting list that moves up.",
+   "Call a class off and tell everyone.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or health screening."
+ },
+ "morrow-architects": {
+  "shots": [
+   {
+    "file": "morrow-architects-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "morrow-architects-2.jpg",
+    "label": "Projects"
+   },
+   {
+    "file": "morrow-architects-3.jpg",
+    "label": "Fees"
+   }
+  ],
+  "port": 3335,
+  "features": [
+   "Site chat booking.",
+   "Three costed options the client picks from.",
+   "Fee stages billed as they finish.",
+   "Eight week planning decision clock.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Drawing software or submission to a council."
+ },
+ "caldera-coffee-roasters": {
+  "shots": [
+   {
+    "file": "caldera-coffee-roasters-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "caldera-coffee-roasters-2.jpg",
+    "label": "Roast"
+   },
+   {
+    "file": "caldera-coffee-roasters-3.jpg",
+    "label": "Customers"
+   }
+  ],
+  "port": 3334,
+  "features": [
+   "Weekly, fortnightly or monthly supply.",
+   "Skip, pause or stop any time.",
+   "Monday roast sheet against green stock.",
+   "Parcels, posting and payment record.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or courier booking."
  }
 }

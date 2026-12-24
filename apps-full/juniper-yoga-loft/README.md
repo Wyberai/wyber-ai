@@ -1,0 +1,18 @@
+# Juniper Yoga Loft
+
+A slower hour above the bookshop: a yoga studio website with mats, class cards and a waiting list. Needs Node 22.13 or newer. Nothing to install.
+
+    node app.mjs
+
+Open http://localhost:3333 and create the owner account. The website is at `/`; teachers sign in at `/?admin`. Keep the `_kit` folder beside this one.
+Set `SAMPLE=off` before the first run to start empty. Data is in `data/app.db`.
+
+## What it does
+- Twelve mats a class.
+- Ten class cards.
+- Waiting list that moves up.
+- Call a class off and tell everyone.
+- Owner and staff accounts, API keys, signed webhooks, MCP at `/mcp`.
+
+## Not included
+Card payments or health screening. Put it behind HTTPS before using it on the internet.
