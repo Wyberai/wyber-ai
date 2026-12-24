@@ -7997,5 +7997,80 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or courier booking."
+ },
+ "silverbirch-care-at-home": {
+  "shots": [
+   {
+    "file": "silverbirch-care-at-home-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "silverbirch-care-at-home-2.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "silverbirch-care-at-home-3.jpg",
+    "label": "People"
+   }
+  ],
+  "port": 3336,
+  "features": [
+   "No more than three carers per person.",
+   "Rota that never double books.",
+   "Clock in, clock out and note.",
+   "Family page and concern alerts.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "A regulated care record or medication administration chart."
+ },
+ "foxglove-interiors": {
+  "shots": [
+   {
+    "file": "foxglove-interiors-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "foxglove-interiors-2.jpg",
+    "label": "Rooms"
+   },
+   {
+    "file": "foxglove-interiors-3.jpg",
+    "label": "Orders"
+   }
+  ],
+  "port": 3337,
+  "features": [
+   "Consultation booking.",
+   "Mood board with colours.",
+   "Client approves each line.",
+   "Order and arrival tracking.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or supplier ordering."
+ },
+ "granite-peak-climbing": {
+  "shots": [
+   {
+    "file": "granite-peak-climbing-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "granite-peak-climbing-2.jpg",
+    "label": "Register"
+   },
+   {
+    "file": "granite-peak-climbing-3.jpg",
+    "label": "Climbers"
+   }
+  ],
+  "port": 3338,
+  "features": [
+   "Waiver, with a guardian for under 18s.",
+   "Sessions with age limits and places.",
+   "Belay sign-off before lead climbing.",
+   "Passes and entry at the desk.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments, legal advice on waivers or a safety management system."
  }
 }
