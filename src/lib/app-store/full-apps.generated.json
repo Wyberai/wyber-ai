@@ -8218,5 +8218,76 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "Card payments or deposits."
+ },
+ "clearwater-pools": {
+  "shots": [
+   {
+    "file": "clearwater-pools-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "clearwater-pools-2.jpg",
+    "label": "Today"
+   },
+   {
+    "file": "clearwater-pools-3.jpg",
+    "label": "Pools"
+   }
+  ],
+  "port": 3345,
+  "features": [
+   "Round by weekday and frequency.",
+   "Water reading on every visit.",
+   "A dose must be written when a reading is out.",
+   "Owner's report page and money owed.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or route mapping."
+ },
+ "holloway-antiques-restoration": {
+  "shots": [
+   {
+    "file": "holloway-antiques-restoration-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "holloway-antiques-restoration-2.jpg",
+    "label": "Bench"
+   }
+  ],
+  "port": 3346,
+  "features": [
+   "Photos sent from a phone.",
+   "Estimate range, or advice to leave it.",
+   "Never over the estimate without agreement.",
+   "Workshop photos on the owner's page.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or valuations."
+ },
+ "southgate-dance-studio": {
+  "shots": [
+   {
+    "file": "southgate-dance-studio-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "southgate-dance-studio-2.jpg",
+    "label": "Door"
+   },
+   {
+    "file": "southgate-dance-studio-3.jpg",
+    "label": "Dancers"
+   }
+  ],
+  "port": 3347,
+  "features": [
+   "Free first class, then ten class cards.",
+   "No partner needed: lead, follow or either.",
+   "Keeps leads and follows roughly even.",
+   "Door sheet and attendance.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or private lesson diary."
  }
 }
