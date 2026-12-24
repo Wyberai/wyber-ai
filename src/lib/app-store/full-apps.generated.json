@@ -8723,5 +8723,72 @@
    "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
   ],
   "missing": "A certified clinical record system, encrypted storage or card payments. Check data protection duties before real use."
+ },
+ "forge-lane-metalwork": {
+  "shots": [
+   {
+    "file": "forge-lane-metalwork-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "forge-lane-metalwork-2.jpg",
+    "label": "Jobs"
+   }
+  ],
+  "port": 3366,
+  "features": [
+   "Site visit then drawing revisions.",
+   "Bar gaps kept under 100 mm.",
+   "Half paid before iron is bought.",
+   "Galvanising and hanging dates.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "CAD drawing, structural calculations or card payments."
+ },
+ "quiet-harbour-hypnotherapy": {
+  "shots": [
+   {
+    "file": "quiet-harbour-hypnotherapy-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "quiet-harbour-hypnotherapy-2.jpg",
+    "label": "Clients"
+   }
+  ],
+  "port": 3367,
+  "features": [
+   "Free first talk with screening.",
+   "One agreed goal or an honest no.",
+   "Recording words read aloud.",
+   "Nightly scores the client sees.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Medical treatment, audio files (the browser reads the words) or card payments."
+ },
+ "saddlestone-leather": {
+  "shots": [
+   {
+    "file": "saddlestone-leather-1.jpg",
+    "label": "Site"
+   },
+   {
+    "file": "saddlestone-leather-2.jpg",
+    "label": "Queue"
+   },
+   {
+    "file": "saddlestone-leather-3.jpg",
+    "label": "Hides"
+   }
+  ],
+  "port": 3368,
+  "features": [
+   "Leather only promised once.",
+   "Queue with expected dates.",
+   "Stamped number on each piece.",
+   "Restitching claims by number.",
+   "Owner and staff accounts, API keys, signed webhooks, MCP at /mcp."
+  ],
+  "missing": "Card payments or postage labels."
  }
 }
