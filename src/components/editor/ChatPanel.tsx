@@ -25,7 +25,7 @@ import { mergeSchemaFile, SCHEMA_PATH } from '@/lib/schema-file';
 import { parseGenerationOutput, parseEditBlocks, cleanStreamingDisplay, extractProgressLines, extractReasoning } from '@/lib/file-parser';
 import { applyEdits } from '@/lib/patch-applier';
 import { STARTER_TEMPLATES, isPlaceholderApp } from '@/lib/starter-templates';
-import { seedStack } from '@/lib/web-stack';
+import { seedStack, isStack2 } from '@/lib/web-stack';
 import { getSkeletonForType } from '@/lib/skeletons';
 import { detectDeps, detectDepsInCode, detectRegulated, RegulatedDomain } from '@/lib/detect-deps';
 import { classifyIntent } from '@/lib/intent';
@@ -1803,6 +1803,8 @@ const storeProjectId = useEditorStore.getState().project?.id;
           framework, fileContext, history, knowledge: knowledgeStr,
           userId: resolvedUserId, projectId: resolvedProjectId,
           projectType, selfHeal: freeSelfHeal,
+          // Which stack the project is on (lib/web-stack); ALIVE_PROMPT applies only to the new one.
+          webStack: isStack2(useEditorStore.getState().files) ? 2 : undefined,
           // An app that is not about records keeps its own rules on later edits (lib/open-shape.ts).
           appShape: isOpenShape(useEditorStore.getState().files) ? 'open' : undefined,
           // The server can't infer "first build" from fileContext — the

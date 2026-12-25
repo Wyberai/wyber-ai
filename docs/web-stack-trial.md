@@ -55,7 +55,27 @@ Faults seen:
 
 Not tried: edit turns, a connected database, the app's own build route with staged builds and auto-repair.
 
-To ship this: `ALIVE_PROMPT` has to be committed from its worktree, the React version line has to follow the project's stack, and on the old stack it still needs its own 3D package pins. The new stack now pins `three` and `@react-three/fiber` 9.
+### Now on this branch, switched off
+
+`ALIVE_PROMPT=on` together with `NEXT_PUBLIC_WEB_STACK_2=on` turns it on. It applies only to a new web app on the new stack, so old projects are untouched. It does not apply to website, SaaS or mobile builds, and the combined prompt is no longer than today's.
+
+Changed after the five builds above:
+- The request now carries the owner's country (from their IP address), so prices are in their currency instead of a guessed dollar. A request that names an Indian place still gets rupees. An unknown country says nothing.
+- A rule against wrapping button labels and repeating an action on a phone screen.
+
+Checked with three more builds ($1.30, cap $2), each with a different owner country, on desktop and a 375px first screen:
+
+| App | Owner country | Prices shown | Wrapped or repeated buttons |
+|---|---|---|---|
+| Property CRM | UAE | AED | None |
+| Furniture | India | rupees | None |
+| Badminton | UK | pounds | None |
+
+The cap stopped the badminton run before the model's closing turn; its files were already written and it published.
+
+Limits:
+- It reaches only one-pass builds. Builds that the pipeline splits into stages, and template builds, are not covered (templates are skipped when it is on).
+- Builds use more thinking, so they cost more: $0.37 to $0.83 here against $0.34 to $0.55. User credit charges were not changed.
 
 ## Unreleased local work
 
@@ -65,7 +85,7 @@ To ship this: `ALIVE_PROMPT` has to be committed from its worktree, the React ve
 - The new rules reach only the free-form build path, not template (spec) builds. The skeletons' gradients and orbs clash with the quality rules.
 - Does not change library versions.
 
-**`ALIVE_PROMPT=on`** (`core-prompt` worktree, uncommitted)
+**`ALIVE_PROMPT=on`** (from the `core-prompt` worktree, now also on this branch)
 - New web-app builds only. Cuts contradictions from the current prompt and adds rules for a full first screen, motion that follows actions, drag, one 3D view where there is a real place to show, and money history.
 - Three test builds in round 2 passed the checks tried ($0.44 to $0.77, 2.5 to 6 minutes). Edit turns and a connected database were not tried.
 - Adds `three` and `@react-three/fiber` 8 to the known packages.
@@ -74,8 +94,7 @@ To ship this: `ALIVE_PROMPT` has to be committed from its worktree, the React ve
 **Overlap with this trial**
 - Both touch `src/lib/sanitize-files.ts`. Merging `feat/builder-look` with this trial gives one conflict there, to be resolved by hand.
 - `@react-three/fiber` 8 does not work with React 19. The trial now replaces it with 9 for marked projects.
-- The `ALIVE_PROMPT` text says "This is React 18" and needs rewording for marked projects.
-- Neither has been built or tested together with this trial.
+- `feat/builder-look` has not been built or tested together with this trial.
 
 ## Limits of the trial
 
