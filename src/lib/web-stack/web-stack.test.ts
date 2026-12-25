@@ -70,6 +70,10 @@ describe('publish and download files', () => {
     const out = sanitizeFiles({ ...app, ...marked, 'package.json': { content: '{"dependencies":{"@react-three/fiber":"^8.17.10"}}' } })
     expect(JSON.parse(text(out['package.json'])).dependencies['@react-three/fiber']).toBe('^9.8.2')
   })
+  it('adds the 3D packages when the app imports them', () => {
+    const out = sanitizeFiles({ ...app, ...marked, 'src/Scene.tsx': { content: "import * as THREE from 'three'\nimport { Canvas } from '@react-three/fiber'\nexport default () => <Canvas />" } })
+    expect(JSON.parse(text(out['package.json'])).dependencies).toMatchObject({ three: '0.188.0', '@react-three/fiber': '^9.8.2' })
+  })
   it('gives the same result when run twice', () => {
     const once = sanitizeFiles({ ...app, ...marked })
     const twice = sanitizeFiles(once)

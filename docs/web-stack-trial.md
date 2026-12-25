@@ -35,6 +35,28 @@ Checked: desktop and 375px screenshots of the main screens, the dialogs the swee
 
 **What this says:** with the current prompt, the new stack gives users no visible improvement and a download about a quarter to a half larger. Its value is current libraries underneath. A visible change needs the prompt work (`feat/builder-look`, `ALIVE_PROMPT`).
 
+## With `ALIVE_PROMPT` on the new stack (25 Dec 2026)
+
+The same five requests and design directions, built once each with the `ALIVE_PROMPT` rules (from the `core-prompt` worktree) and published on the new stack. The only wording change: "This is React 18" became "This is React 19". **Cost: $2.46** (stop set at $5). One run each, so treat it as a strong signal, not a measurement.
+
+| App | Cost | Time | First open | Tried | Download |
+|---|---|---|---|---|---|
+| Furniture | $0.37 | 109 s | Full dashboard | Add an order: month count 9 to 10 | 1,018 KB |
+| Badminton | $0.83 | 367 s | Day grid and a 3D view of six courts | Tap a court in 3D, clash refused, booking goes through | 1,544 KB |
+| Tailoring | $0.39 | 123 s | Full job board | Drag with mouse and with touch | 609 KB |
+| Property CRM | $0.43 | 143 s | 12 contacts with follow-ups | Dialogs and Ctrl K search | 624 KB |
+| Cafe | $0.46 | 152 s | Full menu and cart | Order placed | 601 KB |
+
+All five compiled in the preview and published first time. With the current prompt, all of them opened on a setup or welcome screen instead (compare the earlier builds).
+
+Faults seen:
+- Prices are in dollars in four of the five (only tailoring uses rupees). The rules ask for a currency setting when the request names no country, but the default is still a guess.
+- On a 375px phone, the CRM header button wraps and "New contact" appears twice; the badminton "Sample day" button wraps.
+
+Not tried: edit turns, a connected database, the app's own build route with staged builds and auto-repair.
+
+To ship this: `ALIVE_PROMPT` has to be committed from its worktree, the React version line has to follow the project's stack, and on the old stack it still needs its own 3D package pins. The new stack now pins `three` and `@react-three/fiber` 9.
+
 ## Unreleased local work
 
 **`feat/builder-look`** (commit 3fe2b31, not pushed, never run with a model)

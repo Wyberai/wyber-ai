@@ -47,6 +47,7 @@ export const STACK2_DEPS: Record<string, string> = {
 export const STACK2_OPTIONAL_DEPS: Record<string, string> = {
   sonner: '2.0.8', vaul: '1.1.2', '@tanstack/react-table': '8.21.3',
   '@dnd-kit/core': '6.3.1', '@dnd-kit/sortable': '10.0.0', '@dnd-kit/utilities': '3.2.2',
+  three: '0.188.0', '@react-three/fiber': '9.8.2',
 }
 
 /** Packages the platform pins for old projects whose old pin does not accept React 19 (npm install would stop). */
@@ -96,6 +97,9 @@ export const STACK2_IMPORTS: Record<string, string> = {
   'gsap': `${ESM}/gsap@3.12.5`,
   'gsap/ScrollTrigger': `${ESM}/gsap@3.12.5/ScrollTrigger`,
   'lenis': `${ESM}/lenis@1.1.14`,
+  'three': `${ESM}/three@${V.three}`,
+  // ?external=three: the 3D renderer and the app must share one copy.
+  '@react-three/fiber': `${ESM}/@react-three/fiber@${V['@react-three/fiber']}?external=react,react-dom,three`,
 }
 
 /** A package the list above does not name, loaded from the CDN: it must still use the page's React. */
