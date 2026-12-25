@@ -2,6 +2,7 @@
 import { useMemo, useRef, useState, useEffect, useLayoutEffect } from 'react'
 import type { Device } from '@/lib/devices'
 import { buildPreviewHtml, type PreviewPlatform } from '@/lib/rnw-preview/shell'
+import { WYBER_PAGES_SRC } from '@/lib/wyber-preview/pages'
 import { EDITOR_PREVIEW_SANDBOX, sandboxPreviewHtml, usePreviewStorageBridge } from '@/lib/preview-sandbox'
 import { useEditorStore } from '@/store/editor'
 import { useT } from '@/lib/i18n/useT'
@@ -66,7 +67,8 @@ export function DeviceFrame({ device, js, platform }: Props) {
   const scale = clamp(Math.min((box.h - 20) / frameH, (box.w - 20) / frameW), 0.2, 1)
 
   const html = useMemo(
-    () => (js ? buildPreviewHtml(js, { platform, insets: device.insets }) : null),
+    // The screen picker's listener is added here, for the editor only: published and shared apps do not carry it.
+    () => (js ? buildPreviewHtml(js, { platform, insets: device.insets }).replace('</body>', () => `<script>${WYBER_PAGES_SRC}</script></body>`) : null),
     [js, platform, device.insets],
   )
 

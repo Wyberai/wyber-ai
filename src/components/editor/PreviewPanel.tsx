@@ -4,6 +4,7 @@ import { AnimatedMark } from '@/components/shared/WyberLoader'
 import { useViewMode } from '@/lib/view-mode'
 import { PREVIEW_BAR, isShown } from '@/lib/view-features'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react'
+import { PagePicker } from './PagePicker'
 import { useEditorStore } from '@/store/editor'
 import { Confetti } from '@/components/shared/Confetti'
 import { sanitizeFiles } from '@/lib/sanitize-files'
@@ -91,6 +92,7 @@ export function PreviewPanel() {
   const tc = useT(COMMON_STRINGS)
   const messages = MESSAGE_KEYS.map(k => t(k))
   const iframeRef = useRef<HTMLIFrameElement>(null)
+  const previewWindow = useCallback(() => iframeRef.current?.contentWindow, [])
   usePreviewStorageBridge(() => iframeRef.current, project?.id)
   const [html, setHtml] = useState<string | null>(null)
   const [building, setBuilding] = useState(false)
@@ -1003,6 +1005,7 @@ Change requested: ${editInstruction.trim()}`
           <a href={html} target="_blank" rel="noopener noreferrer" title={t('openNewTabTitle')}
             style={{ background: 'none', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 5, color: 'var(--app-text-3)', cursor: 'pointer', padding: '2px 8px', fontSize: 12, textDecoration: 'none', lineHeight: '15px' }}>&#8599;</a>
         )}
+        {html && !building && !error && <PagePicker noun="Pages" getFrame={previewWindow} />}
         {/* Desktop / Mobile view toggle — only once a preview exists */}
         {html && !building && !error && (
           <>

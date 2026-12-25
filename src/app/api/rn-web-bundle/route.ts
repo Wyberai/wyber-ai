@@ -279,7 +279,7 @@ function makeNavigator(kind){
             var rawLabel = typeof tOpts.tabBarLabel === 'string' ? tOpts.tabBarLabel
               : (typeof tOpts.tabBarLabel === 'function' ? tOpts.tabBarLabel({ focused: isActive, color: color })
               : (tOpts.title || s.name || ('Tab ' + (i + 1))))
-            return React.createElement(Pressable, { key: s.name || i, onPress: function(){ go(s.name) }, style: { flex: 1, paddingVertical: 8, alignItems: 'center', justifyContent: 'center' } },
+            return React.createElement(Pressable, { key: s.name || i, accessibilityRole: 'tab', accessibilityState: { selected: isActive }, 'aria-selected': isActive, onPress: function(){ go(s.name) }, style: { flex: 1, paddingVertical: 8, alignItems: 'center', justifyContent: 'center' } },
               iconEl,
               React.createElement(Text, { numberOfLines: 1, style: { fontSize: 10, marginTop: iconEl ? 2 : 0, color: color, fontWeight: isActive ? '600' : '400' } }, rawLabel))
           })) : null))

@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { PagePicker } from './PagePicker'
 import { useEditorStore } from '@/store/editor'
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { DeviceFrame } from './DeviceFrame'
@@ -113,6 +114,7 @@ export function MobilePreviewPanel({ projectId }: Props) {
 
   const [error, setError] = useState<string | null>(null)
   const lastKeyRef = useRef<string>('')
+  const contentRef = useRef<HTMLDivElement>(null)
 
   // v8: removed 'snack' mode
   useEffect(() => {
@@ -453,6 +455,8 @@ export function MobilePreviewPanel({ projectId }: Props) {
           : (loading || isGenerating) ? 'var(--app-warn)'
           : 'var(--app-text-3)'
 
+  const previewWindow = useCallback(() => contentRef.current?.querySelector('iframe')?.contentWindow, [])
+
   const phoneHeight = Math.min(812, (typeof window !== 'undefined' ? window.innerHeight : 780) - 80)
 
   return (
@@ -496,6 +500,8 @@ export function MobilePreviewPanel({ projectId }: Props) {
 
         <span style={{ flex: 1, fontSize: 11, color: 'var(--app-text-3)', fontFamily: 'monospace', minWidth: 80, textAlign: 'right' }}>{statusText}</span>
 
+        {mode === 'inapp' && bundleJs && !isGenerating && !error && <PagePicker noun="Screens" getFrame={previewWindow} />}
+
         {shouldBuildPreview && !isGenerating && !loading && mode !== 'appetize' && (
           <button onClick={refresh} title={t('rebuildPreviewTitle')} style={{ background: 'none', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', borderRadius: 5, color: 'var(--app-text-3)', cursor: 'pointer', padding: '2px 8px', fontSize: 11 }}>⟳</button>
         )}
@@ -511,7 +517,7 @@ export function MobilePreviewPanel({ projectId }: Props) {
       </div>
 
       {/* Content */}
-      <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+      <div ref={contentRef} style={{ flex: 1, minHeight: 0, position: 'relative' }}>
         {/* Empty state */}
         {!hasApp && !isGenerating && (
           <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16 }}>

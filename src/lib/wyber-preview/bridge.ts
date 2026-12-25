@@ -27,6 +27,8 @@
 //     { type: 'wyber-element-selected', selector, tag, text, classes, loc }
 //     { type: 'wyber-text-committed', loc, selector, oldText, newText }
 
+import { WYBER_PAGES_SRC } from './pages'
+
 type FileVal = { content?: string; language?: string } | string
 
 const fileContent = (v: FileVal | undefined): string =>
@@ -148,6 +150,7 @@ ${WYBER_OWN_TEXT_SRC}
 ${WYBER_HEALTH_SRC}
 function inl(n){try{var d=getComputedStyle(n).display;return d.indexOf('inline')===0||d==='contents'}catch(e){return true}}
 if(window.parent===window)return;
+${WYBER_PAGES_SRC};
 // Heartbeat: a genuine infinite-loop/render-loop hang blocks this single JS
 // thread just like everything else in the page, so a missed heartbeat IS the
 // signal — no separate crash detection needed. setInterval callbacks queue
@@ -164,7 +167,7 @@ function px(v){var n=parseFloat(v);return isFinite(n)?Math.round(n*10)/10:null}
 function geom(el){try{var r=el.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height,vw:window.innerWidth,vh:window.innerHeight}}catch(e){return null}}
 function describe(el){var locEl=el.closest?el.closest('[data-wyber-loc]'):null;var loc=locEl?locEl.getAttribute('data-wyber-loc'):null;var cnt=0;try{if(loc)cnt=document.querySelectorAll('[data-wyber-loc="'+loc.replace(/"/g,'')+'"]').length}catch(e){}var ot=wyberOwnText(el,inl);var cs=null;try{cs=getComputedStyle(el)}catch(e){}return{type:'wyber-element-selected',selector:cssPath(el),tag:el.tagName?el.tagName.toLowerCase():'',text:ot.text.slice(0,300),textHasBlockChildren:ot.hasBlock,classes:typeof el.className==='string'?el.className:'',loc:loc,locIsSelf:!!(locEl&&locEl===el),locCount:cnt,locText:locEl?(locEl.innerText||'').trim().slice(0,300):null,rect:geom(el),metrics:cs?{fontSize:px(cs.fontSize),padding:px(cs.paddingTop),radius:px(cs.borderTopLeftRadius)}:null,health:wyberHealth(el)}}
 function onMove(e){if(!selecting||editing)return;var el=e.target;if(!el||el===hoverBox)return;place(el)}
-function onClick(e){if(!selecting||editing)return;try{e.preventDefault();e.stopPropagation();var el=e.target;if(!el||el===hoverBox)return;selEl=el;place(el);window.parent.postMessage(describe(el),'*')}catch(err){}}
+function onClick(e){if(!selecting||editing||window.__wyberGoing)return;try{e.preventDefault();e.stopPropagation();var el=e.target;if(!el||el===hoverBox)return;selEl=el;place(el);window.parent.postMessage(describe(el),'*')}catch(err){}}
 function sendRect(){if(!selecting||!selEl)return;try{place(selEl);window.parent.postMessage({type:'wyber-selected-rect',rect:geom(selEl)},'*')}catch(e){}}
 var rectT=0;function onMoveRect(){if(rectT)return;rectT=setTimeout(function(){rectT=0;sendRect()},50)}
 function onKey(e){if(selecting&&!editing&&e.key==='Escape'){try{window.parent.postMessage({type:'wyber-escape'},'*')}catch(x){}}}
