@@ -10,23 +10,30 @@ React 19.3, Tailwind 4.3, motion 15, lucide-react 1.96, Recharts 3.11, React Rou
 
 React Router 8 exists but needs Node 22.22, so this stays on 7.
 
-## Before/after plan (needs your OK before any spend)
+## Before/after results (25 Dec 2026)
 
-Because the prompt is the same on both stacks, each request is built **once** by the model, then the same files are compiled twice: without the marker (before) and with it (after). This isolates the stack and halves the cost.
+Each request was built once by `claude-sonnet-5-5` with the current production prompt, then the same files were compiled with and without the marker and published to the live builder. **Cost: $2.12** (approved cap $6), plus a few cents for picking the design direction. The harness rebuilds the prompt from the generate route; it does not go through the route itself, so staged builds and auto-repair were not exercised.
 
-| # | Request | What it exercises |
-|---|---|---|
-| 1 | A sales dashboard for a small furniture shop: revenue by month, top products, recent orders, add an order. | Charts, dialog, toasts |
-| 2 | Court booking for a badminton centre: today's slots, book, reschedule, cancel, take payment. | Drawer, confirm box, menus |
-| 3 | A job board for a tailoring workshop: drag orders from Cutting to Stitching to Ready. | Drag and drop, motion |
-| 4 | A CRM for a property agent: searchable contact list, filters, notes, follow-up dates, a quick search palette. | Table, command palette, tabs |
-| 5 | A food ordering app for a cafe: menu, cart, checkout, order status, settings. | Router, switch, accordion, brand icons |
+| Request | Files | Build cost | Download, old to new | Result |
+|---|---|---|---|---|
+| Furniture sales dashboard | 9 | $0.45 | 785 to 1,055 KB | Matches |
+| Badminton court booking | 9 | $0.55 | 700 to 859 KB | Matches |
+| Tailoring job board | 7 | $0.35 | 408 to 563 KB | Matches, drag works on both |
+| Property CRM | 11 | $0.44 | 312 to 426 KB | Matches |
+| Cafe ordering | 4 | $0.34 | 408 to 627 KB | Matches, an order goes through on both |
 
-For each pair: does it build and publish; screenshots at desktop and 375px; open every dialog, drawer and menu; console errors; page size and load.
+Checked: desktop and 375px screenshots of the main screens, the dialogs the sweep could open, Escape, console errors, sideways scrolling, and that the in-editor preview page loads for all ten. Download is uncompressed, on first load.
 
-**Estimated API cost: about $2.50 to $5 for the 5 builds (cap $6).** Based on measured first builds of $0.44 to $1.04 with the current and `ALIVE_PROMPT` prompts (Dec 22). Not included: fixing rounds or edit turns (roughly $0.20 to $0.50 each, not measured on this stack). Run locally, since preview deployments have no Anthropic key.
+**Faults in the trial, found and fixed**
+- Toasts had lost their icon and gained a coloured outline.
+- Under Tailwind 4, `inline-flex` beat `hidden`, so a button meant to be hidden on phones showed up.
 
-Expect a small visible difference. The stack changes libraries and how components behave, not what the model decides to draw. The look is what `feat/builder-look` and `ALIVE_PROMPT` change.
+**Same on both stacks, so not from the trial**
+- The cafe build had a syntax error (a missing semicolon). I added it by hand before comparing. In the product, auto-repair would have to catch it.
+- The tailoring board uses HTML5 drag, which often fails on touch screens.
+- One confirm box in the CRM did not close on Escape.
+
+**What this says:** with the current prompt, the new stack gives users no visible improvement and a download about a quarter to a half larger. Its value is current libraries underneath. A visible change needs the prompt work (`feat/builder-look`, `ALIVE_PROMPT`).
 
 ## Unreleased local work
 
@@ -53,10 +60,10 @@ Expect a small visible difference. The stack changes libraries and how component
 - Only projects started from the editor's starter get the marker. Projects the server creates (templates, MCP, agents) and builds that replace the whole file set stay on the old stack.
 - If the editor never saves and the server rescues the build, the marker is lost and the project is on the old stack.
 - A model-added package without React 19 support (for example `react-beautiful-dnd`) stops `npm install`.
-- Tailwind 4 changed some shadow, ring and radius sizes, so pages can look slightly different.
+- Tailwind 4 changed some defaults. None showed in the five apps beyond the fault above, but other apps may differ.
 - In the browser preview, one bad `@apply` leaves the page unstyled.
 - The existing data table was not replaced with TanStack.
-- Not tested: a real model-generated app, tooltip hover, dark and light toggling, edit turns, a Vercel or Netlify deploy.
+- Not tested: tooltip hover, dark and light toggling, edit turns, a Vercel or Netlify deploy.
 
 ## Found along the way, not changed
 

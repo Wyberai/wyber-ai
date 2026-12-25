@@ -100,6 +100,13 @@ describe('index.css under Tailwind 4', () => {
   })
 })
 
+describe('hidden beside another display class', () => {
+  it('hides it beside inline-flex, and still shows it from a breakpoint up', () => {
+    expect(TAILWIND4_THEME_CSS).toMatch(/\.hidden:is\([^)]*\.inline-flex[^)]*\) \{ display: none; \}/)
+    expect(TAILWIND4_THEME_CSS).toContain(String.raw`.hidden.md\:inline-flex { display: inline-flex; }`)
+  })
+})
+
 describe('removed brand icons', () => {
   it('moves them, keeps aliases and line numbers, and leaves the rest', () => {
     const out = rewriteBrandIcons('src/components/Footer.tsx', "import {\n  LinkedinIcon,\n  Mail,\n  Twitter as Bird,\n} from 'lucide-react'\nx")

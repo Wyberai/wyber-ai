@@ -305,23 +305,34 @@ const REPLACEMENTS: Record<string, string> = {
     position === 'top-left' ? 'top-4 left-4' :
     position === 'bottom-left' ? 'bottom-4 left-4' :
     'bottom-4 right-4'
-  const tone = { default: 'border-border', success: 'border-primary/50', error: 'border-destructive', warning: 'border-destructive/50' }
+  const look = {
+    default: { Icon: Info, icon: 'text-foreground bg-muted' },
+    success: { Icon: CheckCircle2, icon: 'text-primary bg-primary/10' },
+    error: { Icon: XCircle, icon: 'text-destructive bg-destructive/10' },
+    warning: { Icon: AlertTriangle, icon: 'text-accent-foreground bg-accent/40' },
+  }
   return (
     <RToast.Provider swipeDirection={position.indexOf('right') !== -1 ? 'right' : 'left'}>
-      {toasts.map(t => (
-        <RToast.Root
-          key={t.id}
-          duration={t.duration ?? 4000}
-          onOpenChange={open => { if (!open) onDismiss(t.id) }}
-          className={cn('pointer-events-auto flex items-start gap-3 rounded-lg border bg-popover px-4 py-3 text-popover-foreground shadow-2xl animate-scale-in', tone[t.variant ?? 'default'])}
-        >
-          <div className="min-w-0 flex-1">
-            {t.title && <RToast.Title className="text-sm font-semibold">{t.title}</RToast.Title>}
-            <RToast.Description className="text-sm text-muted-foreground">{t.message}</RToast.Description>
-          </div>
-          <RToast.Close aria-label="Dismiss" className="rounded-md p-0.5 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></RToast.Close>
-        </RToast.Root>
-      ))}
+      {toasts.map(t => {
+        const { Icon, icon } = look[t.variant ?? 'default']
+        return (
+          <RToast.Root
+            key={t.id}
+            duration={t.duration ?? 4000}
+            onOpenChange={open => { if (!open) onDismiss(t.id) }}
+            className="pointer-events-auto flex w-full items-start gap-3 rounded-lg border border-border bg-card/95 p-3.5 text-card-foreground shadow-2xl backdrop-blur-md animate-scale-in"
+          >
+            <div className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-full', icon)}>
+              <Icon className="h-4 w-4" />
+            </div>
+            <div className="min-w-0 flex-1">
+              {t.title && <RToast.Title className="text-sm font-semibold text-foreground">{t.title}</RToast.Title>}
+              <RToast.Description className="text-sm text-muted-foreground">{t.message}</RToast.Description>
+            </div>
+            <RToast.Close aria-label="Dismiss" className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"><X className="h-3.5 w-3.5" /></RToast.Close>
+          </RToast.Root>
+        )
+      })}
       <RToast.Viewport className={cn('fixed z-50 flex w-full max-w-sm list-none flex-col gap-2 p-4', positionClasses, className)} />
     </RToast.Provider>
   )
