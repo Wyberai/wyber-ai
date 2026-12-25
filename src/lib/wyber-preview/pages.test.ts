@@ -13,7 +13,7 @@ function load(entries: Entry[]) {
     getClientRects: () => (en.hidden ? [] : [{}]),
     click: () => clicked.push(en.text),
   }))
-  const window = { parent: { postMessage: (m: unknown) => sent.push(m) }, addEventListener: (_: string, f: typeof onMessage) => { onMessage = f } }
+  const window = { parent: { postMessage: (m: (typeof sent)[number]) => sent.push(m) }, addEventListener: (_: string, f: typeof onMessage) => { onMessage = f } }
   new Function('window', 'document', WYBER_PAGES_SRC)(window, { querySelectorAll: () => nodes })
   return { clicked, send: (data: unknown) => onMessage({ data }), list: () => { onMessage({ data: { type: 'wyber-list-pages' } }); return sent.at(-1)!.pages } }
 }
