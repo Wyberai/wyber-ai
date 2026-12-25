@@ -29,6 +29,11 @@ import { WYBER_IMMERSIVE_FILES } from '@/lib/wyber-immersive'
 import { WYBER_STORE_FILES } from '@/lib/wyber-store'
 import { CONNECTOR_INFRA_FILES } from '@/lib/connector-infra'
 import { injectWyberLoc, WYBER_BRIDGE_SCRIPT } from '@/lib/wyber-preview/bridge'
+import { isStack2 } from '@/lib/web-stack'
+import { prepareStack2Files, stack2External, stack2Head } from '@/lib/web-stack/preview'
+
+// Put in front of the compiled CSS of a project on the new stack, so generateHTML builds the matching page.
+const STACK2_CSS_TAG = '/*wyber-stack:2*/'
 
 export interface PreviewFile {
   content: string
@@ -190,6 +195,10 @@ async function bundleFilesInternal(
       if (!entry) throw new Error('No entry point found')
     }
 
+    // A project on the new stack (marker file) gets the new kit first, so the old one below is not added over it.
+    const stack2 = isStack2(files)
+    if (stack2) prepareStack2Files(normalizedFiles)
+
     // Inject the Wyber UI kit (premium pre-built components) into the virtual
     // FS so apps can `import { Button } from './wyber-ui'`. User files always
     // win; unused kit exports are tree-shaken out of the bundle.
@@ -282,14 +291,19 @@ async function bundleFilesInternal(
           setup(build) {
             // Mark external deps
             build.onResolve({ filter: /.*/ }, args => {
-              // Check known externals first
-              if (EXTERNAL_DEPS[args.path]) {
-                return { path: args.path, external: true }
-              }
-              // Check partial matches (e.g. lucide-react/icons)
-              for (const ext of Object.keys(EXTERNAL_DEPS)) {
-                if (args.path.startsWith(ext + '/')) {
+              if (stack2) {
+                const lib = stack2External(args.path)
+                if (lib && !normalizedFiles['/' + args.path]) return lib
+              } else {
+                // Check known externals first
+                if (EXTERNAL_DEPS[args.path]) {
                   return { path: args.path, external: true }
+                }
+                // Check partial matches (e.g. lucide-react/icons)
+                for (const ext of Object.keys(EXTERNAL_DEPS)) {
+                  if (args.path.startsWith(ext + '/')) {
+                    return { path: args.path, external: true }
+                  }
                 }
               }
 
@@ -356,7 +370,7 @@ async function bundleFilesInternal(
           },
         },
       ],
-      external: Object.keys(EXTERNAL_DEPS),
+      external: stack2 ? [] : Object.keys(EXTERNAL_DEPS),
     })
 
     if (result.errors.length > 0) {
@@ -374,7 +388,7 @@ async function bundleFilesInternal(
     }
 
     console.log(`[WyberPreview] Bundled in ${Math.round(performance.now() - start)}ms`)
-    return { js, css: collectedCSS }
+    return { js, css: stack2 ? STACK2_CSS_TAG + collectedCSS : collectedCSS }
   } catch (err) {
     return { js: '', css: '', error: String(err) }
   }
@@ -385,6 +399,7 @@ async function bundleFilesInternal(
  * Uses importmap for external deps (no CDN fetch at build time)
  */
 export function generateHTML(js: string, css: string, projectId: string): string {
+  const stack2 = css.startsWith(STACK2_CSS_TAG)
   const importmap = JSON.stringify({ imports: EXTERNAL_DEPS }, null, 2)
 
   // Wrap in try/catch for error display
@@ -400,7 +415,7 @@ ${js}
   <title>Wyber Preview</title>
   ${GOOGLE_FONTS_LINKS}
   ${extraFontLinks(css)}
-  <!-- Tailwind Play CDN + the SHARED semantic-token config. Apps are styled with
+  ${stack2 ? stack2Head(css) : `<!-- Tailwind Play CDN + the SHARED semantic-token config. Apps are styled with
        semantic classes (bg-primary, text-foreground, border-border, …) whose values
        come from per-app HSL tokens in src/index.css — so each app looks bespoke.
        The same token names + config are used by the compiled publish build
@@ -418,7 +433,7 @@ ${js}
     html, body, #root { height: 100%; width: 100%; }
     body { background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font-sans, 'Inter', ui-sans-serif, system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
   </style>
-  <style id="app-styles">${css}</style>
+  <style id="app-styles">${css}</style>`}
 </head>
 <body>
   <div id="root"></div>

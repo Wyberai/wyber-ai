@@ -53,7 +53,8 @@ export function extractReasoning(raw: string): string {
   const lastOpen = raw.lastIndexOf('<reasoning>');
   const lastClose = raw.lastIndexOf('</reasoning>');
   if (lastOpen !== -1 && lastOpen > lastClose) out += raw.slice(lastOpen + '<reasoning>'.length);
-  return out.trim();
+  // A keep-alive sent during a long think must not show up in the reasoning panel.
+  return stripInternalMarkers(out).trim();
 }
 
 export function parseGenerationOutput(raw: string): ParseResult {

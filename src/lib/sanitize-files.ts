@@ -22,6 +22,8 @@ import { upgradeViteDeps } from './vite-upgrade'
 import { synthesizeAppTsx } from './synthesize-app'
 import { repairStringSeams } from './string-seam'
 import { repairBlankBrandPanel } from './auth-brand-panel'
+import { BRAND_ICONS_PATH, BRAND_ICONS_SOURCE, STACK2_DEPS, STACK2_DEV_DEPS, STACK2_OPTIONAL_DEPS, STACK2_PEER_FIXES, STACK2_POSTCSS, isStack2, rewriteBrandIcons, tailwind4Css } from './web-stack'
+import { STACK2_KIT } from './web-stack/kit'
 
 type FileVal = { content?: string; language?: string } | string
 
@@ -96,6 +98,8 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
     }
   }
 
+  const stack2 = isStack2(out)
+
   if (appExt) {
     // 0-pre. Auto-inject context providers: the model sometimes generates
     // AuthProvider/ToastProvider in context files but forgets to wrap App.tsx,
@@ -127,6 +131,20 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
         }
         out[appKey] = { content: app2, language: appExt === 'tsx' ? 'typescript' : 'javascript' }
       }
+    }
+
+    // A project on the new stack (marker file, see web-stack) gets the new kit first, so the old one below is not added over it.
+    if (stack2) {
+      for (const [p, v] of Object.entries(out)) {
+        if (!/\.(tsx?|jsx?)$/.test(p)) continue
+        const next = rewriteBrandIcons(p, fileContent(v))
+        if (next !== fileContent(v)) out[p] = typeof v === 'string' ? next : { ...v, content: next }
+      }
+      out['src/wyber-ui.tsx'] ??= { content: STACK2_KIT.source, language: 'typescript' }
+      out[BRAND_ICONS_PATH] ??= { content: BRAND_ICONS_SOURCE, language: 'typescript' }
+      // The Tailwind 3 CDN script from the old starter page would run alongside the compiled Tailwind 4.
+      const html = fileContent(out['index.html'])
+      if (html.includes('cdn.tailwindcss.com')) out['index.html'] = { content: html.replace(/\s*<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>/g, ''), language: 'html' }
     }
 
     // 0. Wyber UI kit — premium pre-built components every app can import
@@ -170,9 +188,11 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
     const TW_DIRECTIVES = '@tailwind base;\n@tailwind components;\n@tailwind utilities;'
     const css = fileContent(out['src/index.css'])
     let nextCss = css
-    if (!nextCss.includes('@tailwind')) nextCss = `${TW_DIRECTIVES}\n${nextCss}`
+    if (!stack2 && !nextCss.includes('@tailwind')) nextCss = `${TW_DIRECTIVES}\n${nextCss}`
     if (!/--background\s*:/.test(nextCss)) nextCss = `${nextCss.trimEnd()}\n\n${DEFAULT_TOKENS_CSS}`
     if (!nextCss.includes(INDIC_TEXT_CSS)) nextCss = `${nextCss.trimEnd()}\n\n${INDIC_TEXT_CSS}`
+    // Tailwind 4 takes its settings from the CSS itself: no tailwind.config.js, and a different PostCSS plugin.
+    if (stack2) nextCss = tailwind4Css(nextCss)
     if (nextCss !== css) {
       out['src/index.css'] = { content: nextCss.trim() + '\n', language: 'css' }
     }
@@ -180,10 +200,13 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
     // 2. tailwind + postcss config so the builder's PostCSS pass compiles
     //    utilities. The config maps the semantic token names → classes (shared
     //    with the preview engine via design-system.ts so preview == published).
-    if (!['tailwind.config.js', 'tailwind.config.ts', 'tailwind.config.cjs'].some(p => p in out)) {
+    if (!stack2 && !['tailwind.config.js', 'tailwind.config.ts', 'tailwind.config.cjs'].some(p => p in out)) {
       out['tailwind.config.js'] = { content: TAILWIND_CONFIG_FILE, language: 'javascript' }
     }
-    if (!['postcss.config.js', 'postcss.config.cjs'].some(p => p in out)) {
+    if (stack2) {
+      delete out['postcss.config.cjs']
+      out['postcss.config.js'] = { content: STACK2_POSTCSS, language: 'javascript' }
+    } else if (!['postcss.config.js', 'postcss.config.cjs'].some(p => p in out)) {
       out['postcss.config.js'] = {
         content: `export default {\n  plugins: { tailwindcss: {}, autoprefixer: {} },\n}\n`,
         language: 'javascript',
@@ -219,6 +242,20 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
     pkg.dependencies = { ...REQUIRED_DEPS, ...(pkg.dependencies as object || {}) }
     // Off unless VITE_UPGRADE=on is set on the server (see src/lib/vite-upgrade.ts); then Vite 5 pins move to Vite 6.
     pkg.devDependencies = upgradeViteDeps({ ...REQUIRED_DEV, ...(pkg.devDependencies as Record<string, string> || {}) })
+
+    // The new stack's versions are set by the platform: they replace whatever the file says, so publish runs what the preview ran.
+    if (stack2) {
+      pkg.dependencies = { ...(pkg.dependencies as object), ...STACK2_DEPS }
+      const dev = { ...(pkg.devDependencies as Record<string, string>), ...STACK2_DEV_DEPS }
+      delete dev.autoprefixer
+      delete dev.postcss
+      pkg.devDependencies = dev
+      // A React 18-only version the model wrote would stop `npm install`.
+      const deps = pkg.dependencies as Record<string, string>
+      for (const [name, version] of Object.entries(STACK2_PEER_FIXES)) if (deps[name]) deps[name] = version
+      // The starter script type-checks first; in a download that would stop `npm run build` over errors that do not affect the app.
+      pkg.scripts = { ...(pkg.scripts as object), build: 'vite build' }
+    }
 
     // 2c. Imports outside the guaranteed set fail the remote build with
     // "Cannot find module 'X'" and burn a self-heal loop (or worse: the model
@@ -259,6 +296,7 @@ export function sanitizeFiles<T extends Record<string, FileVal>>(files: T, opts?
         bareImports.add(spec.startsWith('@') ? segs.slice(0, 2).join('/') : segs[0])
       }
     }
+    if (stack2) Object.assign(KNOWN_DEP_VERSIONS, STACK2_OPTIONAL_DEPS, STACK2_PEER_FIXES)
     const depMap = pkg.dependencies as Record<string, string>
     const devDepMap = pkg.devDependencies as Record<string, string>
     for (const name of bareImports) {

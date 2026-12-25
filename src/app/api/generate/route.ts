@@ -13,6 +13,7 @@ import { runStage } from '@/lib/pipeline/stage'
 import { sendCreditLowEmail, sendFirstBuildEmail } from '@/lib/email'
 import { quietenPrompt } from '@/lib/quiet-prompt'
 import { namingNote, todayNote } from '@/lib/naming-seed'
+import { alivePromptEnabled, cleanDirection, cleanWebAppPrompt, ownerNote, rewordRules } from '@/lib/alive-prompt'
 import { ownKeyAware, ownKeyInUse, runWithOwnKey } from '@/lib/own-key-context'
 import { ownKeyEnabled } from '@/lib/own-key'
 import { loadOwnModel, endpointFor } from '@/lib/own-model'
@@ -3998,7 +3999,7 @@ async function handlePost(req: NextRequest) {
     // matters when it's the explicit 'gpt' choice from the model dropdown,
     // checked once the caller's plan is known (below, alongside the existing
     // tierAllowedForPlan gate).
-    let { prompt, fileContext, history, image, userId, projectId, knowledge, stage = 'full', stageFiles = [], stagePurposes = [], projectType, selfHeal = false, assets = [], attachedText = [], documents = [], isFirstBuild, paletteId, internalPass = false, modelTier, totalPlannedFiles, buildId, finalPass = false, buildComplexity, turnId, appShape } = body
+    let { prompt, fileContext, history, image, userId, projectId, knowledge, stage = 'full', stageFiles = [], stagePurposes = [], projectType, selfHeal = false, assets = [], attachedText = [], documents = [], isFirstBuild, paletteId, internalPass = false, modelTier, totalPlannedFiles, buildId, finalPass = false, buildComplexity, turnId, appShape, webStack } = body
     // Two-model policy (src/lib/models.ts): no client-chosen tier. Dropping it
     // here sends every request down the same automatic path the editor uses
     // (it sends no modelTier), so a stale client, the MCP connector, or a
@@ -4285,7 +4286,10 @@ async function handlePost(req: NextRequest) {
     // thinks for >120s — guaranteed on complex apps. Builds complete faster and
     // more reliably without it; re-enable only after adding heartbeat support
     // during thinking blocks.
-    const useThinking = false
+    // ALIVE_PROMPT=on: a new web app on the new stack is built from the same prompt with its contradictions cut and the new
+    // sections added (src/lib/alive-prompt.ts), and plans with thinking.
+    const alive = alivePromptEnabled(projectType, webStack) && useToolUse && isNewBuild
+    const useThinking = alive
     // Tiered build pricing (see resolveBuildTier/BUILD_TIER_COSTS in
     // credits.ts): only the two charged-build request shapes need a size —
     // the staged 'scaffold' pass prices off the real Atlas plan file count
@@ -5386,6 +5390,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     }
     // Each fresh build gets its own starting letter for an invented brand name, so two owners do not both end up with "IronLedger".
     if (isNewBuild && (stage === 'full' || stage === 'scaffold')) perRequestParts.push(namingNote(), todayNote())
+    if (alive) perRequestParts.push(ownerNote(req.headers.get('x-vercel-ip-country'), prompt))
     // isNewBuild, not !hasExisting: every new project is auto-seeded with a starter scaffold, so fileContext is never small and the length
     // heuristic (hasExisting) is true on the very first message. Guarding the design layer with it meant the palette brief, the design
     // directions and the layout seeds never ran on a first web build (found 18 Nov 2026 from production logs: no [design-direction] line).
@@ -5433,7 +5438,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
           const art = picked?.value ?? null
           const base = art ? getDirectionById(art.directionId) : undefined
           if (art && base) {
-            perRequestParts.push(renderDirectionBrief(skinDirection(base, art.look)))
+            perRequestParts.push((alive ? cleanDirection : String)(renderDirectionBrief(skinDirection(base, art.look))))
             directionApplied = true
             console.log(`[design-direction] ${base.id} via art-director hue=${art.look.hue} family=${art.look.family} fonts=${art.look.fonts.display}/${art.look.fonts.body} projectType=${projectType ?? 'unknown'}`)
           }
@@ -5448,7 +5453,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
           // An explicit id (Plan Mode) wins; otherwise a Haiku 5.5 classifier picks from the direction catalog
           // (92% accepted on unseen prompts vs 73% for keywords); any failure/timeout falls back to the keyword deal.
           const { direction, source } = await pickDirectionSmart(prompt, { id: typeof paletteId === 'string' ? paletteId : null, projectType })
-          perRequestParts.push(renderDirectionBrief(direction))
+          perRequestParts.push((alive ? cleanDirection : String)(renderDirectionBrief(direction)))
           directionApplied = true
           console.log(`[design-direction] ${direction.id} via ${source} projectType=${projectType ?? 'unknown'}`)
         } catch (err) {
@@ -5483,7 +5488,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         'Website: asymmetric editorial grid — 12-col grid used unevenly (7/5, 8/4 splits), BentoGrid with one 2x2 MediaFrame cell, pull-quote TestimonialCard offset from center, footnote-style MonoLabels. Dashboard: mixed-density bento widgets. Motion: staggered grid entrances, nothing else.',
         'Website: brutalist statement — zero radius, thick borders, oversized ALL-CAPS display hero, accent-block sections, Marquee ticker between sections, raw DataRow lists. Dashboard: spreadsheet-honest tables, visible grid. Motion: instant hovers, one Marquee, NO scroll fades.',
       ]
-      if (!directionApplied) {
+      if (!directionApplied && !alive) {
         const layoutSeed = LAYOUT_SEEDS[Math.floor(Math.random() * LAYOUT_SEEDS.length)]
         perRequestParts.push(`\n\n━━━ LAYOUT & MOTION SEED (fresh build — structural freshness) ━━━\nUnless the user asked for a specific layout, take THIS as your structural starting point: ${layoutSeed}`)
       }
@@ -5580,6 +5585,11 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         + (useToolUse ? toolUseOutputRule : outputRule)
       // An app the templates turned down on its first build keeps the open contract on every later edit (open-shape.ts).
       if (appShape === 'open') staticSystemPrompt = toOpenShapePrompt(staticSystemPrompt, { web: WEBAPP_LAUNCH_READY_CONTRACT, mobile: MOBILE_LAUNCH_READY_CONTRACT })
+      if (alive && !exactRequest) {
+        const cleaned = cleanWebAppPrompt(staticSystemPrompt)
+        if (cleaned.missed.length) console.warn('[alive-prompt] rules not found:', cleaned.missed)
+        staticSystemPrompt = cleaned.text
+      }
       if (exactRequest) staticSystemPrompt = exactSystemPrompt(useToolUse ? toolUseOutputRule : outputRule)
       // Both staged-pass prompts below override rule 9's "end with a question"
       // guidance on purpose: rule 9 is written for an interactive turn where a
@@ -5713,7 +5723,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     // effort ≤ high — we use the default high). Not in SDK 0.98's types, hence
     // the cast. Never send it to other models — it 400s there.
     const thinkingParam = useThinking
-      ? { thinking: { type: 'adaptive' as const, display: 'summarized' as const } }
+      // effort medium: at the default (high) a first build spent most of max_tokens thinking and ran out before the last files.
+      ? { thinking: { type: 'adaptive' as const, display: 'summarized' as const }, ...({ output_config: { effort: 'medium' } } as object) }
       : model === 'claude-sonnet-5-5'
       ? { thinking: { type: 'between_tools' } as unknown as Anthropic.ThinkingConfigParam }
       : {}
@@ -5900,7 +5911,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       // ── Spec-driven web app build (flag WEBAPP_SPEC_BUILD=on, default OFF) ───────────────────────────────────────
       // Same recipe for web apps (src/lib/app-spec): the model writes the DOMAIN MODEL (entities, fields, sample rows, metrics) as JSON,
       // a fixed, tested runtime renders every screen, so the launch-ready contract is met by construction. Any failure falls through.
-      if (!exactRequest && !handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType !== 'mobile' && projectType !== 'website' && projectType !== 'saas' && isLaunchReadyApp(projectType) && (await import('@/lib/app-spec/flag')).webappSpecEnabled()) {
+      if (!exactRequest && !handledBySpec && isNewBuild && stage === 'full' && !selfHeal && projectType !== 'mobile' && projectType !== 'website' && projectType !== 'saas' && isLaunchReadyApp(projectType) && !alive && (await import('@/lib/app-spec/flag')).webappSpecEnabled()) {
         try {
           const { generateApp } = await import('@/lib/app-spec')
           const APP_SPEC_TIMEOUT_MS = Number(process.env.WEBAPP_SPEC_TIMEOUT_MS) || 150000
@@ -6196,7 +6207,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
             // stripping them later leaves stray newlines mid-line.
             let lastStreamEventAt = Date.now()
             const heartbeatTimer = setInterval(() => {
-              if (inThinkingBlock) { toolSuppressedSince = null; return }
+              if (inThinkingBlock && !useThinking) { toolSuppressedSince = null; return }
               if (Date.now() - lastStreamEventAt < HEARTBEAT_INTERVAL_MS) { toolSuppressedSince = null; return }
               const suppressed = toolOpened
               if (suppressed) {
@@ -6940,7 +6951,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       // the tag-based outputRule so a Gemini fallback can still produce a
       // parseable result.
       const geminiSystemPrompt = useToolUse
-        ? staticSystemPrompt.replace(toolUseOutputRule, outputRule)
+        ? staticSystemPrompt.replace(alive ? rewordRules(toolUseOutputRule) : toolUseOutputRule, outputRule)
         : staticSystemPrompt
 
       const geminiRes = await fetch(

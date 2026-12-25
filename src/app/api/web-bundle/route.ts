@@ -12,6 +12,8 @@ import { WYBER_SECTIONS_FILES } from '@/lib/wyber-sections'
 import { WYBER_IMMERSIVE_FILES } from '@/lib/wyber-immersive'
 import { WYBER_STORE_FILES } from '@/lib/wyber-store'
 import { resolveDirectivesForPreview } from '@/lib/image-directives'
+import { isStack2, STACK2_IMPORTS } from '@/lib/web-stack'
+import { prepareStack2Files, stack2External, stack2Head } from '@/lib/web-stack/preview'
 
 const EXTERNAL_DEPS: Record<string, string> = {
   'react':              'https://esm.sh/react@18.3.1',
@@ -97,6 +99,11 @@ async function bundleAndHtml(
   // Find the app's start file before our own files are added, so one of ours is never picked.
   const appEntry = findAppEntry(files)
 
+  // A project on the new stack (marker file) gets the new kit first, so the old one below is not added over it.
+  const stack2 = isStack2(rawFiles)
+  if (stack2) prepareStack2Files(files)
+  const externals = stack2 ? STACK2_IMPORTS : EXTERNAL_DEPS
+
   // Inject UI kit + store
   for (const [p, c] of Object.entries({ ...WYBER_UI_KIT_FILES, ...WYBER_SECTIONS_FILES, ...WYBER_IMMERSIVE_FILES })) {
     const n = normalise(p); if (!files[n]) files[n] = c
@@ -138,9 +145,12 @@ async function bundleAndHtml(
             onLoad: (o: {filter: RegExp; namespace: string}, cb: (a: {path: string}) => unknown) => void
           }) {
             build.onResolve({ filter: /.*/ }, args => {
-              if (EXTERNAL_DEPS[args.path]) return { path: args.path, external: true }
-              for (const ext of Object.keys(EXTERNAL_DEPS)) {
-                if (args.path.startsWith(ext + '/')) return { path: args.path, external: true }
+              if (stack2) { const lib = stack2External(args.path); if (lib && !files['/' + args.path]) return lib }
+              else {
+                if (EXTERNAL_DEPS[args.path]) return { path: args.path, external: true }
+                for (const ext of Object.keys(EXTERNAL_DEPS)) {
+                  if (args.path.startsWith(ext + '/')) return { path: args.path, external: true }
+                }
               }
               let resolved: string
               if (args.path.startsWith('@/')) {
@@ -168,7 +178,7 @@ async function bundleAndHtml(
           },
         },
       ],
-      external: Object.keys(EXTERNAL_DEPS),
+      external: stack2 ? [] : Object.keys(externals),
     })
   } catch (err) {
     const msg = String(err)
@@ -185,10 +195,10 @@ async function bundleAndHtml(
   }
 
   const js = result.outputFiles?.[0]?.text || ''
-  return { html: generateHtml(js, collectedCSS, projectId) }
+  return { html: generateHtml(js, collectedCSS, projectId, stack2) }
 }
 
-function generateHtml(js: string, css: string, projectId: string): string {
+function generateHtml(js: string, css: string, projectId: string, stack2 = false): string {
   const importmap = JSON.stringify({ imports: EXTERNAL_DEPS })
   // Two separate script blocks:
   //   1. Regular <script>: sets up error display + global handlers BEFORE the
@@ -203,7 +213,7 @@ function generateHtml(js: string, css: string, projectId: string): string {
   <title>Wyber Preview</title>
   ${GOOGLE_FONTS_LINKS}
   ${extraFontLinks(css)}
-  <script src="https://cdn.tailwindcss.com"></script>
+  ${stack2 ? stack2Head(css) : `<script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = ${PREVIEW_TAILWIND_CONFIG};</script>
   <script type="importmap">${importmap}</script>
   <style>
@@ -215,7 +225,7 @@ function generateHtml(js: string, css: string, projectId: string): string {
     @keyframes wSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     @keyframes wFadeIn  { from { opacity: 0; }                 to { opacity: 1; }              }
   </style>
-  <style id="app-styles">${css}</style>
+  <style id="app-styles">${css}</style>`}
 </head>
 <body>
   <div id="root"></div>
