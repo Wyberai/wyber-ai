@@ -3,6 +3,7 @@
 import { AddLogin } from './AddLogin'
 import { AppCloudCard } from './AppCloudCard'
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
+import { voiceEntryOffered, voicePrompt } from '@/lib/voice-entry/entry'
 import { useEditorStore } from '@/store/editor'
 import { appCloudOffered, usesAppCloud } from '@/lib/app-cloud/config'
 import { hasLogin } from '@/lib/login-kit/install'
@@ -32,6 +33,12 @@ export function BusinessTools({ projectId }: { projectId: string }) {
     <div style={{ padding: 12, fontSize: 13 }}>
       {offer && <ErrorBoundary fallbackMessage="The built-in database is unavailable right now."><AppCloudCard projectId={projectId} on={builtIn} /></ErrorBoundary>}
       {!builtIn && <AddLogin projectId={projectId} />}
+      {voiceEntryOffered() && Object.keys(files).length > 0 && (
+        <button type="button" style={row} onClick={() => window.dispatchEvent(new CustomEvent('wyber:chat-prompt', { detail: voicePrompt() }))}>
+          <span style={{ display: 'block', fontWeight: 700 }}>Speak the entry</span>
+          <span style={{ display: 'block', fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.45 }}>Say &quot;Ramesh, two cans, paid hundred&quot; and check the entry before saving. Uses a normal edit.</span>
+        </button>
+      )}
       {GO.map(g => (
         <button key={g.tab} type="button" style={row} onClick={() => open(g.tab)}>
           <span style={{ display: 'block', fontWeight: 700 }}>{g.title}</span>

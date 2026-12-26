@@ -2,6 +2,8 @@
 // The people's own names, phones and balances never go into the app's code or the build prompt: published apps are public.
 // Only the column names do. The records go to the owner as a file, which they load into the app on their own device.
 
+import { voiceEntryOffered, voicePrompt } from '../voice-entry/entry'
+
 export type Table = { title: string; columns: string[]; rows: string[][]; /** "row:column" of entries the reader was not sure of. */ unsure: string[] }
 
 export const MAX_PHOTOS = 4
@@ -69,5 +71,6 @@ export const buildPrompt = (t: Table) => [
   `Each record has exactly these fields, all text, with these names as the keys: ${t.columns.map(c => JSON.stringify(c)).join(', ')}.`,
   'Keep the records with useCollection(\'records\', []) from \'./wyber-store\' and start with an empty list: do not make up sample records.',
   'Add a clear button "Load my register" (on the empty screen and in settings) that calls loadRecords(\'records\') from \'./wyber-store\'. It opens a file picker and returns how many records it added.',
+  ...(voiceEntryOffered() ? [voicePrompt()] : []),
   'Show the records as a searchable list, let me add, edit and delete them, and show the totals that matter for these columns. It must work well on a phone.',
 ].join('\n')
