@@ -14,7 +14,12 @@ export interface Studio { profile: Profile | null; cards: Card[] }
 export const LANGUAGES = ['English', 'Hindi', 'Hinglish', 'Kannada', 'Tamil', 'Telugu', 'Marathi', 'Gujarati', 'Malayalam', 'Bengali', 'Punjabi', 'Arabic']
 export const MAX_CARDS = 60
 
-const line = (v: unknown, n: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '')
+// A model with nothing to say sometimes writes a filler word instead of leaving the box empty.
+const FILLER = /^[<[(]?\s*(unknown|n\/a|none|not (said|given|specified|mentioned))\s*[>\])]?\.?$/i
+const line = (v: unknown, n: number) => {
+  const s = typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : ''
+  return FILLER.test(s) ? '' : s
+}
 
 export function cleanProfile(v: unknown): Profile {
   const p = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>

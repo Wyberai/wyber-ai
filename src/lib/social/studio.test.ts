@@ -24,6 +24,7 @@ describe('Social Studio', () => {
   })
 
   it('keeps only what it can use, and drops posted cards first when full', () => {
+    expect(cleanProfile({ tone: '<UNKNOWN>', city: 'N/A' })).toMatchObject({ tone: '', city: '' })
     expect(cleanProfile({ sells: ' water\n cans ', country: 'ZZ', language: 'Klingon' })).toMatchObject({ sells: 'water cans', country: 'other', language: 'English' })
     expect(cleanCards([card('a', 'x'), card('a', 'approved'), { id: 'b', network: 'myspace', text: 'y' }, card('c', 'posted')]).map(c => [c.id, c.status])).toEqual([['a', 'suggested'], ['c', 'posted']])
     const many = [card('old-posted', 'posted'), ...Array.from({ length: MAX_CARDS }, (_, i) => card(`k${i}`, 'approved'))]
