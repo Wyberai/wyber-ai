@@ -158,8 +158,10 @@ export function UpgradeModal({ open, onClose, currency, trigger = 'out-of-credit
   currency: Currency
   /** 'low-credit' is the proactive version of 'out-of-credits' — shown BEFORE
    * a message actually fails, when the balance is getting low, so the same
-   * pricing + next-feature-suggestions layout applies with a softer header. */
-  trigger?: 'nudge' | 'out-of-credits' | 'low-credit'
+   * pricing + next-feature-suggestions layout applies with a softer header.
+   * 'publish-locked' is the free holiday build asking to go online: the same
+   * pay-once-first layout. */
+  trigger?: 'nudge' | 'out-of-credits' | 'low-credit' | 'publish-locked'
   /** The plan the viewer is already on — never worth showing as an "upgrade". */
   currentPlan?: string
   /** For the suggestions section header — "Based on 'RJ Finserv', you'll..." */
@@ -179,7 +181,8 @@ export function UpgradeModal({ open, onClose, currency, trigger = 'out-of-credit
   // and re-buys it instead of moving to a top-up or a higher tier).
   const plans = (currency === 'INR' ? PLANS_INR : PLANS_USD).filter(p => p.id !== currentPlan)
   const topups = currency === 'INR' ? TOPUPS_INR : TOPUPS_USD
-  const isOutOfCredits = trigger === 'out-of-credits' || trigger === 'low-credit'
+  const isLocked = trigger === 'publish-locked'
+  const isOutOfCredits = trigger === 'out-of-credits' || trigger === 'low-credit' || isLocked
   const isLowCredit = trigger === 'low-credit'
 
   if (!open) return null
@@ -235,6 +238,8 @@ export function UpgradeModal({ open, onClose, currency, trigger = 'out-of-credit
           padding: '28px 24px',
           width: '100%',
           maxWidth: 520,
+          maxHeight: '92vh',
+          overflowY: 'auto',
           position: 'relative',
         }}
       >
@@ -251,14 +256,14 @@ export function UpgradeModal({ open, onClose, currency, trigger = 'out-of-credit
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 20 }}>
           <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', color: 'var(--app-warn)', textTransform: 'uppercase', marginBottom: 8 }}>
-            {isLowCredit ? 'RUNNING LOW ON CREDITS' : isOutOfCredits ? "YOU'VE RUN OUT OF CREDITS" : 'ANNUAL PLAN — SAVE 20%'}
+            {isLocked ? 'ONE PAYMENT TO GO LIVE' : isLowCredit ? 'RUNNING LOW ON CREDITS' : isOutOfCredits ? "YOU'VE RUN OUT OF CREDITS" : 'ANNUAL PLAN — SAVE 20%'}
           </div>
           <h2 style={{ margin: 0, fontSize: 26, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--app-text)', fontFamily: 'var(--font-display)' }}>
-            {isOutOfCredits ? 'Keep building.' : 'Lock in your annual rate.'}
+            {isLocked ? 'Your app is ready.' : isOutOfCredits ? 'Keep building.' : 'Lock in your annual rate.'}
           </h2>
 
           {isOutOfCredits ? (
-            <p style={{ margin: '10px 0 0', fontSize: 13, color: 'var(--app-text-3)' }}>{isLowCredit ? "Top up now so your next message doesn't get blocked." : 'Top up in seconds, or subscribe for ongoing credits.'}</p>
+            <p style={{ margin: '10px 0 0', fontSize: 13, color: 'var(--app-text-3)' }}>{isLocked ? 'You made it with the free holiday build. Any top-up or plan unlocks publish, download and share. Once you have paid, close this and press the button again.' : isLowCredit ? "Top up now so your next message doesn't get blocked." : 'Top up in seconds, or subscribe for ongoing credits.'}</p>
           ) : (
             <>
               {/* Countdown */}
@@ -328,12 +333,13 @@ export function UpgradeModal({ open, onClose, currency, trigger = 'out-of-credit
                     disabled={!!loading}
                     style={{
                       flex: 1,
+                      minWidth: 0,
                       position: 'relative',
                       display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
                       padding: '14px 8px',
                       borderRadius: 12,
                       border: tu.badge ? '1px solid rgba(14,165,233,0.5)' : '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)',
-                      background: isLoading ? 'var(--app-raised)' : tu.badge ? 'linear-gradient(160deg,#0d1a26,#0a1318)' : 'var(--app-surface)',
+                      background: isLoading ? 'var(--app-raised)' : tu.badge ? 'color-mix(in srgb, var(--app-accent) 8%, var(--app-surface))' : 'var(--app-surface)',
                       cursor: loading ? 'not-allowed' : 'pointer',
                       fontFamily: 'inherit',
                       boxShadow: tu.badge ? '0 0 24px rgba(14,165,233,0.1)' : 'none',
@@ -363,7 +369,8 @@ export function UpgradeModal({ open, onClose, currency, trigger = 'out-of-credit
         )}
 
         {/* Plan cards — annual pricing shown by default */}
-        <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
+        {/* Side by side when there is room, one above the other on a phone. */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginBottom: 10 }}>
           {plans.map(plan => {
             const planKey = plan.annualKey
             const isLoading = loading === planKey
@@ -371,8 +378,9 @@ export function UpgradeModal({ open, onClose, currency, trigger = 'out-of-credit
               <div
                 key={plan.id}
                 style={{
-                  flex: 1,
-                  background: plan.highlight ? 'linear-gradient(160deg,#0d1a26,#0a1318)' : 'var(--app-surface)',
+                  flex: '1 1 200px',
+                  minWidth: 0,
+                  background: plan.highlight ? 'color-mix(in srgb, var(--app-accent) 8%, var(--app-surface))' : 'var(--app-surface)',
                   border: `1px solid ${plan.highlight ? 'rgba(14,165,233,0.5)' : 'color-mix(in srgb, var(--app-text) 8%, transparent)'}`,
                   borderRadius: 14,
                   padding: '18px 14px',
@@ -432,7 +440,7 @@ export function UpgradeModal({ open, onClose, currency, trigger = 'out-of-credit
                         ? 'linear-gradient(135deg,var(--app-accent),var(--app-violet))'
                         : 'color-mix(in srgb, var(--app-text) 7%, transparent)',
                     border: plan.highlight ? 'none' : '1px solid color-mix(in srgb, var(--app-text) 12%, transparent)',
-                    color: isLoading ? 'var(--app-text-3)' : 'var(--app-on-solid)',
+                    color: isLoading ? 'var(--app-text-3)' : plan.highlight ? 'var(--app-on-solid)' : 'var(--app-text)',
                     fontSize: 13, fontWeight: 700, cursor: isLoading ? 'not-allowed' : 'pointer',
                     fontFamily: 'inherit',
                     boxShadow: plan.highlight && !isLoading ? '0 4px 24px rgba(14,165,233,0.35)' : 'none',

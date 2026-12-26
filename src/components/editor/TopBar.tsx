@@ -24,6 +24,7 @@ import { TOP_BAR, isShown } from '@/lib/view-features';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import DomainsManager from '@/components/domains/DomainsManager';
 import { publishNotices, type PublishNotice } from '@/lib/publish-notices';
+import { UnlockWindow } from './UnlockWindow';
 
 interface Props {
   initialProfile?: { credits: number; plan: string; email: string; id?: string } | null;
@@ -67,6 +68,8 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
   const [showShareModal, setShowShareModal] = useState(false);
   // The price of putting a second site live, asked in the page. A browser pop-up was used before and some browsers never show it.
   const [chargeAsk, setChargeAsk] = useState<{ message: string; credits: number } | null>(null);
+  // The free holiday build cannot leave until something is paid: the server says so, and the plans are shown.
+  const [unlockOpen, setUnlockOpen] = useState(false);
   // Flips true when a deploy finishes for an app that was ALREADY live — the
   // share modal stays open and shows "done" instead of silently reopening
   // with the same content (which read as "it looped back to the same popup").
@@ -251,8 +254,9 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
           URL.revokeObjectURL(url);
         } else {
           // Say why, for instance that this account is on the free holiday build.
-          const { error } = await res.json().catch(() => ({ error: '' }));
-          if (error) alert(error);
+          const { error, holidayLocked } = await res.json().catch(() => ({ error: '' }));
+          if (holidayLocked) setUnlockOpen(true);
+          else if (error) alert(error);
         }
       } else {
         const JSZip = (await import('jszip')).default;
@@ -341,6 +345,8 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
             setShowShareModal(true);
           }
         }).catch(() => {});
+      } else if (data.holidayLocked) {
+        setUnlockOpen(true);
       } else {
         alert((data.declined ? 'Not published.' : t('publishFailedPrefix')) + ' ' + (data.error || t('unknownErrorTryAgain')));
       }
@@ -627,6 +633,7 @@ export function TopBar({ initialProfile, projectId, initialPublishedUrl, showCod
         </div>
       )}
 
+      {unlockOpen && <ErrorBoundary><UnlockWindow projectName={project?.name} onClose={() => setUnlockOpen(false)} /></ErrorBoundary>}
       {chargeAsk && (
         <div role="dialog" aria-modal="true" aria-label="Put a second site live" style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <div style={{ background: 'var(--bg-surface, #12121a)', border: '1px solid var(--ide-border)', borderRadius: 14, padding: 24, maxWidth: 420, width: '100%', color: 'var(--ide-text)' }}>
