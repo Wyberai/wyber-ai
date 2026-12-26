@@ -1,6 +1,11 @@
 'use client'
 // What a business owner needs to run the thing, in one place and in plain words. Before this, most of it sat in Developer mode only.
 import { AddLogin } from './AddLogin'
+import { AppCloudCard } from './AppCloudCard'
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
+import { useEditorStore } from '@/store/editor'
+import { appCloudOffered, usesAppCloud } from '@/lib/app-cloud/config'
+import { hasLogin } from '@/lib/login-kit/install'
 import { OneClickConnectors } from './OneClickConnectors'
 import { TestLinkCard } from './TestLinkCard'
 
@@ -19,9 +24,14 @@ const GO: { tab: string; title: string; text: string }[] = [
 ]
 
 export function BusinessTools({ projectId }: { projectId: string }) {
+  const files = useEditorStore(s => s.files)
+  const builtIn = appCloudOffered() && usesAppCloud(files, projectId)
+  // Offered only to an app that has no database of the owner's own already.
+  const offer = appCloudOffered() && (builtIn || !hasLogin(files as never))
   return (
     <div style={{ padding: 12, fontSize: 13 }}>
-      <AddLogin projectId={projectId} />
+      {offer && <ErrorBoundary fallbackMessage="The built-in database is unavailable right now."><AppCloudCard projectId={projectId} on={builtIn} /></ErrorBoundary>}
+      {!builtIn && <AddLogin projectId={projectId} />}
       {GO.map(g => (
         <button key={g.tab} type="button" style={row} onClick={() => open(g.tab)}>
           <span style={{ display: 'block', fontWeight: 700 }}>{g.title}</span>

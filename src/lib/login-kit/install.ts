@@ -63,6 +63,57 @@ const guide = (phone: boolean, dir: string) => [
   phone ? '- The phone app opens only after sign-in.' : '- Change `LOCK` in `' + dir + 'config.ts` to choose which part needs sign-in.',
 ].join('\n') + '\n'
 
+const CODE_FORM = String.raw`function SignInForm() {
+  const [sent, setSent] = useState(false)
+  const [email, setEmail] = useState('')
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    setBusy(true); setMessage('')
+    const res = sent ? await cloud.useCode(email, code) : await cloud.sendCode(email)
+    setBusy(false)
+    if (!res.ok) setMessage(res.message)
+    else if (!sent) setSent(true)
+  }
+  return (
+    <form className="wl-card" onSubmit={submit}>
+      <h1>Staff sign in</h1>
+      <p className="wl-quiet">{APP_NAME}</p>
+      {sent
+        ? <><p className="wl-quiet">If {email} has been added to this app, a six digit code is on its way.</p>
+            <label>Code<input key="code" inputMode="numeric" autoComplete="one-time-code" required autoFocus value={code} onChange={e => setCode(e.target.value)} /></label></>
+        : <label>Email<input key="email" type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>}
+      {message ? <p role="alert" className="wl-bad">{message}</p> : null}
+      <button type="submit" className="wl-primary" disabled={busy}>{busy ? 'One moment…' : sent ? 'Sign in' : 'Email me a code'}</button>
+      {sent ? <button type="button" className="wl-link" onClick={() => { setSent(false); setCode(''); setMessage('') }}>Use another email</button> : null}
+    </form>
+  )
+}
+
+`
+
+/** The web sign-in screen with the code form in place of the password form. */
+export const codeGate = (): string => {
+  const from = WEB_GATE_TSX.indexOf('function SignInForm()')
+  const to = WEB_GATE_TSX.indexOf('function Account()')
+  return WEB_GATE_TSX.slice(0, from) + CODE_FORM + WEB_GATE_TSX.slice(to)
+}
+
+/** The same kit pointed at the database WyberAi hosts (lib/app-cloud): one shared set of records for the owner and the people they add. Web only. */
+export function appCloudKitFiles(files: ProjectFiles, input: { url: string; key: string; name: string; projectType?: string }): LoginResult {
+  if (isPhone(files, input.projectType)) return { ok: false, reason: 'The built-in database works with web apps only for now. Nothing was changed.' }
+  if (ownSignIn(files)) return { ok: false, reason: 'This app already has its own sign-in. Adding another would make people sign in twice. Nothing was changed.' }
+  const lock = lockFor(files, input.projectType)
+  const built = webKit(files, { ...input, mode: 'auto' }, input.url, lock)
+  if (!built.ok) return built
+  delete built.written['supabase/login.sql']
+  built.written[LOGIN_DIR + 'LoginGate.tsx'] = codeGate()
+  built.written['docs/LOGIN.md'] = '# Built-in database\n\nYou and the people you add sign in with a code sent to their email, and everyone sees the same records. Add people in the editor, under Business.\n\nVisitors who are not signed in keep what they type on their own device only.\n'
+  return built
+}
+
 export function loginKitFiles(files: ProjectFiles, input: LoginInput): LoginResult {
   const url = input.url.trim().replace(/\/$/, '')
   if (!/^https:\/\/[a-z0-9]{15,40}\.supabase\.co$/.test(url)) return { ok: false, reason: 'That does not look like a Supabase project address.' }
@@ -95,6 +146,11 @@ export function loginKitFiles(files: ProjectFiles, input: LoginInput): LoginResu
     return { ok: true, written, phone: true, lock: 'all' }
   }
 
+  return webKit(files, input, url, lockFor(files, input.projectType, input.mode))
+}
+
+function webKit(files: ProjectFiles, input: LoginInput, url: string, lock: string | false): LoginResult {
+  const written: Record<string, string> = {}
   if (!['src/App.tsx', 'src/App.jsx'].some(p => p in files)) return { ok: false, reason: 'Sign-in can be added once your app is built (it needs src/App). Nothing was changed.' }
   const entry = ENTRIES.find(p => p in files)
   if (!entry) {
@@ -107,7 +163,6 @@ export function loginKitFiles(files: ProjectFiles, input: LoginInput): LoginResu
       written[entry] = LOGIN_IMPORT + source.replace(/<App\s*\/>/, LOGIN_GATED)
     }
   }
-  const lock = lockFor(files, input.projectType, input.mode)
   written[LOGIN_DIR + 'config.ts'] = configFile(input, url, lock)
   written[LOGIN_DIR + 'core.ts'] = CORE_TS
   written[LOGIN_DIR + 'LoginGate.tsx'] = WEB_GATE_TSX

@@ -153,7 +153,9 @@ export function createCloud(device: Device) {
       // Someone else used this device last: their data is cleared before anything is shown.
       if (owner && owner !== session.user.id) await forget()
       const same = owner === session.user.id
-      const res = await call(TABLE + '?select=key,value', { token: access })
+      // The built-in database is told which changes are still waiting here, so it can combine them with other people's.
+      const waiting = same && dirty.size && SUPABASE_URL.indexOf('/api/app-cloud/') >= 0 ? '&keep=' + encodeURIComponent(JSON.stringify(Array.from(dirty))) : ''
+      const res = await call(TABLE + '?select=key,value' + waiting, { token: access })
       if (!res.ok || !Array.isArray(res.data)) {
         note(res.status === 404 ? 'no-table' : 'offline')
       } else {
@@ -194,6 +196,21 @@ export function createCloud(device: Device) {
     async signIn(email: string, password: string): Promise<SignResult> {
       try {
         const res = await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email.trim(), password } })
+        if (!res.ok || !res.data || !res.data.access_token) return { ok: false, message: reason(res.data) }
+        await enter(res.data)
+        return { ok: true }
+      } catch { return { ok: false, message: 'Could not reach the server. Check your connection.' } }
+    },
+    /** The built-in database signs people in with a code sent by email. */
+    async sendCode(email: string): Promise<SignResult> {
+      try {
+        const res = await call('/auth/v1/otp', { method: 'POST', body: { email: email.trim() } })
+        return res.ok ? { ok: true } : { ok: false, message: reason(res.data) }
+      } catch { return { ok: false, message: 'Could not reach the server. Check your connection.' } }
+    },
+    async useCode(email: string, code: string): Promise<SignResult> {
+      try {
+        const res = await call('/auth/v1/verify', { method: 'POST', body: { type: 'email', email: email.trim(), token: code.trim() } })
         if (!res.ok || !res.data || !res.data.access_token) return { ok: false, message: reason(res.data) }
         await enter(res.data)
         return { ok: true }
