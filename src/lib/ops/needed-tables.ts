@@ -110,6 +110,7 @@ export const NEEDED_TABLES = [
   'reseller_customers',
   'safety_reports',
   'security_scans',
+  'social_studio',
   'tool_leads',
   'traffic_hits',
   'understand_shadow',
