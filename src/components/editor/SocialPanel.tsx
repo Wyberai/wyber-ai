@@ -8,6 +8,9 @@ import { GOALS, type Idea } from '@/lib/social/draft';
 import { NETWORKS, lengthOf, openLink, problemsWith, type NetworkId, type Post } from '@/lib/social/networks';
 import { askChat } from './ReadinessPanel';
 import { ReportAnalyzer, SOCIAL_STEPS } from './ReportAnalyzer';
+import { SocialStudio } from './SocialStudio';
+import { socialStudioOffered } from '@/lib/social/studio';
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 
 const box = { border: '1px solid var(--ide-border)', borderRadius: 10, padding: 10, marginBottom: 10 } as const;
 const small = { padding: '5px 10px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' } as const;
@@ -103,7 +106,8 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
 
   return (
     <div style={{ padding: 14, fontSize: 13, color: 'var(--ide-text)' }}>
-      <div style={{ fontWeight: 700, marginBottom: 2 }}>Social media posts</div>
+      {socialStudioOffered() && <ErrorBoundary fallbackMessage="Social Studio is unavailable right now."><SocialStudio projectId={projectId} link={link} /></ErrorBoundary>}
+      <div style={{ fontWeight: 700, marginBottom: 2 }}>{socialStudioOffered() ? 'Write one post for every network' : 'Social media posts'}</div>
       <div style={{ ...note, marginBottom: 10 }}>We write a post for each network in its own style, from what your project is about. You edit it, add a picture or video, and open the network with it ready.</div>
 
       <div style={box}>

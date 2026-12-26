@@ -1,6 +1,7 @@
 'use client'
 import { registerPhotoOffered } from '@/lib/register/table';
 import { RegisterStart } from './RegisterStart';
+import { socialStudioOffered } from '@/lib/social/studio';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { hasSignIn } from '@/lib/has-sign-in';
 import { codeText } from '@/lib/data-mode';
@@ -4672,6 +4673,14 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                 >{s.label}</button>
                 );
               })}
+            </div>
+          )}
+          {socialStudioOffered() && hasGeneratedFiles && (
+            <div style={{ margin: '8px 10px 0' }}>
+              <button type="button" className="wy-tap" onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'social' }))}
+                style={{ padding: '5px 12px', borderRadius: 999, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text2)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+                Social media
+              </button>
             </div>
           )}
           {registerPhotoOffered() && !hasGeneratedFiles && (
