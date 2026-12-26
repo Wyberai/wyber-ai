@@ -1,4 +1,7 @@
 'use client'
+import { registerPhotoOffered } from '@/lib/register/table';
+import { RegisterStart } from './RegisterStart';
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { hasSignIn } from '@/lib/has-sign-in';
 import { codeText } from '@/lib/data-mode';
 import { notBuiltSentence } from '@/lib/not-built-note';
@@ -4670,6 +4673,9 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                 );
               })}
             </div>
+          )}
+          {registerPhotoOffered() && !hasGeneratedFiles && (
+            <ErrorBoundary fallbackMessage="Starting from a register is unavailable right now."><RegisterStart /></ErrorBoundary>
           )}
           {queuedMsg && (
             <div style={{ display:'flex', alignItems:'flex-start', gap:8, margin:'8px 10px 0', padding:'6px 10px', borderRadius:8, background:'var(--bg-overlay)', border:'1px solid var(--ide-border)', fontSize: 12, color:'var(--ide-text2)' }}>

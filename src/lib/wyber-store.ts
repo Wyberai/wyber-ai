@@ -181,6 +181,34 @@ export function importData(json: string): boolean {
     return true
   } catch (e) { return false }
 }
+// Adds the records from a "Load my register" file (made from photos of a paper register) to a collection, on this device only.
+export function loadRecords(collection: string): Promise<number> {
+  return new Promise(function (resolve) {
+    var input = document.createElement('input')
+    input.type = 'file'
+    input.accept = '.json,application/json'
+    input.onchange = function () {
+      var file = input.files && input.files[0]
+      if (!file) return resolve(0)
+      file.text().then(function (text) { resolve(addRecords(collection, text)) }, function () { resolve(0) })
+    }
+    input.click()
+  })
+}
+
+export function addRecords(collection: string, text: string): number {
+  try {
+    var parsed = JSON.parse(text)
+    if (!parsed || parsed.wyberRecords !== 1 || !Array.isArray(parsed.records)) return 0
+    var held = JSON.parse(rawRead('c:' + collection) || '[]')
+    var have: Record<string, boolean> = {}
+    for (var i = 0; i < held.length; i++) have[held[i].id] = true
+    var fresh = parsed.records.filter(function (r: any) { return r && typeof r.id === 'string' && !have[r.id] })
+    rawWrite('c:' + collection, JSON.stringify(held.concat(fresh)))
+    notify(collection)
+    return fresh.length
+  } catch (e) { return 0 }
+}
 `
 
 export const WYBER_STORE_FILES: Record<string, string> = {
