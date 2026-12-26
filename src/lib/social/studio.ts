@@ -8,7 +8,9 @@ export const socialStudioOffered = () => process.env.NEXT_PUBLIC_SOCIAL_STUDIO =
 
 export interface Profile { sells: string; different: string; buyers: string; city: string; country: Country; language: string; tone: string }
 export type CardStatus = 'suggested' | 'approved' | 'posted'
-export interface Card { id: string; status: CardStatus; network: NetworkId; text: string; title?: string; reason?: string; at: string }
+export interface Job { handle: string; credits: number; at: string }
+/** `media` and `job` are written by the server only: a job remembers what was charged. */
+export interface Card { id: string; status: CardStatus; network: NetworkId; text: string; title?: string; reason?: string; at: string; media?: string; job?: Job; making?: boolean }
 export interface Studio { profile: Profile | null; cards: Card[] }
 
 export const LANGUAGES = ['English', 'Hindi', 'Hinglish', 'Kannada', 'Tamil', 'Telugu', 'Marathi', 'Gujarati', 'Malayalam', 'Bengali', 'Punjabi', 'Arabic']
@@ -39,13 +41,16 @@ export function cleanCards(v: unknown): Card[] {
     const text = typeof c.text === 'string' ? c.text.slice(0, 10_000) : ''
     if (!network || !id || seen.has(id) || !text.trim()) continue
     seen.add(id)
+    const media = typeof c.media === 'string' && /^https:\/\/[^\s"'<>]{1,500}$/.test(c.media) ? c.media : ''
+    const j = c.job as Partial<Job> | undefined
+    const job = j && typeof j.handle === 'string' && typeof j.credits === 'number' ? { handle: j.handle.slice(0, 1000), credits: j.credits, at: line(j.at, 30) } : null
     const status: CardStatus = c.status === 'approved' || c.status === 'posted' ? c.status : 'suggested'
-    out.push({ id, status, network, text, at: line(c.at, 30), ...(line(c.title, 300) ? { title: line(c.title, 300) } : {}), ...(line(c.reason, 200) ? { reason: line(c.reason, 200) } : {}) })
+    out.push({ id, status, network, text, at: line(c.at, 30), ...(line(c.title, 300) ? { title: line(c.title, 300) } : {}), ...(line(c.reason, 200) ? { reason: line(c.reason, 200) } : {}), ...(media ? { media } : {}), ...(job ? { job } : {}) })
   }
   // Oldest posted ones are dropped first, so what is waiting is never lost to make room.
   while (out.length > MAX_CARDS) {
-    const i = out.findIndex(c => c.status === 'posted')
-    out.splice(i >= 0 ? i : 0, 1)
+    const i = out.findIndex(c => c.status === 'posted' && !c.job)
+    out.splice(i >= 0 ? i : Math.max(0, out.findIndex(c => !c.job)), 1)
   }
   return out
 }
@@ -121,3 +126,18 @@ export function toCards(input: unknown, now: Date): Card[] {
     return { id: `${now.getTime().toString(36)}-${i}`, status: 'suggested', network, text: network && typeof r.text === 'string' ? fitTo(network, r.text) : '', title: r.title, reason: r.reason, at: now.toISOString() }
   }))
 }
+
+/** What the browser may change: words, network and status. Pictures, videos and jobs stay as the server has them. */
+export function mergeCards(stored: Card[], sent: unknown): Card[] {
+  const have = new Map(stored.map(c => [c.id, c]))
+  const next = cleanCards(sent).map(({ media: _m, job: _j, ...c }) => {
+    const s = have.get(c.id)
+    return { ...c, ...(s?.media ? { media: s.media } : {}), ...(s?.job ? { job: s.job } : {}) }
+  })
+  // A video still being made was paid for, so its card cannot be removed until it arrives.
+  const kept = new Set(next.map(c => c.id))
+  return cleanCards([...next, ...stored.filter(c => c.job && !kept.has(c.id))])
+}
+
+/** What is sent to the browser: a job becomes "being made". */
+export const forBrowser = (cards: Card[]): Card[] => cards.map(({ job, ...c }) => (job ? { ...c, making: true } : c))

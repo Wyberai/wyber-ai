@@ -18,8 +18,10 @@ const TEXTS: { key: 'sells' | 'different' | 'buyers' | 'city' | 'tone'; label: s
   { key: 'sells', label: 'What you sell' }, { key: 'different', label: 'What makes you different' }, { key: 'buyers', label: 'Who buys' }, { key: 'city', label: 'City or area' }, { key: 'tone', label: 'How it should sound' },
 ]
 
+type View = Studio & { prices?: { picture: number; video: number | null } }
+
 export function SocialStudio({ projectId, link }: { projectId: string; link: string }) {
-  const [studio, setStudio] = useState<Studio | null>(null)
+  const [studio, setStudio] = useState<View | null>(null)
   const [form, setForm] = useState<Profile | null>(null)
   const [tab, setTab] = useState<CardStatus>('suggested')
   const [about, setAbout] = useState('')
@@ -27,11 +29,12 @@ export function SocialStudio({ projectId, link }: { projectId: string; link: str
   const [problem, setProblem] = useState('')
   const [copied, setCopied] = useState('')
 
-  const call = useCallback(async (body: Record<string, unknown>) => {
+  const call = useCallback(async (body: Record<string, unknown>, where = 'studio') => {
     try {
-      const res = await fetch('/api/social/studio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, ...body }) })
+      const res = await fetch(`/api/social/${where}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, ...body }) })
       const data = await res.json().catch(() => ({}))
-      if (res.ok) { setProblem(''); return data as Record<string, unknown> }
+      // Loading again must not wipe the reason something just failed.
+      if (res.ok) { if (body.action !== 'load') setProblem(''); return data as Record<string, unknown> }
       setProblem(String(data.error || 'Could not do that just now.'))
     } catch { setProblem('Could not reach us. Check your connection.') }
     return null
@@ -39,10 +42,38 @@ export function SocialStudio({ projectId, link }: { projectId: string; link: str
 
   useEffect(() => {
     let gone = false
-    const load = async () => { const d = await call({ action: 'load' }); if (!gone && d) setStudio(d as unknown as Studio) }
+    const load = async () => { const d = await call({ action: 'load' }); if (!gone && d) setStudio(d as unknown as View) }
     void load()
     return () => { gone = true }
   }, [call])
+
+  // While a video is being made, look in on it every ten seconds.
+  const making = studio?.cards.filter(c => c.making).map(c => c.id).join(',') ?? ''
+  useEffect(() => {
+    if (!making) return
+    let looking = false
+    const timer = setInterval(async () => {
+      if (looking) return
+      looking = true
+      for (const cardId of making.split(',')) {
+        const d = await call({ action: 'check', cardId }, 'media')
+        // A failed video says why and gives the credits back; load again so the card stops waiting.
+        const next = d ?? await call({ action: 'load' })
+        if (next) setStudio(s => (s ? { ...(next as unknown as View), profile: s.profile } : s))
+        if (!d) break
+      }
+      looking = false
+    }, 10_000)
+    return () => clearInterval(timer)
+  }, [making, call])
+
+  const media = async (action: 'picture' | 'video' | 'remove', cardId: string) => {
+    if (action === 'video' && !window.confirm(`Make a 5 second video for ${studio?.prices?.video} credits?`)) return
+    setBusy(`${action}:${cardId}`)
+    const d = await call({ action, cardId }, 'media')
+    setBusy('')
+    if (d) setStudio(d as unknown as View)
+  }
 
   const draftProfile = async () => {
     setBusy('profile')
@@ -54,13 +85,13 @@ export function SocialStudio({ projectId, link }: { projectId: string; link: str
     setBusy('save')
     const d = await call({ action: 'save', profile: form })
     setBusy('')
-    if (d) { setStudio(d as unknown as Studio); setForm(null) }
+    if (d) { setStudio(d as unknown as View); setForm(null) }
   }
   const suggest = async () => {
     setBusy('suggest')
     const d = await call({ action: 'suggest', about })
     setBusy('')
-    if (d) { setStudio(d as unknown as Studio); setTab('suggested') }
+    if (d) { setStudio(d as unknown as View); setTab('suggested') }
   }
   /** Shown at once, then saved. */
   const keep = (cards: Card[]) => {
@@ -159,6 +190,24 @@ export function SocialStudio({ projectId, link }: { projectId: string; link: str
                 {n.titleMax && <input value={c.title ?? ''} placeholder="Title" aria-label="Title" onChange={e => type(c.id, { title: e.target.value })} onBlur={() => keep(studio.cards)} style={{ ...field, marginBottom: 6 }} />}
                 <textarea value={c.text} readOnly={c.status === 'posted'} aria-label="Post text" rows={Math.min(10, Math.max(3, Math.ceil(c.text.length / 46)))} onChange={e => type(c.id, { text: e.target.value })} onBlur={() => keep(studio.cards)} style={{ ...field, resize: 'vertical' }} />
                 {problems.map(p => <div key={p} style={{ ...note, color: 'var(--app-warn)' }}>{p}</div>)}
+                {c.media && (
+                  <div style={{ marginTop: 8 }}>
+                    {/\.mp4(\?|$)/i.test(c.media)
+                      ? <video src={c.media} controls muted playsInline style={{ width: '100%', maxHeight: 260, borderRadius: 8 }} />
+                      : /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.media} alt="Picture for this post" style={{ width: '100%', maxHeight: 260, objectFit: 'cover', borderRadius: 8 }} />}
+                    <div style={row}>
+                      <a href={`${c.media}${c.media.includes('?') ? '&' : '?'}download=`} target="_blank" rel="noopener noreferrer" style={{ ...small, textDecoration: 'none' }}>Download</a>
+                      {c.status !== 'posted' && <button type="button" style={small} onClick={() => media('remove', c.id)}>Take it off</button>}
+                    </div>
+                  </div>
+                )}
+                {c.making && <div role="status" style={{ ...note, marginTop: 6 }}>Making your video. This takes a few minutes; you can carry on.</div>}
+                {c.status !== 'posted' && !c.making && studio.prices && (
+                  <div style={row}>
+                    <button type="button" style={small} disabled={!!busy} onClick={() => media('picture', c.id)}>{busy === `picture:${c.id}` ? 'Making the picture…' : `${c.media ? 'New' : 'Make a'} picture · ${studio.prices.picture} credit${studio.prices.picture === 1 ? '' : 's'}`}</button>
+                    {studio.prices.video !== null && <button type="button" style={small} disabled={!!busy} onClick={() => media('video', c.id)}>{busy === `video:${c.id}` ? 'Starting…' : `Make a video · ${studio.prices.video} credits`}</button>}
+                  </div>
+                )}
                 <div style={row}>
                   {c.status === 'suggested' && <button type="button" style={main} disabled={problems.length > 0} onClick={() => change(c.id, { status: 'approved' })}>Approve</button>}
                   {c.status === 'approved' && (
@@ -169,9 +218,9 @@ export function SocialStudio({ projectId, link }: { projectId: string; link: str
                       <button type="button" style={small} onClick={() => change(c.id, { status: 'posted' })}>I posted it</button>
                     </>
                   )}
-                  <button type="button" style={small} onClick={() => keep(studio.cards.filter(x => x.id !== c.id))}>Remove</button>
+                  {!c.making && <button type="button" style={small} onClick={() => keep(studio.cards.filter(x => x.id !== c.id))}>Remove</button>}
                 </div>
-                {c.status === 'approved' && <div style={{ ...note, marginTop: 6 }}>{c.network === 'facebook' ? 'Your text is copied when Facebook opens. Paste it, then press Post.' : n.how}</div>}
+                {c.status === 'approved' && <div style={{ ...note, marginTop: 6 }}>{c.network === 'facebook' ? 'Your text is copied when Facebook opens. Paste it, then press Post.' : n.how}{c.media && c.network !== 'instagram' ? ' Download the picture or video first and attach it there.' : ''}</div>}
               </div>
             )
           })}

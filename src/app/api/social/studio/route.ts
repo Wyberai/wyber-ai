@@ -9,7 +9,8 @@ import { overAiAllowance } from '@/lib/ai-allowance'
 import { createAnthropic } from '@/lib/ai-usage'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 import { businessContext } from '@/lib/block-words'
-import { PROFILE_SYSTEM, PROFILE_TOOL, SUGGEST_TOOL, cleanCards, cleanProfile, socialStudioOffered, suggestMessage, suggestSystem, toCards } from '@/lib/social/studio'
+import { pictureCredits, videoCredits } from '@/lib/social/media'
+import { PROFILE_SYSTEM, PROFILE_TOOL, SUGGEST_TOOL, cleanCards, cleanProfile, forBrowser, mergeCards, socialStudioOffered, suggestMessage, suggestSystem, toCards } from '@/lib/social/studio'
 
 // The Social Studio board for one project: load it, save it, fill in the profile, suggest the next posts.
 // Posts nothing and charges nothing. Only someone who can edit the project may read or change it.
@@ -36,12 +37,13 @@ export async function POST(req: NextRequest) {
     return !error
   }
 
+  const answer = () => NextResponse.json({ profile: studio.profile, cards: forBrowser(studio.cards), prices: { picture: pictureCredits(), video: videoCredits() } })
   const action = body?.action
-  if (action === 'load') return NextResponse.json(studio)
+  if (action === 'load') return answer()
   if (action === 'save') {
     if (body?.profile) studio.profile = cleanProfile(body.profile)
-    if (Array.isArray(body?.cards)) studio.cards = cleanCards(body.cards)
-    return (await save()) ? NextResponse.json(studio) : refuse(500, TRY_AGAIN)
+    if (Array.isArray(body?.cards)) studio.cards = mergeCards(studio.cards, body.cards)
+    return (await save()) ? answer() : refuse(500, TRY_AGAIN)
   }
   if (action !== 'profile' && action !== 'suggest') return refuse(400, 'Unknown action')
   if (action === 'suggest' && !studio.profile?.sells) return refuse(400, 'Say what your business sells first.')
@@ -73,8 +75,8 @@ export async function POST(req: NextRequest) {
     const fresh = toCards(await ask(suggestSystem(studio.profile!.language), suggestMessage(studio.profile!, now.toISOString().slice(0, 10), studio.cards.slice(-12).map(c => c.text), about), SUGGEST_TOOL), now)
     if (!fresh.length) return refuse(502, TRY_AGAIN)
     // Suggestions nobody approved make way for the new ones.
-    studio.cards = cleanCards([...studio.cards.filter(c => c.status !== 'suggested'), ...fresh])
-    return (await save()) ? NextResponse.json(studio) : refuse(500, TRY_AGAIN)
+    studio.cards = cleanCards([...studio.cards.filter(c => c.status !== 'suggested' || c.job || c.media), ...fresh])
+    return (await save()) ? answer() : refuse(500, TRY_AGAIN)
   } catch (e) {
     console.error('[social-studio]', String(e).slice(0, 200))
     return refuse(502, TRY_AGAIN)

@@ -48,6 +48,6 @@ describe('Social Studio', () => {
     user = { id: 'u' }
     expect((await post()).status).toBe(404)
     allowed = true
-    expect(await (await post()).json()).toEqual({ profile: null, cards: [] })
+    expect(await (await post()).json()).toMatchObject({ profile: null, cards: [] })
   })
 })
