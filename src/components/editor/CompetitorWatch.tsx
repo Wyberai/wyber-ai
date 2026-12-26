@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { MAX_COMPETITORS, type Competitor, type Watch } from '@/lib/social/competitors'
 import { askChat } from './ReadinessPanel'
-import { about, box, field, main, note, row, small } from './social-ui'
+import { about, box, choice, field, main, note, row, small } from './social-ui'
 
 type View = { watch: Watch; estimate: { from: number; to: number }; guesses?: string[]; spent?: number; found?: number }
 
@@ -52,7 +52,6 @@ export function CompetitorWatch({ projectId, onPost }: { projectId: string; onPo
   if (!data) return <div style={{ ...box, ...note }}>{problem || 'Opening Competitor watch…'}</div>
   const w = data.watch
   const o = orders ?? { instructions: w.instructions, schedule: w.schedule, cap: w.cap }
-  const select = { ...field, width: 'auto' }
 
   return (
     <div>
@@ -63,13 +62,13 @@ export function CompetitorWatch({ projectId, onPost }: { projectId: string; onPo
             <input value={name} onChange={e => setName(e.target.value)} maxLength={80} placeholder="Their business name" aria-label="Competitor name" style={field} />
             <input value={url} onChange={e => setUrl(e.target.value)} maxLength={300} placeholder="Their website (optional)" aria-label="Competitor website" style={{ ...field, marginTop: 6 }} />
             <div style={row}>
-              <button type="button" style={main} disabled={!name.trim() || busy === 'add'} onClick={() => add(name, url)}>Add</button>
-              <button type="button" style={small} disabled={busy === 'guess'} onClick={async () => { const d = await send({ action: 'guess' }, 'guess'); if (d) { setGuesses(d.guesses ?? []); if (!d.guesses?.length) setSaid('We do not know your competitors. Type their names.') } }}>{busy === 'guess' ? 'Thinking…' : 'Guess for me (free)'}</button>
+              <button type="button" {...main} disabled={!name.trim() || busy === 'add'} onClick={() => add(name, url)}>Add</button>
+              <button type="button" {...small} disabled={busy === 'guess'} onClick={async () => { const d = await send({ action: 'guess' }, 'guess'); if (d) { setGuesses(d.guesses ?? []); if (!d.guesses?.length) setSaid('We do not know your competitors. Type their names.') } }}>{busy === 'guess' ? 'Thinking…' : 'Guess for me (free)'}</button>
             </div>
             {guesses.length > 0 && (
               <>
                 <div style={{ ...note, marginTop: 8 }}>Guesses, not checked. Add the ones that are right.</div>
-                <div style={row}>{guesses.map(g => <button key={g} type="button" style={small} onClick={() => add(g)}>+ {g}</button>)}</div>
+                <div style={row}>{guesses.map(g => <button key={g} type="button" {...small} onClick={() => add(g)}>+ {g}</button>)}</div>
               </>
             )}
           </>
@@ -81,7 +80,7 @@ export function CompetitorWatch({ projectId, onPost }: { projectId: string; onPo
         <textarea value={o.instructions} onChange={e => setOrders({ ...o, instructions: e.target.value })} rows={2} maxLength={600} aria-label="What to watch for" placeholder="For example: their delivery charges and festival offers" style={{ ...field, resize: 'vertical' }} />
         <div style={row}>
           <span style={note}>Look</span>
-          <select aria-label="How often" value={o.schedule} onChange={e => setOrders({ ...o, schedule: e.target.value as Watch['schedule'] })} style={select}>
+          <select aria-label="How often" value={o.schedule} onChange={e => setOrders({ ...o, schedule: e.target.value as Watch['schedule'] })} style={choice}>
             <option value="off">only when I ask</option><option value="weekly">every week</option><option value="daily">every day</option>
           </select>
           <span style={note}>spending at most</span>
@@ -89,7 +88,7 @@ export function CompetitorWatch({ projectId, onPost }: { projectId: string; onPo
           <span style={note}>credits a month</span>
         </div>
         <div style={row}>
-          <button type="button" style={orders ? main : small} disabled={!orders || busy === 'settings'} onClick={async () => { if (await send({ action: 'settings', ...o }, 'settings')) { setOrders(null); setSaid('Saved.') } }}>Save</button>
+          <button type="button" {...(orders ? main : small)} disabled={!orders || busy === 'settings'} onClick={async () => { if (await send({ action: 'settings', ...o }, 'settings')) { setOrders(null); setSaid('Saved.') } }}>Save</button>
           <span style={note}>{w.schedule === 'off' ? 'Nothing runs by itself.' : `${w.spent} of ${w.cap} credits used this month. We notify you only when something is new.`}</span>
         </div>
       </div>
@@ -104,17 +103,17 @@ export function CompetitorWatch({ projectId, onPost }: { projectId: string; onPo
             <span style={note}>{c.checkedAt ? `Looked ${new Date(c.checkedAt).toLocaleDateString()}` : 'Not looked yet'}</span>
           </div>
           <div style={row}>
-            <button type="button" style={main} disabled={!!busy} onClick={() => look(c)}>{busy === c.id ? 'Looking…' : `Look now · ${about(data.estimate)}`}</button>
-            <button type="button" style={small} disabled={!!busy} onClick={() => { if (window.confirm(`Stop watching ${c.name}?`)) void send({ action: 'removeCompetitor', id: c.id }, 'remove') }}>Remove</button>
+            <button type="button" {...main} disabled={!!busy} onClick={() => look(c)}>{busy === c.id ? 'Looking…' : `Look now · ${about(data.estimate)}`}</button>
+            <button type="button" {...small} disabled={!!busy} onClick={() => { if (window.confirm(`Stop watching ${c.name}?`)) void send({ action: 'removeCompetitor', id: c.id }, 'remove') }}>Remove</button>
           </div>
           {c.findings.map(f => (
-            <div key={f.id} style={{ borderTop: '1px solid var(--ide-border)', marginTop: 8, paddingTop: 8 }}>
+            <div key={f.id} style={{ borderTop: '1px solid var(--app-line)', marginTop: 8, paddingTop: 8 }}>
               <div><span style={{ ...note, textTransform: 'capitalize' }}>{f.kind}: </span>{f.text}</div>
               <a href={f.source} target="_blank" rel="noopener noreferrer" style={{ ...note, textDecoration: 'underline', wordBreak: 'break-all' }}>Where we read it</a>
               {f.action && <div style={{ ...note, marginTop: 4 }}>You could: {f.action}</div>}
               <div style={row}>
-                <button type="button" style={small} onClick={() => onPost(`Answer this about a competitor, without naming them: ${f.action || f.text}`)}>Write a post about it</button>
-                <button type="button" style={small} onClick={() => askChat(`In my app: ${f.action || f.text}`)}>Change my app</button>
+                <button type="button" {...small} onClick={() => onPost(`Answer this about a competitor, without naming them: ${f.action || f.text}`)}>Write a post about it</button>
+                <button type="button" {...small} onClick={() => askChat(`In my app: ${f.action || f.text}`)}>Change my app</button>
               </div>
             </div>
           ))}

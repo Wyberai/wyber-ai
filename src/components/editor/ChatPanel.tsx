@@ -4679,8 +4679,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           {socialStudioOffered() && hasGeneratedFiles && (
             <div style={{ margin: '8px 10px 0', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {([['social', 'Social media'], ['competitors', 'Competitor watch']] as const).map(([view, label]) => (
-                <button key={view} type="button" className="wy-tap" onClick={() => openSocial(view)}
-                  style={{ padding: '5px 12px', borderRadius: 999, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text2)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+                <button key={view} type="button" className="app-btn app-sm app-secondary" onClick={() => openSocial(view)}>
                   {label}
                 </button>
               ))}

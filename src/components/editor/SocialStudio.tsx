@@ -6,7 +6,7 @@ import { NETWORKS, lengthOf, openLink, problemsWith, type NetworkId } from '@/li
 import { upcoming } from '@/lib/social/festivals'
 import { LANGUAGES, cleanProfile, type Card, type CardStatus, type Profile, type Studio } from '@/lib/social/studio'
 import { SocialMediaMaker, type Options } from './SocialMediaMaker'
-import { about as costs, box, field, main, note, row, small } from './social-ui'
+import { about as costs, box, choice, chosen, field, main, note, row, small } from './social-ui'
 
 const TABS: { id: CardStatus; label: string }[] = [{ id: 'suggested', label: 'Suggested' }, { id: 'approved', label: 'Approved' }, { id: 'posted', label: 'Posted' }]
 const TEXTS: { key: 'sells' | 'different' | 'buyers' | 'city' | 'tone'; label: string }[] = [
@@ -161,26 +161,26 @@ export function SocialStudio({ projectId, link, idea = '' }: { projectId: string
             <textarea value={form.always} rows={3} maxLength={600} onChange={e => setForm({ ...form, always: e.target.value })} placeholder="For example: always mention free delivery above 500 rupees. Never use emojis." style={{ ...field, resize: 'vertical' }} />
           </label>
           <div style={row}>
-            <button type="button" style={main} disabled={busy === 'save'} onClick={saveProfile}>{busy === 'save' ? 'Saving…' : 'Save'}</button>
-            <button type="button" style={small} onClick={() => setForm(null)}>Cancel</button>
+            <button type="button" {...main} disabled={busy === 'save'} onClick={saveProfile}>{busy === 'save' ? 'Saving…' : 'Save'}</button>
+            <button type="button" {...small} onClick={() => setForm(null)}>Cancel</button>
           </div>
         </div>
       ) : !profile ? (
         <div style={box}>
           <div style={{ ...note, marginBottom: 8 }}>First, a short profile of your business. We fill it in from your app and you correct it.</div>
-          <button type="button" style={main} disabled={busy === 'profile'} onClick={draftProfile}>{busy === 'profile' ? 'Reading your app…' : 'Set up my profile'}</button>
+          <button type="button" {...main} disabled={busy === 'profile'} onClick={draftProfile}>{busy === 'profile' ? 'Reading your app…' : 'Set up my profile'}</button>
         </div>
       ) : (
         <>
           <div style={{ ...box, display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
             <span style={note}>{profile.sells || 'No description yet'}{profile.city ? ` · ${profile.city}` : ''} · {profile.language}</span>
-            <button type="button" style={small} onClick={() => setForm(profile)}>Edit</button>
+            <button type="button" {...small} onClick={() => setForm(profile)}>Edit</button>
           </div>
           <div style={box}>
             {coming.length > 0 && <div style={{ ...note, marginBottom: 8 }}>Coming up: {coming.map(f => `${f.name} ${f.inDays === 0 ? 'today' : `in ${f.inDays} days`}${f.about ? ' (expected)' : ''}`).join(', ')}</div>}
             <input value={about} onChange={e => setAbout(e.target.value)} maxLength={300} placeholder="What do you want? e.g. Sunday delivery, playful" aria-label="What the posts should include" style={field} />
             <div style={row}>
-              <button type="button" style={main} disabled={busy === 'suggest'} onClick={suggest}>{busy === 'suggest' ? 'Thinking…' : 'Suggest my next posts'}</button>
+              <button type="button" {...main} disabled={busy === 'suggest'} onClick={suggest}>{busy === 'suggest' ? 'Thinking…' : 'Suggest my next posts'}</button>
               {studio.estimates && <span style={note}>{costs(studio.estimates.suggest)}</span>}
               {!!studio.spent && <span style={note}>Last charge: {studio.spent}</span>}
             </div>
@@ -188,7 +188,7 @@ export function SocialStudio({ projectId, link, idea = '' }: { projectId: string
 
           <div role="tablist" style={{ ...row, marginTop: 0, marginBottom: 8 }}>
             {TABS.map(t => (
-              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} style={{ ...small, borderColor: tab === t.id ? 'var(--app-accent)' : 'var(--ide-border)' }} onClick={() => setTab(t.id)}>
+              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} {...small} style={{ ...chosen(tab === t.id) }} onClick={() => setTab(t.id)}>
                 {t.label} {studio.cards.filter(c => c.status === t.id).length}
               </button>
             ))}
@@ -200,7 +200,7 @@ export function SocialStudio({ projectId, link, idea = '' }: { projectId: string
             return (
               <div key={c.id} style={box}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
-                  <select value={c.network} aria-label="Network" disabled={c.status === 'posted'} onChange={e => change(c.id, { network: e.target.value as NetworkId })} style={{ ...small, background: 'var(--ide-bg, #0d0d14)' }}>
+                  <select value={c.network} aria-label="Network" disabled={c.status === 'posted'} onChange={e => change(c.id, { network: e.target.value as NetworkId })} style={choice}>
                     {NETWORKS.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}
                   </select>
                   <span style={note}>{lengthOf(c.network, c.text)} / {n.maxChars}</span>
@@ -215,8 +215,8 @@ export function SocialStudio({ projectId, link, idea = '' }: { projectId: string
                       ? <video src={c.media} controls muted playsInline style={{ width: '100%', maxHeight: 260, borderRadius: 8 }} />
                       : /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.media} alt="Picture for this post" style={{ width: '100%', maxHeight: 260, objectFit: 'cover', borderRadius: 8 }} />}
                     <div style={row}>
-                      <a href={`${c.media}${c.media.includes('?') ? '&' : '?'}download=`} target="_blank" rel="noopener noreferrer" style={{ ...small, textDecoration: 'none' }}>Download</a>
-                      {c.status !== 'posted' && <button type="button" style={small} onClick={() => media(c.id, { action: 'remove' })}>Take it off</button>}
+                      <a href={`${c.media}${c.media.includes('?') ? '&' : '?'}download=`} target="_blank" rel="noopener noreferrer" {...small}>Download</a>
+                      {c.status !== 'posted' && <button type="button" {...small} onClick={() => media(c.id, { action: 'remove' })}>Take it off</button>}
                     </div>
                   </div>
                 )}
@@ -225,10 +225,10 @@ export function SocialStudio({ projectId, link, idea = '' }: { projectId: string
                   <>
                     <div style={row}>
                       <input value={asks[c.id] ?? ''} maxLength={600} aria-label="What to change in this post" placeholder="Change it: shorter, in Hindi…" onChange={e => setAsks(a => ({ ...a, [c.id]: e.target.value }))} onKeyDown={e => { if (e.key === 'Enter') void rewrite(c.id) }} style={{ ...field, flex: 1, width: 'auto', minWidth: 140 }} />
-                      <button type="button" style={small} disabled={!!busy || !asks[c.id]?.trim()} onClick={() => rewrite(c.id)}>{busy === `rewrite:${c.id}` ? 'Changing…' : 'Rewrite · 1 credit'}</button>
+                      <button type="button" {...small} disabled={!!busy || !asks[c.id]?.trim()} onClick={() => rewrite(c.id)}>{busy === `rewrite:${c.id}` ? 'Changing…' : 'Rewrite · 1 credit'}</button>
                     </div>
                     <div style={row}>
-                      <button type="button" aria-expanded={open_ === c.id} style={small} onClick={() => setOpen(open_ === c.id ? '' : c.id)}>{c.media ? 'Change picture or video' : 'Add a picture or video'}</button>
+                      <button type="button" aria-expanded={open_ === c.id} {...small} onClick={() => setOpen(open_ === c.id ? '' : c.id)}>{c.media ? 'Change picture or video' : 'Add a picture or video'}</button>
                       <label style={{ ...note, display: 'flex', gap: 4, alignItems: 'center' }}>Post on <input type="date" value={c.due ?? ''} onChange={e => change(c.id, { due: e.target.value })} style={{ ...field, width: 'auto', padding: '4px 6px' }} /></label>
                     </div>
                     {open_ === c.id && !c.making && options && <SocialMediaMaker card={c} options={options} busy={busy === `media:${c.id}`} run={body => void media(c.id, body)} />}
@@ -236,16 +236,16 @@ export function SocialStudio({ projectId, link, idea = '' }: { projectId: string
                 )}
                 {!!c.clicks && <div style={{ ...note, marginTop: 6 }}>This post’s link brought {c.clicks} visit{c.clicks === 1 ? '' : 's'}.</div>}
                 <div style={row}>
-                  {c.status === 'suggested' && <button type="button" style={main} disabled={problems.length > 0} onClick={() => change(c.id, { status: 'approved' })}>Approve</button>}
+                  {c.status === 'suggested' && <button type="button" {...main} disabled={problems.length > 0} onClick={() => change(c.id, { status: 'approved' })}>Approve</button>}
                   {c.status === 'approved' && (
                     <>
-                      {c.network !== 'instagram' && <button type="button" style={main} onClick={() => open(c)}>Open {n.label}</button>}
-                      <button type="button" style={c.network === 'instagram' ? main : small} onClick={() => copy(c)}>{copied === c.id ? 'Copied' : 'Copy'}</button>
-                      {typeof navigator !== 'undefined' && !!navigator.share && <button type="button" style={small} onClick={() => share(c)}>Share</button>}
-                      <button type="button" style={small} onClick={() => change(c.id, { status: 'posted' })}>I posted it</button>
+                      {c.network !== 'instagram' && <button type="button" {...main} onClick={() => open(c)}>Open {n.label}</button>}
+                      <button type="button" {...(c.network === 'instagram' ? main : small)} onClick={() => copy(c)}>{copied === c.id ? 'Copied' : 'Copy'}</button>
+                      {typeof navigator !== 'undefined' && !!navigator.share && <button type="button" {...small} onClick={() => share(c)}>Share</button>}
+                      <button type="button" {...small} onClick={() => change(c.id, { status: 'posted' })}>I posted it</button>
                     </>
                   )}
-                  {!c.making && <button type="button" style={small} onClick={() => keep(studio.cards.filter(x => x.id !== c.id))}>Remove</button>}
+                  {!c.making && <button type="button" {...small} onClick={() => keep(studio.cards.filter(x => x.id !== c.id))}>Remove</button>}
                 </div>
                 {c.status === 'approved' && <div style={{ ...note, marginTop: 6 }}>{c.network === 'facebook' ? 'Your text is copied when Facebook opens. Paste it, then press Post.' : n.how}{c.media && c.network !== 'instagram' ? ' Download the picture or video first and attach it there.' : ''}</div>}
               </div>

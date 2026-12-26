@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import type { PriceList } from '@/lib/social/media'
 import type { Card } from '@/lib/social/studio'
-import { credits, field, main, note, row, small } from './social-ui'
+import { choice, chosen as picked, credits, field, main, note, row, small } from './social-ui'
 
 export interface Options { models: PriceList; own: { id: string; name: string; kind: 'api' | 'mcp'; models: string[] }[] }
 
@@ -41,13 +41,12 @@ export function SocialMediaMaker({ card, options, busy, run }: { card: Card; opt
   }
 
   if (!options.models.length && !options.own.length) return <div style={{ ...note, marginTop: 8 }}>Pictures and videos are not switched on yet.</div>
-  const select = { ...small, background: 'var(--ide-bg, #0d0d14)' }
   return (
-    <div style={{ borderTop: '1px solid var(--ide-border)', marginTop: 8, paddingTop: 2 }}>
+    <div style={{ borderTop: '1px solid var(--app-line)', marginTop: 8, paddingTop: 2 }}>
       <div style={row}>
-        {(['picture', 'video'] as const).map(k => <button key={k} type="button" aria-pressed={kind === k} style={{ ...small, borderColor: kind === k ? 'var(--app-accent)' : 'var(--ide-border)' }} onClick={() => { setKind(k); setModel('') }}>{k === 'picture' ? 'Picture' : 'Video'}</button>)}
+        {(['picture', 'video'] as const).map(k => <button key={k} type="button" aria-pressed={kind === k} {...small} style={{ ...picked(kind === k) }} onClick={() => { setKind(k); setModel('') }}>{k === 'picture' ? 'Picture' : 'Video'}</button>)}
         {options.own.length > 0 && (
-          <select aria-label="Whose tool makes it" value={own} onChange={e => { setOwn(e.target.value); setTool('') }} style={select}>
+          <select aria-label="Whose tool makes it" value={own} onChange={e => { setOwn(e.target.value); setTool('') }} style={choice}>
             <option value="">WyberAi makes it</option>
             {options.own.filter(o => o.kind === 'mcp' || kind === 'video').map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
           </select>
@@ -56,16 +55,16 @@ export function SocialMediaMaker({ card, options, busy, run }: { card: Card; opt
       <input value={instruction} onChange={e => setInstruction(e.target.value)} maxLength={600} aria-label="What it should show" placeholder={kind === 'picture' ? 'What should it show? e.g. wooden table' : 'What should happen? e.g. slow close-up'} style={{ ...field, marginTop: 8 }} />
       {mine ? (
         <div style={row}>
-          <select aria-label={mine.kind === 'api' ? 'Model' : 'Tool'} value={tool || mine.models[0]} onChange={e => setTool(e.target.value)} style={select}>{mine.models.map(m => <option key={m}>{m}</option>)}</select>
-          <button type="button" style={main} disabled={busy} onClick={make}>{busy ? 'Working…' : `Make it with ${mine.name}`}</button>
+          <select aria-label={mine.kind === 'api' ? 'Model' : 'Tool'} value={tool || mine.models[0]} onChange={e => setTool(e.target.value)} style={choice}>{mine.models.map(m => <option key={m}>{m}</option>)}</select>
+          <button type="button" {...main} disabled={busy} onClick={make}>{busy ? 'Working…' : `Make it with ${mine.name}`}</button>
           <span style={note}>Your provider bills you. No credits.</span>
         </div>
       ) : chosen && (
         <div style={row}>
-          <select aria-label="Quality" value={chosen.id} onChange={e => setModel(e.target.value)} style={select}>{offered.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}</select>
-          {chosen.lengths.length > 0 && <select aria-label="Length" value={length} onChange={e => setSeconds(Number(e.target.value))} style={select}>{chosen.lengths.map(s => <option key={s} value={s}>{s} seconds</option>)}</select>}
+          <select aria-label="Quality" value={chosen.id} onChange={e => setModel(e.target.value)} style={choice}>{offered.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}</select>
+          {chosen.lengths.length > 0 && <select aria-label="Length" value={length} onChange={e => setSeconds(Number(e.target.value))} style={choice}>{chosen.lengths.map(s => <option key={s} value={s}>{s} seconds</option>)}</select>}
           {kind === 'video' && <label style={{ ...note, display: 'flex', gap: 4, alignItems: 'center' }}><input type="checkbox" checked={sound} onChange={e => setSound(e.target.checked)} /> Sound</label>}
-          <button type="button" style={main} disabled={busy} onClick={make}>{busy ? 'Working…' : `Make it · ${credits(price!)}`}</button>
+          <button type="button" {...main} disabled={busy} onClick={make}>{busy ? 'Working…' : `Make it · ${credits(price!)}`}</button>
         </div>
       )}
       {!mine && (
@@ -75,10 +74,10 @@ export function SocialMediaMaker({ card, options, busy, run }: { card: Card; opt
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={card.photo} alt="Your photo" style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 6 }} />
               <span style={note}>Made from your photo.</span>
-              <button type="button" style={small} disabled={busy} onClick={() => run({ action: 'removePhoto' })}>Take the photo off</button>
+              <button type="button" {...small} disabled={busy} onClick={() => run({ action: 'removePhoto' })}>Take the photo off</button>
             </>
           ) : (
-            <label style={{ ...small, display: 'inline-block' }}>Start from my own photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => photo(e.target.files?.[0])} style={{ display: 'none' }} /></label>
+            <label {...small}>Start from my own photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => photo(e.target.files?.[0])} style={{ display: 'none' }} /></label>
           )}
         </div>
       )}

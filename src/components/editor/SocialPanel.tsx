@@ -8,17 +8,13 @@ import { GOALS, type Idea } from '@/lib/social/draft';
 import { NETWORKS, lengthOf, openLink, problemsWith, type NetworkId, type Post } from '@/lib/social/networks';
 import { askChat } from './ReadinessPanel';
 import { ReportAnalyzer, SOCIAL_STEPS } from './ReportAnalyzer';
+import { box, chosen, field, main, note, small } from './social-ui';
 import { SocialStudio } from './SocialStudio';
 import { CompetitorWatch } from './CompetitorWatch';
 import { VIEW_EVENT, firstView, type SocialView } from '@/lib/social/view';
 import { socialStudioOffered } from '@/lib/social/studio';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 
-const box = { border: '1px solid var(--ide-border)', borderRadius: 10, padding: 10, marginBottom: 10 } as const;
-const small = { padding: '5px 10px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' } as const;
-const primary = { ...small, background: 'var(--accent, var(--app-accent))', borderColor: 'var(--accent, var(--app-accent))', color: 'var(--app-text)' } as const;
-const field = { width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--ide-bg, #0d0d14)', color: 'var(--ide-text)', fontSize: 13, fontFamily: 'inherit', boxSizing: 'border-box' } as const;
-const note = { fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.5 } as const;
 /** Saves text as a file on the person's own computer. */
 function saveText(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
@@ -116,12 +112,12 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
   const offered = socialStudioOffered();
   const switcher = offered && (
     <div role="tablist" style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
-      {([['social', 'Social media'], ['competitors', 'Competitor watch']] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={view === id} style={{ ...small, flex: 1, borderColor: view === id ? 'var(--app-accent)' : 'var(--ide-border)' }} onClick={() => { setView(id); setIdea(''); }}>{label}</button>)}
+      {([['social', 'Social media'], ['competitors', 'Competitor watch']] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={view === id} {...small} style={{ flex: 1, ...chosen(view === id) }} onClick={() => { setView(id); setIdea(''); }}>{label}</button>)}
     </div>
   );
   if (offered && view === 'competitors') {
     return (
-      <div style={{ padding: 14, fontSize: 13, color: 'var(--ide-text)' }}>
+      <div style={{ padding: 14, fontSize: 13, color: 'var(--app-text)' }}>
         {switcher}
         <ErrorBoundary fallbackMessage="Competitor watch is unavailable right now."><CompetitorWatch projectId={projectId} onPost={t => { setIdea(t); setView('social'); }} /></ErrorBoundary>
       </div>
@@ -129,7 +125,7 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
   }
 
   return (
-    <div style={{ padding: 14, fontSize: 13, color: 'var(--ide-text)' }}>
+    <div style={{ padding: 14, fontSize: 13, color: 'var(--app-text)' }}>
       {switcher}
       {offered && <ErrorBoundary fallbackMessage="Social Studio is unavailable right now."><SocialStudio projectId={projectId} link={link} idea={idea} /></ErrorBoundary>}
       <div style={{ fontWeight: 700, marginBottom: 2 }}>{socialStudioOffered() ? 'Write one post for every network' : 'Social media posts'}</div>
@@ -138,16 +134,16 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
       <div style={box}>
         <div style={{ ...note, marginBottom: 6 }}>Where will you post?</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-          {NETWORKS.map(n => <button key={n.id} type="button" aria-pressed={picked.includes(n.id)} style={{ ...small, borderColor: picked.includes(n.id) ? 'var(--accent, var(--app-accent))' : 'var(--ide-border)', background: picked.includes(n.id) ? 'rgba(14,165,233,0.12)' : 'none' }} onClick={() => toggle(n.id)}>{n.label}</button>)}
+          {NETWORKS.map(n => <button key={n.id} type="button" aria-pressed={picked.includes(n.id)} {...small} style={{ ...chosen(picked.includes(n.id)) }} onClick={() => toggle(n.id)}>{n.label}</button>)}
         </div>
         <div style={{ ...note, marginBottom: 6 }}>What is the post about?</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-          {GOALS.map(g => <button key={g.id} type="button" style={small} onClick={() => setGoal(g.say)}>{g.label}</button>)}
+          {GOALS.map(g => <button key={g.id} type="button" {...small} onClick={() => setGoal(g.say)}>{g.label}</button>)}
         </div>
         <textarea value={goal} onChange={e => setGoal(e.target.value)} rows={3} maxLength={400} placeholder="For example: we now deliver on Sundays in Baner" aria-label="What the post is about" style={{ ...field, resize: 'vertical' }} />
         <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <button type="button" style={primary} disabled={busy === 'write'} onClick={write}>{busy === 'write' ? 'Writing…' : Object.keys(posts).length ? 'Write again' : 'Write my posts'}</button>
-          <button type="button" style={small} disabled={busy === 'plan'} onClick={plan}>{busy === 'plan' ? 'Planning…' : 'Plan my week'}</button>
+          <button type="button" {...main} disabled={busy === 'write'} onClick={write}>{busy === 'write' ? 'Writing…' : Object.keys(posts).length ? 'Write again' : 'Write my posts'}</button>
+          <button type="button" {...small} disabled={busy === 'plan'} onClick={plan}>{busy === 'plan' ? 'Planning…' : 'Plan my week'}</button>
           <span style={note}>Free. Nothing is posted until you press Post on the network.</span>
         </div>
       </div>
@@ -159,7 +155,7 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
             <div key={i.day} style={{ display: 'flex', gap: 8, alignItems: 'baseline', marginBottom: 6 }}>
               <span style={{ ...note, width: 74, flexShrink: 0 }}>{i.day}</span>
               <span style={{ flex: 1 }}>{i.idea} <span style={note}>({NETWORKS.find(n => n.id === i.network)?.label})</span></span>
-              <button type="button" style={small} onClick={() => { setGoal(i.idea); setPicked(p => (p.includes(i.network) ? p : [...p, i.network])); }}>Use</button>
+              <button type="button" {...small} onClick={() => { setGoal(i.idea); setPicked(p => (p.includes(i.network) ? p : [...p, i.network])); }}>Use</button>
             </div>
           ))}
         </div>
@@ -173,9 +169,9 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
           </div>
         ) : <div style={{ ...note, marginBottom: 8 }}>Add one from your computer, paste a link, or use a video you made in Media.</div>}
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <label style={{ ...small, display: 'inline-block' }}>{busy === 'upload' ? 'Uploading…' : 'Upload'}<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" hidden onChange={e => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ''; }} /></label>
-          <button type="button" style={small} onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'images' }))}>Make a video in Media</button>
-          {media && <button type="button" style={small} onClick={() => setMedia('')}>Remove</button>}
+          <label {...small}>{busy === 'upload' ? 'Uploading…' : 'Upload'}<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" hidden onChange={e => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ''; }} /></label>
+          <button type="button" {...small} onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'images' }))}>Make a video in Media</button>
+          {media && <button type="button" {...small} onClick={() => setMedia('')}>Remove</button>}
         </div>
         <input value={media} onChange={e => setMedia(e.target.value.trim())} placeholder="Or paste a link to a picture or video (https://…)" aria-label="Media link" style={{ ...field, marginTop: 8 }} />
         <input value={link} onChange={e => setLink(e.target.value.trim())} placeholder="Your website address, added to the post" aria-label="Website address" style={{ ...field, marginTop: 6 }} />
@@ -185,7 +181,7 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
 
       {shown.length > 0 && (
         <div style={{ ...box, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <button type="button" style={primary} onClick={() => { shown.forEach((n, i) => setTimeout(() => saveText(`${n.id}-post.txt`, n.id === 'reddit' && posts[n.id]?.title ? `${posts[n.id]!.title}\n\n${posts[n.id]!.text}` : posts[n.id]!.text), i * 250)); if (media) setTimeout(() => void saveMedia(media, `post-media.${ext(media)}`), shown.length * 250); }}>Download everything</button>
+          <button type="button" {...main} onClick={() => { shown.forEach((n, i) => setTimeout(() => saveText(`${n.id}-post.txt`, n.id === 'reddit' && posts[n.id]?.title ? `${posts[n.id]!.title}\n\n${posts[n.id]!.text}` : posts[n.id]!.text), i * 250)); if (media) setTimeout(() => void saveMedia(media, `post-media.${ext(media)}`), shown.length * 250); }}>Download everything</button>
           <span style={note}>One text file for each network{media ? ', and the picture or video' : ''}. Then post each one from your own account.</span>
         </div>
       )}
@@ -204,18 +200,18 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
             <textarea value={p.text} onChange={e => setPost(n.id, { text: e.target.value })} rows={Math.min(12, Math.max(4, Math.ceil(p.text.length / 48)))} aria-label={`${n.label} post`} style={{ ...field, resize: 'vertical' }} />
             {problems.length > 0 && <ul style={{ margin: '6px 0 0', paddingLeft: 16, ...note, color: 'var(--app-warn)' }}>{problems.map(t => <li key={t}>{t}</li>)}</ul>}
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-              {n.id !== 'instagram' && <button type="button" style={primary} onClick={() => open(n.id)}>Open {n.label}</button>}
-              <button type="button" style={small} onClick={() => copy(n.id)}>{copied === n.id ? 'Copied' : 'Copy'}</button>
-              <button type="button" style={small} onClick={() => saveText(`${n.id}-post.txt`, n.id === 'reddit' && p.title ? `${p.title}\n\n${p.text}` : p.text)}>Download text</button>
-              {media && <button type="button" style={small} onClick={() => void saveMedia(media, `${n.id}-media.${ext(media)}`)}>Download media</button>}
-              <button type="button" style={small} onClick={() => askChat(`Rewrite this ${n.label} post to sound more like us, keep it under ${n.maxChars} characters and keep it honest:\n\n${p.text}`)}>Ask the chat to improve it</button>
+              {n.id !== 'instagram' && <button type="button" {...main} onClick={() => open(n.id)}>Open {n.label}</button>}
+              <button type="button" {...small} onClick={() => copy(n.id)}>{copied === n.id ? 'Copied' : 'Copy'}</button>
+              <button type="button" {...small} onClick={() => saveText(`${n.id}-post.txt`, n.id === 'reddit' && p.title ? `${p.title}\n\n${p.text}` : p.text)}>Download text</button>
+              {media && <button type="button" {...small} onClick={() => void saveMedia(media, `${n.id}-media.${ext(media)}`)}>Download media</button>}
+              <button type="button" {...small} onClick={() => askChat(`Rewrite this ${n.label} post to sound more like us, keep it under ${n.maxChars} characters and keep it honest:\n\n${p.text}`)}>Ask the chat to improve it</button>
             </div>
             <div style={{ ...note, marginTop: 6 }}>{n.how}</div>
           </div>
         );
       })}
 
-      <div style={{ ...box, background: 'rgba(14,165,233,0.05)' }}>
+      <div style={{ ...box, background: 'var(--app-accent-soft)' }}>
         <div style={{ fontWeight: 600, marginBottom: 4 }}>You stay in control</div>
         <div style={note}>We never sign in to your social accounts and never post for you. Download the text and the picture or video, post from your own account, and a week or two later bring back the report each network gives you. We will read it and tell you what worked.</div>
       </div>
