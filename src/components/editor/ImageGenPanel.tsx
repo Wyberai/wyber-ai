@@ -4,6 +4,7 @@ import { useT } from '@/lib/i18n/useT';
 import { EDITOR_DESIGN_STRINGS } from '@/lib/i18n/dict/editor-design';
 
 interface Props {
+  projectId?: string;
   onInsert?: (url: string, alt: string) => void;
 }
 
@@ -19,7 +20,7 @@ const PRESETS = [
 
 const SIZES = ['1024x1024', '1792x1024', '1024x1792'];
 
-export function ImageGenPanel({ onInsert }: Props) {
+export function ImageGenPanel({ projectId, onInsert }: Props) {
   const t = useT(EDITOR_DESIGN_STRINGS);
   const [prompt, setPrompt] = useState('');
   const [size, setSize] = useState('1024x1024');
@@ -35,7 +36,7 @@ export function ImageGenPanel({ onInsert }: Props) {
       const res = await fetch('/api/generate-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, size }),
+        body: JSON.stringify({ prompt, size, projectId }),
       });
       const data = await res.json();
       if (data.url) { setResult(data.url); setAlt(prompt.slice(0, 60)); }
