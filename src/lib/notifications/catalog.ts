@@ -23,6 +23,7 @@ export const CATEGORIES: { id: string; label: string; hint: string; types: strin
   { id: 'problems', label: 'Problems', hint: 'Visitors hit an error in your app', types: ['app_error'] },
   { id: 'customers', label: 'Customers', hint: 'A visitor sends a form, or someone leaves feedback', types: ['new_enquiry', 'preview_comment'] },
   { id: 'product', label: 'Your projects', hint: 'A build finishes or a project goes live', types: ['build_complete', 'published'] },
+  { id: 'market', label: 'Posts and competitors', hint: 'Something new about a competitor, or a post you planned for today', types: ['competitor_news', 'post_due'] },
   { id: 'account', label: 'Your account', hint: 'Credits run low, a referral pays, your weekly summary, scheduled agents', types: ['credits_low', 'referral', 'weekly_digest', 'scheduled_agent_skipped', 'scheduled_agent_ran', 'api_key_expiring'] },
 ]
 export const KNOWN_TYPES = new Set(CATEGORIES.flatMap(c => c.types))
@@ -64,6 +65,8 @@ export function describeNotice(type: string, payload?: Payload): Notice | null {
       const d = num(payload, 'days'), name = str(payload, 'keyName', 60) || 'An API key'
       return { title: 'An API key is about to stop working', body: `${name} expires ${d === 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d ?? 'a few'} days`} and was used recently. Make a new one in Settings → API Keys before then so your tools keep working.`, tone: 'warn', icon: 'bolt', href: '/settings' }
     }
+    case 'competitor_news': { const n = num(payload, 'count') ?? 1; return { title: n > 1 ? `${n} new things about your competitors` : 'Something new about a competitor', body: `Open ${on(payload)} to read it, with where it was found.`, tone: 'info', icon: 'chart', href: project(payload, 'social') && `${project(payload, 'social')}&view=competitors` } }
+    case 'post_due': { const n = num(payload, 'count') ?? 1; return { title: n > 1 ? `${n} posts to publish today` : 'A post to publish today', body: `You approved ${n > 1 ? 'them' : 'it'} for today, on ${on(payload)}.`, tone: 'info', icon: 'bell', href: project(payload, 'social') } }
     case 'scheduled_agent_ran': return { title: 'Your agent ran', body: 'Your scheduled agent just completed a run.', tone: 'info', icon: 'bolt', href: null }
     default: return null
   }

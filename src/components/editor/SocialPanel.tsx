@@ -9,6 +9,8 @@ import { NETWORKS, lengthOf, openLink, problemsWith, type NetworkId, type Post }
 import { askChat } from './ReadinessPanel';
 import { ReportAnalyzer, SOCIAL_STEPS } from './ReportAnalyzer';
 import { SocialStudio } from './SocialStudio';
+import { CompetitorWatch } from './CompetitorWatch';
+import { VIEW_EVENT, firstView, type SocialView } from '@/lib/social/view';
 import { socialStudioOffered } from '@/lib/social/studio';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 
@@ -95,6 +97,13 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
     const p = posts[id]; if (!p) return;
     try { await navigator.clipboard.writeText(id === 'reddit' && p.title ? `${p.title}\n\n${p.text}` : p.text); setCopied(id); setTimeout(() => setCopied(''), 1800); } catch { /* clipboard blocked */ }
   };
+  const [view, setView] = useState<SocialView>(firstView);
+  const [idea, setIdea] = useState('');
+  useEffect(() => {
+    const show = (e: Event) => setView((e as CustomEvent).detail as SocialView);
+    window.addEventListener(VIEW_EVENT, show);
+    return () => window.removeEventListener(VIEW_EVENT, show);
+  }, []);
   const open = (id: NetworkId) => {
     const p = posts[id]; if (!p) return;
     const href = openLink(id, p, link);
@@ -104,9 +113,25 @@ export function SocialPanel({ projectId }: { projectId?: string }) {
   const shown = useMemo(() => NETWORKS.filter(n => posts[n.id]), [posts]);
   if (!projectId) return <div style={{ padding: 16, ...note }}>Open a project to write posts for it.</div>;
 
+  const offered = socialStudioOffered();
+  const switcher = offered && (
+    <div role="tablist" style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
+      {([['social', 'Social media'], ['competitors', 'Competitor watch']] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={view === id} style={{ ...small, flex: 1, borderColor: view === id ? 'var(--app-accent)' : 'var(--ide-border)' }} onClick={() => { setView(id); setIdea(''); }}>{label}</button>)}
+    </div>
+  );
+  if (offered && view === 'competitors') {
+    return (
+      <div style={{ padding: 14, fontSize: 13, color: 'var(--ide-text)' }}>
+        {switcher}
+        <ErrorBoundary fallbackMessage="Competitor watch is unavailable right now."><CompetitorWatch projectId={projectId} onPost={t => { setIdea(t); setView('social'); }} /></ErrorBoundary>
+      </div>
+    );
+  }
+
   return (
     <div style={{ padding: 14, fontSize: 13, color: 'var(--ide-text)' }}>
-      {socialStudioOffered() && <ErrorBoundary fallbackMessage="Social Studio is unavailable right now."><SocialStudio projectId={projectId} link={link} /></ErrorBoundary>}
+      {switcher}
+      {offered && <ErrorBoundary fallbackMessage="Social Studio is unavailable right now."><SocialStudio projectId={projectId} link={link} idea={idea} /></ErrorBoundary>}
       <div style={{ fontWeight: 700, marginBottom: 2 }}>{socialStudioOffered() ? 'Write one post for every network' : 'Social media posts'}</div>
       <div style={{ ...note, marginBottom: 10 }}>We write a post for each network in its own style, from what your project is about. You edit it, add a picture or video, and open the network with it ready.</div>
 

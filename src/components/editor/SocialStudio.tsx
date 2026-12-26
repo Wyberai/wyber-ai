@@ -1,30 +1,30 @@
 'use client'
 // Social Studio: the business on one card, three posts to choose from, and a board the owner approves from.
 // Shown only where it is switched on. Nothing is posted from here: the owner opens the network and presses Post.
-import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { NETWORKS, lengthOf, openLink, problemsWith, type NetworkId } from '@/lib/social/networks'
 import { upcoming } from '@/lib/social/festivals'
 import { LANGUAGES, cleanProfile, type Card, type CardStatus, type Profile, type Studio } from '@/lib/social/studio'
-
-const box: CSSProperties = { border: '1px solid var(--ide-border)', borderRadius: 10, padding: 10, marginBottom: 10 }
-const small: CSSProperties = { padding: '6px 10px', borderRadius: 7, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
-const main: CSSProperties = { ...small, background: 'var(--app-accent)', borderColor: 'var(--app-accent)', color: 'var(--app-on-solid)' }
-const field: CSSProperties = { width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--ide-bg, #0d0d14)', color: 'var(--ide-text)', fontSize: 13, fontFamily: 'inherit', boxSizing: 'border-box' }
-const note: CSSProperties = { fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.5 }
-const row: CSSProperties = { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }
+import { SocialMediaMaker, type Options } from './SocialMediaMaker'
+import { about as costs, box, field, main, note, row, small } from './social-ui'
 
 const TABS: { id: CardStatus; label: string }[] = [{ id: 'suggested', label: 'Suggested' }, { id: 'approved', label: 'Approved' }, { id: 'posted', label: 'Posted' }]
 const TEXTS: { key: 'sells' | 'different' | 'buyers' | 'city' | 'tone'; label: string }[] = [
   { key: 'sells', label: 'What you sell' }, { key: 'different', label: 'What makes you different' }, { key: 'buyers', label: 'Who buys' }, { key: 'city', label: 'City or area' }, { key: 'tone', label: 'How it should sound' },
 ]
 
-type View = Studio & { prices?: { picture: number; video: number | null } }
+type Range = { from: number; to: number }
+type View = Studio & { estimates?: { suggest: Range; rewrite: Range }; published?: boolean; spent?: number }
 
-export function SocialStudio({ projectId, link }: { projectId: string; link: string }) {
+/** `idea` is something to write about, handed over from Competitor watch. */
+export function SocialStudio({ projectId, link, idea = '' }: { projectId: string; link: string; idea?: string }) {
   const [studio, setStudio] = useState<View | null>(null)
   const [form, setForm] = useState<Profile | null>(null)
   const [tab, setTab] = useState<CardStatus>('suggested')
-  const [about, setAbout] = useState('')
+  const [about, setAbout] = useState(idea)
+  const [options, setOptions] = useState<Options | null>(null)
+  const [asks, setAsks] = useState<Record<string, string>>({})
+  const [open_, setOpen] = useState('')
   const [busy, setBusy] = useState('')
   const [problem, setProblem] = useState('')
   const [copied, setCopied] = useState('')
@@ -44,8 +44,12 @@ export function SocialStudio({ projectId, link }: { projectId: string; link: str
     let gone = false
     const load = async () => { const d = await call({ action: 'load' }); if (!gone && d) setStudio(d as unknown as View) }
     void load()
+    void (async () => { const d = await call({ action: 'options' }, 'media'); if (!gone && d) setOptions(d as unknown as Options) })()
     return () => { gone = true }
   }, [call])
+
+  /** Card changes keep what the board already knows about prices and publishing. */
+  const take = useCallback((d: Record<string, unknown>) => setStudio(s => ({ ...(s as View), ...(d as unknown as View) })), [])
 
   // While a video is being made, look in on it every ten seconds.
   const making = studio?.cards.filter(c => c.making).map(c => c.id).join(',') ?? ''
@@ -59,7 +63,7 @@ export function SocialStudio({ projectId, link }: { projectId: string; link: str
         const d = await call({ action: 'check', cardId }, 'media')
         // A failed video says why and gives the credits back; load again so the card stops waiting.
         const next = d ?? await call({ action: 'load' })
-        if (next) setStudio(s => (s ? { ...(next as unknown as View), profile: s.profile } : s))
+        if (next) setStudio(s => (s ? { ...s, cards: (next as unknown as View).cards } : s))
         if (!d) break
       }
       looking = false
@@ -67,12 +71,20 @@ export function SocialStudio({ projectId, link }: { projectId: string; link: str
     return () => clearInterval(timer)
   }, [making, call])
 
-  const media = async (action: 'picture' | 'video' | 'remove', cardId: string) => {
-    if (action === 'video' && !window.confirm(`Make a 5 second video for ${studio?.prices?.video} credits?`)) return
-    setBusy(`${action}:${cardId}`)
-    const d = await call({ action, cardId }, 'media')
+  const media = async (cardId: string, body: Record<string, unknown>) => {
+    setBusy(`media:${cardId}`)
+    const d = await call({ cardId, ...body }, 'media')
     setBusy('')
-    if (d) setStudio(d as unknown as View)
+    if (d) take(d)
+    else { const fresh = await call({ action: 'load' }); if (fresh) take(fresh) }
+  }
+  const rewrite = async (cardId: string) => {
+    const instruction = asks[cardId]?.trim()
+    if (!instruction) return
+    setBusy(`rewrite:${cardId}`)
+    const d = await call({ action: 'rewrite', cardId, instruction })
+    setBusy('')
+    if (d) { take(d); setAsks(a => ({ ...a, [cardId]: '' })); setTab('suggested') }
   }
 
   const draftProfile = async () => {
@@ -106,7 +118,8 @@ export function SocialStudio({ projectId, link }: { projectId: string; link: str
     try { await navigator.clipboard.writeText(words(c)); setCopied(c.id); setTimeout(() => setCopied(''), 1800) } catch { setProblem('Your browser blocked copying. Select the text and copy it.') }
   }
   const open = (c: Card) => {
-    const href = openLink(c.network, c, link)
+    // Their own published site goes through a link that counts the visits this post brought.
+    const href = openLink(c.network, c, link || (studio?.published ? `${window.location.origin}/api/social/go/${projectId}/${c.id}` : ''))
     if (!href) return
     if (c.network === 'facebook') void copy(c)
     window.open(href, '_blank', 'noopener,noreferrer')
@@ -143,6 +156,10 @@ export function SocialStudio({ projectId, link }: { projectId: string; link: str
               </select>
             </label>
           </div>
+          <label style={{ display: 'block', marginTop: 8 }}>
+            <span style={note}>Standing orders: what we should always or never do</span>
+            <textarea value={form.always} rows={3} maxLength={600} onChange={e => setForm({ ...form, always: e.target.value })} placeholder="For example: always mention free delivery above 500 rupees. Never use emojis." style={{ ...field, resize: 'vertical' }} />
+          </label>
           <div style={row}>
             <button type="button" style={main} disabled={busy === 'save'} onClick={saveProfile}>{busy === 'save' ? 'Saving…' : 'Save'}</button>
             <button type="button" style={small} onClick={() => setForm(null)}>Cancel</button>
@@ -161,9 +178,11 @@ export function SocialStudio({ projectId, link }: { projectId: string; link: str
           </div>
           <div style={box}>
             {coming.length > 0 && <div style={{ ...note, marginBottom: 8 }}>Coming up: {coming.map(f => `${f.name} ${f.inDays === 0 ? 'today' : `in ${f.inDays} days`}${f.about ? ' (expected)' : ''}`).join(', ')}</div>}
-            <input value={about} onChange={e => setAbout(e.target.value)} maxLength={300} placeholder="Anything to include? For example: we now deliver on Sundays" aria-label="What the posts should include" style={field} />
+            <input value={about} onChange={e => setAbout(e.target.value)} maxLength={300} placeholder="What do you want? e.g. Sunday delivery, playful" aria-label="What the posts should include" style={field} />
             <div style={row}>
               <button type="button" style={main} disabled={busy === 'suggest'} onClick={suggest}>{busy === 'suggest' ? 'Thinking…' : 'Suggest my next posts'}</button>
+              {studio.estimates && <span style={note}>{costs(studio.estimates.suggest)}</span>}
+              {!!studio.spent && <span style={note}>Last charge: {studio.spent}</span>}
             </div>
           </div>
 
@@ -197,17 +216,25 @@ export function SocialStudio({ projectId, link }: { projectId: string; link: str
                       : /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.media} alt="Picture for this post" style={{ width: '100%', maxHeight: 260, objectFit: 'cover', borderRadius: 8 }} />}
                     <div style={row}>
                       <a href={`${c.media}${c.media.includes('?') ? '&' : '?'}download=`} target="_blank" rel="noopener noreferrer" style={{ ...small, textDecoration: 'none' }}>Download</a>
-                      {c.status !== 'posted' && <button type="button" style={small} onClick={() => media('remove', c.id)}>Take it off</button>}
+                      {c.status !== 'posted' && <button type="button" style={small} onClick={() => media(c.id, { action: 'remove' })}>Take it off</button>}
                     </div>
                   </div>
                 )}
                 {c.making && <div role="status" style={{ ...note, marginTop: 6 }}>Making your video. This takes a few minutes; you can carry on.</div>}
-                {c.status !== 'posted' && !c.making && studio.prices && (
-                  <div style={row}>
-                    <button type="button" style={small} disabled={!!busy} onClick={() => media('picture', c.id)}>{busy === `picture:${c.id}` ? 'Making the picture…' : `${c.media ? 'New' : 'Make a'} picture · ${studio.prices.picture} credit${studio.prices.picture === 1 ? '' : 's'}`}</button>
-                    {studio.prices.video !== null && <button type="button" style={small} disabled={!!busy} onClick={() => media('video', c.id)}>{busy === `video:${c.id}` ? 'Starting…' : `Make a video · ${studio.prices.video} credits`}</button>}
-                  </div>
+                {c.status !== 'posted' && (
+                  <>
+                    <div style={row}>
+                      <input value={asks[c.id] ?? ''} maxLength={600} aria-label="What to change in this post" placeholder="Change it: shorter, in Hindi…" onChange={e => setAsks(a => ({ ...a, [c.id]: e.target.value }))} onKeyDown={e => { if (e.key === 'Enter') void rewrite(c.id) }} style={{ ...field, flex: 1, width: 'auto', minWidth: 140 }} />
+                      <button type="button" style={small} disabled={!!busy || !asks[c.id]?.trim()} onClick={() => rewrite(c.id)}>{busy === `rewrite:${c.id}` ? 'Changing…' : 'Rewrite · 1 credit'}</button>
+                    </div>
+                    <div style={row}>
+                      <button type="button" aria-expanded={open_ === c.id} style={small} onClick={() => setOpen(open_ === c.id ? '' : c.id)}>{c.media ? 'Change picture or video' : 'Add a picture or video'}</button>
+                      <label style={{ ...note, display: 'flex', gap: 4, alignItems: 'center' }}>Post on <input type="date" value={c.due ?? ''} onChange={e => change(c.id, { due: e.target.value })} style={{ ...field, width: 'auto', padding: '4px 6px' }} /></label>
+                    </div>
+                    {open_ === c.id && !c.making && options && <SocialMediaMaker card={c} options={options} busy={busy === `media:${c.id}`} run={body => void media(c.id, body)} />}
+                  </>
                 )}
+                {!!c.clicks && <div style={{ ...note, marginTop: 6 }}>This post’s link brought {c.clicks} visit{c.clicks === 1 ? '' : 's'}.</div>}
                 <div style={row}>
                   {c.status === 'suggested' && <button type="button" style={main} disabled={problems.length > 0} onClick={() => change(c.id, { status: 'approved' })}>Approve</button>}
                   {c.status === 'approved' && (

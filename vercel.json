@@ -94,6 +94,10 @@
       "schedule": "30 2 * * *"
     },
     {
+      "path": "/api/cron/competitor-watch",
+      "schedule": "20 3 * * *"
+    },
+    {
       "path": "/api/cron/api-key-expiry",
       "schedule": "10 3 * * *"
     }

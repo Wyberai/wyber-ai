@@ -6,11 +6,13 @@ import { upcoming, type Country } from './festivals'
 
 export const socialStudioOffered = () => process.env.NEXT_PUBLIC_SOCIAL_STUDIO === 'on'
 
-export interface Profile { sells: string; different: string; buyers: string; city: string; country: Country; language: string; tone: string }
+/** `always` is the owner's standing orders: followed in every post, picture and video. */
+export interface Profile { sells: string; different: string; buyers: string; city: string; country: Country; language: string; tone: string; always: string }
 export type CardStatus = 'suggested' | 'approved' | 'posted'
-export interface Job { handle: string; credits: number; at: string }
-/** `media` and `job` are written by the server only: a job remembers what was charged. */
-export interface Card { id: string; status: CardStatus; network: NetworkId; text: string; title?: string; reason?: string; at: string; media?: string; job?: Job; making?: boolean }
+/** `via` is whose account is making it: ours, or the owner's own saved key. */
+export interface Job { handle: string; credits: number; at: string; via?: string }
+/** `media`, `photo` and `job` are written by the server only: a job remembers what was charged. `photo` is the owner's own picture to start from, `due` the day they mean to post. */
+export interface Card { id: string; status: CardStatus; network: NetworkId; text: string; title?: string; reason?: string; at: string; due?: string; media?: string; photo?: string; job?: Job; making?: boolean; clicks?: number }
 export interface Studio { profile: Profile | null; cards: Card[] }
 
 export const LANGUAGES = ['English', 'Hindi', 'Hinglish', 'Kannada', 'Tamil', 'Telugu', 'Marathi', 'Gujarati', 'Malayalam', 'Bengali', 'Punjabi', 'Arabic']
@@ -27,7 +29,7 @@ export function cleanProfile(v: unknown): Profile {
   const p = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>
   const country = p.country === 'IN' || p.country === 'AE' ? p.country : 'other'
   const language = LANGUAGES.includes(p.language as string) ? (p.language as string) : 'English'
-  return { sells: line(p.sells, 300), different: line(p.different, 300), buyers: line(p.buyers, 200), city: line(p.city, 80), country, language, tone: line(p.tone, 120) }
+  return { sells: line(p.sells, 300), different: line(p.different, 300), buyers: line(p.buyers, 200), city: line(p.city, 80), country, language, tone: line(p.tone, 120), always: line(p.always, 600) }
 }
 
 export function cleanCards(v: unknown): Card[] {
@@ -43,9 +45,11 @@ export function cleanCards(v: unknown): Card[] {
     seen.add(id)
     const media = typeof c.media === 'string' && /^https:\/\/[^\s"'<>]{1,500}$/.test(c.media) ? c.media : ''
     const j = c.job as Partial<Job> | undefined
-    const job = j && typeof j.handle === 'string' && typeof j.credits === 'number' ? { handle: j.handle.slice(0, 1000), credits: j.credits, at: line(j.at, 30) } : null
+    const job = j && typeof j.handle === 'string' && typeof j.credits === 'number' ? { handle: j.handle.slice(0, 2000), credits: j.credits, at: line(j.at, 30), ...(line(j.via, 60) ? { via: line(j.via, 60) } : {}) } : null
+    const photo = typeof c.photo === 'string' && /^https:\/\/[^\s"'<>]{1,500}$/.test(c.photo) ? c.photo : ''
+    const due = typeof c.due === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.due) ? c.due : ''
     const status: CardStatus = c.status === 'approved' || c.status === 'posted' ? c.status : 'suggested'
-    out.push({ id, status, network, text, at: line(c.at, 30), ...(line(c.title, 300) ? { title: line(c.title, 300) } : {}), ...(line(c.reason, 200) ? { reason: line(c.reason, 200) } : {}), ...(media ? { media } : {}), ...(job ? { job } : {}) })
+    out.push({ id, status, network, text, at: line(c.at, 30), ...(line(c.title, 300) ? { title: line(c.title, 300) } : {}), ...(line(c.reason, 200) ? { reason: line(c.reason, 200) } : {}), ...(due ? { due } : {}), ...(media ? { media } : {}), ...(photo ? { photo } : {}), ...(job ? { job } : {}) })
   }
   // Oldest posted ones are dropped first, so what is waiting is never lost to make room.
   while (out.length > MAX_CARDS) {
@@ -109,7 +113,8 @@ export function suggestMessage(p: Profile, today: string, recent: string[], abou
   return [
     `Today: ${today}`,
     `Sells: ${p.sells || '(not said)'}`, `Different because: ${p.different || '(not said)'}`, `Buyers: ${p.buyers || '(not said)'}`, `City: ${p.city || '(not said)'}`, `Tone: ${p.tone || 'friendly and plain'}`,
-    about ? `The owner wants these to be about: ${about}` : '',
+    p.always ? `The owner's standing orders, to follow in every post: ${p.always}` : '',
+    about ? `The owner asks this time, which comes first over the rest: ${about}` : '',
     `Dates coming up:\n${dates || '(none in the next month)'}`,
     `Posted or waiting already:\n${recent.map(r => `- ${r.slice(0, 120)}`).join('\n') || '(nothing)'}`,
     `Networks and their style:\n${styles}`,
@@ -130,9 +135,9 @@ export function toCards(input: unknown, now: Date): Card[] {
 /** What the browser may change: words, network and status. Pictures, videos and jobs stay as the server has them. */
 export function mergeCards(stored: Card[], sent: unknown): Card[] {
   const have = new Map(stored.map(c => [c.id, c]))
-  const next = cleanCards(sent).map(({ media: _m, job: _j, ...c }) => {
+  const next = cleanCards(sent).map(({ media: _m, photo: _p, job: _j, ...c }) => {
     const s = have.get(c.id)
-    return { ...c, ...(s?.media ? { media: s.media } : {}), ...(s?.job ? { job: s.job } : {}) }
+    return { ...c, ...(s?.media ? { media: s.media } : {}), ...(s?.photo ? { photo: s.photo } : {}), ...(s?.job ? { job: s.job } : {}) }
   })
   // A video still being made was paid for, so its card cannot be removed until it arrives.
   const kept = new Set(next.map(c => c.id))
@@ -141,3 +146,14 @@ export function mergeCards(stored: Card[], sent: unknown): Card[] {
 
 /** What is sent to the browser: a job becomes "being made". */
 export const forBrowser = (cards: Card[]): Card[] => cards.map(({ job, ...c }) => (job ? { ...c, making: true } : c))
+
+export const REWRITE_TOOL = {
+  name: 'rewritten_post',
+  description: 'The post, changed as the owner asked.',
+  input_schema: { type: 'object' as const, properties: { text: { type: 'string' }, title: { type: 'string', description: 'For reddit only.' } }, required: ['text'] },
+}
+export const rewriteSystem = (language: string) => `You change one social post the way its owner asks. Keep what they did not ask to change. Write in ${language} unless they ask for another language. ${RULES}`
+export function rewriteMessage(p: Profile | null, c: Card, instruction: string): string {
+  const n = networkById(c.network)!
+  return [`Network: ${n.label}, at most ${n.maxChars} characters: ${n.tone}`, p?.sells ? `Sells: ${p.sells}` : '', p?.always ? `Standing orders: ${p.always}` : '', `The post now:\n${c.text.slice(0, 4000)}`, `What the owner asks: ${instruction}`].filter(Boolean).join('\n')
+}

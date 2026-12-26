@@ -2,6 +2,7 @@
 import { registerPhotoOffered } from '@/lib/register/table';
 import { RegisterStart } from './RegisterStart';
 import { socialStudioOffered } from '@/lib/social/studio';
+import { openSocial } from '@/lib/social/view';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { hasSignIn } from '@/lib/has-sign-in';
 import { codeText } from '@/lib/data-mode';
@@ -4676,11 +4677,13 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             </div>
           )}
           {socialStudioOffered() && hasGeneratedFiles && (
-            <div style={{ margin: '8px 10px 0' }}>
-              <button type="button" className="wy-tap" onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'social' }))}
-                style={{ padding: '5px 12px', borderRadius: 999, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text2)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-                Social media
-              </button>
+            <div style={{ margin: '8px 10px 0', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {([['social', 'Social media'], ['competitors', 'Competitor watch']] as const).map(([view, label]) => (
+                <button key={view} type="button" className="wy-tap" onClick={() => openSocial(view)}
+                  style={{ padding: '5px 12px', borderRadius: 999, border: '1px solid var(--ide-border)', background: 'none', color: 'var(--ide-text2)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+                  {label}
+                </button>
+              ))}
             </div>
           )}
           {registerPhotoOffered() && !hasGeneratedFiles && (
