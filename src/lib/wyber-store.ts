@@ -209,6 +209,21 @@ export function addRecords(collection: string, text: string): number {
     return fresh.length
   } catch (e) { return 0 }
 }
+// Turns a spoken or typed sentence into the values of one record. The person checks them before anything is saved.
+export function readEntry(fields: string[], text: string, known?: Record<string, string[]>): Promise<{ values: Record<string, string>; unsure: string[]; error?: string }> {
+  var failed = function (error: string) { return { values: {}, unsure: [], error: error } }
+  var now = new Date()
+  var today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+  return fetch('https://wyberai.com/api/app-voice/' + appId(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: text, fields: fields, known: known || {}, today: today }),
+  }).then(function (res) {
+    return res.json().then(function (data: any) {
+      return res.ok ? { values: data.values, unsure: data.unsure } : failed(data.error || 'That did not work. Try again.')
+    })
+  }).catch(function () { return failed('No connection. Add it by hand.') })
+}
 `
 
 export const WYBER_STORE_FILES: Record<string, string> = {
