@@ -1,6 +1,8 @@
 'use client'
 import { registerPhotoOffered } from '@/lib/register/table';
 import { RegisterStart } from './RegisterStart';
+import { socialStudioOffered } from '@/lib/social/studio';
+import { openSocial } from '@/lib/social/view';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { hasSignIn } from '@/lib/has-sign-in';
 import { codeText } from '@/lib/data-mode';
@@ -4672,6 +4674,15 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                 >{s.label}</button>
                 );
               })}
+            </div>
+          )}
+          {socialStudioOffered() && hasGeneratedFiles && (
+            <div style={{ margin: '8px 10px 0', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {([['social', 'Social media'], ['competitors', 'Competitor watch']] as const).map(([view, label]) => (
+                <button key={view} type="button" className="app-btn app-sm app-secondary" onClick={() => openSocial(view)}>
+                  {label}
+                </button>
+              ))}
             </div>
           )}
           {registerPhotoOffered() && !hasGeneratedFiles && (

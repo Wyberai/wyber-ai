@@ -52,7 +52,7 @@ async function json(res: Response): Promise<Record<string, unknown>> {
 }
 
 /** Sends the command. Returns a handle to ask about later, or a plain reason it was refused. */
-export async function startVideo(p: ProviderId, key: string, model: string, prompt: string, f: Fetch = fetch): Promise<{ handle: string } | { error: string }> {
+export async function startVideo(p: ProviderId, key: string, model: string, prompt: string, f: Fetch = fetch, extra: Record<string, unknown> = {}): Promise<{ handle: string } | { error: string }> {
   if (!looksLikeModel(p, model)) return { error: 'That model name does not look right.' }
   const refuse = (res: Response, j: Record<string, unknown>) => ({ error: res.status === 401 || res.status === 403 ? 'The service refused the key. Check it and save it again.' : res.status === 402 ? 'The service says the account has no credit left.' : reasonOf(j, `The service answered ${res.status}.`) })
   if (p === 'replicate') {
@@ -62,7 +62,7 @@ export async function startVideo(p: ProviderId, key: string, model: string, prom
     return { handle: j.id }
   }
   if (p === 'fal') {
-    const res = await f(`https://queue.fal.run/${model}`, { method: 'POST', headers: { Authorization: `Key ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) })
+    const res = await f(`https://queue.fal.run/${model}`, { method: 'POST', headers: { Authorization: `Key ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...extra, prompt }) })
     const j = await json(res)
     const status = j.status_url, response = j.response_url
     if (!res.ok || typeof status !== 'string' || typeof response !== 'string' || !status.startsWith('https://queue.fal.run/') || !response.startsWith('https://queue.fal.run/')) return refuse(res, j)

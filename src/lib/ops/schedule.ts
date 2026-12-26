@@ -32,6 +32,7 @@ export const JOBS: Job[] = [
   { path: '/api/cron/app-uptime', cron: '*/30 * * * *', name: 'Published app check', what: 'Visits each published web app every 30 minutes and emails its owner (at most once a day per app) if it does not answer. Off until APP_UPTIME=on is set.', touchesCustomers: true },
   { path: '/api/cron/data-snapshots', cron: '30 2 * * *', name: 'Daily data snapshots', what: 'Takes a snapshot of the connected database for each project whose owner switched on the daily snapshot (at most 15 a run). Nothing happens for anyone who has not switched it on.', touchesCustomers: true },
   { path: '/api/cron/api-key-expiry', cron: '10 3 * * *', name: 'API key expiry warning', what: 'Tells each owner (in the bell) about an API key that is in use and expires within 7 days, once per key.', touchesCustomers: true },
+  { path: '/api/cron/competitor-watch', cron: '20 3 * * *', name: 'Competitor watch', what: 'Looks up the competitors of owners who switched on a weekly or daily watch, within the monthly credit limit they set (charged by what it used), notifies them only of new findings, and reminds them of approved posts planned for today. Off until Social Studio is switched on.', touchesCustomers: true },
 ]
 
 // ── a small cron matcher (minute hour day-of-month month day-of-week; * , - / supported) ──
