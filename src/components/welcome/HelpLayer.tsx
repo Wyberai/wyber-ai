@@ -71,7 +71,7 @@ export function HelpLayer() {
     <div data-help-layer>
       {mode === 'off' && (
         <button type="button" aria-label="What's this? Explain the buttons" onClick={() => open('help')}
-          style={{ ...box, left: 10, bottom: 10, width: 30, height: 30, padding: 0, borderRadius: '50%', cursor: 'pointer', fontWeight: 700 }}>?</button>
+          style={{ ...box, left: 2, bottom: 2, width: 28, height: 28, padding: 0, borderRadius: '50%', cursor: 'pointer', fontWeight: 700 }}>?</button>
       )}
       {mode === 'help' && (
         <>
