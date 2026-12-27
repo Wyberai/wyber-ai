@@ -35,5 +35,7 @@ describe('welcome', () => {
     expect(meaningFor('History', 'en')).toBe('Save & restore versions')
     expect(meaningFor('  Publish ', 'en')).toContain('online')
     expect(meaningFor('Something unheard of', 'en')).toBe('')
+    expect(meaningFor('Delete Salon Booking Hub', 'en')).toContain('Deletes this project')
+    expect(meaningFor('Notifications, 3 unread', 'en')).toContain('News')
   })
 })
