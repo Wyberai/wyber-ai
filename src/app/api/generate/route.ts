@@ -5665,7 +5665,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
 
     // Prepend per-request context to the user message to keep the static system byte-stable for caching
     // An exact request keeps only the person's own rules and project knowledge: no design seeds or product extras.
-    const contextPrefix = (exactRequest ? [memoryBook, knowledgeContext, userRulesPrompt(personalRules)] : perRequestParts).filter(Boolean).join('')
+    const contextPrefix = (exactRequest ? [knowledgeContext, userRulesPrompt(personalRules)] : perRequestParts).filter(Boolean).join('')
     if (contextPrefix) {
       if (Array.isArray(userContent)) {
         userContent = userContent.map(block =>

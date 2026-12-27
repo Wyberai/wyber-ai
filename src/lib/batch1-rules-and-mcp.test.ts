@@ -21,7 +21,9 @@ describe('personal rules in template builds', () => {
   // The website, web app, SaaS and mobile template builds each have their own model call.
   it('is used by every template build', () => {
     const route = fs.readFileSync('src/app/api/generate/route.ts', 'utf8')
-    expect(route.match(/system: withBuilderRules\(system, personalRules, mergedKnowledge\)/g)).toHaveLength(4)
+    expect(route.match(/system: withBuilderRules\(system, personalRules, knowledgeAndMemory\)/g)).toHaveLength(4)
+    // Project knowledge is still in there, with what is remembered.
+    expect(route).toContain("const knowledgeAndMemory = [mergedKnowledge, memoryBook.trim()]")
     expect(route).not.toMatch(/max_tokens: (8000|10000|12000), system, messages/)
     expect(route.indexOf('loadPersonalRules(user.id)')).toBeLessThan(route.indexOf('withBuilderRules(system'))
   })
