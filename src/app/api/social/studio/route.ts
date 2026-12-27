@@ -7,6 +7,7 @@ import { canEditProject } from '@/lib/project-access'
 import { rateLimitDb } from '@/lib/rate-limit-db'
 import { overAiAllowance } from '@/lib/ai-allowance'
 import { businessContext } from '@/lib/block-words'
+import { recallFor } from '@/lib/memory/book'
 import { fitTo } from '@/lib/social/networks'
 import { ESTIMATES } from '@/lib/social/pricing'
 import { askModel, charged } from '@/lib/social/spend'
@@ -76,11 +77,13 @@ export async function POST(req: NextRequest) {
   if (!(await rateLimitDb(`social-studio:${projectId}`, 40, 86_400_000)).allowed) return refuse(429, 'That is plenty for today. Come back tomorrow.')
 
   try {
+    // What they have already told us, so they need not say it again. '' while memory is off.
+    const known = action === 'rewrite' ? '' : await recallFor(admin, user.id, projectId, words(body?.about, 600) || studio.profile?.sells || 'business')
     if (action === 'profile') {
       // Setting up is on us.
       const { data: project } = await admin.from('projects').select('name, first_prompt, files').eq('id', projectId).single()
       const files = (project?.files ?? {}) as Record<string, { content?: string } | string>
-      const { input } = await askModel('social-studio', { system: PROFILE_SYSTEM, content: [businessContext(String(project?.name ?? ''), String(project?.first_prompt ?? ''), files), pageWords(files) ? `Sentences on its pages: ${pageWords(files)}` : ''].filter(Boolean).join('\n'), tool: PROFILE_TOOL })
+      const { input } = await askModel('social-studio', { system: PROFILE_SYSTEM, content: [businessContext(String(project?.name ?? ''), String(project?.first_prompt ?? ''), files), pageWords(files) ? `Sentences on its pages: ${pageWords(files)}` : '', known].filter(Boolean).join('\n'), tool: PROFILE_TOOL })
       if (!input) return refuse(502, TRY_AGAIN)
       // Only a draft: the owner reads it and saves it.
       return NextResponse.json({ profile: cleanProfile(input) })
@@ -91,7 +94,7 @@ export async function POST(req: NextRequest) {
       const done = await charged(admin, user.id, ESTIMATES.suggest, 'social-suggest', async () => {
         const { input, costUsd } = await askModel('social-studio', {
           system: suggestSystem(studio.profile!.language, studio.profile!.always), tool: SUGGEST_TOOL,
-          content: suggestMessage(studio.profile!, now.toISOString().slice(0, 10), studio.cards.slice(-12).map(c => c.text), words(body?.about, 600)),
+          content: suggestMessage(studio.profile!, now.toISOString().slice(0, 10), studio.cards.slice(-12).map(c => c.text), words(body?.about, 600)) + known,
         })
         const fresh = toCards(input, now, studio.profile!.always)
         return { value: fresh.length ? fresh : null, costUsd }

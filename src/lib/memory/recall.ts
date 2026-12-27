@@ -8,7 +8,7 @@ export const RECENT_USER_MESSAGES = 10
 
 const COMMON = new Set(('about after again also always another because before being below better build builder building button change changes click color colour could create does done down each edit every file first from have here into just like look make more most much need needs only other over page pages please same screen section should show some such take than that their them then there these they this those through under update user users want website what when where which while will with work would your app add the and for are but not you all can was has had its our out use new now get set one two way see let put fix').split(' '))
 
-const words = (text: string): Set<string> => new Set((text.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? []).filter(w => !COMMON.has(w)))
+export const words = (text: string): Set<string> => new Set((text.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? []).filter(w => !COMMON.has(w)))
 
 /**
  * Earlier requests that share at least two distinctive words with this one, newest first among equals. Only the

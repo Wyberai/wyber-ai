@@ -1,10 +1,11 @@
 import { redactDeep } from '@/lib/redact-secrets'
 import { rateLimitDb } from '@/lib/rate-limit-db'
 import { randomUUID } from 'crypto'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { fullMemoryOn, learnFrom, recallFor } from '@/lib/memory/book'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 import { pricingFactsBlock, estimateRubric } from '@/lib/pricing-facts'
 import { ASSISTANT_FACTS } from '@/lib/assistant-facts'
@@ -104,12 +105,22 @@ export async function POST(req: NextRequest) {
     // Keep only last 10 messages to avoid token limits
     const recentMessages = messages.slice(-10)
 
+    // Signed-in people only: an anonymous visitor has nothing to remember.
+    let memory = ''
+    const last = [...recentMessages].reverse().find((m: { role?: string }) => m?.role === 'user')
+    const said = typeof last?.content === 'string' ? last.content : ''
+    if (user && said && fullMemoryOn()) {
+      const db = createServiceClient()
+      memory = await recallFor(db, user.id, null, said)
+      after(() => learnFrom(db, anthropic, { userId: user.id, projectId: null, said }))
+    }
+
     const stream = await anthropic.messages.stream({
       model: CHEAP_MODEL,
       thinking: CHEAP_THINKING,
       // 400 truncated any answer with real steps in it mid-sentence.
       max_tokens: 1000,
-      system: `${SYSTEM}\n\n${ASSISTANT_FACTS}`,
+      system: `${SYSTEM}\n\n${ASSISTANT_FACTS}${memory}`,
       messages: recentMessages,
     })
 

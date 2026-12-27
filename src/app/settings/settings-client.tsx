@@ -4,6 +4,7 @@ import { INTEGRATIONS_NOTE, PROJECT_SIGNIN } from '@/lib/connection-notes'
 import { useState, useEffect } from 'react';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { DeveloperModeSetting } from '@/components/editor/ViewChoice';
+import { HelpLayer } from '@/components/welcome/HelpLayer';
 import { useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { SETTINGS_TABS, isShown } from '@/lib/view-features';
 import { createClient } from '@/lib/supabase/client';
@@ -430,6 +431,7 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
 
   return (
     <div style={S.page} className="set-page">
+      {process.env.NEXT_PUBLIC_NEW_WELCOME === 'on' && <HelpLayer />}
       {/* Sidebar */}
       <div style={S.sidebar} className="set-side">
         <a href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 32, textDecoration: 'none', color: 'inherit' }}>
@@ -501,6 +503,18 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
           <div style={S.card}>
             <DeveloperModeSetting />
           </div>
+
+          {process.env.NEXT_PUBLIC_NEW_WELCOME === 'on' && (
+            <div style={S.card}>
+              <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 2 }}>Show me around</div>
+              <div style={{ fontSize: 12, color: 'var(--app-text-3)', lineHeight: 1.5, marginBottom: 10 }}>Take the tour again, or tap any button to see what it does. The &ldquo;?&rdquo; at the bottom left does the same inside a project.</div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <a className="btn btn-primary" href="/dashboard?tour=1">Take the tour</a>
+                <a className="btn btn-ghost" href="/dashboard?help=1">Explain the buttons</a>
+                <button type="button" className="btn btn-ghost" onClick={() => window.dispatchEvent(new Event('wyber-help'))}>Explain this page</button>
+              </div>
+            </div>
+          )}
 
           {/* Language — gated to India/INR users, same signal the homepage toggle uses.
               Also behind the I18N_ENABLED kill switch while translation work is paused. */}

@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { detectDepsInFiles } from '@/lib/detect-deps';
 import { TopBar } from './TopBar';
+import { HelpLayer } from '@/components/welcome/HelpLayer';
 import { FileTree } from './FileTree';
 import { chooseViewForAccount, useViewFromAccount, useViewMode } from '@/lib/view-mode';
 import { TabBar } from './TabBar';
@@ -209,6 +210,7 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
     <div className="ide-root" style={{ flexDirection: "column" }}>
       {/* Its own error boundary, in a box that takes no layout space, so it can never break the editor. */}
       <div style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10000 }}><ErrorBoundary fallbackMessage="The protected files check stopped"><ProtectedFilesGuard /></ErrorBoundary><ErrorBoundary fallbackMessage="The change review stopped"><ChangeReview /></ErrorBoundary><ErrorBoundary fallbackMessage="The launch pack check stopped"><LaunchPackEnsurer /></ErrorBoundary></div>
+      {process.env.NEXT_PUBLIC_NEW_WELCOME === 'on' && <ErrorBoundary fallbackMessage="Help stopped"><HelpLayer /></ErrorBoundary>}
       <Suspense fallback={<div style={{ height: 48, background: 'var(--bg-base)', borderBottom: '1px solid var(--ide-border)' }} />}>
         <TopBar
           initialProfile={initialProfile}

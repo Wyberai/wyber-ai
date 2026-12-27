@@ -84,6 +84,8 @@ export const NEEDED_TABLES = [
   'marketplace_listings',
   'marketplace_purchases',
   'mcp_messages',
+  'memory_items',
+  'memory_settings',
   'mfa_recovery_codes',
   'mobile_app_records',
   'mobile_app_users',

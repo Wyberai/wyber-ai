@@ -1,4 +1,8 @@
 'use client'
+import { Questions } from '@/components/welcome/Questions'
+import { chooseViewForAccount } from '@/lib/view-mode'
+import type { Lang } from '@/lib/welcome/copy'
+import { LANG_KEY, WHO_KEY, destination, newWelcomeOn, personaFor, viewFor, type Answers } from '@/lib/welcome/plan'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -27,6 +31,8 @@ const ROUTES: Record<string, string> = { web: '/dashboard', mobile: '/dashboard?
  * to ask about the product: after their name (and an optional role) they go straight to the dashboard, where the saved
  * brief starts the first build. Otherwise it asks what they are building, as before.
  */
+const NEW_WELCOME = newWelcomeOn()
+
 export default function OnboardingPage() {
   const [step, setStep] = useState(1)
   const [name, setName] = useState('')
@@ -50,15 +56,36 @@ export default function OnboardingPage() {
     router.push(ctx ? '/dashboard' : persona === 'agency' && !skipPersona ? '/clients?welcome=1' : ROUTES[chosen] ?? '/dashboard')
   }
 
+  const welcome = async (answers: Answers, lang: Lang) => {
+    setLoading(true)
+    try { localStorage.setItem(LANG_KEY, lang); localStorage.setItem(WHO_KEY, answers.who ?? '') } catch { /* private window */ }
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) {
+      const found = personaFor(answers)
+      await supabase.from('profiles').update({ full_name: name, ...(found ? { persona: found } : {}), onboarded: true }).eq('id', user.id)
+      // Neither of these may hold anyone at the door.
+      await Promise.race([
+        Promise.allSettled([
+          fetch('/api/welcome', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers, lang }) }),
+          answers.built || answers.who ? chooseViewForAccount(viewFor(answers)) : Promise.resolve(true),
+        ]),
+        new Promise(done => setTimeout(done, 4000)),
+      ])
+    }
+    router.push(ctx ? '/dashboard?tour=1' : destination(answers))
+  }
+
   return (
     <SignalFrame bare>
       <div className="sg-wrap">
         <div className="sg-auth" style={{ gridTemplateColumns: 'minmax(0, 560px)', justifyContent: 'center' }}>
           <div className="sg-acard">
+            {!(NEW_WELCOME && step === 2) && <>
             <div style={{ display: 'flex', gap: 6, marginBottom: 22 }} aria-hidden="true">
               {Array.from({ length: total }, (_, i) => <i key={i} style={{ height: 3, flex: 1, borderRadius: 2, background: step > i ? 'var(--sg-hot)' : 'var(--sg-line)' }} />)}
             </div>
             <p className="sg-mono sg-lbl" style={{ margin: '0 0 8px' }}>Step {step} of {total}</p>
+            </>}
 
             {step === 1 && (
               <form onSubmit={e => { e.preventDefault(); if (name.trim()) setStep(2) }}>
@@ -70,7 +97,9 @@ export default function OnboardingPage() {
               </form>
             )}
 
-            {step === 2 && (
+            {step === 2 && NEW_WELCOME && <Questions busy={loading} onDone={welcome} />}
+
+            {step === 2 && !NEW_WELCOME && (
               <>
                 <h1>What describes you best?</h1>
                 <p className="sg-sub2">Optional. It helps us show the features that matter most to you first.</p>
