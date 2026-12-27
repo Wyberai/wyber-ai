@@ -4,7 +4,7 @@ import { NextRequest } from 'next/server'
 import { creditsFor } from './pricing'
 import { priceOf, mediaPrompt, priceList } from './media'
 import { cleanWatch, nextCheck, toFindings } from './competitors'
-import { cleanCards, cleanProfile, mergeCards } from './studio'
+import { cleanCards, cleanProfile, mergeCards, obey, pageWords, suggestSystem, toCards } from './studio'
 import { mediaUrlIn, promptInput } from './own-tools'
 
 const h = vi.hoisted(() => ({
@@ -90,6 +90,20 @@ describe('prices follow what things cost', () => {
     expect(prompt).toContain('comes first: on a brass plate')
     expect(prompt).toContain('always wants things: no people')
     expect(prompt).toContain('exactly as it is')
+  })
+})
+
+describe('standing orders', () => {
+  it('outrank the house style, and "no emojis" is enforced', () => {
+    expect(suggestSystem('English', 'never use emojis')).toContain('override everything above')
+    expect(obey('Fresh today 🍪\nOrder now 👩‍🍳', 'Never use emojis.')).toBe('Fresh today\nOrder now')
+    expect(obey('Fresh today 🍪', 'always mention delivery')).toContain('🍪')
+    expect(obey('100% © #1 🎉', 'no emoji please')).toBe('100% © #1')
+    expect(toCards({ posts: [{ network: 'instagram', text: 'Box 🍪' }] }, new Date(), 'no emojis')[0].text).toBe('Box')
+  })
+  it('reads the sentences on a page for the first profile, not its styling', () => {
+    const words = pageWords({ 'src/App.tsx': '<div className="flex items-center gap-2 text-sm"><p>Sourdough and buns baked every single day</p></div>' })
+    expect(words).toBe('Sourdough and buns baked every single day')
   })
 })
 
