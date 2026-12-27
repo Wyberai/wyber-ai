@@ -20,3 +20,8 @@ export function pictureNote(total: number, missing: number, reason?: PictureReas
 
 /** What the status bar says while the preview waits for pictures. */
 export const MAKING_PICTURES_LABEL = 'Making your pictures'
+
+/** While the app is on screen and pictures are still coming. */
+export function makingNote(total: number, making: number): string {
+  return `${MAKING_PICTURES_LABEL} (${total - making} of ${total} ready). They appear here as they arrive.`
+}
