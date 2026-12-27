@@ -30,6 +30,7 @@ import { trustedConnector } from '@/lib/trusted-connector'
 import { toOpenShapePrompt } from '@/lib/open-shape'
 import { loadUserRules, userRulesPrompt, withBuilderRules } from '@/lib/user-rules'
 import { isExactRequest, exactSystemPrompt } from '@/lib/exact-request'
+import { fullMemoryOn, learnFrom, recallFor } from '@/lib/memory/book'
 import { relevantEarlierRequests, earlierRequestsPrompt, originalRequest, originalRequestPrompt, skipsPersonalRules } from '@/lib/memory/recall'
 import { asksForVisualEffects, VISUAL_EFFECTS_CONTRACT } from '@/lib/visual-effects'
 import { NOT_A_RECORD_APP } from '@/lib/app-spec/choose'
@@ -5183,7 +5184,7 @@ ${code}
     // away below when Supabase turns out to be connected — trading one wasted
     // read in the Supabase-connected case for zero added latency in the much
     // more common WyberCloud-or-neither case.
-    const [supabaseResult, wyberCloudResultRaw, projectMemory, storedKnowledge, templateRefRaw, allPersonalRules, earlierRequests] = await Promise.all([
+    const [supabaseResult, wyberCloudResultRaw, projectMemory, storedKnowledge, templateRefRaw, allPersonalRules, earlierRequests, memoryBook] = await Promise.all([
       projectId ? getSupabaseContext(projectId, projectType) : Promise.resolve({ context: '', status: 'none' as SupabaseStatus }),
       projectId ? getWyberCloudContext(projectId, projectType) : Promise.resolve({ context: '', status: 'none' as SupabaseStatus }),
       projectId ? loadProjectMemory(projectId) : Promise.resolve(''),
@@ -5195,6 +5196,7 @@ ${code}
       (!hasExisting && stage !== 'plan') ? getTemplateReference(prompt) : Promise.resolve(''),
       loadPersonalRules(user.id, String(prompt ?? '')),
       stage === 'full' || stage === 'plan' ? loadEarlierRequests(projectId, prompt) : Promise.resolve([] as string[]),
+      fullMemoryOn() && !selfHeal && !isInternalPass ? recallFor(createServiceClient(), user.id, projectId ?? null, String(prompt ?? '')) : Promise.resolve(''),
     ])
     const supabaseContext = supabaseResult.context
     const supabaseStatus = supabaseResult.status
@@ -5211,6 +5213,8 @@ ${code}
     // A project can keep the person's cross-project rules out, for client work.
     const personalRules = skipsPersonalRules(mergedKnowledge) ? '' : allPersonalRules
     const templateRef = templateRefRaw
+    // For the template builds too, whose instructions take project knowledge.
+    const knowledgeAndMemory = [mergedKnowledge, memoryBook.trim()].filter(Boolean).join('\n\n')
 
     // effectiveFileContext/effectiveHasExisting are initialized above at declaration
     // site and stay equal to fileContext/hasExisting throughout. The plan stage always
@@ -5319,6 +5323,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       const first = await loadOriginalRequest(projectId)
       if (first) perRequestParts.push(originalRequestPrompt(first))
     }
+    if (memoryBook) perRequestParts.push(memoryBook)
     if (earlierRequests.length) perRequestParts.push(earlierRequestsPrompt(earlierRequests))
     if (personalRules) perRequestParts.push(userRulesPrompt(personalRules))
     if (knowledgeContext) perRequestParts.push(knowledgeContext)
@@ -5660,7 +5665,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
 
     // Prepend per-request context to the user message to keep the static system byte-stable for caching
     // An exact request keeps only the person's own rules and project knowledge: no design seeds or product extras.
-    const contextPrefix = (exactRequest ? [knowledgeContext, userRulesPrompt(personalRules)] : perRequestParts).filter(Boolean).join('')
+    const contextPrefix = (exactRequest ? [memoryBook, knowledgeContext, userRulesPrompt(personalRules)] : perRequestParts).filter(Boolean).join('')
     if (contextPrefix) {
       if (Array.isArray(userContent)) {
         userContent = userContent.map(block =>
@@ -5859,7 +5864,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                 designs: await designRegistry(),
                 checks: buildChecks,
                 writeCopy: async (system, user) => {
-                  const m = await client.messages.create({ model, max_tokens: 8000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
+                  const m = await client.messages.create({ model, max_tokens: 8000, system: withBuilderRules(system, personalRules, knowledgeAndMemory), messages: [{ role: 'user', content: user }] })
                   const text = m.content.map(b => (b.type === 'text' ? b.text : '')).join('')
                   return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
                 },
@@ -5921,7 +5926,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                 designs: await designRegistry(),
                 checkText: process.env.BUILD_CHECKS === 'on',
                 writeModel: async (system, user) => {
-                  const m = await client.messages.create({ model, max_tokens: 10000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
+                  const m = await client.messages.create({ model, max_tokens: 10000, system: withBuilderRules(system, personalRules, knowledgeAndMemory), messages: [{ role: 'user', content: user }] })
                   const text = m.content.map(b => (b.type === 'text' ? b.text : '')).join('')
                   return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
                 },
@@ -5977,7 +5982,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
           const { runSaasSpec } = await import('@/lib/saas-spec/run')
           const SAAS_SPEC_TIMEOUT_MS = Number(process.env.SAAS_SPEC_TIMEOUT_MS) || 240000
           const saasResult = await runStage('saas-spec', async () => runSaasSpec({ prompt, seed: String(projectId ?? buildId ?? prompt), designs: await designRegistry(), checks: process.env.BUILD_CHECKS === 'on' ? { review: (await import('@/lib/understand/model-call')).cheapModelCall(client) } : undefined }, async (system, user) => {
-              const m = await client.messages.create({ model, max_tokens: 12000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
+              const m = await client.messages.create({ model, max_tokens: 12000, system: withBuilderRules(system, personalRules, knowledgeAndMemory), messages: [{ role: 'user', content: user }] })
               return { text: m.content.map(b => (b.type === 'text' ? b.text : '')).join(''), inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
             }), { legacyTimeoutMs: SAAS_SPEC_TIMEOUT_MS, isOk: r => r.ok, whyNot: r => (r.ok ? '' : r.reason.slice(0, 160)), onTrace: traceStage })
           totalInputTokens += saasResult.usage.inputTokens
@@ -6029,7 +6034,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                 checkText: process.env.BUILD_CHECKS === 'on',
                 designs: await designRegistry(),
                 writeModel: async (system, user) => {
-                  const m = await client.messages.create({ model, max_tokens: 10000, system: withBuilderRules(system, personalRules, mergedKnowledge), messages: [{ role: 'user', content: user }] })
+                  const m = await client.messages.create({ model, max_tokens: 10000, system: withBuilderRules(system, personalRules, knowledgeAndMemory), messages: [{ role: 'user', content: user }] })
                   const text = m.content.map(b => (b.type === 'text' ? b.text : '')).join('')
                   return { text, inputTokens: m.usage.input_tokens ?? 0, outputTokens: m.usage.output_tokens ?? 0 }
                 },
@@ -7029,6 +7034,13 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     // latency to the build. Skipped for plan/self-heal passes and turns that
     // didn't actually produce a real change — feeding a hallucinated "Built: X"
     // narrative into durable memory would make future turns build on the lie.
+    // What they said is worth remembering even when the build itself did not work out.
+    after(async () => {
+      if (selfHeal || isInternalPass || !fullMemoryOn()) return
+      const did = generatedText.replace(/<(file|edit)[\s\S]*?<\/\1>/g, '').replace(/\s+/g, ' ').trim()
+      await learnFrom(createServiceClient(), client, { userId: user.id, projectId: projectId ?? null, said: String(prompt ?? ''), did: generationSucceeded(generatedText, stage) ? did : '' })
+    })
+
     after(async () => {
       if (!generationSucceeded(generatedText, stage) || selfHeal || stage === 'plan' || !projectId) return
       await Promise.all([
