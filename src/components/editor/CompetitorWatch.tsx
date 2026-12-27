@@ -3,6 +3,7 @@
 // to answer it with a post or a change to the app.
 import { useCallback, useEffect, useState } from 'react'
 import { MAX_COMPETITORS, type Competitor, type Watch } from '@/lib/social/competitors'
+import { refreshCredits } from './refresh-credits'
 import { askChat } from './ReadinessPanel'
 import { about, box, choice, field, main, note, row, small } from './social-ui'
 
@@ -22,6 +23,7 @@ export function CompetitorWatch({ projectId, onPost }: { projectId: string; onPo
     try {
       const res = await fetch('/api/social/competitors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, ...body }) })
       const d = await res.json().catch(() => ({}))
+      if (body.action === 'research') refreshCredits()
       if (res.ok) { setProblem(''); return d as View }
       setProblem(String(d.error || 'Could not do that just now.'))
     } catch { setProblem('Could not reach us. Check your connection.') }

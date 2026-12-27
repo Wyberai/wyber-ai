@@ -103,8 +103,11 @@ export const SUGGEST_TOOL = {
   },
 }
 
-export function suggestSystem(language: string): string {
-  return `You plan the next three social posts for a small business. The three must be clearly different from each other: for example one tied to a coming date (only one of the dates listed, and only if it suits the business), one about the product or how the work is done, and one that asks or invites customers. Do not repeat what was posted recently. Write the post text in ${language}. ${RULES}`
+/** The owner's standing orders outrank our own house style and each network's usual style. */
+const orders = (always: string) => (always ? ` The owner's standing orders override everything above, including each network's usual style and the emoji allowance: ${always}` : '')
+
+export function suggestSystem(language: string, always = ''): string {
+  return `You plan the next social posts for a small business: three, unless the owner asks this time for one or two, then exactly that many. They must be clearly different from each other: for example one tied to a coming date (only one of the dates listed, and only if it suits the business), one about the product or how the work is done, and one that asks or invites customers. Do not repeat what was posted recently. Write the post text in ${language}. ${RULES}${orders(always)}`
 }
 
 export function suggestMessage(p: Profile, today: string, recent: string[], about: string): string {
@@ -121,14 +124,20 @@ export function suggestMessage(p: Profile, today: string, recent: string[], abou
   ].filter(Boolean).join('\n')
 }
 
-/** The model's three posts as cards, cut to each network's limit. */
-export function toCards(input: unknown, now: Date): Card[] {
+const NO_EMOJI = /\b(no|never|without|don'?t|do not|avoid)\b[^.;\n]{0,30}\bemojis?\b/i
+export function obey(text: string, always: string): string {
+  if (!NO_EMOJI.test(always)) return text
+  return text.replace(/[ \t]*(?![0-9#*©®™])\p{Extended_Pictographic}[\p{Emoji_Modifier}\uFE0F\u200D\p{Extended_Pictographic}]*/gu, '').replace(/^[ \t]+/gm, '').trim()
+}
+
+/** The model's posts as cards, cut to each network's limit. */
+export function toCards(input: unknown, now: Date, always = ''): Card[] {
   const posts = (input as { posts?: unknown })?.posts
   if (!Array.isArray(posts)) return []
   return cleanCards(posts.slice(0, 3).map((p, i) => {
     const r = (p && typeof p === 'object' ? p : {}) as Record<string, unknown>
     const network = networkById(String(r.network))?.id
-    return { id: `${now.getTime().toString(36)}-${i}`, status: 'suggested', network, text: network && typeof r.text === 'string' ? fitTo(network, r.text) : '', title: r.title, reason: r.reason, at: now.toISOString() }
+    return { id: `${now.getTime().toString(36)}-${i}`, status: 'suggested', network, text: network && typeof r.text === 'string' ? fitTo(network, obey(r.text, always)) : '', title: r.title, reason: r.reason, at: now.toISOString() }
   }))
 }
 
@@ -147,12 +156,27 @@ export function mergeCards(stored: Card[], sent: unknown): Card[] {
 /** What is sent to the browser: a job becomes "being made". */
 export const forBrowser = (cards: Card[]): Card[] => cards.map(({ job, ...c }) => (job ? { ...c, making: true } : c))
 
+/** Words a visitor would read in the app's own pages, for a first draft of the profile when nothing else says what it sells. */
+export function pageWords(files: Record<string, { content?: string } | string>): string {
+  const seen = new Set<string>()
+  for (const [path, file] of Object.entries(files)) {
+    if (!/\.(tsx|jsx|ts|html)$/.test(path) || /\.test\.|components\/ui\//.test(path)) continue
+    const code = typeof file === 'string' ? file : file?.content ?? ''
+    for (const m of code.matchAll(/>\s*([^<>{}=;]{20,240}?)\s*<|"([^"\n<>{}=;\/:]{20,240})"|'([^'\n<>{}=;\/:]{20,240})'/g)) {
+      const words = (m[1] ?? m[2] ?? m[3]).replace(/\s+/g, ' ').trim()
+      // Sentences, not lists of style names.
+      if (words.split(' ').length >= 4 && !/\b[a-z]+-[a-z0-9\[]+\b.*\b[a-z]+-[a-z0-9\[]+\b/.test(words)) seen.add(words)
+    }
+  }
+  return [...seen].join(' | ').slice(0, 2500)
+}
+
 export const REWRITE_TOOL = {
   name: 'rewritten_post',
   description: 'The post, changed as the owner asked.',
   input_schema: { type: 'object' as const, properties: { text: { type: 'string' }, title: { type: 'string', description: 'For reddit only.' } }, required: ['text'] },
 }
-export const rewriteSystem = (language: string) => `You change one social post the way its owner asks. Keep what they did not ask to change. Write in ${language} unless they ask for another language. ${RULES}`
+export const rewriteSystem = (language: string, always = '') => `You change one social post the way its owner asks. Keep what they did not ask to change. Write in ${language} unless they ask for another language. ${RULES}${orders(always)}`
 export function rewriteMessage(p: Profile | null, c: Card, instruction: string): string {
   const n = networkById(c.network)!
   return [`Network: ${n.label}, at most ${n.maxChars} characters: ${n.tone}`, p?.sells ? `Sells: ${p.sells}` : '', p?.always ? `Standing orders: ${p.always}` : '', `The post now:\n${c.text.slice(0, 4000)}`, `What the owner asks: ${instruction}`].filter(Boolean).join('\n')
