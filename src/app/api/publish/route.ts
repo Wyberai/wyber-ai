@@ -182,15 +182,19 @@ export async function POST(req: NextRequest) {
       const { data: publishProfile } = await admin.from('profiles').select('plan').eq('id', user.id).single()
       const quality = buildImageQuality(publishProfile?.plan)
       let generated = 0
+      // Charged only once the pictures are saved to the project; no new one is started late in the run.
+      let toCharge = 0
+      const picturesFrom = Date.now()
       for (const d of directives) {
         let url: string | null = null
+        if (Date.now() - picturesFrom > 150_000) break
         try {
           const result = await generateAndPersistImage(admin, d.prompt, d.ratio, projectId, { quality })
           url = result.url
           // First real generation for this project is free; every one after
           // is 1 credit (billBuildImage) — a cache hit (wasGenerated: false)
           // never bills, matching the idempotent-reuse guarantee above.
-          if (result.wasGenerated) await billBuildImage(admin, user.id, projectId)
+          if (result.wasGenerated && url) toCharge++
         } catch (e) { console.error('[publish] image generation threw:', d.prompt.slice(0, 60), e) }
         // Success → substitute the permanent URL and persist it (re-publishing
         // won't regenerate). FAILURE → leave the token in the saved source:
@@ -204,6 +208,7 @@ export async function POST(req: NextRequest) {
       if (generated > 0) {
         try { await admin.from('projects').update({ files: projectFiles }).eq('id', projectId) } catch { /* non-critical */ }
       }
+      for (let i = 0; i < toCharge; i++) await billBuildImage(admin, user.id, projectId)
     }
 
     // RLS + WyberCloud gates: CACHE results to avoid re-scanning on every publish.
