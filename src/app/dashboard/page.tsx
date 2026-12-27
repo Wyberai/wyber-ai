@@ -1,6 +1,7 @@
 import { DashboardClient } from '@/components/dashboard/DashboardClient';
 import { getProvider } from '@/lib/domains';
 import { OnboardingTour } from '@/components/shared/OnboardingTour';
+import { HelpLayer } from '@/components/welcome/HelpLayer';
 import { createClient, createAdminClient, createServiceClient } from '@/lib/supabase/server';
 import { sendWelcomeEmail, sendAdminSignupAlert } from '@/lib/email';
 import { claimDemos } from '@/lib/gtm/claim';
@@ -120,7 +121,7 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <OnboardingTour isNewUser={isNewUser} />
+      {process.env.NEXT_PUBLIC_NEW_WELCOME === 'on' ? <HelpLayer /> : <OnboardingTour isNewUser={isNewUser} />}
       <DashboardClient profile={profile} projects={projects ?? []} securityByProject={securityByProject} domainsEnabled={getProvider() !== null} />
     </>
   );

@@ -3,8 +3,8 @@ import { randomUUID } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
-// Speech-to-text for the anonymous voice chatbot — English only for now (see
-// [[voice-chatbot-scope]]). Uses OpenAI Whisper directly since OPENAI_API_KEY
+// Speech-to-text for the anonymous voice chatbot — English unless the caller
+// names another language. Uses OpenAI Whisper directly since OPENAI_API_KEY
 // is already configured (no new provider needed for English). Mirrors
 // /api/chat's cookie-based anon rate limiting — same ANON_COOKIE, so a
 // visitor's voice turns and text turns share one limit bucket, not two.
@@ -46,7 +46,8 @@ export async function POST(req: NextRequest) {
     const whisperForm = new FormData()
     whisperForm.append('file', audio, 'audio.webm')
     whisperForm.append('model', 'whisper-1')
-    whisperForm.append('language', 'en')
+    const asked = String(formData.get('language') ?? '')
+    whisperForm.append('language', ['en', 'hi', 'kn', 'ar'].includes(asked) ? asked : 'en')
 
     const res = await fetch('https://api.openai.com/v1/audio/transcriptions', {
       method: 'POST',
