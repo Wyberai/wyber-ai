@@ -44,6 +44,15 @@ export async function proxy(request: NextRequest) {
       }
     }
   }
+  // The inventory demo (and its API) is the owner's alone: it was public, in an old design, with its access code in the source.
+  // Unlock a browser with /api/owner-preview?key=…; everyone else gets the normal "not found" page.
+  if (/^\/(app|api)\/inventory(\/|$)/i.test(rawPath) && !(await isOwnerToken(request.cookies.get(OWNER_COOKIE)?.value))) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/not-available'
+    url.search = ''
+    return NextResponse.rewrite(url, { status: 404 })
+  }
+
   // Locale-prefixed public pages (app/[locale]/vs/..., .../blog/..., etc.) must
   // pass the SAME public-path allowlist below as their English /vs/... siblings —
   // otherwise /hi/vs/lovable doesn't match startsWith('/vs') and falls through
@@ -135,8 +144,6 @@ export async function proxy(request: NextRequest) {
     path.startsWith('/try/') ||
     // A sign-up email from a customer's app lands here: that person has no account with us.
     path === '/email-confirmed' ||
-    // Inventory intelligence demo — live under /app/inventory, public for customer demos.
-    path.startsWith('/app/inventory') ||
     path.startsWith('/complexity-guide') ||
     path.startsWith('/learn') ||
     path.startsWith('/coming-soon') ||

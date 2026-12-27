@@ -9,6 +9,8 @@ import {
 import { LIFECYCLE_STEPS, LIFECYCLE_WINDOW_DAYS, LIFECYCLE_MIN_GAP_DAYS, nextLifecycleStep, sendLifecycleEmail } from '@/lib/email/lifecycle'
 import type { Currency } from '@/lib/currency'
 import { userCurrency } from '@/lib/user-currency'
+import { SuppressedRecipientError } from '@/lib/email/transport'
+import { sendPool } from '@/lib/email/send-pool'
 
 function planLabelFromKey(key: string): string {
   if (key.startsWith('topup_')) return `${key.replace('topup_', '')} credits`
@@ -53,25 +55,50 @@ export async function GET(req: NextRequest) {
   const results = {
     creditsDrip: 0, gettingStarted: 0, publishNudge: 0,
     quickStart: 0, nextStep: 0, socialProof: 0, lifecycle: 0, referralNudge: 0,
-    earlyCreditWarn: 0, checkoutAbandoned: 0, winBack: 0, breakup: 0, unusedCredits: 0, errors: 0,
+    earlyCreditWarn: 0, checkoutAbandoned: 0, winBack: 0, breakup: 0, unusedCredits: 0, errors: 0, suppressed: 0,
   }
 
   // Load prior sends once; keyed lookups below. If the tracking table doesn't
   // exist yet (migration 20260703110000 pending), bail — a drip with no send
   // tracking would mean daily emails to everyone matching the filters.
-  const { data: eventRows, error: evErr } = await admin.from('email_events').select('user_id, kind, sent_count, last_sent_at')
+  const eventRows: EventRow[] = []
+  let evErr: { message: string } | null = null
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin.from('email_events').select('user_id, kind, sent_count, last_sent_at')
+      .order('user_id').order('kind').range(from, from + 999)
+    if (error) { evErr = error; break }
+    eventRows.push(...((data ?? []) as EventRow[]))
+    if ((data?.length ?? 0) < 1000) break
+  }
   if (evErr) {
     console.error('[email-drip] email_events unavailable — apply migration 20260703110000 first:', evErr.message)
     return NextResponse.json({ skipped: true, reason: 'email_events table unavailable' }, { status: 200 })
   }
   const events = new Map<string, EventRow>()
-  for (const r of (eventRows ?? []) as EventRow[]) events.set(`${r.user_id}:${r.kind}`, r)
+  for (const r of eventRows) events.set(`${r.user_id}:${r.kind}`, r)
 
-  const markSent = async (userId: string, kind: string) => {
-    const prev = events.get(`${userId}:${kind}`)
+  // Each send takes several seconds, so they run a few at a time, and the run stops itself before the function's limit (it used to
+  // send one by one and was cut off every day). Whoever is left is picked up by the next run.
+  const pool = sendPool({ concurrency: 6, deadline: now + 240_000 })
+
+  /** Count and remember it at once, so later blocks in this run see it; write it down only once it has really gone. */
+  const queue = async (userId: string, kind: string, counter: keyof typeof results, send: () => Promise<unknown>) => {
+    const key = `${userId}:${kind}`
+    const prev = events.get(key)
     const row = { user_id: userId, kind, sent_count: (prev?.sent_count ?? 0) + 1, last_sent_at: new Date().toISOString() }
-    await admin.from('email_events').upsert(row)
-    events.set(`${userId}:${kind}`, row) // so later blocks in this run see it (e.g. the lifecycle gap rule)
+    events.set(key, row)
+    results[counter]++
+    await pool.add(async () => {
+      try {
+        await send()
+        await admin.from('email_events').upsert(row)
+      } catch (e) {
+        results[counter]--
+        // An address that can never be sent to is written down so it is not tried again every day.
+        if (e instanceof SuppressedRecipientError) { results.suppressed++; await admin.from('email_events').upsert(row) }
+        else results.errors++
+      }
+    })
   }
 
   try {
@@ -84,16 +111,13 @@ export async function GET(req: NextRequest) {
       .eq('email_opt_out', false)
       .limit(500)
     for (const u of broke ?? []) {
-      if (results.creditsDrip >= BATCH) break
+      if (results.creditsDrip >= BATCH || pool.late()) break
       if (!u.email) continue
       const ev = events.get(`${u.id}:credits-drip`)
       if (ev && ev.sent_count >= DRIP_MAX_SENDS) continue
       if (ev?.last_sent_at && ev.last_sent_at > dueBefore) continue
-      try {
-        await sendCreditsExhaustedEmail(u.email, (ev?.sent_count ?? 0) + 1, unsubscribeUrl(u.email), await userCurrency(admin, u.id))
-        await markSent(u.id, 'credits-drip')
-        results.creditsDrip++
-      } catch { results.errors++ }
+      const currency = await userCurrency(admin, u.id)
+      await queue(u.id, 'credits-drip', 'creditsDrip', () => sendCreditsExhaustedEmail(u.email, (ev?.sent_count ?? 0) + 1, unsubscribeUrl(u.email), currency))
     }
 
     // ── 2a. Quick-start nudge (4–28h old, never generated an app) — touch 1 ─
@@ -111,16 +135,12 @@ export async function GET(req: NextRequest) {
       .eq('email_opt_out', false)
       .limit(300)
     for (const u of brandNew ?? []) {
-      if (results.quickStart >= BATCH) break
+      if (results.quickStart >= BATCH || pool.late()) break
       if (!u.email) continue
       if (events.get(`${u.id}:quick-start`)) continue // once, ever
       const { count } = await admin.from('projects').select('id', { count: 'exact', head: true }).eq('user_id', u.id)
       if ((count ?? 0) > 0) continue
-      try {
-        await sendQuickStartNudgeEmail(u.email, (u.full_name as string | null)?.split(' ')[0] || u.email.split('@')[0], unsubscribeUrl(u.email))
-        await markSent(u.id, 'quick-start')
-        results.quickStart++
-      } catch { results.errors++ }
+      await queue(u.id, 'quick-start', 'quickStart', () => sendQuickStartNudgeEmail(u.email, (u.full_name as string | null)?.split(' ')[0] || u.email.split('@')[0], unsubscribeUrl(u.email)))
     }
 
     // ── 2a2. Next-step nurture (already had their first build, day after) ──
@@ -133,7 +153,7 @@ export async function GET(req: NextRequest) {
       .eq('email_opt_out', false)
       .limit(300)
     for (const u of firstBuilders ?? []) {
-      if (results.nextStep >= BATCH) break
+      if (results.nextStep >= BATCH || pool.late()) break
       if (!u.email) continue
       if (events.get(`${u.id}:next-step`)) continue // once, ever
       const { data: latestProject } = await admin
@@ -144,11 +164,7 @@ export async function GET(req: NextRequest) {
         .limit(1)
         .maybeSingle()
       if (!latestProject) continue
-      try {
-        await sendNextStepNurtureEmail(u.email, (u.full_name as string | null)?.split(' ')[0] || u.email.split('@')[0], latestProject.name || 'Your app', latestProject.id)
-        await markSent(u.id, 'next-step')
-        results.nextStep++
-      } catch { results.errors++ }
+      await queue(u.id, 'next-step', 'nextStep', () => sendNextStepNurtureEmail(u.email, (u.full_name as string | null)?.split(' ')[0] || u.email.split('@')[0], latestProject.name || 'Your app', latestProject.id))
     }
 
     // ── 2b. Getting-started nudge (3–14 days old, never generated an app) — touch 2
@@ -162,7 +178,7 @@ export async function GET(req: NextRequest) {
       .eq('email_opt_out', false)
       .limit(300)
     for (const u of fresh ?? []) {
-      if (results.gettingStarted >= BATCH) break
+      if (results.gettingStarted >= BATCH || pool.late()) break
       if (!u.email) continue
       if (events.get(`${u.id}:getting-started`)) continue // once, ever
       const { count } = await admin
@@ -170,11 +186,7 @@ export async function GET(req: NextRequest) {
         .select('id', { count: 'exact', head: true })
         .eq('user_id', u.id)
       if ((count ?? 0) > 0) continue
-      try {
-        await sendGettingStartedNudgeEmail(u.email, (u.full_name as string | null)?.split(' ')[0] || u.email.split('@')[0], unsubscribeUrl(u.email))
-        await markSent(u.id, 'getting-started')
-        results.gettingStarted++
-      } catch { results.errors++ }
+      await queue(u.id, 'getting-started', 'gettingStarted', () => sendGettingStartedNudgeEmail(u.email, (u.full_name as string | null)?.split(' ')[0] || u.email.split('@')[0], unsubscribeUrl(u.email)))
     }
 
     // ── 2c. Social proof (3–4 days old, HAS built something already) ───────
@@ -187,16 +199,12 @@ export async function GET(req: NextRequest) {
       .eq('email_opt_out', false)
       .limit(300)
     for (const u of withProject ?? []) {
-      if (results.socialProof >= BATCH) break
+      if (results.socialProof >= BATCH || pool.late()) break
       if (!u.email) continue
       if (events.get(`${u.id}:social-proof`)) continue
       const { count } = await admin.from('projects').select('id', { count: 'exact', head: true }).eq('user_id', u.id)
       if ((count ?? 0) === 0) continue // this is the getting-started audience instead
-      try {
-        await sendSocialProofEmail(u.email, (u.full_name as string | null)?.split(' ')[0] || u.email.split('@')[0])
-        await markSent(u.id, 'social-proof')
-        results.socialProof++
-      } catch { results.errors++ }
+      await queue(u.id, 'social-proof', 'socialProof', () => sendSocialProofEmail(u.email, (u.full_name as string | null)?.split(' ')[0] || u.email.split('@')[0]))
     }
 
     // ── 2d. Lifecycle sequence (day 8 → ~day 80, everyone, one email per run) ─
@@ -220,7 +228,7 @@ export async function GET(req: NextRequest) {
       .eq('email_opt_out', false)
       .limit(1000)
     for (const u of seqUsers ?? []) {
-      if (results.lifecycle >= BATCH) break
+      if (results.lifecycle >= BATCH || pool.late()) break
       if (!u.email) continue
       if ((lastAnyEmail.get(u.id) ?? '') > gapCutoff) continue
       const sentIds = new Set<string>()
@@ -233,11 +241,7 @@ export async function GET(req: NextRequest) {
         hasBuilt: (count ?? 0) > 0,
       })
       if (!step) continue
-      try {
-        await sendLifecycleEmail(u.email, (u.full_name as string | null)?.split(' ')[0] || u.email.split('@')[0], step)
-        await markSent(u.id, `seq-${step.id}`)
-        results.lifecycle++
-      } catch { results.errors++ }
+      await queue(u.id, `seq-${step.id}`, 'lifecycle', () => sendLifecycleEmail(u.email, (u.full_name as string | null)?.split(' ')[0] || u.email.split('@')[0], step))
     }
 
     // ── 2e. Referral nudge (5+ days old, real engagement: 2+ projects or 1 published)
@@ -248,17 +252,13 @@ export async function GET(req: NextRequest) {
       .eq('email_opt_out', false)
       .limit(300)
     for (const u of engaged ?? []) {
-      if (results.referralNudge >= BATCH) break
+      if (results.referralNudge >= BATCH || pool.late()) break
       if (!u.email || !u.referral_code) continue
       if (events.get(`${u.id}:referral-nudge`)) continue
       const { count: projectCount } = await admin.from('projects').select('id', { count: 'exact', head: true }).eq('user_id', u.id)
       const { count: liveCount } = await admin.from('projects').select('id', { count: 'exact', head: true }).eq('user_id', u.id).eq('is_public', true)
       if ((projectCount ?? 0) < 2 && (liveCount ?? 0) < 1) continue
-      try {
-        await sendReferralNudgeEmail(u.email, (u.full_name as string | null)?.split(' ')[0] || u.email.split('@')[0], u.referral_code)
-        await markSent(u.id, 'referral-nudge')
-        results.referralNudge++
-      } catch { results.errors++ }
+      await queue(u.id, 'referral-nudge', 'referralNudge', () => sendReferralNudgeEmail(u.email, (u.full_name as string | null)?.split(' ')[0] || u.email.split('@')[0], u.referral_code))
     }
 
     // ── 3. Publish nudge (has a 3+ day-old project, nothing published) ─────
@@ -274,7 +274,7 @@ export async function GET(req: NextRequest) {
       .limit(300)
     const seenOwner = new Set<string>()
     for (const proj of unpublished ?? []) {
-      if (results.publishNudge >= BATCH) break
+      if (results.publishNudge >= BATCH || pool.late()) break
       if (seenOwner.has(proj.user_id)) continue
       seenOwner.add(proj.user_id)
       const ev = events.get(`${proj.user_id}:publish-nudge`)
@@ -293,11 +293,7 @@ export async function GET(req: NextRequest) {
         .eq('id', proj.user_id)
         .single()
       if (!owner?.email || owner.email_opt_out) continue
-      try {
-        await sendPublishNudgeEmail(owner.email, proj.name || 'Your app', proj.id, unsubscribeUrl(owner.email), (ev?.sent_count ?? 0) + 1)
-        await markSent(proj.user_id, 'publish-nudge')
-        results.publishNudge++
-      } catch { results.errors++ }
+      await queue(proj.user_id, 'publish-nudge', 'publishNudge', () => sendPublishNudgeEmail(owner.email, proj.name || 'Your app', proj.id, unsubscribeUrl(owner.email), (ev?.sent_count ?? 0) + 1))
     }
 
     // ── 4. Early credit warning (free plan, 21–50 credits — before credit-low) ─
@@ -310,7 +306,7 @@ export async function GET(req: NextRequest) {
       .eq('email_opt_out', false)
       .limit(300)
     for (const u of gettingLow ?? []) {
-      if (results.earlyCreditWarn >= BATCH) break
+      if (results.earlyCreditWarn >= BATCH || pool.late()) break
       if (!u.email) continue
       if (events.get(`${u.id}:early-credit-warn`)) continue // once, ever
       // Only warn users who have actually built something — fresh signups start
@@ -321,11 +317,7 @@ export async function GET(req: NextRequest) {
       // worth revisiting since LOW=20 now fires after using just 10 of 30 credits.
       const { count: builtCount } = await admin.from('projects').select('id', { count: 'exact', head: true }).eq('user_id', u.id)
       if ((builtCount ?? 0) === 0) continue
-      try {
-        await sendEarlyCreditWarningEmail(u.email, u.credits)
-        await markSent(u.id, 'early-credit-warn')
-        results.earlyCreditWarn++
-      } catch { results.errors++ }
+      await queue(u.id, 'early-credit-warn', 'earlyCreditWarn', () => sendEarlyCreditWarningEmail(u.email, u.credits))
     }
 
     // ── 4b. Checkout abandoned (1–72h ago, never converted) ──────────────────
@@ -344,7 +336,7 @@ export async function GET(req: NextRequest) {
       .limit(300)
     const seenCheckoutOwner = new Set<string>()
     for (const attempt of (abandoned ?? []) as { id: string; user_id: string; plan_key: string; currency: string }[]) {
-      if (results.checkoutAbandoned >= BATCH) break
+      if (results.checkoutAbandoned >= BATCH || pool.late()) break
       if (seenCheckoutOwner.has(attempt.user_id)) continue
       seenCheckoutOwner.add(attempt.user_id)
       if (events.get(`${attempt.user_id}:checkout-abandoned`)) continue // once, ever
@@ -356,11 +348,7 @@ export async function GET(req: NextRequest) {
       if (!owner?.email || owner.email_opt_out) continue
       // Already upgraded some other way (e.g. a different completed checkout) — skip.
       if (owner.plan && owner.plan !== 'free' && !attempt.plan_key.startsWith('topup_')) continue
-      try {
-        await sendCheckoutAbandonedEmail(owner.email, planLabelFromKey(attempt.plan_key), (attempt.currency as Currency) || 'USD')
-        await markSent(attempt.user_id, 'checkout-abandoned')
-        results.checkoutAbandoned++
-      } catch { results.errors++ }
+      await queue(attempt.user_id, 'checkout-abandoned', 'checkoutAbandoned', () => sendCheckoutAbandonedEmail(owner.email, planLabelFromKey(attempt.plan_key), (attempt.currency as Currency) || 'USD'))
     }
 
     // ── 4c. Unused credits (3–10 days old, 0 builds, credits ≥ 45) ───────────
@@ -378,17 +366,13 @@ export async function GET(req: NextRequest) {
       .eq('email_opt_out', false)
       .limit(300)
     for (const u of idleSignups ?? []) {
-      if (results.unusedCredits >= BATCH) break
+      if (results.unusedCredits >= BATCH || pool.late()) break
       if (!u.email) continue
       if (events.get(`${u.id}:unused-credits`)) continue // once, ever
       const { count: builtCount } = await admin.from('projects').select('id', { count: 'exact', head: true }).eq('user_id', u.id)
       if ((builtCount ?? 0) > 0) continue // they built something — not this cohort
-      try {
-        const cur = await userCurrency(admin, u.id)
-        await sendUnusedCreditsEmail(u.email, (u.full_name as string | null)?.split(' ')[0] || u.email.split('@')[0], u.credits, unsubscribeUrl(u.email), cur)
-        await markSent(u.id, 'unused-credits')
-        results.unusedCredits++
-      } catch { results.errors++ }
+      const cur = await userCurrency(admin, u.id)
+      await queue(u.id, 'unused-credits', 'unusedCredits', () => sendUnusedCreditsEmail(u.email, (u.full_name as string | null)?.split(' ')[0] || u.email.split('@')[0], u.credits, unsubscribeUrl(u.email), cur))
     }
 
     // ── 5. Win-back (14–30 days since last project update, credits still unused)
@@ -403,7 +387,7 @@ export async function GET(req: NextRequest) {
       .limit(500)
     const seenDormantOwner = new Set<string>()
     for (const proj of dormant ?? []) {
-      if (results.winBack >= BATCH) break
+      if (results.winBack >= BATCH || pool.late()) break
       if (seenDormantOwner.has(proj.user_id)) continue
       seenDormantOwner.add(proj.user_id)
       if (events.get(`${proj.user_id}:win-back`)) continue // once, ever
@@ -420,18 +404,14 @@ export async function GET(req: NextRequest) {
         .eq('id', proj.user_id)
         .single()
       if (!owner?.email || owner.email_opt_out || (owner.credits ?? 0) <= 0) continue
-      try {
-        await sendWinBackEmail(owner.email, (owner.full_name as string | null)?.split(' ')[0] || owner.email.split('@')[0], owner.credits, unsubscribeUrl(owner.email))
-        await markSent(proj.user_id, 'win-back')
-        results.winBack++
-      } catch { results.errors++ }
+      await queue(proj.user_id, 'win-back', 'winBack', () => sendWinBackEmail(owner.email, (owner.full_name as string | null)?.split(' ')[0] || owner.email.split('@')[0], owner.credits, unsubscribeUrl(owner.email)))
     }
 
     // ── 6. Breakup (already got win-back, 45+ days since signup, still silent) ─
     const fortyFiveDaysAgo = new Date(now - 45 * 24 * 3600_000).toISOString()
-    const winBackSent = (eventRows ?? []).filter((r: EventRow) => r.kind === 'win-back')
+    const winBackSent = eventRows.filter((r: EventRow) => r.kind === 'win-back')
     for (const wb of winBackSent) {
-      if (results.breakup >= BATCH) break
+      if (results.breakup >= BATCH || pool.late()) break
       if (events.get(`${wb.user_id}:breakup`)) continue // once, ever
       if (!wb.last_sent_at || wb.last_sent_at > fortyFiveDaysAgo) continue // win-back itself must be 45+ days old
       const { data: owner } = await admin
@@ -446,17 +426,16 @@ export async function GET(req: NextRequest) {
         .eq('user_id', wb.user_id)
         .gt('updated_at', fourteenDaysAgo)
       if ((recentCount ?? 0) > 0) continue // they came back — no breakup needed
-      try {
-        await sendBreakupEmail(owner.email, (owner.full_name as string | null)?.split(' ')[0] || owner.email.split('@')[0], unsubscribeUrl(owner.email))
-        await markSent(wb.user_id, 'breakup')
-        results.breakup++
-      } catch { results.errors++ }
+      await queue(wb.user_id, 'breakup', 'breakup', () => sendBreakupEmail(owner.email, (owner.full_name as string | null)?.split(' ')[0] || owner.email.split('@')[0], unsubscribeUrl(owner.email)))
     }
+    await pool.done()
   } catch (err) {
+    await pool.done()
     console.error('[email-drip] run failed:', String(err))
     return NextResponse.json({ ...results, error: String(err) }, { status: 500 })
   }
 
-  console.log('[email-drip]', JSON.stringify({ ...results, unusedCredits: results.unusedCredits }))
-  return NextResponse.json(results)
+  const summary = { ...results, stoppedEarly: pool.late() }
+  console.log('[email-drip]', JSON.stringify(summary))
+  return NextResponse.json(summary)
 }

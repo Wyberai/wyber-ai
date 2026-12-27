@@ -106,3 +106,32 @@ describe('sendEmail fallback', () => {
     expect(calls.filter(c => c.url.includes('api.resend.com'))).toHaveLength(1)
   })
 })
+
+describe('a suppressed address', () => {
+  const refusal = (why: string) => () => new Response(JSON.stringify({ error: `x@y.com is on the suppression list (${why}) and cannot be sent to.` }), { status: 403 })
+  beforeEach(() => {
+    process.env.CONTINUUM_API_KEY = 'ck_test'
+    process.env.RESEND_API_KEY = 're_test'
+    delete process.env.EMAIL_FALLBACK_DISABLED
+    delete process.env.ALERT_WEBHOOK_URL
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
+
+  it('is not sent to by the backup route when it bounced or complained', async () => {
+    for (const why of ['hard_bounce', 'complaint']) {
+      mockFetch({ continuum: refusal(why) })
+      const send = await load()
+      await expect(send(INPUT)).rejects.toMatchObject({ name: 'SuppressedRecipientError' })
+      expect(calls).toHaveLength(1)
+    }
+  })
+
+  it('after opting out gets no mailing, but still gets a login link', async () => {
+    mockFetch({ continuum: refusal('unsubscribe'), resend: () => ok({ id: 'r1' }) })
+    const send = await load()
+    await expect(send({ ...INPUT, html: '<a href="https://wyberai.com/unsubscribe?e=x">stop</a>' })).rejects.toMatchObject({ name: 'SuppressedRecipientError' })
+    expect(await send(INPUT)).toEqual({ id: 'r1' })
+  })
+})

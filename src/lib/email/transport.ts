@@ -47,6 +47,21 @@ async function alertFailure(message: string): Promise<void> {
   }
 }
 
+/** Continuum will not send to this address (it hard-bounced, complained or opted out). Retrying, or sending another way, only harms delivery. */
+export class SuppressedRecipientError extends Error {
+  constructor(reason: string) { super(reason); this.name = 'SuppressedRecipientError' }
+}
+
+/**
+ * A dead or complaining address is never sent to by the backup route. An opted-out one is blocked too when the message is a mailing (it
+ * has an unsubscribe link); a login link or receipt may still go.
+ */
+function refusedRecipient(reason: string, input: SendEmailInput): boolean {
+  if (!/suppression list/i.test(reason)) return false
+  if (/hard_bounce|complain|spam/i.test(reason)) return true
+  return /\/unsubscribe\?/.test(`${input.html ?? ''} ${input.text ?? ''}`)
+}
+
 async function sendOne(input: SendEmailInput, to: string, apiKey: string): Promise<{ id: string | null }> {
   const { from_name, from_email } = parseFromAddress(input.from)
   const body: Record<string, unknown> = { to, from_email, subject: input.subject }
@@ -113,6 +128,8 @@ async function deliver(input: SendEmailInput): Promise<{ id: string | null }> {
   // Continuum's /v1/send takes a single recipient, so fan out.
   const recipients = Array.isArray(input.to) ? input.to : [input.to]
   let firstId: string | null = null
+  let refused: string | null = null
+  let sent = 0
   for (const to of recipients) {
     const domain = to.split('@')[1] ?? '?'
     let reason: string
@@ -120,15 +137,23 @@ async function deliver(input: SendEmailInput): Promise<{ id: string | null }> {
       if (!apiKey) throw new Error('CONTINUUM_API_KEY is not set')
       const { id } = await sendOne(input, to, apiKey)
       firstId ??= id
+      sent++
       continue
     } catch (err) {
       reason = err instanceof Error ? err.message : String(err)
+    }
+
+    if (refusedRecipient(reason, input)) {
+      console.warn(`[email-transport] not sent, address suppressed (subject "${input.subject.slice(0, 80)}", to *@${domain})`)
+      refused = reason
+      continue
     }
 
     if (fallbackOn) {
       try {
         const { id } = await sendViaResend(input, to, resendKey as string)
         firstId ??= id
+        sent++
         await alertFailure(`Continuum failed, sent through the Resend fallback instead (subject "${input.subject.slice(0, 80)}", to *@${domain}). Continuum said: ${reason}`)
         continue
       } catch (fallbackErr) {
@@ -141,6 +166,7 @@ async function deliver(input: SendEmailInput): Promise<{ id: string | null }> {
     await alertFailure(`send failed (subject "${input.subject.slice(0, 80)}", to *@${domain}): ${reason}`)
     throw new Error(`Continuum send failed: ${reason}`)
   }
+  if (refused && !sent) throw new SuppressedRecipientError(refused)
   return { id: firstId }
 }
 
