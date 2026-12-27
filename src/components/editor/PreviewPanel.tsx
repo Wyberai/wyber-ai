@@ -209,14 +209,24 @@ export function PreviewPanel() {
         let urls: Record<string, unknown> | null = null
         let reason: PictureReason | null = null
         try {
-          const imgRes = await fetch('/api/images/resolve-directives', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ projectId: project.id, directives }),
-          })
-          const data = await imgRes.json()
-          urls = data?.urls && typeof data.urls === 'object' ? data.urls : null
-          reason = data?.reason === 'not-configured' || data?.reason === 'busy' ? data.reason : (imgRes.ok ? null : 'failed')
+          // The server answers before its time limit with what is ready; ask again for the rest, as long as more keeps arriving.
+          let wanted = directives
+          for (let round = 0; round < 4 && wanted.length; round++) {
+            const imgRes = await fetch('/api/images/resolve-directives', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ projectId: project.id, directives: wanted }),
+            })
+            const data = await imgRes.json()
+            const got: Record<string, unknown> = data?.urls && typeof data.urls === 'object' ? data.urls : {}
+            urls = { ...(urls ?? {}), ...got }
+            reason = data?.reason === 'not-configured' || data?.reason === 'busy' ? data.reason : (imgRes.ok && data?.reason !== 'unfinished' ? null : 'failed')
+            const left = wanted.filter(d => !got[d.token])
+            if (data?.reason !== 'unfinished' || left.length === wanted.length) break
+            wanted = left
+          }
+          // Everything arrived in the end.
+          if (reason === 'failed' && urls && !missingPictures(directives.map(d => d.token), urls)) reason = null
           if (urls) {
             for (const [token, url] of Object.entries(urls)) {
               if (typeof url === 'string' && url) buildFiles = replaceTokenInFiles(buildFiles, token, url)

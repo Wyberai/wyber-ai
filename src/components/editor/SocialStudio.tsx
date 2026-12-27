@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { NETWORKS, lengthOf, openLink, problemsWith, type NetworkId } from '@/lib/social/networks'
 import { upcoming } from '@/lib/social/festivals'
 import { LANGUAGES, cleanProfile, type Card, type CardStatus, type Profile, type Studio } from '@/lib/social/studio'
+import { refreshCredits } from './refresh-credits'
 import { SocialMediaMaker, type Options } from './SocialMediaMaker'
 import { about as costs, box, choice, chosen, field, main, note, row, small } from './social-ui'
 
@@ -33,6 +34,7 @@ export function SocialStudio({ projectId, link, idea = '' }: { projectId: string
     try {
       const res = await fetch(`/api/social/${where}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, ...body }) })
       const data = await res.json().catch(() => ({}))
+      if (!['load', 'save', 'options'].includes(String(body.action))) refreshCredits()
       // Loading again must not wipe the reason something just failed.
       if (res.ok) { if (body.action !== 'load') setProblem(''); return data as Record<string, unknown> }
       setProblem(String(data.error || 'Could not do that just now.'))

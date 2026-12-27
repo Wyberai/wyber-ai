@@ -10,7 +10,7 @@ import { businessContext } from '@/lib/block-words'
 import { fitTo } from '@/lib/social/networks'
 import { ESTIMATES } from '@/lib/social/pricing'
 import { askModel, charged } from '@/lib/social/spend'
-import { PROFILE_SYSTEM, PROFILE_TOOL, REWRITE_TOOL, SUGGEST_TOOL, cleanCards, cleanProfile, forBrowser, mergeCards, rewriteMessage, rewriteSystem, socialStudioOffered, suggestMessage, suggestSystem, toCards } from '@/lib/social/studio'
+import { PROFILE_SYSTEM, PROFILE_TOOL, REWRITE_TOOL, SUGGEST_TOOL, cleanCards, cleanProfile, forBrowser, mergeCards, rewriteMessage, rewriteSystem, socialStudioOffered, suggestMessage, suggestSystem, toCards, obey, pageWords } from '@/lib/social/studio'
 
 // The Social Studio board for one project: load it, save it, fill in the profile, suggest the next posts, change a post
 // the way the owner asks. Posts nothing. Only someone who can edit the project may read or change it.
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
       // Setting up is on us.
       const { data: project } = await admin.from('projects').select('name, first_prompt, files').eq('id', projectId).single()
       const files = (project?.files ?? {}) as Record<string, { content?: string } | string>
-      const { input } = await askModel('social-studio', { system: PROFILE_SYSTEM, content: businessContext(String(project?.name ?? ''), String(project?.first_prompt ?? ''), files), tool: PROFILE_TOOL })
+      const { input } = await askModel('social-studio', { system: PROFILE_SYSTEM, content: [businessContext(String(project?.name ?? ''), String(project?.first_prompt ?? ''), files), pageWords(files) ? `Sentences on its pages: ${pageWords(files)}` : ''].filter(Boolean).join('\n'), tool: PROFILE_TOOL })
       if (!input) return refuse(502, TRY_AGAIN)
       // Only a draft: the owner reads it and saves it.
       return NextResponse.json({ profile: cleanProfile(input) })
@@ -90,10 +90,10 @@ export async function POST(req: NextRequest) {
       const now = new Date()
       const done = await charged(admin, user.id, ESTIMATES.suggest, 'social-suggest', async () => {
         const { input, costUsd } = await askModel('social-studio', {
-          system: suggestSystem(studio.profile!.language), tool: SUGGEST_TOOL,
+          system: suggestSystem(studio.profile!.language, studio.profile!.always), tool: SUGGEST_TOOL,
           content: suggestMessage(studio.profile!, now.toISOString().slice(0, 10), studio.cards.slice(-12).map(c => c.text), words(body?.about, 600)),
         })
-        const fresh = toCards(input, now)
+        const fresh = toCards(input, now, studio.profile!.always)
         return { value: fresh.length ? fresh : null, costUsd }
       })
       if (done === 'poor') return POOR(ESTIMATES.suggest.to)
@@ -104,9 +104,9 @@ export async function POST(req: NextRequest) {
     }
 
     const done = await charged(admin, user.id, ESTIMATES.rewrite, 'social-rewrite', async () => {
-      const { input, costUsd } = await askModel('social-studio', { system: rewriteSystem(studio.profile?.language ?? 'English'), content: rewriteMessage(studio.profile, card!, instruction), tool: REWRITE_TOOL })
+      const { input, costUsd } = await askModel('social-studio', { system: rewriteSystem(studio.profile?.language ?? 'English', studio.profile?.always), content: rewriteMessage(studio.profile, card!, instruction), tool: REWRITE_TOOL })
       const r = (input ?? {}) as { text?: unknown; title?: unknown }
-      const text = typeof r.text === 'string' ? fitTo(card!.network, r.text) : ''
+      const text = typeof r.text === 'string' ? fitTo(card!.network, obey(r.text, studio.profile?.always ?? '')) : ''
       return { value: text ? { text, title: words(r.title, 300) } : null, costUsd }
     })
     if (done === 'poor') return POOR(ESTIMATES.rewrite.to)

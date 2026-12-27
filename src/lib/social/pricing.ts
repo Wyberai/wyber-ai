@@ -13,5 +13,5 @@ export interface Estimate { from: number; to: number }
 export const ESTIMATES = {
   suggest: { from: 1, to: 2 },
   rewrite: { from: 1, to: 1 },
-  research: { from: 3, to: 8 },
+  research: { from: 2, to: 8 },
 } satisfies Record<string, Estimate>
