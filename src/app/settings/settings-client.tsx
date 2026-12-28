@@ -563,6 +563,7 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
                 </div>
               </div>
               <a href="/pricing" style={{ padding: '9px 20px', borderRadius: 8, border: 'none', background: 'var(--app-accent)', color: 'var(--app-on-solid)', fontSize: 13, fontWeight: 700, cursor: 'pointer', textDecoration: 'none' }}>{t('upgradePlanBtn')}</a>
+              <a href="/settings/credits" style={{ color: 'var(--app-accent)', fontSize: 13, fontWeight: 600, alignSelf: 'center', marginLeft: 12 }}>Where your credits went</a>
             </div>
             {/* Credit bar: used = plan allowance minus balance, which is only meaningful while the balance is within the allowance. Top-ups and bonus credits push the balance above it, and the bar then read 0 used after hundreds were spent. */}
             {(profile?.credits ?? 0) <= (plans.find(p => p.id === (profile?.plan || 'free'))?.credits || 50) && (<div style={{ marginTop: 14 }}>
