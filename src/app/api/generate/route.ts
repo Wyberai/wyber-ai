@@ -1,5 +1,6 @@
 ﻿import { isInternalSecret } from '@/lib/internal-auth'
 import { builderReadToolsOn, createWorkspace, isLookTool, LOOK_TOOL_DEFS, LOOK_TOOLS_RULE, MAX_LOOK_TURNS, type Workspace } from '@/lib/builder-tools/workspace'
+import { ASK_RULE, ASK_TOOL_DEF, askBlock, builderAskOn, toAsk } from '@/lib/builder-tools/ask'
 import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
@@ -5289,7 +5290,9 @@ ${code}
         })
       }
     }
-    const builderTools = workspace ? [writeFileTool, editFileTool, ...LOOK_TOOL_DEFS] : [writeFileTool, editFileTool]
+    // A question instead of a guess (lib/builder-tools/ask): edits only, never a silent repair.
+    const canAsk = builderAskOn() && useToolUse && !isNewBuild && !selfHeal
+    const builderTools = [writeFileTool, editFileTool, ...(workspace ? LOOK_TOOL_DEFS : []), ...(canAsk ? [ASK_TOOL_DEF] : [])]
 
     const wyberDNA = '' // merged into system prompt
     // ── Staged generation modes ──
@@ -5604,6 +5607,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         + (projectType === 'mobile' ? '' : wyberDNA)
         + (useToolUse ? toolUseOutputRule : outputRule)
         + (workspace ? LOOK_TOOLS_RULE : '')
+        + (canAsk ? ASK_RULE : '')
       // An app the templates turned down on its first build keeps the open contract on every later edit (open-shape.ts).
       if (appShape === 'open') staticSystemPrompt = toOpenShapePrompt(staticSystemPrompt, { web: WEBAPP_LAUNCH_READY_CONTRACT, mobile: MOBILE_LAUNCH_READY_CONTRACT })
       if (alive && !exactRequest) {
@@ -6300,6 +6304,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
             // entry file (see the end_turn branch below).
             let entryRetried = false
             let lookTurns = 0
+            let asked = false
             // What a finished tool call gets back. A look tool is answered from the workspace.
             const answer = async (b: Anthropic.ToolUseBlock) => {
               if (workspace && isLookTool(b.name)) {
@@ -6462,6 +6467,18 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                         console.error('[generate tool-use] bad edit_file JSON:', e)
                         // Deliberately no reset — see the write_file catch above.
                       }
+                    } else if (toolName === ASK_TOOL_DEF.name) {
+                      try {
+                        const ask = canAsk && !asked ? toAsk(JSON.parse(toolJson || '{}')) : null
+                        if (ask) {
+                          asked = true
+                          const chunk = askBlock(ask)
+                          assistantSoFar += chunk
+                          controller.enqueue(encoder.encode(chunk))
+                        }
+                      } catch (e) { console.error('[generate tool-use] bad ask_user JSON:', e) }
+                      toolJson = ''
+                      toolName = ''
                     } else if (isLookTool(toolName)) {
                       // Nothing is streamed for a look; clearing it stops it being mistaken for a cut-off file below.
                       toolJson = ''
@@ -6489,6 +6506,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                 // to stop that one before the platform kills the whole function at
                 // 800s. Using the iteration that JUST finished as a predictor for
                 // how long the next one is likely to take closes that gap.
+                // A question ends the turn: the answer arrives as the next message.
+                if (asked) break
                 const thisIterMs = Date.now() - iterStartedAt
                 if (iter > 0 && Date.now() - requestStartTime + thisIterMs > SOFT_DEADLINE_MS) {
                   console.log(`[generate] iter=${iter} approaching platform timeout (elapsed_ms=${Date.now() - requestStartTime}, lastIterMs=${thisIterMs}) — stopping gracefully instead of risking a hard kill`)
