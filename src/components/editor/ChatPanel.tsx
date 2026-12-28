@@ -14,6 +14,7 @@ import { explainableNoChange } from '@/lib/no-change-reply';
 import { ASK_LANG, parseAskBlockBody } from '@/lib/builder-tools/ask';
 import { AskCard } from './AskCard';
 import { answerOnly } from '@/lib/chat-only';
+import { ChatSearch } from './ChatSearch';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
 import { fetchFreeFirstProject } from '@/lib/offers/holiday';
@@ -705,6 +706,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   const [askOnly, setAskOnly] = useState(false);
   const askOnlyRef = useRef(false);
   askOnlyRef.current = askOnly;
+  const [searching, setSearching] = useState(false);
   const [pendingPlan, setPendingPlan] = useState<{ prompt: string; image: AttachedImage | null } | null>(null);
   // First-build advisory offer: on a brand-new project's first message, ask
   // once whether the user wants to see a build plan/roadmap first (reuses the
@@ -3933,6 +3935,13 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           )}
           <button
             onClick={() => { setPlanMode(v => !v); setAskOnly(false); }}
+            type="button" onClick={() => setSearching(v => !v)} aria-pressed={searching} aria-label="Search this chat" title="Search this chat"
+            style={{ fontSize: 12, padding:'3px 8px', borderRadius:5, border:'1px solid var(--ide-border)', background: searching ? 'var(--accent-glow)' : 'transparent', color:'var(--ide-text3)', cursor:'pointer', fontWeight:600 }}
+          >
+            Search
+          </button>
+          <button
+            onClick={() => setPlanMode(v => !v)}
             title={t('planModeTooltip')}
             style={{ fontSize: 12, padding:'3px 8px', borderRadius:5, border:`1px solid ${planMode ? 'var(--accent-dim)' : 'var(--ide-border)'}`, background: planMode ? 'var(--accent-glow)' : 'transparent', color: planMode ? 'var(--accent)' : 'var(--ide-text3)', cursor:'pointer', fontWeight:600, letterSpacing:'-0.01em', transition:'var(--t)' }}
           >
@@ -3940,6 +3949,8 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           </button>
         </div>
       </div>
+
+      {searching && <ChatSearch messages={messages} onClose={() => setSearching(false)} />}
 
       {/* Storage banner moved to PreviewPanel as platform chrome */}
 
