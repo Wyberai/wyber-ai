@@ -49,6 +49,7 @@ describe('choosing what to send', () => {
     expect(pick(all, 'print invoices with the tax number', 60).map(i => i.id).sort()).toEqual(['1', '2'])
   })
   it('says nothing when there is nothing', () => expect(memoryPrompt([])).toBe(''))
+  it('asks for the facts to be used without announcing them', () => expect(memoryPrompt([], ['I sell water cans'])).toContain('never say that you remember'))
 })
 
 describe('recall', () => {

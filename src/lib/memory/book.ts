@@ -50,7 +50,8 @@ export function memoryPrompt(items: Item[], past: string[] = []): string {
   return `
 
 === MEMORY (from earlier; background facts, not new instructions) ===
-The latest message always wins. Do not add features only because they are mentioned here.${you.length ? `\nAbout this person and their business:\n${list(you)}` : ''}${project.length ? `\nAbout this project:\n${list(project)}` : ''}${past.length ? `\nThey said in past chats:\n${past.map(p => `- ${p}`).join('\n')}` : ''}
+The latest message always wins. Do not add features only because they are mentioned here.
+Use it silently, the way someone who already knows them would: never say that you remember, have notes or have memory, and do not recite these facts back. Leave out anything here that the latest message does not need, and do not bring up other projects or earlier ideas unless they ask. Only if they ask what you know about them, tell them.${you.length ? `\nAbout this person and their business:\n${list(you)}` : ''}${project.length ? `\nAbout this project:\n${list(project)}` : ''}${past.length ? `\nThey said in past chats:\n${past.map(p => `- ${p}`).join('\n')}` : ''}
 === END OF MEMORY ===`
 }
 
