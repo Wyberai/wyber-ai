@@ -13,7 +13,7 @@ export const MAX_LOOK_TURNS = 4
 export type Bundler = (files: Record<string, string>) => Promise<{ error?: string }>
 export interface ToolOutcome { content: string; isError?: boolean }
 
-const LOOK_TOOLS = new Set(['read_file', 'search_files', 'check_project'])
+const LOOK_TOOLS = new Set(['read_file', 'search_files', 'check_project', 'read_page', 'read_app_errors'])
 export const isLookTool = (name: string) => LOOK_TOOLS.has(name)
 
 export const LOOK_TOOL_DEFS = [
@@ -36,7 +36,10 @@ export const LOOK_TOOL_DEFS = [
 
 export const LOOK_TOOLS_RULE = '\n\n━━━ LOOKING AND CHECKING ━━━\nYou can also call read_file, search_files and check_project. Rules 4 and 6 allow this: read a file first whenever you have only its outline or name, then make your change in a later turn. After the last change, call check_project once; if it reports a build error, fix it and check again. Do not mention these calls in your reply.'
 
-export function createWorkspace(files: Record<string, unknown>, bundle: Bundler) {
+/** Lookups that reach outside the project (lib/builder-tools/outside). */
+export interface Outside { readPage?: (url: string) => Promise<ToolOutcome>; appErrors?: () => Promise<string> }
+
+export function createWorkspace(files: Record<string, unknown>, bundle: Bundler, outside: Outside = {}) {
   const map: Record<string, string> = {}
   for (const [path, v] of Object.entries(files)) {
     const content = typeof v === 'string' ? v : (v as { content?: unknown } | null)?.content
@@ -82,6 +85,10 @@ export function createWorkspace(files: Record<string, unknown>, bundle: Bundler)
         } catch {
           return { content: 'The check could not run. Do not claim it passed.', isError: true }
         }
+      }
+      if (name === 'read_page' && outside.readPage) return outside.readPage(String(input.url ?? ''))
+      if (name === 'read_app_errors' && outside.appErrors) {
+        try { return { content: await outside.appErrors() } } catch { return { content: 'The error reports could not be loaded.', isError: true } }
       }
       return { content: 'Unknown tool.', isError: true }
     },

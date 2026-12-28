@@ -1,5 +1,6 @@
 ﻿import { isInternalSecret } from '@/lib/internal-auth'
 import { builderReadToolsOn, createWorkspace, isLookTool, LOOK_TOOL_DEFS, LOOK_TOOLS_RULE, MAX_LOOK_TURNS, type Workspace } from '@/lib/builder-tools/workspace'
+import { createPageReader, describeAppErrors, ERRORS_TOOL_DEF, PAGE_TOOL_DEF } from '@/lib/builder-tools/outside'
 import { ASK_RULE, ASK_TOOL_DEF, askBlock, builderAskOn, toAsk } from '@/lib/builder-tools/ask'
 import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse, after } from 'next/server'
@@ -5287,12 +5288,19 @@ ${code}
           const { POST } = await import('@/app/api/web-bundle/route')
           const res = await POST(new NextRequest('http://internal.invalid/api/web-bundle', { method: 'POST', body: JSON.stringify({ files, projectId: 'build-check' }) }))
           return res.json()
+        }, {
+          readPage: createPageReader(String(prompt ?? '')),
+          appErrors: async () => {
+            const { data: alerts } = await createServiceClient().from('notifications').select('id, created_at, read, payload')
+              .eq('type', 'app_error').filter('payload->>projectId', 'eq', projectId).order('created_at', { ascending: false }).limit(20)
+            return describeAppErrors((alerts ?? []) as Parameters<typeof describeAppErrors>[0])
+          },
         })
       }
     }
     // A question instead of a guess (lib/builder-tools/ask): edits only, never a silent repair.
     const canAsk = builderAskOn() && useToolUse && !isNewBuild && !selfHeal
-    const builderTools = [writeFileTool, editFileTool, ...(workspace ? LOOK_TOOL_DEFS : []), ...(canAsk ? [ASK_TOOL_DEF] : [])]
+    const builderTools = [writeFileTool, editFileTool, ...(workspace ? [...LOOK_TOOL_DEFS, PAGE_TOOL_DEF, ERRORS_TOOL_DEF] : []), ...(canAsk ? [ASK_TOOL_DEF] : [])]
 
     const wyberDNA = '' // merged into system prompt
     // ── Staged generation modes ──
