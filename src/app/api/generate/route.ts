@@ -2,6 +2,7 @@
 import { builderReadToolsOn, createWorkspace, isLookTool, LOOK_TOOL_DEFS, LOOK_TOOLS_RULE, MAX_LOOK_TURNS, type Workspace } from '@/lib/builder-tools/workspace'
 import { createPageReader, describeAppErrors, ERRORS_TOOL_DEF, PAGE_TOOL_DEF } from '@/lib/builder-tools/outside'
 import { ASK_RULE, ASK_TOOL_DEF, askBlock, builderAskOn, toAsk } from '@/lib/builder-tools/ask'
+import { ASK_ONLY_RULE } from '@/lib/chat-only'
 import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
@@ -4004,6 +4005,8 @@ async function handlePost(req: NextRequest) {
     // checked once the caller's plan is known (below, alongside the existing
     // tierAllowedForPlan gate).
     let { prompt, fileContext, history, image, userId, projectId, knowledge, stage = 'full', stageFiles = [], stagePurposes = [], projectType, selfHeal = false, assets = [], attachedText = [], documents = [], isFirstBuild, paletteId, internalPass = false, modelTier, totalPlannedFiles, buildId, finalPass = false, buildComplexity, turnId, appShape, webStack } = body
+    // "Ask only": an answer and no change (lib/chat-only). The model gets no way to call a tool.
+    const chatOnly = body.chatOnly === true
     // Two-model policy (src/lib/models.ts): no client-chosen tier. Dropping it
     // here sends every request down the same automatic path the editor uses
     // (it sends no modelTier), so a stale client, the MCP connector, or a
@@ -5616,6 +5619,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         + (useToolUse ? toolUseOutputRule : outputRule)
         + (workspace ? LOOK_TOOLS_RULE : '')
         + (canAsk ? ASK_RULE : '')
+        + (chatOnly ? ASK_ONLY_RULE : '')
       // An app the templates turned down on its first build keeps the open contract on every later edit (open-shape.ts).
       if (appShape === 'open') staticSystemPrompt = toOpenShapePrompt(staticSystemPrompt, { web: WEBAPP_LAUNCH_READY_CONTRACT, mobile: MOBILE_LAUNCH_READY_CONTRACT })
       if (alive && !exactRequest) {
@@ -6260,6 +6264,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                 system: systemBlocks,
                 messages: finalMessages,
                 tools: builderTools,
+                tools: [writeFileTool, editFileTool],
+                ...(chatOnly ? { tool_choice: { type: 'none' as const } } : {}),
                 ...thinkingParam,
               })
             } catch (e) {
@@ -7101,7 +7107,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
       await Promise.all([
         // Rescue-persist runs regardless of client fate; it detects a live
         // client's own save and stands down (see helper above).
-        persistGeneratedFiles(projectId, generatedText),
+        chatOnly ? Promise.resolve() : persistGeneratedFiles(projectId, generatedText),
         (async () => {
           // Internal agent passes (fills / targeted fixes) still rescue-persist
           // above, but only the charged pass distills memory / names / pushes —
