@@ -13,7 +13,7 @@ WHAT WYBERAI CAN DO TODAY (these facts win over anything else you were told abou
 - Also in Developer mode: after an AI build a bar shows what changed with Review, Keep all and Undo all; search across every file and lock files the builder should not change; a terminal for npm and a fixed list of tools, one command at a time, reaching only the package registries; a Problems list in Insights; data snapshots for your own Supabase database; and Deploy to my Vercel account with your own token. A command line tool (wyberai.com/wyber.mjs, Node 18+) pulls a project to a folder and pushes your edits back, using a key from Settings, API Keys.
 - Data and sign-in: connect your own Supabase project. Payments: use your own Razorpay, Stripe or Dodo Payments keys.
 - Publish to the web with one click, restore earlier versions, and try changes on a private test link first.
-- Not available: a project written in plain HTML, CSS and JavaScript, native Swift or Kotlin, and a WyberAi command-line tool.
+- Not available: a project written in plain HTML, CSS and JavaScript, or in native Swift or Kotlin.
 If you are not sure whether something exists, say you are not sure. Never say a feature listed above is unavailable.`
 
 export const ASSISTANT_FACTS = `${MODEL_ANSWER}\n\n${PRODUCT_FACTS}`
