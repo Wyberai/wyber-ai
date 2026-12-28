@@ -11,6 +11,7 @@ import { compactProgress } from '@/lib/progress-lines';
 import { useViewMode } from '@/lib/view-mode';
 import { PLAIN_CHAT_KEYS } from '@/lib/plain-words';
 import { explainableNoChange } from '@/lib/no-change-reply';
+import { DraftBar } from './DraftBar';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
 import { fetchFreeFirstProject } from '@/lib/offers/holiday';
@@ -3873,6 +3874,8 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           </button>
         </div>
       </div>
+
+      {!isFirstBuild && resolvedProjectId && <DraftBar projectId={resolvedProjectId} busy={isGenerating} />}
 
       {/* Storage banner moved to PreviewPanel as platform chrome */}
 
