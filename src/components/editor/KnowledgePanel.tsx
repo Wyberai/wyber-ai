@@ -15,7 +15,6 @@ import { MyChecks } from './MyChecks';
 import { McpConnections } from './McpConnections';
 import { ProjectGuide } from './ProjectGuide';
 import { ProjectMemory } from './ProjectMemory';
-import { MemoryBook } from './MemoryBook';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { useViewMode } from '@/lib/view-mode';
 import { asKnowledgeNote } from '@/lib/mcp-client/note';
@@ -275,7 +274,7 @@ export function KnowledgePanel({ projectId }: Props) {
       )}
       {developer && projectId && <ProjectGuide projectId={projectId} />}
       {projectId && <ProjectMemory projectId={projectId} />}
-      {projectId && process.env.NEXT_PUBLIC_FULL_MEMORY === 'on' && <ErrorBoundary fallbackMessage="Memory could not be shown."><MemoryBook projectId={projectId} /></ErrorBoundary>}
+      {projectId && process.env.NEXT_PUBLIC_FULL_MEMORY === 'on' && <a href="/settings?tab=memory" style={{ flexShrink: 0, borderTop: '1px solid var(--ide-border)', padding: '10px 14px', fontSize: 12, fontWeight: 700, color: 'var(--ide-text)', textDecoration: 'none' }}>Memory is in Settings →</a>}
       {developer
         ? <McpConnections onAdd={(source, tool, text) => handleChange(`${localValue.trimEnd()}${localValue.trim() ? '\n\n' : ''}${asKnowledgeNote(source, tool, text)}`)} />
         : null}

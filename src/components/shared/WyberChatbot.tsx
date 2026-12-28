@@ -217,7 +217,7 @@ export function WyberChatbot() {
       {open && (
         <div style={{ position: 'fixed', bottom: 88, right: 20, width: 360, height: 500, background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 10%, transparent)', borderRadius: 16, boxShadow: '0 24px 64px color-mix(in srgb, var(--app-bg) 50%, transparent)', display: 'flex', flexDirection: 'column', zIndex: 9999, fontFamily: 'var(--font-sans)', animation: 'chatSlideUp 0.2s ease' }}>
           <div style={{ padding: '14px 16px', borderBottom: '1px solid color-mix(in srgb, var(--app-text) 6%, transparent)', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 32, height: 32, borderRadius: 10, background: 'rgba(14,165,233,0.15)', border: '1px solid rgba(14,165,233,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>⚡</div>
+            <div style={{ width: 32, height: 32, borderRadius: 10, overflow: 'hidden' }}><img src="/icon.svg" alt="" width={32} height={32} style={{ display: 'block' }} /></div>
             <div>
               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--app-text)' }}>WyberAi</div>
               <div style={{ fontSize: 11, color: 'var(--app-ok)', display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -236,7 +236,7 @@ export function WyberChatbot() {
           <div style={{ flex: 1, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
             {messages.map((msg, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
-                <div style={{ maxWidth: '85%', padding: '9px 12px', borderRadius: msg.role === 'user' ? '12px 12px 2px 12px' : '12px 12px 12px 2px', background: msg.role === 'user' ? 'var(--app-accent)' : 'color-mix(in srgb, var(--app-text) 6%, transparent)', color: msg.role === 'user' ? 'var(--app-text)' : 'var(--app-text)', fontSize: 13, lineHeight: 1.55 }}>
+                <div style={{ maxWidth: '85%', padding: '9px 12px', borderRadius: msg.role === 'user' ? '12px 12px 2px 12px' : '12px 12px 12px 2px', background: msg.role === 'user' ? 'var(--app-accent)' : 'color-mix(in srgb, var(--app-text) 6%, transparent)', color: msg.role === 'user' ? '#fff' : 'var(--app-text)', fontSize: 13, lineHeight: 1.55 }}>
                   {msg.role === 'assistant' && msg.content
                     ? renderMarkdown(msg.content)
                     : msg.content || <span style={{ opacity: 0.5 }}>▋</span>}

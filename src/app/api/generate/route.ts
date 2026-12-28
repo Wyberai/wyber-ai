@@ -30,7 +30,7 @@ import { trustedConnector } from '@/lib/trusted-connector'
 import { toOpenShapePrompt } from '@/lib/open-shape'
 import { loadUserRules, userRulesPrompt, withBuilderRules } from '@/lib/user-rules'
 import { isExactRequest, exactSystemPrompt } from '@/lib/exact-request'
-import { fullMemoryOn, learnFrom, recallFor } from '@/lib/memory/book'
+import { fullMemoryOn, recallFor } from '@/lib/memory/book'
 import { relevantEarlierRequests, earlierRequestsPrompt, originalRequest, originalRequestPrompt, skipsPersonalRules } from '@/lib/memory/recall'
 import { asksForVisualEffects, VISUAL_EFFECTS_CONTRACT } from '@/lib/visual-effects'
 import { NOT_A_RECORD_APP } from '@/lib/app-spec/choose'
@@ -7034,13 +7034,6 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     // latency to the build. Skipped for plan/self-heal passes and turns that
     // didn't actually produce a real change — feeding a hallucinated "Built: X"
     // narrative into durable memory would make future turns build on the lie.
-    // What they said is worth remembering even when the build itself did not work out.
-    after(async () => {
-      if (selfHeal || isInternalPass || !fullMemoryOn()) return
-      const did = generatedText.replace(/<(file|edit)[\s\S]*?<\/\1>/g, '').replace(/\s+/g, ' ').trim()
-      await learnFrom(createServiceClient(), client, { userId: user.id, projectId: projectId ?? null, said: String(prompt ?? ''), did: generationSucceeded(generatedText, stage) ? did : '' })
-    })
-
     after(async () => {
       if (!generationSucceeded(generatedText, stage) || selfHeal || stage === 'plan' || !projectId) return
       await Promise.all([

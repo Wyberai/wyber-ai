@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { pick, memoryPrompt, recallFor, learnFrom, type Item } from './book'
+import { pick, memoryPrompt, recallFor, type Item } from './book'
 
 const USER = 'u1'
 const item = (id: string, content: string, extra: Partial<Item> = {}): Item => ({ id, project_id: null, kind: 'fact', content, updated_at: '2026-12-01', ...extra })
@@ -35,8 +35,6 @@ function fakeDb(tables: Record<string, Record<string, unknown>[]>) {
 }
 
 const project = (id: string, extra: Record<string, unknown> = {}) => ({ id, user_id: USER, name: id, knowledge: '', ...extra })
-const model = (input: unknown) => ({ messages: { create: vi.fn(async (_request: unknown) => ({ content: [{ type: 'tool_use', input }] })) } })
-
 vi.mock('@/lib/project-access', () => ({ canEditProject: async (_db: unknown, user: string, id: string) => user === 'u1' && id !== 'theirs' }))
 
 afterEach(() => vi.unstubAllEnvs())
@@ -49,6 +47,7 @@ describe('choosing what to send', () => {
     expect(pick(all, 'print invoices with the tax number', 60).map(i => i.id).sort()).toEqual(['1', '2'])
   })
   it('says nothing when there is nothing', () => expect(memoryPrompt([])).toBe(''))
+  it('asks for the facts to be used without announcing them', () => expect(memoryPrompt([item('1', 'Sells water cans')])).toContain('never say that you remember'))
 })
 
 describe('recall', () => {
@@ -61,12 +60,12 @@ describe('recall', () => {
   it('is off unless switched on', async () => {
     expect(await recallFor(fakeDb(tables()), USER, 'p1', 'monthly water bills')).toBe('')
   })
-  it('brings the person, the project and their other chats, never another person or a kept-apart project', async () => {
+  it('brings what was written about the person and the project, nothing from chats, never another person or a kept-apart project', async () => {
     on()
     const text = await recallFor(fakeDb(tables()), USER, 'p1', 'monthly water delivery bills')
     expect(text).toContain('Sells water cans')
     expect(text).toContain('Deposit is taken')
-    expect(text).toContain('In "p2"')
+    expect(text).not.toContain('monthly water delivery bills')
     expect(text).not.toContain('Someone else')
     expect(text).not.toContain('client monthly')
   })
@@ -83,31 +82,5 @@ describe('recall', () => {
   it('stops when the person switches memory off', async () => {
     on()
     expect(await recallFor(fakeDb({ ...tables(), memory_settings: [{ user_id: USER, enabled: false }] }), USER, 'p1', 'water')).toBe('')
-  })
-})
-
-describe('learning', () => {
-  it('adds, corrects and forgets only what it was shown, and stores no keys', async () => {
-    on()
-    const db = fakeDb({ projects: [project('p1')], memory_items: [{ ...item('1', 'City is Pune'), user_id: USER }, { ...item('2', 'Old rule'), user_id: USER }, { ...item('9', 'Not theirs'), user_id: 'u2' }] })
-    const client = model({ add: [{ about: 'project', kind: 'rule', content: 'No delivery on Sunday' }, { about: 'person', kind: 'fact', content: 'Key is sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789' }], change: [{ id: '1', content: 'City is Mysuru' }, { id: '9', content: 'hijacked' }], forget: ['2', '9'] })
-    await learnFrom(db, client as never, { userId: USER, projectId: 'p1', said: 'we moved to Mysuru, no delivery on Sunday' })
-    const kept = db.tables.memory_items.map(r => r.content)
-    expect(kept).toContain('City is Mysuru')
-    expect(kept).toContain('No delivery on Sunday')
-    expect(kept).toContain('Not theirs')
-    expect(kept).not.toContain('Old rule')
-    expect(kept.join(' ')).not.toContain('abcdefghijklmnopqrstuvwxyz')
-  })
-  it('records nothing about the person inside a kept-apart project', async () => {
-    on()
-    const db = fakeDb({ projects: [project('client', { knowledge: 'do not use my rules' })], memory_items: [] })
-    await learnFrom(db, model({ add: [{ about: 'person', kind: 'fact', content: 'Client detail' }], change: [], forget: [] }) as never, { userId: USER, projectId: 'client', said: 'this client sells shoes' })
-    expect(db.tables.memory_items).toHaveLength(0)
-  })
-  it('asks no model while switched off', async () => {
-    const client = model({})
-    await learnFrom(fakeDb({}), client as never, { userId: USER, projectId: null, said: 'we sell water cans' })
-    expect(client.messages.create).not.toHaveBeenCalled()
   })
 })

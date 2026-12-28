@@ -1,11 +1,11 @@
 import { redactDeep } from '@/lib/redact-secrets'
 import { rateLimitDb } from '@/lib/rate-limit-db'
 import { randomUUID } from 'crypto'
-import { NextRequest, NextResponse, after } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAnthropic } from '@/lib/ai-usage'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
-import { fullMemoryOn, learnFrom, recallFor } from '@/lib/memory/book'
+import { fullMemoryOn, recallFor } from '@/lib/memory/book'
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models'
 import { pricingFactsBlock, estimateRubric } from '@/lib/pricing-facts'
 import { ASSISTANT_FACTS } from '@/lib/assistant-facts'
@@ -112,7 +112,6 @@ export async function POST(req: NextRequest) {
     if (user && said && fullMemoryOn()) {
       const db = createServiceClient()
       memory = await recallFor(db, user.id, null, said)
-      after(() => learnFrom(db, anthropic, { userId: user.id, projectId: null, said }))
     }
 
     const stream = await anthropic.messages.stream({
