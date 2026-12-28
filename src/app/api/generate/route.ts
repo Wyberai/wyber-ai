@@ -6264,7 +6264,6 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                 system: systemBlocks,
                 messages: finalMessages,
                 tools: builderTools,
-                tools: [writeFileTool, editFileTool],
                 ...(chatOnly ? { tool_choice: { type: 'none' as const } } : {}),
                 ...thinkingParam,
               })

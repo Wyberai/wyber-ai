@@ -3935,14 +3935,13 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             </button>
           )}
           <button
-            onClick={() => { setPlanMode(v => !v); setAskOnly(false); }}
             type="button" onClick={() => setSearching(v => !v)} aria-pressed={searching} aria-label="Search this chat" title="Search this chat"
             style={{ fontSize: 12, padding:'3px 8px', borderRadius:5, border:'1px solid var(--ide-border)', background: searching ? 'var(--accent-glow)' : 'transparent', color:'var(--ide-text3)', cursor:'pointer', fontWeight:600 }}
           >
             Search
           </button>
           <button
-            onClick={() => setPlanMode(v => !v)}
+            onClick={() => { setPlanMode(v => !v); setAskOnly(false); }}
             title={t('planModeTooltip')}
             style={{ fontSize: 12, padding:'3px 8px', borderRadius:5, border:`1px solid ${planMode ? 'var(--accent-dim)' : 'var(--ide-border)'}`, background: planMode ? 'var(--accent-glow)' : 'transparent', color: planMode ? 'var(--accent)' : 'var(--ide-text3)', cursor:'pointer', fontWeight:600, letterSpacing:'-0.01em', transition:'var(--t)' }}
           >
