@@ -1,4 +1,7 @@
 ﻿import { isInternalSecret } from '@/lib/internal-auth'
+import { builderReadToolsOn, createWorkspace, isLookTool, LOOK_TOOL_DEFS, LOOK_TOOLS_RULE, MAX_LOOK_TURNS, type Workspace } from '@/lib/builder-tools/workspace'
+import { createPageReader, describeAppErrors, ERRORS_TOOL_DEF, PAGE_TOOL_DEF } from '@/lib/builder-tools/outside'
+import { ASK_RULE, ASK_TOOL_DEF, askBlock, builderAskOn, toAsk } from '@/lib/builder-tools/ask'
 import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
@@ -5276,6 +5279,29 @@ ${code}
       eager_input_streaming: true,
     }
 
+    // Read, search and build-check for edits of an existing app (lib/builder-tools). The saved files are the starting point.
+    let workspace: Workspace | null = null
+    if (builderReadToolsOn() && useToolUse && !isNewBuild && projectType !== 'mobile' && typeof projectId === 'string' && projectId) {
+      const { data } = await createServiceClient().from('projects').select('files').eq('id', projectId).single()
+      if (data?.files && Object.keys(data.files).length) {
+        workspace = createWorkspace(data.files as Record<string, unknown>, async files => {
+          const { POST } = await import('@/app/api/web-bundle/route')
+          const res = await POST(new NextRequest('http://internal.invalid/api/web-bundle', { method: 'POST', body: JSON.stringify({ files, projectId: 'build-check' }) }))
+          return res.json()
+        }, {
+          readPage: createPageReader(String(prompt ?? '')),
+          appErrors: async () => {
+            const { data: alerts } = await createServiceClient().from('notifications').select('id, created_at, read, payload')
+              .eq('type', 'app_error').filter('payload->>projectId', 'eq', projectId).order('created_at', { ascending: false }).limit(20)
+            return describeAppErrors((alerts ?? []) as Parameters<typeof describeAppErrors>[0])
+          },
+        })
+      }
+    }
+    // A question instead of a guess (lib/builder-tools/ask): edits only, never a silent repair.
+    const canAsk = builderAskOn() && useToolUse && !isNewBuild && !selfHeal
+    const builderTools = [writeFileTool, editFileTool, ...(workspace ? [...LOOK_TOOL_DEFS, PAGE_TOOL_DEF, ERRORS_TOOL_DEF] : []), ...(canAsk ? [ASK_TOOL_DEF] : [])]
+
     const wyberDNA = '' // merged into system prompt
     // ── Staged generation modes ──
     // Static system prompt (cacheable) — per-request context injected into user message instead.
@@ -5588,6 +5614,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         + (isLaunchReadyMobile(projectType) ? MOBILE_LAUNCH_READY_CONTRACT : '')
         + (projectType === 'mobile' ? '' : wyberDNA)
         + (useToolUse ? toolUseOutputRule : outputRule)
+        + (workspace ? LOOK_TOOLS_RULE : '')
+        + (canAsk ? ASK_RULE : '')
       // An app the templates turned down on its first build keeps the open contract on every later edit (open-shape.ts).
       if (appShape === 'open') staticSystemPrompt = toOpenShapePrompt(staticSystemPrompt, { web: WEBAPP_LAUNCH_READY_CONTRACT, mobile: MOBILE_LAUNCH_READY_CONTRACT })
       if (alive && !exactRequest) {
@@ -6231,7 +6259,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                 max_tokens: stageMaxTokens,
                 system: systemBlocks,
                 messages: finalMessages,
-                tools: [writeFileTool, editFileTool],
+                tools: builderTools,
                 ...thinkingParam,
               })
             } catch (e) {
@@ -6283,6 +6311,19 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
             // One-shot: forced follow-up when a new build ends without its
             // entry file (see the end_turn branch below).
             let entryRetried = false
+            let lookTurns = 0
+            let asked = false
+            // What a finished tool call gets back. A look tool is answered from the workspace.
+            const answer = async (b: Anthropic.ToolUseBlock) => {
+              if (workspace && isLookTool(b.name)) {
+                const out = await workspace.run(b.name, (b.input ?? {}) as Record<string, unknown>)
+                return { type: 'tool_result' as const, tool_use_id: b.id, content: out.content, ...(out.isError ? { is_error: true } : {}) }
+              }
+              if (failedEdits.has(b.id)) return { type: 'tool_result' as const, tool_use_id: b.id, is_error: true, content: 'Not applied: the search text is not in that file. Read the file, then edit again.' }
+              return { type: 'tool_result' as const, tool_use_id: b.id, content: b.name === 'write_file' ? 'File written.' : b.name === 'edit_file' ? 'File edited.' : 'Unknown tool.' }
+            }
+            const failedEdits = new Set<string>()
+            let toolId = ''
             // heartbeatTimer/inThinkingBlock/toolOpened/MAX_TOOL_SUPPRESSION_MS/
             // toolSuppressedSince are all armed above, before the initial
             // client.messages.stream() call — see the comment there. Skipped
@@ -6306,7 +6347,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
               // is merely missing one feature file). Sentinel vetoes extend the
               // budget by the corrective iterations they consume (capped at
               // MAX_SECURITY_FIX_ITERATIONS) so a veto never eats a build pass.
-              for (let iter = 0; iter <= MAX_TOOL_ITERATIONS + securityFixesUsed; iter++) {
+              for (let iter = 0; iter <= MAX_TOOL_ITERATIONS + securityFixesUsed + lookTurns; iter++) {
                 const iterStartedAt = Date.now()
                 for await (const event of stream) {
                   lastStreamEventAt = Date.now()
@@ -6317,6 +6358,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                     } else if (event.content_block.type === 'tool_use') {
                       toolJson = ''
                       toolName = event.content_block.name
+                      toolId = event.content_block.id
                       toolOpened = false
                       toolEmittedLen = 0
                       pathStreamer = makeJsonFieldStreamer('path')
@@ -6381,6 +6423,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                             assistantSoFar += closeChunk
                             controller.enqueue(encoder.encode(closeChunk))
                           }
+                          workspace?.write(parsed.path, parsed.content)
                           // Sentinel reviews the file the moment it lands.
                           const vetoes = sentinelReview(controller, parsed.path, parsed.content)
                           if (vetoes.length) vetoByPath.set(parsed.path, vetoes)
@@ -6419,6 +6462,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                           const chunk = `<edit path="${parsed.path.replace(/"/g, '&quot;')}">\n<<<<<<< SEARCH\n${parsed.search}\n=======\n${parsed.replace}\n>>>>>>> REPLACE\n</edit>\n[progress: Edited ${parsed.path}]\n`
                           assistantSoFar += chunk
                           controller.enqueue(encoder.encode(chunk))
+                          if (workspace && !workspace.edit(parsed.path, parsed.search, parsed.replace)) failedEdits.add(toolId)
                           // Patch mode: only the always-critical rules (secrets /
                           // service-role) run on a fragment — see ReviewOptions.
                           const vetoes = sentinelReview(controller, parsed.path, parsed.replace, true)
@@ -6431,6 +6475,22 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                         console.error('[generate tool-use] bad edit_file JSON:', e)
                         // Deliberately no reset — see the write_file catch above.
                       }
+                    } else if (toolName === ASK_TOOL_DEF.name) {
+                      try {
+                        const ask = canAsk && !asked ? toAsk(JSON.parse(toolJson || '{}')) : null
+                        if (ask) {
+                          asked = true
+                          const chunk = askBlock(ask)
+                          assistantSoFar += chunk
+                          controller.enqueue(encoder.encode(chunk))
+                        }
+                      } catch (e) { console.error('[generate tool-use] bad ask_user JSON:', e) }
+                      toolJson = ''
+                      toolName = ''
+                    } else if (isLookTool(toolName)) {
+                      // Nothing is streamed for a look; clearing it stops it being mistaken for a cut-off file below.
+                      toolJson = ''
+                      toolName = ''
                     }
                   }
                 }
@@ -6454,6 +6514,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                 // to stop that one before the platform kills the whole function at
                 // 800s. Using the iteration that JUST finished as a predictor for
                 // how long the next one is likely to take closes that gap.
+                // A question ends the turn: the answer arrives as the next message.
+                if (asked) break
                 const thisIterMs = Date.now() - iterStartedAt
                 if (iter > 0 && Date.now() - requestStartTime + thisIterMs > SOFT_DEADLINE_MS) {
                   console.log(`[generate] iter=${iter} approaching platform timeout (elapsed_ms=${Date.now() - requestStartTime}, lastIterMs=${thisIterMs}) — stopping gracefully instead of risking a hard kill`)
@@ -6511,7 +6573,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                   // nothing mounts and a permanently blank preview.
                   let demandEntry = false
                   const entryPathMt = projectType === 'mobile' ? 'App.tsx' : 'src/App.tsx'
-                  if (iter >= MAX_TOOL_ITERATIONS + securityFixesUsed - 1) {
+                  if (iter >= MAX_TOOL_ITERATIONS + securityFixesUsed + lookTurns - 1) {
                     const wroteEntryMt = assistantSoFar.includes(`path="${entryPathMt}"`)
                       || (projectType !== 'mobile' && assistantSoFar.includes('path="src/App.jsx"'))
                     if (!isNewBuild || wroteEntryMt || entryRetried
@@ -6533,7 +6595,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                       const inp = b.input as { path?: string; search?: string; replace?: string }
                       return typeof inp?.path === 'string' && typeof inp?.search === 'string' && typeof inp?.replace === 'string'
                     }
-                    return false
+                    return !!workspace && isLookTool(b.name)
                   })
                   const completeToolUses = completeBlocks.filter((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use')
                   if (completeBlocks.length > 0) {
@@ -6551,7 +6613,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                     {
                       role: 'user',
                       content: [
-                        ...completeToolUses.map(b => ({ type: 'tool_result' as const, tool_use_id: b.id, content: b.name === 'write_file' ? 'File written.' : 'File edited.' })),
+                        ...(await Promise.all(completeToolUses.map(answer))),
                         { type: 'text' as const, text: retryText },
                       ],
                     },
@@ -6563,7 +6625,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                     // Rolling breakpoint (4th slot): each iteration caches the turns added
                     // so far, so the next one reads them instead of re-sending fresh.
                     messages: withCacheBreakpoint(loopMessages),
-                    tools: [writeFileTool, editFileTool],
+                    tools: builderTools,
                     ...thinkingParam,
                   })
                   continue
@@ -6594,7 +6656,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                       max_tokens: stageMaxTokens,
                       system: systemBlocks,
                       messages: withCacheBreakpoint(loopMessages),
-                      tools: [writeFileTool, editFileTool],
+                      tools: builderTools,
                       ...thinkingParam,
                     })
                     continue
@@ -6619,7 +6681,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                         max_tokens: stageMaxTokens,
                         system: systemBlocks,
                         messages: withCacheBreakpoint(loopMessages),
-                        tools: [writeFileTool, editFileTool],
+                        tools: builderTools,
                         ...thinkingParam,
                       })
                       continue
@@ -6637,24 +6699,24 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                 // budget the file lands as-is (recorded; publish gate backstops).
                 const canVeto = securityFixesUsed < MAX_SECURITY_FIX_ITERATIONS
                 let vetoedThisTurn = false
-                const toolResults = toolUseBlocks.map(b => {
+                // Looks run one after another so that check_project sees every change made before it.
+                const toolResults: Anthropic.ToolResultBlockParam[] = []
+                for (const b of toolUseBlocks) {
                   const vetoPath = (b.input as { path?: string })?.path
                   const vetoes = canVeto && vetoPath ? vetoByPath.get(vetoPath) : undefined
                   if (vetoes?.length) {
                     vetoedThisTurn = true
-                    return {
+                    toolResults.push({
                       type: 'tool_result' as const,
                       tool_use_id: b.id,
                       is_error: true,
                       content: vetoes.map(v => v.fixInstruction).join('\n'),
-                    }
+                    })
+                    continue
                   }
-                  return {
-                    type: 'tool_result' as const,
-                    tool_use_id: b.id,
-                    content: b.name === 'write_file' ? 'File written.' : b.name === 'edit_file' ? 'File edited.' : 'Unknown tool.',
-                  }
-                })
+                  toolResults.push(await answer(b))
+                }
+                if (lookTurns < MAX_LOOK_TURNS && toolUseBlocks.every(b => isLookTool(b.name))) lookTurns++
                 vetoByPath.clear()
                 if (vetoedThisTurn) {
                   securityFixesUsed++
@@ -6670,7 +6732,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                   max_tokens: stageMaxTokens,
                   system: systemBlocks,
                   messages: withCacheBreakpoint(loopMessages),
-                  tools: [writeFileTool, editFileTool],
+                  tools: builderTools,
                   ...thinkingParam,
                 })
               }

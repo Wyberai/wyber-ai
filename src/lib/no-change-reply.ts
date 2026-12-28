@@ -1,3 +1,5 @@
+import { hasAskBlock } from '@/lib/builder-tools/ask'
+
 // A turn that changed no files used to show one canned error for every reason. When the model wrote a real explanation or question
 // (for example "I won't invent patient reviews: here is why, and here is what I can do") the user must see THAT. The canned message stays for
 // the cases that are failures. The guard against a false "I did it" narrative is kept: any reply that claims the work is done is not shown.
@@ -23,6 +25,8 @@ const ALREADY_THERE = /^\s*already (?:on the page|there|in place|present)\b|\b(?
 /** The model's own words when they are an honest explanation, else null (the caller then shows its generic message). */
 export function explainableNoChange(raw: string): string | null {
   const t = prose(raw)
+  // A question with buttons is a real reply, however short.
+  if (hasAskBlock(raw)) return t
   if (t.length >= 12 && t.length <= 1800 && ALREADY_THERE.test(t)) return t
   if (t.length < 60 || t.length > 1800) return null
   if (COMPLETION_CLAIM.test(t)) return null

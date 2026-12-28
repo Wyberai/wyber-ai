@@ -11,6 +11,8 @@ import { compactProgress } from '@/lib/progress-lines';
 import { useViewMode } from '@/lib/view-mode';
 import { PLAIN_CHAT_KEYS } from '@/lib/plain-words';
 import { explainableNoChange } from '@/lib/no-change-reply';
+import { ASK_LANG, parseAskBlockBody } from '@/lib/builder-tools/ask';
+import { AskCard } from './AskCard';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
 import { fetchFreeFirstProject } from '@/lib/offers/holiday';
@@ -385,6 +387,8 @@ const markdownComponents: Components = {
     // and corrupt copied code, so join('') explicitly.
     const raw = props?.children;
     const codeText = (Array.isArray(raw) ? raw.join('') : String(raw ?? '')).replace(/\n$/, '');
+    const ask = match?.[1] === ASK_LANG ? parseAskBlockBody(codeText) : null;
+    if (ask) return <AskCard ask={ask} />;
     return <CodeBlock lang={match?.[1] || ''} code={codeText} />;
   },
 };
