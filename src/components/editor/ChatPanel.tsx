@@ -11,6 +11,7 @@ import { compactProgress } from '@/lib/progress-lines';
 import { useViewMode } from '@/lib/view-mode';
 import { PLAIN_CHAT_KEYS } from '@/lib/plain-words';
 import { explainableNoChange } from '@/lib/no-change-reply';
+import { answerOnly } from '@/lib/chat-only';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
 import { fetchFreeFirstProject } from '@/lib/offers/holiday';
@@ -389,6 +390,12 @@ const markdownComponents: Components = {
   },
 };
 
+// Follow-ups typed while a build runs: each is run on its own, in order. Past the limit, extra lines join the last one.
+const MAX_QUEUED = 10;
+function addToQueue(queue: string[], text: string): string[] {
+  return queue.length < MAX_QUEUED ? [...queue, text] : [...queue.slice(0, -1), `${queue[queue.length - 1]}\n${text}`];
+}
+
 function renderMessage(text: string) {
   // <thinking>/<file>/<edit>/[progress:...] are this app's own custom protocol,
   // not markdown — strip them first, same as before. Also drop any stray
@@ -478,7 +485,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
 
   const [input, setInput] = useState('');
   // A message typed while a build/edit is running; sent once it finishes.
-  const [queuedMsg, setQueuedMsg] = useState<string | null>(null);
+  const [queued, setQueued] = useState<string[]>([]);
   const autoSendQueuedRef = useRef<string | null>(null);
   // The last message the box sent, so an identical one cannot go out twice within a few seconds.
   const lastSendRef = useRef<LastSend | null>(null);
@@ -688,6 +695,10 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
       .catch(() => {});
   }, []);
   const [planMode, setPlanMode] = useState(false);
+  // "Ask only": answers, never changes the app. Read through a ref so a turn uses what was on when it was sent.
+  const [askOnly, setAskOnly] = useState(false);
+  const askOnlyRef = useRef(false);
+  askOnlyRef.current = askOnly;
   const [pendingPlan, setPendingPlan] = useState<{ prompt: string; image: AttachedImage | null } | null>(null);
   // First-build advisory offer: on a brand-new project's first message, ask
   // once whether the user wants to see a build plan/roadmap first (reuses the
@@ -1528,6 +1539,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     // background pass") for the UI/eligibility checks elsewhere that don't
     // care about money.
     const isSelfHeal = !!opts?.silent;
+    const askOnlyTurn = askOnlyRef.current && !opts?.silent && !opts?.stage && !opts?.continuation;
     const freeSelfHeal = isSelfHeal && (!!opts?.qaFix || totalRepairPassesRef.current <= FREE_REPAIR_PASSES);
     if (!freeSelfHeal) consumeCredit();
     // displayContent lets a caller send a large/technical userMsg to the model
@@ -1820,6 +1832,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
           framework, fileContext, history, knowledge: knowledgeStr,
           userId: resolvedUserId, projectId: resolvedProjectId,
           projectType, selfHeal: freeSelfHeal,
+          chatOnly: askOnlyTurn || undefined,
           // Which stack the project is on (lib/web-stack); ALIVE_PROMPT applies only to the new one.
           webStack: isStack2(useEditorStore.getState().files) ? 2 : undefined,
           // An app that is not about records keeps its own rules on later edits (lib/open-shape.ts).
@@ -2036,6 +2049,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
       } finally {
         if (idleTimer) clearTimeout(idleTimer);
       }
+      if (askOnlyTurn) full = answerOnly(full);
       const { files: newFiles, chatText } = parseGenerationOutput(full);
       const editBlocks = parseEditBlocks(full);
       // Fold this pass's agent events into the turn's accumulated list so they
@@ -2544,6 +2558,14 @@ const storeProjectId = useEditorStore.getState().project?.id;
       const editOutcome = classifyEditTurn({ editBlockCount: editBlocks.length, newFileCount: newFiles.length, changedPathCount: changedByEdits, failedPathCount: failedPaths.length });
       const hasRealChange = editOutcome === 'applied' || editOutcome === 'unmatched';
       if (!hasRealChange) {
+        // An Ask only answer is the reply itself, however short: never retried and never shown as a failure.
+        const answer = askOnlyTurn ? stripInternalMarkers(full).replace(/<\/?(reasoning|thinking)>[\s\S]*?<\/(reasoning|thinking)>/g, '').trim() : '';
+        if (answer) {
+          updateMessage(assistantId, { content: answer, status: 'done' });
+          persistMessage('assistant', answer);
+          setLiveReasoning('');
+          return false;
+        }
         // An internal pass the orchestrator is about to silently retry (see
         // the fill-batch loop's quietRetryEligible on its first attempt only)
         // shouldn't show the user a scary "nothing changed"/error bubble for
@@ -3679,7 +3701,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       const hasAttachments = attachedFiles.length > 0;
       setInput('');
       setAttachedImage(null);
-      if (planMode) {
+      if (planMode && !askOnly) {
         setPendingPlan({ prompt: userMsg, image: img });
         return;
       }
@@ -3712,21 +3734,21 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
     } finally {
       sendingRef.current = false;
     }
-  }, [input, attachedImage, attachedFiles, isGenerating, planMode, isFirstBuild, proceedPastPlanOffer]);
+  }, [input, attachedImage, attachedFiles, isGenerating, planMode, askOnly, isFirstBuild, proceedPastPlanOffer]);
 
   // Flush the queued message once the run finishes. The short settle delay
   // lets a build's own follow-up passes (completeness/continuation) claim
   // isGenerating first, so the queued edit never races them.
   useEffect(() => {
-    if (isGenerating || !queuedMsg) return;
+    if (isGenerating || !queued.length) return;
     const timer = setTimeout(() => {
       if (useEditorStore.getState().isGenerating) return;
-      autoSendQueuedRef.current = queuedMsg;
-      setQueuedMsg(null);
-      setInput(queuedMsg);
+      autoSendQueuedRef.current = queued[0];
+      setQueued(q => q.slice(1));
+      setInput(queued[0]);
     }, 3000);
     return () => clearTimeout(timer);
-  }, [isGenerating, queuedMsg]);
+  }, [isGenerating, queued]);
   useEffect(() => {
     if (autoSendQueuedRef.current !== null && input === autoSendQueuedRef.current && !isGenerating) {
       autoSendQueuedRef.current = null;
@@ -3743,7 +3765,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
     abortControllerRef.current?.abort();
     // Stop means stop: hand a queued message back to the box instead of
     // auto-sending it the moment the cancelled run winds down.
-    setQueuedMsg(q => { if (q) setInput(prev => prev ? `${q}\n${prev}` : q); return null; });
+    setQueued(q => { if (q.length) setInput(prev => prev ? `${q.join('\n')}\n${prev}` : q.join('\n')); return []; });
   }, []);
 
   const handleCopyMessage = useCallback((id: string, content: string) => {
@@ -3829,7 +3851,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       if (isGenerating) {
         const text = input.trim();
         if (!text) return;
-        setQueuedMsg(prev => prev ? `${prev}\n${text}` : text);
+        setQueued(q => addToQueue(q, text));
         setInput('');
         return;
       }
@@ -3864,8 +3886,18 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               {t('undoButton')}
             </button>
           )}
+          {!isFirstBuild && (
+            <button
+              onClick={() => { setAskOnly(v => !v); setPlanMode(false); }}
+              aria-pressed={askOnly}
+              title="Ask only: answers your question and changes nothing"
+              style={{ fontSize: 12, padding:'3px 8px', borderRadius:5, border:`1px solid ${askOnly ? 'var(--accent-dim)' : 'var(--ide-border)'}`, background: askOnly ? 'var(--accent-glow)' : 'transparent', color: askOnly ? 'var(--accent)' : 'var(--ide-text3)', cursor:'pointer', fontWeight:600 }}
+            >
+              Ask only
+            </button>
+          )}
           <button
-            onClick={() => setPlanMode(v => !v)}
+            onClick={() => { setPlanMode(v => !v); setAskOnly(false); }}
             title={t('planModeTooltip')}
             style={{ fontSize: 12, padding:'3px 8px', borderRadius:5, border:`1px solid ${planMode ? 'var(--accent-dim)' : 'var(--ide-border)'}`, background: planMode ? 'var(--accent-glow)' : 'transparent', color: planMode ? 'var(--accent)' : 'var(--ide-text3)', cursor:'pointer', fontWeight:600, letterSpacing:'-0.01em', transition:'var(--t)' }}
           >
@@ -4688,16 +4720,16 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           {registerPhotoOffered() && !hasGeneratedFiles && (
             <ErrorBoundary fallbackMessage="Starting from a register is unavailable right now."><RegisterStart /></ErrorBoundary>
           )}
-          {queuedMsg && (
-            <div style={{ display:'flex', alignItems:'flex-start', gap:8, margin:'8px 10px 0', padding:'6px 10px', borderRadius:8, background:'var(--bg-overlay)', border:'1px solid var(--ide-border)', fontSize: 12, color:'var(--ide-text2)' }}>
-              <span style={{ flexShrink:0, color:'var(--accent)', fontWeight:600 }}>Up next</span>
-              <span style={{ flex:1, minWidth:0, whiteSpace:'pre-wrap', wordBreak:'break-word', maxHeight:54, overflow:'hidden' }}>{queuedMsg}</span>
-              <button onClick={() => { setInput(prev => prev ? `${queuedMsg}\n${prev}` : queuedMsg); setQueuedMsg(null); }} className="wy-tap" aria-label="Edit queued message" title="Edit queued message"
+          {queued.map((text, i) => (
+            <div key={`${i}:${text}`} style={{ display:'flex', alignItems:'flex-start', gap:8, margin:'8px 10px 0', padding:'6px 10px', borderRadius:8, background:'var(--bg-overlay)', border:'1px solid var(--ide-border)', fontSize: 12, color:'var(--ide-text2)' }}>
+              <span style={{ flexShrink:0, color:'var(--accent)', fontWeight:600 }}>{i === 0 ? 'Up next' : `Then (${i + 1})`}</span>
+              <span style={{ flex:1, minWidth:0, whiteSpace:'pre-wrap', wordBreak:'break-word', maxHeight:54, overflow:'hidden' }}>{text}</span>
+              <button onClick={() => { setInput(prev => prev ? `${text}\n${prev}` : text); setQueued(q => q.filter((_, j) => j !== i)); }} className="wy-tap" aria-label="Edit queued message" title="Edit queued message"
                 style={{ flexShrink:0, background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', fontSize: 12, padding:0 }}>Edit</button>
-              <button onClick={() => setQueuedMsg(null)} className="wy-tap" aria-label="Remove queued message" title="Remove queued message"
+              <button onClick={() => setQueued(q => q.filter((_, j) => j !== i))} className="wy-tap" aria-label="Remove queued message" title="Remove queued message"
                 style={{ flexShrink:0, background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', fontSize:13, lineHeight:1, padding:0 }}>&times;</button>
             </div>
-          )}
+          ))}
           <textarea
             ref={textareaRef} value={input} aria-label="Message WyberAi" className="wy-chat-input" enterKeyHint="send"
             onChange={e => {
@@ -4743,7 +4775,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             const showStop = isGenerating && !input.trim();
             return (
             <button
-              onClick={showStop ? handleStop : isGenerating ? () => { const text = input.trim(); setQueuedMsg(prev => prev ? `${prev}\n${text}` : text); setInput(''); } : handleSend}
+              onClick={showStop ? handleStop : isGenerating ? () => { const text = input.trim(); setQueued(q => addToQueue(q, text)); setInput(''); } : handleSend}
               data-send-button="true" type="button" className="wy-tap wy-send"
               aria-label={showStop ? t('stopGeneratingTooltip') : isGenerating ? 'Queue this message' : 'Send message'}
               title={showStop ? t('stopGeneratingTooltip') : isGenerating ? 'Queue — runs when this one finishes' : undefined}
