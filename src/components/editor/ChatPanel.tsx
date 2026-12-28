@@ -15,6 +15,7 @@ import { ASK_LANG, parseAskBlockBody } from '@/lib/builder-tools/ask';
 import { AskCard } from './AskCard';
 import { answerOnly } from '@/lib/chat-only';
 import { ChatSearch } from './ChatSearch';
+import { DraftBar } from './DraftBar';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
 import { fetchFreeFirstProject } from '@/lib/offers/holiday';
@@ -3951,6 +3952,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       </div>
 
       {searching && <ChatSearch messages={messages} onClose={() => setSearching(false)} />}
+      {!isFirstBuild && resolvedProjectId && <DraftBar projectId={resolvedProjectId} busy={isGenerating} />}
 
       {/* Storage banner moved to PreviewPanel as platform chrome */}
 
