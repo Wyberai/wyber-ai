@@ -5,7 +5,6 @@ import { ChangeReview } from './ChangeReview'
 import { TerminalDock } from './TerminalDock'
 import { LaunchPackEnsurer } from './LaunchPackEnsurer'
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
-import { AutoFix } from './AutoFix';
 import { Wyberman } from './Wyberman';
 import { useCallback, useEffect, useRef, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -288,7 +287,6 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
         </div>
       </div>
       )}
-      <AutoFix />
       <Wyberman />
     </div>
   );

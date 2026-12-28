@@ -60,6 +60,16 @@ export function sandboxPreviewHtml(html: string, projectId: string | null | unde
   return m ? html.replace(m[0], `${m[0]}${inject}`) : inject + html
 }
 
+/**
+ * True only for a message posted by that frame's own window. The preview runs in an opaque origin (event.origin is
+ * "null"), so the sender is the thing to check. This keeps out other windows and frames; it does NOT make the content
+ * trustworthy, because the app inside the preview is the sender.
+ */
+export function isFromFrame(e: MessageEvent, frame: HTMLIFrameElement | null | undefined): boolean {
+  const win = frame?.contentWindow
+  return !!win && e.source === win
+}
+
 /** Persist storage writes from the given preview frame — and only that frame. */
 export function usePreviewStorageBridge(getFrame: () => HTMLIFrameElement | null, projectId: string | null | undefined) {
   useEffect(() => {
