@@ -20,6 +20,7 @@ import { useViewMode } from '@/lib/view-mode';
 import { asKnowledgeNote } from '@/lib/mcp-client/note';
 import { withProjectRulesTemplate, hasProjectRulesTemplate } from '@/lib/project-rules-template';
 import { projectDocument } from '@/lib/project-docs';
+import { AppMapView } from './AppMapView';
 import { TechnologyCard } from '@/components/editor/TechnologyCard';
 
 interface Props {
@@ -193,6 +194,8 @@ export function KnowledgePanel({ projectId }: Props) {
           {developer ? <>{t('knowledgeExplainerPart1')} <strong style={{ color: 'var(--ide-text)' }}>{t('knowledgeExplainerEveryPrompt')}</strong> {t('knowledgeExplainerPart2')}</> : t('knowledgeSimpleIntro')}
         </p>
       </div>
+
+      {Object.keys(files).length > 0 && <AppMapView files={files} />}
 
       {/* Auto-generate */}
       <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--ide-border)', flexShrink: 0 }}>
