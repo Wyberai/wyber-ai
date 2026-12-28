@@ -39,6 +39,8 @@ import { getSkeletonForType } from '@/lib/skeletons';
 import { detectDeps, detectDepsInCode, detectRegulated, RegulatedDomain } from '@/lib/detect-deps';
 import { classifyIntent } from '@/lib/intent';
 import { windowedHistory } from '@/lib/chat-history-window';
+import { pickSnapshot, rewindLabel, type SnapshotRow } from '@/lib/rewind';
+import { restoreVersion } from '@/lib/restore-version';
 import { assessDesignFreshness } from '@/lib/design-quality-check';
 import { extractAgentEvents, deriveAgentLanes, stripAgentEvents, type AgentEvent } from '@/lib/agents/events';
 // Disable agent team completely for simple per-file generation
@@ -1529,7 +1531,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
       fetch('/api/snapshots', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ project_id: resolvedProjectId, label: `Before: ${(opts?.displayContent ?? userMsg).slice(0, 40) || 'edit'}`, files: filesPayload }),
+        body: JSON.stringify({ project_id: resolvedProjectId, label: rewindLabel(opts?.displayContent ?? userMsg), files: filesPayload }),
       }).catch(() => {});
     }
 
@@ -3846,6 +3848,35 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
     await dispatchTurn(newContent, null, false);
   }, [editingMessageId, editingText, isGenerating, messages, setMessages, resolvedProjectId, dispatchTurn]);
 
+  // Code and chat go back together (lib/rewind). The code as it is now is saved first, so the code can be brought back from History.
+  // The message goes back into the box, unsent.
+  const rewindingRef = useRef(false);
+  const handleRewind = useCallback(async (msg: { id: string; content: string; timestamp: number }) => {
+    if (isGenerating || rewindingRef.current || !resolvedProjectId) return;
+    rewindingRef.current = true;
+    const say = (content: string) => addMessage({ id: uid(), role: 'assistant', content, timestamp: Date.now(), status: 'done' });
+    try {
+      const list = await fetch(`/api/snapshots?project_id=${resolvedProjectId}`).then(r => r.json()) as { snapshots?: SnapshotRow[] };
+      const match = pickSnapshot(list.snapshots ?? [], msg);
+      const full = match ? await fetch(`/api/snapshots/${match.id}?project_id=${resolvedProjectId}`).then(r => r.json()) as { snapshot?: { files?: Record<string, string> } } : null;
+      if (!full?.snapshot?.files) { say('There is no saved version from just before that message, so nothing was changed. Older versions are in History.'); return; }
+      if (!window.confirm('Go back to just before this message? The app returns to how it was then, and this message and everything after it leave the chat. The current version is saved in History first.')) return;
+      const current = Object.fromEntries(Object.entries(useEditorStore.getState().files ?? {}).map(([p, v]) => [p, (v as { content?: string }).content ?? '']));
+      const saved = await fetch('/api/snapshots', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project_id: resolvedProjectId, label: 'Before rewind', files: current }) });
+      if (!saved.ok) { say('The current version could not be saved, so nothing was changed. Please try again.'); return; }
+      if (!(await restoreVersion(resolvedProjectId, full.snapshot.files))) { say('The earlier version is on screen but could not be saved. Please try again.'); return; }
+      const idx = messages.findIndex(m => m.id === msg.id);
+      if (idx === -1) return;
+      setMessages(messages.slice(0, idx));
+      setInput(msg.content);
+      await fetch('/api/projects/messages', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: resolvedProjectId, messageId: msg.id }) }).catch(() => {});
+    } catch {
+      say('Rewind did not work. Older versions are in History.');
+    } finally {
+      rewindingRef.current = false;
+    }
+  }, [isGenerating, resolvedProjectId, messages, setMessages, addMessage]);
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -4210,6 +4241,12 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                 </div>
               ) : (
                 <div style={{ display:'flex', justifyContent:'flex-end', alignItems:'flex-end', gap:5 }}>
+                  {!isGenerating && !msg.content.startsWith('[Image:') && (
+                    <button onClick={() => handleRewind(msg)} type="button" className="wy-tap" aria-label="Rewind to before this message" title="Rewind to before this message"
+                      style={{ background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', padding:3, borderRadius:5, fontSize:13, lineHeight:1, flexShrink:0 }}>
+                      &#8630;
+                    </button>
+                  )}
                   {!isGenerating && !msg.content.startsWith('[Image:') && (
                     <button
                       onClick={() => handleStartEdit(msg)} type="button" className="wy-tap" aria-label={t('editRegenerateTooltip')}
