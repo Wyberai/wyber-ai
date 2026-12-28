@@ -9,7 +9,7 @@ export const SETTINGS_STRINGS: Record<Locale, Record<string, string>> = {
     // Sidebar tabs
     profileTab: 'Profile', billingTab: 'Plans & Billing', modelsTab: 'Models & Credits',
     apiKeysTab: 'API Keys', secretsTab: 'Secrets Vault', integrationsTab: 'Integrations',
-    githubTab: 'GitHub', notificationsTab: 'Notifications', securityTab: 'Security', dangerTab: 'Danger Zone',
+    githubTab: 'GitHub', notificationsTab: 'Notifications', securityTab: 'Security', memoryTab: 'Memory', dangerTab: 'Danger Zone',
 
     // Profile
     profileTitle: 'Profile', profileSub: 'Manage your name, email, and account preferences.',
@@ -101,7 +101,7 @@ export const SETTINGS_STRINGS: Record<Locale, Record<string, string>> = {
   hi: {
     profileTab: 'प्रोफाइल', billingTab: 'प्लान और बिलिंग', modelsTab: 'मॉडल्स और क्रेडिट्स',
     apiKeysTab: 'API कीज़', secretsTab: 'सीक्रेट्स वॉल्ट', integrationsTab: 'इंटीग्रेशन्स',
-    githubTab: 'गिटहब', notificationsTab: 'नोटिफिकेशन्स', securityTab: 'सिक्योरिटी', dangerTab: 'डेंजर ज़ोन',
+    githubTab: 'गिटहब', notificationsTab: 'नोटिफिकेशन्स', securityTab: 'सिक्योरिटी', memoryTab: 'मेमोरी', dangerTab: 'डेंजर ज़ोन',
 
     profileTitle: 'प्रोफाइल', profileSub: 'अपना नाम, ईमेल और अकाउंट प्रेफरेंस मैनेज करें।',
     profileNameFallback: 'आपका नाम', fullNameInputPlaceholder: 'आपका नाम',
@@ -184,7 +184,7 @@ export const SETTINGS_STRINGS: Record<Locale, Record<string, string>> = {
   kn: {
     profileTab: 'ಪ್ರೊಫೈಲ್', billingTab: 'ಪ್ಲಾನ್ ಮತ್ತು ಬಿಲ್ಲಿಂಗ್', modelsTab: 'ಮಾಡೆಲ್‌ಗಳು ಮತ್ತು ಕ್ರೆಡಿಟ್‌ಗಳು',
     apiKeysTab: 'API ಕೀಗಳು', secretsTab: 'ಸೀಕ್ರೆಟ್ಸ್ ವಾಲ್ಟ್', integrationsTab: 'ಇಂಟಿಗ್ರೇಷನ್‌ಗಳು',
-    githubTab: 'ಗಿಟ್‌ಹಬ್', notificationsTab: 'ನೋಟಿಫಿಕೇಶನ್‌ಗಳು', securityTab: 'ಸೆಕ್ಯುರಿಟಿ', dangerTab: 'ಡೇಂಜರ್ ಝೋನ್',
+    githubTab: 'ಗಿಟ್‌ಹಬ್', notificationsTab: 'ನೋಟಿಫಿಕೇಶನ್‌ಗಳು', securityTab: 'ಸೆಕ್ಯುರಿಟಿ', memoryTab: 'ಮೆಮೊರಿ', dangerTab: 'ಡೇಂಜರ್ ಝೋನ್',
 
     profileTitle: 'ಪ್ರೊಫೈಲ್', profileSub: 'ನಿಮ್ಮ ಹೆಸರು, ಇಮೇಲ್ ಮತ್ತು ಖಾತೆ ಆದ್ಯತೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ.',
     profileNameFallback: 'ನಿಮ್ಮ ಹೆಸರು', fullNameInputPlaceholder: 'ನಿಮ್ಮ ಹೆಸರು',
@@ -267,7 +267,7 @@ export const SETTINGS_STRINGS: Record<Locale, Record<string, string>> = {
   te: {
     profileTab: 'ప్రొఫైల్', billingTab: 'ప్లాన్‌లు & బిల్లింగ్', modelsTab: 'మోడల్స్ & క్రెడిట్‌లు',
     apiKeysTab: 'API కీలు', secretsTab: 'సీక్రెట్స్ వాల్ట్', integrationsTab: 'ఇంటిగ్రేషన్‌లు',
-    githubTab: 'గిట్‌హబ్', notificationsTab: 'నోటిఫికేషన్‌లు', securityTab: 'సెక్యూరిటీ', dangerTab: 'డేంజర్ జోన్',
+    githubTab: 'గిట్‌హబ్', notificationsTab: 'నోటిఫికేషన్‌లు', securityTab: 'సెక్యూరిటీ', memoryTab: 'మెమరీ', dangerTab: 'డేంజర్ జోన్',
 
     profileTitle: 'ప్రొఫైల్', profileSub: 'మీ పేరు, ఇమెయిల్ మరియు అకౌంట్ ప్రాధాన్యతలను నిర్వహించండి.',
     profileNameFallback: 'మీ పేరు', fullNameInputPlaceholder: 'మీ పేరు',
@@ -350,7 +350,7 @@ export const SETTINGS_STRINGS: Record<Locale, Record<string, string>> = {
   ta: {
     profileTab: 'ப்ரொஃபைல்', billingTab: 'திட்டங்கள் & பில்லிங்', modelsTab: 'மாடல்கள் & கிரெடிட்கள்',
     apiKeysTab: 'API கீகள்', secretsTab: 'சீக்ரெட்ஸ் வால்ட்', integrationsTab: 'இன்டெகிரேஷன்கள்',
-    githubTab: 'கிட்ஹப்', notificationsTab: 'நோட்டிஃபிகேஷன்கள்', securityTab: 'செக்யூரிட்டி', dangerTab: 'டேஞ்சர் ஜோன்',
+    githubTab: 'கிட்ஹப்', notificationsTab: 'நோட்டிஃபிகேஷன்கள்', securityTab: 'செக்யூரிட்டி', memoryTab: 'Memory', dangerTab: 'டேஞ்சர் ஜோன்',
 
     profileTitle: 'ப்ரொஃபைல்', profileSub: 'உங்கள் பெயர், மின்னஞ்சல் மற்றும் கணக்கு விருப்பங்களை நிர்வகிக்கவும்.',
     profileNameFallback: 'உங்கள் பெயர்', fullNameInputPlaceholder: 'உங்கள் பெயர்',

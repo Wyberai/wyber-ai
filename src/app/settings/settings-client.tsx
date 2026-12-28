@@ -27,12 +27,15 @@ import { COMMON_STRINGS } from '@/lib/i18n/dict/common';
 import { SETTINGS_STRINGS } from '@/lib/i18n/dict/settings';
 import { LOCALES, LOCALE_LABEL, I18N_ENABLED, isLocale, type Locale } from '@/lib/i18n/locales';
 import { AutoTranslateNotice } from '@/components/shared/AutoTranslateNotice';
+import { MemorySettings } from '@/components/settings/MemorySettings';
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { DeleteAllProjects, DeleteAccount, DisconnectGitHub, hasPaidPlan } from './account-actions';
 
-type Tab = 'profile' | 'billing' | 'models' | 'api-keys' | 'secrets' | 'integrations' | 'github' | 'notifications' | 'security' | 'danger';
+type Tab = 'profile' | 'memory' | 'billing' | 'models' | 'api-keys' | 'secrets' | 'integrations' | 'github' | 'notifications' | 'security' | 'danger';
 
 const TAB_META: { id: Tab; labelKey: keyof typeof SETTINGS_STRINGS['en']; icon: string }[] = [
   { id: 'profile',       labelKey: 'profileTab',       icon: '👤' },
+  { id: 'memory',        labelKey: 'memoryTab',        icon: '🧠' },
   { id: 'billing',       labelKey: 'billingTab',       icon: '💳' },
   { id: 'models',        labelKey: 'modelsTab',        icon: '⚡' },
   { id: 'api-keys',      labelKey: 'apiKeysTab',       icon: '🔑' },
@@ -324,7 +327,7 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
   const [tab, setTab] = useState<Tab>(() => {
     if (typeof window !== 'undefined') {
       const p = new URLSearchParams(window.location.search).get('tab') as Tab | null
-      if (p && ['profile','billing','models','api-keys','secrets','integrations','github','notifications','security','danger'].includes(p)) return p
+      if (p && ['profile','memory','billing','models','api-keys','secrets','integrations','github','notifications','security','danger'].includes(p)) return p
     }
     return 'profile'
   });
@@ -439,7 +442,7 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
         </a>
         <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--app-text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8, padding: '0 12px' }}>{tc('settings')}</div>
         {/* General lists the everyday sections. One that was opened by a direct link stays listed while open. */}
-        {TAB_META.filter(tm => tm.id === tab || isShown(SETTINGS_TABS[tm.id], view)).map(tm => (
+        {TAB_META.filter(tm => (tm.id !== 'memory' || process.env.NEXT_PUBLIC_FULL_MEMORY === 'on') && (tm.id === tab || isShown(SETTINGS_TABS[tm.id], view))).map(tm => (
           <button key={tm.id} onClick={() => setTab(tm.id)} style={{ ...S.tabBtn(tab === tm.id), color: tm.id === 'danger' ? (tab === tm.id ? 'var(--app-bad)' : 'var(--app-text-3)') : undefined }}>
             <span style={{ fontSize: 14 }}>{tm.icon}</span>{t(tm.labelKey)}
           </button>
@@ -452,6 +455,12 @@ export default function SettingsPage({ isIndia }: { isIndia?: boolean }) {
 
       {/* Main */}
       <div style={S.main} className="set-main">
+
+        {tab === 'memory' && <>
+          <h1 style={S.h2}>{t('memoryTab')}</h1>
+          <p style={S.sub}>Only what you write here, and your welcome answers, is saved. Nothing is picked up from your chats.</p>
+          <ErrorBoundary fallbackMessage="Memory could not be shown."><MemorySettings /></ErrorBoundary>
+        </>}
 
         {/* PROFILE */}
         {tab === 'profile' && <>

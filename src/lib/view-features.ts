@@ -66,9 +66,9 @@ export const MOBILE_TOOLS: Record<MobileTool, Audience> = {
 
 // ── Settings and importing ───────────────────────────────────────────────────
 
-export type SettingsTab = 'profile' | 'billing' | 'models' | 'api-keys' | 'secrets' | 'integrations' | 'github' | 'notifications' | 'security' | 'danger'
+export type SettingsTab = 'profile' | 'memory' | 'billing' | 'models' | 'api-keys' | 'secrets' | 'integrations' | 'github' | 'notifications' | 'security' | 'danger'
 export const SETTINGS_TABS: Record<SettingsTab, Audience> = {
-  profile: 'everyone', billing: 'everyone', notifications: 'everyone', security: 'everyone', danger: 'everyone',
+  profile: 'everyone', memory: 'everyone', billing: 'everyone', notifications: 'everyone', security: 'everyone', danger: 'everyone',
   models: 'developer', 'api-keys': 'developer', secrets: 'developer', integrations: 'developer', github: 'developer',
 }
 
