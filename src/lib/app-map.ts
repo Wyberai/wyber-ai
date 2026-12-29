@@ -3,7 +3,7 @@
 import { routesOf, tablesOf } from '@/lib/project-docs'
 
 type Files = Record<string, { content?: string } | string>
-export interface MapTable { table: string; columns: string[]; locked: boolean; rules: string[] }
+export interface MapTable { table: string; columns: string[]; locked: boolean; rules: string[]; /** Tables this one points at. */ refs: string[] }
 export interface AppMap { screens: string[]; tables: MapTable[] }
 
 const text = (v: Files[string]) => (typeof v === 'string' ? v : (v?.content ?? ''))
@@ -23,8 +23,17 @@ export function appMap(files: Files): AppMap {
     if (!rules.has(table)) rules.set(table, new Set())
     rules.get(table)!.add(`${who} can ${verb} rows`)
   }
+  // Which other tables each table points at, from "references" in its definition or in a later alter.
+  const refs = new Map<string, Set<string>>()
+  for (const m of sql.matchAll(/\b(?:create|alter)\s+table\s+(?:if\s+(?:not\s+)?exists\s+)?(?:only\s+)?([\w."]+)([\s\S]*?);/gi)) {
+    const from = bare(m[1])
+    for (const r of m[2].matchAll(/\breferences\s+([\w."]+)/gi)) {
+      if (!refs.has(from)) refs.set(from, new Set())
+      refs.get(from)!.add(bare(r[1]))
+    }
+  }
   return {
     screens: routesOf(files),
-    tables: tablesOf(files).map(t => ({ ...t, locked: locked.has(bare(t.table)), rules: [...(rules.get(bare(t.table)) ?? [])] })),
+    tables: tablesOf(files).map(t => ({ ...t, locked: locked.has(bare(t.table)), refs: [...(refs.get(bare(t.table)) ?? [])], rules: [...(rules.get(bare(t.table)) ?? [])] })),
   }
 }

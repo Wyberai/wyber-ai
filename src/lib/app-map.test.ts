@@ -18,3 +18,11 @@ describe('the app map', () => {
     expect(map.tables[1].rules).toEqual(['signed-in people matched to their own id can read rows', 'anyone can add rows'])
   })
 })
+
+describe('how tables point at each other', () => {
+  it('reads references from definitions and later changes', () => {
+    const map = appMap({ 'supabase/schema.sql': 'create table customers (id uuid primary key);\ncreate table orders (id uuid, customer uuid references public.customers(id));\nalter table only orders add foreign key (id) references shops (id);' })
+    expect(map.tables.find(t => t.table === 'orders')?.refs.sort()).toEqual(['customers', 'shops'])
+    expect(map.tables.find(t => t.table === 'customers')?.refs).toEqual([])
+  })
+})

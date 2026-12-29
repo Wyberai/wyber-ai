@@ -10,6 +10,9 @@ export const rowsSql = (table: string, page: number) => `select * from public."$
 /** Names, sizes and dates of what is stored. The files themselves are not fetched. */
 export const filesSql = `select bucket_id as bucket, name, coalesce(metadata->>'size', '') as size, to_char(updated_at, 'YYYY-MM-DD HH24:MI') as changed from storage.objects order by updated_at desc limit 100;`
 
+/** The slowest kinds of query the database has run. Values in them are already replaced by $1 and so on. */
+export const slowSql = `select round(mean_exec_time::numeric, 1) as average_ms, calls, left(regexp_replace(query, '\\s+', ' ', 'g'), 200) as query from pg_stat_statements order by mean_exec_time desc limit 15;`
+
 export function trimRows(result: unknown, size = PAGE_SIZE): { rows: Record<string, string>[]; more: boolean } {
   const all = Array.isArray(result) ? (result as Record<string, unknown>[]) : []
   const cell = (v: unknown) => {

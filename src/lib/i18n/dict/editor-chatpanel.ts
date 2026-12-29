@@ -19,6 +19,10 @@ import type { Locale } from '../locales';
 // reads.
 export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = {
   en: {
+    savedTitle: "Saved requests",
+    savedAdd: "Save this request to use again",
+    savedRemove: "Remove",
+    slowButton: "Slow queries",
     filesButton: "Stored files",
     filesNone: "No files are stored yet.",
     rowsExcel: "Download as Excel",
@@ -213,6 +217,10 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'Done.',
   },
   hi: {
+    savedTitle: "सहेजे गए अनुरोध",
+    savedAdd: "इस अनुरोध को दोबारा इस्तेमाल के लिए सहेजें",
+    savedRemove: "हटाएँ",
+    slowButton: "धीमी क्वेरी",
     filesButton: "सहेजी गई फ़ाइलें",
     filesNone: "अभी कोई फ़ाइल सहेजी नहीं गई।",
     rowsExcel: "Excel में डाउनलोड करें",
@@ -395,6 +403,10 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'हो गया।',
   },
   kn: {
+    savedTitle: "ಉಳಿಸಿದ ವಿನಂತಿಗಳು",
+    savedAdd: "ಈ ವಿನಂತಿಯನ್ನು ಮತ್ತೆ ಬಳಸಲು ಉಳಿಸಿ",
+    savedRemove: "ತೆಗೆಯಿರಿ",
+    slowButton: "ನಿಧಾನ ಕ್ವೆರಿಗಳು",
     filesButton: "ಉಳಿಸಿದ ಫೈಲ್‌ಗಳು",
     filesNone: "ಇನ್ನೂ ಯಾವ ಫೈಲ್ ಉಳಿಸಿಲ್ಲ.",
     rowsExcel: "Excel ಆಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
@@ -577,6 +589,10 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'ಆಗಿದೆ.',
   },
   te: {
+    savedTitle: "సేవ్ చేసిన అభ్యర్థనలు",
+    savedAdd: "ఈ అభ్యర్థనను మళ్ళీ వాడేందుకు సేవ్ చేయండి",
+    savedRemove: "తీసివేయండి",
+    slowButton: "నెమ్మది క్వెరీలు",
     filesButton: "నిల్వ చేసిన ఫైళ్లు",
     filesNone: "ఇంకా ఫైళ్లు నిల్వ కాలేదు.",
     rowsExcel: "Excel గా డౌన్‌లోడ్ చేయండి",
@@ -759,6 +775,10 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'పూర్తయింది.',
   },
   ta: {
+    savedTitle: "சேமித்த கோரிக்கைகள்",
+    savedAdd: "இந்தக் கோரிக்கையை மீண்டும் பயன்படுத்த சேமி",
+    savedRemove: "நீக்கு",
+    slowButton: "மெதுவான வினவல்கள்",
     filesButton: "சேமித்த கோப்புகள்",
     filesNone: "இன்னும் கோப்புகள் சேமிக்கப்படவில்லை.",
     rowsExcel: "Excel ஆக பதிவிறக்கு",

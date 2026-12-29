@@ -4,7 +4,7 @@ import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
 import { runSql } from '@/lib/supabase-management'
 import { platformRef } from '@/lib/platform-ref'
 import { rateLimit } from '@/lib/rate-limit'
-import { filesSql, listSql, rowsSql, trimRows } from '@/lib/data-browser'
+import { filesSql, listSql, rowsSql, slowSql, trimRows } from '@/lib/data-browser'
 
 // The owner reading their own database, never changing it. Off unless NEXT_PUBLIC_DATA_BROWSER=on. The connection is looked up
 // by the caller's own id, so nobody can read through a connection someone else made.
@@ -26,6 +26,7 @@ export async function GET(req: NextRequest) {
       const found = await runSql(token, conn.ref, filesSql)
       return NextResponse.json({ files: trimRows(Array.isArray(found) ? found.slice(0, 100) : [], 100).rows })
     }
+    if (req.nextUrl.searchParams.get('slow')) return NextResponse.json({ slow: trimRows(await runSql(token, conn.ref, slowSql), 15).rows })
     const listed = (await runSql(token, conn.ref, listSql)) as { table_name: string }[]
     const tables = Array.isArray(listed) ? listed.map(r => r.table_name) : []
     const table = req.nextUrl.searchParams.get('table')

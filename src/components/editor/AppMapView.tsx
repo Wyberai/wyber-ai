@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useT } from '@/lib/i18n/useT'
 import { EDITOR_CHATPANEL_STRINGS } from '@/lib/i18n/dict/editor-chatpanel'
 import { appMap } from '@/lib/app-map'
+import { AppDiagram } from './AppDiagram'
 
 // The map sits in a panel that takes the chat's place, so bring the chat back first and give it a moment to start listening.
 const ask = (prompt: string) => {
@@ -27,6 +28,7 @@ export function AppMapView({ files }: { files: Record<string, { content?: string
           {!map.screens.length && <div style={{ fontSize: 12, color: 'var(--ide-text3)' }}>{t('mapNoScreens')}</div>}
           {map.screens.map(s => <button key={s} type="button" style={item} onClick={() => ask(`On the ${s} screen, `)}>{s}</button>)}
           <div style={title}>{t('mapTables')}</div>
+          <AppDiagram tables={map.tables} onPick={name => ask(`In the ${name} table, `)} />
           {!map.tables.length && <div style={{ fontSize: 12, color: 'var(--ide-text3)' }}>{t('mapNoTables')}</div>}
           {map.tables.map(row => (
             <button key={row.table} type="button" style={item} onClick={() => ask(`In the ${row.table} table, `)}>
