@@ -4,12 +4,14 @@
 // answers 404. proxy-gate.test.ts fails if a new non-public top-level page directory is added without being listed
 // here, so a protected page can never silently become public.
 export const PROTECTED_TOP_LEVEL = [
-  'admin', 'affiliate', 'agent', 'ai-employees', 'api-keys', 'clients', 'dashboard', 'go', 'gtm', 'invite', 'maintenance',
+  'admin', 'affiliate', 'agent', 'ai-employees', 'api-keys', 'clients', 'dashboard', 'desk', 'go', 'gtm', 'invite', 'maintenance',
   'onboarding', 'org', 'project', 'settings', 'vibe-cup', 'workflows',
 ] as const
 
 /** True when the path's first segment is a known sign-in-only area. */
 export function isProtectedPath(path: string): boolean {
+  // The sales desk's own sign-in page sits inside its gated area.
+  if (path === '/desk/login') return false
   const first = (path || '/').split('/')[1] ?? ''
   return (PROTECTED_TOP_LEVEL as readonly string[]).includes(first)
 }
