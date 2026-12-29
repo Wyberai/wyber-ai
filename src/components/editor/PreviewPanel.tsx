@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } fr
 import { PagePicker } from './PagePicker'
 import { useEditorStore } from '@/store/editor'
 import { ScreenCheck, SCREEN_CHECK_ON } from './ScreenCheck'
+import { markIfUnseen } from '@/lib/done-mark'
 import { Confetti } from '@/components/shared/Confetti'
 import { sanitizeFiles } from '@/lib/sanitize-files'
 import { repairStringSeams } from '@/lib/string-seam'
@@ -94,6 +95,7 @@ export function PreviewPanel() {
   const tc = useT(COMMON_STRINGS)
   const messages = MESSAGE_KEYS.map(k => t(k))
   const iframeRef = useRef<HTMLIFrameElement>(null)
+  useEffect(() => useEditorStore.subscribe((now, before) => { if (before.isGenerating && !now.isGenerating) markIfUnseen(document) }), [])
   const previewWindow = useCallback(() => iframeRef.current?.contentWindow, [])
   usePreviewStorageBridge(() => iframeRef.current, project?.id)
   const [html, setHtml] = useState<string | null>(null)

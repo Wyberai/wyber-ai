@@ -19,6 +19,11 @@ import type { Locale } from '../locales';
 // reads.
 export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = {
   en: {
+    rowsButton: "See your data (read only)",
+    rowsNone: "This table has no rows yet.",
+    rowsBack: "Back",
+    rowsNext: "Next",
+    rowsFailed: "The data could not be loaded.",
     // Ask only, chat search, rewind, queue, try-then-keep and the app map
     askOnlyButton: "Ask only",
     askOnlyTooltip: "Ask only: answers your question and changes nothing",
@@ -205,6 +210,11 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'Done.',
   },
   hi: {
+    rowsButton: "अपना डेटा देखें (सिर्फ़ पढ़ने के लिए)",
+    rowsNone: "इस टेबल में अभी कोई पंक्ति नहीं है।",
+    rowsBack: "पिछला",
+    rowsNext: "अगला",
+    rowsFailed: "डेटा लोड नहीं हो सका।",
     // Ask only, chat search, rewind, queue, try-then-keep and the app map
     askOnlyButton: "सिर्फ़ पूछें",
     askOnlyTooltip: "सिर्फ़ पूछें: आपके सवाल का जवाब देता है, कुछ नहीं बदलता",
@@ -379,6 +389,11 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'हो गया।',
   },
   kn: {
+    rowsButton: "ನಿಮ್ಮ ಡೇಟಾ ನೋಡಿ (ಓದಲು ಮಾತ್ರ)",
+    rowsNone: "ಈ ಕೋಷ್ಟಕದಲ್ಲಿ ಇನ್ನೂ ಸಾಲುಗಳಿಲ್ಲ.",
+    rowsBack: "ಹಿಂದೆ",
+    rowsNext: "ಮುಂದೆ",
+    rowsFailed: "ಡೇಟಾ ಲೋಡ್ ಆಗಲಿಲ್ಲ.",
     // Ask only, chat search, rewind, queue, try-then-keep and the app map
     askOnlyButton: "ಕೇವಲ ಕೇಳಿ",
     askOnlyTooltip: "ಕೇವಲ ಕೇಳಿ: ನಿಮ್ಮ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸುತ್ತದೆ, ಏನನ್ನೂ ಬದಲಿಸುವುದಿಲ್ಲ",
@@ -553,6 +568,11 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'ಆಗಿದೆ.',
   },
   te: {
+    rowsButton: "మీ డేటా చూడండి (చదవడానికి మాత్రమే)",
+    rowsNone: "ఈ పట్టికలో ఇంకా వరుసలు లేవు.",
+    rowsBack: "వెనుకకు",
+    rowsNext: "తర్వాత",
+    rowsFailed: "డేటా లోడ్ కాలేదు.",
     // Ask only, chat search, rewind, queue, try-then-keep and the app map
     askOnlyButton: "అడగడం మాత్రమే",
     askOnlyTooltip: "అడగడం మాత్రమే: మీ ప్రశ్నకు జవాబిస్తుంది, ఏదీ మార్చదు",
@@ -727,6 +747,11 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'పూర్తయింది.',
   },
   ta: {
+    rowsButton: "உங்கள் தரவைப் பார் (படிக்க மட்டும்)",
+    rowsNone: "இந்த அட்டவணையில் இன்னும் வரிசைகள் இல்லை.",
+    rowsBack: "முந்தையது",
+    rowsNext: "அடுத்தது",
+    rowsFailed: "தரவை ஏற்ற முடியவில்லை.",
     // Ask only, chat search, rewind, queue, try-then-keep and the app map
     askOnlyButton: "கேட்க மட்டும்",
     askOnlyTooltip: "கேட்க மட்டும்: உங்கள் கேள்விக்கு பதிலளிக்கும், எதையும் மாற்றாது",

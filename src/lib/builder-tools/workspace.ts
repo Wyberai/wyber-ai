@@ -2,6 +2,7 @@
 // builds. Off unless BUILDER_READ_TOOLS=on. The workspace is a copy in memory that follows the builder's own writes and edits, so
 // what it reads and checks is what the person will get. Nothing here writes to the project.
 import { applyEdits } from '@/lib/patch-applier'
+import { missingComponents } from './missing-names'
 
 export const builderReadToolsOn = () => process.env.BUILDER_READ_TOOLS === 'on'
 
@@ -81,7 +82,10 @@ export function createWorkspace(files: Record<string, unknown>, bundle: Bundler,
       if (name === 'check_project') {
         try {
           const { error } = await bundle(map)
-          return error ? { content: `The project does not build:\n${error.slice(0, 2000)}`, isError: true } : { content: 'The project builds.' }
+          if (error) return { content: `The project does not build:\n${error.slice(0, 2000)}`, isError: true }
+          const missing = missingComponents(map)
+          if (missing.length) return { content: `The project builds, but would crash on opening. Used but never imported or written:\n${missing.slice(0, 10).map(m => `${m.path}: ${m.name}`).join('\n')}`, isError: true }
+          return { content: 'The project builds.' }
         } catch {
           return { content: 'The check could not run. Do not claim it passed.', isError: true }
         }

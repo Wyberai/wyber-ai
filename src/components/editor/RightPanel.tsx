@@ -1,4 +1,5 @@
 'use client';
+import { DataRows, DATA_BROWSER_ON } from './DataRows'
 import { useRef, useState, useEffect, type ReactElement } from 'react';
 import { PlainSecurity } from './PlainSecurity';
 import { LaunchKitCard } from './LaunchKitCard';
@@ -383,7 +384,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {active === 'feedback'   && <div style={scrollStyle}><FeedbackPanel projectId={projectId || ''} /></div>}
             {active === 'history'    && <div style={scrollStyle}><VersionHistory projectId={projectId || ''} /></div>}
             {active === 'github'     && <div style={scrollStyle}><GitHubPanel projectId={projectId || ''} userId={userId} githubRepo={githubRepo} lastCommitSha={lastCommitSha} /></div>}
-            {active === 'cloud'      && <div style={scrollStyle}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><SupabasePanel projectId={projectId || ''} /></div>}
+            {active === 'cloud'      && <div style={scrollStyle}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><SupabasePanel projectId={projectId || ''} />{DATA_BROWSER_ON && <DataRows projectId={projectId || ''} />}</div>}
           </ErrorBoundary>
         </div>
       </div>

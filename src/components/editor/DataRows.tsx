@@ -1,0 +1,63 @@
+'use client'
+// The owner's own rows, read-only. Off unless NEXT_PUBLIC_DATA_BROWSER=on.
+import { useState } from 'react'
+import { useT } from '@/lib/i18n/useT'
+import { EDITOR_CHATPANEL_STRINGS } from '@/lib/i18n/dict/editor-chatpanel'
+
+export const DATA_BROWSER_ON = process.env.NEXT_PUBLIC_DATA_BROWSER === 'on'
+
+interface View { tables: string[]; table?: string; page: number; rows?: Record<string, string>[]; more?: boolean }
+
+export function DataRows({ projectId }: { projectId: string }) {
+  const t = useT(EDITOR_CHATPANEL_STRINGS)
+  const [view, setView] = useState<View | null>(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const load = async (table?: string, page = 0) => {
+    if (busy) return
+    setBusy(true); setError('')
+    try {
+      const query = new URLSearchParams({ projectId, page: String(page), ...(table ? { table } : {}) })
+      const res = await fetch(`/api/database/rows?${query}`)
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || t('rowsFailed'))
+      setView({ ...data, table, page })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('rowsFailed'))
+    } finally { setBusy(false) }
+  }
+
+  const button = { background: 'transparent', border: '1px solid var(--ide-border)', borderRadius: 6, color: 'var(--ide-text2)', cursor: 'pointer', fontSize: 12, padding: '3px 9px' } as const
+  const cell = { border: '1px solid var(--ide-border)', padding: '3px 6px', textAlign: 'left', whiteSpace: 'nowrap', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' } as const
+  const columns = Object.keys(view?.rows?.[0] ?? {})
+  return (
+    <div style={{ padding: '10px 14px', borderTop: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text2)' }}>
+      <button type="button" style={button} disabled={busy} onClick={() => load()}>{t('rowsButton')}</button>
+      {error && <div role="alert" style={{ marginTop: 6 }}>{error}</div>}
+      {view && (
+        <>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+            {view.tables.map(name => <button key={name} type="button" style={{ ...button, fontWeight: name === view.table ? 700 : 400 }} onClick={() => load(name)}>{name}</button>)}
+          </div>
+          {!view.tables.length && <div style={{ marginTop: 6 }}>{t('mapNoTables')}</div>}
+          {view.table && !columns.length && <div style={{ marginTop: 6 }}>{t('rowsNone')}</div>}
+          {columns.length > 0 && (
+            <div style={{ overflow: 'auto', marginTop: 8 }}>
+              <table style={{ borderCollapse: 'collapse' }}>
+                <thead><tr>{columns.map(c => <th key={c} style={cell}>{c}</th>)}</tr></thead>
+                <tbody>{view.rows!.map((r, i) => <tr key={i}>{columns.map(c => <td key={c} style={cell} title={r[c]}>{r[c]}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
+          )}
+          {view.table && (view.page > 0 || view.more) && (
+            <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+              <button type="button" style={button} disabled={busy || view.page === 0} onClick={() => load(view.table, view.page - 1)}>{t('rowsBack')}</button>
+              <button type="button" style={button} disabled={busy || !view.more} onClick={() => load(view.table, view.page + 1)}>{t('rowsNext')}</button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  )
+}

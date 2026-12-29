@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createPageReader, describeAppErrors, MAX_FETCHES, mayRead } from './outside'
+import { asPlainText, createPageReader, describeAppErrors, MAX_FETCHES, mayRead } from './outside'
 
 const page = (html: string) => async () => ({ url: 'x', bytes: Buffer.from(html), type: 'text/html', whole: true })
 
@@ -27,5 +27,20 @@ describe('reading outside the project', () => {
     expect(describeAppErrors([])).toContain('does not show that it works')
     const now = new Date().toISOString()
     expect(describeAppErrors([{ id: '1', created_at: now, payload: { message: 'x is not defined', count: 3, path: '/cart' } }])).toContain('x is not defined (3x, page /cart)')
+  })
+})
+
+describe('a shared Google file', () => {
+  it('is asked for as plain text', () => {
+    const id = 'a'.repeat(30)
+    expect(asPlainText(`https://docs.google.com/spreadsheets/d/${id}/edit?usp=sharing#gid=7`)).toBe(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=7`)
+    expect(asPlainText(`https://docs.google.com/document/d/${id}/edit`)).toBe(`https://docs.google.com/document/d/${id}/export?format=txt`)
+    expect(asPlainText('https://example.com/document/d/x')).toBe('https://example.com/document/d/x')
+  })
+
+  it('says when it is private', async () => {
+    const link = `https://docs.google.com/document/d/${'b'.repeat(30)}/edit`
+    const read = createPageReader(link, (async () => ({ url: 'https://accounts.google.com/signin', bytes: Buffer.from('<html>'), type: 'text/html', whole: true })) as never)
+    expect((await read(link)).content).toContain('private')
   })
 })
