@@ -119,7 +119,8 @@ export async function PATCH(req: NextRequest) {
       .from('project_messages')
       .select('id, created_at')
       .eq('project_id', projectId)
-      .or(`id.eq.${messageId},client_id.eq.${messageId}`)
+      // A client id is not a UUID, and asking the id column for one is an error, not a miss.
+      .or(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(String(messageId)) ? `id.eq.${messageId},client_id.eq.${messageId}` : `client_id.eq.${String(messageId).replace(/[^\w-]/g, '')}`)
       .maybeSingle();
     if (findErr) return NextResponse.json({ error: findErr.message }, { status: 500 });
     if (!target) return NextResponse.json({ error: 'Message not found' }, { status: 404 });

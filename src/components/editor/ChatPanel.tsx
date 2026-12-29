@@ -982,6 +982,8 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   // twice (31s apart, same bubble id) — a second caller re-entered the same
   // recovery. Whatever the trigger, a bubble is only ever rescued once.
   const rescuedBubblesRef = useRef<Set<string>>(new Set());
+  // The bubble that last got a real reply with no file change (a question, an explanation, "already there"): it finished, it did not fail.
+  const answeredBubbleRef = useRef<string | null>(null);
   const failBuildAfterDrop = useCallback(async (chainId: string, userMsg: string) => {
     if (rescuedBubblesRef.current.has(chainId)) return;
     rescuedBubblesRef.current.add(chainId);
@@ -1529,7 +1531,9 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     // that same restore list — no new schema, no new UI. Skipped for silent
     // self-heal reruns, staged sub-passes, and continuations: those aren't
     // turn boundaries a user would want to roll back to individually.
-    if (Object.keys(files ?? {}).length > 0 && resolvedProjectId && !opts?.silent && !opts?.continuation && !opts?.stage && !opts?.preserveAgentTurn) {
+    if (Object.keys(files ?? {}).length > 0 && resolvedProjectId && !opts?.silent && !opts?.continuation && !opts?.stage
+        // A larger edit runs through the planner, which hands over with preserveAgentTurn: that is still one turn to go back from.
+        && (!opts?.preserveAgentTurn || (!!opts.finalPass && !!opts.sharedBubbleId && hasGeneratedFiles))) {
       const filesPayload = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, (v as any).content ?? v]));
       fetch('/api/snapshots', {
         method: 'POST',
@@ -2568,8 +2572,9 @@ const storeProjectId = useEditorStore.getState().project?.id;
       const hasRealChange = editOutcome === 'applied' || editOutcome === 'unmatched';
       if (!hasRealChange) {
         // An Ask only answer is the reply itself, however short: never retried and never shown as a failure.
-        const answer = askOnlyTurn ? stripInternalMarkers(full).replace(/<\/?(reasoning|thinking)>[\s\S]*?<\/(reasoning|thinking)>/g, '').trim() : '';
+        const answer = askOnlyTurn ? stripInternalMarkers(stripAgentEvents(full)).replace(/<\/?(reasoning|thinking)>[\s\S]*?<\/(reasoning|thinking)>/g, '').trim() : '';
         if (answer) {
+          answeredBubbleRef.current = assistantId;
           updateMessage(assistantId, { content: answer, status: 'done' });
           persistMessage('assistant', answer);
           setLiveReasoning('');
@@ -2589,6 +2594,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
           const explained = (fileCut || editCut || emittedNothing) ? null : explainableNoChange(full);
           // The edit matched but left the page as it was: the thing is already there. Say so plainly.
           if (editOutcome === 'already-there') {
+            answeredBubbleRef.current = assistantId;
             updateMessage(assistantId, { content: ALREADY_THERE_MSG, status: 'done' });
             persistMessage('assistant', ALREADY_THERE_MSG);
             setLiveReasoning('');
@@ -2611,6 +2617,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
             : emittedNothing
             ? t('emptyResponseMsg')
             : explained ?? t('nothingChangedMsg');
+          if (explained) answeredBubbleRef.current = assistantId;
           updateMessage(assistantId, { content: errMsg, status: (fileCut || editCut) ? 'done' : (explained ? 'done' : 'error'), retryPrompt: explained ? undefined : userMsg, retryLane: 'build' });
           persistMessage('assistant', errMsg);
         } else if (isVisible && (opts?.quietRetryEligible || opts?.qaFix)) {
@@ -3180,7 +3187,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           : t('doneCheckPreviewMsg');
         updateMessage(chainId, { content: oneShotSummary, status: 'done', filesChanged: liveFilesOneShot });
         persistMessage('assistant', oneShotSummary, liveFilesOneShot);
-      } else {
+      } else if (answeredBubbleRef.current !== chainId) {
         await failBuildAfterDrop(chainId, userMsg);
       }
       return;
