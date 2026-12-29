@@ -31,6 +31,7 @@ import { useEditorStore } from '@/store/editor';
 import { useRef, useEffect, useState, useCallback, memo, useMemo, type ReactNode } from 'react';
 import { shouldOfferDatabase } from '@/lib/data-mode';
 import { AutoCheckBanner } from './AutoCheckBanner';
+import { AskedCheck, ASKED_CHECK_ON } from './AskedCheck';
 import { redactSecrets, isSecretFileName, HIDDEN_KEY_NOTICE } from '@/lib/redact-secrets';
 import { riskMessage, sqlRisks, backupFirstSql, type SqlRisk } from '@/lib/sql-safety';
 import { mergeSchemaFile, SCHEMA_PATH } from '@/lib/schema-file';
@@ -4789,6 +4790,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           {registerPhotoOffered() && !hasGeneratedFiles && (
             <ErrorBoundary fallbackMessage="Starting from a register is unavailable right now."><RegisterStart /></ErrorBoundary>
           )}
+          {ASKED_CHECK_ON && <AskedCheck onFix={setInput} />}
           <SavedRequests onPick={text => setInput(prev => prev ? `${prev}\n${text}` : text)} />
           {queued.map((text, i) => (
             <div key={`${i}:${text}`} style={{ display:'flex', alignItems:'flex-start', gap:8, margin:'8px 10px 0', padding:'6px 10px', borderRadius:8, background:'var(--bg-overlay)', border:'1px solid var(--ide-border)', fontSize: 12, color:'var(--ide-text2)' }}>

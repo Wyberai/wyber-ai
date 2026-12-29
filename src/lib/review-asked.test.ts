@@ -1,0 +1,17 @@
+import { describe, expect, it } from 'vitest'
+import { filesForReading, MAX_FILES_CHARS, readMissing } from './review-asked'
+
+describe('reading the app against what was asked', () => {
+  it('puts app source first and says when it had to cut', () => {
+    const out = filesForReading({ 'readme.md': 'r', 'src/App.tsx': { content: 'a' }, 'node_modules/x.js': 'no' })
+    expect(out).toEqual({ text: '--- src/App.tsx\na\n--- readme.md\nr\n', cut: false })
+    expect(filesForReading({ 'src/big.ts': 'x'.repeat(MAX_FILES_CHARS) }).cut).toBe(true)
+  })
+
+  it('never turns an unreadable reply into "nothing missing"', () => {
+    expect(readMissing('Here: ["No search box"]')).toEqual(['No search box'])
+    expect(readMissing('[]')).toEqual([])
+    expect(readMissing('All good!')).toBeNull()
+    expect(readMissing('[1, 2]')).toBeNull()
+  })
+})

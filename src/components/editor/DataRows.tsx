@@ -6,13 +6,14 @@ import { EDITOR_CHATPANEL_STRINGS } from '@/lib/i18n/dict/editor-chatpanel'
 
 export const DATA_BROWSER_ON = process.env.NEXT_PUBLIC_DATA_BROWSER === 'on'
 
-interface View { tables: string[]; table?: string; page: number; rows?: Record<string, string>[]; more?: boolean; extra?: 'files' | 'slow' }
+interface View { tables: string[]; table?: string; page: number; rows?: Record<string, string>[]; more?: boolean; extra?: 'files' | 'slow' | 'query' }
 
 export function DataRows({ projectId }: { projectId: string }) {
   const t = useT(EDITOR_CHATPANEL_STRINGS)
   const [view, setView] = useState<View | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [query, setQuery] = useState('')
 
   const load = async (table?: string, page = 0, extra?: 'files' | 'slow') => {
     if (busy) return
@@ -23,6 +24,19 @@ export function DataRows({ projectId }: { projectId: string }) {
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error || t('rowsFailed'))
       setView(prev => extra ? { tables: prev?.tables ?? [], rows: data[extra], page: 0, extra } : { ...data, table, page })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('rowsFailed'))
+    } finally { setBusy(false) }
+  }
+
+  const ask = async () => {
+    if (busy || !query.trim()) return
+    setBusy(true); setError('')
+    try {
+      const res = await fetch('/api/database/rows', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, query }) })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || t('rowsFailed'))
+      setView(prev => ({ tables: prev?.tables ?? [], rows: data.rows, page: 0, extra: 'query' }))
     } catch (e) {
       setError(e instanceof Error ? e.message : t('rowsFailed'))
     } finally { setBusy(false) }
@@ -45,6 +59,9 @@ export function DataRows({ projectId }: { projectId: string }) {
       <button type="button" style={button} disabled={busy} onClick={() => load()}>{t('rowsButton')}</button>
       <button type="button" style={{ ...button, marginLeft: 6 }} disabled={busy} onClick={() => load(undefined, 0, 'files')}>{t('filesButton')}</button>
       <button type="button" style={{ ...button, marginLeft: 6 }} disabled={busy} onClick={() => load(undefined, 0, 'slow')}>{t('slowButton')}</button>
+      <textarea value={query} onChange={e => setQuery(e.target.value)} rows={2} spellCheck={false} aria-label={t('queryLabel')} placeholder={t('queryLabel')}
+        style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 8, padding: 6, borderRadius: 6, border: '1px solid var(--ide-border)', background: 'transparent', color: 'inherit', fontFamily: 'monospace', fontSize: 12 }} />
+      <button type="button" style={{ ...button, marginTop: 6 }} disabled={busy || !query.trim()} onClick={ask}>{t('queryRun')}</button>
       {error && <div role="alert" style={{ marginTop: 6 }}>{error}</div>}
       {view && (
         <>
@@ -53,7 +70,7 @@ export function DataRows({ projectId }: { projectId: string }) {
           </div>
           {!view.extra && !view.tables.length && <div style={{ marginTop: 6 }}>{t('mapNoTables')}</div>}
           {view.extra === 'files' && !columns.length && <div style={{ marginTop: 6 }}>{t('filesNone')}</div>}
-          {view.table && !columns.length && <div style={{ marginTop: 6 }}>{t('rowsNone')}</div>}
+          {(view.table || view.extra === 'query') && !columns.length && <div style={{ marginTop: 6 }}>{t('rowsNone')}</div>}
           {columns.length > 0 && (
             <div style={{ overflow: 'auto', marginTop: 8 }}>
               <table style={{ borderCollapse: 'collapse' }}>

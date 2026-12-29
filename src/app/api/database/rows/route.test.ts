@@ -46,3 +46,20 @@ describe('looking at stored files', () => {
     expect(sql[0].startsWith('select ')).toBe(true)
   })
 })
+
+describe('asking your own question', () => {
+  const post = async (query: string) => (await import('./route')).POST(new NextRequest('http://t/api/database/rows', { method: 'POST', body: JSON.stringify({ projectId: 'p', query }) }))
+
+  it('runs it read-only through the caller’s own connection', async () => {
+    expect((await post('select * from orders')).status).toBe(200)
+    expect(asked).toEqual([['p', 'me']])
+    expect(sql).toHaveLength(1)
+    expect(sql[0].startsWith('set transaction read only;')).toBe(true)
+  })
+
+  it('refuses anything that is not a single read, without running it', async () => {
+    expect((await post('drop table orders')).status).toBe(400)
+    expect((await post('select 1; drop table orders')).status).toBe(400)
+    expect(sql).toEqual([])
+  })
+})

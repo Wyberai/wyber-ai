@@ -9,6 +9,9 @@ import type { Locale } from '../locales';
 // stay wrapped in a <strong> tag around the translated fragment.
 export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
   en: {
+    screenCheckLoop: "Fix and check again (up to 2 changes, each costs credits)",
+    screenCheckLooping: "Fixing and checking again.",
+    screenCheckStop: "Stop after this",
     screenCheckClean: "Opened {n} screens: no problems seen. Not checked: sign-in, payments, sending, deleting.",
     screenCheckFound: "Opened {n} screens. Problems not seen at the last check:",
     screenCheckOld: "{n} earlier problems are still there.",
@@ -133,6 +136,9 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     retryBuildBtn: 'Retry build',
   },
   hi: {
+    screenCheckLoop: "ठीक करें और दोबारा जाँचें (अधिकतम 2 बदलाव, हर एक में क्रेडिट लगते हैं)",
+    screenCheckLooping: "ठीक करके दोबारा जाँच रहे हैं।",
+    screenCheckStop: "इसके बाद रुकें",
     screenCheckClean: "{n} स्क्रीन खोलीं: कोई दिक्कत नहीं दिखी। जाँचा नहीं: साइन-इन, भुगतान, भेजना, हटाना।",
     screenCheckFound: "{n} स्क्रीन खोलीं। पिछली जाँच में न दिखी दिक्कतें:",
     screenCheckOld: "पहले की {n} दिक्कतें अब भी हैं।",
@@ -245,6 +251,9 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     retryBuildBtn: 'बिल्ड फिर से करें',
   },
   kn: {
+    screenCheckLoop: "ಸರಿಪಡಿಸಿ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ (ಗರಿಷ್ಠ 2 ಬದಲಾವಣೆಗಳು, ಪ್ರತಿಯೊಂದಕ್ಕೂ ಕ್ರೆಡಿಟ್ ಖರ್ಚಾಗುತ್ತದೆ)",
+    screenCheckLooping: "ಸರಿಪಡಿಸಿ ಮತ್ತೆ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ.",
+    screenCheckStop: "ಇದರ ನಂತರ ನಿಲ್ಲಿಸಿ",
     screenCheckClean: "{n} ಪರದೆಗಳನ್ನು ತೆರೆಯಲಾಯಿತು: ಸಮಸ್ಯೆ ಕಾಣಲಿಲ್ಲ. ಪರಿಶೀಲಿಸಿಲ್ಲ: ಸೈನ್-ಇನ್, ಪಾವತಿ, ಕಳುಹಿಸುವಿಕೆ, ಅಳಿಸುವಿಕೆ.",
     screenCheckFound: "{n} ಪರದೆಗಳನ್ನು ತೆರೆಯಲಾಯಿತು. ಕಳೆದ ಪರಿಶೀಲನೆಯಲ್ಲಿ ಕಾಣದ ಸಮಸ್ಯೆಗಳು:",
     screenCheckOld: "ಹಿಂದಿನ {n} ಸಮಸ್ಯೆಗಳು ಇನ್ನೂ ಇವೆ.",
@@ -357,6 +366,9 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     retryBuildBtn: 'ಬಿಲ್ಡ್ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
   },
   te: {
+    screenCheckLoop: "సరిచేసి మళ్ళీ తనిఖీ చేయండి (గరిష్ఠంగా 2 మార్పులు, ప్రతిదానికీ క్రెడిట్లు ఖర్చవుతాయి)",
+    screenCheckLooping: "సరిచేసి మళ్ళీ తనిఖీ చేస్తున్నాం.",
+    screenCheckStop: "దీని తర్వాత ఆపండి",
     screenCheckClean: "{n} తెరలు తెరిచాం: సమస్యలు కనబడలేదు. తనిఖీ చేయనివి: సైన్-ఇన్, చెల్లింపులు, పంపడం, తొలగించడం.",
     screenCheckFound: "{n} తెరలు తెరిచాం. గత తనిఖీలో కనబడని సమస్యలు:",
     screenCheckOld: "ముందటి {n} సమస్యలు ఇంకా ఉన్నాయి.",
@@ -469,6 +481,9 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     retryBuildBtn: 'బిల్డ్ మళ్ళీ ప్రయత్నించండి',
   },
   ta: {
+    screenCheckLoop: "சரிசெய்து மீண்டும் சரிபார் (அதிகபட்சம் 2 மாற்றங்கள், ஒவ்வொன்றுக்கும் கிரெடிட் செலவாகும்)",
+    screenCheckLooping: "சரிசெய்து மீண்டும் சரிபார்க்கிறோம்.",
+    screenCheckStop: "இதற்குப் பிறகு நிறுத்து",
     screenCheckClean: "{n} திரைகள் திறக்கப்பட்டன: சிக்கல் தெரியவில்லை. சரிபார்க்காதவை: உள்நுழைவு, கட்டணம், அனுப்புதல், நீக்குதல்.",
     screenCheckFound: "{n} திரைகள் திறக்கப்பட்டன. முந்தைய சோதனையில் இல்லாத சிக்கல்கள்:",
     screenCheckOld: "முந்தைய {n} சிக்கல்கள் இன்னும் உள்ளன.",

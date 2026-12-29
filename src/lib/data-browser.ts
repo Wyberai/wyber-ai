@@ -21,3 +21,18 @@ export function trimRows(result: unknown, size = PAGE_SIZE): { rows: Record<stri
   }
   return { rows: all.slice(0, size).map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, cell(v)]))), more: all.length > size }
 }
+
+const MAX_QUERY = 4000
+
+/**
+ * The owner's own question, run so that it can only read: one statement, wrapped as a sub-query (which refuses writes written
+ * into it) inside a read-only transaction (which refuses functions that write).
+ */
+export function readOnlyQuery(input: string): { sql: string } | { error: string } {
+  const q = input.trim().replace(/;\s*$/, '').trim()
+  if (!q) return { error: 'Write a query first.' }
+  if (q.length > MAX_QUERY) return { error: 'That query is too long.' }
+  if (q.includes(';')) return { error: 'One query at a time, without semicolons.' }
+  if (!/^(select|with)\b/i.test(q)) return { error: 'Only queries that start with select or with can be run here.' }
+  return { sql: `set transaction read only;\nselect * from (\n${q}\n) as _asked limit 101;` }
+}
