@@ -8,7 +8,7 @@ import { runSql } from '@/lib/supabase-management'
 import { platformRef } from '@/lib/platform-ref'
 import { decrypt as decryptSecret } from '@/lib/secrets-crypto'
 import { ASK_RULE, ASK_TOOL_DEF, askBlock, builderAskOn, toAsk } from '@/lib/builder-tools/ask'
-import { ASK_ONLY_RULE } from '@/lib/chat-only'
+import { withAskOnlyRule } from '@/lib/chat-only'
 import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
@@ -5637,7 +5637,6 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
         + (useToolUse ? toolUseOutputRule : outputRule)
         + (workspace ? LOOK_TOOLS_RULE : '')
         + (canAsk ? ASK_RULE : '')
-        + (chatOnly ? ASK_ONLY_RULE : '')
       // An app the templates turned down on its first build keeps the open contract on every later edit (open-shape.ts).
       if (appShape === 'open') staticSystemPrompt = toOpenShapePrompt(staticSystemPrompt, { web: WEBAPP_LAUNCH_READY_CONTRACT, mobile: MOBILE_LAUNCH_READY_CONTRACT })
       if (alive && !exactRequest) {
@@ -5758,7 +5757,9 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     // one for the rolling loop breakpoint.
     const finalMessages = withCacheBreakpoint([
       ...withCacheBreakpoint(trimmedHistory),
-      { role: 'user' as const, content: userContent },
+      // The Ask only rule travels with the question, not in the system prompt: it is followed far better there, and the
+      // system prompt stays the same as an edit's, so it is read from the cache instead of being paid for again.
+      { role: 'user' as const, content: chatOnly ? withAskOnlyRule(userContent) : userContent },
     ])
     const systemBlocks: { type: 'text'; text: string; cache_control?: { type: 'ephemeral' } }[] = [{ type: 'text' as const, text: staticSystemPrompt, cache_control: { type: 'ephemeral' as const } }]
     if (supabaseStatus === 'ok') {

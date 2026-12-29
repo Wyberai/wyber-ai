@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
-import { answerOnly } from './chat-only'
+import { answerOnly, ASK_ONLY_RULE, withAskOnlyRule, withNothingChangedNote } from './chat-only'
 import { parseEditBlocks, parseGenerationOutput } from './file-parser'
 
 describe('Ask only', () => {
@@ -15,6 +15,16 @@ describe('Ask only', () => {
   it('keeps an ordinary answer', () => {
     const text = 'The total is added up in the invoice screen.\n\nNothing was changed.'
     expect(answerOnly(text)).toBe(text)
+  })
+
+  it('puts the rule after the question', () => {
+    expect(withAskOnlyRule('Delete it.')).toBe('Delete it.' + ASK_ONLY_RULE)
+    expect(withAskOnlyRule([{ type: 'image' }])).toEqual([{ type: 'image' }, { type: 'text', text: ASK_ONLY_RULE }])
+  })
+
+  it('says nothing was changed, once', () => {
+    expect(withNothingChangedNote('N.', 'I would delete it.')).toBe('N.\n\nI would delete it.')
+    expect(withNothingChangedNote('N.', 'Nothing was changed, because Ask only is on.')).toBe('Nothing was changed, because Ask only is on.')
   })
 
   it('is given no tools and is never saved by the server on its own', () => {

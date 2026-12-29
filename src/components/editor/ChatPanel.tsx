@@ -13,7 +13,7 @@ import { PLAIN_CHAT_KEYS } from '@/lib/plain-words';
 import { explainableNoChange } from '@/lib/no-change-reply';
 import { ASK_LANG, parseAskBlockBody } from '@/lib/builder-tools/ask';
 import { AskCard } from './AskCard';
-import { answerOnly } from '@/lib/chat-only';
+import { answerOnly, withNothingChangedNote } from '@/lib/chat-only';
 import { ChatSearch } from './ChatSearch';
 import { DraftBar } from './DraftBar';
 import { SavedRequests, saveRequest } from './SavedRequests';
@@ -2580,9 +2580,11 @@ const storeProjectId = useEditorStore.getState().project?.id;
         // An Ask only answer is the reply itself, however short: never retried and never shown as a failure.
         const answer = askOnlyTurn ? stripInternalMarkers(stripAgentEvents(full)).replace(/<\/?(reasoning|thinking)>[\s\S]*?<\/(reasoning|thinking)>/g, '').trim() : '';
         if (answer) {
+          // Said by the app, not left to the model: the person, and later turns, must be able to see nothing was done.
+          const shown = withNothingChangedNote(t('askOnlyNote'), answer);
           answeredBubbleRef.current = assistantId;
-          updateMessage(assistantId, { content: answer, status: 'done' });
-          persistMessage('assistant', answer);
+          updateMessage(assistantId, { content: shown, status: 'done' });
+          persistMessage('assistant', shown);
           setLiveReasoning('');
           return false;
         }

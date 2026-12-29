@@ -19,6 +19,7 @@ import type { Locale } from '../locales';
 // reads.
 export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = {
   en: {
+    askOnlyNote: "Ask only is on, so nothing was changed.",
     askedButton: "Check it against what I asked",
     askedChecking: "Reading the files…",
     askedFailed: "The check did not finish. Try again.",
@@ -226,6 +227,7 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'Done.',
   },
   hi: {
+    askOnlyNote: "सिर्फ़ पूछें चालू है, इसलिए कुछ नहीं बदला गया।",
     askedButton: "जो मैंने माँगा था उससे मिलाकर जाँचें",
     askedChecking: "फ़ाइलें पढ़ रहे हैं…",
     askedFailed: "जाँच पूरी नहीं हुई। फिर कोशिश करें।",
@@ -421,6 +423,7 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'हो गया।',
   },
   kn: {
+    askOnlyNote: "ಕೇಳುವುದು ಮಾತ್ರ ಚಾಲೂ ಇದೆ, ಆದ್ದರಿಂದ ಏನನ್ನೂ ಬದಲಾಯಿಸಿಲ್ಲ.",
     askedButton: "ನಾನು ಕೇಳಿದ್ದರೊಂದಿಗೆ ಹೋಲಿಸಿ ಪರಿಶೀಲಿಸಿ",
     askedChecking: "ಫೈಲ್‌ಗಳನ್ನು ಓದಲಾಗುತ್ತಿದೆ…",
     askedFailed: "ಪರಿಶೀಲನೆ ಪೂರ್ಣವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
@@ -616,6 +619,7 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'ಆಗಿದೆ.',
   },
   te: {
+    askOnlyNote: "అడగడం మాత్రమే ఆన్‌లో ఉంది, కాబట్టి ఏదీ మార్చలేదు.",
     askedButton: "నేను అడిగిన దానితో పోల్చి తనిఖీ చేయండి",
     askedChecking: "ఫైళ్ళను చదువుతున్నాం…",
     askedFailed: "తనిఖీ పూర్తి కాలేదు. మళ్ళీ ప్రయత్నించండి.",
@@ -811,6 +815,7 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'పూర్తయింది.',
   },
   ta: {
+    askOnlyNote: "கேட்பது மட்டும் இயக்கத்தில் உள்ளது, எனவே எதுவும் மாற்றப்படவில்லை.",
     askedButton: "நான் கேட்டதோடு ஒப்பிட்டுச் சரிபார்",
     askedChecking: "கோப்புகளைப் படிக்கிறோம்…",
     askedFailed: "சரிபார்ப்பு முடியவில்லை. மீண்டும் முயலவும்.",
