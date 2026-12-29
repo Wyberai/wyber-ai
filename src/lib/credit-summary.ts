@@ -1,5 +1,5 @@
 // "Where did my credits go": the person's own usage rows added up by kind and by day.
-export interface UsageRow { amount: number; reason: string; credits_before: number | null; credits_after: number | null; created_at: string; project_id: string | null }
+export interface UsageRow { amount: number; reason: string; credits_before: number | null; credits_after: number | null; created_at: string }
 
 /** Positive is spent, negative is given back. The stored balances are used because the sign of `amount` differs between writers. */
 export function spentBy(row: UsageRow): number {
@@ -7,7 +7,11 @@ export function spentBy(row: UsageRow): number {
 }
 
 const NAMES: [RegExp, string][] = [
-  [/web-build|app-build|saas-build|^generation$|mobile-build/, 'Building apps'],
+  [/^social-|competitor/, 'Marketing'],
+  [/^app_store/, 'Ready-made apps'],
+  [/^dev-action/, 'Developer actions'],
+  [/live-site/, 'Extra live sites'],
+  [/web-build|website-build|app-build|saas-build|^generation$|mobile-build/, 'Building apps'],
   [/edit|modification/, 'Changes'],
   [/plan/, 'Plans'],
   [/image/, 'Images'],
@@ -19,13 +23,12 @@ const NAMES: [RegExp, string][] = [
 export const kindOf = (reason: string) => NAMES.find(([re]) => re.test(reason.replace(/^refund:/, '')))?.[1] ?? 'Other'
 
 export interface Bar { label: string; credits: number }
-export interface CreditSummary { spent: number; givenBack: number; byKind: Bar[]; byProject: Bar[]; byDay: Bar[] }
+export interface CreditSummary { spent: number; givenBack: number; byKind: Bar[]; byDay: Bar[] }
 
-export function summarise(rows: UsageRow[], projectNames: Record<string, string> = {}): CreditSummary {
+export function summarise(rows: UsageRow[]): CreditSummary {
   let spent = 0
   let givenBack = 0
   const kinds: Record<string, number> = {}
-  const projects: Record<string, number> = {}
   const days: Record<string, number> = {}
   for (const row of rows) {
     const n = spentBy(row)
@@ -34,14 +37,10 @@ export function summarise(rows: UsageRow[], projectNames: Record<string, string>
     else givenBack -= n
     const kind = kindOf(row.reason)
     kinds[kind] = (kinds[kind] ?? 0) + n
-    if (row.project_id) {
-      const name = projectNames[row.project_id] ?? 'A deleted project'
-      projects[name] = (projects[name] ?? 0) + n
-    }
     const day = row.created_at.slice(0, 10)
     days[day] = (days[day] ?? 0) + n
   }
   const bars = (o: Record<string, number>) => Object.entries(o).filter(([, v]) => v > 0).map(([label, credits]) => ({ label, credits }))
   const biggest = (o: Record<string, number>) => bars(o).sort((a, b) => b.credits - a.credits)
-  return { spent, givenBack, byKind: biggest(kinds), byProject: biggest(projects).slice(0, 8), byDay: bars(days).sort((a, b) => a.label.localeCompare(b.label)) }
+  return { spent, givenBack, byKind: biggest(kinds), byDay: bars(days).sort((a, b) => a.label.localeCompare(b.label)) }
 }

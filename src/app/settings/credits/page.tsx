@@ -35,11 +35,9 @@ export default async function CreditHistoryPage() {
   // Read as the signed-in person: the table only ever returns their own rows.
   const since = new Date(Date.now() - DAYS * 86_400_000).toISOString()
   const { data: rows, error } = await supabase.from('credit_usage')
-    .select('amount, reason, credits_before, credits_after, created_at, project_id')
+    .select('amount, reason, credits_before, credits_after, created_at')
     .eq('user_id', user.id).gte('created_at', since).order('created_at', { ascending: false }).limit(MAX_ROWS)
-  const ids = [...new Set((rows ?? []).map(r => r.project_id).filter(Boolean))] as string[]
-  const { data: projects } = ids.length ? await supabase.from('projects').select('id, name').in('id', ids) : { data: [] }
-  const s = summarise((rows ?? []) as UsageRow[], Object.fromEntries((projects ?? []).map(p => [p.id, p.name])))
+  const s = summarise((rows ?? []) as UsageRow[])
 
   return (
     <main style={{ maxWidth: 640, margin: '0 auto', padding: '40px 20px', color: 'var(--app-text)', fontFamily: 'var(--font-sans)' }}>
@@ -52,7 +50,6 @@ export default async function CreditHistoryPage() {
           </p>
           {s.spent === 0 && <p>Nothing used in this time.</p>}
           <Bars title="By what you did" bars={s.byKind} />
-          <Bars title="By project" bars={s.byProject} />
           <Bars title="By day" bars={s.byDay} />
         </>
       )}
