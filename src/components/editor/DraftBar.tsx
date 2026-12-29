@@ -1,27 +1,34 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { useT } from '@/lib/i18n/useT'
+import { EDITOR_CHATPANEL_STRINGS } from '@/lib/i18n/dict/editor-chatpanel'
 import { useEditorStore } from '@/store/editor'
 import { draftKey, startDraft, discardDraft, type Draft } from '@/lib/draft'
 
 /** "Try something": remember the app as it is, change it freely, then keep the result or go back. Code only, not the app's data. */
 export function DraftBar({ projectId, busy }: { projectId: string; busy: boolean }) {
+  const t = useT(EDITOR_CHATPANEL_STRINGS)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [note, setNote] = useState('')
   const [working, setWorking] = useState(false)
 
+  // Also read again when a save that began before a panel switch finishes after it.
   useEffect(() => {
-    try { setDraft(JSON.parse(localStorage.getItem(draftKey(projectId)) ?? 'null')) } catch { setDraft(null) }
+    const read = () => { try { setDraft(JSON.parse(localStorage.getItem(draftKey(projectId)) ?? 'null')) } catch { setDraft(null) } }
+    read()
+    window.addEventListener('wyber-draft', read)
+    return () => window.removeEventListener('wyber-draft', read)
   }, [projectId])
 
   const remember = (next: Draft | null) => {
     setDraft(next)
-    try { if (next) localStorage.setItem(draftKey(projectId), JSON.stringify(next)); else localStorage.removeItem(draftKey(projectId)) } catch { /* kept for this visit only */ }
+    try { if (next) localStorage.setItem(draftKey(projectId), JSON.stringify(next)); else localStorage.removeItem(draftKey(projectId)); window.dispatchEvent(new Event('wyber-draft')) } catch { /* kept for this visit only */ }
   }
 
   const run = async (task: () => Promise<void>) => {
     if (working || busy) return
     setWorking(true); setNote('')
-    try { await task() } catch (e) { setNote(e instanceof Error ? e.message : 'That did not work.') } finally { setWorking(false) }
+    try { await task() } catch (e) { setNote(e instanceof Error ? e.message : t('draftFailed')) } finally { setWorking(false) }
   }
 
   const files = () => useEditorStore.getState().files as Record<string, { content?: string }>
@@ -31,16 +38,16 @@ export function DraftBar({ projectId, busy }: { projectId: string; busy: boolean
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '5px 10px', borderBottom: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text3)', flexShrink: 0 }}>
       {draft ? (
         <>
-          <span style={{ color: 'var(--app-accent)', fontWeight: 700 }}>Trying something</span>
-          <button type="button" style={button} disabled={working || busy} onClick={() => { remember(null); setNote('Kept.') }}>Keep it</button>
+          <span style={{ color: 'var(--app-accent)', fontWeight: 700 }}>{t('draftTrying')}</span>
+          <button type="button" style={button} disabled={working || busy} onClick={() => { remember(null); setNote(t('draftKept')) }}>{t('draftKeep')}</button>
           <button type="button" style={button} disabled={working || busy} onClick={() => run(async () => {
-            if (!window.confirm('Go back to how the app was when you started trying? The current version is saved in History first. The app\'s data is not changed back.')) return
+            if (!window.confirm(t('draftConfirm'))) return
             await discardDraft(projectId, draft, files())
-            remember(null); setNote('Back to how it was.')
-          })}>Throw it away</button>
+            remember(null); setNote(t('draftBack'))
+          })}>{t('draftThrow')}</button>
         </>
       ) : (
-        <button type="button" style={button} disabled={working || busy} title="Try a change, then keep it or go back" onClick={() => run(async () => { remember(await startDraft(projectId, files())) })}>Try something</button>
+        <button type="button" style={button} disabled={working || busy} title={t('draftTryTooltip')} onClick={() => run(async () => { remember(await startDraft(projectId, files())) })}>{t('draftTry')}</button>
       )}
       {note && <span role="status">{note}</span>}
     </div>

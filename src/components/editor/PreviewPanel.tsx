@@ -6,6 +6,7 @@ import { PREVIEW_BAR, isShown } from '@/lib/view-features'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { PagePicker } from './PagePicker'
 import { useEditorStore } from '@/store/editor'
+import { ScreenCheck, SCREEN_CHECK_ON } from './ScreenCheck'
 import { Confetti } from '@/components/shared/Confetti'
 import { sanitizeFiles } from '@/lib/sanitize-files'
 import { repairStringSeams } from '@/lib/string-seam'
@@ -1363,6 +1364,7 @@ Change requested: ${editInstruction.trim()}`
             style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, margin: '0 auto', width: frameWidth === null ? '100%' : frameWidth, maxWidth: '100%', height: '100%', border: 'none', display: html && (!error || (healFailed && revertedToGood)) ? 'block' : 'none', background: 'var(--app-bg)', boxShadow: frameWidth === null ? 'none' : '0 0 0 1px rgba(255,255,255,0.1), 0 18px 60px rgba(0,0,0,0.5)', pointerEvents: dragging ? 'none' : 'auto' }}
           />
         )}
+        {SCREEN_CHECK_ON && <ScreenCheck frame={iframeRef} />}
       </div>
       <style>{`
         @keyframes spin{to{transform:rotate(360deg)}}

@@ -152,6 +152,10 @@ function wyberHealth(el){var o={tag:'',fg:null,bg:null,bgImage:false,fontSize:nu
 // Plain ES5, exported as source so a test can run it on a fake page.
 export const WYBER_PROBE_TARGETS_SRC = `function probeTargets(){var no=new RegExp(${JSON.stringify(RISKY.source)},'i'),sel='nav a,nav button,aside a,aside button,[role="tablist"] [role="tab"],[role="navigation"] a,[role="navigation"] button';var run=[],skipped=0,seen={};try{var nodes=document.querySelectorAll(sel);for(var i=0;i<nodes.length;i++){var n=nodes[i];var t=(n.innerText||n.getAttribute('aria-label')||'').trim();if(!t||seen[t]||n.offsetParent===null)continue;seen[t]=1;var said=t+' '+(n.getAttribute('aria-label')||'')+' '+(n.getAttribute('title')||'');var submits=n.form&&n.type==='submit';var leaves=/^(mailto:|tel:|sms:|https?:|\\/\\/)/i.test(n.getAttribute('href')||'');if(no.test(said)||submits||leaves){skipped++;continue}run.push({el:n,label:t.slice(0,30)})}}catch(e){}return{run:run,skipped:skipped}}`
 
+// Pressing through the screens must not change anything, so while the check runs only reads leave the app. Set up as the page
+// loads, before the app's own script, because a database client keeps the fetch it first saw.
+export const WYBER_PROBE_GUARD_SRC = `function guardWrites(busy){var reads=/^(GET|HEAD|OPTIONS)$/i,why='blocked during the screen check';try{var f=window.fetch;if(f)window.fetch=function(input,init){var m=(init&&init.method)||(input&&input.method)||'GET';if(busy()&&!reads.test(m))return Promise.reject(new TypeError(why));return f.apply(this,arguments)}}catch(e){}try{var p=window.XMLHttpRequest&&window.XMLHttpRequest.prototype;if(p){var o=p.open,s=p.send;p.open=function(m){this.__wm=m;return o.apply(this,arguments)};p.send=function(){if(busy()&&!reads.test(this.__wm||'GET'))throw new Error(why);return s.apply(this,arguments)}}}catch(e){}try{var n=window.navigator;if(n&&n.sendBeacon){var b=n.sendBeacon;n.sendBeacon=function(){return busy()?false:b.apply(n,arguments)}}}catch(e){}}`
+
 export const WYBER_BRIDGE_SNIPPET = `/* wyber-select-bridge */(function(){
 ${WYBER_OWN_TEXT_SRC}
 ${WYBER_HEALTH_SRC}
@@ -198,6 +202,8 @@ function setScheme(mode){try{var dark=mode==='dark',root=document.documentElemen
 function walk(rules,dark){for(var j=0;j<rules.length;j++){var r=rules[j];if(r.type===4&&r.media){var mt=r.media.mediaText||'';if(/prefers-color-scheme:\\s*dark/.test(mt)){if(!r.__wm)r.__wm=mt;r.media.mediaText=dark?'all':'not all'}else if(/prefers-color-scheme:\\s*light/.test(mt)){if(!r.__wm)r.__wm=mt;r.media.mediaText=dark?'not all':'all'}}if(r.cssRules&&r.type!==4)walk(r.cssRules,dark)}}
 /* first-build probe: read-mostly walk of the nav; only runs when asked */
 var probeErrs=[],probing=false;
+${WYBER_PROBE_GUARD_SRC}
+guardWrites(function(){return probing});
 try{window.addEventListener('error',function(ev){try{probeErrs.push(String(ev&&ev.message||'error').slice(0,300))}catch(x){}});
 var ce0=console.error;console.error=function(){try{probeErrs.push(Array.prototype.slice.call(arguments).map(String).join(' ').slice(0,300))}catch(x){}return ce0.apply(console,arguments)}}catch(e){}
 function probeView(label){var root=document.getElementById('root');var txt=root?(root.innerText||''):'';var ov=document.getElementById('wyber-error');var imgs=document.images,bad=0,i;for(i=0;i<imgs.length;i++){if(imgs[i].complete&&imgs[i].naturalWidth===0&&imgs[i].getAttribute('src'))bad++}var ph=txt.match(/coming soon|lorem ipsum|TODO:|placeholder text/i);return{label:label,textLength:txt.trim().length,errorOverlay:!!(ov&&ov.style.display==='block'),imgTotal:imgs.length,imgBroken:bad,deadLinks:document.querySelectorAll('a[href="#"]').length,placeholderText:ph?ph[0]:null,errors:probeErrs.splice(0,5)}}

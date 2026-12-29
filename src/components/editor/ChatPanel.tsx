@@ -473,6 +473,9 @@ type ModelTier = 'fast' | 'default' | 'premium' | 'fable' | 'gpt';
 // from the picker (not deleted — MODEL_IDS.gpt/openai-coding.ts stay intact)
 // pending a working OpenAI key; re-add it here once that's confirmed live.
 
+// The chat is taken off the screen when another panel is opened, so what was waiting is kept here for each project.
+const keptAcrossPanels = new Map<string, { queued: string[]; askOnly: boolean }>();
+
 export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: Props) {
   const {
     messages, isGenerating, addMessage, updateMessage, setMessages,
@@ -493,7 +496,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
 
   const [input, setInput] = useState('');
   // A message typed while a build/edit is running; sent once it finishes.
-  const [queued, setQueued] = useState<string[]>([]);
+  const [queued, setQueued] = useState<string[]>(() => keptAcrossPanels.get(projectId ?? '')?.queued ?? []);
   const autoSendQueuedRef = useRef<string | null>(null);
   // The last message the box sent, so an identical one cannot go out twice within a few seconds.
   const lastSendRef = useRef<LastSend | null>(null);
@@ -704,7 +707,8 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   }, []);
   const [planMode, setPlanMode] = useState(false);
   // "Ask only": answers, never changes the app. Read through a ref so a turn uses what was on when it was sent.
-  const [askOnly, setAskOnly] = useState(false);
+  const [askOnly, setAskOnly] = useState(() => keptAcrossPanels.get(projectId ?? '')?.askOnly ?? false);
+  useEffect(() => { keptAcrossPanels.set(projectId ?? '', { queued, askOnly }); }, [projectId, queued, askOnly]);
   const askOnlyRef = useRef(false);
   askOnlyRef.current = askOnly;
   const [searching, setSearching] = useState(false);
@@ -3869,19 +3873,19 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       const list = await fetch(`/api/snapshots?project_id=${resolvedProjectId}`).then(r => r.json()) as { snapshots?: SnapshotRow[] };
       const match = pickSnapshot(list.snapshots ?? [], msg);
       const full = match ? await fetch(`/api/snapshots/${match.id}?project_id=${resolvedProjectId}`).then(r => r.json()) as { snapshot?: { files?: Record<string, string> } } : null;
-      if (!full?.snapshot?.files) { say('There is no saved version from just before that message, so nothing was changed. Older versions are in History.'); return; }
-      if (!window.confirm('Go back to just before this message? The app returns to how it was then, and this message and everything after it leave the chat. The current version is saved in History first.')) return;
+      if (!full?.snapshot?.files) { say(t('rewindNoVersion')); return; }
+      if (!window.confirm(t('rewindConfirm'))) return;
       const current = Object.fromEntries(Object.entries(useEditorStore.getState().files ?? {}).map(([p, v]) => [p, (v as { content?: string }).content ?? '']));
       const saved = await fetch('/api/snapshots', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project_id: resolvedProjectId, label: 'Before rewind', files: current }) });
-      if (!saved.ok) { say('The current version could not be saved, so nothing was changed. Please try again.'); return; }
-      if (!(await restoreVersion(resolvedProjectId, full.snapshot.files))) { say('The earlier version is on screen but could not be saved. Please try again.'); return; }
+      if (!saved.ok) { say(t('rewindSaveFailed')); return; }
+      if (!(await restoreVersion(resolvedProjectId, full.snapshot.files))) { say(t('rewindNotSaved')); return; }
       const idx = messages.findIndex(m => m.id === msg.id);
       if (idx === -1) return;
       setMessages(messages.slice(0, idx));
       setInput(msg.content);
       await fetch('/api/projects/messages', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: resolvedProjectId, messageId: msg.id }) }).catch(() => {});
     } catch {
-      say('Rewind did not work. Older versions are in History.');
+      say(t('rewindFailed'));
     } finally {
       rewindingRef.current = false;
     }
@@ -3935,17 +3939,17 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             <button
               onClick={() => { setAskOnly(v => !v); setPlanMode(false); }}
               aria-pressed={askOnly}
-              title="Ask only: answers your question and changes nothing"
+              title={t('askOnlyTooltip')}
               style={{ fontSize: 12, padding:'3px 8px', borderRadius:5, border:`1px solid ${askOnly ? 'var(--accent-dim)' : 'var(--ide-border)'}`, background: askOnly ? 'var(--accent-glow)' : 'transparent', color: askOnly ? 'var(--accent)' : 'var(--ide-text3)', cursor:'pointer', fontWeight:600 }}
             >
-              Ask only
+              {t('askOnlyButton')}
             </button>
           )}
           <button
-            type="button" onClick={() => setSearching(v => !v)} aria-pressed={searching} aria-label="Search this chat" title="Search this chat"
+            type="button" onClick={() => setSearching(v => !v)} aria-pressed={searching} aria-label={t('chatSearchLabel')} title={t('chatSearchLabel')}
             style={{ fontSize: 12, padding:'3px 8px', borderRadius:5, border:'1px solid var(--ide-border)', background: searching ? 'var(--accent-glow)' : 'transparent', color:'var(--ide-text3)', cursor:'pointer', fontWeight:600 }}
           >
-            Search
+            {t('chatSearchButton')}
           </button>
           <button
             onClick={() => { setPlanMode(v => !v); setAskOnly(false); }}
@@ -4261,7 +4265,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               ) : (
                 <div style={{ display:'flex', justifyContent:'flex-end', alignItems:'flex-end', gap:5 }}>
                   {!isGenerating && !msg.content.startsWith('[Image:') && (
-                    <button onClick={() => handleRewind(msg)} type="button" className="wy-tap" aria-label="Rewind to before this message" title="Rewind to before this message"
+                    <button onClick={() => handleRewind(msg)} type="button" className="wy-tap" aria-label={t('rewindButton')} title={t('rewindButton')}
                       style={{ background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', padding:3, borderRadius:5, fontSize:13, lineHeight:1, flexShrink:0 }}>
                       &#8630;
                     </button>
@@ -4782,11 +4786,11 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           )}
           {queued.map((text, i) => (
             <div key={`${i}:${text}`} style={{ display:'flex', alignItems:'flex-start', gap:8, margin:'8px 10px 0', padding:'6px 10px', borderRadius:8, background:'var(--bg-overlay)', border:'1px solid var(--ide-border)', fontSize: 12, color:'var(--ide-text2)' }}>
-              <span style={{ flexShrink:0, color:'var(--accent)', fontWeight:600 }}>{i === 0 ? 'Up next' : `Then (${i + 1})`}</span>
+              <span style={{ flexShrink:0, color:'var(--accent)', fontWeight:600 }}>{i === 0 ? t('queueNext') : t('queueThen').replace('{n}', String(i + 1))}</span>
               <span style={{ flex:1, minWidth:0, whiteSpace:'pre-wrap', wordBreak:'break-word', maxHeight:54, overflow:'hidden' }}>{text}</span>
-              <button onClick={() => { setInput(prev => prev ? `${text}\n${prev}` : text); setQueued(q => q.filter((_, j) => j !== i)); }} className="wy-tap" aria-label="Edit queued message" title="Edit queued message"
-                style={{ flexShrink:0, background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', fontSize: 12, padding:0 }}>Edit</button>
-              <button onClick={() => setQueued(q => q.filter((_, j) => j !== i))} className="wy-tap" aria-label="Remove queued message" title="Remove queued message"
+              <button onClick={() => { setInput(prev => prev ? `${text}\n${prev}` : text); setQueued(q => q.filter((_, j) => j !== i)); }} className="wy-tap" aria-label={t('queueEdit')} title={t('queueEdit')}
+                style={{ flexShrink:0, background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', fontSize: 12, padding:0 }}>{t('queueEditWord')}</button>
+              <button onClick={() => setQueued(q => q.filter((_, j) => j !== i))} className="wy-tap" aria-label={t('queueRemove')} title={t('queueRemove')}
                 style={{ flexShrink:0, background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', fontSize:13, lineHeight:1, padding:0 }}>&times;</button>
             </div>
           ))}

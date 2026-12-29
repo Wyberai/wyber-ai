@@ -9,6 +9,11 @@ import type { Locale } from '../locales';
 // stay wrapped in a <strong> tag around the translated fragment.
 export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
   en: {
+    screenCheckClean: "Opened {n} screens: no problems seen. Not checked: sign-in, payments, sending, deleting.",
+    screenCheckFound: "Opened {n} screens. Problems not seen at the last check:",
+    screenCheckOld: "{n} earlier problems are still there.",
+    screenCheckFix: "Put a fix in the chat box",
+    screenCheckClose: "Close",
     previewReady: 'Preview ready', clickToChange: 'Click to change',
     // Build status "cooking" messages, cycled while a build is in flight
     buildMsg1: 'Cooking up your components...',
@@ -128,6 +133,11 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     retryBuildBtn: 'Retry build',
   },
   hi: {
+    screenCheckClean: "{n} स्क्रीन खोलीं: कोई दिक्कत नहीं दिखी। जाँचा नहीं: साइन-इन, भुगतान, भेजना, हटाना।",
+    screenCheckFound: "{n} स्क्रीन खोलीं। पिछली जाँच में न दिखी दिक्कतें:",
+    screenCheckOld: "पहले की {n} दिक्कतें अब भी हैं।",
+    screenCheckFix: "सुधार का संदेश चैट बॉक्स में रखें",
+    screenCheckClose: "बंद करें",
     previewReady: 'प्रीव्यू तैयार है', clickToChange: 'बदलने के लिए क्लिक करें',
     buildMsg1: 'आपके कॉम्पोनेंट्स बन रहे हैं...',
     buildMsg2: 'बटन्स को वायर किया जा रहा है...',
@@ -235,6 +245,11 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     retryBuildBtn: 'बिल्ड फिर से करें',
   },
   kn: {
+    screenCheckClean: "{n} ಪರದೆಗಳನ್ನು ತೆರೆಯಲಾಯಿತು: ಸಮಸ್ಯೆ ಕಾಣಲಿಲ್ಲ. ಪರಿಶೀಲಿಸಿಲ್ಲ: ಸೈನ್-ಇನ್, ಪಾವತಿ, ಕಳುಹಿಸುವಿಕೆ, ಅಳಿಸುವಿಕೆ.",
+    screenCheckFound: "{n} ಪರದೆಗಳನ್ನು ತೆರೆಯಲಾಯಿತು. ಕಳೆದ ಪರಿಶೀಲನೆಯಲ್ಲಿ ಕಾಣದ ಸಮಸ್ಯೆಗಳು:",
+    screenCheckOld: "ಹಿಂದಿನ {n} ಸಮಸ್ಯೆಗಳು ಇನ್ನೂ ಇವೆ.",
+    screenCheckFix: "ಸರಿಪಡಿಸುವ ಸಂದೇಶವನ್ನು ಚಾಟ್ ಬಾಕ್ಸ್‌ಗೆ ಹಾಕಿ",
+    screenCheckClose: "ಮುಚ್ಚಿ",
     previewReady: 'ಪ್ರಿವ್ಯೂ ಸಿದ್ಧವಾಗಿದೆ', clickToChange: 'ಬದಲಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ',
     buildMsg1: 'ನಿಮ್ಮ ಕಾಂಪೊನೆಂಟ್‌ಗಳನ್ನು ತಯಾರಿಸಲಾಗುತ್ತಿದೆ...',
     buildMsg2: 'ಬಟನ್‌ಗಳನ್ನು ವೈರ್ ಮಾಡಲಾಗುತ್ತಿದೆ...',
@@ -342,6 +357,11 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     retryBuildBtn: 'ಬಿಲ್ಡ್ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
   },
   te: {
+    screenCheckClean: "{n} తెరలు తెరిచాం: సమస్యలు కనబడలేదు. తనిఖీ చేయనివి: సైన్-ఇన్, చెల్లింపులు, పంపడం, తొలగించడం.",
+    screenCheckFound: "{n} తెరలు తెరిచాం. గత తనిఖీలో కనబడని సమస్యలు:",
+    screenCheckOld: "ముందటి {n} సమస్యలు ఇంకా ఉన్నాయి.",
+    screenCheckFix: "సరిచేసే సందేశాన్ని చాట్ బాక్స్‌లో పెట్టు",
+    screenCheckClose: "మూసివేయండి",
     previewReady: 'ప్రివ్యూ సిద్ధంగా ఉంది', clickToChange: 'మార్చడానికి క్లిక్ చేయండి',
     buildMsg1: 'మీ కాంపొనెంట్‌లు తయారవుతున్నాయి...',
     buildMsg2: 'బటన్‌లను వైర్ చేస్తున్నాం...',
@@ -449,6 +469,11 @@ export const EDITOR_PREVIEW_STRINGS: Record<Locale, Record<string, string>> = {
     retryBuildBtn: 'బిల్డ్ మళ్ళీ ప్రయత్నించండి',
   },
   ta: {
+    screenCheckClean: "{n} திரைகள் திறக்கப்பட்டன: சிக்கல் தெரியவில்லை. சரிபார்க்காதவை: உள்நுழைவு, கட்டணம், அனுப்புதல், நீக்குதல்.",
+    screenCheckFound: "{n} திரைகள் திறக்கப்பட்டன. முந்தைய சோதனையில் இல்லாத சிக்கல்கள்:",
+    screenCheckOld: "முந்தைய {n} சிக்கல்கள் இன்னும் உள்ளன.",
+    screenCheckFix: "சரிசெய்யும் செய்தியை அரட்டைப் பெட்டியில் இடு",
+    screenCheckClose: "மூடு",
     previewReady: 'முன்னோட்டம் தயார்', clickToChange: 'மாற்ற கிளிக் செய்யவும்',
     buildMsg1: 'உங்கள் காம்போனென்ட்கள் தயாராகின்றன...',
     buildMsg2: 'பட்டன்களை வயரிங் செய்கிறோம்...',

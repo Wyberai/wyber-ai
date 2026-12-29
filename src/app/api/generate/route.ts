@@ -1,6 +1,12 @@
 ﻿import { isInternalSecret } from '@/lib/internal-auth'
 import { builderReadToolsOn, createWorkspace, isLookTool, LOOK_TOOL_DEFS, LOOK_TOOLS_RULE, MAX_LOOK_TURNS, type Workspace } from '@/lib/builder-tools/workspace'
 import { createPageReader, describeAppErrors, ERRORS_TOOL_DEF, PAGE_TOOL_DEF } from '@/lib/builder-tools/outside'
+import { builderConnectedToolsOn, builderDatabaseOn, CONNECTED_TOOL_DEF, createConnectedTools, DATABASE_TOOL_DEF, describeDatabase } from '@/lib/builder-tools/live'
+import { listReadOnlyTools, runReadOnlyTool } from '@/lib/mcp-client/client'
+import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
+import { runSql } from '@/lib/supabase-management'
+import { platformRef } from '@/lib/platform-ref'
+import { decrypt as decryptSecret } from '@/lib/secrets-crypto'
 import { ASK_RULE, ASK_TOOL_DEF, askBlock, builderAskOn, toAsk } from '@/lib/builder-tools/ask'
 import { ASK_ONLY_RULE } from '@/lib/chat-only'
 import { afterAnswer } from '@/lib/after-answer'
@@ -5293,6 +5299,18 @@ ${code}
           return res.json()
         }, {
           readPage: createPageReader(String(prompt ?? '')),
+          // The person's own connections only (the signed-in caller), never WyberAi's platform database.
+          database: builderDatabaseOn() && !isInternalCall ? async () => {
+            const admin = createServiceClient()
+            const conn = await getAnonConnector(admin, projectId, user.id)
+            const token = conn?.ref && conn.ref !== platformRef() ? await getMgmtToken(admin, projectId, user.id) : null
+            if (!conn?.ref || !token) return { content: 'No live database is connected in a way that can be read. Work from the project files.' }
+            return describeDatabase(sql => runSql(token, conn.ref, sql))
+          } : undefined,
+          connected: builderConnectedToolsOn() && !isInternalCall ? createConnectedTools(async () => {
+            const { data: rows } = await createServiceClient().from('user_mcp_connections').select('name, url, token_encrypted').eq('user_id', user.id)
+            return (rows ?? []).map(r => ({ name: String(r.name), target: { url: String(r.url), token: r.token_encrypted ? decryptSecret(r.token_encrypted) : undefined } }))
+          }, String(prompt ?? ''), { list: listReadOnlyTools, run: runReadOnlyTool }) : undefined,
           appErrors: async () => {
             const { data: alerts } = await createServiceClient().from('notifications').select('id, created_at, read, payload')
               .eq('type', 'app_error').filter('payload->>projectId', 'eq', projectId).order('created_at', { ascending: false }).limit(20)
@@ -5303,7 +5321,7 @@ ${code}
     }
     // A question instead of a guess (lib/builder-tools/ask): edits only, never a silent repair.
     const canAsk = builderAskOn() && useToolUse && !isNewBuild && !selfHeal
-    const builderTools = [writeFileTool, editFileTool, ...(workspace ? [...LOOK_TOOL_DEFS, PAGE_TOOL_DEF, ERRORS_TOOL_DEF] : []), ...(canAsk ? [ASK_TOOL_DEF] : [])]
+    const builderTools = [writeFileTool, editFileTool, ...(workspace ? [...LOOK_TOOL_DEFS, PAGE_TOOL_DEF, ERRORS_TOOL_DEF, ...(builderDatabaseOn() ? [DATABASE_TOOL_DEF] : []), ...(builderConnectedToolsOn() ? [CONNECTED_TOOL_DEF] : [])] : []), ...(canAsk ? [ASK_TOOL_DEF] : [])]
 
     const wyberDNA = '' // merged into system prompt
     // ── Staged generation modes ──
