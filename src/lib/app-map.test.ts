@@ -15,6 +15,6 @@ describe('the app map', () => {
     const map = appMap(files)
     expect(map.screens).toEqual(['/', '/orders'])
     expect(map.tables.map(t => [t.table, t.locked])).toEqual([['notes', false], ['orders', true]])
-    expect(map.tables[1].rules).toEqual(['signed-in people, matched to their own id can read rows', 'anyone can add rows'])
+    expect(map.tables[1].rules).toEqual(['signed-in people matched to their own id can read rows', 'anyone can add rows'])
   })
 })

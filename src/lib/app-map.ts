@@ -18,7 +18,7 @@ export function appMap(files: Files): AppMap {
     const body = m[2]
     const action = (/\bfor\s+(select|insert|update|delete|all)\b/i.exec(body)?.[1] ?? 'all').toLowerCase()
     const verb = { select: 'read', insert: 'add', update: 'change', delete: 'remove', all: 'do everything with' }[action]!
-    const who = /auth\.uid\s*\(\)/i.test(body) ? 'signed-in people, matched to their own id' : /\b(using|check)\s*\(\s*true\s*\)/i.test(body) ? 'anyone' : 'those the rule allows'
+    const who = /auth\.uid\s*\(\)/i.test(body) ? 'signed-in people matched to their own id' : /\b(using|check)\s*\(\s*true\s*\)/i.test(body) ? 'anyone' : 'those the rule allows'
     const table = bare(m[1])
     if (!rules.has(table)) rules.set(table, new Set())
     rules.get(table)!.add(`${who} can ${verb} rows`)

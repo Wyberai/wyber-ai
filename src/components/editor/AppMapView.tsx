@@ -2,7 +2,12 @@
 import { useState } from 'react'
 import { appMap } from '@/lib/app-map'
 
-const ask = (prompt: string) => window.dispatchEvent(new CustomEvent('wyber-fill-input', { detail: prompt }))
+// The map sits in a panel that takes the chat's place, so bring the chat back first and give it a moment to start listening.
+const ask = (prompt: string) => {
+  window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'chat' }))
+  window.dispatchEvent(new CustomEvent('wyber-request-mobile-view', { detail: 'chat' }))
+  window.setTimeout(() => window.dispatchEvent(new CustomEvent('wyber-fill-input', { detail: prompt })), 150)
+}
 
 /** Screens and tables at a glance. Pressing one puts a request in the chat box, unsent. */
 export function AppMapView({ files }: { files: Record<string, { content?: string } | string> }) {
