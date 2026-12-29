@@ -187,3 +187,30 @@ describe('signing in and saving, against a stand-in for Supabase with the real r
     server = saved
   }, 60_000)
 })
+
+describe('signing in with Google and the like', () => {
+  const web = { 'src/App.tsx': 'export default function App() { return <div/> }', 'src/main.tsx': "import App from './App'\nrender(<App />)\n" }
+
+  it('offers only what was asked for, and keeps it on update', () => {
+    const first = loginKitFiles(web, { ...input, providers: ['google', 'nonsense'] })
+    expect(first.ok && first.written['src/wyber-login/config.ts']).toContain('PROVIDERS: string[] = ["google"]')
+    if (!first.ok) return
+    const again = loginKitFiles({ ...web, ...first.written }, input)
+    expect(again.ok && again.written['src/wyber-login/config.ts']).toContain('["google"]')
+  })
+
+  it('finishes only a sign-in that began on this device', async () => {
+    const js = transformSync(CORE_TS.replace("import { SUPABASE_URL, SUPABASE_KEY } from './config'", "const SUPABASE_URL = 'https://x.supabase.co', SUPABASE_KEY = 'k'"), { loader: 'ts', format: 'cjs' }).code
+    const mod = { exports: {} as Record<string, any> }
+    new Function('module', 'exports', js)(mod, mod.exports)
+    const kept = new Map<string, string>()
+    const cloud = mod.exports.createCloud({ get: async (k: string) => kept.get(k) ?? null, set: async (k: string, v: string) => kept.set(k, v), remove: async (k: string) => kept.delete(k) })
+    // A link somebody else made: nothing here started it, so it signs nobody in.
+    expect(await cloud.finishProvider('?code=planted')).toEqual({ handled: false, message: '' })
+    const to = await cloud.providerUrl('azure', 'https://shop.example/')
+    expect(to).toContain('/auth/v1/authorize?provider=azure')
+    expect(to).toContain('code_challenge_method=s256&scopes=email')
+    expect(await cloud.finishProvider('?error_description=Not+allowed')).toEqual({ handled: true, message: 'Not allowed' })
+    expect(kept.has('wyber-login:verifier')).toBe(false)
+  })
+})

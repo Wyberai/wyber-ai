@@ -25,6 +25,8 @@ export function AddLogin({ projectId }: { projectId: string }) {
   const [done, setDone] = useState('')
   const [problem, setProblem] = useState('')
   const [copied, setCopied] = useState(false)
+  const [providers, setProviders] = useState<string[]>([])
+  const offerProviders = process.env.NEXT_PUBLIC_LOGIN_PROVIDERS === 'on'
   const present = hasLogin(files as never)
   const own = ownSignIn(files as never)
   const phone = isPhoneProject(project, files as never)
@@ -56,7 +58,7 @@ export function AddLogin({ projectId }: { projectId: string }) {
   const run = async (action: 'add' | 'remove') => {
     setBusy(true); setDone(''); setProblem('')
     try {
-      const res = await fetch('/api/projects/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, action, mode }) })
+      const res = await fetch('/api/projects/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, action, mode, ...(providers.length ? { providers } : {}) }) })
       const data = await res.json()
       if (!res.ok) { setProblem(data.error || 'That did not work. Nothing was changed.'); return }
       const store = useEditorStore.getState()
@@ -108,6 +110,17 @@ export function AddLogin({ projectId }: { projectId: string }) {
               <option value="button">Nobody has to: offer a Sign in button</option>
             </select>
           </label>
+        )}
+        {offerProviders && !phone && (
+          <fieldset style={{ border: 'none', padding: 0, margin: '0 0 10px' }}>
+            <legend>Also offer sign-in with</legend>
+            {([['google', 'Google'], ['apple', 'Apple'], ['azure', 'Microsoft']] as const).map(([id, label]) => (
+              <label key={id} style={{ marginRight: 12 }}>
+                <input type="checkbox" checked={providers.includes(id)} onChange={e => setProviders(p => e.target.checked ? [...p, id] : p.filter(x => x !== id))} /> {label}
+              </label>
+            ))}
+            <p style={{ margin: '4px 0 0', fontSize: 12 }}>Switch each one on in your database&apos;s Authentication settings first, and add your published address there.</p>
+          </fieldset>
         )}
         {!present
           ? <button type="button" style={primary(!off)} disabled={off} onClick={() => run('add')}>{busy ? 'Adding…' : 'Add login to my app'}</button>

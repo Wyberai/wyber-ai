@@ -19,6 +19,9 @@ import type { Locale } from '../locales';
 // reads.
 export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = {
   en: {
+    filesButton: "Stored files",
+    filesNone: "No files are stored yet.",
+    rowsExcel: "Download as Excel",
     rowsButton: "See your data (read only)",
     rowsNone: "This table has no rows yet.",
     rowsBack: "Back",
@@ -210,6 +213,9 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'Done.',
   },
   hi: {
+    filesButton: "सहेजी गई फ़ाइलें",
+    filesNone: "अभी कोई फ़ाइल सहेजी नहीं गई।",
+    rowsExcel: "Excel में डाउनलोड करें",
     rowsButton: "अपना डेटा देखें (सिर्फ़ पढ़ने के लिए)",
     rowsNone: "इस टेबल में अभी कोई पंक्ति नहीं है।",
     rowsBack: "पिछला",
@@ -389,6 +395,9 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'हो गया।',
   },
   kn: {
+    filesButton: "ಉಳಿಸಿದ ಫೈಲ್‌ಗಳು",
+    filesNone: "ಇನ್ನೂ ಯಾವ ಫೈಲ್ ಉಳಿಸಿಲ್ಲ.",
+    rowsExcel: "Excel ಆಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
     rowsButton: "ನಿಮ್ಮ ಡೇಟಾ ನೋಡಿ (ಓದಲು ಮಾತ್ರ)",
     rowsNone: "ಈ ಕೋಷ್ಟಕದಲ್ಲಿ ಇನ್ನೂ ಸಾಲುಗಳಿಲ್ಲ.",
     rowsBack: "ಹಿಂದೆ",
@@ -568,6 +577,9 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'ಆಗಿದೆ.',
   },
   te: {
+    filesButton: "నిల్వ చేసిన ఫైళ్లు",
+    filesNone: "ఇంకా ఫైళ్లు నిల్వ కాలేదు.",
+    rowsExcel: "Excel గా డౌన్‌లోడ్ చేయండి",
     rowsButton: "మీ డేటా చూడండి (చదవడానికి మాత్రమే)",
     rowsNone: "ఈ పట్టికలో ఇంకా వరుసలు లేవు.",
     rowsBack: "వెనుకకు",
@@ -747,6 +759,9 @@ export const EDITOR_CHATPANEL_STRINGS: Record<Locale, Record<string, string>> = 
     doneCheckPreviewMsg: 'పూర్తయింది.',
   },
   ta: {
+    filesButton: "சேமித்த கோப்புகள்",
+    filesNone: "இன்னும் கோப்புகள் சேமிக்கப்படவில்லை.",
+    rowsExcel: "Excel ஆக பதிவிறக்கு",
     rowsButton: "உங்கள் தரவைப் பார் (படிக்க மட்டும்)",
     rowsNone: "இந்த அட்டவணையில் இன்னும் வரிசைகள் இல்லை.",
     rowsBack: "முந்தையது",

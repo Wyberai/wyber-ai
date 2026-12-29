@@ -36,3 +36,13 @@ describe('looking at your own rows', () => {
     expect(sql).toHaveLength(1)
   })
 })
+
+describe('looking at stored files', () => {
+  it('lists names only, through the caller’s own connection', async () => {
+    const body = await (await get('projectId=p&files=1')).json()
+    expect(body.files).toHaveLength(1)
+    expect(sql).toHaveLength(1)
+    expect(sql[0]).toContain('from storage.objects')
+    expect(sql[0].startsWith('select ')).toBe(true)
+  })
+})

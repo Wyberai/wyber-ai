@@ -19,6 +19,8 @@ const OWNER = 'wyber-login:owner'
 const KEYS = 'wyber-login:keys'
 const DIRTY = 'wyber-login:dirty'
 const TABLE = '/rest/v1/wyber_saved_data'
+const VERIFIER = 'wyber-login:verifier'
+const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode.apply(null, Array.from(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 
 /** Sign-in tokens, this kit's own notes and other sign-in systems are never copied to the database. */
 export const isAppData = (key: string) => !/^wyber-login|^sb-|(^|[-_:.])(auth|token)([-_:.]|$)/i.test(key)
@@ -216,6 +218,31 @@ export function createCloud(device: Device) {
         return { ok: true }
       } catch { return { ok: false, message: 'Could not reach the server. Check your connection.' } }
     },
+    /** Where to send someone to sign in with Google and the like. Only this device can finish it: it keeps the other half of the secret. */
+    async providerUrl(provider: string, returnTo: string): Promise<string> {
+      const verifier = base64url(crypto.getRandomValues(new Uint8Array(48)))
+      await device.set(VERIFIER, verifier)
+      const challenge = base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))))
+      return SUPABASE_URL + '/auth/v1/authorize?provider=' + encodeURIComponent(provider) + '&redirect_to=' + encodeURIComponent(returnTo)
+        + '&code_challenge=' + challenge + '&code_challenge_method=s256' + (provider === 'azure' ? '&scopes=email' : '')
+    },
+    /** Finishes a sign-in that began on this device. A code or error that arrives without one is the app's own and is left alone. */
+    async finishProvider(search: string): Promise<{ handled: boolean; message: string }> {
+      const params = new URLSearchParams(search)
+      const code = params.get('code')
+      const failed = params.get('error_description')
+      const verifier = await device.get(VERIFIER)
+      if (!verifier || (!code && !failed)) return { handled: false, message: '' }
+      await device.remove(VERIFIER)
+      if (!code) return { handled: true, message: String(failed) }
+      try {
+        await load()
+        const res = await call('/auth/v1/token?grant_type=pkce', { method: 'POST', body: { auth_code: code, code_verifier: verifier } })
+        if (!res.ok || !res.data || !res.data.access_token) return { handled: true, message: reason(res.data) }
+        await enter(res.data)
+        return { handled: true, message: '' }
+      } catch { return { handled: true, message: 'Could not reach the server. Check your connection.' } }
+    },
     async signUp(email: string, password: string): Promise<SignResult> {
       try {
         const res = await call('/auth/v1/signup', { method: 'POST', body: { email: email.trim(), password } })
@@ -254,7 +281,7 @@ export const SAVE_WORDS: Record<SaveState, string> = {
 
 export const WEB_GATE_TSX = String.raw`import React, { Fragment, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createCloud, SAVE_WORDS } from './core'
-import { APP_NAME, LOCK, SUPABASE_URL, SUPABASE_KEY } from './config'
+import { APP_NAME, LOCK, SUPABASE_URL, SUPABASE_KEY, PROVIDERS } from './config'
 import './login.css'
 
 // The app keeps saving to the browser exactly as before; this notes what it saves, so it can be copied to the person's account.
@@ -275,12 +302,15 @@ window.addEventListener('pagehide', () => { cloud.flush() })
 const ACCOUNT = '#/my-account'
 const go = (hash: string) => { window.location.hash = hash }
 
+const PROVIDER_NAMES: Record<string, string> = { google: 'Google', apple: 'Apple', azure: 'Microsoft' }
+let providerProblem = ''
+
 function SignInForm() {
   const [creating, setCreating] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<{ bad: boolean; text: string } | null>(null)
+  const [message, setMessage] = useState<{ bad: boolean; text: string } | null>(providerProblem ? { bad: true, text: providerProblem } : null)
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setBusy(true); setMessage(null)
@@ -298,6 +328,9 @@ function SignInForm() {
       {message ? <p role={message.bad ? 'alert' : 'status'} className={message.bad ? 'wl-bad' : 'wl-good'}>{message.text}</p> : null}
       <button type="submit" className="wl-primary" disabled={busy}>{busy ? 'One moment…' : creating ? 'Create account' : 'Sign in'}</button>
       <button type="button" className="wl-link" onClick={() => { setCreating(!creating); setMessage(null) }}>{creating ? 'I already have an account' : 'Create an account'}</button>
+      {PROVIDERS.map(p => (
+        <button key={p} type="button" className="wl-other" onClick={async () => window.location.assign(await cloud.providerUrl(p, window.location.origin + window.location.pathname))}>Continue with {PROVIDER_NAMES[p] || p}</button>
+      ))}
     </form>
   )
 }
@@ -330,7 +363,14 @@ export default function LoginGate({ children }: { children: ReactNode }) {
     const onHash = () => setHash(window.location.hash)
     window.addEventListener('hashchange', onHash)
     const off = cloud.subscribe(() => redraw(n => n + 1))
-    cloud.start().finally(() => setReady(true))
+    cloud.finishProvider(window.location.search)
+      .then(done => {
+        providerProblem = done.message
+        if (done.handled) window.history.replaceState(null, '', window.location.pathname + window.location.hash)
+      })
+      .catch(() => undefined)
+      .then(() => cloud.start())
+      .finally(() => setReady(true))
     return () => { window.removeEventListener('hashchange', onHash); off() }
   }, [])
 
@@ -363,6 +403,7 @@ export const WEB_CSS = String.raw`.wl { position: fixed; inset: 0; z-index: 2147
 .wl-primary { font: inherit; font-weight: 700; padding: 11px 14px; border: 0; border-radius: 8px; background: #14161a; color: #fff; cursor: pointer; }
 .wl-primary:disabled { opacity: 0.6; cursor: default; }
 .wl-link { font: inherit; font-size: 13px; background: none; border: 0; color: #3d4450; text-decoration: underline; cursor: pointer; padding: 4px; }
+.wl-other { font: inherit; font-weight: 600; padding: 10px 14px; border: 1px solid #c9ced6; border-radius: 8px; background: #fff; color: #14161a; cursor: pointer; }
 .wl-quiet { color: #5c6470; }
 .wl-bad { color: #a11d1d; }
 .wl-good { color: #11662f; }

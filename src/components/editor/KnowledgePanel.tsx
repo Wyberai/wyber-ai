@@ -81,6 +81,16 @@ export function KnowledgePanel({ projectId }: Props) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const downloadWord = async () => {
+    const name = useEditorStore.getState().project?.name ?? 'Project';
+    const { toDocx } = await import('@/lib/md-docx');
+    const bytes = await toDocx(projectDocument(files, { name, knowledge: localValue }));
+    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+    const link = document.createElement('a');
+    link.href = url; link.download = 'PROJECT.docx'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   const [nextNote, setNextNote] = useState('');
   const downloadAsNext = async () => {
     setNextNote('Preparing…');
@@ -254,6 +264,7 @@ export function KnowledgePanel({ projectId }: Props) {
       {developer && Object.keys(files).length > 0 && (
         <div style={{ flexShrink: 0, padding: '0 14px 10px' }}>
           <button type="button" className="btn btn-ghost" onClick={downloadDocument} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download project document</button>
+          <button type="button" className="btn btn-ghost" onClick={downloadWord} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download it as a Word file</button>
           {files['App.tsx'] === undefined && (
             <button type="button" className="btn btn-ghost" onClick={downloadAsNext} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as Next.js (TypeScript)</button>
           )}

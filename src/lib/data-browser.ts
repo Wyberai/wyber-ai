@@ -7,11 +7,14 @@ export const listSql = `select c.relname as table_name from pg_class c join pg_n
 /** One more row than shown, to know whether there is a next page. */
 export const rowsSql = (table: string, page: number) => `select * from public."${table.replace(/"/g, '""')}" order by ctid limit ${PAGE_SIZE + 1} offset ${Math.min(page, 10_000) * PAGE_SIZE};`
 
-export function trimRows(result: unknown): { rows: Record<string, string>[]; more: boolean } {
+/** Names, sizes and dates of what is stored. The files themselves are not fetched. */
+export const filesSql = `select bucket_id as bucket, name, coalesce(metadata->>'size', '') as size, to_char(updated_at, 'YYYY-MM-DD HH24:MI') as changed from storage.objects order by updated_at desc limit 100;`
+
+export function trimRows(result: unknown, size = PAGE_SIZE): { rows: Record<string, string>[]; more: boolean } {
   const all = Array.isArray(result) ? (result as Record<string, unknown>[]) : []
   const cell = (v: unknown) => {
     const s = v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v)
     return s.length > MAX_CELL ? `${s.slice(0, MAX_CELL)}…` : s
   }
-  return { rows: all.slice(0, PAGE_SIZE).map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, cell(v)]))), more: all.length > PAGE_SIZE }
+  return { rows: all.slice(0, size).map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, cell(v)]))), more: all.length > size }
 }

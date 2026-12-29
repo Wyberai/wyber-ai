@@ -4,7 +4,7 @@ import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
 import { runSql } from '@/lib/supabase-management'
 import { platformRef } from '@/lib/platform-ref'
 import { rateLimit } from '@/lib/rate-limit'
-import { listSql, rowsSql, trimRows } from '@/lib/data-browser'
+import { filesSql, listSql, rowsSql, trimRows } from '@/lib/data-browser'
 
 // The owner reading their own database, never changing it. Off unless NEXT_PUBLIC_DATA_BROWSER=on. The connection is looked up
 // by the caller's own id, so nobody can read through a connection someone else made.
@@ -22,6 +22,10 @@ export async function GET(req: NextRequest) {
   if (!conn?.ref || !token) return fail('Connect your database with Supabase sign-in to see its rows.', 409)
 
   try {
+    if (req.nextUrl.searchParams.get('files')) {
+      const found = await runSql(token, conn.ref, filesSql)
+      return NextResponse.json({ files: trimRows(Array.isArray(found) ? found.slice(0, 100) : [], 100).rows })
+    }
     const listed = (await runSql(token, conn.ref, listSql)) as { table_name: string }[]
     const tables = Array.isArray(listed) ? listed.map(r => r.table_name) : []
     const table = req.nextUrl.searchParams.get('table')
