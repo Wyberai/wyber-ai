@@ -1,3 +1,4 @@
+import { DUBAI_OFFICE } from '@/lib/company'
 import { NavbarClient as Navbar } from '@/components/shared/NavbarClient';
 import { Footer } from '@/components/shared/FooterClient';
 import type { Metadata } from 'next';
@@ -47,6 +48,8 @@ const FACTS = [
   ['Product', 'WyberAi — AI app builder'],
   ['Founder & CEO', 'Sumeet Sutar'],
   ['Headquarters', 'Sheridan, Wyoming, USA'],
+  ['Dubai office', DUBAI_OFFICE.line],
+  ['Media contact', 'hello@wyberai.com'],
 ];
 
 export default function PressPage() {

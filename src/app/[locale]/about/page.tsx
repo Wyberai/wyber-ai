@@ -1,3 +1,4 @@
+import { DUBAI_CONTACT, US_OFFICE } from '@/lib/company'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { NavbarClient as Navbar } from '@/components/shared/NavbarClient'
@@ -89,6 +90,7 @@ export default async function LocalizedAboutPage({ params }: { params: Promise<{
           <p style={{ fontSize: 13, color: 'var(--text3)', marginTop: 20 }}>
             SignalPulse Technologies · Wyoming, USA ·{' '}
             <a href="https://signalpulsehq.com" target="_blank" rel="noreferrer" style={{ color: 'var(--sky)' }}>signalpulsehq.com</a>
+            <br />{US_OFFICE.line}<br />{DUBAI_CONTACT}
           </p>
         </div>
       </div>

@@ -23,6 +23,8 @@ export interface SendEmailInput {
   text?: string
   replyTo?: string
   headers?: Record<string, string>
+  /** content is base64. */
+  attachments?: { filename: string; content: string; content_type: string }[]
 }
 
 function parseFromAddress(from: string): { from_name?: string; from_email: string } {
@@ -71,6 +73,7 @@ async function sendOne(input: SendEmailInput, to: string, apiKey: string): Promi
   if (!input.html && !input.text) body.text_body = ' '
   if (input.replyTo) body.reply_to = input.replyTo
   if (input.headers && Object.keys(input.headers).length) body.headers = input.headers
+  if (input.attachments?.length) body.attachments = input.attachments
 
   // One retry on network errors / 5xx. Provider-level fallback (SES → SMTP2GO)
   // already happens inside Continuum, so this only covers Continuum itself blipping.
@@ -109,6 +112,7 @@ async function sendViaResend(input: SendEmailInput, to: string, apiKey: string):
   if (!input.html && !input.text) payload.text = ' '
   if (input.replyTo) payload.reply_to = input.replyTo
   if (input.headers && Object.keys(input.headers).length) payload.headers = input.headers
+  if (input.attachments?.length) payload.attachments = input.attachments.map(a => ({ filename: a.filename, content: a.content }))
   const res = await fetch(RESEND_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
