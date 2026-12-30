@@ -103,7 +103,7 @@ export function evaluateSnapshot(snapshot: ProbeSnapshot | null | undefined, spe
       issues.push({ kind: 'broken-image', view: v.label, detail: `${v.imgBroken} of ${v.imgTotal} images failed to load` })
     }
     if (v.deadLinks > 0) {
-      issues.push({ kind: 'dead-link', view: v.label, detail: `${v.deadLinks} links point to "#" and go nowhere` })
+      issues.push({ kind: 'dead-link', view: v.label, detail: `Links to "#" that go nowhere: ${v.deadLinks}` })
     }
     if (spec.flagPlaceholders && v.placeholderText) {
       issues.push({ kind: 'placeholder-text', view: v.label, detail: `Placeholder copy left in: "${v.placeholderText}"` })
@@ -118,7 +118,9 @@ export function evaluateSnapshot(snapshot: ProbeSnapshot | null | undefined, spe
     })
   }
 
-  return issues
+  // The first screen is usually one the menu also leads to; say its fault once, under its name.
+  const named = new Set(issues.filter(i => i.view !== 'initial').map(i => i.kind + i.detail))
+  return issues.filter(i => i.view !== 'initial' || !named.has(i.kind + i.detail))
 }
 
 const KIND_INSTRUCTION: Record<ProbeIssueKind, string> = {

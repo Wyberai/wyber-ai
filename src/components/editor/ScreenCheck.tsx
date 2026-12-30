@@ -14,10 +14,10 @@ export const SCREEN_CHECK_ON = process.env.NEXT_PUBLIC_SCREEN_CHECK === 'on'
 /** Time for the preview to rebuild after the change before it is pressed through. */
 const SETTLE_MS = 6000
 
-interface Result { screens: number; fresh: ProbeIssue[]; old: number }
+interface Result { screens: number; fresh: ProbeIssue[]; old: number; base: ProbeIssue[] | null }
 
-// Without the instruction about reply format, which means nothing to the person reading it in the chat.
-const fixText = (issues: ProbeIssue[]) => buildProbeFixPrompt(issues).replace(/ Output each changed file[\s\S]*$/, '')
+// It is sent as the person's own message, so it names the check as the finder and drops the note about reply format.
+const fixText = (issues: ProbeIssue[]) => buildProbeFixPrompt(issues).replace(/^I opened[^\n]*/, 'The screen check found these problems:').replace(/ Output each changed file[\s\S]*$/, '')
 
 function openChat(event: string, text: string) {
   window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'chat' }))
@@ -32,13 +32,14 @@ export function ScreenCheck({ frame }: { frame: RefObject<HTMLIFrameElement | nu
   const [result, setResult] = useState<Result | null>(null)
   const wasGenerating = useRef(false)
   const last = useRef<{ project: string; issues: ProbeIssue[] } | null>(null)
-  // A running "fix and check again": rounds left, what was broken, and the files as they were when the fix was sent.
-  const loop = useRef<{ left: number; broken: number; files: unknown; sentAt: number; started: boolean } | null>(null)
+  // A running "fix and check again": rounds left, what was broken, the files as they were when the fix was sent, and what was
+  // already wrong before (base), so that what the fix failed to repair is not then counted as old.
+  const loop = useRef<{ left: number; broken: number; base: ProbeIssue[] | null; files: unknown; sentAt: number; started: boolean } | null>(null)
   const [looping, setLooping] = useState(false)
   const end = useCallback(() => { loop.current = null; setLooping(false) }, [])
 
-  const send = useCallback((issues: ProbeIssue[], left: number) => {
-    loop.current = { left: left - 1, broken: issues.length, files: useEditorStore.getState().files, sentAt: Date.now(), started: false }
+  const send = useCallback((issues: ProbeIssue[], left: number, base: ProbeIssue[] | null) => {
+    loop.current = { left: left - 1, broken: issues.length, base, files: useEditorStore.getState().files, sentAt: Date.now(), started: false }
     setLooping(true); setResult(null)
     openChat('wyber:chat-prompt', fixText(issues))
     // The message was not sent (no credits, plan or ask-only mode): do not sit here saying it is fixing.
@@ -63,14 +64,13 @@ export function ScreenCheck({ frame }: { frame: RefObject<HTMLIFrameElement | nu
       // No answer means nothing was checked, so nothing is said.
       if (!snapshot?.views.length) return
       const issues = evaluateSnapshot(snapshot, spec)
-      const before = last.current?.project === id ? last.current.issues : null
-      const fresh = newIssues(before, issues)
       const run = loop.current?.started ? loop.current : null
-      // While looping, keep comparing with how things were before, so what is still broken stays listed.
-      if (run && anotherRound({ left: run.left, changed: useEditorStore.getState().files !== run.files, stillBroken: fresh.length, before: run.broken })) { send(fresh, run.left); return }
+      const before = run ? run.base : last.current?.project === id ? last.current.issues : null
+      const fresh = newIssues(before, issues)
+      if (run && anotherRound({ left: run.left, changed: useEditorStore.getState().files !== run.files, stillBroken: fresh.length, before: run.broken })) { send(fresh, run.left, run.base); return }
       if (run) end()
       last.current = { project: id, issues }
-      setResult({ screens: snapshot.views.length, fresh, old: issues.length - fresh.length })
+      setResult({ screens: snapshot.views.length, fresh, old: issues.length - fresh.length, base: before })
     }, SETTLE_MS)
     return () => window.clearTimeout(timer)
   }, [isGenerating, project?.id, project?.project_type, frame, send, end])
@@ -89,7 +89,7 @@ export function ScreenCheck({ frame }: { frame: RefObject<HTMLIFrameElement | nu
       {result.old > 0 && <div style={{ marginTop: 3, color: 'var(--ide-text3)' }}>{t('screenCheckOld').replace('{n}', String(result.old))}</div>}
       <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
         {result.fresh.length > 0 && <button type="button" style={button} onClick={() => { openChat('wyber-fill-input', fixText(result.fresh)); setResult(null) }}>{t('screenCheckFix')}</button>}
-        {result.fresh.length > 0 && <button type="button" style={button} onClick={() => send(result.fresh, FIX_ROUNDS)}>{t('screenCheckLoop')}</button>}
+        {result.fresh.length > 0 && <button type="button" style={button} onClick={() => send(result.fresh, FIX_ROUNDS, result.base)}>{t('screenCheckLoop')}</button>}
         <button type="button" style={button} onClick={() => setResult(null)}>{t('screenCheckClose')}</button>
       </div>
     </div>

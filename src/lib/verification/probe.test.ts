@@ -38,6 +38,12 @@ describe('evaluateSnapshot (webapp)', () => {
     expect(issues.map(i => i.kind)).toEqual(['broken-image', 'dead-link', 'placeholder-text'])
   })
 
+  it('says a fault on the first screen once when the menu leads back to it', () => {
+    const issues = evaluateSnapshot(snap([view({ label: 'initial', deadLinks: 1 }), view({ label: 'Home', deadLinks: 1 })]), WEBAPP_SPEC)
+    expect(issues.map(i => i.view)).toEqual(['Home'])
+    expect(evaluateSnapshot(snap([view({ label: 'initial', deadLinks: 1 }), view({ label: 'Home' })]), WEBAPP_SPEC).map(i => i.view)).toEqual(['initial'])
+  })
+
   it('flags a webapp with no navigation', () => {
     const issues = evaluateSnapshot(snap([view()], 0), WEBAPP_SPEC)
     expect(issues.map(i => i.kind)).toEqual(['no-navigation'])
