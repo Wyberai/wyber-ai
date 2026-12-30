@@ -8,7 +8,9 @@ import { accessToken, callingReady } from '@/lib/desk/twilio'
 export async function POST(req: NextRequest) {
   const { user, admin } = await getDesk()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const { leadId } = await req.json().catch(() => ({})) as { leadId?: string }
+  const { leadId, room } = await req.json().catch(() => ({})) as { leadId?: string; room?: boolean }
+  // Waiting in one's own power dialer room names no lead.
+  if (room) return callingReady() ? NextResponse.json({ token: accessToken(user.email) }) : NextResponse.json({ error: 'Browser calling is not set up yet.' }, { status: 409 })
   const lead = await loadLead(admin, user, String(leadId ?? ''))
   if (!lead) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   if (!callingReady()) return NextResponse.json({ error: 'Browser calling is not set up yet.' }, { status: 409 })

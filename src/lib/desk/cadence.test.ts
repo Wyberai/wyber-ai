@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { createHmac } from 'crypto'
-import { completeStep, enroll, enrollByTrigger, loadSequences, loadTasks, runCadences } from './cadence'
+import { autoEnroll, completeStep, enroll, enrollByTrigger, enrollMany, loadSequences, loadTasks, runCadences, withSequenceCalls } from './cadence'
+import { powerQueue, roomFor } from './power'
+import { readScores } from './training'
+import { callbackXml, joinXml } from './twilio'
 import { readCadence, STARTERS, stopReason } from './cadence-rules'
 import { accessToken, dialXml, fromTwilio } from './twilio'
 import { spendReport } from './spend'
@@ -135,5 +138,47 @@ describe('spend against return', () => {
       [{ owner_email: 'r', stage: 'won', value_usd: 5000, closed_at: '2027-01-20T00:00:00Z' }, { owner_email: 'r', stage: 'proposal', value_usd: 2000 }])
     expect(r).toMatchObject({ spend: 1000, revenue: 5000, pipeline: 2000, wins: 1, perWin: 1000, back: 5, minutes: 2 })
     expect(spendReport('2027-03', [], [], []).back).toBeNull()
+  })
+})
+
+describe('new leads, many leads, and the queue', () => {
+  it('picks up an owned lead at the trigger stage once, and leaves unowned ones', async () => {
+    db.desk_sequences[0] = { id: 's1', name: 'Plan', trigger: 'stage_new', steps, active: true }
+    db.crm_contacts = [lead({ id: 'a', stage: 'new' }), lead({ id: 'b', stage: 'new', owner_email: null })] as unknown as Row[]
+    expect(await autoEnroll(admin, day(0))).toBe(1)
+    db.desk_enrollments[0].status = 'done'
+    expect(await autoEnroll(admin, day(1))).toBe(0)
+  })
+  it('adds many, leaving those already in a sequence and those who opted out', async () => {
+    const seq = (await loadSequences(admin))[0]
+    await enroll(admin, lead(), seq, user.email, day(0))
+    expect(await enrollMany(admin, [lead(), lead({ id: 'L2' }), lead({ id: 'L3', tags: ['do-not-contact'] })], seq, user.email, day(0))).toEqual({ added: 1, skipped: 2 })
+  })
+  it('puts a due call step in the queue', () => {
+    const [a, b] = withSequenceCalls([{ id: 'a', next_action_at: null }, { id: 'b', next_action_at: null }], [{ contactId: 'a', kind: 'call', due_at: '2027-01-01T00:00:00Z' }, { contactId: 'b', kind: 'task', due_at: '2027-01-01T00:00:00Z' }])
+    expect(a.next_action_at).toBe('2027-01-01T00:00:00Z')
+    expect(b.next_action_at).toBeNull()
+  })
+})
+
+describe('power dialing, call-backs and scores', () => {
+  const base = { stage: 'new' as const, next_action_at: null, tries: 0, today: 0, lastAt: null, lastOutcome: null, tags: [], notes: null, lost_reason: null, country: 'India', enquired_at: '2027-01-01T00:00:00Z', answered_at: null }
+  it('rings only people who asked, in the chosen country, and skips those already tried', () => {
+    const rows = [{ ...base, id: 'a', phone: '+919876543210' }, { ...base, id: 'b', phone: '+919876543211', enquired_at: null }, { ...base, id: 'c', phone: '+14155550100', country: 'US' }]
+    expect(powerQueue(rows, 'plivo', new Date('2027-01-04T06:00:00Z')).map(l => l.id)).toEqual(['a'])
+    expect(powerQueue(rows, 'plivo', new Date('2027-01-04T06:00:00Z'), ['a'])).toEqual([])
+    expect(roomFor('Riya@Example.com')).toBe(roomFor('riya@example.com'))
+    expect(roomFor('riya@example.com')).toMatch(/^desk-[0-9a-f]{20}$/)
+  })
+  it('tells the person before recording them, and takes a message when no SDR can be rung', () => {
+    const x = joinXml('desk-abc', 'https://wyberai.com', 'id1')
+    expect(x.indexOf('<Say>')).toBeLessThan(x.indexOf('<Recording'))
+    expect(callbackXml(null, 'https://wyberai.com', 'id1')).toContain('<Record ')
+    expect(callbackXml('+919876543210', 'https://wyberai.com', 'id1')).toContain('<Number>+919876543210</Number>')
+  })
+  it('takes a score only when every line is marked', () => {
+    expect(readScores({ opening: 5, listening: 4, discovery: 3, objections: 2, next_step: 1 })).not.toBeNull()
+    expect(readScores({ opening: 5 })).toBeNull()
+    expect(readScores({ opening: 9, listening: 4, discovery: 3, objections: 2, next_step: 1 })).toBeNull()
   })
 })

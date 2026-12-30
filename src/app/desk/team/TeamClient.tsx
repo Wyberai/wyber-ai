@@ -23,7 +23,7 @@ function Hours({ m, busy, save }: { m: Member; busy: boolean; save: (body: Parti
       </select>
       {zone && <>{hour('Start hour', start, setStart)} to {hour('End hour', end, setEnd)}</>}
       <button type="button" className="desk-btn" disabled={busy} onClick={() => save({ timezone: zone, work_start: start, work_end: end })}>Save</button>
-      <input className="desk-input" style={{ width: 150 }} inputMode="tel" placeholder="+91 mobile" aria-label={`Indian mobile of ${m.name}`} value={phone} onChange={e => setPhone(e.target.value)} />
+      <input className="desk-input" style={{ width: 150 }} inputMode="tel" placeholder="+91 mobile" title="Rung for India calls and when a lead calls back" aria-label={`Indian mobile of ${m.name}`} value={phone} onChange={e => setPhone(e.target.value)} />
       <button type="button" className="desk-btn" disabled={busy} onClick={() => save({ phone })}>Save number</button>
       <button type="button" className="desk-btn" disabled={busy} onClick={() => save({ away: !m.away })}>{m.away ? 'Back from leave' : 'On leave'}</button>
     </div>

@@ -5,7 +5,7 @@ import { syncOptOuts, syncReplies } from '@/lib/desk/outbound'
 import { collectRuns } from '@/lib/desk/research'
 import { draftDue } from '@/lib/desk/agent'
 import { escalate } from '@/lib/desk/escalate'
-import { runCadences } from '@/lib/desk/cadence'
+import { autoEnroll, runCadences } from '@/lib/desk/cadence'
 import { callCost, callingReady } from '@/lib/desk/twilio'
 import { plivoCost } from '@/lib/desk/plivo'
 import type { Admin } from '@/lib/desk/server'
@@ -39,6 +39,7 @@ export async function GET(req: NextRequest) {
     try { out.replies = await syncReplies(admin) } catch (e) { out.replyError = e instanceof Error ? e.message : 'failed' }
   }
   // After replies, so someone who just answered is not sent the next step.
+  try { out.enrolled = await autoEnroll(admin) } catch (e) { out.enrolError = e instanceof Error ? e.message : 'failed' }
   try { out.sequences = await runCadences(admin) } catch (e) { out.sequenceError = e instanceof Error ? e.message : 'failed' }
   try { out.callCosts = await fillCallCosts(admin) } catch (e) { out.callCostError = e instanceof Error ? e.message : 'failed' }
   try { out.drafts = await draftDue(admin) } catch (e) { out.draftError = e instanceof Error ? e.message : 'failed' }

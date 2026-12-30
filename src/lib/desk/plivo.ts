@@ -101,3 +101,45 @@ export async function plivoCost(ids: string[]): Promise<number | null> {
   }
   return total * rate
 }
+
+// ── Power dialing and call-backs ────────────────────────────────────────────
+
+export const roomXml = (room: string): string => doc(`<Conference enterSound="" exitSound="" startConferenceOnEnter="true" endConferenceOnExit="true">${xml(room)}</Conference>`)
+
+export function joinXml(room: string, base: string, callId: string): string {
+  return doc(`<Speak>This call may be recorded for quality.</Speak>`
+    + `<Record recordSession="true" redirect="false" maxLength="3600" callbackUrl="${xml(base)}/api/desk/voice/power/plivo/record/${xml(callId)}" callbackMethod="POST"/>`
+    + `<Conference enterSound="" exitSound="" startConferenceOnEnter="true" endConferenceOnExit="false">${xml(room)}</Conference>`)
+}
+
+export async function ringRoom(agent: string, base: string, room: string): Promise<void> {
+  const at = `${base}/api/desk/voice/power/plivo`
+  await post('/Call/', { from: env().number, to: agent, answer_url: `${at}/agent/${room}`, answer_method: 'POST', time_limit: 14400 })
+}
+
+export async function ringLead(to: string, base: string, callId: string): Promise<string> {
+  const at = `${base}/api/desk/voice/power/plivo`
+  const r = await post<{ request_uuid: string }>('/Call/', { from: env().number, to, answer_url: `${at}/answer/${callId}`, answer_method: 'POST', hangup_url: `${at}/hangup/${callId}`, hangup_method: 'POST', ring_timeout: 25, time_limit: 3600 })
+  return r.request_uuid
+}
+
+/** `ringing` cancels a call not yet answered, which Plivo knows by its request id. */
+export async function endCall(id: string, ringing: boolean): Promise<void> {
+  await fetch(`${account()}/${ringing ? 'Request' : 'Call'}/${encodeURIComponent(id)}/`, { method: 'DELETE', headers: { authorization: auth() }, signal: AbortSignal.timeout(20_000) })
+}
+
+export async function roomLive(room: string): Promise<boolean> {
+  const r = await fetch(`${account()}/Conference/${encodeURIComponent(room)}/`, { headers: { authorization: auth() }, signal: AbortSignal.timeout(20_000) })
+  return r.ok && Number((await r.json() as { conference_member_count?: string | number }).conference_member_count ?? 0) > 0
+}
+
+export function callbackXml(ownerPhone: string | null, base: string, callId: string): string {
+  const at = `${xml(base)}/api/desk/voice/inbound/plivo`
+  if (!ownerPhone) return messageXml(base, callId)
+  // Our number is shown to the SDR: Plivo only lets a number of ours place the second leg.
+  return doc(`<Speak>This call may be recorded for quality.</Speak><Record recordSession="true" redirect="false" maxLength="3600" callbackUrl="${at}/record/${xml(callId)}" callbackMethod="POST"/>`
+    + `<Dial callerId="${xml(env().number)}" timeout="25" action="${at}/after/${xml(callId)}" method="POST"><Number>${xml(ownerPhone)}</Number></Dial>`)
+}
+export const messageXml = (base: string, callId: string): string =>
+  doc(`<Speak>Thank you for calling Wyber A I. Please leave your name and a good time to call you back.</Speak><Record maxLength="120" playBeep="true" action="${xml(base)}/api/desk/voice/inbound/plivo/record/${xml(callId)}" method="POST" redirect="false"/>`)
+export const byeXml = doc('<Hangup/>')

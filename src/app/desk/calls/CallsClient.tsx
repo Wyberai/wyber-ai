@@ -3,13 +3,15 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { DeskShell, send, showTime, useNow } from '@/components/desk/DeskShell'
+import ScoreCall from './ScoreCall'
 import { spendReport, type CallRow, type Cost, type Deal } from '@/lib/desk/spend'
 import type { DeskUser } from '@/lib/desk/rules'
 
 const money = (n: number) => `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+
 const length = (s: number | null) => (s === null ? '—' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`)
 
-export default function CallsClient({ user, calls, costs, deals, team, calling, loadError }: { user: DeskUser; calls: CallRow[]; costs: Cost[]; deals: Deal[]; team: { email: string; name: string }[]; calling: boolean; loadError: string | null }) {
+export default function CallsClient({ user, calls, costs, deals, team, calling, loadError, scored = {} }: { scored?: Record<string, number>; user: DeskUser; calls: CallRow[]; costs: Cost[]; deals: Deal[]; team: { email: string; name: string }[]; calling: boolean; loadError: string | null }) {
   const router = useRouter()
   const now = useNow()
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7))
@@ -29,10 +31,11 @@ export default function CallsClient({ user, calls, costs, deals, team, calling, 
   }
 
   return (
-    <DeskShell user={user} active="calls" eyebrow="Admin" title="Calls and spend"
+    <DeskShell user={user} active="calls" eyebrow={user.role === 'admin' ? 'Admin' : 'Team lead'} title={user.role === 'admin' ? 'Calls and spend' : 'Recorded calls'}
       actions={<label className="desk-field">Month<input className="desk-input" type="month" value={month} onChange={e => setMonth(e.target.value)} /></label>}>
       {loadError && <div className="desk-error" role="alert">The numbers could not be loaded: {loadError}</div>}
       {!calling && <div className="desk-note" role="status">Calling is not connected yet, so no calls are recorded here. It needs the Twilio or Plivo settings.</div>}
+      {user.role === 'admin' && <>
       <div className="desk-stats">
         {([['Spent', money(r.spend)], ['Won', money(r.revenue)], ['Back per $1', r.back === null ? '—' : money(r.back)], ['Cost per deal won', r.perWin === null ? '—' : money(r.perWin)], ['Open pipeline', money(r.pipeline)]] as const).map(([label, v]) => (
           <div key={label} className="desk-card desk-stat"><span className="desk-eyebrow">{label}</span><b>{v}</b></div>
@@ -55,7 +58,9 @@ export default function CallsClient({ user, calls, costs, deals, team, calling, 
         {message && <div className="desk-error" role="alert">{message}</div>}
       </section>
 
-      {people.length > 0 && (
+      </>}
+
+      {user.role === 'admin' && people.length > 0 && (
         <section className="desk-card desk-scroll">
           <h2>By person</h2>
           <table className="desk-table">
@@ -69,13 +74,14 @@ export default function CallsClient({ user, calls, costs, deals, team, calling, 
         <h2>Recordings</h2>
         {!r.made.length ? <p className="desk-muted">No recorded calls this month.</p> : (
           <table className="desk-table">
-            <thead><tr><th>When</th><th>Who called</th><th>Lead</th><th>Length</th><th>Recording</th></tr></thead>
+            <thead><tr><th>When</th><th>Who called</th><th>Lead</th><th>Length</th><th>Recording</th><th>Score</th></tr></thead>
             <tbody>{r.made.map(c => (
               <tr key={c.id}>
                 <td>{showTime(c.created_at, now)}</td><td>{nameOf(c.by)}</td>
                 <td>{c.contact_id ? <Link href={`/desk/leads/${c.contact_id}`}>{c.name ?? 'Lead'}</Link> : '—'}</td>
                 <td>{length(c.duration_s)}</td>
                 <td>{!c.recording_sid ? <span className="desk-muted">{c.status ?? '—'}</span> : playing === c.id ? <audio controls autoPlay src={`/api/desk/calls/${c.id}`} /> : <button type="button" className="desk-btn" onClick={() => setPlaying(c.id)}>Play</button>}</td>
+                <td>{c.recording_sid ? <ScoreCall callId={c.id} scored={scored[c.id]} /> : '—'}</td>
               </tr>
             ))}</tbody>
           </table>

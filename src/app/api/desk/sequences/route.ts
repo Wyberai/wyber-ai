@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getDesk, loadLead } from '@/lib/desk/server'
 import { seesAll } from '@/lib/desk/rules'
 import { readCadence, STARTERS, TRIGGERS } from '@/lib/desk/cadence-rules'
-import { completeStep, enroll, loadSequences, stopEnrollments } from '@/lib/desk/cadence'
+import { completeStep, enroll, enrollMany, loadSequences, stopEnrollments } from '@/lib/desk/cadence'
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status })
 
@@ -27,6 +27,14 @@ export async function POST(req: NextRequest) {
   }
 
   if (!seesAll(user)) return bad('Unauthorized', 401)
+  if (action === 'bulk') {
+    const ids = Array.isArray(body.leadIds) ? body.leadIds.map(String).slice(0, 200) : []
+    const seq = (await loadSequences(admin)).find(s => s.id === body.sequenceId)
+    if (!seq?.active) return bad('Pick a sequence that is switched on')
+    const leads = []
+    for (const id of ids) { const lead = await loadLead(admin, user, id); if (lead) leads.push(lead) }
+    return NextResponse.json(await enrollMany(admin, leads, seq, user.email))
+  }
   if (action === 'starter') {
     const starter = STARTERS.find(s => s.name === body.name)
     if (!starter) return bad('Unknown sequence')

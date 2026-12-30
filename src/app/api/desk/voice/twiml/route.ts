@@ -3,7 +3,8 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { deskMember, type Admin } from '@/lib/desk/server'
 import { dialable, marketNow } from '@/lib/desk/dialer'
 import { canSee, doNotCall, type DeskLead } from '@/lib/desk/rules'
-import { dialXml, fromTwilio, recordedXml, sayXml } from '@/lib/desk/twilio'
+import { dialXml, fromTwilio, recordedXml, roomXml, sayXml } from '@/lib/desk/twilio'
+import { roomFor } from '@/lib/desk/power'
 
 const xml = (body: string, status = 200) => new Response(body, { status, headers: { 'content-type': 'text/xml' } })
 
@@ -20,6 +21,7 @@ export async function POST(req: NextRequest) {
   const email = (params.From ?? '').replace(/^client:/, '').toLowerCase()
   const admin = createAdminClient() as Admin
   const member = await deskMember(admin, email)
+  if (params.room) return member ? xml(roomXml(roomFor(email))) : xml(sayXml('Not allowed.'))
   const lead = (await admin.from('crm_contacts').select('*').eq('id', params.leadId ?? '').maybeSingle()).data as DeskLead | null
   const to = lead && dialable(lead.phone, lead.country)
   if (!member || !lead || !canSee({ email, ...member }, lead) || doNotCall(lead) || !to || to.market !== 'US' || !marketNow('US', new Date()).open) {

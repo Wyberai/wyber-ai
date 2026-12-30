@@ -74,6 +74,65 @@ export async function completeStep(admin: Admin, contactId: string, kinds: Caden
   return true
 }
 
+/**
+ * Sequences set to start from a stage pick up every lead that reaches it, however it got there: an upload, research,
+ * the website form, a reply or a booking. Only leads that have an owner, and only those changed since the sequence was
+ * made, so switching one on never writes to the old list by itself.
+ */
+export async function autoEnroll(admin: Admin, now: Date = new Date()): Promise<number> {
+  let added = 0
+  for (const seq of (await loadSequences(admin)).filter(s => s.active && s.trigger.startsWith('stage_'))) {
+    const stage = seq.trigger.slice('stage_'.length)
+    const since = (seq as Sequence & { created_at?: string }).created_at ?? now.toISOString()
+    const { data, error } = await admin.from('crm_contacts').select('*').eq('stage', stage).gte(stage === 'new' ? 'created_at' : 'updated_at', since).order('created_at', { ascending: true }).limit(500)
+    if (error) throw new Error(error.message)
+    for (const lead of (data ?? []) as DeskLead[]) {
+      if (!lead.owner_email || added >= 100) continue
+      // Once only, and never over the top of another running sequence.
+      const had = (await admin.from('desk_enrollments').select('sequence_id, status').eq('contact_id', lead.id)).data as { sequence_id: string; status: string }[] | null
+      if (had?.some(e => e.status === 'active' || e.sequence_id === seq.id)) continue
+      if (await enroll(admin, lead, seq, 'sequence', now)) added++
+    }
+  }
+  return added
+}
+
+/** Add many leads at once. Those already in a sequence are left as they are. */
+export async function enrollMany(admin: Admin, leads: DeskLead[], seq: Sequence, by: string, now: Date = new Date()): Promise<{ added: number; skipped: number }> {
+  const out = { added: 0, skipped: 0 }
+  for (const lead of leads) {
+    const busy = (await admin.from('desk_enrollments').select('id').eq('contact_id', lead.id).eq('status', 'active').limit(1)).data?.length
+    if (!busy && await enroll(admin, lead, seq, by, now)) out.added++
+    else out.skipped++
+  }
+  return out
+}
+
+/** How each sequence has done: leads put through it, and how many answered or booked. */
+export async function sequenceResults(admin: Admin): Promise<Record<string, { leads: number; replied: number; booked: number }>> {
+  const out: Record<string, { leads: number; replied: number; booked: number }> = {}
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin.from('desk_enrollments').select('sequence_id, note').order('created_at', { ascending: true }).range(from, from + 999)
+    if (error) throw new Error(error.message)
+    for (const e of (data ?? []) as { sequence_id: string; note: string | null }[]) {
+      const r = (out[e.sequence_id] ??= { leads: 0, replied: 0, booked: 0 })
+      r.leads++
+      if (e.note === 'They replied') r.replied++
+      if (e.note === 'Moved to meeting booked') r.booked++
+    }
+    if (!data || data.length < 1000) return out
+  }
+}
+
+/** A call step due today or earlier puts the lead in the call queue and the dialer. */
+export function withSequenceCalls<T extends { id: string; next_action_at: string | null }>(leads: T[], tasks: Pick<Task, 'contactId' | 'kind' | 'due_at'>[]): T[] {
+  const due = new Map(tasks.filter(t => t.kind === 'call').map(t => [t.contactId, t.due_at]))
+  return leads.map(l => {
+    const at = due.get(l.id)
+    return at && (!l.next_action_at || Date.parse(at) < Date.parse(l.next_action_at)) ? { ...l, next_action_at: at } : l
+  })
+}
+
 /** The schedule's part: stop what must stop, and send the email steps that are due. */
 export async function runCadences(admin: Admin, now: Date = new Date()): Promise<{ sent: number; stopped: number; waiting: number }> {
   const out = { sent: 0, stopped: 0, waiting: 0 }

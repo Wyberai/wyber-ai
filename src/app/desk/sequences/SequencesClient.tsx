@@ -57,7 +57,7 @@ function Editor({ seq, onSaved }: { seq: Sequence; onSaved: () => void }) {
   )
 }
 
-export default function SequencesClient({ user, tasks: first, sequences, loadError }: { user: DeskUser; tasks: Task[]; sequences: Sequence[]; loadError: string | null }) {
+export default function SequencesClient({ user, tasks: first, sequences, loadError, results, bulk }: { results: Record<string, { leads: number; replied: number; booked: number }>; bulk: React.ReactNode; user: DeskUser; tasks: Task[]; sequences: Sequence[]; loadError: string | null }) {
   const router = useRouter()
   const [tasks, setTasks] = useState(first)
   const [open, setOpen] = useState<string | null>(null)
@@ -96,6 +96,8 @@ export default function SequencesClient({ user, tasks: first, sequences, loadErr
         })}
       </section>
 
+      {bulk}
+
       {seesAll(user) && (
         <section className="desk-card desk-col">
           <h2>Your sequences</h2>
@@ -103,7 +105,7 @@ export default function SequencesClient({ user, tasks: first, sequences, loadErr
           {sequences.map(s => (
             <div key={s.id} className="desk-col">
               <div className="desk-row" style={{ justifyContent: 'space-between' }}>
-                <span><strong>{s.name}</strong> <span className="desk-chip" data-tone={s.active ? 'ok' : 'warn'}>{s.active ? 'On' : 'Off'}</span><br /><span className="desk-muted">{TRIGGERS.find(t => t.key === s.trigger)?.label} · {s.steps.map(x => `day ${x.day} ${KIND_LABEL[x.kind].toLowerCase()}`).join(', ')}</span></span>
+                <span><strong>{s.name}</strong> <span className="desk-chip" data-tone={s.active ? 'ok' : 'warn'}>{s.active ? 'On' : 'Off'}</span><br /><span className="desk-muted">{TRIGGERS.find(t => t.key === s.trigger)?.label} · {s.steps.map(x => `day ${x.day} ${KIND_LABEL[x.kind].toLowerCase()}`).join(', ')}</span>{results[s.id] && <><br /><span className="desk-muted">{results[s.id].leads} leads · {Math.round((results[s.id].replied / results[s.id].leads) * 100)}% replied · {results[s.id].booked} meetings</span></>}</span>
                 <button type="button" className="desk-btn" onClick={() => setOpen(open === s.id ? null : s.id)}>{open === s.id ? 'Close' : 'Edit'}</button>
               </div>
               {open === s.id && <Editor seq={s} onSaved={() => router.refresh()} />}

@@ -56,3 +56,50 @@ export async function callCost(sid: string): Promise<number | null> {
   if (legs.some(l => l.price === null || l.price === undefined)) return null
   return legs.reduce((sum, l) => sum + Math.abs(Number(l.price)), 0)
 }
+
+// ── Power dialing and call-backs ────────────────────────────────────────────
+
+/** The SDR waits here; each person rung is brought in when they answer. */
+export const roomXml = (room: string): string =>
+  `<?xml version="1.0" encoding="UTF-8"?><Response><Dial><Conference beep="false" startConferenceOnEnter="true" endConferenceOnExit="true">${xml(room)}</Conference></Dial></Response>`
+
+export const joinXml = (room: string, base: string, callId: string): string =>
+  `<?xml version="1.0" encoding="UTF-8"?><Response><Say>This call may be recorded for quality.</Say>`
+  + `<Start><Recording track="both" recordingStatusCallback="${xml(base)}/api/desk/voice/power/twilio/record/${xml(callId)}"/></Start>`
+  + `<Dial><Conference beep="false" startConferenceOnEnter="true" endConferenceOnExit="false">${xml(room)}</Conference></Dial></Response>`
+
+async function form(path: string, fields: [string, string][]): Promise<Record<string, unknown>> {
+  const e = env()
+  const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${e.sid}/${path}`, {
+    method: 'POST', body: new URLSearchParams(fields), signal: AbortSignal.timeout(20_000),
+    headers: { authorization: `Basic ${Buffer.from(`${e.sid}:${e.token}`).toString('base64')}` },
+  })
+  const data = await r.json().catch(() => ({})) as Record<string, unknown>
+  if (!r.ok) throw new Error(`Twilio refused: ${String(data.message ?? r.status)}`)
+  return data
+}
+
+export async function ringLead(to: string, base: string, callId: string): Promise<string> {
+  const at = `${base}/api/desk/voice/power/twilio`
+  const r = await form('Calls.json', [['To', to], ['From', callerId()], ['Url', `${at}/answer/${callId}`], ['Timeout', '25'], ['StatusCallback', `${at}/status/${callId}`], ['StatusCallbackEvent', 'ringing'], ['StatusCallbackEvent', 'completed']])
+  return String(r.sid)
+}
+export const endCall = async (sid: string): Promise<void> => { await form(`Calls/${encodeURIComponent(sid)}.json`, [['Status', 'completed']]) }
+
+/** True only while the SDR is waiting in their room, so nobody is rung with no one there to speak. */
+export async function roomLive(room: string): Promise<boolean> {
+  const r = await api(`Conferences.json?FriendlyName=${encodeURIComponent(room)}&Status=in-progress`)
+  return r.ok && ((await r.json() as { conferences?: unknown[] }).conferences?.length ?? 0) > 0
+}
+
+const xmlDoc = (inner: string) => `<?xml version="1.0" encoding="UTF-8"?><Response>${inner}</Response>`
+
+/** Someone ringing us back: try their SDR's phone, then take a message. */
+export function callbackXml(ownerPhone: string | null, base: string, callId: string): string {
+  const at = `${xml(base)}/api/desk/voice/inbound/twilio`
+  if (!ownerPhone) return messageXml(base, callId)
+  return xmlDoc(`<Say>This call may be recorded for quality.</Say><Dial timeout="25" answerOnBridge="true" record="record-from-answer-dual" recordingStatusCallback="${at}/record/${xml(callId)}" action="${at}/after/${xml(callId)}"><Number>${xml(ownerPhone)}</Number></Dial>`)
+}
+export const messageXml = (base: string, callId: string): string =>
+  xmlDoc(`<Say>Thank you for calling Wyber A I. Please leave your name and a good time to call you back.</Say><Record maxLength="120" playBeep="true" recordingStatusCallback="${xml(base)}/api/desk/voice/inbound/twilio/record/${xml(callId)}" action="${xml(base)}/api/desk/voice/inbound/twilio/bye/${xml(callId)}"/>`)
+export const byeXml = xmlDoc('<Hangup/>')
