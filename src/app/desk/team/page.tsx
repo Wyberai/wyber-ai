@@ -17,7 +17,7 @@ export default async function DeskTeamPage() {
   let leads: AssignRow[] = []
   let error: string | null = null
   try {
-    const t = await admin.from('sales_team').select('email, name, role, active').order('name', { ascending: true })
+    const t = await admin.from('sales_team').select('*').order('name', { ascending: true })
     if (t.error) throw new Error(t.error.message)
     team = (t.data ?? []) as Member[]
     leads = (await loadLeads(admin, user)).map(l => ({ id: l.id, name: l.name, company: l.company, country: l.country, source: l.source, stage: l.stage, owner_email: l.owner_email }))

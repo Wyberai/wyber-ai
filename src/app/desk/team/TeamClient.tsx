@@ -4,8 +4,28 @@ import { DeskShell, send } from '@/components/desk/DeskShell'
 import type { DeskUser } from '@/lib/desk/rules'
 import { STAGE_LABEL, type Stage } from '@/lib/crm/stages'
 
-export interface Member { email: string; name: string; role: 'sdr' | 'lead'; active: boolean }
+export interface Member { email: string; name: string; role: 'sdr' | 'lead'; active: boolean; away?: boolean; timezone?: string | null; work_start?: number | null; work_end?: number | null }
+const ZONES = [['', 'Any time'], ['Asia/Dubai', 'Dubai'], ['Asia/Kolkata', 'India'], ['America/New_York', 'US Eastern']] as const
 export interface AssignRow { id: string; name: string; company: string | null; country: string | null; source: string; stage: Stage; owner_email: string | null }
+
+function Hours({ m, busy, save }: { m: Member; busy: boolean; save: (body: Partial<Member>) => void }) {
+  const [zone, setZone] = useState(m.timezone ?? '')
+  const [start, setStart] = useState(m.work_start ?? 9)
+  const [end, setEnd] = useState(m.work_end ?? 18)
+  const hour = (label: string, value: number, set: (n: number) => void) => (
+    <input className="desk-input" style={{ width: 56 }} inputMode="numeric" aria-label={`${label} for ${m.name}`} value={value} onChange={e => set(Number(e.target.value.replace(/\D/g, '').slice(0, 2)))} />
+  )
+  return (
+    <div className="desk-row">
+      <select className="desk-input" style={{ width: 'auto' }} aria-label={`Time zone of ${m.name}`} value={zone} onChange={e => setZone(e.target.value)}>
+        {ZONES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+      </select>
+      {zone && <>{hour('Start hour', start, setStart)} to {hour('End hour', end, setEnd)}</>}
+      <button type="button" className="desk-btn" disabled={busy} onClick={() => save({ timezone: zone, work_start: start, work_end: end })}>Save</button>
+      <button type="button" className="desk-btn" disabled={busy} onClick={() => save({ away: !m.away })}>{m.away ? 'Back from leave' : 'On leave'}</button>
+    </div>
+  )
+}
 
 export default function TeamClient({ user, team, leads, loadError }: { user: DeskUser; team: Member[]; leads: AssignRow[]; loadError: string | null }) {
   const [form, setForm] = useState({ name: '', email: '', role: 'sdr' })
@@ -37,11 +57,12 @@ export default function TeamClient({ user, team, leads, loadError }: { user: Des
         <h2>Team</h2>
         {team.length === 0 ? <p className="desk-muted">Nobody added yet.</p> : (
           <div className="desk-scroll"><table className="desk-table">
-            <thead><tr><th>Name</th><th>Work email</th><th>Role</th><th>Open leads</th><th>Access</th></tr></thead>
+            <thead><tr><th>Name</th><th>Work email</th><th>Role</th><th>Open leads</th>{user.role === 'admin' && <th>Hours</th>}<th>Access</th></tr></thead>
             <tbody>{team.map(m => (
               <tr key={m.email}>
                 <td>{m.name}</td><td>{m.email}</td><td>{m.role === 'lead' ? 'Team lead' : 'SDR'}</td>
                 <td>{leads.filter(l => l.owner_email === m.email && l.stage !== 'won' && l.stage !== 'lost').length}</td>
+                {user.role === 'admin' && <td><Hours m={m} busy={busy} save={body => act('/api/desk/team', { ...m, ...body })} /></td>}
                 <td>{user.role === 'admin'
                   ? <button type="button" className="desk-btn" disabled={busy} onClick={() => act('/api/desk/team', { ...m, active: !m.active })}>{m.active ? 'Switch off' : 'Switch on'}</button>
                   : m.active ? 'On' : 'Off'}</td>

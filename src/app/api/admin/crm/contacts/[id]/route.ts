@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getCrmAdmin } from '@/lib/crm/admin-auth'
 import { buildPatch } from '@/lib/crm/patch'
 import type { Contact } from '@/lib/crm/contact'
+import { stopEmails } from '@/lib/desk/outbound'
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { admin } = await getCrmAdmin()
@@ -22,6 +23,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { data: updated, error } = await admin.from('crm_contacts').update(r.patch).eq('id', id).select('*').single()
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
+  if (r.patch.stage) await stopEmails(admin, id).catch(() => {})
   if (r.activity) await admin.from('crm_activities').insert({ contact_id: id, kind: 'system', summary: r.activity, by: 'admin' })
   return NextResponse.json({ contact: updated })
 }

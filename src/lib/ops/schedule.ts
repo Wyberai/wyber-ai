@@ -33,6 +33,7 @@ export const JOBS: Job[] = [
   { path: '/api/cron/data-snapshots', cron: '30 2 * * *', name: 'Daily data snapshots', what: 'Takes a snapshot of the connected database for each project whose owner switched on the daily snapshot (at most 15 a run). Nothing happens for anyone who has not switched it on.', touchesCustomers: true },
   { path: '/api/cron/api-key-expiry', cron: '10 3 * * *', name: 'API key expiry warning', what: 'Tells each owner (in the bell) about an API key that is in use and expires within 7 days, once per key.', touchesCustomers: true },
   { path: '/api/cron/competitor-watch', cron: '20 3 * * *', name: 'Competitor watch', what: 'Looks up the competitors of owners who switched on a weekly or daily watch, within the monthly credit limit they set (charged by what it used), notifies them only of new findings, and reminds them of approved posts planned for today. Off until Social Studio is switched on.', touchesCustomers: true },
+  { path: '/api/cron/desk-outbound', cron: '*/5 * * * *', name: 'Sales desk replies', what: 'Brings replies, unsubscribes, bounces and finished lead searches into the sales desk, alerts the SDR about a reply, emails the information to someone whose reply asks for it (only while DESK_OUTBOUND_ENABLED=true), drafts follow-ups and meeting reminders for an SDR to approve, and tells an SDR about a meeting within the hour.', touchesCustomers: true },
 ]
 
 // ── a small cron matcher (minute hour day-of-month month day-of-week; * , - / supported) ──

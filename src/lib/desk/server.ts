@@ -4,6 +4,8 @@
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { isAdminEmail } from '@/lib/admin'
 import { canSee, seesAll, type DeskActivity, type DeskLead, type DeskUser } from './rules'
+import type { WorkRow } from './work'
+import type { CallStats } from './dialer'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Admin = { from: (table: string) => any }
@@ -50,4 +52,66 @@ export async function loadActivities(admin: Admin, leadId: string): Promise<Desk
     .eq('contact_id', leadId).order('created_at', { ascending: false }).limit(200)
   if (error) throw new Error(error.message)
   return (data ?? []) as DeskActivity[]
+}
+
+/** How many times each of these leads has been called. Asked in batches so a long list stays inside URL limits. */
+export async function loadTries(admin: Admin, ids: string[]): Promise<Map<string, number>> {
+  const tries = new Map<string, number>()
+  for (let i = 0; i < ids.length; i += 200) {
+    const batch = ids.slice(i, i + 200)
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await admin.from('crm_activities').select('contact_id').eq('kind', 'call').in('contact_id', batch).order('id', { ascending: true }).range(from, from + 999)
+      if (error) throw new Error(error.message)
+      for (const a of (data ?? []) as { contact_id: string }[]) tries.set(a.contact_id, (tries.get(a.contact_id) ?? 0) + 1)
+      if (!data || data.length < 1000) break
+    }
+  }
+  return tries
+}
+
+/** Per lead: how often it was called, today and in all, and how the last call went. */
+export async function loadCallStats(admin: Admin, ids: string[], now: Date = new Date()): Promise<Map<string, CallStats>> {
+  const out = new Map<string, CallStats>()
+  const dayAgo = now.getTime() - 18 * 3600_000
+  for (let i = 0; i < ids.length; i += 200) {
+    const batch = ids.slice(i, i + 200)
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await admin.from('crm_activities').select('contact_id, created_at, outcome').eq('kind', 'call').in('contact_id', batch).order('id', { ascending: true }).range(from, from + 999)
+      if (error) throw new Error(error.message)
+      for (const a of (data ?? []) as { contact_id: string; created_at: string; outcome: string | null }[]) {
+        const s = out.get(a.contact_id) ?? { tries: 0, today: 0, lastAt: null, lastOutcome: null }
+        s.tries++
+        // "Today" is the last 18 hours, so it needs no time zone and still spans a working day.
+        if (new Date(a.created_at).getTime() > dayAgo) s.today++
+        if (!s.lastAt || a.created_at > s.lastAt) { s.lastAt = a.created_at; s.lastOutcome = a.outcome }
+        out.set(a.contact_id, s)
+      }
+      if (!data || data.length < 1000) break
+    }
+  }
+  return out
+}
+
+/** The active people on the sales team. */
+export async function loadTeam(admin: Admin): Promise<{ email: string; name: string }[]> {
+  const { data, error } = await admin.from('sales_team').select('email, name, active').eq('active', true).order('name', { ascending: true })
+  if (error) throw new Error(error.message)
+  return (data ?? []) as { email: string; name: string }[]
+}
+
+/** Calls and stage moves of the last `days` days, for the reports. The note text stays on the server. */
+export async function loadWork(admin: Admin, days: number): Promise<WorkRow[]> {
+  const since = new Date(Date.now() - days * 86_400_000).toISOString()
+  const out: WorkRow[] = []
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin.from('crm_activities').select('by, kind, created_at, outcome, duration_min, contact_id, summary')
+      .gte('created_at', since).order('id', { ascending: true }).range(from, from + 999)
+    if (error) throw new Error(error.message)
+    for (const { summary, ...r } of (data ?? []) as (Omit<WorkRow, 'booked'> & { summary: string | null })[]) {
+      // Both the call log and the pipeline board write a move as "Stage: from → to".
+      const booked = /Stage: [^·]*→ Meeting booked/.test(summary ?? '')
+      if (r.kind === 'call' || booked) out.push({ ...r, booked })
+    }
+    if (!data || data.length < 1000) return out
+  }
 }

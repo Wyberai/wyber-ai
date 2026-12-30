@@ -13,8 +13,8 @@ function from(table: string) {
   let op: 'select' | 'insert' | 'update' | 'upsert' = 'select'
   let payload: Row = {}
   const run = () => {
-    if (op === 'insert') { const r = { id: table === 'crm_contacts' ? `99999999-9999-4999-8999-${String(nextId++).padStart(12, '0')}` : nextId++, tags: [], ...payload }; rows().push(r); return [r] }
-    if (op === 'upsert') { const hit = rows().find(r => r.email === payload.email); if (hit) Object.assign(hit, payload); else rows().push({ ...payload }); return [payload] }
+    if (op === 'insert') return (Array.isArray(payload) ? payload : [payload]).map((p: Row) => { const r = { id: table === 'crm_contacts' ? `99999999-9999-4999-8999-${String(nextId++).padStart(12, '0')}` : nextId++, tags: [], ...p }; rows().push(r); return r })
+    if (op === 'upsert') { const k = table === 'desk_plays' ? 'key' : 'email'; const hit = rows().find(r => r[k] === payload[k]); if (hit) Object.assign(hit, payload); else rows().push({ ...payload }); return [payload] }
     const found = rows().filter(r => filters.every(f => f(r)))
     if (op === 'update') found.forEach(r => Object.assign(r, payload))
     return found
@@ -43,6 +43,8 @@ import { PATCH } from './leads/[id]/route'
 import { POST as log } from './leads/[id]/log/route'
 import { POST as team } from './team/route'
 import { POST as assign } from './assign/route'
+import { POST as upload } from './import/route'
+import { POST as move } from './leads/[id]/stage/route'
 import { getDesk, loadLeads } from '@/lib/desk/server'
 
 const MINE = '11111111-1111-4111-8111-111111111111'
@@ -163,5 +165,38 @@ describe('team and assignment', () => {
     expect((await assign(req({ ids: [THEIRS], owner: 'riya@example.com' }))).status).toBe(401)
     as('boss@example.com')
     expect((await assign(req({ ids: [MINE], owner: 'gone@example.com' }))).status).toBe(400)
+  })
+})
+
+describe('uploading a list', () => {
+  const csv = 'name,phone,email\nOne,+919844444444,\nTwo,,two@example.org\nCopy,09800000000,\nNobody,,\nThree,+919855555555,'
+  it('is for team leads only', async () => {
+    expect((await upload(req({ csv }))).status).toBe(401)
+    expect(db.crm_contacts).toHaveLength(2)
+  })
+  it('checks without saving, then adds only new reachable people and shares them out', async () => {
+    as('lead@example.com')
+    const owners = ['riya@example.com', 'arjun@example.com']
+    const dry = await (await upload(req({ csv, owners, dryRun: true }))).json()
+    expect(dry).toMatchObject({ rows: 5, added: 3, alreadyThere: 1, noContact: 1, saved: false })
+    expect(db.crm_contacts).toHaveLength(2)
+    expect(await (await upload(req({ csv, owners, source: 'Expo list' }))).json()).toMatchObject({ added: 3, saved: true })
+    expect(db.crm_contacts.slice(2).map(r => [r.name, r.owner_email, r.source])).toEqual([
+      ['One', 'riya@example.com', 'expo-list'], ['Three', 'riya@example.com', 'expo-list'], ['Two', 'arjun@example.com', 'expo-list'],
+    ])
+    expect(stored(MINE).owner_email).toBe('riya@example.com')
+  })
+  it('refuses to share with someone switched off', async () => {
+    as('lead@example.com')
+    expect((await upload(req({ csv, owners: ['gone@example.com'] }))).status).toBe(400)
+  })
+})
+
+describe('pipeline moves', () => {
+  it('moves own leads, records it, and cannot touch another SDR lead', async () => {
+    expect((await move(req({ stage: 'replied' }), at(MINE))).status).toBe(200)
+    expect(stored(MINE).stage).toBe('replied')
+    expect(db.crm_activities[0]).toMatchObject({ kind: 'system', by: 'riya@example.com' })
+    expect((await move(req({ stage: 'replied' }), at(THEIRS))).status).toBe(404)
   })
 })

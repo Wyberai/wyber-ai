@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getDesk, loadLead } from '@/lib/desk/server'
-import { planCall } from '@/lib/desk/rules'
+import { planCall, type Outcome } from '@/lib/desk/rules'
+import { playFor } from '@/lib/desk/plays'
+import { followUp, stopEmails, suppress } from '@/lib/desk/outbound'
+import { INFO_PLAY, markAnswered } from '@/lib/desk/inbound'
+import { tellLeads } from '@/lib/desk/team'
+import { meetingTime } from '@/lib/desk/when'
+import type { Stage } from '@/lib/crm/stages'
 
 /** Log a call ({ outcome, note, ... }) or a plain note ({ kind: 'note', note }). */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -33,5 +39,22 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { data, error } = await admin.from('crm_activities').insert({ ...activity, contact_id: lead.id, by: user.email })
     .select('id, created_at, kind, summary, by, outcome, duration_min').single()
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json({ activity: data, lead: updated })
+  if (data.kind !== 'call') return NextResponse.json({ activity: data, lead: updated })
+
+  // Trying to reach them is an answer, so the clock stops.
+  await markAnswered(admin, updated)
+  const outcome = data.outcome as Outcome
+  const newStage = patch && patch.stage !== undefined ? patch.stage as Stage : null
+  if (outcome === 'do_not_call') {
+    const warning = await suppress(admin, updated).then(() => null, () => 'Saved, but Continuum could not be told. Remove them there too.')
+    return NextResponse.json({ activity: data, lead: updated, warning })
+  }
+  // Once they have spoken to us or the lead has moved, the emails written for where they were must stop.
+  if (outcome === 'connected' || newStage) await stopEmails(admin, lead.id).catch(() => {})
+  // "Send details" means now. A booked meeting's confirmation still matters more.
+  if (newStage === 'meeting_booked') await tellLeads(admin, updated, `Meeting booked: ${updated.name}`, `Booked by ${user.name}${updated.next_action_at ? ` for ${meetingTime(updated.next_action_at, updated)}` : ''}.`)
+  const asked = body.next_action === 'Send details' && newStage !== 'meeting_booked'
+  const email = await followUp(admin, updated, asked ? INFO_PLAY : playFor({ outcome, newStage }), user)
+  const warning = asked && !updated.email ? 'Saved. There is no email address, so no details were sent.' : undefined
+  return NextResponse.json({ activity: data, lead: updated, email, warning })
 }

@@ -2,12 +2,19 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { DeskShell, send, showTime, useNow } from '@/components/desk/DeskShell'
+import Outreach, { type Offer, type PlayChoice } from './Outreach'
+import NextInQueue from '../../queue/NextInQueue'
+import DraftCard, { type DraftView } from '../../followups/DraftCard'
+import { bookingLink } from '@/lib/desk/agent-rules'
 import { stageTone } from '../../LeadsClient'
 import {
   BUDGETS, doNotCall, OUTCOME_LABEL, OUTCOMES, PLATFORMS, SDR_STAGES, TIMELINES,
   type DeskActivity, type DeskLead, type DeskUser, type Outcome,
 } from '@/lib/desk/rules'
 import { STAGE_LABEL, STAGES } from '@/lib/crm/stages'
+import { dialable, MARKETS, marketNow } from '@/lib/desk/dialer'
+import { isWaiting, LATE_AFTER_MIN, minutesBetween, showWait, whatsappLink } from '@/lib/desk/speed'
+import { fill, varsFor } from '@/lib/desk/plays'
 
 const KIND: Record<string, string> = { call: 'Call', note: 'Note', email: 'Email', whatsapp: 'WhatsApp', meeting: 'Meeting', system: 'System' }
 type Filter = 'all' | 'call' | 'email' | 'whatsapp' | 'note'
@@ -19,7 +26,9 @@ const details = (l: DeskLead) => ({
 })
 const emptyCall = { outcome: '' as '' | Outcome, note: '', duration_min: '', stage: '', next_action: '', at: '' }
 
-export default function LeadClient({ user, lead: first, activities }: { user: DeskUser; lead: DeskLead; activities: DeskActivity[] }) {
+export default function LeadClient({ user, lead: first, activities, plays, drafts = [] }: { user: DeskUser; lead: DeskLead; activities: DeskActivity[]; plays: PlayChoice[]; drafts?: DraftView[] }) {
+  const [copied, setCopied] = useState(false)
+  const [offer, setOffer] = useState<Offer>(null)
   const now = useNow()
   const [lead, setLead] = useState(first)
   const [history, setHistory] = useState(activities)
@@ -33,16 +42,29 @@ export default function LeadClient({ user, lead: first, activities }: { user: De
 
   const blocked = doNotCall(lead)
   const digits = (lead.phone ?? '').replace(/[^\d+]/g, '')
+  const where = dialable(lead.phone, lead.country)
+  const there = where && now ? marketNow(where.market, now) : null
+  const hello = plays.find(p => p.key === 'info_request')?.whatsapp
+  const wa = whatsappLink(lead.phone, isWaiting(lead) && hello ? fill(hello, varsFor(lead, user.name)) : '')
+  const waited = isWaiting(lead) && now ? minutesBetween(lead.enquired_at!, now) : null
+  const answered = () => setLead(l => (isWaiting(l) ? { ...l, answered_at: new Date().toISOString() } : l))
+  async function touched() {
+    const r = await send<{ activity: DeskActivity }>('POST', `/api/desk/leads/${lead.id}/touch`, {})
+    if (!r.error) { setHistory(h => [r.activity, ...h]); answered() }
+  }
   const stages = user.role === 'sdr' ? SDR_STAGES : STAGES
   const shown = history.filter(a => filter === 'all' || a.kind === filter)
   const fail = (where: string, text: string) => { setError({ where, text }); setSaved('') }
 
   async function log(where: 'call' | 'note', body: Record<string, unknown>) {
     setBusy(where); setError(null); setSaved('')
-    const r = await send<{ activity: DeskActivity; lead: DeskLead }>('POST', `/api/desk/leads/${lead.id}/log`, body)
+    const r = await send<{ activity: DeskActivity; lead: DeskLead; email?: Offer; warning?: string }>('POST', `/api/desk/leads/${lead.id}/log`, body)
     setBusy('')
     if (r.error) return fail(where, r.error)
     setHistory(h => [r.activity, ...h]); setLead(r.lead); setSaved(where)
+    if (where === 'call') answered()
+    if (where === 'call') setOffer(r.email ?? null)
+    if (r.warning) setError({ where, text: r.warning })
     if (where === 'call') setCall(emptyCall); else setNote('')
   }
 
@@ -82,16 +104,23 @@ export default function LeadClient({ user, lead: first, activities }: { user: De
     <DeskShell user={user} active="leads" eyebrow={['Lead', lead.company].filter(Boolean).join(' · ')} title={lead.name}
       actions={<>
         {digits && !blocked && <a className="desk-btn" data-main="true" href={`tel:${digits}`}>Call {lead.phone}</a>}
-        {digits.replace('+', '').length >= 11 && !blocked && <a className="desk-btn" href={`https://wa.me/${digits.replace('+', '')}`} target="_blank" rel="noreferrer">WhatsApp</a>}
+        {wa && !blocked && <a className="desk-btn" href={wa} target="_blank" rel="noreferrer" onClick={touched}>WhatsApp</a>}
         {lead.email && !blocked && <a className="desk-btn" href={`mailto:${lead.email}`}>Email</a>}
+        {!blocked && <button type="button" className="desk-btn" onClick={() => navigator.clipboard.writeText(bookingLink(lead)).then(() => setCopied(true))}>{copied ? 'Copied' : 'Copy booking link'}</button>}
         <Link className="desk-btn" href="/desk">Back to leads</Link>
       </>}>
+      <NextInQueue id={lead.id} />
       <div className="desk-row">
         <span className="desk-chip" data-tone={stageTone(lead.stage)}>{STAGE_LABEL[lead.stage]}</span>
         <span className="desk-chip">{lead.source}</span>
+        {waited !== null && <span className="desk-chip" data-tone={waited >= LATE_AFTER_MIN ? 'bad' : 'warn'}>Waiting {showWait(waited)}</span>}
+        {where && there && !blocked && <span className="desk-chip" data-tone={there.open ? 'ok' : 'warn'}>{MARKETS[where.market].name} {there.time}{there.open ? '' : ' · outside calling hours'}</span>}
         {lead.next_action && <span className="desk-chip">Next: {lead.next_action}{lead.next_action_at ? ` · ${showTime(lead.next_action_at, now)}` : ''}</span>}
       </div>
+      {isWaiting(lead) && lead.enquiry && <div className="desk-note" role="status"><strong>Answer them now.</strong> {lead.enquiry}</div>}
       {blocked && <div className="desk-error" role="alert"><strong>Do not contact.</strong> This person asked not to be called or messaged.</div>}
+
+      {drafts.map(d => <DraftCard key={d.id} draft={d} linkLead={false} />)}
 
       <div className="desk-lead">
         <form className="desk-card desk-col" onSubmit={saveDetails}>
@@ -153,7 +182,7 @@ export default function LeadClient({ user, lead: first, activities }: { user: De
                 <label className="desk-field">Next action
                   <select className="desk-input" value={call.next_action} onChange={e => setCall({ ...call, next_action: e.target.value })}>
                     <option value="">None</option>
-                    {NEXT.map(n => <option key={n}>{n}</option>)}
+                    {NEXT.map(n => <option key={n} value={n}>{n === 'Send details' ? 'Send details (emails them now)' : n}</option>)}
                   </select>
                 </label>
                 <label className="desk-field">When<input className="desk-input" type="datetime-local" value={call.at} onChange={e => setCall({ ...call, at: e.target.value })} /></label>
@@ -162,6 +191,7 @@ export default function LeadClient({ user, lead: first, activities }: { user: De
             {message('call', 'Call saved. It is at the top of the history.')}
             {!blocked && <button type="submit" className="desk-btn" data-main="true" disabled={busy === 'call'}>{busy === 'call' ? 'Saving…' : 'Save call'}</button>}
           </form>
+          <Outreach lead={lead} sdr={user.name} plays={plays} offer={offer} onActivities={setHistory} onLead={setLead} />
           <section className="desk-card">
             <h2>Ask on this call</h2>
             <ol style={{ paddingLeft: 18, color: 'var(--app-text-2)', listStyle: 'decimal' }}>

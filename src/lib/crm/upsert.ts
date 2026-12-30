@@ -1,4 +1,4 @@
-import { type Contact, isOwnedEmail, matchKeys, normalizeEmail, normalizePhone } from './contact'
+import { type Contact, isOwnedEmail, isTestAddress, matchKeys, normalizeEmail, normalizePhone } from './contact'
 import { scoreContact } from './score'
 import { isSegment, isStage, type Segment, type Stage } from './stages'
 
@@ -106,7 +106,7 @@ export function planSync(existing: Contact[], incomings: Incoming[], now: Date =
   for (const inc of incomings) {
     const email = normalizeEmail(inc.email)
     const keys = matchKeys(inc)
-    if (isOwnedEmail(inc.email)) { plan.skipped.push({ reason: 'owned', name: inc.name }); continue }
+    if (isOwnedEmail(inc.email) && !isTestAddress(inc.email)) { plan.skipped.push({ reason: 'owned', name: inc.name }); continue }
     if (!clean(inc.name, 120) && !email && !keys.phone) { plan.skipped.push({ reason: 'invalid', name: inc.name }); continue }
 
     const row = toRow(inc, now)

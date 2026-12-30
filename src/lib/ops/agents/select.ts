@@ -35,10 +35,12 @@ export function chooseLang(c: Contact): Lang {
 
 // Someone who asked us to stop is never written to by any agent.
 const hasReach = (c: Contact) => !!(c.phone_norm || c.email) && !isOptedOut(c)
+// A lead an SDR holds is written to from the sales desk; a second voice from here would cross with theirs.
+const onDesk = (c: Contact) => !!(c as Contact & { owner_email?: string | null }).owner_email
 
 export function selectOutreach(contacts: Contact[], have: Set<string>): Candidate[] {
   return contacts
-    .filter(c => c.stage === 'new' && !c.last_touch_at && hasReach(c) && !have.has(existingKey('outreach', c.id, 'first')))
+    .filter(c => c.stage === 'new' && !c.last_touch_at && hasReach(c) && !onDesk(c) && !have.has(existingKey('outreach', c.id, 'first')))
     .sort((a, b) => b.score - a.score)
     .map(c => ({ contact: c, key: 'first', reason: `New ${c.source} lead, score ${c.score}, not contacted`, activities: [] }))
 }
@@ -48,7 +50,7 @@ export function selectFollowup(contacts: Contact[], now: Date, have: Set<string>
   for (const c of contacts) {
     // Booth leads sit at "met": they get a thank-you follow-up too, once a day has passed.
     const boothLead = c.stage === 'met' && c.tags.includes('booth')
-    if (!(['contacted', 'replied', 'proposal'].includes(c.stage) || boothLead) || !hasReach(c)) continue
+    if (!(['contacted', 'replied', 'proposal'].includes(c.stage) || boothLead) || !hasReach(c) || onDesk(c)) continue
     const last = new Date(c.last_touch_at ?? c.updated_at).getTime()
     const overdue = c.next_action_at ? new Date(c.next_action_at).getTime() <= now.getTime() : false
     const quietDays = (now.getTime() - last) / DAY
@@ -106,7 +108,7 @@ export function selectReengage(contacts: Contact[], now: Date, have: Set<string>
   const out: Candidate[] = []
   const key = `re:${now.toISOString().slice(0, 7)}`
   for (const c of contacts) {
-    if (!['contacted', 'replied', 'nurture'].includes(c.stage) || !hasReach(c)) continue
+    if (!['contacted', 'replied', 'nurture'].includes(c.stage) || !hasReach(c) || onDesk(c)) continue
     const quietDays = (now.getTime() - new Date(c.last_touch_at ?? c.updated_at).getTime()) / DAY
     if (quietDays < 21 || have.has(existingKey('reengage', c.id, key))) continue
     out.push({ contact: c, key, reason: `${Math.floor(quietDays)} days since last touch at "${c.stage}"`, activities: [] })
