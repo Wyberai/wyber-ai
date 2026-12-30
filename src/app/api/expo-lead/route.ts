@@ -4,7 +4,7 @@ import { sendAdminExpoLeadAlert } from '@/lib/email'
 import { createAdminClient } from '@/lib/supabase/server'
 import { normalizePhone, resolveLeadSource } from '@/lib/expo-leads'
 import { deliverExpoEmail, expoSequenceDisabled } from '@/lib/expo-sequence-send'
-import { syncIncoming } from '@/lib/crm/db'
+import { recordEnquiry } from '@/lib/desk/inbound'
 import { expoLeadToIncoming } from '@/lib/crm/sources'
 
 const clean = (v: unknown, max: number) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max)
@@ -91,15 +91,18 @@ export async function POST(req: NextRequest) {
     const id = leadId
     const db = admin
     const job = async () => {
+      // Started first, so a slow alert cannot hold back the visitor's confirmation.
+      const confirming = email && !expoSequenceDisabled()
+        ? deliverExpoEmail(db, { id, name, email, preferred_day: day, pain_point: painPoint }, 'confirmation').catch(() => {})
+        : null
       try {
-        await syncIncoming(db, [expoLeadToIncoming({
+        // Into the CRM with an owner and an alert to them.
+        await recordEnquiry(db, expoLeadToIncoming({
           id, created_at: new Date().toISOString(), name, whatsapp, email: email || null, business: business || null,
           audience, preferred_day: day, pain_point: painPoint, source, status: 'new',
-        })])
+        }), `Filled in the meeting form${painPoint ? `: ${painPoint}` : ''}`)
       } catch (err) { console.error('[expo-lead] crm sync failed:', err instanceof Error ? err.message : err) }
-      if (email && !expoSequenceDisabled()) {
-        await deliverExpoEmail(db, { id, name, email, preferred_day: day, pain_point: painPoint }, 'confirmation').catch(() => {})
-      }
+      await confirming
     }
     try { after(job) } catch { void job() }
   }

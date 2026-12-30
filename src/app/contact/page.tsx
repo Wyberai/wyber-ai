@@ -62,6 +62,12 @@ export default async function ContactPage() {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--app-text-3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
 
+            <Link href="/enquire" className="contact-card"
+              style={{ display: 'block', padding: '20px 24px', borderRadius: 14, background: 'var(--app-surface)', border: '1px solid color-mix(in srgb, var(--app-text) 8%, transparent)', textDecoration: 'none', textAlign: 'left' }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--app-text)', marginBottom: 3 }}>Want custom software built?</div>
+              <div style={{ fontSize: 13, color: 'var(--app-text-3)' }}>Tell us what you need and we will get back to you</div>
+            </Link>
+
             {/* Setup call — US-only; hidden for India */}
             {isUS && (
             <a href="/setup-call" className="contact-card-cta"

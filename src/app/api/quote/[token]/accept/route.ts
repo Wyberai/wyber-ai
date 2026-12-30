@@ -1,3 +1,4 @@
+import { stopEmails } from '@/lib/desk/outbound'
 import { rateLimitDb } from '@/lib/rate-limit-db'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
@@ -47,6 +48,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
         stage: 'won', closed_at: now, last_touch_at: now, updated_at: now, lost_reason: null,
         value_usd: toUsd(quote.total, quote.currency, inr), next_action: 'Confirm payment and delivery details in writing', next_action_at: now,
       }).eq('id', quote.contact_id)
+      await stopEmails(admin, quote.contact_id).catch(() => {})
       await admin.from('crm_activities').insert({
         contact_id: quote.contact_id, kind: 'system', by: 'client',
         summary: `Quote accepted by ${name.name}: ${quote.title}, ${totalLabel}${quote.currency === 'INR' ? ` (counted in the pipeline at ${inr} INR per USD)` : ''}`,

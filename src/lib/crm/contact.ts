@@ -31,6 +31,9 @@ export interface Contact {
 /** Last 10 digits, so +91 98765 43210 and 098765-43210 match. */
 export function normalizePhone(raw: string | null | undefined): string | null {
   const d = (raw ?? '').replace(/\D/g, '')
+  // A UAE mobile written locally (050…, 50…) is the same person as +971 50…, whose last ten digits are 150….
+  const uae = /^(?:(?:00)?9710?|0)?(5\d{8})$/.exec(d)
+  if (uae) return `1${uae[1]}`
   return d.length >= 10 ? d.slice(-10) : null
 }
 
@@ -44,6 +47,19 @@ const OWNED = ['hello@wyberai.com', 'sumeet.sutar@tryreconsignal.com', 'sumit.su
 export function isOwnedEmail(email: string | null | undefined): boolean {
   const v = (email ?? '').toLowerCase()
   return !!v && (/@wyberai\.com$/.test(v) || OWNED.some(o => v.includes(o)))
+}
+
+/** One of our own addresses named in DESK_TEST_EMAILS, so the sales desk can be tried end to end. */
+export function isTestAddress(email: string | null | undefined): boolean {
+  const v = (email ?? '').trim().toLowerCase()
+  return isOwnedEmail(v) && (process.env.DESK_TEST_EMAILS ?? '').toLowerCase().split(/[\s,]+/).includes(v)
+}
+
+/** Why the sales desk must not email this address, or null. With DESK_TEST_ONLY=true only test addresses get mail. */
+export function mayNotEmail(email: string | null | undefined): string | null {
+  if (isTestAddress(email)) return null
+  if (isOwnedEmail(email)) return 'That is one of our own addresses'
+  return process.env.DESK_TEST_ONLY === 'true' ? 'Test mode is on: only our test addresses get email. Nothing was sent.' : null
 }
 
 /** Key used to find "the same person" across sources: email first, then phone. */

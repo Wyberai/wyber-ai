@@ -54,6 +54,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/marketers`, lastModified: UPDATED, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/tools`, lastModified: UPDATED, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/complexity-guide`, lastModified: UPDATED, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${base}/enquire`, lastModified: UPDATED, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/setup-call`, lastModified: UPDATED, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/vs/lovable`, lastModified: UPDATED, changeFrequency: 'monthly', priority: 0.85 },
     { url: `${base}/vs/bolt`, lastModified: UPDATED, changeFrequency: 'monthly', priority: 0.85 },

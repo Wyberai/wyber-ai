@@ -115,6 +115,8 @@ export async function proxy(request: NextRequest) {
     path.startsWith('/employees') ||
     path.startsWith('/blog') ||
     path.startsWith('/contact') ||
+    // Custom software enquiry form: visitors have no account. Posts to /api/enquiry.
+    path === '/enquire' ||
     path.startsWith('/press') ||
     path.startsWith('/what-is-wyberai') ||
     path.startsWith('/cookies') ||
@@ -228,7 +230,7 @@ export async function proxy(request: NextRequest) {
 
     if (!user) {
       const url = request.nextUrl.clone()
-      url.pathname = '/login'
+      url.pathname = path === '/desk' || path.startsWith('/desk/') ? '/desk/login' : '/login'
       url.searchParams.set('next', rawPath)
       return NextResponse.redirect(url)
     }
