@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useT } from '@/lib/i18n/useT'
 import { EDITOR_CHATPANEL_STRINGS } from '@/lib/i18n/dict/editor-chatpanel'
-import { readSaved, SAVED_KEY, withSaved } from '@/lib/saved-requests'
+import { readSaved, repeatedRequest, SAVED_KEY, withSaved } from '@/lib/saved-requests'
 
 const CHANGED = 'wyber-saved-requests'
 const read = () => { try { return readSaved(localStorage.getItem(SAVED_KEY)) } catch { return [] } }
@@ -12,7 +12,7 @@ const write = (list: string[]) => {
 }
 export const saveRequest = (text: string) => write(withSaved(read(), text))
 
-export function SavedRequests({ onPick }: { onPick: (text: string) => void }) {
+export function SavedRequests({ onPick, asked = [] }: { onPick: (text: string) => void; asked?: string[] }) {
   const t = useT(EDITOR_CHATPANEL_STRINGS)
   const [list, setList] = useState<string[]>([])
   const [open, setOpen] = useState(false)
@@ -22,11 +22,13 @@ export function SavedRequests({ onPick }: { onPick: (text: string) => void }) {
     window.addEventListener(CHANGED, load)
     return () => window.removeEventListener(CHANGED, load)
   }, [])
-  if (!list.length) return null
+  const again = repeatedRequest(asked, list)
+  if (!list.length && !again) return null
   const button = { background: 'transparent', border: '1px solid var(--ide-border)', borderRadius: 6, color: 'var(--ide-text2)', cursor: 'pointer', fontSize: 12, padding: '3px 9px' } as const
   return (
     <div style={{ margin: '6px 10px 0', fontSize: 12 }}>
-      <button type="button" style={button} aria-expanded={open} onClick={() => setOpen(o => !o)}>{t('savedTitle')} ({list.length})</button>
+      {list.length > 0 && <button type="button" style={button} aria-expanded={open} onClick={() => setOpen(o => !o)}>{t('savedTitle')} ({list.length})</button>}
+      {again && <button type="button" style={{ ...button, marginLeft: list.length ? 6 : 0 }} title={again} onClick={() => saveRequest(again)}>{t('savedOffer')}</button>}
       {open && (
         <div style={{ maxHeight: 140, overflow: 'auto', marginTop: 4 }}>
           {list.map(text => (

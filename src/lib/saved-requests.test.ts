@@ -16,3 +16,17 @@ describe('saved requests', () => {
     expect(readSaved('["x", 3, ""]')).toEqual(['x'])
   })
 })
+
+import { repeatedRequest } from './saved-requests'
+
+describe('a request asked again and again', () => {
+  const ask = 'make the prices bigger and bold'
+  it('is offered the third time', () => {
+    expect(repeatedRequest([ask, 'add a map', ask], [])).toBeNull()
+    expect(repeatedRequest([ask, 'Make the prices bigger and bold please', ask], [])).toBe(ask)
+  })
+  it('is not offered once saved, or when it is a short reply', () => {
+    expect(repeatedRequest([ask, ask, ask], [ask])).toBeNull()
+    expect(repeatedRequest(['yes do it', 'yes do it', 'yes do it'], [])).toBeNull()
+  })
+})
