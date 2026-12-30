@@ -91,6 +91,26 @@ export function KnowledgePanel({ projectId }: Props) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  // The browser's own print dialog saves it as a PDF, so nothing is uploaded anywhere.
+  const downloadPdf = async () => {
+    const name = useEditorStore.getState().project?.name ?? 'Project';
+    const { toPrintPage } = await import('@/lib/md-print');
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;width:0;height:0;border:0';
+    frame.onload = () => { frame.contentWindow?.focus(); frame.contentWindow?.print(); setTimeout(() => frame.remove(), 60_000); };
+    frame.srcdoc = toPrintPage(projectDocument(files, { name, knowledge: localValue }), name);
+    document.body.appendChild(frame);
+  };
+
+  const downloadSlides = async () => {
+    const name = useEditorStore.getState().project?.name ?? 'Project';
+    const { toSlides } = await import('@/lib/md-print');
+    const url = URL.createObjectURL(new Blob([toSlides(projectDocument(files, { name, knowledge: localValue }), name)], { type: 'text/html' }));
+    const link = document.createElement('a');
+    link.href = url; link.download = 'PROJECT-slides.html'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   const [nextNote, setNextNote] = useState('');
   const downloadAsNext = async () => {
     setNextNote('Preparing…');
@@ -265,6 +285,8 @@ export function KnowledgePanel({ projectId }: Props) {
         <div style={{ flexShrink: 0, padding: '0 14px 10px' }}>
           <button type="button" className="btn btn-ghost" onClick={downloadDocument} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download project document</button>
           <button type="button" className="btn btn-ghost" onClick={downloadWord} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download it as a Word file</button>
+          <button type="button" className="btn btn-ghost" onClick={downloadPdf} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Save it as a PDF</button>
+          <button type="button" className="btn btn-ghost" onClick={downloadSlides} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download it as slides</button>
           {files['App.tsx'] === undefined && (
             <button type="button" className="btn btn-ghost" onClick={downloadAsNext} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as Next.js (TypeScript)</button>
           )}
