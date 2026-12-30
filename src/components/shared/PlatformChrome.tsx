@@ -25,6 +25,8 @@ export function PlatformChrome() {
   const pathname = usePathname()
   const consent = useCookieConsent()
   if (pathname && WHITE_LABEL_ROUTES.some(r => pathname.startsWith(r))) return null
+  // The sales desk shows lead names and numbers: no ad pixels, chat widgets or caching on it.
+  if (pathname === '/desk' || pathname?.startsWith('/desk/')) return null
 
   return (
     <>

@@ -228,7 +228,7 @@ export async function proxy(request: NextRequest) {
 
     if (!user) {
       const url = request.nextUrl.clone()
-      url.pathname = '/login'
+      url.pathname = path === '/desk' || path.startsWith('/desk/') ? '/desk/login' : '/login'
       url.searchParams.set('next', rawPath)
       return NextResponse.redirect(url)
     }

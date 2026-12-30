@@ -10,7 +10,7 @@ export const LIGHT_READY_PREFIXES: string[] = [
   '/founders', '/marketers', '/gallery', '/templates', '/build', '/agents', '/press', '/use-cases', '/lovable-alternatives', '/ecommerce', '/mcp',
   '/security', '/privacy', '/terms', '/cookies', '/dpa', '/contact', '/status', '/org-landing', '/affiliates', '/india-consult', '/us-consulting', '/uae-consult',
   // Signed-in app (Dec 2026): migrated to tokens; verified in the /dev sandbox, both themes.
-  '/dashboard', '/project', '/clients', '/settings', '/onboarding', '/credits', '/org', '/api-keys', '/flows', '/employees', '/marketplace/sell', '/affiliate/dashboard',
+  '/dashboard', '/project', '/clients', '/settings', '/onboarding', '/credits', '/org', '/api-keys', '/flows', '/employees', '/marketplace/sell', '/affiliate/dashboard', '/desk',
   // Public pages crawled in both themes (Dec 2026): refreshed marketing pages and sign-up / payment flows.
   '/', '/about', '/pricing', '/agencies', '/blog', '/login', '/signup', '/setup-call', '/pay', '/quote', '/brief',
   '/marketplace', '/create', '/ai-employees', '/gtm', '/affiliate', '/vibe-cup', '/mfa', '/coming-soon', '/byos', '/verify', '/delete-account', '/maintenance', '/unsubscribe',
@@ -23,7 +23,7 @@ export function lightAllowed(pathname: string | null | undefined): boolean {
 }
 
 /** Signed-in app pages: they get the app look (display headings, soft cards, button feel) through body[data-app-surface]. */
-export const APP_SURFACE_PREFIXES: string[] = ['/dev', '/dashboard', '/project', '/clients', '/settings', '/onboarding', '/credits', '/org', '/api-keys', '/flows', '/employees', '/marketplace/sell', '/affiliate/dashboard', '/mfa']
+export const APP_SURFACE_PREFIXES: string[] = ['/dev', '/dashboard', '/project', '/clients', '/settings', '/onboarding', '/credits', '/org', '/api-keys', '/flows', '/employees', '/marketplace/sell', '/affiliate/dashboard', '/mfa', '/desk']
 export function isAppSurface(pathname: string | null | undefined): boolean {
   return !!pathname && APP_SURFACE_PREFIXES.some(p => pathname === p || pathname.startsWith(p + '/'))
 }

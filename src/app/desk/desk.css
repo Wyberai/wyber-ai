@@ -1,0 +1,49 @@
+/* Sales desk. Colours, fonts and radii come from the app tokens (src/styles/tokens.css); nothing here names a colour of its own. */
+.desk { display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--app-bg); color: var(--app-text); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; }
+.desk a { color: inherit; }
+.desk-nav { flex: 1 1 208px; padding: 24px 14px; border-right: 1px solid var(--app-line); }
+.desk-brand { padding: 0 10px; }
+.desk-eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--app-text-3); }
+.desk-nav .desk-eyebrow { padding: 8px 10px 20px; }
+.desk-nav-row { display: block; padding: 11px 12px; margin-bottom: 2px; border-radius: 14px; font-weight: 500; color: var(--app-text-2) !important; text-decoration: none; }
+.desk-nav-row[aria-current="page"] { font-weight: 600; color: var(--app-text) !important; background: var(--app-accent-soft); box-shadow: inset 3px 0 0 var(--app-accent); }
+.desk-me { margin-top: 28px; padding: 0 12px; font-size: 12.5px; color: var(--app-text-3); }
+.desk-main { flex: 999 1 640px; min-width: 0; padding: 24px 28px 48px; display: flex; flex-direction: column; gap: 16px; }
+.desk-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.desk-head h1 { margin: 2px 0 0; font-size: 36px; line-height: 1.05; font-family: var(--font-display); font-weight: 640; letter-spacing: -.035em; }
+.desk-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.desk-card { background: var(--app-surface); border: 1px solid var(--app-line); border-radius: 24px; padding: 20px; min-width: 0; }
+.desk-card h2 { margin: 0 0 12px; font-size: 19px; line-height: 1.2; font-family: var(--font-display); font-weight: 640; letter-spacing: -.03em; }
+.desk-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.desk-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.desk-stat b { display: block; margin: 4px 0 0; font-size: 30px; font-family: var(--font-display); font-weight: 640; letter-spacing: -.035em; }
+.desk-lead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.15fr); gap: 16px; align-items: start; }
+.desk-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.desk-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--app-line-2); background: transparent; color: var(--app-text); font: 600 14px var(--font-sans); cursor: pointer; text-decoration: none; }
+.desk-btn:disabled { opacity: .55; cursor: default; }
+.desk .desk-btn[data-main="true"], .desk-btn[aria-pressed="true"] { background: var(--app-text); border-color: var(--app-text); color: var(--app-bg); }
+.desk-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--app-text-2); min-width: 0; }
+.desk-input { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 14px; border: 1px solid var(--app-line-2); background: var(--app-surface); color: var(--app-text); font: 400 14px var(--font-sans); }
+.desk-scroll { overflow-x: auto; }
+.desk-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.desk-table th { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--app-line-2); font: 500 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--app-text-3); }
+.desk-table td { padding: 11px 10px; border-bottom: 1px solid var(--app-line); vertical-align: top; }
+.desk-table td a { text-decoration: none; font-weight: 600; }
+.desk-sub { font-size: 12px; color: var(--app-text-3); font-weight: 400; }
+.desk-chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--app-raised); color: var(--app-text-2); }
+.desk-chip[data-tone="info"] { background: var(--app-accent-soft); color: var(--app-accent); }
+.desk-chip[data-tone="ok"] { color: var(--app-ok); background: color-mix(in srgb, var(--app-ok) 12%, transparent); }
+.desk-chip[data-tone="warn"] { color: var(--app-warn); background: color-mix(in srgb, var(--app-warn) 14%, transparent); }
+.desk-chip[data-tone="bad"] { color: var(--app-bad); background: color-mix(in srgb, var(--app-bad) 12%, transparent); }
+.desk-event { border: 1px solid var(--app-line); border-radius: 16px; padding: 12px 14px; }
+.desk-event-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.desk-event time { font: 400 11.5px var(--font-mono); color: var(--app-text-3); }
+.desk-event p { margin: 6px 0 0; color: var(--app-text-2); overflow-wrap: anywhere; }
+.desk-note { padding: 12px 14px; border-radius: 16px; background: var(--app-accent-soft); }
+.desk-error { padding: 12px 14px; border-radius: 16px; color: var(--app-bad); background: color-mix(in srgb, var(--app-bad) 10%, transparent); }
+.desk-muted { margin: 0; font-size: 12.5px; color: var(--app-text-3); }
+.desk-signin { flex: 1; display: grid; place-items: center; padding: 24px; }
+.desk-signin .desk-card { width: 100%; max-width: 420px; padding: 32px; border-radius: 30px; }
+.desk-signin h1 { margin: 26px 0 6px; font-size: 40px; line-height: 1.02; font-family: var(--font-display); font-weight: 640; letter-spacing: -.035em; }
+@media (max-width: 1180px) { .desk-lead { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .desk-lead > :last-child { order: -1; grid-column: 1 / -1; } }
+@media (max-width: 760px) { .desk-nav { border-right: 0; border-bottom: 1px solid var(--app-line); padding: 14px; } .desk-lead { grid-template-columns: minmax(0, 1fr); } .desk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .desk-main { padding: 18px 14px 40px; } }

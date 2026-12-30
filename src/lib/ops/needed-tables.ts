@@ -112,6 +112,7 @@ export const NEEDED_TABLES = [
   'project_snapshots',
   'reseller_customers',
   'safety_reports',
+  'sales_team',
   'security_scans',
   'social_clicks',
   'social_studio',

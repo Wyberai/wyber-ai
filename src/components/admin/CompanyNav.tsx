@@ -10,6 +10,7 @@ export const COMPANY_LINKS = [
   { href: '/admin/growth', label: 'Growth' },
   { href: '/admin/dropoff', label: 'Drop-off' },
   { href: '/admin/crm', label: 'CRM' },
+  { href: '/desk', label: 'Sales desk' },
   { href: '/admin/quotes', label: 'Quotes' },
   { href: '/admin/agents', label: 'Agents' },
   { href: '/admin/booth', label: 'Booth' },
