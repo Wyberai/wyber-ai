@@ -20,6 +20,7 @@ import { SideCopyBar } from './SideCopyBar';
 import { SavedRequests, saveRequest } from './SavedRequests';
 import { MustKeep } from './MustKeep';
 import { DoneAlert } from './DoneAlert';
+import { ImageMarkup } from './ImageMarkup';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
 import { fetchFreeFirstProject } from '@/lib/offers/holiday';
@@ -481,6 +482,7 @@ type ModelTier = 'fast' | 'default' | 'premium' | 'fable' | 'gpt';
 // The chat is taken off the screen when another panel is opened, so what was waiting is kept here for each project.
 const MUST_KEEP_ON = process.env.NEXT_PUBLIC_MUST_KEEP === 'on';
 const SIDE_COPIES_ON = process.env.NEXT_PUBLIC_SIDE_COPIES === 'on';
+const IMAGE_MARKUP_ON = process.env.NEXT_PUBLIC_IMAGE_MARKUP === 'on';
 const keptAcrossPanels = new Map<string, { queued: string[]; askOnly: boolean }>();
 
 export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: Props) {
@@ -4718,6 +4720,9 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                 <div style={{ fontSize:12, color:'var(--text-primary)', fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{f.name}</div>
                 <div style={{ fontSize: 12, color:'var(--text-muted)' }}>{f.uploading ? t('uploadingLabel') : f.kind === 'image' ? t('imageLabel') : f.kind === 'pdf' ? t('pdfReadLabel') : f.kind === 'text' && /\.xlsx?$/i.test(f.name) ? t('spreadsheetReadLabel') : f.kind === 'text' ? t('docReadLabel') : t('attachedLabel')}</div>
               </div>
+              {IMAGE_MARKUP_ON && f.kind === 'image' && attachedImage?.name === f.name && (
+                <ImageMarkup src={attachedImage.dataUrl} onDone={dataUrl => setAttachedImage({ ...attachedImage, dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' })} />
+              )}
               <button onClick={() => removeAttachedFile(f.localId)} style={{ background:'none', border:'none', color:'var(--text-muted)', cursor:'pointer', fontSize:16, flexShrink:0, lineHeight:1 }}>×</button>
             </div>
           ))}
