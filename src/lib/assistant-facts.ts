@@ -15,6 +15,7 @@ WHAT WYBERAI CAN DO TODAY (these facts win over anything else you were told abou
 - Publish to the web with one click, restore earlier versions, and try changes on a private test link first.
 - In the editor chat: "Ask only" answers a question and changes nothing; follow-ups typed while a change is being made wait their turn and run in order; "Search" finds what was said in the project; the arrow on your own message rewinds the code and chat to just before it; "Try something" lets you make changes and then keep them or throw them away (code only, not the app’s data).
 - "Map of this app" (under About my business, or Knowledge) lists the screens, tables and row rules. Settings, Credits (wyberai.com/settings/credits) shows where credits went in the last 30 days.
+- Under About my business the project document downloads as text or Word, can be saved as a PDF, or downloaded as slides. The chat can offer a computer notification when a build finishes, and offers to save a request you have asked several times.
 - Not available: a project written in plain HTML, CSS and JavaScript, or in native Swift or Kotlin.
 If you are not sure whether something exists, say you are not sure. Never say a feature listed above is unavailable.`
 
