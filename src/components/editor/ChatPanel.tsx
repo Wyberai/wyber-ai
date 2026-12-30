@@ -20,6 +20,7 @@ import { SideCopyBar } from './SideCopyBar';
 import { SavedRequests, saveRequest } from './SavedRequests';
 import { MustKeep } from './MustKeep';
 import { DoneAlert } from './DoneAlert';
+import { AlsoHere } from './AlsoHere';
 import { ImageMarkup } from './ImageMarkup';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
@@ -483,6 +484,7 @@ type ModelTier = 'fast' | 'default' | 'premium' | 'fable' | 'gpt';
 const MUST_KEEP_ON = process.env.NEXT_PUBLIC_MUST_KEEP === 'on';
 const SIDE_COPIES_ON = process.env.NEXT_PUBLIC_SIDE_COPIES === 'on';
 const IMAGE_MARKUP_ON = process.env.NEXT_PUBLIC_IMAGE_MARKUP === 'on';
+const PRESENCE_ON = process.env.NEXT_PUBLIC_PRESENCE === 'on';
 const keptAcrossPanels = new Map<string, { queued: string[]; askOnly: boolean }>();
 
 export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: Props) {
@@ -3982,6 +3984,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
 
       {searching && <ChatSearch messages={messages} onClose={() => setSearching(false)} />}
       {!isFirstBuild && resolvedProjectId && <DraftBar projectId={resolvedProjectId} busy={isGenerating} />}
+      {PRESENCE_ON && resolvedProjectId && <AlsoHere projectId={resolvedProjectId} />}
       {SIDE_COPIES_ON && !isFirstBuild && resolvedProjectId && <SideCopyBar projectId={resolvedProjectId} busy={isGenerating} />}
 
       {/* Storage banner moved to PreviewPanel as platform chrome */}
