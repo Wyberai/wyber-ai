@@ -3,6 +3,9 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { DeskShell, send, showTime, useNow } from '@/components/desk/DeskShell'
 import Outreach, { type Offer, type PlayChoice } from './Outreach'
+import IndiaCall from '@/components/desk/IndiaCall'
+import BrowserCall from '@/components/desk/BrowserCall'
+import SequencePicker, { type Running } from './SequencePicker'
 import NextInQueue from '../../queue/NextInQueue'
 import DraftCard, { type DraftView } from '../../followups/DraftCard'
 import { bookingLink } from '@/lib/desk/agent-rules'
@@ -26,7 +29,7 @@ const details = (l: DeskLead) => ({
 })
 const emptyCall = { outcome: '' as '' | Outcome, note: '', duration_min: '', stage: '', next_action: '', at: '' }
 
-export default function LeadClient({ user, lead: first, activities, plays, drafts = [] }: { user: DeskUser; lead: DeskLead; activities: DeskActivity[]; plays: PlayChoice[]; drafts?: DraftView[] }) {
+export default function LeadClient({ user, lead: first, activities, plays, drafts = [], calling = false, india = null, sequences = [], running = null }: { india?: { browser: boolean } | null; calling?: boolean; sequences?: { id: string; name: string }[]; running?: Running | null; user: DeskUser; lead: DeskLead; activities: DeskActivity[]; plays: PlayChoice[]; drafts?: DraftView[] }) {
   const [copied, setCopied] = useState(false)
   const [offer, setOffer] = useState<Offer>(null)
   const now = useNow()
@@ -103,7 +106,11 @@ export default function LeadClient({ user, lead: first, activities, plays, draft
   return (
     <DeskShell user={user} active="leads" eyebrow={['Lead', lead.company].filter(Boolean).join(' · ')} title={lead.name}
       actions={<>
-        {digits && !blocked && <a className="desk-btn" data-main="true" href={`tel:${digits}`}>Call {lead.phone}</a>}
+        {digits && !blocked && (calling && where?.market === 'US'
+          ? <BrowserCall leadId={lead.id} label={`Call ${lead.phone}`} />
+          : india && where?.market === 'IN' && lead.enquired_at
+          ? <IndiaCall leadId={lead.id} label={`Call ${lead.phone}`} browser={india.browser} />
+          : <a className="desk-btn" data-main="true" href={`tel:${digits}`}>Call {lead.phone}</a>)}
         {wa && !blocked && <a className="desk-btn" href={wa} target="_blank" rel="noreferrer" onClick={touched}>WhatsApp</a>}
         {lead.email && !blocked && <a className="desk-btn" href={`mailto:${lead.email}`}>Email</a>}
         {!blocked && <button type="button" className="desk-btn" onClick={() => navigator.clipboard.writeText(bookingLink(lead)).then(() => setCopied(true))}>{copied ? 'Copied' : 'Copy booking link'}</button>}
@@ -121,6 +128,8 @@ export default function LeadClient({ user, lead: first, activities, plays, draft
       {blocked && <div className="desk-error" role="alert"><strong>Do not contact.</strong> This person asked not to be called or messaged.</div>}
 
       {drafts.map(d => <DraftCard key={d.id} draft={d} linkLead={false} />)}
+
+      <SequencePicker leadId={lead.id} options={sequences} running={running} />
 
       <div className="desk-lead">
         <form className="desk-card desk-col" onSubmit={saveDetails}>

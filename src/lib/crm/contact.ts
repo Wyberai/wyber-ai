@@ -46,7 +46,7 @@ export function normalizeEmail(raw: string | null | undefined): string | null {
 const OWNED = ['hello@wyberai.com', 'sumeet.sutar@tryreconsignal.com', 'sumit.sutar259@gmail.com', 'reconsignal', 'continuum', 'vthaku89', 'signalpulsehq.com']
 export function isOwnedEmail(email: string | null | undefined): boolean {
   const v = (email ?? '').toLowerCase()
-  return !!v && (/@wyberai\.com$/.test(v) || OWNED.some(o => v.includes(o)))
+  return !!v && (/@(wyberai\.com|sendkar\.shop)$/.test(v) || OWNED.some(o => v.includes(o)))
 }
 
 /** One of our own addresses named in DESK_TEST_EMAILS, so the sales desk can be tried end to end. */

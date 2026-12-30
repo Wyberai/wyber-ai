@@ -19,6 +19,7 @@ vi.mock('next/headers', () => ({ cookies: async () => ({ getAll: () => [], set: 
 vi.mock('@/lib/auth/onboard-user', () => ({ onboardUser: state.onboard }))
 vi.mock('@/lib/supabase/keys', () => ({ publicSupabaseKey: () => 'key' }))
 
+import { isOwnedEmail, isTestAddress, mayNotEmail } from '@/lib/crm/contact'
 import { getDesk } from './server'
 import { GET } from '@/app/auth/callback/route'
 
@@ -67,5 +68,16 @@ describe('coming back from Google', () => {
   it('still onboards customers signing in elsewhere', async () => {
     await back('/dashboard')
     expect(state.onboard).toHaveBeenCalled()
+  })
+})
+
+describe('test addresses on our own domains', () => {
+  it('counts a listed sendkar.shop address as a test address, and never emails an unlisted one', () => {
+    vi.stubEnv('DESK_TEST_EMAILS', 'hello@sendkar.shop')
+    expect(isTestAddress('Hello@sendkar.shop')).toBe(true)
+    expect(mayNotEmail('hello@sendkar.shop')).toBeNull()
+    expect(mayNotEmail('other@sendkar.shop')).toBe('That is one of our own addresses')
+    expect(isOwnedEmail('someone@notsendkar.shop')).toBe(false)
+    vi.unstubAllEnvs()
   })
 })
