@@ -1560,7 +1560,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     const isSelfHeal = !!opts?.silent;
     const askOnlyTurn = askOnlyRef.current && !opts?.silent && !opts?.stage && !opts?.continuation;
     const freeSelfHeal = isSelfHeal && (!!opts?.qaFix || totalRepairPassesRef.current <= FREE_REPAIR_PASSES);
-    if (!freeSelfHeal) consumeCredit();
+    if (!freeSelfHeal && !askOnlyTurn) consumeCredit();
     // displayContent lets a caller send a large/technical userMsg to the model
     // (e.g. an approved plan's full spec) while showing something clean and
     // readable as the user's own chat bubble — same distinction Claude.ai
@@ -1605,6 +1605,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
       // "Building…" pill, the double-send guard, and the preview's rebuild-on-
       // finish. It was left permanently false when the staged-build path was
       // removed, so builds were unstoppable and showed no timer.
+      useEditorStore.setState({ answeringOnly: askOnlyTurn });
       setIsGenerating(true);
     }
     clearStreamingContent();
@@ -1729,7 +1730,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
     // would fire the completeness check against an isFirstBuild:false plan and
     // generate spurious "5 parts still unfinished" messages. Real file context
     // is always >200 chars; a lone placeholder stub never is.
-    const isEditCompletenessEligible = !opts?.silent && !opts?.continuation && !opts?.stage
+    const isEditCompletenessEligible = !askOnlyTurn && !opts?.silent && !opts?.continuation && !opts?.stage
       && !opts?.preserveAgentTurn && fileContext.length > 200;
     const editPlanPromise: Promise<PlannedFile[]> | null = isEditCompletenessEligible
       ? fetch('/api/generate', {
@@ -1757,7 +1758,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
     // builds (the plan pass can't see an image), which used to mean these
     // builds got zero completeness coverage. They can't be staged, but they
     // can still get this post-hoc diff-and-repair pass.
-    const isNewBuildCompletenessEligible = (!!opts?.preserveAgentTurn || isFirstBuild) && !opts?.silent && !opts?.continuation && !opts?.stage;
+    const isNewBuildCompletenessEligible = !askOnlyTurn && (!!opts?.preserveAgentTurn || isFirstBuild) && !opts?.silent && !opts?.continuation && !opts?.stage;
     const newBuildPlanPromise: Promise<PlannedFile[]> | null = isNewBuildCompletenessEligible
       ? (opts?.knownPlan && opts.knownPlan.length > 0
           ? Promise.resolve(opts.knownPlan)
@@ -1938,7 +1939,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
       // of letting the app silently build with no working database.
       const supabaseStatus = res.headers.get('X-Supabase-Status');
       const generationTruncated = res.headers.get('X-Generation-Truncated') === '1';
-      if (creditsUsed) setLastCreditCost(parseInt(creditsUsed));
+      if (creditsUsed && !askOnlyTurn) setLastCreditCost(parseInt(creditsUsed));
       if (creditsUsed) turnCreditsRef.current += parseInt(creditsUsed) || 0;
       if (modelUsed) setLastModel(modelUsed);
 
@@ -3620,11 +3621,18 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
   // only make sense for a message freshly typed into the box.
   const dispatchTurn = useCallback(async (content: string, img: AttachedImage | null, hasAttachments = false, paletteId?: string | null) => {
     const isNewBuild = Object.keys(files ?? {}).length === 0;
+    // A new project already holds starter files. Until a real app replaces them, the first brief is a build, not a comment.
+    const st = useEditorStore.getState();
+    const entry = (st.files?.['src/App.tsx'] || st.files?.['App.tsx'] || st.files?.['src/App.jsx']) as { content?: string } | undefined;
+    const nothingBuilt = isNewBuild || !st.hasGeneratedFiles || isPlaceholderApp(entry?.content);
+    // Ask only goes to the builder, which reads the project's files; the help assistant never sees them.
+    // With nothing built there is nothing to read, and it must not start a build either.
+    if (askOnlyRef.current) {
+      if (nothingBuilt) await handleConversational(content, img, true);
+      else await executeGeneration(content, img, {});
+      return;
+    }
     if (!img && !hasAttachments) {
-      // A new project already holds starter files. Until a real app replaces them, the first brief is a build, not a comment.
-      const st = useEditorStore.getState();
-      const entry = (st.files?.['src/App.tsx'] || st.files?.['App.tsx'] || st.files?.['src/App.jsx']) as { content?: string } | undefined;
-      const nothingBuilt = isNewBuild || !st.hasGeneratedFiles || isPlaceholderApp(entry?.content);
       const intent = classifyIntent(content, !nothingBuilt);
       if (intent === 'CHAT' || intent === 'AMBIGUOUS') {
         await handleConversational(content, img, intent === 'CHAT');
@@ -3632,7 +3640,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       }
     }
     await startGeneration(content, img, paletteId, hasAttachments);
-  }, [files, handleConversational, startGeneration]);
+  }, [files, handleConversational, startGeneration, executeGeneration]);
 
   // Everything that runs once the user has settled on "just build it" —
   // regulated-domain notice, pre-gen dep gate, then the intent router. Pulled
@@ -3746,7 +3754,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       // clicks through, silently stranding the project with no build, no
       // charge, and no visible error (the bug behind most new signups never
       // actually generating anything).
-      if (isFirstBuild && !img && !planOfferShownRef.current && !autoFireRef.current) {
+      if (isFirstBuild && !askOnly && !img && !planOfferShownRef.current && !autoFireRef.current) {
         planOfferShownRef.current = true;
         setPendingPlanOffer({ prompt: userMsg, img, hasAttachments });
         return;

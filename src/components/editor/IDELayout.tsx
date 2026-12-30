@@ -87,7 +87,7 @@ export function IDELayout({ initialProject, initialProfile, indiaFeatures = fals
   }, []);
   // Auto-switch to preview when build starts on mobile
   useEffect(() => {
-    if (isNarrow && isGenerating) setMobileView('preview');
+    if (isNarrow && isGenerating && !useEditorStore.getState().answeringOnly) setMobileView('preview');
   }, [isGenerating, isNarrow]);
 
   // Wyberman's "point and ask" needs the preview tab reachable on mobile too —

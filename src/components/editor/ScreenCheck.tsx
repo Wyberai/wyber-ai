@@ -54,7 +54,7 @@ export function ScreenCheck({ frame }: { frame: RefObject<HTMLIFrameElement | nu
       if (loop.current && !loop.current.started) { if (Date.now() - loop.current.sentAt < 5000) loop.current.started = true; else end() }
       setResult(null); return
     }
-    if (!finished || !project?.id || project.project_type === 'mobile') return
+    if (!finished || !project?.id || project.project_type === 'mobile' || useEditorStore.getState().answeringOnly) return
     // A website may well be one page, so only a web app is faulted for having no menu.
     const spec = getProbeSpec(project.project_type) ?? { ...WEBAPP_SPEC, minNavTargets: 0 }
     const id = project.id

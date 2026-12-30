@@ -8,7 +8,7 @@ import { runSql } from '@/lib/supabase-management'
 import { platformRef } from '@/lib/platform-ref'
 import { decrypt as decryptSecret } from '@/lib/secrets-crypto'
 import { ASK_RULE, ASK_TOOL_DEF, askBlock, builderAskOn, toAsk } from '@/lib/builder-tools/ask'
-import { withAskOnlyRule } from '@/lib/chat-only'
+import { withAskOnlyRule, askOnlySystem } from '@/lib/chat-only'
 import { afterAnswer } from '@/lib/after-answer'
 import { NextRequest, NextResponse, after } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
@@ -5345,6 +5345,8 @@ ${code}
       perRequestParts.push(supabaseContext)
     } else if (wyberCloudContext) {
       perRequestParts.push(wyberCloudContext)
+    } else if (chatOnly) {
+      // A question needs nothing about how to store data when building.
     } else if (projectType !== 'mobile') {
       // Web, no backend: local-first persistence via the injected wyber-store
       // helper (sanitize-files/engine inject src/wyber-store.ts into every
@@ -5374,8 +5376,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     if (earlierRequests.length) perRequestParts.push(earlierRequestsPrompt(earlierRequests))
     if (personalRules) perRequestParts.push(userRulesPrompt(personalRules))
     if (knowledgeContext) perRequestParts.push(knowledgeContext)
-    if (templateRef) perRequestParts.push(templateRef)
-    if (projectType !== 'mobile' && asksForVisualEffects(prompt)) perRequestParts.push(VISUAL_EFFECTS_CONTRACT)
+    if (templateRef && !chatOnly) perRequestParts.push(templateRef)
+    if (!chatOnly && projectType !== 'mobile' && asksForVisualEffects(prompt)) perRequestParts.push(VISUAL_EFFECTS_CONTRACT)
 
     // APP NAME — instruct the model to generate a real product name and use it
     // in the actual generated code (title tag, hero, nav logo). Fires on every
@@ -5755,13 +5757,18 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     // iteration instead of re-paying it as fresh input each time. Budget: 4
     // breakpoints max per request = system(1) + history(2) + new message(3), leaving
     // one for the rolling loop breakpoint.
-    const finalMessages = withCacheBreakpoint([
-      ...withCacheBreakpoint(trimmedHistory),
+    // Nothing a question sends is read back later (its files ride in the newest message), so it pays for no cache writes.
+    if (chatOnly) staticSystemPrompt = askOnlySystem(projectType === 'mobile')
+    const messages: Anthropic.MessageParam[] = [
+      ...(chatOnly ? trimmedHistory : withCacheBreakpoint(trimmedHistory)),
       // The Ask only rule travels with the question, not in the system prompt: it is followed far better there, and the
       // system prompt stays the same as an edit's, so it is read from the cache instead of being paid for again.
       { role: 'user' as const, content: chatOnly ? withAskOnlyRule(userContent) : userContent },
-    ])
-    const systemBlocks: { type: 'text'; text: string; cache_control?: { type: 'ephemeral' } }[] = [{ type: 'text' as const, text: staticSystemPrompt, cache_control: { type: 'ephemeral' as const } }]
+    ]
+    const finalMessages = chatOnly ? messages : withCacheBreakpoint(messages)
+    const systemBlocks: { type: 'text'; text: string; cache_control?: { type: 'ephemeral' } }[] = [{ type: 'text' as const, text: staticSystemPrompt, ...(chatOnly ? {} : { cache_control: { type: 'ephemeral' as const } }) }]
+    // Sent with every call below; a question is given no tools at all.
+    const toolParam = chatOnly ? {} : { tools: builderTools }
     if (supabaseStatus === 'ok') {
       systemBlocks.push({ type: 'text', text: '\n\n[SYSTEM FACT] Supabase IS connected to this project. If the user asks about Supabase connection status, confirm it is connected. Do NOT contradict this — it is a verified system state, not a guess.' })
     }
@@ -6282,8 +6289,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                 max_tokens: stageMaxTokens,
                 system: systemBlocks,
                 messages: finalMessages,
-                tools: builderTools,
-                ...(chatOnly ? { tool_choice: { type: 'none' as const } } : {}),
+                ...toolParam,
                 ...thinkingParam,
               })
             } catch (e) {
@@ -6649,7 +6655,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                     // Rolling breakpoint (4th slot): each iteration caches the turns added
                     // so far, so the next one reads them instead of re-sending fresh.
                     messages: withCacheBreakpoint(loopMessages),
-                    tools: builderTools,
+                    ...toolParam,
                     ...thinkingParam,
                   })
                   continue
@@ -6680,7 +6686,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                       max_tokens: stageMaxTokens,
                       system: systemBlocks,
                       messages: withCacheBreakpoint(loopMessages),
-                      tools: builderTools,
+                      ...toolParam,
                       ...thinkingParam,
                     })
                     continue
@@ -6705,7 +6711,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                         max_tokens: stageMaxTokens,
                         system: systemBlocks,
                         messages: withCacheBreakpoint(loopMessages),
-                        tools: builderTools,
+                        ...toolParam,
                         ...thinkingParam,
                       })
                       continue
@@ -6756,7 +6762,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                   max_tokens: stageMaxTokens,
                   system: systemBlocks,
                   messages: withCacheBreakpoint(loopMessages),
-                  tools: builderTools,
+                  ...toolParam,
                   ...thinkingParam,
                 })
               }
@@ -6782,7 +6788,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
               sentinelDone(controller)
               generatedText = assistantSoFar
               controller.close()
-              if (!generationSucceeded(generatedText, stage)) await settleRefund('empty-generation')
+              if (chatOnly || !generationSucceeded(generatedText, stage)) await settleRefund('empty-generation')
               await logUsageAndCheckOverage()
             }
           },
@@ -7011,7 +7017,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
             controller.close()
             // No real file/edit block produced → generation failed (whether or not
             // text was emitted); give the credits back.
-            if (!generationSucceeded(generatedText, stage)) await settleRefund('empty-generation')
+            if (chatOnly || !generationSucceeded(generatedText, stage)) await settleRefund('empty-generation')
             await logUsageAndCheckOverage()
           }
         },
@@ -7089,7 +7095,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
           } catch (err) { console.error('Gemini stream error:', err) }
           finally {
             controller.close()
-            if (!generationSucceeded(generatedText, stage)) await settleRefund('empty-generation')
+            if (chatOnly || !generationSucceeded(generatedText, stage)) await settleRefund('empty-generation')
             await logUsageAndCheckOverage()
           }
         },
@@ -7130,7 +7136,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
           // Internal agent passes (fills / targeted fixes) still rescue-persist
           // above, but only the charged pass distills memory / names / pushes —
           // one turn, one distillation.
-          if (isInternalPass) return
+          // A question changed nothing, so there is nothing new to remember about the app.
+          if (isInternalPass || chatOnly) return
           await updateProjectMemory({
             projectId,
             userPrompt: prompt,

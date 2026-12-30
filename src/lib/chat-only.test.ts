@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
-import { answerOnly, ASK_ONLY_RULE, withAskOnlyRule, withNothingChangedNote } from './chat-only'
+import { answerOnly, ASK_ONLY_RULE, askOnlySystem, withAskOnlyRule, withNothingChangedNote } from './chat-only'
 import { parseEditBlocks, parseGenerationOutput } from './file-parser'
 
 describe('Ask only', () => {
@@ -27,9 +27,34 @@ describe('Ask only', () => {
     expect(withNothingChangedNote('N.', 'Nothing was changed, because Ask only is on.')).toBe('Nothing was changed, because Ask only is on.')
   })
 
+  it('has a short system prompt, so a question does not pay for the build prompt', () => {
+    expect(askOnlySystem(false).length).toBeLessThan(1500)
+    expect(askOnlySystem(true)).toContain('React Native')
+  })
+
+  it('sends a question to the builder, which reads the files, and never starts a build', () => {
+    const panel = fs.readFileSync('src/components/editor/ChatPanel.tsx', 'utf8')
+    const dispatch = panel.slice(panel.indexOf('const dispatchTurn'), panel.indexOf('const proceedPastPlanOffer'))
+    expect(dispatch.indexOf('if (askOnlyRef.current)')).toBeGreaterThan(-1)
+    expect(dispatch.indexOf('if (askOnlyRef.current)')).toBeLessThan(dispatch.indexOf('classifyIntent'))
+  })
+
+  it('makes one model call: no planning pass and no memory update', () => {
+    const panel = fs.readFileSync('src/components/editor/ChatPanel.tsx', 'utf8')
+    expect(panel).toContain('isEditCompletenessEligible = !askOnlyTurn &&')
+    expect(panel).toContain('isNewBuildCompletenessEligible = !askOnlyTurn &&')
+    expect(fs.readFileSync('src/app/api/generate/route.ts', 'utf8')).toContain('if (isInternalPass || chatOnly) return')
+  })
+
+  it('never charges for a question, even if the reply holds a file block', () => {
+    const route = fs.readFileSync('src/app/api/generate/route.ts', 'utf8')
+    expect(route.split('if (chatOnly || !generationSucceeded(generatedText, stage)) await settleRefund').length).toBe(4)
+  })
+
   it('is given no tools and is never saved by the server on its own', () => {
     const route = fs.readFileSync('src/app/api/generate/route.ts', 'utf8')
-    expect(route).toContain("tool_choice: { type: 'none' as const }")
+    expect(route).toContain('const toolParam = chatOnly ? {} : { tools: builderTools }')
+    expect(route).not.toMatch(/^\s*tools: builderTools,/m)
     expect(route).toMatch(/chatOnly\s*\?\s*[^:]*:\s*persistGeneratedFiles|!chatOnly[^\n]*persistGeneratedFiles/)
   })
 })
