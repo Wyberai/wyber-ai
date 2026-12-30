@@ -485,6 +485,7 @@ const MUST_KEEP_ON = process.env.NEXT_PUBLIC_MUST_KEEP === 'on';
 const SIDE_COPIES_ON = process.env.NEXT_PUBLIC_SIDE_COPIES === 'on';
 const IMAGE_MARKUP_ON = process.env.NEXT_PUBLIC_IMAGE_MARKUP === 'on';
 const PRESENCE_ON = process.env.NEXT_PUBLIC_PRESENCE === 'on';
+const SEND_NOW_ON = process.env.NEXT_PUBLIC_SEND_NOW === 'on';
 const keptAcrossPanels = new Map<string, { queued: string[]; askOnly: boolean }>();
 
 export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: Props) {
@@ -3809,6 +3810,13 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
     setQueued(q => { if (q.length) setInput(prev => prev ? `${q.join('\n')}\n${prev}` : q.join('\n')); return []; });
   }, []);
 
+  // Stop what is running and send this queued message next; the others stay queued behind it.
+  const sendNow = useCallback((index: number) => {
+    userStoppedRef.current = true;
+    abortControllerRef.current?.abort();
+    setQueued(q => index < q.length ? [q[index], ...q.filter((_, j) => j !== index)] : q);
+  }, []);
+
   const handleCopyMessage = useCallback((id: string, content: string) => {
     navigator.clipboard.writeText(copyableMessageText(content)).then(() => {
       setCopiedMessageId(id);
@@ -4824,6 +4832,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               <span style={{ flex:1, minWidth:0, whiteSpace:'pre-wrap', wordBreak:'break-word', maxHeight:54, overflow:'hidden' }}>{text}</span>
               <button onClick={() => { setInput(prev => prev ? `${text}\n${prev}` : text); setQueued(q => q.filter((_, j) => j !== i)); }} className="wy-tap" aria-label={t('queueEdit')} title={t('queueEdit')}
                 style={{ flexShrink:0, background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', fontSize: 12, padding:0 }}>{t('queueEditWord')}</button>
+              {SEND_NOW_ON && isGenerating && <button type="button" onClick={() => sendNow(i)} className="wy-tap" style={{ flexShrink:0, background:'none', border:'none', color:'var(--accent)', cursor:'pointer', fontSize: 12, fontWeight:600, padding:0 }}>{t('queueSendNow')}</button>}
               <button onClick={() => setQueued(q => q.filter((_, j) => j !== i))} className="wy-tap" aria-label={t('queueRemove')} title={t('queueRemove')}
                 style={{ flexShrink:0, background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', fontSize:13, lineHeight:1, padding:0 }}>&times;</button>
             </div>

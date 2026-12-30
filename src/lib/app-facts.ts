@@ -56,3 +56,23 @@ export function adSheet(name: string, files: Files): { csv: string; headlines: n
   const rows = [...headlines.map((h, i) => ['Headline', `${i + 1}`, h, `${h.length}`]), ...descriptions.map((d, i) => ['Description', `${i + 1}`, d, `${d.length}`])]
   return { csv: '\ufeff' + [['Type', 'Number', 'Text', 'Characters'], ...rows].map(r => r.map(cell).join(',')).join('\r\n'), headlines: headlines.length, descriptions: descriptions.length }
 }
+
+/** A price that is one plain number, with whatever currency sign is written in front. "from 300" or "300/hr" is not. */
+export function amountOf(price: string): { sign: string; value: number } | null {
+  const m = /^\s*(₹|\$|€|£|Rs\.?|INR|USD|AED)?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:\/-)?\s*$/i.exec(price)
+  return m ? { sign: m[1] ?? '', value: Number(m[2].replace(/,/g, '')) } : null
+}
+
+/** A quotation from the app's own prices. No total is given if any chosen price cannot be added up safely. */
+export function quotation(business: string, customer: string, date: string, lines: (Priced & { quantity: number })[]): string {
+  const chosen = lines.filter(l => Number.isInteger(l.quantity) && l.quantity > 0)
+  const amounts = chosen.map(l => amountOf(l.price))
+  const addable = amounts.every(Boolean) && new Set(amounts.map(a => a!.sign.toLowerCase())).size <= 1
+  const total = addable ? amounts.reduce((sum, a, i) => sum + a!.value * chosen[i].quantity, 0) : null
+  const plain = (s: string) => s.replace(/[*`\n\r]/g, ' ').trim()
+  const rows = chosen.map(l => `- **${plain(l.name)}**: ${l.quantity} × ${l.price}`).join('\n')
+  const foot = total === null
+    ? 'No total is shown, because these prices cannot be added up automatically.'
+    : `**Total: ${amounts[0]?.sign ?? ''}${(Math.round(total * 100) / 100).toLocaleString('en-IN')}**\n\nTax is not added.`
+  return `# ${plain(business)}\n\n## Quotation\n\n${plain(customer) ? `For: ${plain(customer)}\n\n` : ''}Date: ${date}\n\n${rows}\n\n${foot}\n`
+}
