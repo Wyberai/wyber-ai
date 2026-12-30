@@ -2,6 +2,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { MAX_INSTRUCTIONS, matchSkills, parseSkillFile, type Skill } from '@/lib/user-skills';
+import { makePack, readPack } from '@/lib/skill-pack';
+import { readSaved, SAVED_KEY, withSaved } from '@/lib/saved-requests';
+
+const SKILL_FILES_ON = process.env.NEXT_PUBLIC_SKILL_FILES === 'on';
 
 // The person's skills, shown under "My rules". Rules apply to every build; a skill is used only when the request calls for it.
 // Read and written straight to the database, whose rules let a person see only their own.
@@ -38,6 +42,28 @@ export function MySkills() {
     if (!s.id || !window.confirm(`Delete the skill "${s.name}"?`)) return;
     const { error } = await createClient().from('user_skills').delete().eq('id', s.id);
     setStatus(error ? error.message : 'Deleted.'); if (!error) { setDraft(null); void load(); }
+  };
+
+  const saved = () => { try { return readSaved(localStorage.getItem(SAVED_KEY)); } catch { return []; } };
+  const exportPack = () => {
+    const url = URL.createObjectURL(new Blob([makePack(skills, saved())], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url; link.download = 'wyber-skills.json'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const importPack = async (file: File) => {
+    const pack = file.size < 500_000 ? readPack(await file.text(), skills.map(s => s.name)) : null;
+    if (!pack) { setStatus('That is not a WyberAi skill file.'); return; }
+    if (pack.skills.length) {
+      const { error } = await createClient().from('user_skills').insert(pack.skills.map(s => ({ ...s, updated_at: new Date().toISOString() })));
+      if (error) { setStatus(error.message); return; }
+    }
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify([...pack.requests].reverse().reduce(withSaved, saved())));
+      window.dispatchEvent(new Event('wyber-saved-requests'));
+    } catch { /* not kept */ }
+    setStatus(`Added ${pack.skills.length} skills, switched off, and ${pack.requests.length} saved requests. Read each skill, then switch it on.`);
+    void load();
   };
 
   const box = { width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--ide-border)', borderRadius: 8, padding: '8px 10px', color: 'var(--ide-text)', fontSize: 12, lineHeight: 1.5, fontFamily: 'inherit' } as const;
@@ -88,6 +114,14 @@ export function MySkills() {
               <input aria-label="Try a request" value={tryText} placeholder="Check: type a request to see which skills it would use" style={box} onChange={e => setTryText(e.target.value)} />
               {tryText.trim() && <div role="status" style={{ fontSize: 12, color: 'var(--ide-text2)' }}>{used.length ? `Would use: ${used.map(s => s.name).join(', ')}` : 'No skill would be used for that.'}</div>}
             </>
+          )}
+          {SKILL_FILES_ON && !draft && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', fontSize: 12, color: 'var(--ide-text2)' }}>
+              <button type="button" style={link} onClick={exportPack}>Save skills and requests to a file</button>
+              <label style={{ ...link, position: 'relative' }}>Bring in a file
+                <input type="file" accept=".json,application/json" style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }} onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importPack(f); }} />
+              </label>
+            </div>
           )}
           {status && <div role="status" style={{ fontSize: 12, color: 'var(--ide-text3)' }}>{status}</div>}
         </div>
