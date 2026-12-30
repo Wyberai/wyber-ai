@@ -16,6 +16,7 @@
 .desk-card h2 { margin: 0 0 12px; font-size: 19px; line-height: 1.2; font-family: var(--font-display); font-weight: 640; letter-spacing: -.03em; }
 .desk-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .desk-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.desk-stats[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .desk-stat b { display: block; margin: 4px 0 0; font-size: 30px; font-family: var(--font-display); font-weight: 640; letter-spacing: -.035em; }
 .desk-lead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.15fr); gap: 16px; align-items: start; }
 .desk-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -46,7 +47,7 @@
 .desk-signin .desk-card { width: 100%; max-width: 420px; padding: 32px; border-radius: 30px; }
 .desk-signin h1 { margin: 26px 0 6px; font-size: 40px; line-height: 1.02; font-family: var(--font-display); font-weight: 640; letter-spacing: -.035em; }
 @media (max-width: 1180px) { .desk-lead { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .desk-lead > :last-child { order: -1; grid-column: 1 / -1; } }
-@media (max-width: 760px) { .desk-nav { border-right: 0; border-bottom: 1px solid var(--app-line); padding: 14px; } .desk-lead { grid-template-columns: minmax(0, 1fr); } .desk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .desk-main { padding: 18px 14px 40px; } }
+@media (max-width: 760px) { .desk-nav { border-right: 0; border-bottom: 1px solid var(--app-line); padding: 14px; } .desk-lead { grid-template-columns: minmax(0, 1fr); } .desk-stats, .desk-stats[data-cols="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .desk-main { padding: 18px 14px 40px; } }
 .desk-board { display: flex; gap: 12px; overflow-x: auto; align-items: flex-start; padding-bottom: 8px; }
 .desk-stagecol { flex: 0 0 240px; display: flex; flex-direction: column; gap: 10px; background: var(--app-raised); border-radius: 20px; padding: 12px; }
 .desk-stagecol .desk-event { background: var(--app-surface); gap: 8px; }

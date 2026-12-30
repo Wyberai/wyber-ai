@@ -36,8 +36,8 @@ export default function CallsClient({ user, calls, costs, deals, team, calling, 
       {loadError && <div className="desk-error" role="alert">The numbers could not be loaded: {loadError}</div>}
       {!calling && <div className="desk-note" role="status">Calling is not connected yet, so no calls are recorded here. It needs the Twilio or Plivo settings.</div>}
       {user.role === 'admin' && <>
-      <div className="desk-stats">
-        {([['Spent', money(r.spend)], ['Won', money(r.revenue)], ['Back per $1', r.back === null ? '—' : money(r.back)], ['Cost per deal won', r.perWin === null ? '—' : money(r.perWin)], ['Open pipeline', money(r.pipeline)]] as const).map(([label, v]) => (
+      <div className="desk-stats" data-cols="3">
+        {([['Spent', money(r.spend)], ['Won', money(r.revenue)], ['Deals won', String(r.wins)], ['Back per $1', r.back === null ? '—' : money(r.back)], ['Cost per deal won', r.perWin === null ? '—' : money(r.perWin)], ['Open pipeline', money(r.pipeline)]] as const).map(([label, v]) => (
           <div key={label} className="desk-card desk-stat"><span className="desk-eyebrow">{label}</span><b>{v}</b></div>
         ))}
       </div>
