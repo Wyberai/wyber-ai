@@ -34,7 +34,10 @@ function from(table: string) {
 }
 
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser: async () => ({ data: { user: signedIn } }) } }),
+  createClient: async () => ({ auth: {
+    getUser: async () => ({ data: { user: signedIn ? { ...signedIn, app_metadata: { providers: ['google'] } } : null } }),
+    getClaims: async () => ({ data: { claims: { amr: [{ method: 'oauth' }] } } }),
+  } }),
   createAdminClient: () => ({ from }),
 }))
 
