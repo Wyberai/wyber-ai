@@ -3,6 +3,7 @@
 // what it reads and checks is what the person will get. Nothing here writes to the project.
 import { applyEdits } from '@/lib/patch-applier'
 import { missingComponents } from './missing-names'
+import { typeFaults } from './type-check'
 
 export const builderReadToolsOn = () => process.env.BUILDER_READ_TOOLS === 'on'
 
@@ -85,6 +86,9 @@ export function createWorkspace(files: Record<string, unknown>, bundle: Bundler,
           if (error) return { content: `The project does not build:\n${error.slice(0, 2000)}`, isError: true }
           const missing = missingComponents(map)
           if (missing.length) return { content: `The project builds, but would crash on opening. Used but never imported or written:\n${missing.slice(0, 10).map(m => `${m.path}: ${m.name}`).join('\n')}`, isError: true }
+          // A check that cannot run here says nothing rather than failing the whole build check.
+          const faults = await typeFaults(map).catch(() => [])
+          if (faults.length) return { content: `The project builds, but these would fail on opening. Fix them:\n${faults.map(f => `${f.path}:${f.line}: ${f.message}`).join('\n')}`, isError: true }
           return { content: 'The project builds.' }
         } catch {
           return { content: 'The check could not run. Do not claim it passed.', isError: true }

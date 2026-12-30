@@ -11,7 +11,7 @@ const nextConfig = {
   // crawler snapshot (src/lib/seo/static-snapshot.ts) and screenshots need it. Four live websites had no snapshot.
   // esbuild-wasm is only ever run in the browser (the instant preview). It is listed so the server build does not try to bundle its Node entry,
   // which starts a program by a path worked out at run time and fails the build from Next 16.5.
-  serverExternalPackages: ['esbuild', 'esbuild-wasm', 'googleapis', 'google-auth-library', '@sparticuz/chromium', 'puppeteer-core'],
+  serverExternalPackages: ['esbuild', 'esbuild-wasm', 'googleapis', 'google-auth-library', '@sparticuz/chromium', 'puppeteer-core', 'typescript'],
   // Next streams <title>, meta and canonical into the BODY for any user agent it does not recognise as a limited bot, so
   // crawlers and AI readers that do not run JavaScript (GPTBot, ClaudeBot, PerplexityBot, SEO scanners, curl) saw a head with
   // no title or description (live, 18 Nov: our own /tools scanner scored a published site 36/100). Keep Next's own list
@@ -27,6 +27,8 @@ const nextConfig = {
   outputFileTracingIncludes: {
     // The download route reads the built app engines.
     '/api/app-store/download': ['./public/app-previews/engine-*.js', './apps-full/**/*'],
+    // The builder's type check reads TypeScript's own declarations from disk.
+    '/api/generate': ['./node_modules/typescript/lib/typescript.js', './node_modules/typescript/lib/lib.*.d.ts'],
     '/api/publish': ['./node_modules/@sparticuz/chromium/bin/**'],
     '/api/**': ['./node_modules/@sparticuz/chromium/bin/**'],
   },
