@@ -3,7 +3,7 @@
 // token and the webhook secret are set. Set the webhook with Telegram's setWebhook, passing secret_token.
 import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'node:crypto'
-import { ideaFromLink, MAX_IDEA } from '@/lib/build-link'
+import { chatReply } from '@/lib/build-link'
 
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b))
 
@@ -17,12 +17,7 @@ export async function POST(req: NextRequest) {
   // One to one only: in a group the bot would answer everyone's chatter.
   if (!chat?.id || chat.type !== 'private') return NextResponse.json({ ok: true })
 
-  const text = update?.message?.text ?? ''
-  const idea = text.startsWith('/') ? '' : ideaFromLink(text)
-  const site = (process.env.NEXT_PUBLIC_APP_URL || 'https://wyberai.com').replace(/\/$/, '')
-  const reply = idea.length < 10
-    ? 'Tell me in a sentence or two what you want to build, and I will send you a link that starts it.'
-    : `Open this to see your idea and start the build:\n${site}/build-this?idea=${encodeURIComponent(idea)}${text.length > MAX_IDEA ? '\n\nYour message was long, so only the first part is in the link.' : ''}`
+  const reply = chatReply(update?.message?.text ?? '')
 
   // Telegram resends an update that is not answered with 200, so a failed send is logged and accepted.
   await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
