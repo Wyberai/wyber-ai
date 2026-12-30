@@ -89,6 +89,9 @@ const PLANS: Record<string, PlanConfig> = {
   [process.env.DODO_PRODUCT_SPARK_ANNUAL     || 'UNSET_SPK4']: SPARK,
 }
 
+// Longer than Dodo's retries of a first-charge event, far shorter than the shortest billing period.
+const FIRST_CHARGE_WINDOW_MS = 3 * 24 * 60 * 60 * 1000
+
 // Report a paid conversion to Meta (Conversions API). Server-side is the only
 // place with the real payment id + amount and it can't be blocked. Value comes
 // from the plan key stashed in checkout metadata; eventId is the payment id so
@@ -598,8 +601,24 @@ export async function POST(req: NextRequest) {
     }
 
     if (eventType === 'subscription.renewed') {
+      // Dodo sends this on the FIRST charge too, next to subscription.active and payment.succeeded, in no fixed order.
+      // Those two grant the first month, so granting here as well gave a new subscriber twice the credits.
+      // No grant record yet = the first charge arriving ahead of them (or a subscription older than the record, whose
+      // payment.succeeded grants). A record only a few days old = this same first charge. A billing period is at
+      // least a month, so only an older record means a real renewal.
+      const subscriptionId = String(eventDataAny?.subscription_id || '')
+      let firstCharge = false
+      if (subscriptionId) {
+        const { data: grant, error: grantErr } = await admin
+          .from('processed_webhooks')
+          .select('created_at')
+          .eq('id', `plan-grant:${userId}:${subscriptionId}`)
+          .maybeSingle()
+        if (grantErr) throw grantErr // unacked → Dodo retries
+        firstCharge = !grant || Date.now() - Date.parse(grant.created_at) < FIRST_CHARGE_WINDOW_MS
+      }
       const planConfig = PLANS[productId]
-      if (planConfig) {
+      if (planConfig && !firstCharge) {
         const rollover = Math.min(profile?.credits || 0, planConfig.credits)
         const newBalance = planConfig.credits + rollover
         const { error: renewErr } = await admin.from('profiles').update({
