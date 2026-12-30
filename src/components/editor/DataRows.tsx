@@ -15,6 +15,12 @@ export function DataRows({ projectId }: { projectId: string }) {
   const [busy, setBusy] = useState(false)
   const [query, setQuery] = useState('')
 
+  // Old results are cleared, so they are not read as the answer to what just failed. A dropped connection gets our words, not the browser's.
+  const failed = (e: unknown) => {
+    setError(e instanceof Error && e.name !== 'TypeError' ? e.message : t('rowsFailed'))
+    setView(prev => prev?.tables.length ? { tables: prev.tables, page: 0 } : null)
+  }
+
   const load = async (table?: string, page = 0, extra?: 'files' | 'slow') => {
     if (busy) return
     setBusy(true); setError('')
@@ -25,7 +31,7 @@ export function DataRows({ projectId }: { projectId: string }) {
       if (!res.ok) throw new Error(data.error || t('rowsFailed'))
       setView(prev => extra ? { tables: prev?.tables ?? [], rows: data[extra], page: 0, extra } : { ...data, table, page })
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('rowsFailed'))
+      failed(e)
     } finally { setBusy(false) }
   }
 
@@ -38,7 +44,7 @@ export function DataRows({ projectId }: { projectId: string }) {
       if (!res.ok) throw new Error(data.error || t('rowsFailed'))
       setView(prev => ({ tables: prev?.tables ?? [], rows: data.rows, page: 0, extra: 'query' }))
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('rowsFailed'))
+      failed(e)
     } finally { setBusy(false) }
   }
 
