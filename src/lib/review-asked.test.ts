@@ -15,3 +15,11 @@ describe('reading the app against what was asked', () => {
     expect(readMissing('[1, 2]')).toBeNull()
   })
 })
+
+describe('what the second reader is shown', () => {
+  it('still reads the schema when the design kit does not fit', () => {
+    const read = filesForReading({ 'src/wyber-ui.tsx': 'x'.repeat(MAX_FILES_CHARS), 'src/App.tsx': 'app', 'supabase/schema.sql': 'create table t' })
+    expect(read.text).toContain('create table t')
+    expect(read.cut).toBe(true)
+  })
+})

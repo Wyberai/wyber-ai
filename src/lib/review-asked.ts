@@ -4,19 +4,25 @@ export const MAX_REQUEST_CHARS = 6_000
 
 type Files = Record<string, { content?: string } | string>
 
-/** The files as text, app source first, cut at the limit. Says when something was left out, so it is not called missing. */
+// The built-in design kit is huge and is not what anyone asked for, so it is read only if room is left.
+const isKit = (path: string) => /^src\/wyber-/.test(path)
+const rank = (path: string) => isKit(path) ? 2 : path.startsWith('src/') ? 0 : 1
+
+/** The files as text, app source first, up to the limit. Says when something was left out, so it is not called missing. */
 export function filesForReading(files: Files): { text: string; cut: boolean } {
   const entries = Object.entries(files)
     .map(([path, v]) => [path, typeof v === 'string' ? v : (v?.content ?? '')] as const)
     .filter(([path, body]) => body && !/(^|\/)(node_modules|dist)\/|lock\.(json|yaml)$|\.(png|jpe?g|gif|webp|ico|woff2?)$/i.test(path))
-    .sort(([a], [b]) => Number(!a.startsWith('src/')) - Number(!b.startsWith('src/')) || a.localeCompare(b))
+    .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
   let text = ''
+  let cut = false
   for (const [path, body] of entries) {
     const next = `--- ${path}\n${body}\n`
-    if (text.length + next.length > MAX_FILES_CHARS) return { text, cut: true }
+    // One large file is left out without losing the smaller ones after it.
+    if (text.length + next.length > MAX_FILES_CHARS) { cut = true; continue }
     text += next
   }
-  return { text, cut: false }
+  return { text, cut }
 }
 
 export const reviewPrompt = (request: string, files: { text: string; cut: boolean }) =>
