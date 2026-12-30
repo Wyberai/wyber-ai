@@ -2,6 +2,9 @@
 // from the person's own words only. Nothing is written for them and nothing is guessed.
 type Files = Record<string, unknown>
 
+// Headings an app shows when something fails or is missing are not words to sell with.
+const NOT_A_PITCH = /something went wrong|not found|page not|\berror\b|\bloading\b|\boops\b|\b404\b/i
+
 const sources = (files: Files) => Object.entries(files)
   .filter(([p]) => /\.(tsx|jsx|ts|js|html)$/.test(p) && !/(^|\/)(wyber-|connectors?\b)/i.test(p))
   .map(([, v]) => typeof v === 'string' ? v : String((v as { content?: unknown } | null)?.content ?? ''))
@@ -30,7 +33,7 @@ export function headings(files: Files): string[] {
   for (const text of sources(files)) {
     for (const m of text.matchAll(/<(h[1-3])\b[^<>]*(?:\{[^{}]*\}[^<>]*)*>([^<>{}]+)<\/\1>/g)) {
       const words = m[2].replace(/&amp;/g, '&').replace(/&apos;|&#39;|&rsquo;/g, '’').replace(/\s+/g, ' ').trim()
-      if (words.length > 2) found.add(words)
+      if (words.length > 2 && !NOT_A_PITCH.test(words)) found.add(words)
     }
   }
   return [...found]

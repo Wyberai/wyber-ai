@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { adSheet, headings, pricedItems, priceList } from './app-facts'
 
 const files = {
-  'src/App.tsx': { content: 'const menu = [{ name: "Hair cut", price: 300 }, { name: "Colour", price: "₹1,200" }, { name: "Gift", price: `${x}` }, { name: "Team", size: 4 }]\nexport default () => <main><h1 className={cx("a")}>Calm salon in Indiranagar</h1><h2>{menu[0].name}</h2><h2>Our services</h2></main>' },
+  'src/App.tsx': { content: 'const menu = [{ name: "Hair cut", price: 300 }, { name: "Colour", price: "₹1,200" }, { name: "Gift", price: `${x}` }, { name: "Team", size: 4 }]\nexport default () => <main><h1 className={cx("a")}>Calm salon in Indiranagar</h1><h2>{menu[0].name}</h2><h2>Our services</h2><h2>Something went wrong</h2><h1>Page not found</h1></main>' },
   'src/index.css': '.a{}',
 }
 
