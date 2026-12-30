@@ -15,7 +15,7 @@ export const MAX_LOOK_TURNS = 4
 export type Bundler = (files: Record<string, string>) => Promise<{ error?: string }>
 export interface ToolOutcome { content: string; isError?: boolean }
 
-const LOOK_TOOLS = new Set(['read_file', 'search_files', 'check_project', 'read_page', 'read_app_errors', 'read_database', 'use_connected_tool'])
+const LOOK_TOOLS = new Set(['read_file', 'search_files', 'check_project', 'read_page', 'read_app_errors', 'read_database', 'use_connected_tool', 'read_other_project'])
 export const isLookTool = (name: string) => LOOK_TOOLS.has(name)
 
 export const LOOK_TOOL_DEFS = [
@@ -39,7 +39,7 @@ export const LOOK_TOOL_DEFS = [
 export const LOOK_TOOLS_RULE = '\n\n━━━ LOOKING AND CHECKING ━━━\nYou can also call read_file, search_files and check_project. Rules 4 and 6 allow this: read a file first whenever you have only its outline or name, then make your change in a later turn. After the last change, call check_project once; if it reports a build error, fix it and check again. Do not mention these calls in your reply.'
 
 /** Lookups that reach outside the project (lib/builder-tools/outside). */
-export interface Outside { readPage?: (url: string) => Promise<ToolOutcome>; appErrors?: () => Promise<string>; database?: () => Promise<ToolOutcome>; connected?: (input: Record<string, unknown>) => Promise<ToolOutcome> }
+export interface Outside { readPage?: (url: string) => Promise<ToolOutcome>; appErrors?: () => Promise<string>; database?: () => Promise<ToolOutcome>; connected?: (input: Record<string, unknown>) => Promise<ToolOutcome>; otherProject?: (input: Record<string, unknown>) => Promise<ToolOutcome> }
 
 export function createWorkspace(files: Record<string, unknown>, bundle: Bundler, outside: Outside = {}) {
   const map: Record<string, string> = {}
@@ -100,6 +100,7 @@ export function createWorkspace(files: Record<string, unknown>, bundle: Bundler,
       }
       if (name === 'read_database' && outside.database) return outside.database()
       if (name === 'use_connected_tool' && outside.connected) return outside.connected(input)
+      if (name === 'read_other_project' && outside.otherProject) return outside.otherProject(input)
       return { content: 'Unknown tool.', isError: true }
     },
   }

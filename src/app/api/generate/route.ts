@@ -2,6 +2,7 @@
 import { builderReadToolsOn, createWorkspace, isLookTool, LOOK_TOOL_DEFS, LOOK_TOOLS_RULE, MAX_LOOK_TURNS, type Workspace } from '@/lib/builder-tools/workspace'
 import { createPageReader, describeAppErrors, ERRORS_TOOL_DEF, PAGE_TOOL_DEF } from '@/lib/builder-tools/outside'
 import { builderConnectedToolsOn, builderDatabaseOn, CONNECTED_TOOL_DEF, createConnectedTools, DATABASE_TOOL_DEF, describeDatabase } from '@/lib/builder-tools/live'
+import { createOtherProjects, OTHER_PROJECT_TOOL_DEF } from '@/lib/builder-tools/other-projects'
 import { listReadOnlyTools, runReadOnlyTool } from '@/lib/mcp-client/client'
 import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
 import { runSql } from '@/lib/supabase-management'
@@ -5311,6 +5312,11 @@ ${code}
             const { data: rows } = await createServiceClient().from('user_mcp_connections').select('name, url, token_encrypted').eq('user_id', user.id)
             return (rows ?? []).map(r => ({ name: String(r.name), target: { url: String(r.url), token: r.token_encrypted ? decryptSecret(r.token_encrypted) : undefined } }))
           }, String(prompt ?? ''), { list: listReadOnlyTools, run: runReadOnlyTool }) : undefined,
+          // The signed-in person's own projects only, and only one their message names.
+          otherProject: !isInternalCall ? createOtherProjects(async () => {
+            const { data: rows } = await createServiceClient().from('projects').select('name, files').eq('user_id', user.id).neq('id', projectId).order('updated_at', { ascending: false }).limit(50)
+            return (rows ?? []).map(r => ({ name: String(r.name ?? ''), files: (r.files ?? {}) as Record<string, unknown> }))
+          }, String(prompt ?? '')) : undefined,
           appErrors: async () => {
             const { data: alerts } = await createServiceClient().from('notifications').select('id, created_at, read, payload')
               .eq('type', 'app_error').filter('payload->>projectId', 'eq', projectId).order('created_at', { ascending: false }).limit(20)
@@ -5321,7 +5327,7 @@ ${code}
     }
     // A question instead of a guess (lib/builder-tools/ask): edits only, never a silent repair.
     const canAsk = builderAskOn() && useToolUse && !isNewBuild && !selfHeal
-    const builderTools = [writeFileTool, editFileTool, ...(workspace ? [...LOOK_TOOL_DEFS, PAGE_TOOL_DEF, ERRORS_TOOL_DEF, ...(builderDatabaseOn() ? [DATABASE_TOOL_DEF] : []), ...(builderConnectedToolsOn() ? [CONNECTED_TOOL_DEF] : [])] : []), ...(canAsk ? [ASK_TOOL_DEF] : [])]
+    const builderTools = [writeFileTool, editFileTool, ...(workspace ? [...LOOK_TOOL_DEFS, PAGE_TOOL_DEF, ERRORS_TOOL_DEF, ...(isInternalCall ? [] : [OTHER_PROJECT_TOOL_DEF]), ...(builderDatabaseOn() ? [DATABASE_TOOL_DEF] : []), ...(builderConnectedToolsOn() ? [CONNECTED_TOOL_DEF] : [])] : []), ...(canAsk ? [ASK_TOOL_DEF] : [])]
 
     const wyberDNA = '' // merged into system prompt
     // ── Staged generation modes ──
