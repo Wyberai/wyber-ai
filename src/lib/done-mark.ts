@@ -13,3 +13,10 @@ export function markIfUnseen(doc: Pick<Document, 'hidden' | 'title' | 'addEventL
   }
   doc.addEventListener('visibilitychange', back)
 }
+
+/** A computer notification as well, only if the person asked for one and is not looking. */
+export function notifyIfUnseen(doc: Pick<Document, 'hidden' | 'title'>, Note: typeof Notification | undefined): void {
+  if (!doc.hidden || Note?.permission !== 'granted') return
+  // Some phone browsers allow permission and then refuse this way of showing it; the tab mark still stands.
+  try { new Note('WyberAi', { body: doc.title.replace(MARK, ''), tag: 'wyber-done' }) } catch { /* not shown */ }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { markIfUnseen, MARK } from './done-mark'
+import { markIfUnseen, notifyIfUnseen, MARK } from './done-mark'
 
 const fake = (hidden: boolean) => {
   let listener: (() => void) | null = null
@@ -20,5 +20,19 @@ describe('the finished-build mark', () => {
     const { doc } = fake(false)
     markIfUnseen(doc)
     expect(doc.title).toBe('Shop')
+  })
+})
+
+describe('the finished-build notification', () => {
+  const run = (hidden: boolean, permission: string) => {
+    const shown: string[] = []
+    class Note { static permission = permission; constructor(_: string, o: { body: string }) { shown.push(o.body) } }
+    notifyIfUnseen({ hidden, title: MARK + 'Shop' }, Note as unknown as typeof Notification)
+    return shown
+  }
+  it('shows only when allowed and out of sight', () => {
+    expect(run(true, 'granted')).toEqual(['Shop'])
+    expect(run(false, 'granted')).toEqual([])
+    expect(run(true, 'default')).toEqual([])
   })
 })

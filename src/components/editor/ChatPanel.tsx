@@ -18,6 +18,7 @@ import { ChatSearch } from './ChatSearch';
 import { DraftBar } from './DraftBar';
 import { SavedRequests, saveRequest } from './SavedRequests';
 import { MustKeep } from './MustKeep';
+import { DoneAlert } from './DoneAlert';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
 import { fetchFreeFirstProject } from '@/lib/offers/holiday';
@@ -4804,6 +4805,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           )}
           {ASKED_CHECK_ON && <AskedCheck onFix={setInput} />}
           {MUST_KEEP_ON && <MustKeep onFix={setInput} />}
+          <DoneAlert />
           <SavedRequests onPick={text => setInput(prev => prev ? `${prev}\n${text}` : text)} />
           {queued.map((text, i) => (
             <div key={`${i}:${text}`} style={{ display:'flex', alignItems:'flex-start', gap:8, margin:'8px 10px 0', padding:'6px 10px', borderRadius:8, background:'var(--bg-overlay)', border:'1px solid var(--ide-border)', fontSize: 12, color:'var(--ide-text2)' }}>
