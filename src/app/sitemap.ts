@@ -39,6 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // not to index is what Search Console reports as "pages in a sitemap can't be indexed", so they are NOT listed here.
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: base, lastModified: UPDATED, changeFrequency: 'weekly', priority: 1.0 },
+    { url: `${base}/careers`, lastModified: new Date('2026-12-30'), changeFrequency: 'weekly', priority: 0.6 },
     { url: `${base}/pricing`, lastModified: UPDATED, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${base}/websites`, lastModified: UPDATED, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${base}/create`, lastModified: UPDATED, changeFrequency: 'weekly', priority: 0.9 },

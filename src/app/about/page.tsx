@@ -1,3 +1,4 @@
+import { DUBAI_OFFICE, US_OFFICE } from '@/lib/company'
 import type { Metadata } from 'next';
 import { RefreshFrame } from '@/components/refresh/RefreshFrame';
 import { ScrollWords } from '@/components/refresh/ScrollWords';
@@ -63,6 +64,7 @@ export default function AboutPage() {
         <h2 id="touch-h" className="rf-sec-h" style={{ maxWidth: '16ch' }}>Questions, feedback, partnerships — we read every email.</h2>
         <a className="rf-mail" href="mailto:hello@wyberai.com">hello@wyberai.com</a>
         <p className="rf-small">SignalPulse Technologies · Wyoming, USA · <a href="https://signalpulsehq.com" target="_blank" rel="noreferrer">signalpulsehq.com</a></p>
+        <p className="rf-small">{US_OFFICE.line}<br />Dubai office: {DUBAI_OFFICE.company}, {DUBAI_OFFICE.line}</p>
       </section>
     </RefreshFrame>
   );

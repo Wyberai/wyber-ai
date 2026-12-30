@@ -1,4 +1,5 @@
 'use client';
+import { DUBAI_CONTACT } from '@/lib/company'
 import { NavbarClient as Navbar } from '@/components/shared/NavbarClient';
 import { Footer } from '@/components/shared/FooterClient';
 
@@ -12,7 +13,7 @@ export default function TermsPage() {
     ['Acceptable use', 'Don\'t use WyberAi to generate malware, spam, illegal content, or anything that violates others\' rights. We may suspend accounts that abuse the service.'],
     ['Availability', 'We aim for 99.9% uptime but don\'t guarantee it. We\'re not liable for losses caused by downtime. Check status.wyberai.com for live status.'],
     ['Changes', 'We may update these terms. We\'ll notify you by email if changes are significant. Continued use after changes means acceptance.'],
-    ['Contact', 'Questions? hello@wyberai.com · SignalPulse Technologies, Wyoming, USA · © 2026'],
+    ['Contact', 'Questions? hello@wyberai.com · SignalPulse Technologies, Wyoming, USA. ' + DUBAI_CONTACT + ' · © 2026'],
   ];
 
   return (

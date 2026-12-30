@@ -1,3 +1,4 @@
+import { DUBAI_CONTACT } from '@/lib/company'
 import { NavbarClient as Navbar } from '@/components/shared/NavbarClient';
 import { Footer } from '@/components/shared/FooterClient';
 import type { Metadata } from 'next';
@@ -68,7 +69,7 @@ const SECTIONS = [
   ['Third-party cookies', 'We use Supabase for authentication and Vercel for hosting. These services may set their own cookies necessary for their operation. If you accept, Google Analytics, the Meta Pixel and the Reddit Pixel load and set their own cookies, which tell us and them which pages were visited and whether an advert led to a sign-up. Separately from cookies, when you sign up, buy or book a call, our server may report that event to Meta with your email address in hashed form, to measure our adverts.'],
   ['How to control cookies', 'You can control cookies through the cookie consent banner shown on your first visit. You can also clear cookies through your browser settings at any time. Note that clearing essential cookies will sign you out of your account.'],
   ['Changes to this policy', 'We may update this cookie policy from time to time. We will notify you of significant changes via email or a notice on the site.'],
-  ['Contact', 'Questions about cookies? Email us at hello@wyberai.com · SignalPulse Technologies · Wyoming, USA'],
+  ['Contact', 'Questions about cookies? Email us at hello@wyberai.com · SignalPulse Technologies · Wyoming, USA. ' + DUBAI_CONTACT],
 ];
 
 export default function CookiePolicyPage() {
