@@ -15,6 +15,12 @@ export interface DeskLead extends Contact {
   budget_band: string | null
   timeline: string | null
   decision_maker: string | null
+  website?: string | null
+  enquired_at?: string | null
+  answered_at?: string | null
+  enquiry?: string | null
+  email_status?: string | null
+  research?: { summary: string; ideas: string[]; icebreaker: string } | null
 }
 
 export interface DeskActivity {
@@ -144,4 +150,29 @@ export function planCall(lead: DeskLead, body: Record<string, unknown>, user: De
     }
   }
   return { ok: true, activity: { kind: 'call', summary: lines.join(' · '), outcome, duration_min: duration }, patch }
+}
+
+/** A move on the pipeline board. An SDR keeps to their own stages; only a team lead or admin sets what a deal is worth. */
+export function planMove(lead: DeskLead, body: Record<string, unknown>, user: DeskUser, now: Date = new Date()): Result<{ patch: Record<string, unknown>; summary: string }> {
+  const iso = now.toISOString()
+  const patch: Record<string, unknown> = {}
+  const lines: string[] = []
+  if (body.stage !== undefined && body.stage !== lead.stage) {
+    const stage = body.stage
+    if (!isStage(stage)) return { ok: false, error: 'Unknown stage' }
+    if (user.role === 'sdr' && (!SDR_STAGES.includes(stage) || !SDR_STAGES.includes(lead.stage))) return { ok: false, error: 'Ask your team lead to move this one' }
+    patch.stage = stage
+    patch.closed_at = stage === 'won' || stage === 'lost' ? iso : null
+    lines.push(`Stage: ${STAGE_LABEL[lead.stage]} → ${STAGE_LABEL[stage]}`)
+  }
+  if (body.value_usd !== undefined) {
+    if (user.role === 'sdr') return { ok: false, error: 'Your team lead sets the deal value' }
+    const v = Number(body.value_usd)
+    if (!Number.isFinite(v) || v < 0 || v > 10_000_000) return { ok: false, error: 'That value does not look right' }
+    patch.value_usd = Math.round(v)
+    lines.push(`Deal value: $${Math.round(v).toLocaleString('en-US')}`)
+  }
+  if (!lines.length) return { ok: false, error: 'Nothing to change' }
+  patch.updated_at = iso
+  return { ok: true, patch, summary: lines.join(' · ') }
 }

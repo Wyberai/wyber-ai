@@ -47,3 +47,8 @@
 .desk-signin h1 { margin: 26px 0 6px; font-size: 40px; line-height: 1.02; font-family: var(--font-display); font-weight: 640; letter-spacing: -.035em; }
 @media (max-width: 1180px) { .desk-lead { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .desk-lead > :last-child { order: -1; grid-column: 1 / -1; } }
 @media (max-width: 760px) { .desk-nav { border-right: 0; border-bottom: 1px solid var(--app-line); padding: 14px; } .desk-lead { grid-template-columns: minmax(0, 1fr); } .desk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .desk-main { padding: 18px 14px 40px; } }
+.desk-board { display: flex; gap: 12px; overflow-x: auto; align-items: flex-start; padding-bottom: 8px; }
+.desk-stagecol { flex: 0 0 240px; display: flex; flex-direction: column; gap: 10px; background: var(--app-raised); border-radius: 20px; padding: 12px; }
+.desk-stagecol .desk-event { background: var(--app-surface); gap: 8px; }
+.desk-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.desk-check input { width: 20px; height: 20px; }

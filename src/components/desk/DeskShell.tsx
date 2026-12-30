@@ -8,8 +8,21 @@ import '@/app/desk/desk.css'
 
 const ROLE = { admin: 'Admin', lead: 'Team lead', sdr: 'SDR' } as const
 
+const NAV = [
+  { key: 'dialer', href: '/desk/dialer', label: 'Dialer', manager: false },
+  { key: 'queue', href: '/desk/queue', label: 'Call queue', manager: false },
+  { key: 'leads', href: '/desk', label: 'Leads', manager: false },
+  { key: 'followups', href: '/desk/followups', label: 'Follow-ups', manager: false },
+  { key: 'pipeline', href: '/desk/pipeline', label: 'Pipeline', manager: false },
+  { key: 'research', href: '/desk/research', label: 'Lead research', manager: true },
+  { key: 'outbound', href: '/desk/outbound', label: 'Outbound emails', manager: true },
+  { key: 'upload', href: '/desk/upload', label: 'Upload leads', manager: true },
+  { key: 'reports', href: '/desk/reports', label: 'Reports', manager: true },
+  { key: 'team', href: '/desk/team', label: 'Team and assignment', manager: true },
+] as const
+
 export function DeskShell({ user, active, eyebrow, title, actions, children }: {
-  user: DeskUser; active: 'leads' | 'team'; eyebrow: string; title: string; actions?: React.ReactNode; children: React.ReactNode
+  user: DeskUser; active: 'leads' | 'queue' | 'pipeline' | 'team' | 'upload' | 'reports' | 'outbound' | 'research' | 'dialer' | 'followups'; eyebrow: string; title: string; actions?: React.ReactNode; children: React.ReactNode
 }) {
   const signOut = async () => { await createClient().auth.signOut(); window.location.href = '/desk/login' }
   return (
@@ -17,8 +30,9 @@ export function DeskShell({ user, active, eyebrow, title, actions, children }: {
       <nav className="desk-nav" aria-label="Sales desk">
         <div className="desk-brand"><WyberLogo theme="auto" markSize={26} /></div>
         <div className="desk-eyebrow">Sales desk</div>
-        <Link className="desk-nav-row" href="/desk" aria-current={active === 'leads' ? 'page' : undefined}>{user.role === 'sdr' ? 'My leads' : 'Leads'}</Link>
-        {user.role !== 'sdr' && <Link className="desk-nav-row" href="/desk/team" aria-current={active === 'team' ? 'page' : undefined}>Team and assignment</Link>}
+        {NAV.filter(n => !n.manager || user.role !== 'sdr').map(n => (
+          <Link key={n.key} className="desk-nav-row" href={n.href} aria-current={active === n.key ? 'page' : undefined}>{n.key === 'leads' && user.role === 'sdr' ? 'My leads' : n.label}</Link>
+        ))}
         <div className="desk-me">
           {user.name} · {ROLE[user.role]}<br />
           <button type="button" className="desk-btn" style={{ marginTop: 8 }} onClick={signOut}>Sign out</button>

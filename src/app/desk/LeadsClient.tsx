@@ -1,6 +1,8 @@
 'use client'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { LATE_AFTER_MIN, minutesBetween, showWait, waiting } from '@/lib/desk/speed'
 import { DeskShell, send, showTime, useNow } from '@/components/desk/DeskShell'
 import { doNotCall, type DeskLead, type DeskUser } from '@/lib/desk/rules'
 import { STAGE_LABEL, STAGES, type Stage } from '@/lib/crm/stages'
@@ -17,6 +19,11 @@ export default function LeadsClient({ user, leads, loadError }: { user: DeskUser
   const [stage, setStage] = useState<'' | Stage>('')
   const [adding, setAdding] = useState(false)
   const [form, setForm] = useState({ name: '', company: '', phone: '', email: '', need: '' })
+  const [asked, setAsked] = useState(false)
+  const router = useRouter()
+  // New enquiries must show up without anyone pressing reload.
+  useEffect(() => { const t = setInterval(() => router.refresh(), 30_000); return () => clearInterval(t) }, [router])
+  const queue = waiting(leads.filter(l => !doNotCall(l)))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -38,7 +45,7 @@ export default function LeadsClient({ user, leads, loadError }: { user: DeskUser
   async function add(e: React.FormEvent) {
     e.preventDefault()
     setBusy(true); setError('')
-    const r = await send<{ lead: DeskLead }>('POST', '/api/desk/leads', form)
+    const r = await send<{ lead: DeskLead }>('POST', '/api/desk/leads', { ...form, asked })
     if (r.error) { setError(r.error); setBusy(false); return }
     window.location.href = `/desk/leads/${r.lead.id}`
   }
@@ -59,9 +66,34 @@ export default function LeadsClient({ user, leads, loadError }: { user: DeskUser
               <label key={k} className="desk-field">{label}<input className="desk-input" required={k === 'name'} value={form[k]} onChange={e => setForm({ ...form, [k]: e.target.value })} /></label>
             ))}
           </div>
+          <label className="desk-check"><input type="checkbox" checked={asked} onChange={e => setAsked(e.target.checked)} />They got in touch and want to know more (emails them the details now)</label>
           {error && <div className="desk-error" role="alert">{error}</div>}
           <div className="desk-row"><button type="submit" className="desk-btn" data-main="true" disabled={busy}>{busy ? 'Saving…' : 'Save lead'}</button></div>
         </form>
+      )}
+
+      {queue.length > 0 && (
+        <section className="desk-card desk-col">
+          <h2>Waiting for you · {queue.length}</h2>
+          <div className="desk-scroll">
+            <table className="desk-table">
+              <thead><tr><th>Lead</th><th>What happened</th><th>Waiting</th>{user.role !== 'sdr' && <th>Owner</th>}</tr></thead>
+              <tbody>
+                {queue.slice(0, 20).map(l => {
+                  const min = now ? minutesBetween(l.enquired_at!, now) : null
+                  return (
+                    <tr key={l.id}>
+                      <td><Link href={`/desk/leads/${l.id}`}>{l.name}</Link><div className="desk-sub">{l.company}</div></td>
+                      <td>{l.enquiry}</td>
+                      <td>{min !== null && <span className="desk-chip" data-tone={min >= LATE_AFTER_MIN ? 'bad' : 'warn'}>{showWait(min)}</span>}</td>
+                      {user.role !== 'sdr' && <td className="desk-sub">{l.owner_email ?? 'Nobody'}</td>}
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
 
       <div className="desk-stats">

@@ -226,6 +226,33 @@ export async function sendAdminExpoLeadAlert(lead: ExpoLeadAlert) {
   return sendMail({ from: FROM_NOTIF, to: ADMIN_NOTIFY, subject: `📅 Booth request: ${lead.name.slice(0, 60)}`, html })
 }
 
+// Someone showed interest: tell whoever owns them, so a person answers within minutes. Internal mail only.
+export async function sendDeskEnquiryAlert(owner: string | null, lead: {
+  id: string | null; name: string; company: string | null; phone: string | null; email: string | null; why: string; blocked: boolean; whatsapp: string | null
+}) {
+  const e = (s: string | null) => escHtml(s || '—')
+  const html = wrap(`
+    ${h1('Someone is waiting to hear from you')}
+    ${p(lead.blocked ? `<strong style="color:#f0f0f4">${e(lead.name)}</strong> is marked do not contact. Check before doing anything.` : `<strong style="color:#f0f0f4">${e(lead.name)}</strong> showed interest just now. Call or message them straight away.`)}
+    ${infoBox([['What happened', e(lead.why)], ['Company', e(lead.company)], ['Phone', e(lead.phone)], ['Email', e(lead.email)]])}
+    ${btn(lead.id ? 'Open the lead' : 'Open the sales desk', lead.id ? `${APP_URL}/desk/leads/${lead.id}` : `${APP_URL}/desk`)}
+    ${lead.whatsapp ? p(`<a href="${escHtml(lead.whatsapp)}" style="color:#0EA5E9">Message them on WhatsApp</a>`) : ''}
+  `, `Waiting: ${escHtml(lead.name)}`)
+  return sendMail({ from: FROM_NOTIF, to: owner ?? ADMIN_NOTIFY, subject: `Answer now: ${lead.name.replace(/\s+/g, ' ').slice(0, 60)}`, html })
+}
+
+/** Something a team lead should know about a lead. */
+export async function sendDeskNotice(to: string | null, n: { id: string; name: string; company: string | null; phone: string | null; email: string | null; subject: string; line: string }) {
+  const e = (s: string | null) => escHtml(s || '—')
+  const html = wrap(`
+    ${h1(e(n.subject))}
+    ${p(e(n.line))}
+    ${infoBox([['Lead', e(n.name)], ['Company', e(n.company)], ['Phone', e(n.phone)], ['Email', e(n.email)]])}
+    ${btn('Open the lead', `${APP_URL}/desk/leads/${n.id}`)}
+  `, escHtml(n.subject))
+  return sendMail({ from: FROM_NOTIF, to: to ?? ADMIN_NOTIFY, subject: n.subject.replace(/\s+/g, ' ').slice(0, 90), html })
+}
+
 // ── Tech Expo Gujarat: lead email sequence (see lib/expo-sequence.ts) ────────
 // Sent only to people who submitted the booth form with an email. Four
 // emails, all about the event: confirmation, reminder, thanks, followup.

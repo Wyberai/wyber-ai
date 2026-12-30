@@ -115,6 +115,8 @@ export async function proxy(request: NextRequest) {
     path.startsWith('/employees') ||
     path.startsWith('/blog') ||
     path.startsWith('/contact') ||
+    // Custom software enquiry form: visitors have no account. Posts to /api/enquiry.
+    path === '/enquire' ||
     path.startsWith('/press') ||
     path.startsWith('/what-is-wyberai') ||
     path.startsWith('/cookies') ||

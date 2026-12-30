@@ -11,6 +11,10 @@ import {
 import { generateConsultationBrief } from '@/lib/consultation-brief'
 import { scheduleEventFor } from '@/lib/consult-meta-event'
 import { sendMetaEvent } from '@/lib/meta-capi'
+import { consultToIncoming } from '@/lib/crm/sources'
+import { recordEnquiry } from '@/lib/desk/inbound'
+import { meetingChanged } from '@/lib/desk/agent'
+import { meetingTime } from '@/lib/desk/when'
 
 // Receiver for Cal.com's webhooks on the "wyber-ai-build-consultation" event
 // type — populates consultation_meetings (migration 20260806000000) so the
@@ -142,6 +146,14 @@ export async function POST(req: NextRequest) {
       }, { onConflict: 'cal_booking_uid' })
       if (error) throw error
 
+      // The SDR desk hears of the booking now, not at the next daily sync.
+      afterAnswer((async () => {
+        const { data: row } = await admin.from('consultation_meetings').select('id').eq('cal_booking_uid', uid).single()
+        const incoming = row?.id ? consultToIncoming({ id: row.id, attendee_name: attendee.name || null, attendee_email: attendee.email ?? null, scheduled_start: p.startTime ?? null, status: 'scheduled', converted: false, deal_value: null, notes: null, source: null }) : null
+        if (incoming) await recordEnquiry(admin, incoming, `Booked a call for ${meetingTime(p.startTime!)}`)
+        await meetingChanged(admin, attendee.email!, p.startTime!)
+      })())
+
       afterAnswer(sendConsultationConfirmEmail(attendee.email, attendee.name || null, p.startTime, p.metadata?.videoCallUrl).catch(() => {}))
       afterAnswer(sendFounderBriefingEmail(attendee.name || null, attendee.email, p.startTime, intakeAnswers).catch(() => {}))
       afterAnswer(sendAdminPaymentAlert(attendee.email, 'Free scoping call booked').catch(() => {}))
@@ -170,6 +182,7 @@ export async function POST(req: NextRequest) {
 
     if (triggerEvent === 'BOOKING_CANCELLED') {
       await admin.from('consultation_meetings').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('cal_booking_uid', uid)
+      if (attendee?.email) afterAnswer(meetingChanged(admin, attendee.email, null))
       return NextResponse.json({ received: true })
     }
 
@@ -183,6 +196,7 @@ export async function POST(req: NextRequest) {
         reminder_30min_sent_at: null,
         updated_at: new Date().toISOString(),
       }).eq('cal_booking_uid', uid)
+      if (attendee?.email && p.startTime) afterAnswer(meetingChanged(admin, attendee.email, p.startTime))
       return NextResponse.json({ received: true })
     }
 

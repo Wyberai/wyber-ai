@@ -1,3 +1,4 @@
+import { stopEmails } from '@/lib/desk/outbound'
 import { NextRequest, NextResponse } from 'next/server'
 import { getCrmAdmin } from '@/lib/crm/admin-auth'
 import { computeTotal, shareMessage, toUsd, validateQuoteInput, DEFAULT_INR_PER_USD, type QuoteRow } from '@/lib/quotes/quote'
@@ -48,6 +49,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         }
         if (PRE_PROPOSAL.includes((c as { stage: string }).stage)) patch.stage = 'proposal'
         await admin.from('crm_contacts').update(patch).eq('id', quote.contact_id)
+        await stopEmails(admin, quote.contact_id).catch(() => {})
         await admin.from('crm_activities').insert({ contact_id: quote.contact_id, kind: 'system', summary: `Quote sent: ${quote.title} (${quote.currency} ${quote.total})`, by: 'admin' })
       }
     }
