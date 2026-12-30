@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   // People see a plain name for it, not the marker.
-  return NextResponse.json({ snapshots: side ? data : data?.map(s => s.label?.startsWith('side-base:') ? { ...s, label: 'Where this copy started' } : s) })
+  return NextResponse.json({ snapshots: side ? data : data?.map(s => s.label?.startsWith('side-base:') ? { ...s, label: 'Side copy: starting point' } : s) })
 }
 
 // POST /api/snapshots  — save a snapshot

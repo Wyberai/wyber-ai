@@ -24,10 +24,15 @@ export async function sideInfo(projectId: string, get: typeof fetch = fetch): Pr
   return found ? { originalId: found.label.slice(BASE_LABEL.length), snapshotId: found.id } : null
 }
 
+/** What the copy is compared against next time: itself as it was when made, or when last brought back. The newest one counts. */
+export async function saveBase(copyId: string, originalId: string, files: Files, failure: string, get: typeof fetch = fetch): Promise<void> {
+  await json(await get('/api/snapshots', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project_id: copyId, label: BASE_LABEL + originalId, files }) }), failure)
+}
+
 export async function makeSideCopy(projectId: string, readFiles: (id: string) => Promise<Stored>, get: typeof fetch = fetch): Promise<string> {
   const made = await json(await get('/api/projects/duplicate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId }) }), 'The copy could not be made.')
   const copyId = (made as { project: { id: string } }).project.id
-  await json(await get('/api/snapshots', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project_id: copyId, label: BASE_LABEL + projectId, files: contentsOf(await readFiles(copyId)) }) }), 'The copy was made, but cannot be brought back later.')
+  await saveBase(copyId, projectId, contentsOf(await readFiles(copyId)), 'The copy was made, but cannot be brought back later.', get)
   return copyId
 }
 

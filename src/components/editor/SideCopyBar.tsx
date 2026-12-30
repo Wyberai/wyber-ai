@@ -6,7 +6,7 @@ import { EDITOR_CHATPANEL_STRINGS } from '@/lib/i18n/dict/editor-chatpanel'
 import { useEditorStore } from '@/store/editor'
 import { createClient } from '@/lib/supabase/client'
 import { mergeProjects, type Files, type Merge } from '@/lib/merge-files'
-import { baseFiles, contentsOf, makeSideCopy, sideInfo, writeOriginal, type SideInfo } from '@/lib/side-copy'
+import { baseFiles, contentsOf, makeSideCopy, saveBase, sideInfo, writeOriginal, type SideInfo } from '@/lib/side-copy'
 
 async function readProject(id: string) {
   const { data, error } = await createClient().from('projects').select('files, updated_at').eq('id', id).single()
@@ -40,9 +40,10 @@ export function SideCopyBar({ projectId, busy }: { projectId: string; busy: bool
 
   const apply = async (p: Pending, chosen: Set<string>) => {
     const merge = mergeProjects(p.base, p.original, p.copy, chosen)
-    if (!merge.changed.length) { setPending(null); setNote(t('sideNothing')); return }
-    await writeOriginal(info!.originalId, p.original, merge.files, p.updatedAt)
-    setPending(null); setNote(t('sideDone'))
+    if (merge.changed.length) await writeOriginal(info!.originalId, p.original, merge.files, p.updatedAt)
+    setPending(null); setNote(t(merge.changed.length ? 'sideDone' : 'sideNothing'))
+    // Next time only what changes from here counts. If this cannot be saved, the next bring asks more than it needs to.
+    await saveBase(projectId, info!.originalId, p.copy, '').then(() => sideInfo(projectId)).then(found => { if (found) setInfo(found) }).catch(() => {})
   }
 
   const bring = async () => {
