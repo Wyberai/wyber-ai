@@ -18,7 +18,7 @@ async function json(res: Response, failure: string) {
 
 /** Null when this project is not a side copy. */
 export async function sideInfo(projectId: string, get: typeof fetch = fetch): Promise<SideInfo | null> {
-  const res = await get(`/api/snapshots?project_id=${encodeURIComponent(projectId)}`)
+  const res = await get(`/api/snapshots?project_id=${encodeURIComponent(projectId)}&side=1`)
   const data = await res.json().catch(() => null) as { snapshots?: { id: string; label: string }[] } | null
   const found = data?.snapshots?.find(s => s.label?.startsWith(BASE_LABEL))
   return found ? { originalId: found.label.slice(BASE_LABEL.length), snapshotId: found.id } : null

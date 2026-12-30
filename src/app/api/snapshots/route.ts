@@ -27,16 +27,21 @@ export async function GET(req: NextRequest) {
   const projectId = req.nextUrl.searchParams.get('project_id')
   if (!projectId) return NextResponse.json({ error: 'project_id required' }, { status: 400 })
 
-  const { data, error } = await supabase
+  // ?side=1 asks only where a side copy started. That version is the oldest there is, so the newest-50 list would drop it.
+  const side = req.nextUrl.searchParams.get('side') === '1'
+  let query = supabase
     .from('project_snapshots')
     .select('id, label, created_at')
     .eq('project_id', projectId)
     .eq('user_id', user.id)
+  if (side) query = query.like('label', 'side-base:%')
+  const { data, error } = await query
     .order('created_at', { ascending: false })
     .limit(50)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json({ snapshots: data })
+  // People see a plain name for it, not the marker.
+  return NextResponse.json({ snapshots: side ? data : data?.map(s => s.label?.startsWith('side-base:') ? { ...s, label: 'Where this copy started' } : s) })
 }
 
 // POST /api/snapshots  — save a snapshot
