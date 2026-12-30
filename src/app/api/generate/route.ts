@@ -6781,6 +6781,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
               }
             }
             finally {
+              // First: if the person pressed Stop, closing the stream below throws, and a question must still not be charged.
+              if (chatOnly) await settleRefund('empty-generation')
               clearInterval(heartbeatTimer)
               // Close any file tag that was open when the stream threw — without
               // this, assistantSoFar ends with an unclosed <file path="..."> tag
@@ -7013,6 +7015,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
             }
           } catch (err) { console.error('Stream error:', err) }
           finally {
+            // First: if the person pressed Stop, closing the stream below throws, and a question must still not be charged.
+            if (chatOnly) await settleRefund('empty-generation')
             if (heartbeatTimer) clearInterval(heartbeatTimer)
             if (emitLegacyAgents) {
               legacyReview() // advisory sweep for anything not yet reviewed (e.g. max_tokens exit)
@@ -7100,6 +7104,8 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
             }
           } catch (err) { console.error('Gemini stream error:', err) }
           finally {
+            // First: if the person pressed Stop, closing the stream below throws, and a question must still not be charged.
+            if (chatOnly) await settleRefund('empty-generation')
             controller.close()
             if (chatOnly || !generationSucceeded(generatedText, stage)) await settleRefund('empty-generation')
             await logUsageAndCheckOverage()
