@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   if (!rateLimit(`asked:${user.id}`, 10, 3_600_000).allowed) return fail('Too many checks. Try again later.', 429)
   try {
     const anthropic = createAnthropic('app/api/review-asked', { apiKey: process.env.ANTHROPIC_API_KEY! })
-    const res = await anthropic.messages.create({ model: CHEAP_MODEL, thinking: CHEAP_THINKING, max_tokens: 700, messages: [{ role: 'user', content: reviewPrompt(request, files) }] })
+    const res = await anthropic.messages.create({ model: CHEAP_MODEL, thinking: CHEAP_THINKING, max_tokens: 1200, messages: [{ role: 'user', content: reviewPrompt(request, files) }] })
     const missing = readMissing(res.content.map(b => (b.type === 'text' ? b.text : '')).join(''))
     return missing ? NextResponse.json({ missing, partial: files.cut }) : fail('The check did not finish. Try again.', 502)
   } catch {
