@@ -4198,6 +4198,27 @@ async function handlePost(req: NextRequest) {
       })
     }
 
+    // An "Ask only" question is refunded, so without a limit one account could put any number of them to the model.
+    if (chatOnly && !ownKeyInUse()) {
+      const FREE_QUESTIONS_PER_DAY = 40
+      const guardAdmin = await createAdminClient()
+      const { count: asked } = await guardAdmin
+        .from('credit_usage')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .eq('reason', 'free-pass-ask')
+        .gte('created_at', new Date(Date.now() - 24 * 3600_000).toISOString())
+      if ((asked ?? 0) >= FREE_QUESTIONS_PER_DAY) {
+        return new Response(JSON.stringify({
+          error: `You have asked ${FREE_QUESTIONS_PER_DAY} questions today. Turn Ask only off to make changes, or ask again tomorrow.`,
+        }), { status: 429 })
+      }
+      await guardAdmin.from('credit_usage').insert({
+        user_id: user.id, amount: 0, reason: 'free-pass-ask',
+        credits_before: 0, credits_after: 0,
+      })
+    }
+
     // ── Free-self-heal abuse guard ───────────────────────────────────────
     // Self-heal is free by design ("self-healing is always free" — it's
     // repairing a turn the user already paid for), and the 60/hour guard

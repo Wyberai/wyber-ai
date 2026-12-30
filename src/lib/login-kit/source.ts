@@ -221,7 +221,7 @@ export function createCloud(device: Device) {
     /** Where to send someone to sign in with Google and the like. Only this device can finish it: it keeps the other half of the secret. */
     async providerUrl(provider: string, returnTo: string): Promise<string> {
       const verifier = base64url(crypto.getRandomValues(new Uint8Array(48)))
-      await device.set(VERIFIER, verifier)
+      await device.set(VERIFIER, Date.now() + ':' + verifier)
       const challenge = base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))))
       return SUPABASE_URL + '/auth/v1/authorize?provider=' + encodeURIComponent(provider) + '&redirect_to=' + encodeURIComponent(returnTo)
         + '&code_challenge=' + challenge + '&code_challenge_method=s256' + (provider === 'azure' ? '&scopes=email' : '')
@@ -231,8 +231,10 @@ export function createCloud(device: Device) {
       const params = new URLSearchParams(search)
       const code = params.get('code')
       const failed = params.get('error_description')
-      const verifier = await device.get(VERIFIER)
-      if (!verifier || (!code && !failed)) return { handled: false, message: '' }
+      const [began, verifier] = String((await device.get(VERIFIER)) || '').split(':')
+      const stale = !!verifier && Date.now() - Number(began) > 600000
+      if (stale) await device.remove(VERIFIER)
+      if (!verifier || stale || (!code && !failed)) return { handled: false, message: '' }
       await device.remove(VERIFIER)
       if (!code) return { handled: true, message: String(failed) }
       try {

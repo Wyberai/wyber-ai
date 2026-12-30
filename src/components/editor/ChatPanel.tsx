@@ -510,6 +510,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   // A message typed while a build/edit is running; sent once it finishes.
   const [queued, setQueued] = useState<string[]>(() => keptAcrossPanels.get(projectId ?? '')?.queued ?? []);
   const autoSendQueuedRef = useRef<string | null>(null);
+  const draftRef = useRef('');
   // The last message the box sent, so an identical one cannot go out twice within a few seconds.
   const lastSendRef = useRef<LastSend | null>(null);
   // Agency mode "Fix with AI": the Clients page leaves a drafted prompt for this project. It fills the box so you can
@@ -1537,8 +1538,10 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
       track('first_generation_started', { has_image: !!img });
     }
 
+    const askOnlyTurn = askOnlyRef.current && !opts?.silent && !opts?.stage && !opts?.continuation;
+
     // Snapshot current files for undo BEFORE generation
-    if (Object.keys(files ?? {}).length > 0) pushCheckpoint((opts?.displayContent ?? userMsg).slice(0, 40) || 'Before edit');
+    if (!askOnlyTurn && Object.keys(files ?? {}).length > 0) pushCheckpoint((opts?.displayContent ?? userMsg).slice(0, 40) || 'Before edit');
 
     // Also persist this checkpoint to project_snapshots — the in-memory
     // checkpoint stack above is capped at 20 and gone on refresh/tab-close,
@@ -1547,7 +1550,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     // that same restore list — no new schema, no new UI. Skipped for silent
     // self-heal reruns, staged sub-passes, and continuations: those aren't
     // turn boundaries a user would want to roll back to individually.
-    if (Object.keys(files ?? {}).length > 0 && resolvedProjectId && !opts?.silent && !opts?.continuation && !opts?.stage
+    if (!askOnlyTurn && Object.keys(files ?? {}).length > 0 && resolvedProjectId && !opts?.silent && !opts?.continuation && !opts?.stage
         // A larger edit runs through the planner, which hands over with preserveAgentTurn: that is still one turn to go back from.
         && (!opts?.preserveAgentTurn || (!!opts.finalPass && !!opts.sharedBubbleId && hasGeneratedFiles))) {
       const filesPayload = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, (v as any).content ?? v]));
@@ -1568,7 +1571,6 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     // background pass") for the UI/eligibility checks elsewhere that don't
     // care about money.
     const isSelfHeal = !!opts?.silent;
-    const askOnlyTurn = askOnlyRef.current && !opts?.silent && !opts?.stage && !opts?.continuation;
     const freeSelfHeal = isSelfHeal && (!!opts?.qaFix || totalRepairPassesRef.current <= FREE_REPAIR_PASSES);
     if (!freeSelfHeal && !askOnlyTurn) consumeCredit();
     // displayContent lets a caller send a large/technical userMsg to the model
@@ -1921,6 +1923,11 @@ const storeProjectId = useEditorStore.getState().project?.id;
         // the server's real reason ("costs 80 and you have 60") never reached
         // the user. Parse first, throw after.
         const errText = await res.text();
+        if (res.status === 429) {
+          let said = '';
+          try { said = String(JSON.parse(errText).error ?? ''); } catch { /* non-JSON body */ }
+          throw new Error(said || errText);
+        }
         if (res.status === 402) {
           let errJson: { error?: string; code?: string } = {};
           try { errJson = JSON.parse(errText); } catch { /* non-JSON body */ }
@@ -2897,6 +2904,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
     // once the plan pass returns, or updated to the chain bubble for the full build.
     const chainId = uid();
     addMessage({ id: chainId, role: 'assistant', content: '✦ Planning your build...', timestamp: Date.now(), status: 'streaming' });
+    useEditorStore.setState({ answeringOnly: false });
     setIsGenerating(true);
     lastActivityRef.current = Date.now();
     // One id for every request in this build's chain (scaffold + its fill
@@ -3787,7 +3795,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       if (useEditorStore.getState().isGenerating) return;
       autoSendQueuedRef.current = queued[0];
       setQueued(q => q.slice(1));
-      setInput(queued[0]);
+      setInput(typing => { draftRef.current = typing; return queued[0]; });
     }, 3000);
     return () => clearTimeout(timer);
   }, [isGenerating, queued]);
@@ -3795,6 +3803,10 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
     if (autoSendQueuedRef.current !== null && input === autoSendQueuedRef.current && !isGenerating) {
       autoSendQueuedRef.current = null;
       handleSend();
+      // Sending empties the box; put back what was being typed. If it did not send, both stay.
+      const draft = draftRef.current;
+      draftRef.current = '';
+      if (draft) setInput(now => now ? `${now}\n${draft}` : draft);
     }
   }, [input, isGenerating, handleSend]);
 

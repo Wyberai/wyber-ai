@@ -212,5 +212,10 @@ describe('signing in with Google and the like', () => {
     expect(to).toContain('code_challenge_method=s256&scopes=email')
     expect(await cloud.finishProvider('?error_description=Not+allowed')).toEqual({ handled: true, message: 'Not allowed' })
     expect(kept.has('wyber-login:verifier')).toBe(false)
+    // Started and given up: a later ?code= belongs to the app, not to sign-in.
+    await cloud.providerUrl('google', 'https://shop.example/')
+    kept.set('wyber-login:verifier', kept.get('wyber-login:verifier')!.replace(/^\d+/, String(Date.now() - 11 * 60_000)))
+    expect(await cloud.finishProvider('?code=SAVE10')).toEqual({ handled: false, message: '' })
+    expect(kept.has('wyber-login:verifier')).toBe(false)
   })
 })
