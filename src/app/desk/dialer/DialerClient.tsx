@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react'
 import { DeskShell, send, useNow } from '@/components/desk/DeskShell'
 import { dialQueue, MARKETS, marketNow, type CallStats, type DialWhy, type Market } from '@/lib/desk/dialer'
 import { OUTCOME_LABEL, OUTCOMES, type DeskLead, type DeskUser, type Outcome } from '@/lib/desk/rules'
+import IndiaCall from '@/components/desk/IndiaCall'
+import BrowserCall from '@/components/desk/BrowserCall'
 import type { Offer } from '../leads/[id]/Outreach'
 
 export type DialRow = DeskLead & CallStats
@@ -14,7 +16,7 @@ const LATER = [['', 'None'], ['1', 'Call back tomorrow'], ['3', 'Call back in 3 
 const COUNTDOWN = 5
 const empty = { outcome: '' as '' | Outcome, note: '', later: '', details: false }
 
-export default function DialerClient({ user, leads: first, loadError }: { user: DeskUser; leads: DialRow[]; loadError: string | null }) {
+export default function DialerClient({ user, leads: first, loadError, calling = false, india = null }: { india?: { browser: boolean } | null; calling?: boolean; user: DeskUser; leads: DialRow[]; loadError: string | null }) {
   const now = useNow()
   const [leads, setLeads] = useState(first)
   const router = useRouter()
@@ -44,6 +46,9 @@ export default function DialerClient({ user, leads: first, loadError }: { user: 
     if (current && current.id !== currentId) { setCurrentId(current.id); setHeld(current); setDialledAt(null); setForm(empty); setError('') }
   }, [current, currentId])
 
+  // A recorded call is started by its own button, never by the countdown.
+  const ownButton = !!current && ((calling && current.market === 'US') || (!!india && current.market === 'IN' && !!current.enquired_at))
+
   function dial() {
     if (!current) return
     setCount(null); setDialledAt(Date.now())
@@ -52,7 +57,7 @@ export default function DialerClient({ user, leads: first, loadError }: { user: 
 
   useEffect(() => {
     if (count === null) return
-    if (count === 0) { dial(); return }
+    if (count === 0) { if (!ownButton) dial(); else setCount(null); return }
     const t = setTimeout(() => setCount(count - 1), 1000)
     return () => clearTimeout(t)
   // dial() reads the lead on screen at the moment the count ends.
@@ -146,7 +151,9 @@ export default function DialerClient({ user, leads: first, loadError }: { user: 
                     <span role="status">Calling in {count}…</span>
                     <button type="button" className="desk-btn" onClick={() => setCount(null)}>Wait</button>
                   </div>
-                ) : <button type="button" className="desk-btn" data-main="true" onClick={dial}>{dialledAt ? 'Call again' : 'Call'} {current.number}</button>}
+                ) : calling && current.market === 'US' ? <BrowserCall key={current.id} leadId={current.id} label={`${dialledAt ? 'Call again' : 'Call'} ${current.number}`} onStart={() => setDialledAt(Date.now())} />
+                  : india && current.market === 'IN' && current.enquired_at ? <IndiaCall key={current.id} leadId={current.id} label={`${dialledAt ? 'Call again' : 'Call'} ${current.number}`} browser={india.browser} onStart={() => setDialledAt(Date.now())} />
+                  : <button type="button" className="desk-btn" data-main="true" onClick={dial}>{dialledAt ? 'Call again' : 'Call'} {current.number}</button>}
                 {current.research?.summary && <p style={{ margin: 0 }}>{current.research.summary}</p>}
                 {current.need && <p style={{ margin: 0 }}><strong>Need:</strong> {current.need}</p>}
                 {current.notes && <p className="desk-muted" style={{ whiteSpace: 'pre-wrap' }}>{current.notes}</p>}

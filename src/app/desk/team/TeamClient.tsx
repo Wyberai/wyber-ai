@@ -4,12 +4,13 @@ import { DeskShell, send } from '@/components/desk/DeskShell'
 import type { DeskUser } from '@/lib/desk/rules'
 import { STAGE_LABEL, type Stage } from '@/lib/crm/stages'
 
-export interface Member { email: string; name: string; role: 'sdr' | 'lead'; active: boolean; away?: boolean; timezone?: string | null; work_start?: number | null; work_end?: number | null }
+export interface Member { email: string; name: string; role: 'sdr' | 'lead'; active: boolean; away?: boolean; timezone?: string | null; work_start?: number | null; work_end?: number | null; phone?: string | null }
 const ZONES = [['', 'Any time'], ['Asia/Dubai', 'Dubai'], ['Asia/Kolkata', 'India'], ['America/New_York', 'US Eastern']] as const
 export interface AssignRow { id: string; name: string; company: string | null; country: string | null; source: string; stage: Stage; owner_email: string | null }
 
 function Hours({ m, busy, save }: { m: Member; busy: boolean; save: (body: Partial<Member>) => void }) {
   const [zone, setZone] = useState(m.timezone ?? '')
+  const [phone, setPhone] = useState(m.phone ?? '')
   const [start, setStart] = useState(m.work_start ?? 9)
   const [end, setEnd] = useState(m.work_end ?? 18)
   const hour = (label: string, value: number, set: (n: number) => void) => (
@@ -22,6 +23,8 @@ function Hours({ m, busy, save }: { m: Member; busy: boolean; save: (body: Parti
       </select>
       {zone && <>{hour('Start hour', start, setStart)} to {hour('End hour', end, setEnd)}</>}
       <button type="button" className="desk-btn" disabled={busy} onClick={() => save({ timezone: zone, work_start: start, work_end: end })}>Save</button>
+      <input className="desk-input" style={{ width: 150 }} inputMode="tel" placeholder="+91 mobile" aria-label={`Indian mobile of ${m.name}`} value={phone} onChange={e => setPhone(e.target.value)} />
+      <button type="button" className="desk-btn" disabled={busy} onClick={() => save({ phone })}>Save number</button>
       <button type="button" className="desk-btn" disabled={busy} onClick={() => save({ away: !m.away })}>{m.away ? 'Back from leave' : 'On leave'}</button>
     </div>
   )

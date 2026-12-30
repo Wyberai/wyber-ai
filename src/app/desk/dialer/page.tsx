@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { getDesk, loadCallStats, loadLeads } from '@/lib/desk/server'
 import DialerClient, { type DialRow } from './DialerClient'
 import NoAccess from '../NoAccess'
+import { callingReady } from '@/lib/desk/twilio'
+import { plivoBrowser, plivoReady } from '@/lib/desk/plivo'
 
 export const metadata: Metadata = { title: 'Dialer — sales desk', robots: { index: false, follow: false } }
 export const dynamic = 'force-dynamic'
@@ -20,5 +22,5 @@ export default async function DeskDialerPage() {
   } catch (e) {
     error = e instanceof Error ? e.message : 'unknown error'
   }
-  return <DialerClient user={user} leads={leads} loadError={error} />
+  return <DialerClient india={plivoReady() ? { browser: plivoBrowser() } : null} calling={callingReady()} user={user} leads={leads} loadError={error} />
 }

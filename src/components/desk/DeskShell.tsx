@@ -13,16 +13,18 @@ const NAV = [
   { key: 'queue', href: '/desk/queue', label: 'Call queue', manager: false },
   { key: 'leads', href: '/desk', label: 'Leads', manager: false },
   { key: 'followups', href: '/desk/followups', label: 'Follow-ups', manager: false },
+  { key: 'sequences', href: '/desk/sequences', label: 'Sequences', manager: false },
   { key: 'pipeline', href: '/desk/pipeline', label: 'Pipeline', manager: false },
   { key: 'research', href: '/desk/research', label: 'Lead research', manager: true },
   { key: 'outbound', href: '/desk/outbound', label: 'Outbound emails', manager: true },
   { key: 'upload', href: '/desk/upload', label: 'Upload leads', manager: true },
   { key: 'reports', href: '/desk/reports', label: 'Reports', manager: true },
   { key: 'team', href: '/desk/team', label: 'Team and assignment', manager: true },
+  { key: 'calls', href: '/desk/calls', label: 'Calls and spend', manager: true, admin: true },
 ] as const
 
 export function DeskShell({ user, active, eyebrow, title, actions, children }: {
-  user: DeskUser; active: 'leads' | 'queue' | 'pipeline' | 'team' | 'upload' | 'reports' | 'outbound' | 'research' | 'dialer' | 'followups'; eyebrow: string; title: string; actions?: React.ReactNode; children: React.ReactNode
+  user: DeskUser; active: 'leads' | 'queue' | 'pipeline' | 'team' | 'upload' | 'reports' | 'outbound' | 'research' | 'dialer' | 'followups' | 'sequences' | 'calls'; eyebrow: string; title: string; actions?: React.ReactNode; children: React.ReactNode
 }) {
   const signOut = async () => { await createClient().auth.signOut(); window.location.href = '/desk/login' }
   return (
@@ -30,7 +32,7 @@ export function DeskShell({ user, active, eyebrow, title, actions, children }: {
       <nav className="desk-nav" aria-label="Sales desk">
         <div className="desk-brand"><WyberLogo theme="auto" markSize={26} /></div>
         <div className="desk-eyebrow">Sales desk</div>
-        {NAV.filter(n => !n.manager || user.role !== 'sdr').map(n => (
+        {NAV.filter(n => (!n.manager || user.role !== 'sdr') && (!('admin' in n) || user.role === 'admin')).map(n => (
           <Link key={n.key} className="desk-nav-row" href={n.href} aria-current={active === n.key ? 'page' : undefined}>{n.key === 'leads' && user.role === 'sdr' ? 'My leads' : n.label}</Link>
         ))}
         <div className="desk-me">

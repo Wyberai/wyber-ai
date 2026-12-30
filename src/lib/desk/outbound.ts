@@ -88,9 +88,9 @@ export async function suppress(admin: Admin, lead: DeskLead): Promise<void> {
 
 export type SendResult = { ok: true; message: string } | { ok: false; error: string }
 
-export async function startPlay(admin: Admin, lead: DeskLead & { email_status?: string | null; research?: { icebreaker?: string } | null }, key: string, user: DeskUser): Promise<SendResult> {
+export async function startPlay(admin: Admin, lead: DeskLead & { email_status?: string | null; research?: { icebreaker?: string } | null }, key: string, user: DeskUser, custom?: PlayState): Promise<SendResult> {
   const no = (error: string) => ({ ok: false as const, error })
-  if (!PLAY.has(key)) return no('Unknown email')
+  if (!custom && !PLAY.has(key)) return no('Unknown email')
   if (doNotCall(lead)) return no('This person asked not to be contacted')
   const email = normalizeEmail(lead.email)
   if (!email) return no('There is no email address on this lead')
@@ -99,7 +99,7 @@ export async function startPlay(admin: Admin, lead: DeskLead & { email_status?: 
 
   const ready = await readiness()
   if (ready.problem || !ready.mailbox) return no(ready.problem ?? 'No mailbox')
-  const play = (await loadPlays(admin)).find(p => p.key === key)!
+  const play = custom ?? (await loadPlays(admin)).find(p => p.key === key)!
   if (play.mode === 'off') return no(`"${play.label}" is switched off`)
 
   let status = lead.email_status ?? null
@@ -212,7 +212,9 @@ export async function syncReplies(admin: Admin): Promise<{ read: number; matched
     await admin.from('crm_activities').insert({ contact_id: lead.id, kind: auto ? 'system' : 'email', summary, by: email })
     // A machine answered: their emails carry on and nobody is waiting.
     if (auto) continue
-    const stop = /\b(unsubscribe|remove me|stop emailing|do not (contact|email)|don'?t (contact|email)|not interested)\b/i.test(words)
+    await admin.from('desk_enrollments').update({ status: 'stopped', note: 'They replied' }).eq('contact_id', lead.id).eq('status', 'active')
+    // Asking to stop, or plain anger: either way they are never contacted again.
+    const stop = /\b(unsubscribe|remove me|not interested|leave me alone|stop (emailing|calling|contacting|messaging|texting|spamming)|(do not|don'?t) (contact|email|call|message|text)|(this is|you are) spam(ming)?|report(ing)? you|f+u+c+k)/i.test(words)
     const patch: Record<string, unknown> = { last_touch_at: r.receivedAt, updated_at: new Date().toISOString() }
     if (stop) {
       patch.tags = [...new Set([...(lead.tags ?? []), 'do-not-contact'])]
