@@ -62,7 +62,8 @@ export function MySkills() {
       localStorage.setItem(SAVED_KEY, JSON.stringify([...pack.requests].reverse().reduce(withSaved, saved())));
       window.dispatchEvent(new Event('wyber-saved-requests'));
     } catch { /* not kept */ }
-    setStatus(`Added ${pack.skills.length} skills, switched off, and ${pack.requests.length} saved requests. Read each skill, then switch it on.`);
+    const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    setStatus(`Added ${count(pack.skills.length, 'skill')} and ${count(pack.requests.length, 'saved request')}.${pack.skills.length ? ' Skills arrive switched off: read each, then switch it on.' : ''}`);
     void load();
   };
 
