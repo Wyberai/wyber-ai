@@ -3991,9 +3991,12 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       </div>
 
       {searching && <ChatSearch messages={messages} onClose={() => setSearching(false)} />}
-      {!isFirstBuild && resolvedProjectId && <DraftBar projectId={resolvedProjectId} busy={isGenerating} />}
+      {/* Side by side, so that on a phone these bars do not push the conversation off the screen. */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', flexShrink: 0 }}>
+        {!isFirstBuild && resolvedProjectId && <DraftBar projectId={resolvedProjectId} busy={isGenerating} />}
+        {SIDE_COPIES_ON && !isFirstBuild && resolvedProjectId && <SideCopyBar projectId={resolvedProjectId} busy={isGenerating} />}
+      </div>
       {PRESENCE_ON && resolvedProjectId && <AlsoHere projectId={resolvedProjectId} />}
-      {SIDE_COPIES_ON && !isFirstBuild && resolvedProjectId && <SideCopyBar projectId={resolvedProjectId} busy={isGenerating} />}
 
       {/* Storage banner moved to PreviewPanel as platform chrome */}
 
@@ -4822,10 +4825,12 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           {registerPhotoOffered() && !hasGeneratedFiles && (
             <ErrorBoundary fallbackMessage="Starting from a register is unavailable right now."><RegisterStart /></ErrorBoundary>
           )}
-          {ASKED_CHECK_ON && <AskedCheck onFix={setInput} />}
-          {MUST_KEEP_ON && <MustKeep onFix={setInput} />}
-          <DoneAlert />
-          <SavedRequests asked={messages.filter(m => m.role === 'user').map(m => m.content)} onPick={text => setInput(prev => prev ? `${prev}\n${text}` : text)} />
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+            {ASKED_CHECK_ON && <AskedCheck onFix={setInput} />}
+            {MUST_KEEP_ON && <MustKeep onFix={setInput} />}
+            <DoneAlert />
+            <SavedRequests asked={messages.filter(m => m.role === 'user').map(m => m.content)} onPick={text => setInput(prev => prev ? `${prev}\n${text}` : text)} />
+          </div>
           {queued.map((text, i) => (
             <div key={`${i}:${text}`} style={{ display:'flex', alignItems:'flex-start', gap:8, margin:'8px 10px 0', padding:'6px 10px', borderRadius:8, background:'var(--bg-overlay)', border:'1px solid var(--ide-border)', fontSize: 12, color:'var(--ide-text2)' }}>
               <span style={{ flexShrink:0, color:'var(--accent)', fontWeight:600 }}>{i === 0 ? t('queueNext') : t('queueThen').replace('{n}', String(i + 1))}</span>

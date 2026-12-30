@@ -57,7 +57,7 @@ export function SideCopyBar({ projectId, busy }: { projectId: string; busy: bool
   const button = { padding: '3px 10px', borderRadius: 6, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text2)', cursor: 'pointer', fontSize: 12, fontWeight: 600 } as const
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '5px 10px', borderBottom: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text3)', flexShrink: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '5px 10px', borderBottom: '1px solid var(--ide-border)', flex: '1 1 auto', fontSize: 12, color: 'var(--ide-text3)', flexShrink: 0 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
         {info ? (
           <>

@@ -53,15 +53,15 @@ export function BusinessDocs() {
       <button type="button" className="btn btn-ghost" onClick={ads} style={style}>↓ Google ad text (spreadsheet)</button>
       <button type="button" className="btn btn-ghost" aria-expanded={!!quote} onClick={startQuote} style={style}>Make a quotation</button>
       {quote && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 220, overflowY: 'auto' }}>
-          <input aria-label="Customer name" placeholder="Customer name (optional)" maxLength={80} value={quote.customer} onChange={e => setQuote({ ...quote, customer: e.target.value })} style={box} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 260, overflowY: 'auto', flexShrink: 0 }}>
+          <input aria-label="Customer name" placeholder="Customer name (optional)" maxLength={80} value={quote.customer} onChange={e => setQuote({ ...quote, customer: e.target.value })} style={{ ...box, flexShrink: 0 }} />
           {quote.items.map((item, i) => (
             <label key={item.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 12, color: 'var(--ide-text2)' }}>
               <span style={{ minWidth: 0 }}>{item.name} · {item.price}</span>
               <input type="number" min={0} step={1} aria-label={'Quantity of ' + item.name} value={quote.count[i] || ''} onChange={e => setQuote({ ...quote, count: quote.count.map((n, j) => j === i ? Math.max(0, Math.floor(Number(e.target.value) || 0)) : n) })} style={{ ...box, width: 64, flexShrink: 0 }} />
             </label>
           ))}
-          <button type="button" className="btn btn-primary" onClick={printQuote} style={style}>Print the quotation</button>
+          <button type="button" className="btn btn-primary" onClick={printQuote} style={{ ...style, flexShrink: 0, minHeight: 32 }}>Print the quotation</button>
         </div>
       )}
       {note && <div role="status" style={{ fontSize: 12, color: 'var(--ide-text3)' }}>{note}</div>}
