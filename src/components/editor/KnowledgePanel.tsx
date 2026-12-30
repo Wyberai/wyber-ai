@@ -20,6 +20,7 @@ import { useViewMode } from '@/lib/view-mode';
 import { asKnowledgeNote } from '@/lib/mcp-client/note';
 import { withProjectRulesTemplate, hasProjectRulesTemplate } from '@/lib/project-rules-template';
 import { projectDocument } from '@/lib/project-docs';
+import { BusinessDocs } from './BusinessDocs';
 import { AppMapView } from './AppMapView';
 import { TechnologyCard } from '@/components/editor/TechnologyCard';
 
@@ -287,6 +288,7 @@ export function KnowledgePanel({ projectId }: Props) {
           <button type="button" className="btn btn-ghost" onClick={downloadWord} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download it as a Word file</button>
           <button type="button" className="btn btn-ghost" onClick={downloadPdf} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Save it as a PDF</button>
           <button type="button" className="btn btn-ghost" onClick={downloadSlides} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download it as slides</button>
+          {process.env.NEXT_PUBLIC_BUSINESS_DOCS === 'on' && <BusinessDocs />}
           {files['App.tsx'] === undefined && (
             <button type="button" className="btn btn-ghost" onClick={downloadAsNext} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as Next.js (TypeScript)</button>
           )}
