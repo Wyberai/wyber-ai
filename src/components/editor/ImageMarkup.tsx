@@ -2,6 +2,7 @@
 // Draw on an attached picture (a screenshot, a sketch) to show where a change goes. The marked picture replaces the
 // one that will be sent. Nothing leaves the browser here.
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useT } from '@/lib/i18n/useT'
 import { EDITOR_CHATPANEL_STRINGS } from '@/lib/i18n/dict/editor-chatpanel'
 import { fitWithin, MARKUP_MAX_SIDE } from '@/lib/image-markup'
@@ -49,8 +50,9 @@ export function ImageMarkup({ src, onDone }: { src: string; onDone: (dataUrl: st
   const button = { background: 'var(--app-surface)', border: '1px solid var(--ide-border)', borderRadius: 6, color: 'var(--ide-text)', cursor: 'pointer', fontSize: 12, padding: '4px 10px' } as const
 
   if (!open) return <button type="button" style={button} onClick={() => setOpen(true)}>{t('markButton')}</button>
-  return (
-    <div role="dialog" aria-modal="true" aria-label={t('markButton')} style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.75)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 16 }}>
+  // Drawn on the page itself: inside the chat panel the editor's bars would sit on top of it.
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={t('markButton')} style={{ position: 'fixed', inset: 0, zIndex: 2147483000, background: 'rgba(0,0,0,0.75)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 16 }}>
       <div style={{ color: '#fff', fontSize: 13 }}>{t('markHint')}</div>
       <canvas ref={canvas} style={{ maxWidth: '100%', maxHeight: '75vh', touchAction: 'none', cursor: 'crosshair', background: '#fff', borderRadius: 6 }}
         onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); strokes.current.push([at(e)]); setDrawn(strokes.current.length) }}
@@ -60,6 +62,7 @@ export function ImageMarkup({ src, onDone }: { src: string; onDone: (dataUrl: st
         <button type="button" style={button} onClick={() => setOpen(false)}>{t('markCancel')}</button>
         <button type="button" style={button} disabled={!drawn} onClick={() => { const c = canvas.current; if (c) onDone(c.toDataURL('image/jpeg', 0.9)); setOpen(false) }}>{t('markDone')}</button>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
