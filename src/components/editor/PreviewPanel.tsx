@@ -9,6 +9,7 @@ import { useEditorStore } from '@/store/editor'
 import { ScreenCheck, SCREEN_CHECK_ON } from './ScreenCheck'
 import { markIfUnseen, notifyIfUnseen } from '@/lib/done-mark'
 import { Confetti } from '@/components/shared/Confetti'
+import { DemoRecorder } from './DemoRecorder'
 import { sanitizeFiles } from '@/lib/sanitize-files'
 import { repairStringSeams } from '@/lib/string-seam'
 import { isPlaceholderApp } from '@/lib/starter-templates'
@@ -1367,6 +1368,7 @@ Change requested: ${editInstruction.trim()}`
           />
         )}
         {SCREEN_CHECK_ON && <ScreenCheck frame={iframeRef} />}
+        {process.env.NEXT_PUBLIC_DEMO_RECORD === 'on' && <DemoRecorder frame={iframeRef} />}
       </div>
       <style>{`
         @keyframes spin{to{transform:rotate(360deg)}}
