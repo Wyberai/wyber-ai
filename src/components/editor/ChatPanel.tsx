@@ -17,6 +17,7 @@ import { answerOnly, withNothingChangedNote } from '@/lib/chat-only';
 import { ChatSearch } from './ChatSearch';
 import { DraftBar } from './DraftBar';
 import { SavedRequests, saveRequest } from './SavedRequests';
+import { MustKeep } from './MustKeep';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
 import { fetchFreeFirstProject } from '@/lib/offers/holiday';
@@ -476,6 +477,7 @@ type ModelTier = 'fast' | 'default' | 'premium' | 'fable' | 'gpt';
 // pending a working OpenAI key; re-add it here once that's confirmed live.
 
 // The chat is taken off the screen when another panel is opened, so what was waiting is kept here for each project.
+const MUST_KEEP_ON = process.env.NEXT_PUBLIC_MUST_KEEP === 'on';
 const keptAcrossPanels = new Map<string, { queued: string[]; askOnly: boolean }>();
 
 export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: Props) {
@@ -4801,6 +4803,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             <ErrorBoundary fallbackMessage="Starting from a register is unavailable right now."><RegisterStart /></ErrorBoundary>
           )}
           {ASKED_CHECK_ON && <AskedCheck onFix={setInput} />}
+          {MUST_KEEP_ON && <MustKeep onFix={setInput} />}
           <SavedRequests onPick={text => setInput(prev => prev ? `${prev}\n${text}` : text)} />
           {queued.map((text, i) => (
             <div key={`${i}:${text}`} style={{ display:'flex', alignItems:'flex-start', gap:8, margin:'8px 10px 0', padding:'6px 10px', borderRadius:8, background:'var(--bg-overlay)', border:'1px solid var(--ide-border)', fontSize: 12, color:'var(--ide-text2)' }}>
