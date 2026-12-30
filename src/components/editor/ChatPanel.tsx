@@ -16,6 +16,7 @@ import { AskCard } from './AskCard';
 import { answerOnly, withNothingChangedNote } from '@/lib/chat-only';
 import { ChatSearch } from './ChatSearch';
 import { DraftBar } from './DraftBar';
+import { SideCopyBar } from './SideCopyBar';
 import { SavedRequests, saveRequest } from './SavedRequests';
 import { MustKeep } from './MustKeep';
 import { DoneAlert } from './DoneAlert';
@@ -479,6 +480,7 @@ type ModelTier = 'fast' | 'default' | 'premium' | 'fable' | 'gpt';
 
 // The chat is taken off the screen when another panel is opened, so what was waiting is kept here for each project.
 const MUST_KEEP_ON = process.env.NEXT_PUBLIC_MUST_KEEP === 'on';
+const SIDE_COPIES_ON = process.env.NEXT_PUBLIC_SIDE_COPIES === 'on';
 const keptAcrossPanels = new Map<string, { queued: string[]; askOnly: boolean }>();
 
 export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: Props) {
@@ -3978,6 +3980,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
 
       {searching && <ChatSearch messages={messages} onClose={() => setSearching(false)} />}
       {!isFirstBuild && resolvedProjectId && <DraftBar projectId={resolvedProjectId} busy={isGenerating} />}
+      {SIDE_COPIES_ON && !isFirstBuild && resolvedProjectId && <SideCopyBar projectId={resolvedProjectId} busy={isGenerating} />}
 
       {/* Storage banner moved to PreviewPanel as platform chrome */}
 
