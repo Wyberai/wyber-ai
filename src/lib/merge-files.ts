@@ -18,8 +18,8 @@ function kept(base: string[], other: string[]): Map<number, number> {
   return map
 }
 
-/** The merged text, or null when both sides changed the same lines. */
-export function mergeText(base: string, mine: string, theirs: string): string | null {
+/** The merged text, or null when both sides changed the same lines and no side is preferred for those lines. */
+export function mergeText(base: string, mine: string, theirs: string, prefer?: 'mine' | 'theirs'): string | null {
   if (mine === theirs || theirs === base) return mine
   if (mine === base) return theirs
   const b = base.split('\n'), x = mine.split('\n'), y = theirs.split('\n')
@@ -37,6 +37,7 @@ export function mergeText(base: string, mine: string, theirs: string): string | 
     const meSame = meText === was && me.length === at - i, themSame = themText === was && them.length === at - i
     if (meSame) out.push(...them)
     else if (themSame || (meText === themText && me.length === them.length)) out.push(...me)
+    else if (prefer) out.push(...(prefer === 'mine' ? me : them))
     else return null
     if (!end) out.push(b[at])
     i = at + 1; j = mx + 1; k = ty + 1
@@ -48,7 +49,8 @@ export interface Merge { files: Files; changed: string[]; conflicts: string[] }
 
 /**
  * `base` is the copy as it was made, `original` is the original now, `copy` is the copy now.
- * `takeCopy` lists the clashing files where the person chose the copy's version.
+ * `takeCopy` lists the clashing files where the person chose the copy's version. The choice covers only the lines both
+ * sides changed; everything else either side changed in that file is kept.
  */
 export function mergeProjects(base: Files, original: Files, copy: Files, takeCopy: ReadonlySet<string> = new Set()): Merge {
   const files: Files = { ...original }
@@ -59,8 +61,15 @@ export function mergeProjects(base: Files, original: Files, copy: Files, takeCop
     let next: string | undefined = now
     if (here !== was) {
       const merged = was !== undefined && here !== undefined && now !== undefined ? mergeText(was, here, now) : null
-      if (merged === null) { conflicts.push(path); if (!takeCopy.has(path)) continue }
-      else next = merged
+      if (merged !== null) next = merged
+      else {
+        conflicts.push(path)
+        const chosen = takeCopy.has(path)
+        const lines = was !== undefined && here !== undefined && now !== undefined ? mergeText(was, here, now, chosen ? 'theirs' : 'mine') : null
+        // A file removed or added on one side, or too large to compare, can only be taken whole.
+        if (lines !== null) next = lines
+        else if (!chosen) continue
+      }
     }
     if (next === undefined) delete files[path]; else files[path] = next
     if (files[path] !== here) changed.push(path)

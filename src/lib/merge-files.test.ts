@@ -28,6 +28,15 @@ describe('merging a side copy', () => {
     expect(mergeProjects(...args, new Set(['x']))).toMatchObject({ files: { x: '3' }, changed: ['x'] })
   })
 
+  it('applies the choice to the clashing lines only, keeping the other edits of both sides', () => {
+    const args = [{ x: base }, { x: 'a\nHERE\nc\nd\nE' }, { x: 'a\nCOPY\nc\nD\ne' }] as const
+    expect(mergeText(base, 'a\nHERE\nc\nd\nE', 'A\nCOPY\nc\nd\ne')).toBeNull()
+    expect(mergeProjects(...args).files.x).toBe(mergeText(base, args[1].x, args[2].x, 'mine'))
+    const wide = [{ x: 'a\nb\nc\nd\ne\nf\ng' }, { x: 'a\nHERE\nc\nd\ne\nF\ng' }, { x: 'a\nCOPY\nc\nD\ne\nf\ng' }] as const
+    expect(mergeProjects(...wide).files.x).toBe('a\nHERE\nc\nD\ne\nF\ng')
+    expect(mergeProjects(...wide, new Set(['x'])).files.x).toBe('a\nCOPY\nc\nD\ne\nF\ng')
+  })
+
   it('does not delete a file the original has since changed without asking', () => {
     expect(mergeProjects({ x: '1' }, { x: '2' }, {})).toMatchObject({ files: { x: '2' }, conflicts: ['x'] })
   })
