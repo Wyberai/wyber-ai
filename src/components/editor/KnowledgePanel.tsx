@@ -20,6 +20,8 @@ import { useViewMode } from '@/lib/view-mode';
 import { asKnowledgeNote } from '@/lib/mcp-client/note';
 import { withProjectRulesTemplate, hasProjectRulesTemplate } from '@/lib/project-rules-template';
 import { projectDocument } from '@/lib/project-docs';
+import { BusinessDocs } from './BusinessDocs';
+import { AppMapView } from './AppMapView';
 import { TechnologyCard } from '@/components/editor/TechnologyCard';
 
 interface Props {
@@ -77,6 +79,36 @@ export function KnowledgePanel({ projectId }: Props) {
     const url = URL.createObjectURL(new Blob([projectDocument(files, { name, knowledge: localValue })], { type: 'text/markdown' }));
     const link = document.createElement('a');
     link.href = url; link.download = 'PROJECT.md'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const downloadWord = async () => {
+    const name = useEditorStore.getState().project?.name ?? 'Project';
+    const { toDocx } = await import('@/lib/md-docx');
+    const bytes = await toDocx(projectDocument(files, { name, knowledge: localValue }));
+    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+    const link = document.createElement('a');
+    link.href = url; link.download = 'PROJECT.docx'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  // The browser's own print dialog saves it as a PDF, so nothing is uploaded anywhere.
+  const downloadPdf = async () => {
+    const name = useEditorStore.getState().project?.name ?? 'Project';
+    const { toPrintPage } = await import('@/lib/md-print');
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;width:0;height:0;border:0';
+    frame.onload = () => { frame.contentWindow?.focus(); frame.contentWindow?.print(); setTimeout(() => frame.remove(), 60_000); };
+    frame.srcdoc = toPrintPage(projectDocument(files, { name, knowledge: localValue }), name);
+    document.body.appendChild(frame);
+  };
+
+  const downloadSlides = async () => {
+    const name = useEditorStore.getState().project?.name ?? 'Project';
+    const { toSlides } = await import('@/lib/md-print');
+    const url = URL.createObjectURL(new Blob([toSlides(projectDocument(files, { name, knowledge: localValue }), name)], { type: 'text/html' }));
+    const link = document.createElement('a');
+    link.href = url; link.download = 'PROJECT-slides.html'; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
@@ -194,6 +226,8 @@ export function KnowledgePanel({ projectId }: Props) {
         </p>
       </div>
 
+      {Object.keys(files).length > 0 && <AppMapView files={files} />}
+
       {/* Auto-generate */}
       <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--ide-border)', flexShrink: 0 }}>
         <button
@@ -251,6 +285,10 @@ export function KnowledgePanel({ projectId }: Props) {
       {developer && Object.keys(files).length > 0 && (
         <div style={{ flexShrink: 0, padding: '0 14px 10px' }}>
           <button type="button" className="btn btn-ghost" onClick={downloadDocument} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download project document</button>
+          <button type="button" className="btn btn-ghost" onClick={downloadWord} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download it as a Word file</button>
+          <button type="button" className="btn btn-ghost" onClick={downloadPdf} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Save it as a PDF</button>
+          <button type="button" className="btn btn-ghost" onClick={downloadSlides} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download it as slides</button>
+          {process.env.NEXT_PUBLIC_BUSINESS_DOCS === 'on' && <BusinessDocs />}
           {files['App.tsx'] === undefined && (
             <button type="button" className="btn btn-ghost" onClick={downloadAsNext} style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>↓ Download as Next.js (TypeScript)</button>
           )}

@@ -75,6 +75,7 @@ const IGNORED_ERRORS = [
   /Failed to load resource/i,
   /favicon/i,
   /net::ERR_/i,
+  /blocked during the screen check/i, // our own block on writes while the check presses through
 ]
 
 export function isIgnorableError(msg: string): boolean {
@@ -102,7 +103,7 @@ export function evaluateSnapshot(snapshot: ProbeSnapshot | null | undefined, spe
       issues.push({ kind: 'broken-image', view: v.label, detail: `${v.imgBroken} of ${v.imgTotal} images failed to load` })
     }
     if (v.deadLinks > 0) {
-      issues.push({ kind: 'dead-link', view: v.label, detail: `${v.deadLinks} links point to "#" and go nowhere` })
+      issues.push({ kind: 'dead-link', view: v.label, detail: `Links to "#" that go nowhere: ${v.deadLinks}` })
     }
     if (spec.flagPlaceholders && v.placeholderText) {
       issues.push({ kind: 'placeholder-text', view: v.label, detail: `Placeholder copy left in: "${v.placeholderText}"` })
@@ -117,7 +118,9 @@ export function evaluateSnapshot(snapshot: ProbeSnapshot | null | undefined, spe
     })
   }
 
-  return issues
+  // The first screen is usually one the menu also leads to; say its fault once, under its name.
+  const named = new Set(issues.filter(i => i.view !== 'initial').map(i => i.kind + i.detail))
+  return issues.filter(i => i.view !== 'initial' || !named.has(i.kind + i.detail))
 }
 
 const KIND_INSTRUCTION: Record<ProbeIssueKind, string> = {
@@ -142,4 +145,14 @@ export function buildProbeFixPrompt(issues: ProbeIssue[], max = 4): string {
     lines.join('\n') +
     '\nFix only these. Output each changed file as a complete <file> block and do not restructure anything else.'
   )
+}
+
+// Without the numbers in it, so "2 of 9 images" and "3 of 9 images" on one screen are the same fault.
+const faultKey = (i: ProbeIssue) => `${i.kind}|${i.view}|${i.detail.replace(/\d+/g, '#')}`
+
+/** The faults that were not there at the last check, so an old one is not blamed on the latest change. */
+export function newIssues(before: ProbeIssue[] | null, now: ProbeIssue[]): ProbeIssue[] {
+  if (!before) return now
+  const seen = new Set(before.map(faultKey))
+  return now.filter(i => !seen.has(faultKey(i)))
 }

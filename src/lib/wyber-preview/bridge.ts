@@ -28,6 +28,7 @@
 //     { type: 'wyber-text-committed', loc, selector, oldText, newText }
 
 import { WYBER_PAGES_SRC } from './pages'
+import { RISKY } from '@/lib/dev-actions/browser-run'
 
 type FileVal = { content?: string; language?: string } | string
 
@@ -145,6 +146,19 @@ for(var k=layers.length-1;k>=0;k--){var t=layers[k];base={r:t.r*t.a+base.r*(1-t.
 return{bg:'rgb('+Math.round(base.r)+', '+Math.round(base.g)+', '+Math.round(base.b)+')',image:false}}
 function wyberHealth(el){var o={tag:'',fg:null,bg:null,bgImage:false,fontSize:null,bold:false,w:0,h:0,interactive:false,inline:false,name:'',isImg:false,hasAlt:false,inputType:null,inputName:null};try{var cs=getComputedStyle(el),tag=el.tagName.toLowerCase(),r=el.getBoundingClientRect();o.tag=tag;o.fg=cs.color;o.fontSize=parseFloat(cs.fontSize)||null;o.bold=(parseInt(cs.fontWeight,10)||400)>=700;o.w=Math.round(r.width*10)/10;o.h=Math.round(r.height*10)/10;var bd=wyberBackdrop(el);o.bg=bd.bg;o.bgImage=bd.image;var role=el.getAttribute('role')||'';o.interactive=(tag==='a'&&el.hasAttribute('href'))||tag==='button'||tag==='select'||tag==='textarea'||tag==='summary'||(tag==='input'&&el.getAttribute('type')!=='hidden')||role==='button'||role==='link'||role==='checkbox'||role==='tab';o.inline=cs.display==='inline';o.isImg=tag==='img';o.hasAlt=el.hasAttribute('alt');var nm=el.getAttribute('aria-label')||el.getAttribute('title')||'';if(!nm&&el.innerText)nm=el.innerText;if(!nm){var im=el.querySelector&&el.querySelector('img[alt]');if(im)nm=im.getAttribute('alt')||''}o.name=String(nm||'').trim().slice(0,80);if(tag==='input'||tag==='textarea'){o.inputType=(el.getAttribute('type')||'text').toLowerCase();o.inputName=(el.getAttribute('name')||el.getAttribute('id')||el.getAttribute('autocomplete')||'').slice(0,40)}}catch(e){}return o}`
 
+// What the first-build probe may press. It runs on the person's own preview, which can be connected to their real database, so it never
+// presses anything that sounds like it spends, deletes or sends (the server browser check's list), never submits a form, and never follows
+// a mail, phone or outside link. Skipped buttons still count as navigation, so skipping one is not reported as "no navigation".
+// Plain ES5, exported as source so a test can run it on a fake page.
+export const WYBER_PROBE_TARGETS_SRC = `function probeTargets(){var no=new RegExp(${JSON.stringify(RISKY.source)},'i'),sel='nav a,nav button,aside a,aside button,[role="tablist"] [role="tab"],[role="navigation"] a,[role="navigation"] button';var run=[],skipped=0,seen={};try{var nodes=document.querySelectorAll(sel);for(var i=0;i<nodes.length;i++){var n=nodes[i];var t=(n.innerText||n.getAttribute('aria-label')||'').trim();if(!t||seen[t]||n.offsetParent===null)continue;seen[t]=1;var said=t+' '+(n.getAttribute('aria-label')||'')+' '+(n.getAttribute('title')||'');var submits=n.form&&n.type==='submit';var leaves=/^(mailto:|tel:|sms:|https?:|\\/\\/)/i.test(n.getAttribute('href')||'');if(no.test(said)||submits||leaves){skipped++;continue}run.push({el:n,label:t.slice(0,30)})}}catch(e){}return{run:run,skipped:skipped}}`
+
+// On a narrow preview the menu is folded away, so the check found no screens to open. This finds the button that unfolds it.
+export const WYBER_PROBE_MENU_SRC = `function probeMenu(){try{var nodes=document.querySelectorAll('header button,nav button');for(var i=0;i<nodes.length;i++){var n=nodes[i];if(n.offsetParent===null||(n.form&&n.type==='submit'))continue;var label=(n.getAttribute('aria-label')||n.getAttribute('title')||n.innerText||'').trim();if(n.getAttribute('aria-expanded')==='true')continue;if(/menu|navigation/i.test(label)||(!label&&n.getAttribute('aria-expanded')==='false'))return n}}catch(e){}return null}`
+
+// Pressing through the screens must not change anything, so while the check runs only reads leave the app. Set up as the page
+// loads, before the app's own script, because a database client keeps the fetch it first saw.
+export const WYBER_PROBE_GUARD_SRC = `function guardWrites(busy){var reads=/^(GET|HEAD|OPTIONS)$/i,why='blocked during the screen check';try{var f=window.fetch;if(f)window.fetch=function(input,init){var m=(init&&init.method)||(input&&input.method)||'GET';if(busy()&&!reads.test(m))return Promise.reject(new TypeError(why));return f.apply(this,arguments)}}catch(e){}try{var p=window.XMLHttpRequest&&window.XMLHttpRequest.prototype;if(p){var o=p.open,s=p.send;p.open=function(m){this.__wm=m;return o.apply(this,arguments)};p.send=function(){if(busy()&&!reads.test(this.__wm||'GET'))throw new Error(why);return s.apply(this,arguments)}}}catch(e){}try{var n=window.navigator;if(n&&n.sendBeacon){var b=n.sendBeacon;n.sendBeacon=function(){return busy()?false:b.apply(n,arguments)}}}catch(e){}}`
+
 export const WYBER_BRIDGE_SNIPPET = `/* wyber-select-bridge */(function(){
 ${WYBER_OWN_TEXT_SRC}
 ${WYBER_HEALTH_SRC}
@@ -191,13 +205,21 @@ function setScheme(mode){try{var dark=mode==='dark',root=document.documentElemen
 function walk(rules,dark){for(var j=0;j<rules.length;j++){var r=rules[j];if(r.type===4&&r.media){var mt=r.media.mediaText||'';if(/prefers-color-scheme:\\s*dark/.test(mt)){if(!r.__wm)r.__wm=mt;r.media.mediaText=dark?'all':'not all'}else if(/prefers-color-scheme:\\s*light/.test(mt)){if(!r.__wm)r.__wm=mt;r.media.mediaText=dark?'not all':'all'}}if(r.cssRules&&r.type!==4)walk(r.cssRules,dark)}}
 /* first-build probe: read-mostly walk of the nav; only runs when asked */
 var probeErrs=[],probing=false;
+${WYBER_PROBE_GUARD_SRC}
+guardWrites(function(){return probing});
 try{window.addEventListener('error',function(ev){try{probeErrs.push(String(ev&&ev.message||'error').slice(0,300))}catch(x){}});
 var ce0=console.error;console.error=function(){try{probeErrs.push(Array.prototype.slice.call(arguments).map(String).join(' ').slice(0,300))}catch(x){}return ce0.apply(console,arguments)}}catch(e){}
 function probeView(label){var root=document.getElementById('root');var txt=root?(root.innerText||''):'';var ov=document.getElementById('wyber-error');var imgs=document.images,bad=0,i;for(i=0;i<imgs.length;i++){if(imgs[i].complete&&imgs[i].naturalWidth===0&&imgs[i].getAttribute('src'))bad++}var ph=txt.match(/coming soon|lorem ipsum|TODO:|placeholder text/i);return{label:label,textLength:txt.trim().length,errorOverlay:!!(ov&&ov.style.display==='block'),imgTotal:imgs.length,imgBroken:bad,deadLinks:document.querySelectorAll('a[href="#"]').length,placeholderText:ph?ph[0]:null,errors:probeErrs.splice(0,5)}}
-function probeTargets(){var sel='nav a,nav button,aside a,aside button,[role="tablist"] [role="tab"],[role="navigation"] a,[role="navigation"] button';var all=[],seen={};try{var nodes=document.querySelectorAll(sel);for(var i=0;i<nodes.length;i++){var n=nodes[i];var t=(n.innerText||n.getAttribute('aria-label')||'').trim();if(!t||seen[t]||n.offsetParent===null)continue;if(/delete|remove|log ?out|sign ?out|reset|clear/i.test(t))continue;seen[t]=1;all.push({el:n,label:t.slice(0,30)})}}catch(e){}return all}
-function runProbe(id){if(probing)return;probing=true;var views=[],targets=probeTargets(),all=targets.length,run=targets.slice(0,8),k=0;function finish(){try{if(run[0])run[0].el.click()}catch(e){}probing=false;try{window.parent.postMessage({type:'wyber-probe-result',id:id,snapshot:{views:views,navFound:all,navVisited:run.length}},'*')}catch(e){}}
+${WYBER_PROBE_TARGETS_SRC}
+${WYBER_PROBE_MENU_SRC}
+function runProbe(id){if(probing)return;probing=true;var menu=probeTargets().run.length?null:probeMenu();if(!menu)return probeScreens(id);try{menu.click()}catch(e){}setTimeout(function(){probeScreens(id)},450)}
+function probeScreens(id){var back=false,views=[],found=probeTargets(),targets=found.run,all=targets.length+found.skipped,run=targets.slice(0,8),k=0;function finish(){if(!run[0]||back){return done()}back=true;reach(run[0],function(el){try{el.click()}catch(e){}done()})}
+function done(){probing=false;try{window.parent.postMessage({type:'wyber-probe-result',id:id,snapshot:{views:views,navFound:all,navVisited:run.length}},'*')}catch(e){}}
 try{views.push(probeView('initial'))}catch(e){}
-function next(){if(k>=run.length)return finish();var t=run[k++];try{t.el.click()}catch(e){}setTimeout(function(){try{views.push(probeView(t.label))}catch(e){}next()},450)}
+function press(t,el){try{el.click()}catch(e){}setTimeout(function(){try{views.push(probeView(t.label))}catch(e){}next()},450)}
+// The menu folds away again after each press, so it is reopened and the item found afresh.
+function reach(t,use){var gone=t.el.isConnected===false||t.el.offsetParent===null,menu=gone?probeMenu():null;if(!menu)return use(t.el);try{menu.click()}catch(e){}setTimeout(function(){var same=probeTargets().run.filter(function(x){return x.label===t.label})[0];use(same?same.el:t.el)},450)}
+function next(){if(k>=run.length)return finish();var t=run[k++];reach(t,function(el){press(t,el)})}
 next()}
 window.addEventListener('message',function(e){var d=e.data;if(!d||typeof d!=='object')return;try{
 if(d.type==='wyber-probe')runProbe(d.id);

@@ -8,6 +8,7 @@ const NAMED: Record<string, string> = {
   'free-pass': 'Free check of your build',
   'free-pass-plan': 'Free planning',
   'free-pass-selfheal': 'Free error fix',
+  'free-pass-ask': 'Question (Ask only)',
   'build-image-gen': 'Pictures for your build',
 }
 

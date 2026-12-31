@@ -6,7 +6,10 @@ import { PREVIEW_BAR, isShown } from '@/lib/view-features'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { PagePicker } from './PagePicker'
 import { useEditorStore } from '@/store/editor'
+import { ScreenCheck, SCREEN_CHECK_ON } from './ScreenCheck'
+import { markIfUnseen, notifyIfUnseen } from '@/lib/done-mark'
 import { Confetti } from '@/components/shared/Confetti'
+import { DemoRecorder } from './DemoRecorder'
 import { sanitizeFiles } from '@/lib/sanitize-files'
 import { repairStringSeams } from '@/lib/string-seam'
 import { isPlaceholderApp } from '@/lib/starter-templates'
@@ -30,7 +33,7 @@ import { COMMON_STRINGS } from '@/lib/i18n/dict/common'
 import { DEVICES, DEFAULT_DEVICE_ID, getDevice } from '@/lib/devices'
 import { bundleFiles, generateHTML } from '@/lib/wyber-preview/engine'
 import { WYBER_GAME_SRC } from '@/lib/build-game'
-import { EDITOR_PREVIEW_SANDBOX, sandboxPreviewHtml, usePreviewStorageBridge } from '@/lib/preview-sandbox'
+import { EDITOR_PREVIEW_SANDBOX, sandboxPreviewHtml, usePreviewStorageBridge, isFromFrame } from '@/lib/preview-sandbox'
 import { evaluateSnapshot, buildProbeFixPrompt, getProbeSpec } from '@/lib/verification/probe'
 import { requestProbe, BUILD_PROBE_ENABLED } from '@/lib/verification/run-probe'
 
@@ -93,6 +96,7 @@ export function PreviewPanel() {
   const tc = useT(COMMON_STRINGS)
   const messages = MESSAGE_KEYS.map(k => t(k))
   const iframeRef = useRef<HTMLIFrameElement>(null)
+  useEffect(() => useEditorStore.subscribe((now, before) => { if (before.isGenerating && !now.isGenerating) { markIfUnseen(document); notifyIfUnseen(document, typeof Notification === 'undefined' ? undefined : Notification) } }), [])
   const previewWindow = useCallback(() => iframeRef.current?.contentWindow, [])
   usePreviewStorageBridge(() => iframeRef.current, project?.id)
   const [html, setHtml] = useState<string | null>(null)
@@ -429,6 +433,7 @@ export function PreviewPanel() {
   // Listen for messages from the preview iframe (element selection + runtime errors)
   useEffect(() => {
     const handler = (e: MessageEvent) => {
+      if (!isFromFrame(e, iframeRef.current)) return
       if (!e.data || typeof e.data !== 'object') return
       if (e.data.type === 'wyber-element-selected') {
         const picked = {
@@ -457,23 +462,6 @@ export function PreviewPanel() {
       if (e.data.type === 'wyber-selected-rect') setSelRect(e.data.rect || null)
       if (e.data.type === 'wyber-escape') setSelectedEl(null)
       if (e.data.type === 'wyber-colors') setColorSample(e.data.sample || null)
-      // In-preview inline text edit committed (bridge's contentEditable path).
-      // Fresh state via getState() — this handler's closure would otherwise
-      // hold stale files.
-      if (e.data.type === 'wyber-text-committed' && typeof e.data.newText === 'string' && e.data.oldText) {
-        const st = useEditorStore.getState()
-        // Same guard as Set text: only an element that is the one the loc points to, and not repeated.
-        const guarded = e.data.locIsSelf === false || (typeof e.data.locCount === 'number' && e.data.locCount > 1)
-        const r = guarded ? { ok: false as const, files: st.files, reason: 'ambiguous' as const } : applyTextEdit(st.files, e.data.loc, e.data.oldText, e.data.newText)
-        if (r.ok) {
-          st.setFiles(r.files as typeof st.files)
-          if (st.project?.id) {
-            void persistProjectFiles(st.project.id, r.files, (st.project as { userId?: string }).userId)
-            const entry = entryFromFiles(st.files as Record<string, never>, r.files as Record<string, never>, { kind: 'text', label: describeTextEdit(String(e.data.tag || ''), String(e.data.oldText), e.data.newText), live: e.data.selector ? { selector: String(e.data.selector), text: String(e.data.oldText) } : undefined })
-            if (entry) useVisualEditLog.getState().add(st.project.id, entry)
-          }
-        }
-      }
       // Capture runtime errors from inside the iframe. Only errors within a
       // grace window after load count as build-breaking (startup crashes /
       // white screens). Errors thrown later — e.g. the user clicks a button
@@ -1379,6 +1367,8 @@ Change requested: ${editInstruction.trim()}`
             style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, margin: '0 auto', width: frameWidth === null ? '100%' : frameWidth, maxWidth: '100%', height: '100%', border: 'none', display: html && (!error || (healFailed && revertedToGood)) ? 'block' : 'none', background: 'var(--app-bg)', boxShadow: frameWidth === null ? 'none' : '0 0 0 1px rgba(255,255,255,0.1), 0 18px 60px rgba(0,0,0,0.5)', pointerEvents: dragging ? 'none' : 'auto' }}
           />
         )}
+        {SCREEN_CHECK_ON && <ScreenCheck frame={iframeRef} />}
+        {process.env.NEXT_PUBLIC_DEMO_RECORD === 'on' && <DemoRecorder frame={iframeRef} />}
       </div>
       <style>{`
         @keyframes spin{to{transform:rotate(360deg)}}

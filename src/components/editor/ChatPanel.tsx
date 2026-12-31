@@ -11,6 +11,17 @@ import { compactProgress } from '@/lib/progress-lines';
 import { useViewMode } from '@/lib/view-mode';
 import { PLAIN_CHAT_KEYS } from '@/lib/plain-words';
 import { explainableNoChange } from '@/lib/no-change-reply';
+import { ASK_LANG, parseAskBlockBody } from '@/lib/builder-tools/ask';
+import { AskCard } from './AskCard';
+import { answerOnly, withNothingChangedNote } from '@/lib/chat-only';
+import { ChatSearch } from './ChatSearch';
+import { DraftBar } from './DraftBar';
+import { SideCopyBar } from './SideCopyBar';
+import { SavedRequests, saveRequest } from './SavedRequests';
+import { MustKeep } from './MustKeep';
+import { DoneAlert } from './DoneAlert';
+import { AlsoHere } from './AlsoHere';
+import { ImageMarkup } from './ImageMarkup';
 import { repairStringSeams } from '@/lib/string-seam'
 import { creditCost, type ActionType } from '@/lib/credits';
 import { fetchFreeFirstProject } from '@/lib/offers/holiday';
@@ -25,6 +36,7 @@ import { useEditorStore } from '@/store/editor';
 import { useRef, useEffect, useState, useCallback, memo, useMemo, type ReactNode } from 'react';
 import { shouldOfferDatabase } from '@/lib/data-mode';
 import { AutoCheckBanner } from './AutoCheckBanner';
+import { AskedCheck, ASKED_CHECK_ON } from './AskedCheck';
 import { redactSecrets, isSecretFileName, HIDDEN_KEY_NOTICE } from '@/lib/redact-secrets';
 import { riskMessage, sqlRisks, backupFirstSql, type SqlRisk } from '@/lib/sql-safety';
 import { mergeSchemaFile, SCHEMA_PATH } from '@/lib/schema-file';
@@ -36,6 +48,8 @@ import { getSkeletonForType } from '@/lib/skeletons';
 import { detectDeps, detectDepsInCode, detectRegulated, RegulatedDomain } from '@/lib/detect-deps';
 import { classifyIntent } from '@/lib/intent';
 import { windowedHistory } from '@/lib/chat-history-window';
+import { pickSnapshot, rewindLabel, type SnapshotRow } from '@/lib/rewind';
+import { restoreVersion } from '@/lib/restore-version';
 import { assessDesignFreshness } from '@/lib/design-quality-check';
 import { extractAgentEvents, deriveAgentLanes, stripAgentEvents, type AgentEvent } from '@/lib/agents/events';
 // Disable agent team completely for simple per-file generation
@@ -385,9 +399,17 @@ const markdownComponents: Components = {
     // and corrupt copied code, so join('') explicitly.
     const raw = props?.children;
     const codeText = (Array.isArray(raw) ? raw.join('') : String(raw ?? '')).replace(/\n$/, '');
+    const ask = match?.[1] === ASK_LANG ? parseAskBlockBody(codeText) : null;
+    if (ask) return <AskCard ask={ask} />;
     return <CodeBlock lang={match?.[1] || ''} code={codeText} />;
   },
 };
+
+// Follow-ups typed while a build runs: each is run on its own, in order. Past the limit, extra lines join the last one.
+const MAX_QUEUED = 10;
+function addToQueue(queue: string[], text: string): string[] {
+  return queue.length < MAX_QUEUED ? [...queue, text] : [...queue.slice(0, -1), `${queue[queue.length - 1]}\n${text}`];
+}
 
 function renderMessage(text: string) {
   // <thinking>/<file>/<edit>/[progress:...] are this app's own custom protocol,
@@ -458,6 +480,14 @@ type ModelTier = 'fast' | 'default' | 'premium' | 'fable' | 'gpt';
 // from the picker (not deleted — MODEL_IDS.gpt/openai-coding.ts stay intact)
 // pending a working OpenAI key; re-add it here once that's confirmed live.
 
+// The chat is taken off the screen when another panel is opened, so what was waiting is kept here for each project.
+const MUST_KEEP_ON = process.env.NEXT_PUBLIC_MUST_KEEP === 'on';
+const SIDE_COPIES_ON = process.env.NEXT_PUBLIC_SIDE_COPIES === 'on';
+const IMAGE_MARKUP_ON = process.env.NEXT_PUBLIC_IMAGE_MARKUP === 'on';
+const PRESENCE_ON = process.env.NEXT_PUBLIC_PRESENCE === 'on';
+const SEND_NOW_ON = process.env.NEXT_PUBLIC_SEND_NOW === 'on';
+const keptAcrossPanels = new Map<string, { queued: string[]; askOnly: boolean }>();
+
 export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: Props) {
   const {
     messages, isGenerating, addMessage, updateMessage, setMessages,
@@ -478,8 +508,9 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
 
   const [input, setInput] = useState('');
   // A message typed while a build/edit is running; sent once it finishes.
-  const [queuedMsg, setQueuedMsg] = useState<string | null>(null);
+  const [queued, setQueued] = useState<string[]>(() => keptAcrossPanels.get(projectId ?? '')?.queued ?? []);
   const autoSendQueuedRef = useRef<string | null>(null);
+  const draftRef = useRef('');
   // The last message the box sent, so an identical one cannot go out twice within a few seconds.
   const lastSendRef = useRef<LastSend | null>(null);
   // Agency mode "Fix with AI": the Clients page leaves a drafted prompt for this project. It fills the box so you can
@@ -688,6 +719,12 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
       .catch(() => {});
   }, []);
   const [planMode, setPlanMode] = useState(false);
+  // "Ask only": answers, never changes the app. Read through a ref so a turn uses what was on when it was sent.
+  const [askOnly, setAskOnly] = useState(() => keptAcrossPanels.get(projectId ?? '')?.askOnly ?? false);
+  useEffect(() => { keptAcrossPanels.set(projectId ?? '', { queued, askOnly }); }, [projectId, queued, askOnly]);
+  const askOnlyRef = useRef(false);
+  askOnlyRef.current = askOnly;
+  const [searching, setSearching] = useState(false);
   const [pendingPlan, setPendingPlan] = useState<{ prompt: string; image: AttachedImage | null } | null>(null);
   // First-build advisory offer: on a brand-new project's first message, ask
   // once whether the user wants to see a build plan/roadmap first (reuses the
@@ -962,6 +999,8 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
   // twice (31s apart, same bubble id) — a second caller re-entered the same
   // recovery. Whatever the trigger, a bubble is only ever rescued once.
   const rescuedBubblesRef = useRef<Set<string>>(new Set());
+  // The bubble that last got a real reply with no file change (a question, an explanation, "already there"): it finished, it did not fail.
+  const answeredBubbleRef = useRef<string | null>(null);
   const failBuildAfterDrop = useCallback(async (chainId: string, userMsg: string) => {
     if (rescuedBubblesRef.current.has(chainId)) return;
     rescuedBubblesRef.current.add(chainId);
@@ -1499,8 +1538,10 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
       track('first_generation_started', { has_image: !!img });
     }
 
+    const askOnlyTurn = askOnlyRef.current && !opts?.silent && !opts?.stage && !opts?.continuation;
+
     // Snapshot current files for undo BEFORE generation
-    if (Object.keys(files ?? {}).length > 0) pushCheckpoint((opts?.displayContent ?? userMsg).slice(0, 40) || 'Before edit');
+    if (!askOnlyTurn && Object.keys(files ?? {}).length > 0) pushCheckpoint((opts?.displayContent ?? userMsg).slice(0, 40) || 'Before edit');
 
     // Also persist this checkpoint to project_snapshots — the in-memory
     // checkpoint stack above is capped at 20 and gone on refresh/tab-close,
@@ -1509,12 +1550,14 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     // that same restore list — no new schema, no new UI. Skipped for silent
     // self-heal reruns, staged sub-passes, and continuations: those aren't
     // turn boundaries a user would want to roll back to individually.
-    if (Object.keys(files ?? {}).length > 0 && resolvedProjectId && !opts?.silent && !opts?.continuation && !opts?.stage && !opts?.preserveAgentTurn) {
+    if (!askOnlyTurn && Object.keys(files ?? {}).length > 0 && resolvedProjectId && !opts?.silent && !opts?.continuation && !opts?.stage
+        // A larger edit runs through the planner, which hands over with preserveAgentTurn: that is still one turn to go back from.
+        && (!opts?.preserveAgentTurn || (!!opts.finalPass && !!opts.sharedBubbleId && hasGeneratedFiles))) {
       const filesPayload = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, (v as any).content ?? v]));
       fetch('/api/snapshots', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ project_id: resolvedProjectId, label: `Before: ${(opts?.displayContent ?? userMsg).slice(0, 40) || 'edit'}`, files: filesPayload }),
+        body: JSON.stringify({ project_id: resolvedProjectId, label: rewindLabel(opts?.displayContent ?? userMsg), files: filesPayload }),
       }).catch(() => {});
     }
 
@@ -1529,7 +1572,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
     // care about money.
     const isSelfHeal = !!opts?.silent;
     const freeSelfHeal = isSelfHeal && (!!opts?.qaFix || totalRepairPassesRef.current <= FREE_REPAIR_PASSES);
-    if (!freeSelfHeal) consumeCredit();
+    if (!freeSelfHeal && !askOnlyTurn) consumeCredit();
     // displayContent lets a caller send a large/technical userMsg to the model
     // (e.g. an approved plan's full spec) while showing something clean and
     // readable as the user's own chat bubble — same distinction Claude.ai
@@ -1574,6 +1617,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
       // "Building…" pill, the double-send guard, and the preview's rebuild-on-
       // finish. It was left permanently false when the staged-build path was
       // removed, so builds were unstoppable and showed no timer.
+      useEditorStore.setState({ answeringOnly: askOnlyTurn });
       setIsGenerating(true);
     }
     clearStreamingContent();
@@ -1698,7 +1742,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
     // would fire the completeness check against an isFirstBuild:false plan and
     // generate spurious "5 parts still unfinished" messages. Real file context
     // is always >200 chars; a lone placeholder stub never is.
-    const isEditCompletenessEligible = !opts?.silent && !opts?.continuation && !opts?.stage
+    const isEditCompletenessEligible = !askOnlyTurn && !opts?.silent && !opts?.continuation && !opts?.stage
       && !opts?.preserveAgentTurn && fileContext.length > 200;
     const editPlanPromise: Promise<PlannedFile[]> | null = isEditCompletenessEligible
       ? fetch('/api/generate', {
@@ -1726,7 +1770,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
     // builds (the plan pass can't see an image), which used to mean these
     // builds got zero completeness coverage. They can't be staged, but they
     // can still get this post-hoc diff-and-repair pass.
-    const isNewBuildCompletenessEligible = (!!opts?.preserveAgentTurn || isFirstBuild) && !opts?.silent && !opts?.continuation && !opts?.stage;
+    const isNewBuildCompletenessEligible = !askOnlyTurn && (!!opts?.preserveAgentTurn || isFirstBuild) && !opts?.silent && !opts?.continuation && !opts?.stage;
     const newBuildPlanPromise: Promise<PlannedFile[]> | null = isNewBuildCompletenessEligible
       ? (opts?.knownPlan && opts.knownPlan.length > 0
           ? Promise.resolve(opts.knownPlan)
@@ -1820,6 +1864,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
           framework, fileContext, history, knowledge: knowledgeStr,
           userId: resolvedUserId, projectId: resolvedProjectId,
           projectType, selfHeal: freeSelfHeal,
+          chatOnly: askOnlyTurn || undefined,
           // Which stack the project is on (lib/web-stack); ALIVE_PROMPT applies only to the new one.
           webStack: isStack2(useEditorStore.getState().files) ? 2 : undefined,
           // An app that is not about records keeps its own rules on later edits (lib/open-shape.ts).
@@ -1878,6 +1923,11 @@ const storeProjectId = useEditorStore.getState().project?.id;
         // the server's real reason ("costs 80 and you have 60") never reached
         // the user. Parse first, throw after.
         const errText = await res.text();
+        if (res.status === 429) {
+          let said = '';
+          try { said = String(JSON.parse(errText).error ?? ''); } catch { /* non-JSON body */ }
+          throw new Error(said || errText);
+        }
         if (res.status === 402) {
           let errJson: { error?: string; code?: string } = {};
           try { errJson = JSON.parse(errText); } catch { /* non-JSON body */ }
@@ -1906,7 +1956,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
       // of letting the app silently build with no working database.
       const supabaseStatus = res.headers.get('X-Supabase-Status');
       const generationTruncated = res.headers.get('X-Generation-Truncated') === '1';
-      if (creditsUsed) setLastCreditCost(parseInt(creditsUsed));
+      if (creditsUsed && !askOnlyTurn) setLastCreditCost(parseInt(creditsUsed));
       if (creditsUsed) turnCreditsRef.current += parseInt(creditsUsed) || 0;
       if (modelUsed) setLastModel(modelUsed);
 
@@ -2036,6 +2086,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
       } finally {
         if (idleTimer) clearTimeout(idleTimer);
       }
+      if (askOnlyTurn) full = answerOnly(full);
       const { files: newFiles, chatText } = parseGenerationOutput(full);
       const editBlocks = parseEditBlocks(full);
       // Fold this pass's agent events into the turn's accumulated list so they
@@ -2544,6 +2595,17 @@ const storeProjectId = useEditorStore.getState().project?.id;
       const editOutcome = classifyEditTurn({ editBlockCount: editBlocks.length, newFileCount: newFiles.length, changedPathCount: changedByEdits, failedPathCount: failedPaths.length });
       const hasRealChange = editOutcome === 'applied' || editOutcome === 'unmatched';
       if (!hasRealChange) {
+        // An Ask only answer is the reply itself, however short: never retried and never shown as a failure.
+        const answer = askOnlyTurn ? stripInternalMarkers(stripAgentEvents(full)).replace(/<\/?(reasoning|thinking)>[\s\S]*?<\/(reasoning|thinking)>/g, '').trim() : '';
+        if (answer) {
+          // Said by the app, not left to the model: the person, and later turns, must be able to see nothing was done.
+          const shown = withNothingChangedNote(t('askOnlyNote'), answer);
+          answeredBubbleRef.current = assistantId;
+          updateMessage(assistantId, { content: shown, status: 'done' });
+          persistMessage('assistant', shown);
+          setLiveReasoning('');
+          return false;
+        }
         // An internal pass the orchestrator is about to silently retry (see
         // the fill-batch loop's quietRetryEligible on its first attempt only)
         // shouldn't show the user a scary "nothing changed"/error bubble for
@@ -2558,6 +2620,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
           const explained = (fileCut || editCut || emittedNothing) ? null : explainableNoChange(full);
           // The edit matched but left the page as it was: the thing is already there. Say so plainly.
           if (editOutcome === 'already-there') {
+            answeredBubbleRef.current = assistantId;
             updateMessage(assistantId, { content: ALREADY_THERE_MSG, status: 'done' });
             persistMessage('assistant', ALREADY_THERE_MSG);
             setLiveReasoning('');
@@ -2580,6 +2643,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
             : emittedNothing
             ? t('emptyResponseMsg')
             : explained ?? t('nothingChangedMsg');
+          if (explained) answeredBubbleRef.current = assistantId;
           updateMessage(assistantId, { content: errMsg, status: (fileCut || editCut) ? 'done' : (explained ? 'done' : 'error'), retryPrompt: explained ? undefined : userMsg, retryLane: 'build' });
           persistMessage('assistant', errMsg);
         } else if (isVisible && (opts?.quietRetryEligible || opts?.qaFix)) {
@@ -2840,6 +2904,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
     // once the plan pass returns, or updated to the chain bubble for the full build.
     const chainId = uid();
     addMessage({ id: chainId, role: 'assistant', content: '✦ Planning your build...', timestamp: Date.now(), status: 'streaming' });
+    useEditorStore.setState({ answeringOnly: false });
     setIsGenerating(true);
     lastActivityRef.current = Date.now();
     // One id for every request in this build's chain (scaffold + its fill
@@ -3149,7 +3214,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           : t('doneCheckPreviewMsg');
         updateMessage(chainId, { content: oneShotSummary, status: 'done', filesChanged: liveFilesOneShot });
         persistMessage('assistant', oneShotSummary, liveFilesOneShot);
-      } else {
+      } else if (answeredBubbleRef.current !== chainId) {
         await failBuildAfterDrop(chainId, userMsg);
       }
       return;
@@ -3574,11 +3639,18 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
   // only make sense for a message freshly typed into the box.
   const dispatchTurn = useCallback(async (content: string, img: AttachedImage | null, hasAttachments = false, paletteId?: string | null) => {
     const isNewBuild = Object.keys(files ?? {}).length === 0;
+    // A new project already holds starter files. Until a real app replaces them, the first brief is a build, not a comment.
+    const st = useEditorStore.getState();
+    const entry = (st.files?.['src/App.tsx'] || st.files?.['App.tsx'] || st.files?.['src/App.jsx']) as { content?: string } | undefined;
+    const nothingBuilt = isNewBuild || !st.hasGeneratedFiles || isPlaceholderApp(entry?.content);
+    // Ask only goes to the builder, which reads the project's files; the help assistant never sees them.
+    // With nothing built there is nothing to read, and it must not start a build either.
+    if (askOnlyRef.current) {
+      if (nothingBuilt) await handleConversational(content, img, true);
+      else await executeGeneration(content, img, {});
+      return;
+    }
     if (!img && !hasAttachments) {
-      // A new project already holds starter files. Until a real app replaces them, the first brief is a build, not a comment.
-      const st = useEditorStore.getState();
-      const entry = (st.files?.['src/App.tsx'] || st.files?.['App.tsx'] || st.files?.['src/App.jsx']) as { content?: string } | undefined;
-      const nothingBuilt = isNewBuild || !st.hasGeneratedFiles || isPlaceholderApp(entry?.content);
       const intent = classifyIntent(content, !nothingBuilt);
       if (intent === 'CHAT' || intent === 'AMBIGUOUS') {
         await handleConversational(content, img, intent === 'CHAT');
@@ -3586,7 +3658,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       }
     }
     await startGeneration(content, img, paletteId, hasAttachments);
-  }, [files, handleConversational, startGeneration]);
+  }, [files, handleConversational, startGeneration, executeGeneration]);
 
   // Everything that runs once the user has settled on "just build it" —
   // regulated-domain notice, pre-gen dep gate, then the intent router. Pulled
@@ -3679,7 +3751,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       const hasAttachments = attachedFiles.length > 0;
       setInput('');
       setAttachedImage(null);
-      if (planMode) {
+      if (planMode && !askOnly) {
         setPendingPlan({ prompt: userMsg, image: img });
         return;
       }
@@ -3700,7 +3772,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       // clicks through, silently stranding the project with no build, no
       // charge, and no visible error (the bug behind most new signups never
       // actually generating anything).
-      if (isFirstBuild && !img && !planOfferShownRef.current && !autoFireRef.current) {
+      if (isFirstBuild && !askOnly && !img && !planOfferShownRef.current && !autoFireRef.current) {
         planOfferShownRef.current = true;
         setPendingPlanOffer({ prompt: userMsg, img, hasAttachments });
         return;
@@ -3712,25 +3784,29 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
     } finally {
       sendingRef.current = false;
     }
-  }, [input, attachedImage, attachedFiles, isGenerating, planMode, isFirstBuild, proceedPastPlanOffer]);
+  }, [input, attachedImage, attachedFiles, isGenerating, planMode, askOnly, isFirstBuild, proceedPastPlanOffer]);
 
   // Flush the queued message once the run finishes. The short settle delay
   // lets a build's own follow-up passes (completeness/continuation) claim
   // isGenerating first, so the queued edit never races them.
   useEffect(() => {
-    if (isGenerating || !queuedMsg) return;
+    if (isGenerating || !queued.length) return;
     const timer = setTimeout(() => {
       if (useEditorStore.getState().isGenerating) return;
-      autoSendQueuedRef.current = queuedMsg;
-      setQueuedMsg(null);
-      setInput(queuedMsg);
+      autoSendQueuedRef.current = queued[0];
+      setQueued(q => q.slice(1));
+      setInput(typing => { draftRef.current = typing; return queued[0]; });
     }, 3000);
     return () => clearTimeout(timer);
-  }, [isGenerating, queuedMsg]);
+  }, [isGenerating, queued]);
   useEffect(() => {
     if (autoSendQueuedRef.current !== null && input === autoSendQueuedRef.current && !isGenerating) {
       autoSendQueuedRef.current = null;
       handleSend();
+      // Sending empties the box; put back what was being typed. If it did not send, both stay.
+      const draft = draftRef.current;
+      draftRef.current = '';
+      if (draft) setInput(now => now ? `${now}\n${draft}` : draft);
     }
   }, [input, isGenerating, handleSend]);
 
@@ -3743,7 +3819,14 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
     abortControllerRef.current?.abort();
     // Stop means stop: hand a queued message back to the box instead of
     // auto-sending it the moment the cancelled run winds down.
-    setQueuedMsg(q => { if (q) setInput(prev => prev ? `${q}\n${prev}` : q); return null; });
+    setQueued(q => { if (q.length) setInput(prev => prev ? `${q.join('\n')}\n${prev}` : q.join('\n')); return []; });
+  }, []);
+
+  // Stop what is running and send this queued message next; the others stay queued behind it.
+  const sendNow = useCallback((index: number) => {
+    userStoppedRef.current = true;
+    abortControllerRef.current?.abort();
+    setQueued(q => index < q.length ? [q[index], ...q.filter((_, j) => j !== index)] : q);
   }, []);
 
   const handleCopyMessage = useCallback((id: string, content: string) => {
@@ -3820,6 +3903,35 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
     await dispatchTurn(newContent, null, false);
   }, [editingMessageId, editingText, isGenerating, messages, setMessages, resolvedProjectId, dispatchTurn]);
 
+  // Code and chat go back together (lib/rewind). The code as it is now is saved first, so the code can be brought back from History.
+  // The message goes back into the box, unsent.
+  const rewindingRef = useRef(false);
+  const handleRewind = useCallback(async (msg: { id: string; content: string; timestamp: number }) => {
+    if (isGenerating || rewindingRef.current || !resolvedProjectId) return;
+    rewindingRef.current = true;
+    const say = (content: string) => addMessage({ id: uid(), role: 'assistant', content, timestamp: Date.now(), status: 'done' });
+    try {
+      const list = await fetch(`/api/snapshots?project_id=${resolvedProjectId}`).then(r => r.json()) as { snapshots?: SnapshotRow[] };
+      const match = pickSnapshot(list.snapshots ?? [], msg);
+      const full = match ? await fetch(`/api/snapshots/${match.id}?project_id=${resolvedProjectId}`).then(r => r.json()) as { snapshot?: { files?: Record<string, string> } } : null;
+      if (!full?.snapshot?.files) { say(t('rewindNoVersion')); return; }
+      if (!window.confirm(t('rewindConfirm'))) return;
+      const current = Object.fromEntries(Object.entries(useEditorStore.getState().files ?? {}).map(([p, v]) => [p, (v as { content?: string }).content ?? '']));
+      const saved = await fetch('/api/snapshots', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project_id: resolvedProjectId, label: 'Before rewind', files: current }) });
+      if (!saved.ok) { say(t('rewindSaveFailed')); return; }
+      if (!(await restoreVersion(resolvedProjectId, full.snapshot.files))) { say(t('rewindNotSaved')); return; }
+      const idx = messages.findIndex(m => m.id === msg.id);
+      if (idx === -1) return;
+      setMessages(messages.slice(0, idx));
+      setInput(msg.content);
+      await fetch('/api/projects/messages', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: resolvedProjectId, messageId: msg.id }) }).catch(() => {});
+    } catch {
+      say(t('rewindFailed'));
+    } finally {
+      rewindingRef.current = false;
+    }
+  }, [isGenerating, resolvedProjectId, messages, setMessages, addMessage]);
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -3829,7 +3941,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
       if (isGenerating) {
         const text = input.trim();
         if (!text) return;
-        setQueuedMsg(prev => prev ? `${prev}\n${text}` : text);
+        setQueued(q => addToQueue(q, text));
         setInput('');
         return;
       }
@@ -3864,8 +3976,24 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               {t('undoButton')}
             </button>
           )}
+          {!isFirstBuild && (
+            <button
+              onClick={() => { setAskOnly(v => !v); setPlanMode(false); }}
+              aria-pressed={askOnly}
+              title={t('askOnlyTooltip')}
+              style={{ fontSize: 12, padding:'3px 8px', borderRadius:5, border:`1px solid ${askOnly ? 'var(--accent-dim)' : 'var(--ide-border)'}`, background: askOnly ? 'var(--accent-glow)' : 'transparent', color: askOnly ? 'var(--accent)' : 'var(--ide-text3)', cursor:'pointer', fontWeight:600 }}
+            >
+              {t('askOnlyButton')}
+            </button>
+          )}
           <button
-            onClick={() => setPlanMode(v => !v)}
+            type="button" onClick={() => setSearching(v => !v)} aria-pressed={searching} aria-label={t('chatSearchLabel')} title={t('chatSearchLabel')}
+            style={{ fontSize: 12, padding:'3px 8px', borderRadius:5, border:'1px solid var(--ide-border)', background: searching ? 'var(--accent-glow)' : 'transparent', color:'var(--ide-text3)', cursor:'pointer', fontWeight:600 }}
+          >
+            {t('chatSearchButton')}
+          </button>
+          <button
+            onClick={() => { setPlanMode(v => !v); setAskOnly(false); }}
             title={t('planModeTooltip')}
             style={{ fontSize: 12, padding:'3px 8px', borderRadius:5, border:`1px solid ${planMode ? 'var(--accent-dim)' : 'var(--ide-border)'}`, background: planMode ? 'var(--accent-glow)' : 'transparent', color: planMode ? 'var(--accent)' : 'var(--ide-text3)', cursor:'pointer', fontWeight:600, letterSpacing:'-0.01em', transition:'var(--t)' }}
           >
@@ -3873,6 +4001,14 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           </button>
         </div>
       </div>
+
+      {searching && <ChatSearch messages={messages} onClose={() => setSearching(false)} />}
+      {/* Side by side, so that on a phone these bars do not push the conversation off the screen. */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', flexShrink: 0 }}>
+        {!isFirstBuild && resolvedProjectId && <DraftBar projectId={resolvedProjectId} busy={isGenerating} />}
+        {SIDE_COPIES_ON && !isFirstBuild && resolvedProjectId && <SideCopyBar projectId={resolvedProjectId} busy={isGenerating} />}
+      </div>
+      {PRESENCE_ON && resolvedProjectId && <AlsoHere projectId={resolvedProjectId} />}
 
       {/* Storage banner moved to PreviewPanel as platform chrome */}
 
@@ -4174,6 +4310,16 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                 </div>
               ) : (
                 <div style={{ display:'flex', justifyContent:'flex-end', alignItems:'flex-end', gap:5 }}>
+                  {!isGenerating && !msg.content.startsWith('[Image:') && (
+                    <button onClick={() => handleRewind(msg)} type="button" className="wy-tap" aria-label={t('rewindButton')} title={t('rewindButton')}
+                      style={{ background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', padding:3, borderRadius:5, fontSize:13, lineHeight:1, flexShrink:0 }}>
+                      &#8630;
+                    </button>
+                  )}
+                  {!msg.content.startsWith('[Image:') && (
+                    <button onClick={() => saveRequest(msg.content)} type="button" className="wy-tap" aria-label={t('savedAdd')} title={t('savedAdd')}
+                      style={{ background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', padding:3, borderRadius:5, display:'flex', flexShrink:0, fontSize:13, lineHeight:1 }}>☆</button>
+                  )}
                   {!isGenerating && !msg.content.startsWith('[Image:') && (
                     <button
                       onClick={() => handleStartEdit(msg)} type="button" className="wy-tap" aria-label={t('editRegenerateTooltip')}
@@ -4600,6 +4746,9 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                 <div style={{ fontSize:12, color:'var(--text-primary)', fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{f.name}</div>
                 <div style={{ fontSize: 12, color:'var(--text-muted)' }}>{f.uploading ? t('uploadingLabel') : f.kind === 'image' ? t('imageLabel') : f.kind === 'pdf' ? t('pdfReadLabel') : f.kind === 'text' && /\.xlsx?$/i.test(f.name) ? t('spreadsheetReadLabel') : f.kind === 'text' ? t('docReadLabel') : t('attachedLabel')}</div>
               </div>
+              {IMAGE_MARKUP_ON && f.kind === 'image' && attachedImage?.name === f.name && (
+                <ImageMarkup src={attachedImage.dataUrl} onDone={dataUrl => setAttachedImage({ ...attachedImage, dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' })} />
+              )}
               <button onClick={() => removeAttachedFile(f.localId)} style={{ background:'none', border:'none', color:'var(--text-muted)', cursor:'pointer', fontSize:16, flexShrink:0, lineHeight:1 }}>×</button>
             </div>
           ))}
@@ -4688,16 +4837,23 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           {registerPhotoOffered() && !hasGeneratedFiles && (
             <ErrorBoundary fallbackMessage="Starting from a register is unavailable right now."><RegisterStart /></ErrorBoundary>
           )}
-          {queuedMsg && (
-            <div style={{ display:'flex', alignItems:'flex-start', gap:8, margin:'8px 10px 0', padding:'6px 10px', borderRadius:8, background:'var(--bg-overlay)', border:'1px solid var(--ide-border)', fontSize: 12, color:'var(--ide-text2)' }}>
-              <span style={{ flexShrink:0, color:'var(--accent)', fontWeight:600 }}>Up next</span>
-              <span style={{ flex:1, minWidth:0, whiteSpace:'pre-wrap', wordBreak:'break-word', maxHeight:54, overflow:'hidden' }}>{queuedMsg}</span>
-              <button onClick={() => { setInput(prev => prev ? `${queuedMsg}\n${prev}` : queuedMsg); setQueuedMsg(null); }} className="wy-tap" aria-label="Edit queued message" title="Edit queued message"
-                style={{ flexShrink:0, background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', fontSize: 12, padding:0 }}>Edit</button>
-              <button onClick={() => setQueuedMsg(null)} className="wy-tap" aria-label="Remove queued message" title="Remove queued message"
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+            {ASKED_CHECK_ON && <AskedCheck onFix={setInput} />}
+            {MUST_KEEP_ON && <MustKeep onFix={setInput} />}
+            <DoneAlert />
+            <SavedRequests asked={messages.filter(m => m.role === 'user').map(m => m.content)} onPick={text => setInput(prev => prev ? `${prev}\n${text}` : text)} />
+          </div>
+          {queued.map((text, i) => (
+            <div key={`${i}:${text}`} style={{ display:'flex', alignItems:'flex-start', gap:8, margin:'8px 10px 0', padding:'6px 10px', borderRadius:8, background:'var(--bg-overlay)', border:'1px solid var(--ide-border)', fontSize: 12, color:'var(--ide-text2)' }}>
+              <span style={{ flexShrink:0, color:'var(--accent)', fontWeight:600 }}>{i === 0 ? t('queueNext') : t('queueThen').replace('{n}', String(i + 1))}</span>
+              <span style={{ flex:1, minWidth:0, whiteSpace:'pre-wrap', wordBreak:'break-word', maxHeight:54, overflow:'hidden' }}>{text}</span>
+              <button onClick={() => { setInput(prev => prev ? `${text}\n${prev}` : text); setQueued(q => q.filter((_, j) => j !== i)); }} className="wy-tap" aria-label={t('queueEdit')} title={t('queueEdit')}
+                style={{ flexShrink:0, background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', fontSize: 12, padding:0 }}>{t('queueEditWord')}</button>
+              {SEND_NOW_ON && isGenerating && <button type="button" onClick={() => sendNow(i)} className="wy-tap" style={{ flexShrink:0, background:'none', border:'none', color:'var(--accent)', cursor:'pointer', fontSize: 12, fontWeight:600, padding:0 }}>{t('queueSendNow')}</button>}
+              <button onClick={() => setQueued(q => q.filter((_, j) => j !== i))} className="wy-tap" aria-label={t('queueRemove')} title={t('queueRemove')}
                 style={{ flexShrink:0, background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', fontSize:13, lineHeight:1, padding:0 }}>&times;</button>
             </div>
-          )}
+          ))}
           <textarea
             ref={textareaRef} value={input} aria-label="Message WyberAi" className="wy-chat-input" enterKeyHint="send"
             onChange={e => {
@@ -4743,7 +4899,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
             const showStop = isGenerating && !input.trim();
             return (
             <button
-              onClick={showStop ? handleStop : isGenerating ? () => { const text = input.trim(); setQueuedMsg(prev => prev ? `${prev}\n${text}` : text); setInput(''); } : handleSend}
+              onClick={showStop ? handleStop : isGenerating ? () => { const text = input.trim(); setQueued(q => addToQueue(q, text)); setInput(''); } : handleSend}
               data-send-button="true" type="button" className="wy-tap wy-send"
               aria-label={showStop ? t('stopGeneratingTooltip') : isGenerating ? 'Queue this message' : 'Send message'}
               title={showStop ? t('stopGeneratingTooltip') : isGenerating ? 'Queue — runs when this one finishes' : undefined}

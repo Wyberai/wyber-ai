@@ -94,7 +94,7 @@ export function MobileLayout({ initialProject, initialProfile }: Props) {
   useEffect(() => {
     if (isGenerating) {
       const idleGap = lastIdleAt.current ? Date.now() - lastIdleAt.current : Infinity
-      if (isNarrow && !wasGenerating.current && idleGap > 3000) setMobileView('preview')
+      if (isNarrow && !wasGenerating.current && idleGap > 3000 && !useEditorStore.getState().answeringOnly) setMobileView('preview')
     } else {
       lastIdleAt.current = Date.now()
     }

@@ -17,7 +17,9 @@ export type LockMode = 'auto' | 'all' | 'button'
 
 const text = (v: ProjectFile | undefined) => (typeof v === 'string' ? v : v?.content ?? '')
 
-export type LoginInput = { url: string; key: string; name: string; projectType?: string; mode?: LockMode }
+export const PROVIDERS = ['google', 'apple', 'azure'] as const
+
+export type LoginInput = { url: string; key: string; name: string; projectType?: string; mode?: LockMode; providers?: string[] }
 export type LoginResult = { ok: true; written: Record<string, string>; phone: boolean; lock: string | false } | { ok: false; reason: string }
 
 const isPhone = (files: ProjectFiles, projectType?: string) => projectType === 'mobile' || ('App.tsx' in files && /from ['"]react-native['"]/.test(text(files['App.tsx'])))
@@ -47,6 +49,13 @@ const configFile = (input: LoginInput, url: string, lock: string | false) =>
   + `export const APP_NAME = ${JSON.stringify(input.name.trim().slice(0, 80) || 'Welcome')}\n`
   + `// 'all' locks the whole app, an address like '#/app' locks that part, false lets visitors in and offers sign-in.\n`
   + `export const LOCK: string | false = ${JSON.stringify(lock)}\n`
+  + `// Extra sign-in buttons: 'google', 'apple', 'azure' (Microsoft). Each must also be switched on in your database's Authentication settings.\n`
+  + `export const PROVIDERS: string[] = ${JSON.stringify((input.providers ?? []).filter(p => (PROVIDERS as readonly string[]).includes(p)))}\n`
+
+/** What the app already offers, so updating it does not take a button away. */
+const providersIn = (files: ProjectFiles): string[] => {
+  try { return JSON.parse(/export const PROVIDERS: string\[\] = (\[[^\]\n]*\])/.exec(text(files[LOGIN_DIR + 'config.ts']))?.[1] ?? '[]') } catch { return [] }
+}
 
 const guide = (phone: boolean, dir: string) => [
   '# Login and database', '',
@@ -163,7 +172,7 @@ function webKit(files: ProjectFiles, input: LoginInput, url: string, lock: strin
       written[entry] = LOGIN_IMPORT + source.replace(/<App\s*\/>/, LOGIN_GATED)
     }
   }
-  written[LOGIN_DIR + 'config.ts'] = configFile(input, url, lock)
+  written[LOGIN_DIR + 'config.ts'] = configFile({ ...input, providers: input.providers ?? providersIn(files) }, url, lock)
   written[LOGIN_DIR + 'core.ts'] = CORE_TS
   written[LOGIN_DIR + 'LoginGate.tsx'] = WEB_GATE_TSX
   written[LOGIN_DIR + 'login.css'] = WEB_CSS

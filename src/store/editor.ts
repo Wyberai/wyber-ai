@@ -98,6 +98,8 @@ interface EditorState {
   openTabs: string[];
   messages: ChatMessage[];
   isGenerating: boolean;
+  /** The turn running (or just run) is an Ask only question: nothing will change, so nothing should move to the preview or check it. */
+  answeringOnly: boolean;
   // Bumped once per genuinely fresh user turn (never per staged-build pass —
   // a staged build flips isGenerating true/false once per stage: scaffold,
   // then each fill batch). PreviewPanel keys its self-heal budget reset off
@@ -210,6 +212,7 @@ export const useEditorStore = create<EditorState>()(
     openTabs: [],
     messages: [],
     isGenerating: false,
+    answeringOnly: false,
     generationTurnSeq: 0,
     hasGeneratedFiles: false,
     streamingContent: '',

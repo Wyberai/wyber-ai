@@ -23,6 +23,7 @@ export function requestProbe(frame: HTMLIFrameElement | null, timeoutMs = 10000)
       resolve(v)
     }
     const onMsg = (e: MessageEvent) => {
+      if (e.source !== win) return
       const d = e.data
       if (!d || typeof d !== 'object' || d.type !== 'wyber-probe-result' || d.id !== id) return
       done(d.snapshot && Array.isArray(d.snapshot.views) ? (d.snapshot as ProbeSnapshot) : null)

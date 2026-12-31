@@ -3,7 +3,7 @@ import { useMemo, useRef, useState, useEffect, useLayoutEffect } from 'react'
 import type { Device } from '@/lib/devices'
 import { buildPreviewHtml, type PreviewPlatform } from '@/lib/rnw-preview/shell'
 import { WYBER_PAGES_SRC } from '@/lib/wyber-preview/pages'
-import { EDITOR_PREVIEW_SANDBOX, sandboxPreviewHtml, usePreviewStorageBridge } from '@/lib/preview-sandbox'
+import { EDITOR_PREVIEW_SANDBOX, sandboxPreviewHtml, usePreviewStorageBridge, isFromFrame } from '@/lib/preview-sandbox'
 import { useEditorStore } from '@/store/editor'
 import { useT } from '@/lib/i18n/useT'
 import { EDITOR_CORE_UI_STRINGS } from '@/lib/i18n/dict/editor-core-ui'
@@ -93,6 +93,7 @@ export function DeviceFrame({ device, js, platform }: Props) {
   useEffect(() => {
     setRuntimeError(null) // reset when the app rebuilds / device changes
     const onMsg = (e: MessageEvent) => {
+      if (!isFromFrame(e, frameRef.current)) return
       if (e.data && e.data.type === 'wyber-preview-error') {
         setRuntimeError({ message: String(e.data.message || 'error'), detail: String(e.data.detail || '') })
       }

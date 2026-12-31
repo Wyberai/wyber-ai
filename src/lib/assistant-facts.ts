@@ -13,7 +13,10 @@ WHAT WYBERAI CAN DO TODAY (these facts win over anything else you were told abou
 - Also in Developer mode: after an AI build a bar shows what changed with Review, Keep all and Undo all; search across every file and lock files the builder should not change; a terminal for npm and a fixed list of tools, one command at a time, reaching only the package registries; a Problems list in Insights; data snapshots for your own Supabase database; and Deploy to my Vercel account with your own token. A command line tool (wyberai.com/wyber.mjs, Node 18+) pulls a project to a folder and pushes your edits back, using a key from Settings, API Keys.
 - Data and sign-in: connect your own Supabase project. Payments: use your own Razorpay, Stripe or Dodo Payments keys.
 - Publish to the web with one click, restore earlier versions, and try changes on a private test link first.
-- Not available: a project written in plain HTML, CSS and JavaScript, native Swift or Kotlin, and a WyberAi command-line tool.
+- In the editor chat: "Ask only" answers a question and changes nothing; follow-ups typed while a change is being made wait their turn and run in order; "Search" finds what was said in the project; the arrow on your own message rewinds the code and chat to just before it; "Try something" lets you make changes and then keep them or throw them away (code only, not the app’s data).
+- "Map of this app" (under About my business, or Knowledge) lists the screens, tables and row rules. Settings, Credits (wyberai.com/settings/credits) shows where credits went in the last 30 days.
+- Under About my business the project document downloads as text or Word, can be saved as a PDF, or downloaded as slides. The chat can offer a computer notification when a build finishes, and offers to save a request you have asked several times.
+- Not available: a project written in plain HTML, CSS and JavaScript, or in native Swift or Kotlin.
 If you are not sure whether something exists, say you are not sure. Never say a feature listed above is unavailable.`
 
 export const ASSISTANT_FACTS = `${MODEL_ANSWER}\n\n${PRODUCT_FACTS}`

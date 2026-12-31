@@ -5,7 +5,7 @@ import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
 import { runSql } from '@/lib/supabase-management'
 import { platformRef } from '@/lib/platform-ref'
 import { rateLimit } from '@/lib/rate-limit'
-import { loginKitFiles, removeLoginKit, type LockMode } from '@/lib/login-kit/install'
+import { loginKitFiles, PROVIDERS, removeLoginKit, type LockMode } from '@/lib/login-kit/install'
 import { LOGIN_MARK, LOGIN_SQL } from '@/lib/login-kit/schema'
 
 export const maxDuration = 60
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return refuse(401, 'Sign in first')
-  const body = (await req.json().catch(() => null)) as { projectId?: unknown; action?: unknown; mode?: unknown } | null
+  const body = (await req.json().catch(() => null)) as { projectId?: unknown; action?: unknown; mode?: unknown; providers?: unknown } | null
   const projectId = typeof body?.projectId === 'string' ? body.projectId : ''
   const admin = await createAdminClient()
   const { exists, role } = await projectRole(admin, user.id, projectId)
@@ -60,7 +60,9 @@ export async function POST(req: NextRequest) {
   const connection = await getAnonConnector(supabase, projectId, user.id)
   if (!connection) return refuse(400, 'Connect your database first.')
   const mode: LockMode = body.mode === 'all' || body.mode === 'button' ? body.mode : 'auto'
-  const result = loginKitFiles(saved, { url: connection.url, key: connection.anonKey, name: project?.name || '', projectType: project?.project_type ?? undefined, mode })
+  // Extra sign-in buttons are off unless NEXT_PUBLIC_LOGIN_PROVIDERS=on. Left out means "keep what the app has".
+  const providers = process.env.NEXT_PUBLIC_LOGIN_PROVIDERS === 'on' && Array.isArray(body.providers) ? PROVIDERS.filter(p => (body.providers as unknown[]).includes(p)) : undefined
+  const result = loginKitFiles(saved, { url: connection.url, key: connection.anonKey, name: project?.name || '', projectType: project?.project_type ?? undefined, mode, providers })
   if (!result.ok) return refuse(400, result.reason)
   const table = await makeTable(await getMgmtToken(supabase, projectId, user.id), connection.ref ?? undefined)
   if (table === 'taken') return refuse(409, 'Your database already has a table called wyber_saved_data that WyberAi did not make. Nothing was changed.')
