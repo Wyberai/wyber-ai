@@ -1,13 +1,15 @@
 'use client';
 import { useState } from 'react';
 import type { LicenceFinding } from '@/lib/licences';
+import { applyPackageFixes, type PackageFix } from '@/lib/package-fixes';
+import { useEditorStore } from '@/store/editor';
 
 // Dependency vulnerability scan — shared by RlsScanPanel (Supabase projects)
 // and WyberCloudScanPanel (WyberCloud projects), since it checks package.json
 // against OSV.dev regardless of which database connector a project uses.
 
 interface DepFinding { package: string; version: string; id: string; summary: string; severity: 'critical' | 'high' | 'medium' | 'low'; url: string }
-interface DepReport { packagesScanned: number; packagesSkipped: number; vulnerabilityCount: number; findings: DepFinding[]; scannedAt: string; licences?: { checked: number; notChecked: number; findings: LicenceFinding[] } }
+interface DepReport { packagesScanned: number; packagesSkipped: number; vulnerabilityCount: number; findings: DepFinding[]; scannedAt: string; fixes?: PackageFix[]; licences?: { checked: number; notChecked: number; findings: LicenceFinding[] } }
 
 const DEP_SEV_COLOR: Record<string, string> = { critical: 'var(--app-bad)', high: '#FF6B35', medium: 'var(--app-warn)', low: 'var(--app-text-2)' };
 
@@ -16,9 +18,21 @@ export function DependencyScanSection({ projectId }: { projectId: string }) {
   const [depReport, setDepReport] = useState<DepReport | null>(null);
   const [depError, setDepError] = useState<string | null>(null);
 
+  const [updated, setUpdated] = useState<string | null>(null);
+
+  const applyFixes = (fixes: PackageFix[]) => {
+    const store = useEditorStore.getState();
+    const file = store.files['package.json'];
+    const content = file && applyPackageFixes(file.content ?? '', fixes);
+    if (!file || !content) { setUpdated('Nothing to change in package.json.'); return; }
+    store.pushCheckpoint('Before updating packages');
+    store.setFiles({ ...store.files, 'package.json': { ...file, content } });
+    setUpdated('package.json updated. Scan again to confirm, then check your app. You can undo this from History.');
+  };
+
   const scanDeps = async () => {
     if (!projectId) { setDepError('Open a saved project first.'); return; }
-    setDepScanning(true); setDepError(null);
+    setDepScanning(true); setDepError(null); setUpdated(null);
     try {
       const res = await fetch('/api/security/dependency-scan', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -61,6 +75,17 @@ export function DependencyScanSection({ projectId }: { projectId: string }) {
               </div>
             </div>
           </div>
+
+          {!!depReport.fixes?.length && (
+            <div style={{ fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.6 }}>
+              {depReport.fixes.map(f => <div key={f.package}>{f.package} {f.from} to {f.to}: clears {f.cleared}{f.left > 0 ? `, ${f.left} need a bigger upgrade` : ''}</div>)}
+              <button onClick={() => applyFixes(depReport.fixes!)} disabled={!!updated}
+                style={{ marginTop: 8, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--ide-border)', background: 'var(--bg-surface, var(--app-surface))', color: 'var(--ide-text)', fontSize: 12, fontWeight: 600, cursor: updated ? 'default' : 'pointer' }}>
+                Update these versions
+              </button>
+              {updated && <div>{updated}</div>}
+            </div>
+          )}
 
           {depReport.licences && (
             <div style={{ fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.6 }}>
