@@ -1,3 +1,8 @@
+import { getOctokit } from '@/lib/github/client';
+import { rateLimitDb } from '@/lib/rate-limit-db';
+import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models';
+import { createAnthropic } from '@/lib/ai-usage';
+import { diffForReading, pullReviewPrompt, readFindings } from '@/lib/pull-review';
 import { useToken } from '@/lib/github/token';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
@@ -136,6 +141,23 @@ export async function POST(req: NextRequest) {
       // Only when GitHub held nothing the editor did not: otherwise those edits must still show up under "Get changes".
       if (done.current) await supabase.from('projects').update({ last_commit_sha: done.sha }).eq('id', projectId);
       return NextResponse.json({ promoted: done.sha, current: done.current });
+    }
+
+    // Reading a pull request for mistakes: our cost, so switched off unless asked for and limited per person. Nothing is posted.
+    if (action === 'review_pull') {
+      if (process.env.NEXT_PUBLIC_PULL_REVIEW !== 'on') return NextResponse.json({ error: 'Not found' }, { status: 404 });
+      if (!project.github_repo) return NextResponse.json({ error: 'No GitHub repo connected' }, { status: 400 });
+      const number = Number(headSha);
+      if (!Number.isInteger(number) || number < 1) return NextResponse.json({ error: 'Which pull request? Give its number.' }, { status: 400 });
+      if (!(await rateLimitDb(`pull-review:${user.id}`, 5, 86_400_000)).allowed) return NextResponse.json({ error: 'That is today’s limit of reviews. Try again tomorrow.' }, { status: 429 });
+      const [owner, repo] = project.github_repo.split('/');
+      const { data: diff } = await getOctokit(conn.access_token).pulls.get({ owner, repo, pull_number: number, mediaType: { format: 'diff' } });
+      const read = diffForReading(String(diff));
+      if (!read.text) return NextResponse.json({ error: 'There is no code in that change to read.' }, { status: 400 });
+      const anthropic = createAnthropic('app/api/github/review', { apiKey: process.env.ANTHROPIC_API_KEY! });
+      const answer = await anthropic.messages.create({ model: CHEAP_MODEL, thinking: CHEAP_THINKING, max_tokens: 1500, messages: [{ role: 'user', content: pullReviewPrompt(read.text) }] });
+      const findings = readFindings(answer.content.map(b => (b.type === 'text' ? b.text : '')).join(''));
+      return findings ? NextResponse.json({ findings, partial: read.cut }) : NextResponse.json({ error: 'The review did not finish. Try again.' }, { status: 502 });
     }
 
     if (action === 'push' || action === 'pull_request' || action === 'preview') {

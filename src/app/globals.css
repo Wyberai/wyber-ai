@@ -844,3 +844,9 @@ input, textarea, select { font-family: var(--font-sans); }
   .mk-display { font-size: clamp(38px, 11vw, 52px); }
   .mk-h2 { font-size: clamp(27px, 8vw, 36px); }
 }
+
+/* Small forms inside editor panels: boxes and buttons that look like what they are. */
+.wy-form :is(input:not([type="checkbox"]), textarea) { border: 1px solid var(--ide-border, #c9ced6); border-radius: 6px; padding: 6px 8px; margin-top: 3px; background: transparent; color: inherit; font: inherit; }
+.wy-form button { border: 1px solid var(--ide-border, #c9ced6); border-radius: 6px; padding: 5px 12px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.wy-form button:disabled { opacity: 0.5; cursor: default; }
+.wy-form summary { cursor: pointer; }

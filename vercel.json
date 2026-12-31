@@ -94,6 +94,10 @@
       "schedule": "*/30 * * * *"
     },
     {
+      "path": "/api/cron/app-nightly-check",
+      "schedule": "40 1 * * *"
+    },
+    {
       "path": "/api/cron/data-snapshots",
       "schedule": "30 2 * * *"
     },

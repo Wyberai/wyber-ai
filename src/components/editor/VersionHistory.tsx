@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useEditorStore } from '@/store/editor'
 import { restoreVersion } from '@/lib/restore-version'
 import { PreviousPublish } from './PreviousPublish'
+import { AuditLog, AUDIT_LOG_ON } from './AuditLog'
 import { SkeletonList, EmptyState } from './ui'
 import { VersionPreviewModal } from './VersionPreviewModal'
 import { useT } from '@/lib/i18n/useT'
@@ -134,6 +135,7 @@ export function VersionHistory({ projectId, canPreview = true }: { projectId: st
       </div>
 
       <PreviousPublish projectId={projectId} />
+      {AUDIT_LOG_ON && <AuditLog projectId={projectId} />}
       <HistoryDataNote projectId={projectId} />
 
       {/* Name input row */}

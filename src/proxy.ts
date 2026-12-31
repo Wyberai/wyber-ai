@@ -141,6 +141,8 @@ export async function proxy(request: NextRequest) {
     path.startsWith('/quote/') ||
     // A freelancer's client fills in an intake brief at /brief/<unguessable token> before they have any account.
     path.startsWith('/brief/') ||
+    // An app's safety-check page (/trust/<signed address>), for whoever its owner sends it to.
+    path.startsWith('/trust/') ||
     // A client's private preview of a project (/preview/<unguessable token>): clients are not signed in.
     path.startsWith('/preview/') ||
     path.startsWith('/try/') ||

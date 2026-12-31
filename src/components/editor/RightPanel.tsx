@@ -1,7 +1,15 @@
 'use client';
 import { DataRows, DATA_BROWSER_ON } from './DataRows'
+import { TryChange, DATA_TRY_ON } from './TryChange'
+import { ServerFunctions, APP_FUNCTIONS_ON } from './ServerFunctions'
+import { AppAiCard, APP_AI_CARD_ON } from './AppAiCard'
+import { UserConnections, USER_CONNECTIONS_ON } from './UserConnections'
 import { useRef, useState, useEffect, type ReactElement } from 'react';
 import { PlainSecurity } from './PlainSecurity';
+import { TrustLink, TRUST_PAGE_ON } from './TrustLink';
+import { LookCheck, LOOK_CHECK_ON } from './LookCheck';
+import { AdPlanner, AD_PLAN_ON } from './AdPlanner';
+import { StoreKit, STORE_KIT_ON } from './StoreKit';
 import { LaunchKitCard } from './LaunchKitCard';
 import { PLAIN_SECURITY_HEADING } from '@/lib/plain-words';
 import { useViewMode } from '@/lib/view-mode';
@@ -345,8 +353,8 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
               );
               // The plain screen checks Supabase data; a WyberCloud app keeps its own scanner.
               return <div style={scrollStyle}>{view === 'simple' && !wyberCloudConnected
-                ? <PlainSecurity projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} details={technical} />
-                : technical}</div>;
+                ? <>{LOOK_CHECK_ON && <LookCheck projectId={projectId || ''} />}<PlainSecurity projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} details={technical} /></>
+                : <>{LOOK_CHECK_ON && <LookCheck projectId={projectId || ''} />}{TRUST_PAGE_ON && <TrustLink projectId={projectId || ''} />}{technical}</>}</div>;
             })()}
             {active === 'actions'    && <div style={scrollStyle}><ReadinessPanel />{view === 'developer' && (<><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><div style={{ padding: '10px 16px 0', fontSize: 12, fontWeight: 700, color: 'var(--ide-text2)' }}>Deeper checks</div><ActionsPanel projectId={projectId || ''} only={['ship', 'quality', 'data']} onSwitchToChat={() => setActive('chat')} /></>)}</div>}
             {active === 'style'      && <div style={scrollStyle}><ThemePanel /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><DesignBlocks /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><SuggestionsPanel /></div>}
@@ -360,8 +368,8 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
                 </div>
                 <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
                   {customerSection === 'grow' && <GrowPanel />}
-                  {customerSection === 'store' && <StoreListingPanel projectId={projectId} />}
-                  {customerSection === 'social' && <SocialPanel projectId={projectId} />}
+                  {customerSection === 'store' && <><StoreListingPanel projectId={projectId} />{STORE_KIT_ON && <StoreKit projectId={projectId || ''} />}</>}
+                  {customerSection === 'social' && <><SocialPanel projectId={projectId} />{AD_PLAN_ON && <AdPlanner />}</>}
                   {customerSection === 'seo' && <><SeoScanPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><SeoGuide projectId={projectId || ''} /></>}
                   {customerSection === 'feedback' && <FeedbackPanel projectId={projectId || ''} />}
                   <div style={{ height: 1, background: 'var(--ide-border)', margin: '8px 16px' }} />
@@ -377,14 +385,14 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {active === 'connectors' && <div style={scrollStyle}><ConnectorsPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
             {active === 'payments'   && <div style={scrollStyle}><MoneyHub projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
             {active === 'grow'       && indiaFeatures && <div style={scrollStyle}><GrowPanel /></div>}
-            {active === 'store'     && <div style={scrollStyle}><StoreListingPanel projectId={projectId} /></div>}
-            {active === 'social'    && <div style={scrollStyle}><SocialPanel projectId={projectId} /></div>}
+            {active === 'store'     && <div style={scrollStyle}><StoreListingPanel projectId={projectId} />{STORE_KIT_ON && <StoreKit projectId={projectId || ''} />}</div>}
+            {active === 'social'    && <div style={scrollStyle}><SocialPanel projectId={projectId} />{AD_PLAN_ON && <AdPlanner />}</div>}
             {active === 'seo'       && <div style={scrollStyle}><SeoScanPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><SeoGuide projectId={projectId || ''} /></div>}
             {active === 'analytics'  && <div style={scrollStyle}><InsightsPanel projectId={projectId || ''} /></div>}
             {active === 'feedback'   && <div style={scrollStyle}><FeedbackPanel projectId={projectId || ''} /></div>}
             {active === 'history'    && <div style={scrollStyle}><VersionHistory projectId={projectId || ''} /></div>}
             {active === 'github'     && <div style={scrollStyle}><GitHubPanel projectId={projectId || ''} userId={userId} githubRepo={githubRepo} lastCommitSha={lastCommitSha} /></div>}
-            {active === 'cloud'      && <div style={scrollStyle}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><SupabasePanel projectId={projectId || ''} />{DATA_BROWSER_ON && <DataRows projectId={projectId || ''} />}</div>}
+            {active === 'cloud'      && <div style={scrollStyle}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><SupabasePanel projectId={projectId || ''} />{DATA_BROWSER_ON && <DataRows projectId={projectId || ''} />}{DATA_BROWSER_ON && DATA_TRY_ON && <TryChange projectId={projectId || ''} />}{APP_FUNCTIONS_ON && <ServerFunctions projectId={projectId || ''} />}{APP_AI_CARD_ON && <AppAiCard projectId={projectId || ''} />}{USER_CONNECTIONS_ON && <UserConnections projectId={projectId || ''} />}</div>}
           </ErrorBoundary>
         </div>
       </div>

@@ -6,6 +6,7 @@ import { useEditorStore } from '@/store/editor';
 import { scanForExposedSecrets } from '@/lib/security-scan';
 import { LaunchKitCard } from './LaunchKitCard';
 import { dataVerdict, plainFixError, plainName, plainScanError, removeKeyRequest, type ScanReport } from '@/lib/plain-security';
+import { TrustLink, TRUST_PAGE_ON } from './TrustLink'
 
 const card = { padding: 12, borderRadius: 10, border: '1px solid var(--ide-border)', fontSize: 13, lineHeight: 1.6, color: 'var(--ide-text)' } as const;
 const bad = { ...card, border: '1px solid rgba(239,68,68,0.55)', background: 'rgba(239,68,68,0.08)' } as const;
@@ -100,6 +101,7 @@ export function PlainSecurity({ projectId, onSwitchToChat, details }: { projectI
         style={{ alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textDecoration: 'underline', fontFamily: 'inherit', ...quiet }}>
         {showDetails ? 'Hide technical details' : 'Show technical details'}
       </button>
+      {TRUST_PAGE_ON && <div style={{ margin: '0 -14px' }}><TrustLink projectId={projectId} /></div>}
       {showDetails && <div style={{ margin: '0 -16px' }}>{details}</div>}
     </div>
   );

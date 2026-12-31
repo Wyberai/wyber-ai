@@ -1,4 +1,7 @@
 ﻿import { isInternalSecret } from '@/lib/internal-auth'
+import { FUNCTION_PROMPT, serverFunctionsOn } from '@/lib/app-server-functions'
+import { noteText, takeNotes } from '@/lib/build-notes'
+import { APP_AI_PROMPT, appAiOn } from '@/lib/app-ai'
 import { builderReadToolsOn, createWorkspace, isLookTool, LOOK_TOOL_DEFS, LOOK_TOOLS_RULE, MAX_LOOK_TURNS, type Workspace } from '@/lib/builder-tools/workspace'
 import { createPageReader, describeAppErrors, ERRORS_TOOL_DEF, PAGE_TOOL_DEF } from '@/lib/builder-tools/outside'
 import { builderConnectedToolsOn, builderDatabaseOn, CONNECTED_TOOL_DEF, createConnectedTools, DATABASE_TOOL_DEF, describeDatabase } from '@/lib/builder-tools/live'
@@ -5794,10 +5797,12 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     ]
     const finalMessages = chatOnly ? messages : withCacheBreakpoint(messages)
     const systemBlocks: { type: 'text'; text: string; cache_control?: { type: 'ephemeral' } }[] = [{ type: 'text' as const, text: staticSystemPrompt, ...(chatOnly ? {} : { cache_control: { type: 'ephemeral' as const } }) }]
+    if (appAiOn() && !chatOnly && typeof projectId === 'string' && projectId) systemBlocks.push({ type: 'text', text: APP_AI_PROMPT(projectId, process.env.NEXT_PUBLIC_APP_URL || 'https://wyberai.com') })
     // Sent with every call below; a question is given no tools at all.
     const toolParam = chatOnly ? {} : { tools: builderTools }
     if (supabaseStatus === 'ok') {
       systemBlocks.push({ type: 'text', text: '\n\n[SYSTEM FACT] Supabase IS connected to this project. If the user asks about Supabase connection status, confirm it is connected. Do NOT contradict this — it is a verified system state, not a guess.' })
+      if (serverFunctionsOn() && !chatOnly) systemBlocks.push({ type: 'text', text: FUNCTION_PROMPT })
     }
 
     // Extended thinking (opt-in, new-build full generation only — see useThinking
@@ -6779,10 +6784,11 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
                   securityFixesUsed++
                   emitAgent(controller, { agent: 'security', status: 'fixing', detail: 'sent back to the coder for a corrected version' })
                 }
+                const added = await takeNotes(createServiceClient(), user.id, turnId)
                 loopMessages = [
                   ...loopMessages,
                   { role: 'assistant', content: finalMsg.content },
-                  { role: 'user', content: toolResults },
+                  { role: 'user', content: added.length ? [...toolResults, ...added.map(n => ({ type: 'text' as const, text: noteText(n) }))] : toolResults },
                 ]
                 stream = await streamWithRetry({
                   model,

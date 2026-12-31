@@ -252,6 +252,15 @@ export async function deployEdgeFunction(token: string, ref: string, fn: { slug:
   if (!res.ok) throw new Error(`Supabase could not install the function ${fn.slug} (${res.status})`)
 }
 
+/** The project's own log lines for the last day. Read only. */
+export async function projectLogs(token: string, ref: string, sql: string): Promise<unknown[]> {
+  const query = new URLSearchParams({ sql, iso_timestamp_start: new Date(Date.now() - 86_400_000).toISOString(), iso_timestamp_end: new Date().toISOString() })
+  const res = await fetch(`${MGMT_BASE}/projects/${ref}/analytics/endpoints/logs.all?${query}`, { headers: { Authorization: `Bearer ${token}` } })
+  if (!res.ok) throw new Error(`Supabase would not give the logs (${res.status})`)
+  const body = await res.json().catch(() => null)
+  return Array.isArray(body?.result) ? body.result : []
+}
+
 /** Whether the project has point-in-time recovery on, or null when Supabase would not say. Read only. */
 export async function getPitrEnabled(token: string, ref: string): Promise<boolean | null> {
   try {
