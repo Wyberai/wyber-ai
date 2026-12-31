@@ -37,6 +37,7 @@ import { useRef, useEffect, useState, useCallback, memo, useMemo, type ReactNode
 import { shouldOfferDatabase } from '@/lib/data-mode';
 import { AutoCheckBanner } from './AutoCheckBanner';
 import { AskedCheck, ASKED_CHECK_ON } from './AskedCheck';
+import { GoalLoop, GOAL_LOOP_ON } from './GoalLoop';
 import { redactSecrets, isSecretFileName, HIDDEN_KEY_NOTICE } from '@/lib/redact-secrets';
 import { riskMessage, sqlRisks, backupFirstSql, type SqlRisk } from '@/lib/sql-safety';
 import { mergeSchemaFile, SCHEMA_PATH } from '@/lib/schema-file';
@@ -4839,6 +4840,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           )}
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start' }}>
             {ASKED_CHECK_ON && <AskedCheck onFix={setInput} />}
+            {GOAL_LOOP_ON && hasGeneratedFiles && <GoalLoop />}
             {MUST_KEEP_ON && <MustKeep onFix={setInput} />}
             <DoneAlert />
             <SavedRequests asked={messages.filter(m => m.role === 'user').map(m => m.content)} onPick={text => setInput(prev => prev ? `${prev}\n${text}` : text)} />
