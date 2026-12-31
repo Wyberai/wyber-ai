@@ -5,17 +5,17 @@ import { RefreshFrame } from '@/components/refresh/RefreshFrame';
 import { ApplyForm } from './ApplyForm';
 
 export const metadata: Metadata = {
-  title: 'Careers at WyberAi: AI GTM Manager, Ahmedabad',
-  description: 'AI GTM Manager at WyberAi, Ahmedabad: a contract go-to-market and technical sales role for graduates who know AI tools and local business. ₹15,000 a month plus commission per deal closed.',
+  title: 'Careers at WyberAi: AI Adoption Manager, West Ahmedabad',
+  description: 'AI Adoption Manager at WyberAi, West Ahmedabad: a contract technical sales role for graduates who know AI tools and local business. ₹15,000 a month plus commission per deal closed.',
   alternates: { canonical: 'https://wyberai.com/careers' },
 };
 
 const TERMS = [
   { k: 'Pay', v: '₹15,000', note: 'a month, plus commission per deal closed' },
   { k: 'Job type', v: 'Contract', note: 'a contractual position' },
-  { k: 'Location', v: 'Ahmedabad', note: 'Gujarat' },
+  { k: 'Location', v: 'West Ahmedabad', note: 'Gujarat' },
   { k: 'Qualification', v: 'Degree', note: "a bachelor's degree is the minimum" },
-  { k: 'Function', v: 'GTM', note: 'go-to-market and technical sales' },
+  { k: 'Function', v: 'Sales', note: 'technical sales and AI adoption' },
   { k: 'Languages', v: '3', note: 'Gujarati or Rajasthani, plus Hindi and English' },
 ];
 
@@ -33,7 +33,7 @@ const BLOCKS = [
     'Working familiarity with AI tools such as ChatGPT, Claude or Gemini',
     'Knowledge of local businesses, markets and trades in your area',
     'Gujarati or Rajasthani, plus Hindi and English',
-    'Living in Ahmedabad, or ready to move there',
+    'Living in West Ahmedabad, or ready to move there',
     'Clear written communication',
     'Your own laptop and a reliable internet connection',
   ] },
@@ -57,9 +57,10 @@ export default function CareersPage() {
       <div className="rf-careers">
         <section className="rf-careers-hero rf-wrap">
           <div>
-            <span className="rf-eyebrow">Careers · Go-to-market · Ahmedabad</span>
-            <h1 className="rf-page-h1"><span>AI GTM</span> <span><em>Manager.</em></span></h1>
-            <p className="rf-page-lede">Take AI products to market. A technical sales role in Ahmedabad for graduates who know their way around AI tools and understand local business.</p>
+            <span className="rf-eyebrow">Careers · Technical sales · West Ahmedabad</span>
+            <h1 className="rf-page-h1"><span>AI Adoption</span> <span><em>Manager.</em></span></h1>
+            <p className="rf-page-lede">Help businesses put AI to work. A technical sales role in West Ahmedabad for graduates who know their way around AI tools and understand local business.</p>
+            <p className="rf-page-lede">Our best performers may be considered for a move to the UAE in 2027, subject to visa approval.</p>
             <p className="rf-page-lede" lang="gu">ગ્રેજ્યુએટ છો, AI ટૂલ્સ જાણો છો અને ગુજરાતી બોલો છો? અમારી સાથે જોડાઓ.</p>
             <p className="rf-page-lede" lang="raj">ग्रेजुएट हो, AI टूल्स जाणो हो अर राजस्थानी बोलो हो? म्हारै सागै जुड़ो।</p>
             <p style={{ marginTop: 28 }}><a className="rf-btn" href="#apply">Apply now</a></p>
