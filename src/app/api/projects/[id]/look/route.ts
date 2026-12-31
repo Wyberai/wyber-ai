@@ -17,13 +17,13 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
   const { data: { user } } = await (await createClient()).auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const admin = createServiceClient()
-  const { data: project } = await admin.from('projects').select('id').eq('id', id).eq('user_id', user.id).maybeSingle()
+  const { data: project } = await admin.from('projects').select('id, published_url').eq('id', id).eq('user_id', user.id).maybeSingle()
   if (!project) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   const { data: page } = await admin.storage.from('published-apps').download(`${id}/index.html`)
   if (!page) return NextResponse.json({ error: 'Publish your app first, then this can look at it.' }, { status: 400 })
   if (!(await rateLimitDb(`look:${user.id}`, 5, 86_400_000)).allowed) return NextResponse.json({ error: 'That is today’s limit. Try tomorrow.' }, { status: 429 })
   try {
-    const shots = await photograph(await page.text())
+    const shots = await photograph(await page.text(), project.published_url ?? undefined)
     const anthropic = createAnthropic('app/api/projects/[id]/look', { apiKey: process.env.ANTHROPIC_API_KEY! })
     const res = await anthropic.messages.create({
       model: CHEAP_MODEL, thinking: CHEAP_THINKING, max_tokens: 700,

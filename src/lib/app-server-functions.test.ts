@@ -33,8 +33,11 @@ describe('server code in an app', () => {
     const db = new PGlite()
     await db.exec(`create role anon; create role authenticated; create schema net; create table calls (url text, body jsonb);
       create function net.http_post(url text, headers jsonb, body jsonb) returns bigint language sql as $$ insert into public.calls values (url, body) returning 1::bigint $$;
-      create table "orders" (id int, note text);`)
+      create table "orders" (id int, note text); create table enquiries (id int);`)
+    await db.exec(newRowSql(target, 'new-order', 'enquiries').replace('create extension if not exists pg_net;', ''))
     await db.exec(newRowSql(target, 'new-order', 'orders').replace('create extension if not exists pg_net;', ''))
+    // Moved to orders: the table it watched first no longer calls it.
+    await db.exec('insert into enquiries values (1)')
     await db.exec(`insert into orders values (1, 'it''s here')`)
     const calls = (await db.query<{ url: string; body: { record: { note: string } } }>('select * from calls')).rows
     expect(calls).toHaveLength(1)

@@ -2,7 +2,15 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { PGlite } from '@electric-sql/pglite'
-import { clampDaily, MAX_DAILY } from './app-ai'
+import { clampDaily, MAX_DAILY, visitorDaily } from './app-ai'
+
+describe('one visitor’s share', () => {
+  it('leaves room for others', () => {
+    expect(visitorDaily(100)).toBe(20)
+    expect(visitorDaily(5000)).toBe(1000)
+    expect(visitorDaily(3)).toBe(3)
+  })
+})
 
 describe('AI inside an app', () => {
   it('keeps the daily limit within bounds', () => {
@@ -26,5 +34,8 @@ describe('AI inside an app', () => {
     expect(results).toEqual(['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'no-credit'])
     expect((await db.query('select credits from profiles')).rows).toEqual([{ credits: 0 }])
     expect((await db.query('select * from credit_usage')).rows).toHaveLength(2)
+    // A failed answer is given back, and is free the next time.
+    await db.exec(`select app_ai_give_back('${p}')`)
+    expect(await take()).toBe('ok')
   }, 60_000)
 })

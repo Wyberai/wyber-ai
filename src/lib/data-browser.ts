@@ -57,20 +57,51 @@ export function updateSql(table: string, columns: { name: string; key: boolean }
   if (!keys.length) return { error: 'This table has no primary key, so one row cannot be picked out safely. Edit it in Supabase.' }
   if (!columns.some(c => c.name === column)) return { error: 'No such column.' }
   if (keys.includes(column)) return { error: 'The column that identifies the row cannot be changed here.' }
-  // Long values are shown cut short; saving one back would throw away the rest.
-  if (value?.endsWith('…')) return { error: 'That value looks cut short. Edit it in Supabase so nothing is lost.' }
+  // Long values are shown cut short; saving over one, or saving one back, would throw away the rest.
+  if (value?.endsWith('…') || row[column]?.endsWith('…')) return { error: 'That value looks cut short. Edit it in Supabase so nothing is lost.' }
   if (value !== null && value.length > MAX_CELL) return { error: 'That value is too long to edit here.' }
   if (keys.some(k => !row[k] || row[k].endsWith('…'))) return { error: 'This row cannot be picked out from what is shown. Edit it in Supabase.' }
   return { sql: `update public.${ident(table)} set ${ident(column)} = ${literal(value)} where ${keys.map(k => `${ident(k)} = ${literal(row[k])}`).join(' and ')} returning 1 as changed;` }
 }
 
-/** The statement words of some SQL, with text, names, comments and function bodies taken out, so only real commands are left. */
-export function sqlWords(sql: string): string[] {
-  const bare = sql.replace(/--[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^']|'')*'|"(?:[^"]|"")*"|(\$[A-Za-z_]*\$)[\s\S]*?\1/g, ' ')
-  // Anything left open would hide what follows it from this check.
-  if (/'|"|\$[A-Za-z_]*\$|\/\*/.test(bare)) return []
-  return bare.toLowerCase().match(/[a-z_]+/g) ?? []
+const DOLLAR_QUOTE = /^\$(?:[A-Za-z_\u0080-\uffff][A-Za-z0-9_\u0080-\uffff]*)?\$/
+/** A name or key word. After its first letter it may hold digits and "$", so "a$$" is one name and opens nothing. */
+const WORD = /^[A-Za-z_\u0080-\uffff][A-Za-z0-9_$\u0080-\uffff]*/
+
+/**
+ * The words of each statement, read the way the database reads them: text, quoted names, comments and function bodies are
+ * stepped over, so only real commands are left. Null when something cannot be read, since it could hide what follows.
+ */
+export function sqlStatements(sql: string): string[][] | null {
+  const out: string[][] = [[]]
+  let i = 0
+  const past = (end: string, from: number) => { const at = sql.indexOf(end, from); return at < 0 ? -1 : at + end.length }
+  while (i < sql.length) {
+    const rest = sql.slice(i)
+    const word = WORD.exec(rest)?.[0]
+    if (word) { out[out.length - 1].push(word.toLowerCase()); i += word.length; continue }
+    if (rest.startsWith('--')) { i += /^[^\n\r]*/.exec(rest)![0].length; continue }
+    if (rest.startsWith('/*')) { i = past('*/', i + 2) }
+    else if (rest[0] === "'" || rest[0] === '"') {
+      // A doubled quote reads here as two pieces side by side, which hides the same characters.
+      i = past(rest[0], i + 1)
+    } else if (rest[0] === '$') {
+      const tag = DOLLAR_QUOTE.exec(rest)?.[0]
+      const number = /^\$\d+/.exec(rest)?.[0]
+      if (tag) i = past(tag, i + tag.length)
+      else if (number) i += number.length
+      else return null
+    } else {
+      if (rest[0] === ';') out.push([])
+      i++
+    }
+    if (i < 0) return null
+  }
+  return out.filter(words => words.length)
 }
+
+/** Commands that end the transaction, start another, or run code that can. Each only works as the first word of a statement. */
+const STICKS = new Set(['commit', 'rollback', 'end', 'abort', 'begin', 'start', 'savepoint', 'release', 'prepare', 'call', 'do'])
 
 /**
  * A change run for real and then thrown away, to learn whether it works on the live data. Anything that could end the
@@ -83,12 +114,10 @@ export function trialSql(change: string): { sql: string } | { error: string } {
   // A backslash can change where a piece of text ends.
   if (text.includes('\\')) return { error: 'Changes containing a backslash cannot be tried here.' }
   if (/\/\*[^]*\/\*/.test(text)) return { error: 'Use one-line comments here.' }
-  const words = sqlWords(text)
-  if (!words.length) return { error: 'This could not be read. Check for an unclosed quote or comment.' }
-  const ending = words.find(w => ['commit', 'rollback', 'end', 'abort', 'begin', 'start', 'savepoint', 'prepare', 'call', 'do'].includes(w))
-  // CASE … END is ordinary SQL.
-  if (ending && !(ending === 'end' && words.includes('case') && words.filter(w => w === 'end').length <= words.filter(w => w === 'case').length && !words.some(w => ['commit', 'rollback', 'abort', 'begin', 'start', 'savepoint', 'prepare', 'call', 'do'].includes(w)))) {
-    return { error: `"${ending}" cannot be tried here, because it could make the change stick.` }
-  }
+  const statements = sqlStatements(text)
+  if (!statements?.length) return { error: 'This could not be read. Check for an unclosed quote or comment.' }
+  const ending = statements.map(words => words[0]).find(w => STICKS.has(w))
+  if (ending) return { error: `"${ending}" cannot be tried here, because it could make the change stick.` }
+  // The new line keeps a comment on the last line from swallowing the rollback.
   return { sql: `begin;\nset local lock_timeout = '3s';\nset local statement_timeout = '20s';\n${text}\nrollback;` }
 }

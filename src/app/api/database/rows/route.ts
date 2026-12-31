@@ -34,6 +34,8 @@ export async function GET(req: NextRequest) {
     }
     const logs = req.nextUrl.searchParams.get('logs')
     if (logs) {
+      // Off unless NEXT_PUBLIC_DATA_LOGS=on: not yet tried against a real project.
+      if (process.env.NEXT_PUBLIC_DATA_LOGS !== 'on') return fail('Not found', 404)
       if (!Object.hasOwn(LOG_SOURCES, logs)) return fail('No such log.', 404)
       return NextResponse.json({ logs: trimRows(await projectLogs(token, ref, logsSql(logs as keyof typeof LOG_SOURCES)), 50).rows })
     }

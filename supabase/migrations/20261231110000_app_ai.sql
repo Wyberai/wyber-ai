@@ -30,5 +30,13 @@ begin
   update project_app_ai set prepaid = p_block - 1 where project_id = p_project;
   return 'ok';
 end $$;
+-- An answer that failed goes back to what is already paid for, so the owner is not charged for nothing.
+create or replace function public.app_ai_give_back(p_project uuid)
+returns void language sql security definer set search_path = public as $$
+  update project_app_ai set prepaid = prepaid + 1 where project_id = p_project;
+$$;
+revoke all on function public.app_ai_give_back(uuid) from public, anon, authenticated;
+grant execute on function public.app_ai_give_back(uuid) to service_role;
+
 revoke all on function public.app_ai_take(uuid, int) from public, anon, authenticated;
 grant execute on function public.app_ai_take(uuid, int) to service_role;

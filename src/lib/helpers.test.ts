@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { helperReports } from './helpers'
+import { helperReports, said } from './helpers'
 
 describe('helpers side by side', () => {
+  it('never calls a database it could not see clean', () => {
+    expect(said(true, { reachable: false, findings: [] })).toContain('Not checked')
+    expect(said(true, { reachable: true, findings: [] })).toBe('No serious problems found.')
+  })
   it('reports each in plain words, and one failing does not stop the rest', async () => {
     const out: Record<string, string> = {}
     await helperReports([

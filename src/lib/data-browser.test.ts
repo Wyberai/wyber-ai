@@ -63,6 +63,7 @@ describe('changing one value of one row', () => {
     expect(why(updateSql("menu's", cols, { id: '1' }, 'id', '9'))).toContain('identifies the row')
     expect(why(updateSql("menu's", cols, { id: '1' }, 'nope', '9'))).toContain('No such column')
     expect(why(updateSql("menu's", cols, { id: '1' }, 'name', 'Long text…'))).toContain('cut short')
+    expect(why(updateSql("menu's", cols, { id: '1', name: 'Shown only in part…' }, 'name', 'Shown only in part'))).toContain('cut short')
     expect(why(updateSql("menu's", cols, {}, 'name', 'x'))).toContain('cannot be picked out')
   })
 })

@@ -56,15 +56,15 @@ export const scheduleSql = (t: Target, fn: string, every: Every) =>
 
 export const unscheduleSql = (fn: string) => `select cron.unschedule(jobid) from cron.job where jobname = ${literal(sqlName(fn))};`
 
-/** Runs the function after each new row. A failure to reach it never stops the row being saved: the call is queued. */
+/** Runs the function after each new row of one table: whichever table it watched before is let go. A failure to reach it never stops the row being saved: the call is queued. */
 export const newRowSql = (t: Target, fn: string, table: string) => `create extension if not exists pg_net;
+${stopNewRowSql(fn)}
 create or replace function public.${sqlName(fn)}() returns trigger language plpgsql security definer set search_path = '' as $wyber$
 begin
   perform ${post(t, fn, "jsonb_build_object('table', tg_table_name, 'record', to_jsonb(new))")};
   return new;
 end $wyber$;
 revoke execute on function public.${sqlName(fn)}() from public, anon, authenticated;
-drop trigger if exists ${sqlName(fn)} on public.${ident(table)};
 create trigger ${sqlName(fn)} after insert on public.${ident(table)} for each row execute function public.${sqlName(fn)}();`
 
 export const stopNewRowSql = (fn: string) => `drop function if exists public.${sqlName(fn)}() cascade;`

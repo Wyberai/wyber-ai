@@ -5,7 +5,7 @@
 const CDN_HOSTS = ['esm.sh', 'cdn.tailwindcss.com', 'cdn.jsdelivr.net', 'unpkg.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com']
 const MEDIA_TYPES = new Set(['image', 'media', 'font'])
 
-const isIpOrLocal = (host: string) => /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':') || host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')
+export const isIpOrLocal = (host: string) => /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':') || host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')
 
 export function allowRequest(rawUrl: string, resourceType: string): boolean {
   if (rawUrl.startsWith('data:') || rawUrl.startsWith('blob:') || rawUrl === 'about:blank') return true

@@ -3834,8 +3834,12 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
     setQueued(q => q.filter((_, j) => j !== index));
     const taken = await fetch('/api/generate/note', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ turnId: runningTurnRef.current, note: text }) })
       .then(r => r.json()).then(d => !!d.taken).catch(() => false);
-    if (!taken) setQueued(q => [...q, text]);
-  }, []);
+    if (!taken) { setQueued(q => [...q, text]); return; }
+    // It stays in the conversation, so later turns know it was asked.
+    const id = uid();
+    addMessage({ id, role: 'user', content: text, timestamp: Date.now(), status: 'done' });
+    persistMessage('user', text, undefined, id);
+  }, [addMessage, persistMessage]);
 
   // Stop what is running and send this queued message next; the others stay queued behind it.
   const sendNow = useCallback((index: number) => {

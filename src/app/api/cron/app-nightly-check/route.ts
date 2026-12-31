@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   if (!dry && process.env.APP_NIGHTLY_CHECK !== 'on') return NextResponse.json({ skipped: true, reason: 'APP_NIGHTLY_CHECK is not on' })
   const admin = await createAdminClient()
 
-  const published = () => admin.from('projects').select('id, name, user_id', { count: 'exact' }).eq('is_public', true).neq('project_type', 'mobile')
+  const published = () => admin.from('projects').select('id, name, user_id, published_url', { count: 'exact' }).eq('is_public', true).neq('project_type', 'mobile')
   const { count } = await published().limit(1)
   // A different slice each night, so every app is reached in turn.
   const from = count && count > PER_RUN ? (Math.floor(Date.now() / DAY_MS) * PER_RUN) % count : 0
@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
     if (Date.now() - started > 240_000) break
     const { data: page } = await admin.storage.from('published-apps').download(`${p.id}/index.html`)
     if (!page) continue
-    const problem = await openAndWatch(await page.text()).catch(() => null)
+    const problem = await openAndWatch(await page.text(), p.published_url ?? undefined).catch(() => null)
     if (!problem) continue
     found.push({ projectId: p.id, problem })
     if (dry) continue

@@ -11,6 +11,9 @@ export const MAX_ANSWER_TOKENS = 800
 export const DEFAULT_DAILY = 100
 export const MAX_DAILY = 5000
 
+/** One visitor's share of an app's day, so that one person cannot use it all up. */
+export const visitorDaily = (daily: number) => Math.min(daily, Math.max(10, Math.ceil(daily / 5)))
+
 export const clampDaily = (n: unknown) => Math.min(MAX_DAILY, Math.max(1, Math.floor(Number(n)) || DEFAULT_DAILY))
 
 export const appAiSystem = (name: string, instructions: string) =>

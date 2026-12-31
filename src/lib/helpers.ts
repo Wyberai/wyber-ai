@@ -5,6 +5,8 @@ export interface Helper { name: string; call: () => Promise<Response> }
 export function said(ok: boolean, data: Record<string, unknown>): string {
   if (typeof data.error === 'string') return data.error
   if (!ok) return 'This check did not finish.'
+  // An empty list from a scan that saw nothing is not a clean result.
+  if (data.reachable === false) return 'Not checked: the database could not be seen. Check its connection.'
   if (Array.isArray(data.missing)) return data.missing.length ? 'Not done yet: ' + data.missing.join('; ') : 'Everything asked for is there.'
   if (typeof data.found === 'string') return data.found
   if (Array.isArray(data.findings)) {

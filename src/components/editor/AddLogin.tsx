@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { useEditorStore } from '@/store/editor'
 import { isPhoneProject } from '@/lib/is-phone-project'
 import { hasLogin, ownSignIn } from '@/lib/login-kit/install'
+import { LOGIN_DIR } from '@/lib/login-kit/gate'
+import { extrasIn, type Extras } from '@/lib/login-kit/extras'
 import { LOGIN_SQL } from '@/lib/login-kit/schema'
 import { supabaseRestHeaders } from '@/lib/supabase/keys'
 
@@ -26,9 +28,12 @@ export function AddLogin({ projectId }: { projectId: string }) {
   const [problem, setProblem] = useState('')
   const [copied, setCopied] = useState(false)
   const [providers, setProviders] = useState<string[]>([])
-  const [extras, setExtras] = useState({ phone: false, sso: false, captchaKey: '' })
+  const [picked, setExtras] = useState<Extras | null>(null)
   const offerExtras = process.env.NEXT_PUBLIC_LOGIN_EXTRAS === 'on'
   const offerProviders = process.env.NEXT_PUBLIC_LOGIN_PROVIDERS === 'on'
+  // Shows what the app already has, so changing one does not silently drop the others.
+  const config = (files as Record<string, unknown>)[LOGIN_DIR + 'config.ts']
+  const extras: Extras = picked ?? extrasIn(typeof config === 'string' ? config : String((config as { content?: unknown } | undefined)?.content ?? ''))
   const present = hasLogin(files as never)
   const own = ownSignIn(files as never)
   const phone = isPhoneProject(project, files as never)
@@ -60,7 +65,7 @@ export function AddLogin({ projectId }: { projectId: string }) {
   const run = async (action: 'add' | 'remove') => {
     setBusy(true); setDone(''); setProblem('')
     try {
-      const res = await fetch('/api/projects/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, action, mode, ...(providers.length ? { providers } : {}), ...(extras.phone || extras.sso || extras.captchaKey ? { extras } : {}) }) })
+      const res = await fetch('/api/projects/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, action, mode, ...(providers.length ? { providers } : {}), ...(picked ? { extras: picked } : {}) }) })
       const data = await res.json()
       if (!res.ok) { setProblem(data.error || 'That did not work. Nothing was changed.'); return }
       const store = useEditorStore.getState()
@@ -127,10 +132,10 @@ export function AddLogin({ projectId }: { projectId: string }) {
         {offerExtras && !phone && (
           <fieldset style={{ border: 'none', padding: 0, margin: '0 0 10px' }}>
             <legend>More ways in, and protection</legend>
-            <label style={{ marginRight: 12 }}><input type="checkbox" checked={extras.phone} onChange={e => setExtras({ ...extras, phone: e.target.checked })} /> Code by text message</label>
-            <label><input type="checkbox" checked={extras.sso} onChange={e => setExtras({ ...extras, sso: e.target.checked })} /> Company sign-on</label>
+            <label style={{ marginRight: 12 }}><input type="checkbox" checked={!!extras.phone} onChange={e => setExtras({ ...extras, phone: e.target.checked })} /> Code by text message</label>
+            <label><input type="checkbox" checked={!!extras.sso} onChange={e => setExtras({ ...extras, sso: e.target.checked })} /> Company sign-on</label>
             <label style={{ display: 'block', marginTop: 6 }}>Robot check: Cloudflare Turnstile site key (optional)
-              <input value={extras.captchaKey} onChange={e => setExtras({ ...extras, captchaKey: e.target.value.trim() })} style={{ display: 'block', width: '100%', boxSizing: 'border-box' }} />
+              <input value={extras.captchaKey ?? ''} onChange={e => setExtras({ ...extras, captchaKey: e.target.value.trim() })} style={{ display: 'block', width: '100%', boxSizing: 'border-box' }} />
             </label>
             <p style={{ margin: '4px 0 0', fontSize: 12 }}>Set each up in your database&apos;s Authentication settings first. Texts are billed by your own SMS provider; company sign-on needs a paid Supabase plan; the robot check&apos;s secret key goes under Attack Protection there.</p>
           </fieldset>

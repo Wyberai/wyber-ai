@@ -8,8 +8,11 @@ import { useEditorStore } from '@/store/editor'
 
 export const GOAL_LOOP_ON = process.env.NEXT_PUBLIC_GOAL_LOOP === 'on'
 
-const useGoal = create<GoalState>(() => IDLE)
+// The run belongs to the project it was started in: opening another one ends it.
+const useGoal = create<GoalState & { project?: string }>(() => IDLE)
 let stop = false
+let latest = 0
+const openProject = () => useEditorStore.getState().project?.id
 
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms))
 
@@ -33,7 +36,9 @@ async function check(goal: string): Promise<string[]> {
 }
 
 export function GoalLoop() {
-  const state = useGoal()
+  const stored = useGoal()
+  const project = useEditorStore(s => s.project?.id)
+  const state = stored.project === project ? stored : IDLE
   const busy = useEditorStore(s => s.isGenerating)
   const [open, setOpen] = useState(false)
   const [goal, setGoal] = useState('')
@@ -41,7 +46,11 @@ export function GoalLoop() {
   const start = () => {
     if (!goal.trim() || state.running || busy) return
     stop = false
-    void runGoal(goal.trim(), { change, check, stopped: () => stop }, s => useGoal.setState(s))
+    const run = ++latest
+    const startedIn = openProject()
+    const stopped = () => stop || run !== latest || openProject() !== startedIn
+    // A run left behind by switching projects must not write over a newer one.
+    void runGoal(goal.trim(), { change, check, stopped }, s => { if (run === latest) useGoal.setState({ ...s, project: startedIn }) })
   }
 
   const button = { background: 'transparent', border: '1px solid var(--ide-border)', borderRadius: 6, color: 'var(--ide-text2)', cursor: 'pointer', fontSize: 12, padding: '3px 9px' } as const

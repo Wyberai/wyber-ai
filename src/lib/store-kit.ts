@@ -55,7 +55,7 @@ export function storeKitFiles(files: Files, name: string, projectId: string): St
   }
   const expo = app.expo ?? {}
   // A store identity cannot be changed after the first upload, so one already chosen is kept.
-  const id = 'com.' + 'app' + projectId.replace(/[^a-z0-9]/gi, '').slice(0, 10).toLowerCase() + '.' + slug(name).replace(/-/g, '')
+  const id = 'com.' + 'app' + projectId.replace(/[^a-z0-9]/gi, '').slice(0, 10).toLowerCase() + '.' + slug(name).replace(/-/g, '').replace(/^(?=\d)/, 'a')
   const written: Record<string, string> = {
     'app.json': JSON.stringify({ ...app, expo: { name, slug: slug(name), version: '1.0.0', ...expo, ios: { ...expo.ios, bundleIdentifier: expo.ios?.bundleIdentifier ?? id }, android: { ...expo.android, package: expo.android?.package ?? id } } }, null, 2) + '\n',
     'docs/STORE.md': GUIDE,

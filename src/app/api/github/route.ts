@@ -1,5 +1,5 @@
 import { getOctokit } from '@/lib/github/client';
-import { rateLimit } from '@/lib/rate-limit';
+import { rateLimitDb } from '@/lib/rate-limit-db';
 import { CHEAP_MODEL, CHEAP_THINKING } from '@/lib/models';
 import { createAnthropic } from '@/lib/ai-usage';
 import { diffForReading, pullReviewPrompt, readFindings } from '@/lib/pull-review';
@@ -149,7 +149,7 @@ export async function POST(req: NextRequest) {
       if (!project.github_repo) return NextResponse.json({ error: 'No GitHub repo connected' }, { status: 400 });
       const number = Number(headSha);
       if (!Number.isInteger(number) || number < 1) return NextResponse.json({ error: 'Which pull request? Give its number.' }, { status: 400 });
-      if (!rateLimit(`pull-review:${user.id}`, 5, 86_400_000).allowed) return NextResponse.json({ error: 'That is today’s limit of reviews. Try again tomorrow.' }, { status: 429 });
+      if (!(await rateLimitDb(`pull-review:${user.id}`, 5, 86_400_000)).allowed) return NextResponse.json({ error: 'That is today’s limit of reviews. Try again tomorrow.' }, { status: 429 });
       const [owner, repo] = project.github_repo.split('/');
       const { data: diff } = await getOctokit(conn.access_token).pulls.get({ owner, repo, pull_number: number, mediaType: { format: 'diff' } });
       const read = diffForReading(String(diff));

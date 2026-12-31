@@ -6,6 +6,7 @@ import { EDITOR_CHATPANEL_STRINGS } from '@/lib/i18n/dict/editor-chatpanel'
 
 export const DATA_BROWSER_ON = process.env.NEXT_PUBLIC_DATA_BROWSER === 'on'
 const DATA_EDIT_ON = process.env.NEXT_PUBLIC_DATA_EDIT === 'on'
+const DATA_LOGS_ON = process.env.NEXT_PUBLIC_DATA_LOGS === 'on'
 
 interface View { tables: string[]; table?: string; page: number; rows?: Record<string, string>[]; more?: boolean; extra?: 'files' | 'slow' | 'query' | 'logs' }
 
@@ -51,6 +52,8 @@ export function DataRows({ projectId }: { projectId: string }) {
 
   const change = async (row: Record<string, string>, column: string) => {
     if (busy || !view?.table) return
+    // Only the start of a long value is here, so saving an edit of it would lose the rest.
+    if (row[column].endsWith('…')) { setError('Only the start of this value is shown. Edit it in Supabase so nothing is lost.'); return }
     const value = window.prompt(`New value for ${column}`, row[column])
     if (value === null || value === row[column]) return
     if (!window.confirm(`Change ${column} from “${row[column]}” to “${value}”?\nThis changes your live data.`)) return
@@ -95,8 +98,8 @@ export function DataRows({ projectId }: { projectId: string }) {
       <button type="button" style={button} disabled={busy} onClick={() => load()}>{t('rowsButton')}</button>
       <button type="button" style={{ ...button, marginLeft: 6 }} disabled={busy} onClick={() => load(undefined, 0, 'files')}>{t('filesButton')}</button>
       <button type="button" style={{ ...button, marginLeft: 6 }} disabled={busy} onClick={() => load(undefined, 0, 'slow')}>{t('slowButton')}</button>
-      <button type="button" style={{ ...button, marginLeft: 6 }} disabled={busy} onClick={() => loadLogs('functions')}>Function logs</button>
-      <button type="button" style={{ ...button, marginLeft: 6 }} disabled={busy} onClick={() => loadLogs('database')}>Database logs</button>
+      {DATA_LOGS_ON && <button type="button" style={{ ...button, marginLeft: 6 }} disabled={busy} onClick={() => loadLogs('functions')}>Function logs</button>}
+      {DATA_LOGS_ON && <button type="button" style={{ ...button, marginLeft: 6 }} disabled={busy} onClick={() => loadLogs('database')}>Database logs</button>}
       <textarea value={query} onChange={e => setQuery(e.target.value)} rows={2} spellCheck={false} aria-label={t('queryLabel')} placeholder={t('queryLabel')}
         style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 8, padding: 6, borderRadius: 6, border: '1px solid var(--ide-border)', background: 'transparent', color: 'inherit', fontFamily: 'monospace', fontSize: 12 }} />
       <button type="button" style={{ ...button, marginTop: 6 }} disabled={busy || !query.trim()} onClick={ask}>{t('queryRun')}</button>

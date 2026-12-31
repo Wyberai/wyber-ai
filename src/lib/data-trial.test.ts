@@ -18,6 +18,13 @@ describe('trying a database change', () => {
       expect(run(s).error, s).toBeTruthy()
     }
   })
+  it('reads quotes and comments the way the database does', () => {
+    for (const s of ["select $a1$'$a1$; commit; delete from t; --'", 'select 1 as case; end; delete from t', "select 1 as a$$; commit; --$$", 'select 1; --x\rcommit; delete from t', 'select $ ; commit']) {
+      expect(run(s).error, JSON.stringify(s)).toBeTruthy()
+    }
+    expect(run("select $a1$'; commit;$a1$, 'it''s; end', 1 as \"a;commit\"").sql).toBeTruthy()
+    expect(run('select case when true then 1 end as case').sql).toBeTruthy()
+  })
   it('allows ordinary words', () => {
     expect(run("update t set a = case when a > 1 then 2 else 3 end where b = 'begin'").sql).toBeTruthy()
     expect(run('create function f() returns int language plpgsql as $$ begin return 1; end $$').sql).toBeTruthy()
