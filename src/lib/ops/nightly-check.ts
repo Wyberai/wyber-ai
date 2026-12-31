@@ -36,3 +36,31 @@ export async function openAndWatch(html: string): Promise<string | null> {
     await browser.close()
   }
 }
+
+/** Pictures of a page at phone and laptop width, for a person or a model to look at. Nothing is sent from the page. */
+export async function photograph(html: string): Promise<{ width: number; jpeg: string }[]> {
+  const chromium = await import('@sparticuz/chromium')
+  const puppeteer = await import('puppeteer-core')
+  const local = process.env.LOCAL_CHROME_PATH
+  const browser = await puppeteer.default.launch({ args: local ? [] : chromium.default.args, executablePath: local || await chromium.default.executablePath(), headless: true })
+  try {
+    const out: { width: number; jpeg: string }[] = []
+    for (const width of [390, 1280]) {
+      const page = await browser.newPage()
+      await page.setViewport({ width, height: width < 800 ? 844 : 800 })
+      await page.setRequestInterception(true)
+      page.on('request', r => {
+        if (/^https?:\/\/(www\.)?wyberai\.com\/api\//.test(r.url()) || r.method() !== 'GET') r.abort().catch(() => {})
+        else r.continue().catch(() => {})
+      })
+      await page.setContent(html, { waitUntil: 'load', timeout: 15_000 })
+      await page.waitForNetworkIdle({ idleTime: 500, timeout: 8_000 }).catch(() => {})
+      await new Promise(r => setTimeout(r, 1_500))
+      out.push({ width, jpeg: Buffer.from(await page.screenshot({ type: 'jpeg', quality: 60 })).toString('base64') })
+      await page.close()
+    }
+    return out
+  } finally {
+    await browser.close()
+  }
+}

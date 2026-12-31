@@ -489,6 +489,7 @@ const SIDE_COPIES_ON = process.env.NEXT_PUBLIC_SIDE_COPIES === 'on';
 const IMAGE_MARKUP_ON = process.env.NEXT_PUBLIC_IMAGE_MARKUP === 'on';
 const PRESENCE_ON = process.env.NEXT_PUBLIC_PRESENCE === 'on';
 const SEND_NOW_ON = process.env.NEXT_PUBLIC_SEND_NOW === 'on';
+const STEER_ON = process.env.NEXT_PUBLIC_STEER === 'on';
 const keptAcrossPanels = new Map<string, { queued: string[]; askOnly: boolean }>();
 
 export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: Props) {
@@ -1851,6 +1852,7 @@ const storeProjectId = useEditorStore.getState().project?.id;
     // Lets a dropped stream pick up the server's finished output (see the
     // reader loop below and "Resumable turns" in api/generate/route.ts).
     const turnId = crypto.randomUUID();
+    runningTurnRef.current = turnId;
     inflightGenRef.current += 1;
     lastActivityRef.current = Date.now();
     try {
@@ -3825,6 +3827,15 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
     setQueued(q => { if (q.length) setInput(prev => prev ? `${q.join('\n')}\n${prev}` : q.join('\n')); return []; });
   }, []);
 
+  // Hand a queued message to the build that is running. It goes back in the queue if the build finishes first.
+  const runningTurnRef = useRef('');
+  const addToBuild = useCallback(async (index: number, text: string) => {
+    setQueued(q => q.filter((_, j) => j !== index));
+    const taken = await fetch('/api/generate/note', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ turnId: runningTurnRef.current, note: text }) })
+      .then(r => r.json()).then(d => !!d.taken).catch(() => false);
+    if (!taken) setQueued(q => [...q, text]);
+  }, []);
+
   // Stop what is running and send this queued message next; the others stay queued behind it.
   const sendNow = useCallback((index: number) => {
     userStoppedRef.current = true;
@@ -4854,6 +4865,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               <span style={{ flex:1, minWidth:0, whiteSpace:'pre-wrap', wordBreak:'break-word', maxHeight:54, overflow:'hidden' }}>{text}</span>
               <button onClick={() => { setInput(prev => prev ? `${text}\n${prev}` : text); setQueued(q => q.filter((_, j) => j !== i)); }} className="wy-tap" aria-label={t('queueEdit')} title={t('queueEdit')}
                 style={{ flexShrink:0, background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', fontSize: 12, padding:0 }}>{t('queueEditWord')}</button>
+              {STEER_ON && isGenerating && <button type="button" onClick={() => addToBuild(i, text)} className="wy-tap" style={{ flexShrink:0, background:'none', border:'none', color:'var(--accent)', cursor:'pointer', fontSize: 12, fontWeight:600, padding:0 }}>Add to this build</button>}
               {SEND_NOW_ON && isGenerating && <button type="button" onClick={() => sendNow(i)} className="wy-tap" style={{ flexShrink:0, background:'none', border:'none', color:'var(--accent)', cursor:'pointer', fontSize: 12, fontWeight:600, padding:0 }}>{t('queueSendNow')}</button>}
               <button onClick={() => setQueued(q => q.filter((_, j) => j !== i))} className="wy-tap" aria-label={t('queueRemove')} title={t('queueRemove')}
                 style={{ flexShrink:0, background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', fontSize:13, lineHeight:1, padding:0 }}>&times;</button>

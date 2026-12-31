@@ -1,8 +1,10 @@
 'use client';
 import { DataRows, DATA_BROWSER_ON } from './DataRows'
 import { ServerFunctions, APP_FUNCTIONS_ON } from './ServerFunctions'
+import { AppAiCard, APP_AI_CARD_ON } from './AppAiCard'
 import { useRef, useState, useEffect, type ReactElement } from 'react';
 import { PlainSecurity } from './PlainSecurity';
+import { LookCheck, LOOK_CHECK_ON } from './LookCheck';
 import { LaunchKitCard } from './LaunchKitCard';
 import { PLAIN_SECURITY_HEADING } from '@/lib/plain-words';
 import { useViewMode } from '@/lib/view-mode';
@@ -346,7 +348,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
               );
               // The plain screen checks Supabase data; a WyberCloud app keeps its own scanner.
               return <div style={scrollStyle}>{view === 'simple' && !wyberCloudConnected
-                ? <PlainSecurity projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} details={technical} />
+                ? <>{LOOK_CHECK_ON && <LookCheck projectId={projectId || ''} />}<PlainSecurity projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} details={technical} /></>
                 : technical}</div>;
             })()}
             {active === 'actions'    && <div style={scrollStyle}><ReadinessPanel />{view === 'developer' && (<><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><div style={{ padding: '10px 16px 0', fontSize: 12, fontWeight: 700, color: 'var(--ide-text2)' }}>Deeper checks</div><ActionsPanel projectId={projectId || ''} only={['ship', 'quality', 'data']} onSwitchToChat={() => setActive('chat')} /></>)}</div>}
@@ -385,7 +387,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {active === 'feedback'   && <div style={scrollStyle}><FeedbackPanel projectId={projectId || ''} /></div>}
             {active === 'history'    && <div style={scrollStyle}><VersionHistory projectId={projectId || ''} /></div>}
             {active === 'github'     && <div style={scrollStyle}><GitHubPanel projectId={projectId || ''} userId={userId} githubRepo={githubRepo} lastCommitSha={lastCommitSha} /></div>}
-            {active === 'cloud'      && <div style={scrollStyle}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><SupabasePanel projectId={projectId || ''} />{DATA_BROWSER_ON && <DataRows projectId={projectId || ''} />}{APP_FUNCTIONS_ON && <ServerFunctions projectId={projectId || ''} />}</div>}
+            {active === 'cloud'      && <div style={scrollStyle}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><SupabasePanel projectId={projectId || ''} />{DATA_BROWSER_ON && <DataRows projectId={projectId || ''} />}{APP_FUNCTIONS_ON && <ServerFunctions projectId={projectId || ''} />}{APP_AI_CARD_ON && <AppAiCard projectId={projectId || ''} />}</div>}
           </ErrorBoundary>
         </div>
       </div>
