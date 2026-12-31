@@ -4821,7 +4821,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           )}
           {hasGeneratedFiles && (
             <button type="button" className="wy-tap" aria-expanded={moreTools} onClick={() => setMoreTools(v => !v)}
-              style={{ margin: '8px 10px 0', background: 'none', border: '1px solid var(--ide-border)', borderRadius: 999, color: 'var(--ide-text2)', cursor: 'pointer', fontSize: 12, padding: '3px 10px', fontFamily: 'var(--font-sans)' }}>
+              style={{ alignSelf: 'flex-start', margin: '8px 10px 0', background: 'none', border: '1px solid var(--ide-border)', borderRadius: 999, color: 'var(--ide-text2)', cursor: 'pointer', fontSize: 12, padding: '3px 10px', fontFamily: 'var(--font-sans)' }}>
               {moreTools ? 'Hide tools' : 'Tools'}
             </button>
           )}
