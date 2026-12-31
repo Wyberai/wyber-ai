@@ -42,8 +42,19 @@ const ident = (name: string) => `"${name.replace(/"/g, '""')}"`
 const literal = (v: string | null) => (v === null ? 'null' : `'${v.replace(/'/g, "''")}'`)
 
 /** The last day of the project's own logs, newest first. */
+/** The database's own words when it turned a query down; otherwise a plain sentence, with none of the service's address or reply. */
+export function queryProblem(e: unknown, otherwise: string): string {
+  const { status, message } = (e ?? {}) as { status?: number; message?: string }
+  if (status === 401 || status === 403) return 'Supabase did not accept the connection. It may have expired: press Connect with Supabase again.'
+  const said = /^Supabase Management API \S+ failed: 400 (\{[\s\S]*\})\s*$/.exec(message ?? '')
+  if (said) {
+    try { return String(JSON.parse(said[1]).message).replace(/^Failed to run sql query:\s*/, '').trim().slice(0, 300) } catch { return otherwise }
+  }
+  return message && !message.startsWith('Supabase Management API') ? message.slice(0, 300) : otherwise
+}
+
 export const LOG_SOURCES = { functions: 'function_logs', database: 'postgres_logs' } as const
-export const logsSql = (source: keyof typeof LOG_SOURCES) => `select timestamp, event_message from ${LOG_SOURCES[source]} order by timestamp desc limit 50`
+export const logsSql = (source: keyof typeof LOG_SOURCES) => `select timestamp, event_message from logs where source = '${LOG_SOURCES[source]}' order by timestamp desc limit 50`
 
 /** The columns of a table and which of them identify a row. */
 export const columnsSql = (table: string) => `select a.attname as name, coalesce(a.attnum = any(i.indkey), false) as key from pg_attribute a left join pg_index i on i.indrelid = a.attrelid and i.indisprimary where a.attrelid = 'public.${ident(table).replace(/'/g, "''")}'::regclass and a.attnum > 0 and not a.attisdropped order by a.attnum;`

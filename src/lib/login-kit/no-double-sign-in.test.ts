@@ -21,7 +21,8 @@ describe('one sign-in, never two', () => {
   })
   it('free sign-in is never turned into a paid chat request', () => {
     const chat = readFileSync('src/components/editor/ChatPanel.tsx', 'utf8')
-    expect(chat).toContain("action: 'openSupabase' as const")
+    // The sign-in step opens the database panel, where adding it costs nothing.
+    expect(chat).toContain("if (a.kind === 'supabase') { window.dispatchEvent(new CustomEvent('wyber-open-supabase')); return; }")
     expect(chat).not.toContain('Connect Supabase for real auth and database')
   })
 })

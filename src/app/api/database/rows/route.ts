@@ -4,7 +4,7 @@ import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
 import { projectLogs, runSql } from '@/lib/supabase-management'
 import { platformRef } from '@/lib/platform-ref'
 import { rateLimit } from '@/lib/rate-limit'
-import { columnsSql, LOG_SOURCES, logsSql, filesSql, listSql, readOnlyQuery, rowsSql, slowSql, trimRows, trialSql, updateSql } from '@/lib/data-browser'
+import { columnsSql, LOG_SOURCES, logsSql, filesSql, listSql, queryProblem, readOnlyQuery, rowsSql, slowSql, trimRows, trialSql, updateSql } from '@/lib/data-browser'
 import { recordAudit } from '@/lib/audit'
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status })
@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
     }
     const logs = req.nextUrl.searchParams.get('logs')
     if (logs) {
-      // Off unless NEXT_PUBLIC_DATA_LOGS=on: not yet tried against a real project.
+      // Off unless NEXT_PUBLIC_DATA_LOGS=on.
       if (process.env.NEXT_PUBLIC_DATA_LOGS !== 'on') return fail('Not found', 404)
       if (!Object.hasOwn(LOG_SOURCES, logs)) return fail('No such log.', 404)
       return NextResponse.json({ logs: trimRows(await projectLogs(token, ref, logsSql(logs as keyof typeof LOG_SOURCES)), 50).rows })
@@ -48,8 +48,8 @@ export async function GET(req: NextRequest) {
     if (!tables.includes(table)) return fail('No such table.', 404)
     const page = Math.max(0, Math.floor(Number(req.nextUrl.searchParams.get('page'))) || 0)
     return NextResponse.json({ tables, ...trimRows(await runSql(token, ref, rowsSql(table, page))) })
-  } catch {
-    return fail('The database could not be read. Try again in a minute.', 502)
+  } catch (e) {
+    return fail(queryProblem({ status: (e as { status?: number }).status }, 'The database could not be read. Try again in a minute.'), 502)
   }
 }
 
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
       await runSql(found.token, found.ref, trial.sql)
       return NextResponse.json({ works: true })
     } catch (e) {
-      return fail(e instanceof Error ? e.message.slice(0, 300) : 'The change could not be tried.', 400)
+      return fail(queryProblem(e, 'The change could not be tried.'), 400)
     }
   }
   const made = readOnlyQuery(String(body.query ?? ''))
@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(trimRows(Array.isArray(out) ? out : [], 100))
   } catch (e) {
     // The database's own words about the person's own query are what helps them fix it.
-    return fail(e instanceof Error ? e.message.slice(0, 300) : 'The query could not be run.', 400)
+    return fail(queryProblem(e, 'The query could not be run.'), 400)
   }
 }
 
@@ -103,6 +103,6 @@ export async function PATCH(req: NextRequest) {
     await recordAudit(projectId, found.userId, 'data.edit', { table, column })
     return NextResponse.json({ ok: true })
   } catch (e) {
-    return fail(e instanceof Error ? e.message.slice(0, 300) : 'The change could not be saved.', 400)
+    return fail(queryProblem(e, 'The change could not be saved.'), 400)
   }
 }

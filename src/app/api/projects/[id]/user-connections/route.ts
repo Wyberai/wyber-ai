@@ -7,6 +7,7 @@ import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
 import { deployEdgeFunction, runSql, setProjectSecrets } from '@/lib/supabase-management'
 import { platformRef } from '@/lib/platform-ref'
 import { rateLimit } from '@/lib/rate-limit'
+import { queryProblem } from '@/lib/data-browser'
 import { CONNECT_SLUG, CONNECT_SOURCE, CONNECT_SQL } from '@/lib/connect-kit'
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status })
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     // The function asks the database who is calling, on every request.
     await deployEdgeFunction(token, conn.ref, { slug: CONNECT_SLUG, source: CONNECT_SOURCE, verifyJwt: false })
   } catch (e) {
-    return fail(e instanceof Error ? e.message.slice(0, 300) : 'That could not be done.', 502)
+    return fail(queryProblem(e, 'That could not be done.'), 502)
   }
   return NextResponse.json({ ok: true, redirect: project.published_url })
 }
