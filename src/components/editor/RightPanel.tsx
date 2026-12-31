@@ -3,9 +3,11 @@ import { DataRows, DATA_BROWSER_ON } from './DataRows'
 import { TryChange, DATA_TRY_ON } from './TryChange'
 import { ServerFunctions, APP_FUNCTIONS_ON } from './ServerFunctions'
 import { AppAiCard, APP_AI_CARD_ON } from './AppAiCard'
+import { UserConnections, USER_CONNECTIONS_ON } from './UserConnections'
 import { useRef, useState, useEffect, type ReactElement } from 'react';
 import { PlainSecurity } from './PlainSecurity';
 import { LookCheck, LOOK_CHECK_ON } from './LookCheck';
+import { AdPlanner, AD_PLAN_ON } from './AdPlanner';
 import { LaunchKitCard } from './LaunchKitCard';
 import { PLAIN_SECURITY_HEADING } from '@/lib/plain-words';
 import { useViewMode } from '@/lib/view-mode';
@@ -382,13 +384,13 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {active === 'payments'   && <div style={scrollStyle}><MoneyHub projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
             {active === 'grow'       && indiaFeatures && <div style={scrollStyle}><GrowPanel /></div>}
             {active === 'store'     && <div style={scrollStyle}><StoreListingPanel projectId={projectId} /></div>}
-            {active === 'social'    && <div style={scrollStyle}><SocialPanel projectId={projectId} /></div>}
+            {active === 'social'    && <div style={scrollStyle}><SocialPanel projectId={projectId} />{AD_PLAN_ON && <AdPlanner />}</div>}
             {active === 'seo'       && <div style={scrollStyle}><SeoScanPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><SeoGuide projectId={projectId || ''} /></div>}
             {active === 'analytics'  && <div style={scrollStyle}><InsightsPanel projectId={projectId || ''} /></div>}
             {active === 'feedback'   && <div style={scrollStyle}><FeedbackPanel projectId={projectId || ''} /></div>}
             {active === 'history'    && <div style={scrollStyle}><VersionHistory projectId={projectId || ''} /></div>}
             {active === 'github'     && <div style={scrollStyle}><GitHubPanel projectId={projectId || ''} userId={userId} githubRepo={githubRepo} lastCommitSha={lastCommitSha} /></div>}
-            {active === 'cloud'      && <div style={scrollStyle}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><SupabasePanel projectId={projectId || ''} />{DATA_BROWSER_ON && <DataRows projectId={projectId || ''} />}{DATA_BROWSER_ON && DATA_TRY_ON && <TryChange projectId={projectId || ''} />}{APP_FUNCTIONS_ON && <ServerFunctions projectId={projectId || ''} />}{APP_AI_CARD_ON && <AppAiCard projectId={projectId || ''} />}</div>}
+            {active === 'cloud'      && <div style={scrollStyle}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><SupabasePanel projectId={projectId || ''} />{DATA_BROWSER_ON && <DataRows projectId={projectId || ''} />}{DATA_BROWSER_ON && DATA_TRY_ON && <TryChange projectId={projectId || ''} />}{APP_FUNCTIONS_ON && <ServerFunctions projectId={projectId || ''} />}{APP_AI_CARD_ON && <AppAiCard projectId={projectId || ''} />}{USER_CONNECTIONS_ON && <UserConnections projectId={projectId || ''} />}</div>}
           </ErrorBoundary>
         </div>
       </div>
