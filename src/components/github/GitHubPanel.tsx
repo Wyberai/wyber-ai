@@ -1,4 +1,6 @@
 'use client';
+import { PullReview } from './PullReview';
+import { PULL_REVIEW_ON } from '@/lib/pull-review';
 import { agentHas, GITHUB_PANEL_NOTE } from '@/lib/connection-notes';
 import { useState, useEffect } from 'react';
 import { useEditorStore } from '@/store/editor';
@@ -116,6 +118,7 @@ export function GitHubPanel({ userId, projectId, githubRepo, lastCommitSha }: Pr
 
   return (
     <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {PULL_REVIEW_ON && projectId && currentRepo && <PullReview projectId={projectId} />}
       {projectId && (
         <ShipCard projectId={projectId} repo={currentRepo} lastCommit={lastCommit} files={files}
           onRepo={name => { setCurrentRepo(name); setLastCommit(''); }} onPushed={setLastCommit} />
