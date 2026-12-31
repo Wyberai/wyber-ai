@@ -30,6 +30,7 @@ import { readChoices, anyOn, FORMS_SERVICE } from '@/lib/app-connect/destination
 import { injectComments } from '@/lib/feedback/comment-snippet'
 import { extractThemeColor, BRAND_THEME_COLOR } from '@/lib/pwa/manifest'
 import { warmPwaIcons } from '@/lib/pwa/icon'
+import { keepAssets } from '@/lib/publish-assets'
 import { renderStaticSnapshot, renderSharePhoto, sharePhotoEnabled, SHARE_PHOTO_FILE } from '@/lib/seo/static-snapshot'
 import { keepPreviousVersion } from '@/lib/publish-history'
 import { liveSiteDecision, liveSiteMessage } from '@/lib/plan-limits'
@@ -372,6 +373,8 @@ export async function POST(req: NextRequest) {
         .replace(/src="\.\/assets\//g, `src="${baseUrl}/assets/`)
         .replace(/href="\.\/assets\//g, `href="${baseUrl}/assets/`)
         .replace(/from "\.\/assets\//g, `from "${baseUrl}/assets/`)
+      // Our own copy of the build files: the build server does not keep old builds, and the page must outlive it.
+      fixedHtml = await keepAssets(admin.storage.from('published-apps'), projectId, fixedHtml, baseUrl)
       // Captured BEFORE the PWA/analytics/comment snippets are injected, so the
       // AI-search snapshot render below never fires a page view or error beacon.
       htmlForSnapshot = fixedHtml
