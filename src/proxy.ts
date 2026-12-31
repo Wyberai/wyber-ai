@@ -180,6 +180,7 @@ export async function proxy(request: NextRequest) {
     path.startsWith('/marketplace') ||
     path.startsWith('/community-programs') ||
     path.startsWith('/about') ||
+    path === '/careers' ||
     path.startsWith('/credits') ||
     path.startsWith('/docs') ||
     path.startsWith('/p/') ||

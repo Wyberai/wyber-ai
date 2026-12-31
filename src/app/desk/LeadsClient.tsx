@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { LATE_AFTER_MIN, minutesBetween, showWait, waiting } from '@/lib/desk/speed'
 import { DeskShell, send, showTime, useNow } from '@/components/desk/DeskShell'
-import { doNotCall, type DeskLead, type DeskUser } from '@/lib/desk/rules'
+import { doNotCall, isAppUser, type DeskLead, type DeskUser } from '@/lib/desk/rules'
 import { STAGE_LABEL, STAGES, type Stage } from '@/lib/crm/stages'
 
 type View = 'due' | 'overdue' | 'new' | 'all'
@@ -16,6 +16,7 @@ export default function LeadsClient({ user, leads, loadError }: { user: DeskUser
   const now = useNow()
   const [q, setQ] = useState('')
   const [view, setView] = useState<View>('all')
+  const [appUsers, setAppUsers] = useState(false)
   const [stage, setStage] = useState<'' | Stage>('')
   const [adding, setAdding] = useState(false)
   const [form, setForm] = useState({ name: '', company: '', phone: '', email: '', need: '' })
@@ -37,8 +38,9 @@ export default function LeadsClient({ user, leads, loadError }: { user: DeskUser
     new: l => open(l) && l.tries === 0,
     all: () => true,
   }
+  const group = leads.filter(l => isAppUser(l) === appUsers)
   const needle = q.trim().toLowerCase()
-  const shown = leads
+  const shown = group
     .filter(l => inView[view](l) && (!stage || l.stage === stage) && (!needle || [l.name, l.company, l.phone, l.email, l.need].some(v => (v ?? '').toLowerCase().includes(needle))))
     .sort((a, b) => (at(a) ?? Infinity) - (at(b) ?? Infinity))
 
@@ -50,7 +52,7 @@ export default function LeadsClient({ user, leads, loadError }: { user: DeskUser
     window.location.href = `/desk/leads/${r.lead.id}`
   }
 
-  const count = (v: View) => (now ? leads.filter(inView[v]).length : 0)
+  const count = (v: View) => (now ? group.filter(inView[v]).length : 0)
   const views: [View, string][] = [['all', 'All'], ['due', 'Due today'], ['overdue', 'Overdue'], ['new', 'Never called']]
 
   return (
@@ -97,10 +99,19 @@ export default function LeadsClient({ user, leads, loadError }: { user: DeskUser
       )}
 
       <div className="desk-stats">
-        {views.map(([v, label]) => <div key={v} className="desk-card desk-stat"><span className="desk-eyebrow">{label}</span><b>{v === 'all' ? leads.length : count(v)}</b></div>)}
+        {views.map(([v, label]) => <div key={v} className="desk-card desk-stat"><span className="desk-eyebrow">{label}</span><b>{v === 'all' ? group.length : count(v)}</b></div>)}
       </div>
 
       <section className="desk-card desk-col">
+        {leads.some(isAppUser) && (
+          <div className="desk-col">
+            <div className="desk-row">
+              <button type="button" className="desk-btn" aria-pressed={!appUsers} onClick={() => setAppUsers(false)}>Sales leads · {leads.filter(x => !isAppUser(x)).length}</button>
+              <button type="button" className="desk-btn" aria-pressed={appUsers} onClick={() => setAppUsers(true)}>App users · {leads.filter(isAppUser).length}</button>
+            </div>
+            {appUsers && <p className="desk-muted">They signed up to use the app and have not asked for anything to be built, so they are left out of call lists, sequences and bulk email. Moving one on from New makes them a sales lead.</p>}
+          </div>
+        )}
         <div className="desk-row">
           <input className="desk-input" style={{ flex: '1 1 240px', width: 'auto' }} aria-label="Search leads" placeholder="Search name, company, phone or need" value={q} onChange={e => setQ(e.target.value)} />
           {views.map(([v, label]) => <button key={v} type="button" className="desk-btn" aria-pressed={view === v} onClick={() => setView(v)}>{label}</button>)}

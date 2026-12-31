@@ -4,6 +4,8 @@ import { NextResponse } from 'next/server';
 import { onboardUser } from '@/lib/auth/onboard-user';
 import { publicSupabaseKey } from '@/lib/supabase/keys'
 import { safeReturnPath } from '@/lib/safe-path'
+import { createAdminClient } from '@/lib/supabase/server'
+import { deskMember, type Admin } from '@/lib/desk/server'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -28,6 +30,15 @@ export async function GET(request: Request) {
     );
 
     const { data: { user }, error } = await supabase.auth.exchangeCodeForSession(code);
+
+    // Sales desk staff are not customers: no onboarding, welcome email or signup tracking. Anyone not on the
+    // team is signed straight out again.
+    if (next === '/desk' || next.startsWith('/desk/')) {
+      const email = user?.email?.toLowerCase()
+      if (email && await deskMember(createAdminClient() as Admin, email)) return NextResponse.redirect(`${origin}${next}`);
+      if (user) await supabase.auth.signOut({ scope: 'local' });
+      return NextResponse.redirect(`${origin}/desk/login?error=${user ? 'not_invited' : 'failed'}`);
+    }
 
     if (user) {
       // Referral code this signup arrived with — from ?ref= on the callback URL

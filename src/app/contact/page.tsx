@@ -1,3 +1,4 @@
+import { DUBAI_OFFICE, US_OFFICE } from '@/lib/company'
 import Link from 'next/link'
 import { resolveRegion } from '@/lib/region'
 import { Navbar } from '@/components/shared/Navbar';
@@ -87,7 +88,7 @@ export default async function ContactPage() {
           </div>
 
           <p style={{ fontSize: 13, color: 'var(--app-text-3)' }}>
-            Built by <a href="https://signalpulsehq.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--app-text-3)', textDecoration: 'none' }}>SignalPulse Technologies LLC</a> · Sheridan, Wyoming, USA
+            Built by <a href="https://signalpulsehq.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--app-text-3)', textDecoration: 'none' }}>SignalPulse Technologies LLC</a> · {US_OFFICE.line}<br />Dubai office: {DUBAI_OFFICE.company}, {DUBAI_OFFICE.line}
           </p>
         </div>
       </main>

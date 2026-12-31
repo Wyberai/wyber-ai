@@ -5,6 +5,7 @@ import { playFor } from '@/lib/desk/plays'
 import { followUp, stopEmails, suppress } from '@/lib/desk/outbound'
 import { INFO_PLAY, markAnswered } from '@/lib/desk/inbound'
 import { tellLeads } from '@/lib/desk/team'
+import { completeStep, enrollByTrigger, stopEnrollments } from '@/lib/desk/cadence'
 import { meetingTime } from '@/lib/desk/when'
 import type { Stage } from '@/lib/crm/stages'
 
@@ -46,6 +47,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const outcome = data.outcome as Outcome
   const newStage = patch && patch.stage !== undefined ? patch.stage as Stage : null
   if (outcome === 'do_not_call') {
+    await stopEnrollments(admin, lead.id, 'Asked not to be contacted')
     const warning = await suppress(admin, updated).then(() => null, () => 'Saved, but Continuum could not be told. Remove them there too.')
     return NextResponse.json({ activity: data, lead: updated, warning })
   }
@@ -54,7 +56,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // "Send details" means now. A booked meeting's confirmation still matters more.
   if (newStage === 'meeting_booked') await tellLeads(admin, updated, `Meeting booked: ${updated.name}`, `Booked by ${user.name}${updated.next_action_at ? ` for ${meetingTime(updated.next_action_at, updated)}` : ''}.`)
   const asked = body.next_action === 'Send details' && newStage !== 'meeting_booked'
-  const email = await followUp(admin, updated, asked ? INFO_PLAY : playFor({ outcome, newStage }), user)
+  const trigger = playFor({ outcome, newStage })
+  await completeStep(admin, lead.id, ['call']).catch(() => false)
+  // A sequence set for this replaces the single email, so nobody gets both.
+  const sequence = asked ? null : await enrollByTrigger(admin, updated, trigger, user.email)
+  if (outcome === 'connected' && !sequence) await stopEnrollments(admin, lead.id, 'Spoke to them')
+  const email = sequence ? null : await followUp(admin, updated, asked ? INFO_PLAY : trigger, user)
   const warning = asked && !updated.email ? 'Saved. There is no email address, so no details were sent.' : undefined
-  return NextResponse.json({ activity: data, lead: updated, email, warning })
+  return NextResponse.json({ activity: data, lead: updated, email, sequence, warning })
 }

@@ -1,3 +1,4 @@
+import { DUBAI_OFFICE, US_OFFICE } from '@/lib/company'
 import type { Metadata } from "next";
 import "./globals.css";
 import "@/styles/brand.css";
@@ -78,14 +79,13 @@ const jsonLd = {
       // so D&B / Crunchbase / Wikidata all cross-reference cleanly.
       foundingDate: '2026-04-27',
       founder: { '@id': `${SITE}/#founder` },
-      address: {
+      address: [US_OFFICE, DUBAI_OFFICE].map(o => ({
         '@type': 'PostalAddress',
-        streetAddress: '30 N Gould St, Ste R',
-        addressLocality: 'Sheridan',
-        addressRegion: 'WY',
-        postalCode: '82801',
-        addressCountry: 'US',
-      },
+        streetAddress: o.street,
+        addressLocality: o.city,
+        ...('region' in o ? { addressRegion: o.region, postalCode: o.postalCode } : {}),
+        addressCountry: o.country,
+      })),
       sameAs: [
         'https://www.linkedin.com/company/signalpulse-technologies',
         'https://signalpulsehq.com',

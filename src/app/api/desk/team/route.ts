@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getDesk } from '@/lib/desk/server'
 import { normalizeEmail } from '@/lib/crm/contact'
 import { MARKETS } from '@/lib/desk/dialer'
+import { agentNumber } from '@/lib/desk/plivo'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,6 +17,11 @@ export async function POST(req: NextRequest) {
   const member: Record<string, unknown> = { email, name, role: body.role === 'lead' ? 'lead' : 'sdr', active: body.active !== false }
   // Only what was sent, so saving a name never wipes someone's hours.
   if (typeof body.away === 'boolean') member.away = body.away
+  if (body.phone !== undefined) {
+    const phone = String(body.phone ?? '').trim()
+    if (phone && !agentNumber(phone)) return NextResponse.json({ error: 'Give a 10-digit Indian mobile number' }, { status: 400 })
+    member.phone = phone ? agentNumber(phone) : null
+  }
   if (body.timezone !== undefined) {
     const zone = Object.values(MARKETS).find(w => w.tz === body.timezone)?.tz ?? null
     const start = Math.round(Number(body.work_start ?? 9)), end = Math.round(Number(body.work_end ?? 18))

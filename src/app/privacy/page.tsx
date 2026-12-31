@@ -1,4 +1,5 @@
 'use client';
+import { DUBAI_CONTACT } from '@/lib/company'
 import { NavbarClient as Navbar } from '@/components/shared/NavbarClient';
 import { Footer } from '@/components/shared/FooterClient';
 
@@ -15,7 +16,7 @@ export default function PrivacyPage() {
     ['Third-party services', 'We use Anthropic (AI generation), OpenAI (in-app image generation and speech), ElevenLabs (speech), Composio (the optional connector catalog), Supabase (database), Google Cloud (WyberCloud databases), Dodo Payments (billing), E2B (sandboxes), Vercel (deployment), Resend (email). Each has their own privacy policy.'],
     ['AI-generated content', 'WyberAi uses Claude (Anthropic) for code generation. Your prompts are sent to Anthropic for processing per their privacy policy. We do not share your code with other users.'],
     ['MCP connector & API access', 'You can connect WyberAi to MCP clients (e.g. Claude, Cursor) via our MCP server at wyberai.com/api/mcp, authorized with OAuth or a personal API key. When connected, the client can — on your instruction — create, read, build, and publish your projects and read your account credits, all scoped to your account. Requests you make in the client (prompts, file contents) are sent to WyberAi to carry out the action and processed as described above; we do not read your conversations in the client beyond the tool calls it sends us. You can revoke access anytime by deleting the API key or disconnecting the connector.'],
-    ['Contact', 'For privacy questions: hello@wyberai.com · wyberai.com · SignalPulse Technologies, Wyoming, USA'],
+    ['Contact', 'For privacy questions: hello@wyberai.com · wyberai.com · SignalPulse Technologies, Wyoming, USA. ' + DUBAI_CONTACT],
   ];
 
   return (

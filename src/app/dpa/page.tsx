@@ -1,4 +1,5 @@
 'use client';
+import { DUBAI_CONTACT } from '@/lib/company'
 import { NavbarClient as Navbar } from '@/components/shared/NavbarClient';
 import { Footer } from '@/components/shared/FooterClient';
 
@@ -13,7 +14,7 @@ export default function DpaPage() {
     ['Data subject rights', 'WyberAi will assist the Controller in responding to data subject requests (access, correction, deletion, portability) relating to data processed on the Controller\'s behalf, to the extent WyberAi is able to do so given the nature of the processing. Controllers can self-serve export of all project code at any time; account deletion is available in-product or by emailing hello@wyberai.com.'],
     ['Breach notification', 'WyberAi will notify the Controller without undue delay, and in any case within 72 hours of becoming aware, of a confirmed personal data breach affecting the Controller\'s data, including the nature of the breach and measures taken or proposed.'],
     ['Deletion on termination', 'Upon termination of the Controller\'s subscription, WyberAi will delete or return the Controller\'s personal data within 30 days, except where retention is required by law.'],
-    ['Contact', 'For DPA questions, to request a countersigned copy, or to discuss Standard Contractual Clauses: hello@wyberai.com · SignalPulse Technologies LLC, Sheridan, Wyoming, USA.'],
+    ['Contact', 'For DPA questions, to request a countersigned copy, or to discuss Standard Contractual Clauses: hello@wyberai.com · SignalPulse Technologies LLC, Sheridan, Wyoming, USA. ' + DUBAI_CONTACT],
   ];
 
   return (

@@ -1,7 +1,7 @@
 // Start the first-contact emails for many new leads at once. A team lead presses it; a batch at a time.
 
 import { mayNotEmail, normalizeEmail } from '@/lib/crm/contact'
-import { doNotCall, type DeskLead, type DeskUser } from './rules'
+import { doNotCall, isAppUser, type DeskLead, type DeskUser } from './rules'
 import { readiness, startPlay } from './outbound'
 import { loadMembers } from './team'
 import type { Admin } from './server'
@@ -23,7 +23,7 @@ export async function bulkEligible(admin: Admin): Promise<DeskLead[]> {
     const { data, error } = await admin.from('crm_contacts').select('*').eq('stage', 'new').not('email', 'is', null).order('score', { ascending: false }).range(from, from + 999)
     if (error) throw new Error(error.message)
     // Someone who got in touch is a person's job, not a cold sequence.
-    out.push(...((data ?? []) as DeskLead[]).filter(l => !had.has(l.id) && !l.enquired_at && !doNotCall(l) && !!normalizeEmail(l.email)
+    out.push(...((data ?? []) as DeskLead[]).filter(l => !had.has(l.id) && !l.enquired_at && !isAppUser(l) && !doNotCall(l) && !!normalizeEmail(l.email)
       && !mayNotEmail(l.email) && l.email_status !== 'invalid' && l.email_status !== 'unsubscribed'))
     if (!data || data.length < 1000) return out
   }

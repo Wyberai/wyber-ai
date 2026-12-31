@@ -10,18 +10,35 @@ import type { CallStats } from './dialer'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Admin = { from: (table: string) => any }
 
+type Member = { name: string; role: DeskUser['role'] }
+
+/** Who this address is on the desk: an admin, someone on the team who is switched on, or nobody. */
+export async function deskMember(admin: Admin, email: string): Promise<Member | null> {
+  if (isAdminEmail(email)) return { name: 'Admin', role: 'admin' }
+  const { data } = await admin.from('sales_team').select('name, role, active').eq('email', email).maybeSingle()
+  return data?.active ? { name: data.name, role: data.role === 'lead' ? 'lead' : 'sdr' } : null
+}
+
 export async function getDesk(): Promise<{ user: DeskUser; admin: Admin } | { user: null; admin: null }> {
   const no = { user: null, admin: null } as const
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   // An unconfirmed address proves nothing: anyone could type a colleague's email.
   if (!user?.email || !user.email_confirmed_at) return no
+  // Staff come in through Google only, so switching off their Google account shuts them out too.
+  if (!(await signedInWithGoogle(supabase, user))) return no
   const email = user.email.toLowerCase()
   const admin = createAdminClient() as Admin
-  if (isAdminEmail(email)) return { user: { email, name: 'Admin', role: 'admin' }, admin }
-  const { data } = await admin.from('sales_team').select('name, role, active').eq('email', email).maybeSingle()
-  if (!data?.active) return no
-  return { user: { email, name: data.name, role: data.role === 'lead' ? 'lead' : 'sdr' }, admin }
+  const member = await deskMember(admin, email)
+  return member ? { user: { email, ...member }, admin } : no
+}
+
+/** This session came from "Continue with Google", not a password or an emailed code. */
+async function signedInWithGoogle(supabase: Awaited<ReturnType<typeof createClient>>, user: { app_metadata?: { providers?: string[] } }): Promise<boolean> {
+  if (!user.app_metadata?.providers?.includes('google')) return false
+  const { data } = await supabase.auth.getClaims()
+  const amr = (data?.claims?.amr ?? []) as ({ method?: string } | string)[]
+  return amr.some(m => (typeof m === 'string' ? m : m.method) === 'oauth')
 }
 
 /** Every lead this person may see. The owner filter is applied in the query, not after it. */

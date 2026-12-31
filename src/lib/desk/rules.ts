@@ -23,6 +23,13 @@ export interface DeskLead extends Contact {
   research?: { summary: string; ideas: string[]; icebreaker: string } | null
 }
 
+/**
+ * Someone who signed up to use the app and has not asked for anything to be built. They are not a sales lead, so
+ * they stay out of call lists, sequences and bulk email until they get in touch or a person moves them on.
+ */
+export const isAppUser = (l: { source: string; stage: string; enquired_at?: string | null }): boolean =>
+  !!l.source?.startsWith('signup') && l.stage === 'new' && !l.enquired_at
+
 export interface DeskActivity {
   id: number
   created_at: string

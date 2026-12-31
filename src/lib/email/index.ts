@@ -1865,3 +1865,14 @@ export async function sendBreakdownEmail(
   `, `Your app needs ${payload.credits_low}–${payload.credits_high} WyberAi credits`)
   return sendMail({ from: FROM, to, subject: `Your app breakdown — ${payload.credits_low}–${payload.credits_high} WyberAi credits`, html })
 }
+
+// A job application from /careers, with the CV attached. Always to hello@wyberai.com; reply goes to the applicant.
+export async function sendCareerApplication(a: import('@/lib/careers/application').Application) {
+  const e = (s: string) => escHtml(s || '—')
+  const html = wrap(`
+    ${h1('New job application')}
+    ${p(`<strong style="color:#f0f0f4">${e(a.name)}</strong> applied from ${e(a.city)}. The CV is attached.`)}
+    ${infoBox([['Phone', e(a.phone)], ['Email', e(a.email)], ['Languages', e(a.languages.join(', '))]])}
+  `, `Application: ${escHtml(a.name)}`)
+  return sendEmail({ from: FROM_NOTIF, to: 'hello@wyberai.com', replyTo: a.email, subject: `Application: ${a.name.slice(0, 60)} (${a.city.slice(0, 40)})`, html, attachments: [a.cv] })
+}
