@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import semver from 'semver'
 import { buildExpoProject } from '@/lib/expo-project'
+import { checkLicences } from '@/lib/licences'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 
 // Real dependency vulnerability scan — queries the free OSV.dev database
@@ -130,7 +131,13 @@ export async function POST(req: NextRequest) {
         return order[a.severity] - order[b.severity]
       })
 
+    // Off unless switched on. Only the packages named in package.json, not what they pull in.
+    const licences = process.env.NEXT_PUBLIC_LICENCE_CHECK === 'on'
+      ? await checkLicences(results.filter(r => !r.skipped))
+      : undefined
+
     return NextResponse.json({
+      licences,
       packagesScanned: depEntries.length,
       packagesSkipped: results.filter(r => r.skipped).length,
       vulnerabilityCount: findings.length,

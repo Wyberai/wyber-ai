@@ -1,12 +1,13 @@
 'use client';
 import { useState } from 'react';
+import type { LicenceFinding } from '@/lib/licences';
 
 // Dependency vulnerability scan — shared by RlsScanPanel (Supabase projects)
 // and WyberCloudScanPanel (WyberCloud projects), since it checks package.json
 // against OSV.dev regardless of which database connector a project uses.
 
 interface DepFinding { package: string; version: string; id: string; summary: string; severity: 'critical' | 'high' | 'medium' | 'low'; url: string }
-interface DepReport { packagesScanned: number; packagesSkipped: number; vulnerabilityCount: number; findings: DepFinding[]; scannedAt: string }
+interface DepReport { packagesScanned: number; packagesSkipped: number; vulnerabilityCount: number; findings: DepFinding[]; scannedAt: string; licences?: { checked: number; notChecked: number; findings: LicenceFinding[] } }
 
 const DEP_SEV_COLOR: Record<string, string> = { critical: 'var(--app-bad)', high: '#FF6B35', medium: 'var(--app-warn)', low: 'var(--app-text-2)' };
 
@@ -60,6 +61,19 @@ export function DependencyScanSection({ projectId }: { projectId: string }) {
               </div>
             </div>
           </div>
+
+          {depReport.licences && (
+            <div style={{ fontSize: 12, color: 'var(--ide-text3)', lineHeight: 1.6 }}>
+              <div style={{ fontWeight: 600, color: 'var(--ide-text)' }}>Package licences</div>
+              {depReport.licences.findings.length === 0
+                ? `No restrictive licence found in ${depReport.licences.checked} listed package${depReport.licences.checked === 1 ? '' : 's'}.`
+                : depReport.licences.findings.map(f => (
+                  <div key={f.package}>{f.package}@{f.version}: {f.licence} {f.reason === 'restricted' ? '(may limit how you can sell or share your app)' : '(read its terms before relying on it)'}</div>
+                ))}
+              {depReport.licences.notChecked > 0 && <div>{depReport.licences.notChecked} could not be checked.</div>}
+              <div>Covers the packages your app lists, not what they depend on. This is not legal advice.</div>
+            </div>
+          )}
 
           {depReport.findings.map((f, i) => (
             <div key={i} style={{ padding: '11px 13px', borderRadius: 8, border: `1px solid ${DEP_SEV_COLOR[f.severity]}40`, background: `${DEP_SEV_COLOR[f.severity]}0c` }}>

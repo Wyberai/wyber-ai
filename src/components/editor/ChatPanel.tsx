@@ -115,6 +115,7 @@ import yamlLang from 'react-syntax-highlighter/dist/esm/languages/prism/yaml';
 import markdownLang from 'react-syntax-highlighter/dist/esm/languages/prism/markdown';
 import { wyberCloudCreationPaused } from '@/lib/wybercloud-pause'
 import { day100Path, copyWasTaken } from '@/lib/day100/path'
+import { toolsNamed } from '@/lib/tool-offer'
 
 // Register only the languages this app actually generates/discusses — keeps the
 // async-light bundle small instead of shipping every Prism grammar.
@@ -491,6 +492,7 @@ const IMAGE_MARKUP_ON = process.env.NEXT_PUBLIC_IMAGE_MARKUP === 'on';
 const PRESENCE_ON = process.env.NEXT_PUBLIC_PRESENCE === 'on';
 const SEND_NOW_ON = process.env.NEXT_PUBLIC_SEND_NOW === 'on';
 const STEER_ON = process.env.NEXT_PUBLIC_STEER === 'on';
+const TOOL_OFFER_ON = process.env.NEXT_PUBLIC_TOOL_OFFER === 'on';
 const keptAcrossPanels = new Map<string, { queued: string[]; askOnly: boolean }>();
 
 export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: Props) {
@@ -4876,6 +4878,10 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               <button onClick={() => setQueued(q => q.filter((_, j) => j !== i))} className="wy-tap" aria-label={t('queueRemove')} title={t('queueRemove')}
                 style={{ flexShrink:0, background:'none', border:'none', color:'var(--ide-text3)', cursor:'pointer', fontSize:13, lineHeight:1, padding:0 }}>&times;</button>
             </div>
+          ))}
+          {TOOL_OFFER_ON && toolsNamed(input, connectors.map(c => c.service)).map(tool => (
+            <button key={tool.id} type="button" className="wy-tap" onClick={() => window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'connectors' }))}
+              style={{ margin:'8px 0 0 12px', background:'none', border:'1px solid var(--ide-border)', borderRadius:999, color:'var(--ide-text2)', cursor:'pointer', fontSize: 12, padding:'3px 10px' }}>Connect {tool.name}</button>
           ))}
           <textarea
             ref={textareaRef} value={input} aria-label="Message WyberAi" className="wy-chat-input" enterKeyHint="send"

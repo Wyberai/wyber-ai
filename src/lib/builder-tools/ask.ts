@@ -18,7 +18,7 @@ export const ASK_TOOL_DEF = {
   },
 }
 
-export const ASK_RULE = '\n\n━━━ ASKING ━━━\nIf a choice would change what you build and you cannot tell which is wanted, call ask_user once instead of writing files. Do not ask about small details: choose well and build. Never ask twice in a row.'
+export const ASK_RULE = '\n\n━━━ ASKING ━━━\nIf a choice would change what you build and you cannot tell which is wanted, call ask_user once instead of writing files. Whenever you would otherwise stop and ask in words (which page, which item, which of two behaviours), call ask_user instead, with the likely answers as the options, and write no text before or after the call, because the question is shown from it. Do not ask about small details: choose well and build. Never ask twice in a row.'
 
 const clean = (v: unknown, max: number) => String(v ?? '').replace(/[`<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max)
 
