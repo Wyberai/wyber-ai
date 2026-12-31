@@ -3,7 +3,7 @@
 // anything by itself.
 import { createHmac } from 'node:crypto'
 
-export const serverFunctionsOn = () => process.env.NEXT_PUBLIC_APP_FUNCTIONS === 'on' && (process.env.APP_FUNCTION_SECRET ?? '').length >= 16
+export const serverFunctionsOn = () => process.env.NEXT_PUBLIC_SERVER_CODE === 'on' && (process.env.APP_FUNCTION_SECRET ?? '').length >= 16
 
 export const FUNCTION_PROMPT = `
 

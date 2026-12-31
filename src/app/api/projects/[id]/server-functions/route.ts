@@ -1,5 +1,5 @@
 // The owner installing their app's server code into their own Supabase project, and setting when it runs. 404 unless
-// NEXT_PUBLIC_APP_FUNCTIONS=on and APP_FUNCTION_SECRET is set.
+// NEXT_PUBLIC_SERVER_CODE=on and APP_FUNCTION_SECRET is set.
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'

@@ -1,8 +1,8 @@
 'use client'
-// The app's server code: read it, install it, and choose when it runs. Off unless NEXT_PUBLIC_APP_FUNCTIONS=on.
+// The app's server code: read it, install it, and choose when it runs. Off unless NEXT_PUBLIC_SERVER_CODE=on.
 import { useState } from 'react'
 
-export const APP_FUNCTIONS_ON = process.env.NEXT_PUBLIC_APP_FUNCTIONS === 'on'
+export const APP_FUNCTIONS_ON = process.env.NEXT_PUBLIC_SERVER_CODE === 'on'
 
 export function ServerFunctions({ projectId }: { projectId: string }) {
   const [list, setList] = useState<{ name: string; source: string }[] | null>(null)
