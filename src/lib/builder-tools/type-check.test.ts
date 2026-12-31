@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { typeFaults } from './type-check'
+import { sanitizeFiles } from '@/lib/sanitize-files'
 
 describe('type check for the builder', () => {
   it('finds a misspelled name, a missing export and an unknown property', async () => {
@@ -40,4 +41,13 @@ describe('type check for the builder', () => {
     })
     expect(faults).toEqual([])
   }, 60_000)
+})
+
+describe('classes built on a package', () => {
+  it('does not fault the error boundary the platform adds', async () => {
+    const made = sanitizeFiles({ 'src/App.tsx': { content: 'export default function App() { return <div /> }\n' } })
+    const map = Object.fromEntries(Object.entries(made).map(([k, v]) => [k, typeof v === 'string' ? v : (v as { content: string }).content]))
+    expect(map['src/WyberErrorBoundary.tsx']).toContain('this.props.children')
+    expect(await typeFaults(map)).toEqual([])
+  })
 })

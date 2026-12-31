@@ -20,6 +20,8 @@ export async function typeFaults(files: Record<string, string>, limit = 10): Pro
     if (/\.(tsx|ts|jsx|js)$/.test(name)) sources.set(ROOT + name.replace(/^\/+/, ''), text)
   }
   if (!sources.size || sources.size > MAX_FILES) return []
+  // Without this a class built on a package (React.Component) is reported as having no props of its own.
+  sources.set(ROOT + 'wyber-packages.d.ts', "declare module '*';")
   const options: TS.CompilerOptions = {
     target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
     jsx: ts.JsxEmit.Preserve, allowJs: true, checkJs: false, noEmit: true, strict: false, skipLibCheck: true,
