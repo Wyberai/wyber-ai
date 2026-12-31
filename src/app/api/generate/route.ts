@@ -1,4 +1,5 @@
 ﻿import { isInternalSecret } from '@/lib/internal-auth'
+import { FUNCTION_PROMPT, serverFunctionsOn } from '@/lib/app-server-functions'
 import { builderReadToolsOn, createWorkspace, isLookTool, LOOK_TOOL_DEFS, LOOK_TOOLS_RULE, MAX_LOOK_TURNS, type Workspace } from '@/lib/builder-tools/workspace'
 import { createPageReader, describeAppErrors, ERRORS_TOOL_DEF, PAGE_TOOL_DEF } from '@/lib/builder-tools/outside'
 import { builderConnectedToolsOn, builderDatabaseOn, CONNECTED_TOOL_DEF, createConnectedTools, DATABASE_TOOL_DEF, describeDatabase } from '@/lib/builder-tools/live'
@@ -3503,7 +3504,6 @@ Do NOT include the "Data is stored in browser memory" banner — Supabase handle
 ── STEP 1: Create src/lib/supabase.ts FIRST (before any other file) ──
 <file path="src/lib/supabase.ts">
 import { createClient } from '@supabase/supabase-js'
-import { FUNCTION_PROMPT, serverFunctionsOn } from '@/lib/app-server-functions'
 export const supabase = createClient('${url}', '${anonKey}')
 </file>
 
