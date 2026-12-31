@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getDesk, loadLeads } from '@/lib/desk/server'
-import { seesAll } from '@/lib/desk/rules'
+import { isAppUser, seesAll } from '@/lib/desk/rules'
 import { loadSequences, loadTasks, sequenceResults, type Task } from '@/lib/desk/cadence'
 import type { Sequence } from '@/lib/desk/cadence-rules'
 import BulkAdd, { type BulkLead } from './BulkAdd'
@@ -23,7 +23,7 @@ export default async function DeskSequencesPage() {
     tasks = await loadTasks(admin, user)
     if (seesAll(user)) {
       results = await sequenceResults(admin)
-      leads = (await loadLeads(admin, user)).filter(l => !['won', 'lost'].includes(l.stage)).map(l => ({ id: l.id, name: l.name, company: l.company, stage: l.stage, source: l.source }))
+      leads = (await loadLeads(admin, user)).filter(l => !['won', 'lost'].includes(l.stage) && !isAppUser(l)).map(l => ({ id: l.id, name: l.name, company: l.company, stage: l.stage, source: l.source }))
     }
   } catch (e) {
     error = e instanceof Error ? e.message : 'unknown error'

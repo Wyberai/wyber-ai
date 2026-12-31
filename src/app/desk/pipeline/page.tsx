@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getDesk, loadLeads } from '@/lib/desk/server'
-import type { DeskLead } from '@/lib/desk/rules'
+import { isAppUser, type DeskLead } from '@/lib/desk/rules'
 import PipelineClient from './PipelineClient'
 import NoAccess from '../NoAccess'
 
@@ -12,6 +12,6 @@ export default async function DeskPipelinePage() {
   if (!user) return <NoAccess />
   let leads: DeskLead[] = []
   let error: string | null = null
-  try { leads = await loadLeads(admin, user) } catch (e) { error = e instanceof Error ? e.message : 'unknown error' }
+  try { leads = (await loadLeads(admin, user)).filter(l => !isAppUser(l)) } catch (e) { error = e instanceof Error ? e.message : 'unknown error' }
   return <PipelineClient user={user} leads={leads} loadError={error} />
 }

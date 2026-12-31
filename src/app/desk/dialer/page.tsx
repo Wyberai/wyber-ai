@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getDesk, loadCallStats, loadLeads } from '@/lib/desk/server'
+import { isAppUser } from '@/lib/desk/rules'
 import DialerClient, { type DialRow } from './DialerClient'
 import NoAccess from '../NoAccess'
 import { loadTasks, withSequenceCalls } from '@/lib/desk/cadence'
@@ -15,7 +16,7 @@ export default async function DeskDialerPage() {
   let leads: DialRow[] = []
   let error: string | null = null
   try {
-    const all = await loadLeads(admin, user)
+    const all = (await loadLeads(admin, user)).filter(l => !isAppUser(l))
     // A team lead dials their own leads and unassigned ones, never a lead an SDR is working.
     const mine = all.filter(l => !l.owner_email || l.owner_email.toLowerCase() === user.email)
     const stats = await loadCallStats(admin, mine.map(l => l.id))

@@ -4,7 +4,7 @@
 import { dueAt, readCadence, stopReason, type CadenceStep, type Sequence } from './cadence-rules'
 import { fill, varsFor } from './plays'
 import { startPlay, type PlayState } from './outbound'
-import { seesAll, type DeskLead, type DeskUser } from './rules'
+import { isAppUser, seesAll, type DeskLead, type DeskUser } from './rules'
 import type { Admin } from './server'
 
 export interface Enrollment { id: string; sequence_id: string; contact_id: string; step: number; due_at: string; status: string; start_stage: string | null; note: string | null; by: string | null; created_at: string }
@@ -87,7 +87,7 @@ export async function autoEnroll(admin: Admin, now: Date = new Date()): Promise<
     const { data, error } = await admin.from('crm_contacts').select('*').eq('stage', stage).gte(stage === 'new' ? 'created_at' : 'updated_at', since).order('created_at', { ascending: true }).limit(500)
     if (error) throw new Error(error.message)
     for (const lead of (data ?? []) as DeskLead[]) {
-      if (!lead.owner_email || added >= 100) continue
+      if (!lead.owner_email || isAppUser(lead) || added >= 100) continue
       // Once only, and never over the top of another running sequence.
       const had = (await admin.from('desk_enrollments').select('sequence_id, status').eq('contact_id', lead.id)).data as { sequence_id: string; status: string }[] | null
       if (had?.some(e => e.status === 'active' || e.sequence_id === seq.id)) continue
