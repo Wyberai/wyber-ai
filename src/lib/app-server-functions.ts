@@ -7,7 +7,7 @@ export const serverFunctionsOn = () => process.env.NEXT_PUBLIC_SERVER_CODE === '
 
 export const FUNCTION_PROMPT = `
 
-[SERVER FUNCTIONS] When the request needs code that must not run in the visitor's browser (a timed job, something that happens when a record is added, a call that needs a secret key), write it as supabase/functions/<name>/index.ts, where <name> is lowercase letters, numbers and hyphens. The file must define "async function handle(req: Request): Promise<Response>" and must NOT call Deno.serve: the platform adds that. Read secrets with Deno.env.get, never write one into the file. For "when a row is added" the request body is { table, record }. Then tell the person it has to be installed from the Supabase panel before it works.`
+[SERVER FUNCTIONS] When the request needs code that must not run in the visitor's browser (a timed job, something that happens when a record is added, a call that needs a secret key), write it as supabase/functions/<name>/index.ts, where <name> is lowercase letters, numbers and hyphens. The file must define "async function handle(req: Request): Promise<Response>" and must NOT call Deno.serve: the platform adds that. Read secrets with Deno.env.get, never write one into the file. For "when a row is added" the request body is { table, record }. To send a text message use the owner's own Twilio account (secrets TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM): Twilio bills them directly. Then tell the person it has to be installed from the Supabase panel before it works, which secrets to add, and that texts to India need DLT registration.`
 
 export interface AppFunction { name: string; source: string }
 

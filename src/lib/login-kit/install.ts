@@ -5,6 +5,7 @@ import { isPublicKey, type ProjectFile, type ProjectFiles } from '../backend-kit
 import { LOGIN_DIR, LOGIN_GATED, LOGIN_IMPORT } from './gate'
 import { LOGIN_SQL } from './schema'
 import { CORE_TS, NATIVE_GATE_TSX, WEB_CSS, WEB_GATE_TSX } from './source'
+import { cleanExtras, extraCore, extraGate, extrasIn, hasExtras, type Extras } from './extras'
 
 export const PHONE_DIR = 'wyber-login/'
 const PHONE_IMPORT = "import LoginGate from './wyber-login/LoginGate';\n"
@@ -19,7 +20,7 @@ const text = (v: ProjectFile | undefined) => (typeof v === 'string' ? v : v?.con
 
 export const PROVIDERS = ['google', 'apple', 'azure'] as const
 
-export type LoginInput = { url: string; key: string; name: string; projectType?: string; mode?: LockMode; providers?: string[] }
+export type LoginInput = { url: string; key: string; name: string; projectType?: string; mode?: LockMode; providers?: string[]; extras?: Extras }
 export type LoginResult = { ok: true; written: Record<string, string>; phone: boolean; lock: string | false } | { ok: false; reason: string }
 
 const isPhone = (files: ProjectFiles, projectType?: string) => projectType === 'mobile' || ('App.tsx' in files && /from ['"]react-native['"]/.test(text(files['App.tsx'])))
@@ -172,9 +173,12 @@ function webKit(files: ProjectFiles, input: LoginInput, url: string, lock: strin
       written[entry] = LOGIN_IMPORT + source.replace(/<App\s*\/>/, LOGIN_GATED)
     }
   }
-  written[LOGIN_DIR + 'config.ts'] = configFile({ ...input, providers: input.providers ?? providersIn(files) }, url, lock)
-  written[LOGIN_DIR + 'core.ts'] = CORE_TS
-  written[LOGIN_DIR + 'LoginGate.tsx'] = WEB_GATE_TSX
+  // The built-in database signs in by emailed code only, so the extras are for Supabase.
+  const extras = /\.supabase\.co$/.test(url) ? (input.extras ? cleanExtras(input.extras) : extrasIn(text(files[LOGIN_DIR + 'config.ts']))) : {}
+  const more = hasExtras(extras)
+  written[LOGIN_DIR + 'config.ts'] = configFile({ ...input, providers: input.providers ?? providersIn(files) }, url, lock) + (more ? `export const EXTRAS = ${JSON.stringify(extras)}\n` : '')
+  written[LOGIN_DIR + 'core.ts'] = more ? extraCore(CORE_TS) : CORE_TS
+  written[LOGIN_DIR + 'LoginGate.tsx'] = more ? extraGate(WEB_GATE_TSX) : WEB_GATE_TSX
   written[LOGIN_DIR + 'login.css'] = WEB_CSS
   written['supabase/login.sql'] = LOGIN_SQL
   written['docs/LOGIN.md'] = guide(false, LOGIN_DIR)

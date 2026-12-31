@@ -26,6 +26,8 @@ export function AddLogin({ projectId }: { projectId: string }) {
   const [problem, setProblem] = useState('')
   const [copied, setCopied] = useState(false)
   const [providers, setProviders] = useState<string[]>([])
+  const [extras, setExtras] = useState({ phone: false, sso: false, captchaKey: '' })
+  const offerExtras = process.env.NEXT_PUBLIC_LOGIN_EXTRAS === 'on'
   const offerProviders = process.env.NEXT_PUBLIC_LOGIN_PROVIDERS === 'on'
   const present = hasLogin(files as never)
   const own = ownSignIn(files as never)
@@ -58,7 +60,7 @@ export function AddLogin({ projectId }: { projectId: string }) {
   const run = async (action: 'add' | 'remove') => {
     setBusy(true); setDone(''); setProblem('')
     try {
-      const res = await fetch('/api/projects/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, action, mode, ...(providers.length ? { providers } : {}) }) })
+      const res = await fetch('/api/projects/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, action, mode, ...(providers.length ? { providers } : {}), ...(extras.phone || extras.sso || extras.captchaKey ? { extras } : {}) }) })
       const data = await res.json()
       if (!res.ok) { setProblem(data.error || 'That did not work. Nothing was changed.'); return }
       const store = useEditorStore.getState()
@@ -120,6 +122,17 @@ export function AddLogin({ projectId }: { projectId: string }) {
               </label>
             ))}
             <p style={{ margin: '4px 0 0', fontSize: 12 }}>Switch each one on in your database&apos;s Authentication settings first, and add your published address there.</p>
+          </fieldset>
+        )}
+        {offerExtras && !phone && (
+          <fieldset style={{ border: 'none', padding: 0, margin: '0 0 10px' }}>
+            <legend>More ways in, and protection</legend>
+            <label style={{ marginRight: 12 }}><input type="checkbox" checked={extras.phone} onChange={e => setExtras({ ...extras, phone: e.target.checked })} /> Code by text message</label>
+            <label><input type="checkbox" checked={extras.sso} onChange={e => setExtras({ ...extras, sso: e.target.checked })} /> Company sign-on</label>
+            <label style={{ display: 'block', marginTop: 6 }}>Robot check: Cloudflare Turnstile site key (optional)
+              <input value={extras.captchaKey} onChange={e => setExtras({ ...extras, captchaKey: e.target.value.trim() })} style={{ display: 'block', width: '100%', boxSizing: 'border-box' }} />
+            </label>
+            <p style={{ margin: '4px 0 0', fontSize: 12 }}>Set each up in your database&apos;s Authentication settings first. Texts are billed by your own SMS provider; company sign-on needs a paid Supabase plan; the robot check&apos;s secret key goes under Attack Protection there.</p>
           </fieldset>
         )}
         {!present
