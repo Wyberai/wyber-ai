@@ -3503,6 +3503,7 @@ Do NOT include the "Data is stored in browser memory" banner — Supabase handle
 ── STEP 1: Create src/lib/supabase.ts FIRST (before any other file) ──
 <file path="src/lib/supabase.ts">
 import { createClient } from '@supabase/supabase-js'
+import { FUNCTION_PROMPT, serverFunctionsOn } from '@/lib/app-server-functions'
 export const supabase = createClient('${url}', '${anonKey}')
 </file>
 
@@ -5798,6 +5799,7 @@ Do NOT add any storage-notice banner or warning about data persistence — the p
     const toolParam = chatOnly ? {} : { tools: builderTools }
     if (supabaseStatus === 'ok') {
       systemBlocks.push({ type: 'text', text: '\n\n[SYSTEM FACT] Supabase IS connected to this project. If the user asks about Supabase connection status, confirm it is connected. Do NOT contradict this — it is a verified system state, not a guess.' })
+      if (serverFunctionsOn() && !chatOnly) systemBlocks.push({ type: 'text', text: FUNCTION_PROMPT })
     }
 
     // Extended thinking (opt-in, new-build full generation only — see useThinking
