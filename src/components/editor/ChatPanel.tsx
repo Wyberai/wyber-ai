@@ -38,6 +38,7 @@ import { shouldOfferDatabase } from '@/lib/data-mode';
 import { AutoCheckBanner } from './AutoCheckBanner';
 import { AskedCheck, ASKED_CHECK_ON } from './AskedCheck';
 import { GoalLoop, GOAL_LOOP_ON } from './GoalLoop';
+import { CheckEverything, HELPERS_ON } from './CheckEverything';
 import { BusinessResearch } from './BusinessResearch';
 import { RESEARCH_ON } from '@/lib/business-research';
 import { redactSecrets, isSecretFileName, HIDDEN_KEY_NOTICE } from '@/lib/redact-secrets';
@@ -4855,6 +4856,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start' }}>
             {ASKED_CHECK_ON && <AskedCheck onFix={setInput} />}
             {GOAL_LOOP_ON && hasGeneratedFiles && <GoalLoop />}
+            {HELPERS_ON && hasGeneratedFiles && <CheckEverything projectId={projectId} asked={messages.filter(m => m.role === 'user').map(m => m.content).slice(-1)[0] ?? ''} />}
             {MUST_KEEP_ON && <MustKeep onFix={setInput} />}
             <DoneAlert />
             <SavedRequests asked={messages.filter(m => m.role === 'user').map(m => m.content)} onPick={text => setInput(prev => prev ? `${prev}\n${text}` : text)} />
