@@ -25,7 +25,7 @@ if (!SUPABASE_CONNECTION_STRING || !CLOUDSQL_CONNECTION_STRING) {
   console.error('❌ Missing connection strings in .env.local')
   console.error('   Add:')
   console.error('   DATABASE_URL=postgresql://...(your Supabase connection)')
-  console.error('   CLOUDSQL_URL=postgresql://postgres:Swarneemdec23#@34.46.132.7:5432/wyberai_dev')
+  console.error('   CLOUDSQL_URL=postgresql://postgres:<password>@<host>:5432/wyberai_dev')
   process.exit(1)
 }
 

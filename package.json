@@ -24,7 +24,7 @@
     "@codesandbox/sandpack-react": "^2.20.0",
     "@composio/core": "^0.10.0",
     "@e2b/code-interpreter": "^2.4.2",
-    "@modelcontextprotocol/sdk": "^1.26.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@monaco-editor/react": "^4.7.0",
     "@octokit/oauth-app": "^8.0.3",
     "@octokit/rest": "^22.0.1",
@@ -104,5 +104,9 @@
     "eslint-config-next": "16.5.0",
     "tailwindcss": "^4",
     "vitest": "^2.1.9"
+  },
+  "overrides": {
+    "@modelcontextprotocol/sdk": "$@modelcontextprotocol/sdk",
+    "dompurify": "^3.5.3"
   }
 }
