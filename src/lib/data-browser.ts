@@ -41,6 +41,10 @@ const ident = (name: string) => `"${name.replace(/"/g, '""')}"`
 /** A value as text the database converts to the column's own type. */
 const literal = (v: string | null) => (v === null ? 'null' : `'${v.replace(/'/g, "''")}'`)
 
+/** The last day of the project's own logs, newest first. */
+export const LOG_SOURCES = { functions: 'function_logs', database: 'postgres_logs' } as const
+export const logsSql = (source: keyof typeof LOG_SOURCES) => `select timestamp, event_message from ${LOG_SOURCES[source]} order by timestamp desc limit 50`
+
 /** The columns of a table and which of them identify a row. */
 export const columnsSql = (table: string) => `select a.attname as name, coalesce(a.attnum = any(i.indkey), false) as key from pg_attribute a left join pg_index i on i.indrelid = a.attrelid and i.indisprimary where a.attrelid = 'public.${ident(table).replace(/'/g, "''")}'::regclass and a.attnum > 0 and not a.attisdropped order by a.attnum;`
 

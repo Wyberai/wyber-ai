@@ -38,6 +38,8 @@ import { shouldOfferDatabase } from '@/lib/data-mode';
 import { AutoCheckBanner } from './AutoCheckBanner';
 import { AskedCheck, ASKED_CHECK_ON } from './AskedCheck';
 import { GoalLoop, GOAL_LOOP_ON } from './GoalLoop';
+import { BusinessResearch } from './BusinessResearch';
+import { RESEARCH_ON } from '@/lib/business-research';
 import { redactSecrets, isSecretFileName, HIDDEN_KEY_NOTICE } from '@/lib/redact-secrets';
 import { riskMessage, sqlRisks, backupFirstSql, type SqlRisk } from '@/lib/sql-safety';
 import { mergeSchemaFile, SCHEMA_PATH } from '@/lib/schema-file';
@@ -4835,6 +4837,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               ))}
             </div>
           )}
+          {RESEARCH_ON && !hasGeneratedFiles && <BusinessResearch onUse={setInput} />}
           {registerPhotoOffered() && !hasGeneratedFiles && (
             <ErrorBoundary fallbackMessage="Starting from a register is unavailable right now."><RegisterStart /></ErrorBoundary>
           )}

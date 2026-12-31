@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
-import { runSql } from '@/lib/supabase-management'
+import { projectLogs, runSql } from '@/lib/supabase-management'
 import { platformRef } from '@/lib/platform-ref'
 import { rateLimit } from '@/lib/rate-limit'
-import { columnsSql, filesSql, listSql, readOnlyQuery, rowsSql, slowSql, trimRows, updateSql } from '@/lib/data-browser'
+import { columnsSql, LOG_SOURCES, logsSql, filesSql, listSql, readOnlyQuery, rowsSql, slowSql, trimRows, updateSql } from '@/lib/data-browser'
 import { recordAudit } from '@/lib/audit'
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status })
@@ -31,6 +31,11 @@ export async function GET(req: NextRequest) {
     if (req.nextUrl.searchParams.get('files')) {
       const files = await runSql(token, ref, filesSql)
       return NextResponse.json({ files: trimRows(Array.isArray(files) ? files.slice(0, 100) : [], 100).rows })
+    }
+    const logs = req.nextUrl.searchParams.get('logs')
+    if (logs) {
+      if (!Object.hasOwn(LOG_SOURCES, logs)) return fail('No such log.', 404)
+      return NextResponse.json({ logs: trimRows(await projectLogs(token, ref, logsSql(logs as keyof typeof LOG_SOURCES)), 50).rows })
     }
     if (req.nextUrl.searchParams.get('slow')) return NextResponse.json({ slow: trimRows(await runSql(token, ref, slowSql), 15).rows })
     const listed = (await runSql(token, ref, listSql)) as { table_name: string }[]
