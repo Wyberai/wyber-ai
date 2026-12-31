@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { NextRequest } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
+import { sharePhotoEnabled, SHARE_PHOTO_FILE } from '@/lib/seo/static-snapshot'
 
 // Share card (1200x630) for a published app — the preview image WhatsApp,
 // LinkedIn, X and Slack show when someone shares the app's link. Generated
@@ -57,6 +58,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
       .eq('is_public', true)
       .single()
     if (project) {
+      // A photo of the published page, when one was taken at publish time.
+      if (sharePhotoEnabled()) {
+        const { data: photo } = await supabase.storage.from('published-apps').download(`${project.id}/${SHARE_PHOTO_FILE}`)
+        if (photo) return new Response(await photo.arrayBuffer(), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600' } })
+      }
       name = project.name || name
       desc = project.description || ''
       const { data: file } = await supabase.storage.from('published-apps').download(`${project.id}/index.html`)

@@ -149,7 +149,7 @@ const HEARTBEAT_INTERVAL_MS = 15_000
 const HEARTBEAT_BYTES = new TextEncoder().encode('\n[agent:{"agent":"heartbeat","status":"progress"}]\n')
 
 // ownKeyAware: the same shared client, except during a request that runs on the person's own Claude key (see POST below).
-const client = ownKeyAware(new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! }))
+const client = ownKeyAware(new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY!, maxRetries: 4 }))
 
 // The shared record of every design ever built (see src/lib/build-spec/design-registry.ts). Null when it cannot be reached: a build is never blocked by it.
 const traceStage = (t: { label: string; attempt: number; ms: number; ok: boolean; why?: string }) => console.log(`[pipeline] ${t.label} try=${t.attempt} ms=${t.ms} ok=${t.ok}${t.why ? ' why=' + t.why.slice(0, 200) : ''}`)

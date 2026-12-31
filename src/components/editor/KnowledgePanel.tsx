@@ -226,7 +226,7 @@ export function KnowledgePanel({ projectId }: Props) {
         </p>
       </div>
 
-      {Object.keys(files).length > 0 && <AppMapView files={files} />}
+      {Object.keys(files).length > 0 && <AppMapView files={files} projectId={projectId} />}
 
       {/* Auto-generate */}
       <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--ide-border)', flexShrink: 0 }}>
