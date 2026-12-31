@@ -5,6 +5,7 @@ import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { holidayLockResponse } from '@/lib/offers/holiday-server'
 import { sendTeamInviteEmail as sendCollaboratorInviteEmail } from '@/lib/email'
 import { invitePath } from '@/lib/collaborator-invites'
+import { recordAudit } from '@/lib/audit'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -103,6 +104,7 @@ export async function POST(req: NextRequest, { params }: Params) {
   const link = alreadyIn ? `/project/${id}` : invitePath(saved.id, saved.invited_at)
   afterAnswer(sendCollaboratorInviteEmail(email, senderName, project.name, `${appUrl}${link}`).catch(() => {}))
 
+  afterAnswer(recordAudit(id, user.id, 'collaborator.invite', { role }))
   return NextResponse.json({ collaborator: { id: saved.id }, invited: true })
 }
 
@@ -126,5 +128,6 @@ export async function DELETE(req: NextRequest, { params }: Params) {
     .eq('owner_id', user.id)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  afterAnswer(recordAudit(id, user.id, 'collaborator.remove'))
   return NextResponse.json({ removed: true })
 }

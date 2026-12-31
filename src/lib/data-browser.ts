@@ -1,4 +1,4 @@
-// Queries for looking at the owner's own rows. Reading only.
+// Queries for looking at the owner's own rows, and for changing one value of one row when that is switched on.
 export const PAGE_SIZE = 25
 const MAX_CELL = 200
 
@@ -35,4 +35,27 @@ export function readOnlyQuery(input: string): { sql: string } | { error: string 
   if (q.includes(';')) return { error: 'One query at a time, without semicolons.' }
   if (!/^(select|with)\b/i.test(q)) return { error: 'Only queries that start with select or with can be run here.' }
   return { sql: `set transaction read only;\nselect * from (\n${q}\n) as _asked limit 101;` }
+}
+
+const ident = (name: string) => `"${name.replace(/"/g, '""')}"`
+/** A value as text the database converts to the column's own type. */
+const literal = (v: string | null) => (v === null ? 'null' : `'${v.replace(/'/g, "''")}'`)
+
+/** The columns of a table and which of them identify a row. */
+export const columnsSql = (table: string) => `select a.attname as name, coalesce(a.attnum = any(i.indkey), false) as key from pg_attribute a left join pg_index i on i.indrelid = a.attrelid and i.indisprimary where a.attrelid = 'public.${ident(table).replace(/'/g, "''")}'::regclass and a.attnum > 0 and not a.attisdropped order by a.attnum;`
+
+/**
+ * Changes one value in one row, named by its whole primary key, so it can never reach a second row. Returns why not when it
+ * cannot be done safely.
+ */
+export function updateSql(table: string, columns: { name: string; key: boolean }[], row: Record<string, string>, column: string, value: string | null): { sql: string } | { error: string } {
+  const keys = columns.filter(c => c.key).map(c => c.name)
+  if (!keys.length) return { error: 'This table has no primary key, so one row cannot be picked out safely. Edit it in Supabase.' }
+  if (!columns.some(c => c.name === column)) return { error: 'No such column.' }
+  if (keys.includes(column)) return { error: 'The column that identifies the row cannot be changed here.' }
+  // Long values are shown cut short; saving one back would throw away the rest.
+  if (value?.endsWith('…')) return { error: 'That value looks cut short. Edit it in Supabase so nothing is lost.' }
+  if (value !== null && value.length > MAX_CELL) return { error: 'That value is too long to edit here.' }
+  if (keys.some(k => !row[k] || row[k].endsWith('…'))) return { error: 'This row cannot be picked out from what is shown. Edit it in Supabase.' }
+  return { sql: `update public.${ident(table)} set ${ident(column)} = ${literal(value)} where ${keys.map(k => `${ident(k)} = ${literal(row[k])}`).join(' and ')} returning 1 as changed;` }
 }

@@ -5,6 +5,7 @@ import { useT } from '@/lib/i18n/useT'
 import { EDITOR_CHATPANEL_STRINGS } from '@/lib/i18n/dict/editor-chatpanel'
 
 export const DATA_BROWSER_ON = process.env.NEXT_PUBLIC_DATA_BROWSER === 'on'
+const DATA_EDIT_ON = process.env.NEXT_PUBLIC_DATA_EDIT === 'on'
 
 interface View { tables: string[]; table?: string; page: number; rows?: Record<string, string>[]; more?: boolean; extra?: 'files' | 'slow' | 'query' }
 
@@ -48,6 +49,22 @@ export function DataRows({ projectId }: { projectId: string }) {
     } finally { setBusy(false) }
   }
 
+  const change = async (row: Record<string, string>, column: string) => {
+    if (busy || !view?.table) return
+    const value = window.prompt(`New value for ${column}`, row[column])
+    if (value === null || value === row[column]) return
+    if (!window.confirm(`Change ${column} from “${row[column]}” to “${value}”?\nThis changes your live data.`)) return
+    setBusy(true); setError('')
+    try {
+      const res = await fetch('/api/database/rows', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, table: view.table, row, column, value }) })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || t('rowsFailed'))
+      setView(prev => prev?.rows ? { ...prev, rows: prev.rows.map(r => r === row ? { ...r, [column]: value } : r) } : prev)
+    } catch (e) {
+      setError(e instanceof Error && e.name !== 'TypeError' ? e.message : t('rowsFailed'))
+    } finally { setBusy(false) }
+  }
+
   // The rows on screen, as a spreadsheet. Text stays text, so nothing in it is run as a formula.
   const toExcel = async () => {
     if (!view?.rows?.length) return
@@ -81,7 +98,9 @@ export function DataRows({ projectId }: { projectId: string }) {
             <div style={{ overflow: 'auto', marginTop: 8 }}>
               <table style={{ borderCollapse: 'collapse' }}>
                 <thead><tr>{columns.map(c => <th key={c} style={cell}>{c}</th>)}</tr></thead>
-                <tbody>{view.rows!.map((r, i) => <tr key={i}>{columns.map(c => <td key={c} style={cell} title={r[c]}>{r[c]}</td>)}</tr>)}</tbody>
+                <tbody>{view.rows!.map((r, i) => <tr key={i}>{columns.map(c => <td key={c} style={cell} title={r[c]}>{DATA_EDIT_ON && view.table
+                  ? <button type="button" disabled={busy} onClick={() => change(r, c)} aria-label={`Change ${c}`} style={{ all: 'unset', cursor: 'pointer', display: 'block', minWidth: 24, minHeight: 16 }}>{r[c]}</button>
+                  : r[c]}</td>)}</tr>)}</tbody>
               </table>
             </div>
           )}

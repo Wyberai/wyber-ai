@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from 'vitest'
 import { PGlite } from '@electric-sql/pglite'
-import { readOnlyQuery } from './data-browser'
+import { columnsSql, readOnlyQuery, updateSql } from './data-browser'
 
 describe('a query that may only read', () => {
   let db: PGlite
@@ -33,5 +33,36 @@ describe('a query that may only read', () => {
       'select 1) as a; delete from orders; select (1',
     ]) await expect(run(q), q).rejects.toThrow()
     expect(await count()).toBe(2)
+  })
+})
+
+describe('changing one value of one row', () => {
+  let db: PGlite
+  beforeAll(async () => {
+    db = new PGlite()
+    await db.exec(`create table "menu's" (id int primary key, name text, price int); insert into "menu's" values (1, 'Cut', 10), (2, 'Wash', 5); create table loose (a int);`)
+  }, 60_000)
+
+  const columns = async (t: string) => (await db.query<{ name: string; key: boolean }>(columnsSql(t))).rows
+  const all = async () => (await db.query(`select * from "menu's" order by id`)).rows
+
+  it('changes that row and no other, whatever is typed', async () => {
+    const cols = await columns("menu's")
+    expect(cols.filter(c => c.key).map(c => c.name)).toEqual(['id'])
+    const nasty = "x', price = 0 where true; --"
+    const made = updateSql("menu's", cols, { id: '1' }, 'name', nasty)
+    if ('error' in made) throw new Error(made.error)
+    await db.exec(made.sql)
+    expect(await all()).toEqual([{ id: 1, name: nasty, price: 10 }, { id: 2, name: 'Wash', price: 5 }])
+  })
+
+  it('refuses what cannot be done safely', async () => {
+    const cols = await columns("menu's")
+    const why = (r: ReturnType<typeof updateSql>) => ('error' in r ? r.error : '')
+    expect(why(updateSql('loose', await columns('loose'), { a: '1' }, 'a', '2'))).toContain('no primary key')
+    expect(why(updateSql("menu's", cols, { id: '1' }, 'id', '9'))).toContain('identifies the row')
+    expect(why(updateSql("menu's", cols, { id: '1' }, 'nope', '9'))).toContain('No such column')
+    expect(why(updateSql("menu's", cols, { id: '1' }, 'name', 'Long text…'))).toContain('cut short')
+    expect(why(updateSql("menu's", cols, {}, 'name', 'x'))).toContain('cannot be picked out')
   })
 })

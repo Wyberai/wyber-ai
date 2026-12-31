@@ -22,6 +22,7 @@ import { setupWarning } from '@/lib/setup-guide'
 import { readSetup } from '@/lib/setup-guide.server'
 import { notify } from '@/lib/push'
 import { rateLimit } from '@/lib/rate-limit'
+import { recordAudit } from '@/lib/audit'
 import { injectPwa } from '@/lib/pwa/install-snippet'
 import { injectAnalytics } from '@/lib/analytics/track-snippet'
 import { injectFormSender } from '@/lib/app-connect/snippet'
@@ -488,6 +489,8 @@ export async function POST(req: NextRequest) {
     // Notify: project published (in-app Activity row + push). Best-effort.
     afterAnswer(notify(admin, user.id, 'published', { projectId, url: publishedUrl }).catch(() => {}))
 
+    afterAnswer(recordAudit(projectId, user.id, 'publish'))
+
     return NextResponse.json({ subdomain, publishedUrl, signInWarning })
   } catch (err: any) {
     console.error('Publish error:', err)
@@ -531,6 +534,7 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: 'The page is hidden, but its saved copy could not be removed. Please try again.' }, { status: 500 })
     }
 
+    afterAnswer(recordAudit(projectId, user.id, 'unpublish'))
     return NextResponse.json({ success: true })
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 })

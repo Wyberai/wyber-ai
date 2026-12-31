@@ -4,11 +4,12 @@ import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
 import { runSql } from '@/lib/supabase-management'
 import { platformRef } from '@/lib/platform-ref'
 import { rateLimit } from '@/lib/rate-limit'
-import { filesSql, listSql, readOnlyQuery, rowsSql, slowSql, trimRows } from '@/lib/data-browser'
+import { columnsSql, filesSql, listSql, readOnlyQuery, rowsSql, slowSql, trimRows, updateSql } from '@/lib/data-browser'
+import { recordAudit } from '@/lib/audit'
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status })
 
-// The owner reading their own database, never changing it. Off unless NEXT_PUBLIC_DATA_BROWSER=on. The connection is looked up
+// The owner reading their own database; changing one value is a separate switch (NEXT_PUBLIC_DATA_EDIT). Off unless NEXT_PUBLIC_DATA_BROWSER=on. The connection is looked up
 // by the caller's own id, so nobody can read through a connection someone else made.
 async function connection(projectId: string) {
   if (process.env.NEXT_PUBLIC_DATA_BROWSER !== 'on') return fail('Not found', 404)
@@ -19,7 +20,7 @@ async function connection(projectId: string) {
   const conn = await getAnonConnector(admin, projectId, user.id)
   const token = conn?.ref && conn.ref !== platformRef() ? await getMgmtToken(admin, projectId, user.id) : null
   if (!conn?.ref || !token) return fail('Connect your database with Supabase sign-in to see its rows.', 409)
-  return { token, ref: conn.ref }
+  return { token, ref: conn.ref, userId: user.id }
 }
 
 export async function GET(req: NextRequest) {
@@ -58,5 +59,31 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     // The database's own words about the person's own query are what helps them fix it.
     return fail(e instanceof Error ? e.message.slice(0, 300) : 'The query could not be run.', 400)
+  }
+}
+
+/** One value of one row, changed by the owner. */
+export async function PATCH(req: NextRequest) {
+  if (process.env.NEXT_PUBLIC_DATA_EDIT !== 'on') return fail('Not found', 404)
+  const body = await req.json().catch(() => ({}))
+  const projectId = String(body.projectId ?? '')
+  const found = await connection(projectId)
+  if (found instanceof NextResponse) return found
+  const table = String(body.table ?? '')
+  const column = String(body.column ?? '')
+  const value = body.value === null ? null : String(body.value ?? '')
+  try {
+    const listed = (await runSql(found.token, found.ref, listSql)) as { table_name: string }[]
+    if (!listed.some(r => r.table_name === table)) return fail('No such table.', 404)
+    const columns = (await runSql(found.token, found.ref, columnsSql(table))) as { name: string; key: boolean }[]
+    const made = updateSql(table, columns, body.row ?? {}, column, value)
+    if ('error' in made) return fail(made.error, 400)
+    const changed = (await runSql(found.token, found.ref, made.sql)) as unknown[]
+    if (!changed.length) return fail('That row was not found. It may have changed; load the table again.', 409)
+    // What was changed, not the value: the log is not a second copy of the customer's data.
+    await recordAudit(projectId, found.userId, 'data.edit', { table, column })
+    return NextResponse.json({ ok: true })
+  } catch (e) {
+    return fail(e instanceof Error ? e.message.slice(0, 300) : 'The change could not be saved.', 400)
   }
 }
