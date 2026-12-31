@@ -6,6 +6,7 @@ import { AppAiCard, APP_AI_CARD_ON } from './AppAiCard'
 import { UserConnections, USER_CONNECTIONS_ON } from './UserConnections'
 import { useRef, useState, useEffect, type ReactElement } from 'react';
 import { PlainSecurity } from './PlainSecurity';
+import { TrustLink, TRUST_PAGE_ON } from './TrustLink';
 import { LookCheck, LOOK_CHECK_ON } from './LookCheck';
 import { AdPlanner, AD_PLAN_ON } from './AdPlanner';
 import { StoreKit, STORE_KIT_ON } from './StoreKit';
@@ -353,7 +354,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
               // The plain screen checks Supabase data; a WyberCloud app keeps its own scanner.
               return <div style={scrollStyle}>{view === 'simple' && !wyberCloudConnected
                 ? <>{LOOK_CHECK_ON && <LookCheck projectId={projectId || ''} />}<PlainSecurity projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} details={technical} /></>
-                : technical}</div>;
+                : <>{LOOK_CHECK_ON && <LookCheck projectId={projectId || ''} />}{TRUST_PAGE_ON && <TrustLink projectId={projectId || ''} />}{technical}</>}</div>;
             })()}
             {active === 'actions'    && <div style={scrollStyle}><ReadinessPanel />{view === 'developer' && (<><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><div style={{ padding: '10px 16px 0', fontSize: 12, fontWeight: 700, color: 'var(--ide-text2)' }}>Deeper checks</div><ActionsPanel projectId={projectId || ''} only={['ship', 'quality', 'data']} onSwitchToChat={() => setActive('chat')} /></>)}</div>}
             {active === 'style'      && <div style={scrollStyle}><ThemePanel /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><DesignBlocks /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><SuggestionsPanel /></div>}
@@ -367,8 +368,8 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
                 </div>
                 <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
                   {customerSection === 'grow' && <GrowPanel />}
-                  {customerSection === 'store' && <StoreListingPanel projectId={projectId} />}
-                  {customerSection === 'social' && <SocialPanel projectId={projectId} />}
+                  {customerSection === 'store' && <><StoreListingPanel projectId={projectId} />{STORE_KIT_ON && <StoreKit projectId={projectId || ''} />}</>}
+                  {customerSection === 'social' && <><SocialPanel projectId={projectId} />{AD_PLAN_ON && <AdPlanner />}</>}
                   {customerSection === 'seo' && <><SeoScanPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><SeoGuide projectId={projectId || ''} /></>}
                   {customerSection === 'feedback' && <FeedbackPanel projectId={projectId || ''} />}
                   <div style={{ height: 1, background: 'var(--ide-border)', margin: '8px 16px' }} />

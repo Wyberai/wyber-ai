@@ -17,7 +17,7 @@ export function UserConnections({ projectId }: { projectId: string }) {
     setBusy(false)
   }
   return (
-    <details style={{ padding: '10px 14px', borderTop: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text2)' }}>
+    <details className="wy-form" style={{ padding: '10px 14px', borderTop: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text2)' }}>
       <summary>Let your app&apos;s users connect their own Google Calendar</summary>
       <label style={{ display: 'block', marginTop: 6 }}>Google client ID<input value={clientId} onChange={e => setClientId(e.target.value)} style={{ display: 'block', width: '100%', boxSizing: 'border-box' }} /></label>
       <label style={{ display: 'block', marginTop: 6 }}>Google client secret<input type="password" autoComplete="off" value={clientSecret} onChange={e => setClientSecret(e.target.value)} style={{ display: 'block', width: '100%', boxSizing: 'border-box' }} /></label>

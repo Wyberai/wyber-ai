@@ -20,7 +20,7 @@ export function CompanySignIn() {
   return (
     <div style={{ textAlign: 'center', marginTop: 12, fontSize: 13 }}>
       {!open ? <button type="button" onClick={() => setOpen(true)} style={{ background: 'none', border: 'none', textDecoration: 'underline', color: 'inherit', cursor: 'pointer' }}>Sign in through your company</button> : (
-        <form onSubmit={go} style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+        <form className="wy-form" onSubmit={go} style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
           <input type="email" required autoFocus aria-label="Work email" placeholder="Work email" value={email} onChange={e => setEmail(e.target.value)} />
           <button type="submit">Continue</button>
         </form>

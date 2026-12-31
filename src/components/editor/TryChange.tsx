@@ -15,7 +15,7 @@ export function TryChange({ projectId }: { projectId: string }) {
     setBusy(false)
   }
   return (
-    <div style={{ padding: '10px 14px', borderTop: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text2)' }}>
+    <div className="wy-form" style={{ padding: '10px 14px', borderTop: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text2)' }}>
       <label>Try a database change without keeping it
         <textarea value={query} onChange={e => setQuery(e.target.value)} rows={4} spellCheck={false} style={{ display: 'block', width: '100%', boxSizing: 'border-box', fontFamily: 'var(--font-mono, monospace)' }} />
       </label>

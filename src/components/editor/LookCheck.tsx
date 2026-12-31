@@ -14,7 +14,7 @@ export function LookCheck({ projectId }: { projectId: string }) {
     setResult(data); setBusy(false)
   }
   return (
-    <div style={{ padding: '10px 14px', borderTop: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text2)' }}>
+    <div className="wy-form" style={{ padding: '10px 14px', borderTop: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text2)' }}>
       <button type="button" onClick={run} disabled={busy}>{busy ? 'Looking…' : 'Look at my published app'}</button>
       {result && <p role="status" style={{ whiteSpace: 'pre-wrap' }}>{result.error ?? result.found}</p>}
       <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>

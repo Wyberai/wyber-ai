@@ -27,7 +27,7 @@ export function AdPlanner() {
   }
   const field = { display: 'block', width: '100%', boxSizing: 'border-box' } as const
   return (
-    <details style={{ padding: '10px 14px', borderTop: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text2)' }}>
+    <details className="wy-form" style={{ padding: '10px 14px', borderTop: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text2)' }}>
       <summary>Draft Google search ads</summary>
       <label style={{ display: 'block', marginTop: 6 }}>What you sell, where, and to whom<textarea value={about} onChange={e => setAbout(e.target.value)} rows={3} style={field} /></label>
       <button type="button" onClick={draft} disabled={busy || about.trim().length < 10}>{busy ? 'Drafting…' : 'Draft'}</button>

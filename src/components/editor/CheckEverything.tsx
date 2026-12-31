@@ -23,7 +23,7 @@ export function CheckEverything({ projectId, asked }: { projectId: string; asked
     setBusy(false)
   }
   return (
-    <div style={{ padding: '6px 10px', fontSize: 12, color: 'var(--ide-text2)' }}>
+    <div className="wy-form" style={{ padding: '6px 10px', fontSize: 12, color: 'var(--ide-text2)' }}>
       <button type="button" onClick={run} disabled={busy}>{busy ? 'Checking…' : 'Check everything'}</button>
       {Object.entries(reports).map(([name, said]) => <p key={name} role="status" style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap' }}><strong>{name}:</strong> {said}</p>)}
     </div>

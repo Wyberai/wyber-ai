@@ -21,7 +21,7 @@ export function StoreKit({ projectId }: { projectId: string }) {
     setBusy(false)
   }
   return (
-    <div style={{ padding: '10px 14px', borderTop: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text2)' }}>
+    <div className="wy-form" style={{ padding: '10px 14px', borderTop: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text2)' }}>
       <button type="button" onClick={add} disabled={busy}>{busy ? 'Adding…' : 'Set up sending to the app stores'}</button>
       <p style={{ color: 'var(--ide-text3)' }}>Uses your own Apple, Google and Expo accounts. They bill you directly.</p>
       {said && <p role="status">{said}</p>}

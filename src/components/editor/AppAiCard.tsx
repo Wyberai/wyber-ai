@@ -19,7 +19,7 @@ export function AppAiCard({ projectId }: { projectId: string }) {
   }
   const most = Math.ceil((form.dailyLimit || DEFAULT_DAILY) / ANSWERS_PER_CREDIT)
   return (
-    <div style={{ padding: '10px 14px', borderTop: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text2)', display: 'grid', gap: 6 }}>
+    <div className="wy-form" style={{ padding: '10px 14px', borderTop: '1px solid var(--ide-border)', fontSize: 12, color: 'var(--ide-text2)', display: 'grid', gap: 6 }}>
       <label><input type="checkbox" checked={form.enabled} onChange={e => setForm({ ...form, enabled: e.target.checked })} /> AI inside this app</label>
       <label>Most answers a day <input type="number" min={1} value={form.dailyLimit} onChange={e => setForm({ ...form, dailyLimit: Number(e.target.value) })} style={{ width: 80 }} /></label>
       <div style={{ color: 'var(--ide-text3)' }}>1 credit for every {ANSWERS_PER_CREDIT} answers, from your balance. At this limit, at most {most} credit{most === 1 ? '' : 's'} a day.</div>
