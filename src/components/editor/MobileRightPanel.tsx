@@ -1,5 +1,6 @@
 'use client'
 import { useState, useCallback, useEffect, type ReactElement } from 'react'
+import { StoreKit, STORE_KIT_ON } from './StoreKit';
 import { PlainSecurity } from './PlainSecurity'
 import { LaunchKitCard } from './LaunchKitCard'
 import { CrashReportsCard } from './CrashReportsCard'
@@ -402,7 +403,7 @@ export function MobileRightPanel({ projectId, projectName, userId, githubRepo, l
             {active === 'social' && <div style={scroll}><SocialPanel projectId={projectId} /></div>}
             {active === 'insights' && <div style={scroll}><InsightsPanel projectId={projectId || ''} /></div>}
             {active === 'money' && <div style={scroll}><FinancialsPanel projectId={projectId || ''} /></div>}
-            {active === 'store' && <div style={scroll}><StoreListingPanel projectId={projectId} /><details style={{ margin: '0 14px 14px' }}><summary style={{ cursor: 'pointer', fontSize: 12, color: 'var(--app-text-3)' }}>Build settings for the stores (EAS)</summary><StoreListing projectId={projectId} projectName={projectName} /></details></div>}
+            {active === 'store' && <div style={scroll}><StoreListingPanel projectId={projectId} />{STORE_KIT_ON && <StoreKit projectId={projectId || ''} />}<details style={{ margin: '0 14px 14px' }}><summary style={{ cursor: 'pointer', fontSize: 12, color: 'var(--app-text-3)' }}>Build settings for the stores (EAS)</summary><StoreListing projectId={projectId} projectName={projectName} /></details></div>}
             {active === 'publish' && <><div style={{ flexShrink: 0, padding: '12px 14px 0' }}><PhoneWebPublish projectId={projectId || ''} /></div><div style={{ flexShrink: 0, padding: '12px 14px 0' }}><CrashReportsCard projectId={projectId || ''} mobile /></div><PublishGuide /></>}
           </ErrorBoundary>
         </div>

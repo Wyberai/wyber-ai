@@ -8,6 +8,7 @@ import { useRef, useState, useEffect, type ReactElement } from 'react';
 import { PlainSecurity } from './PlainSecurity';
 import { LookCheck, LOOK_CHECK_ON } from './LookCheck';
 import { AdPlanner, AD_PLAN_ON } from './AdPlanner';
+import { StoreKit, STORE_KIT_ON } from './StoreKit';
 import { LaunchKitCard } from './LaunchKitCard';
 import { PLAIN_SECURITY_HEADING } from '@/lib/plain-words';
 import { useViewMode } from '@/lib/view-mode';
@@ -383,7 +384,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {active === 'connectors' && <div style={scrollStyle}><ConnectorsPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
             {active === 'payments'   && <div style={scrollStyle}><MoneyHub projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /></div>}
             {active === 'grow'       && indiaFeatures && <div style={scrollStyle}><GrowPanel /></div>}
-            {active === 'store'     && <div style={scrollStyle}><StoreListingPanel projectId={projectId} /></div>}
+            {active === 'store'     && <div style={scrollStyle}><StoreListingPanel projectId={projectId} />{STORE_KIT_ON && <StoreKit projectId={projectId || ''} />}</div>}
             {active === 'social'    && <div style={scrollStyle}><SocialPanel projectId={projectId} />{AD_PLAN_ON && <AdPlanner />}</div>}
             {active === 'seo'       && <div style={scrollStyle}><SeoScanPanel projectId={projectId || ''} onSwitchToChat={() => setActive('chat')} /><div style={{ height: 1, background: 'var(--ide-border)', margin: '4px 16px' }} /><SeoGuide projectId={projectId || ''} /></div>}
             {active === 'analytics'  && <div style={scrollStyle}><InsightsPanel projectId={projectId || ''} /></div>}
