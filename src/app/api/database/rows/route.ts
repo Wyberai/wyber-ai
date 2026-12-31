@@ -4,7 +4,7 @@ import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
 import { projectLogs, runSql } from '@/lib/supabase-management'
 import { platformRef } from '@/lib/platform-ref'
 import { rateLimit } from '@/lib/rate-limit'
-import { columnsSql, LOG_SOURCES, logsSql, filesSql, listSql, readOnlyQuery, rowsSql, slowSql, trimRows, updateSql } from '@/lib/data-browser'
+import { columnsSql, LOG_SOURCES, logsSql, filesSql, listSql, readOnlyQuery, rowsSql, slowSql, trimRows, trialSql, updateSql } from '@/lib/data-browser'
 import { recordAudit } from '@/lib/audit'
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status })
@@ -56,6 +56,18 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}))
   const found = await connection(String(body.projectId ?? ''))
   if (found instanceof NextResponse) return found
+  // Run for real, then thrown away. Off unless NEXT_PUBLIC_DATA_TRY=on.
+  if (body.trial) {
+    if (process.env.NEXT_PUBLIC_DATA_TRY !== 'on') return fail('Not found', 404)
+    const trial = trialSql(String(body.query ?? ''))
+    if ('error' in trial) return fail(trial.error, 400)
+    try {
+      await runSql(found.token, found.ref, trial.sql)
+      return NextResponse.json({ works: true })
+    } catch (e) {
+      return fail(e instanceof Error ? e.message.slice(0, 300) : 'The change could not be tried.', 400)
+    }
+  }
   const made = readOnlyQuery(String(body.query ?? ''))
   if ('error' in made) return fail(made.error, 400)
   try {

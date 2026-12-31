@@ -1,5 +1,6 @@
 'use client';
 import { DataRows, DATA_BROWSER_ON } from './DataRows'
+import { TryChange, DATA_TRY_ON } from './TryChange'
 import { ServerFunctions, APP_FUNCTIONS_ON } from './ServerFunctions'
 import { AppAiCard, APP_AI_CARD_ON } from './AppAiCard'
 import { useRef, useState, useEffect, type ReactElement } from 'react';
@@ -387,7 +388,7 @@ export function RightPanel({ projectId, userId, githubRepo, lastCommitSha, onClo
             {active === 'feedback'   && <div style={scrollStyle}><FeedbackPanel projectId={projectId || ''} /></div>}
             {active === 'history'    && <div style={scrollStyle}><VersionHistory projectId={projectId || ''} /></div>}
             {active === 'github'     && <div style={scrollStyle}><GitHubPanel projectId={projectId || ''} userId={userId} githubRepo={githubRepo} lastCommitSha={lastCommitSha} /></div>}
-            {active === 'cloud'      && <div style={scrollStyle}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><SupabasePanel projectId={projectId || ''} />{DATA_BROWSER_ON && <DataRows projectId={projectId || ''} />}{APP_FUNCTIONS_ON && <ServerFunctions projectId={projectId || ''} />}{APP_AI_CARD_ON && <AppAiCard projectId={projectId || ''} />}</div>}
+            {active === 'cloud'      && <div style={scrollStyle}><div style={{ padding: '12px 12px 0' }}><AddLogin projectId={projectId || ''} /></div><SupabasePanel projectId={projectId || ''} />{DATA_BROWSER_ON && <DataRows projectId={projectId || ''} />}{DATA_BROWSER_ON && DATA_TRY_ON && <TryChange projectId={projectId || ''} />}{APP_FUNCTIONS_ON && <ServerFunctions projectId={projectId || ''} />}{APP_AI_CARD_ON && <AppAiCard projectId={projectId || ''} />}</div>}
           </ErrorBoundary>
         </div>
       </div>

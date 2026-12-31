@@ -63,3 +63,32 @@ export function updateSql(table: string, columns: { name: string; key: boolean }
   if (keys.some(k => !row[k] || row[k].endsWith('…'))) return { error: 'This row cannot be picked out from what is shown. Edit it in Supabase.' }
   return { sql: `update public.${ident(table)} set ${ident(column)} = ${literal(value)} where ${keys.map(k => `${ident(k)} = ${literal(row[k])}`).join(' and ')} returning 1 as changed;` }
 }
+
+/** The statement words of some SQL, with text, names, comments and function bodies taken out, so only real commands are left. */
+export function sqlWords(sql: string): string[] {
+  const bare = sql.replace(/--[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^']|'')*'|"(?:[^"]|"")*"|(\$[A-Za-z_]*\$)[\s\S]*?\1/g, ' ')
+  // Anything left open would hide what follows it from this check.
+  if (/'|"|\$[A-Za-z_]*\$|\/\*/.test(bare)) return []
+  return bare.toLowerCase().match(/[a-z_]+/g) ?? []
+}
+
+/**
+ * A change run for real and then thrown away, to learn whether it works on the live data. Anything that could end the
+ * transaction early is refused, since what came after it would stay.
+ */
+export function trialSql(change: string): { sql: string } | { error: string } {
+  const text = change.trim().replace(/;?\s*$/, ';')
+  if (text.length < 2) return { error: 'Write the change to try.' }
+  if (text.length > 20_000) return { error: 'That is too long to try here.' }
+  // A backslash can change where a piece of text ends.
+  if (text.includes('\\')) return { error: 'Changes containing a backslash cannot be tried here.' }
+  if (/\/\*[^]*\/\*/.test(text)) return { error: 'Use one-line comments here.' }
+  const words = sqlWords(text)
+  if (!words.length) return { error: 'This could not be read. Check for an unclosed quote or comment.' }
+  const ending = words.find(w => ['commit', 'rollback', 'end', 'abort', 'begin', 'start', 'savepoint', 'prepare', 'call', 'do'].includes(w))
+  // CASE … END is ordinary SQL.
+  if (ending && !(ending === 'end' && words.includes('case') && words.filter(w => w === 'end').length <= words.filter(w => w === 'case').length && !words.some(w => ['commit', 'rollback', 'abort', 'begin', 'start', 'savepoint', 'prepare', 'call', 'do'].includes(w)))) {
+    return { error: `"${ending}" cannot be tried here, because it could make the change stick.` }
+  }
+  return { sql: `begin;\nset local lock_timeout = '3s';\nset local statement_timeout = '20s';\n${text}\nrollback;` }
+}

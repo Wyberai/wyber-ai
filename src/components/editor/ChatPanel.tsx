@@ -4856,7 +4856,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start' }}>
             {ASKED_CHECK_ON && <AskedCheck onFix={setInput} />}
             {GOAL_LOOP_ON && hasGeneratedFiles && <GoalLoop />}
-            {HELPERS_ON && hasGeneratedFiles && <CheckEverything projectId={projectId} asked={messages.filter(m => m.role === 'user').map(m => m.content).slice(-1)[0] ?? ''} />}
+            {HELPERS_ON && hasGeneratedFiles && <CheckEverything projectId={projectId ?? ''} asked={messages.filter(m => m.role === 'user').map(m => m.content).slice(-1)[0] ?? ''} />}
             {MUST_KEEP_ON && <MustKeep onFix={setInput} />}
             <DoneAlert />
             <SavedRequests asked={messages.filter(m => m.role === 'user').map(m => m.content)} onPick={text => setInput(prev => prev ? `${prev}\n${text}` : text)} />
