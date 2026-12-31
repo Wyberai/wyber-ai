@@ -1,3 +1,4 @@
+import { createHash } from 'crypto'
 import { Pool, Client } from 'pg'
 
 const pools = new Map<string, Pool>()
@@ -11,7 +12,9 @@ interface ConnectionConfig {
 }
 
 function getPoolKey(config: ConnectionConfig): string {
-  return `${config.user}@${config.host}:${config.port}/${config.database}`
+  // The password is part of the key: a pool is already signed in, so only someone holding the same password may reuse it.
+  const secret = createHash('sha256').update(config.password).digest('hex')
+  return `${config.user}@${config.host}:${config.port}/${config.database}#${secret}`
 }
 
 export async function getPostgresConnection(config: ConnectionConfig) {
