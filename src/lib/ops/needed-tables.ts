@@ -120,6 +120,7 @@ export const NEEDED_TABLES = [
   'preview_comments',
   'preview_sessions',
   'processed_webhooks',
+  'project_audit',
   'project_collaborators',
   'project_connectors',
   'project_snapshots',
