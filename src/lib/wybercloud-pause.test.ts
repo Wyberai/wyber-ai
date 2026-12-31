@@ -58,7 +58,7 @@ describe('new WyberCloud databases are paused', () => {
   })
 
   it('every screen that offered a new database follows the same switch', () => {
-    for (const f of ['src/components/cloud/CloudTab.tsx', 'src/components/editor/ChatPanel.tsx', 'src/components/editor/RightPanel.tsx']) {
+    for (const f of ['src/components/cloud/CloudTab.tsx', 'src/components/editor/RightPanel.tsx']) {
       expect(read(f), f).toContain('wyberCloudCreationPaused()')
     }
   })

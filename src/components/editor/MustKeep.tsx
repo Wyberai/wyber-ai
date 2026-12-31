@@ -6,7 +6,7 @@ import { useT } from '@/lib/i18n/useT'
 import { EDITOR_CHATPANEL_STRINGS } from '@/lib/i18n/dict/editor-chatpanel'
 import { MAX_KEPT, missingKept, mustKeepKey, readKept } from '@/lib/must-keep'
 
-export function MustKeep({ onFix }: { onFix: (text: string) => void }) {
+export function MustKeep({ onFix, showControls = true }: { onFix: (text: string) => void; showControls?: boolean }) {
   const t = useT(EDITOR_CHATPANEL_STRINGS)
   const projectId = useEditorStore(s => s.project?.id)
   const files = useEditorStore(s => s.files)
@@ -30,17 +30,18 @@ export function MustKeep({ onFix }: { onFix: (text: string) => void }) {
     setText('')
   }
   const gone = isGenerating ? [] : missingKept(files as Record<string, unknown>, kept)
+  if (!showControls && !gone.length) return null
   const button = { background: 'transparent', border: '1px solid var(--ide-border)', borderRadius: 6, color: 'var(--ide-text2)', cursor: 'pointer', fontSize: 12, padding: '3px 9px' } as const
   return (
     <div style={{ margin: '6px 10px 0', fontSize: 12, color: 'var(--ide-text2)' }}>
-      <button type="button" style={button} aria-expanded={open} onClick={() => setOpen(o => !o)}>{t('keepTitle')}{kept.length ? ` (${kept.length})` : ''}</button>
+      {showControls && <button type="button" style={button} aria-expanded={open} onClick={() => setOpen(o => !o)}>{t('keepTitle')}{kept.length ? ` (${kept.length})` : ''}</button>}
       {gone.length > 0 && (
         <div role="status" style={{ marginTop: 4, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', color: 'var(--status-warn, #b45309)' }}>
           <span>{t('keepMissing')} {gone.map(g => `“${g}”`).join(', ')}</span>
           <button type="button" style={button} onClick={() => onFix(`Put these back exactly as written, where they were: ${gone.map(g => `"${g}"`).join(', ')}`)}>{t('keepFix')}</button>
         </div>
       )}
-      {open && (
+      {showControls && open && (
         <div style={{ marginTop: 4 }}>
           <div style={{ color: 'var(--ide-text3)' }}>{t('keepHint')}</div>
           {kept.map(k => (

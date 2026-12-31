@@ -2192,7 +2192,7 @@ NEVER truncate. NEVER "// ... rest". NEVER stop before all files are output.
 // keeps the app from pretending to take money: real payment is connected afterwards by the owner, with their own keys.
 const SHOP_CATALOG_RULE = `
 SELLING THINGS (only when the app sells products, plans or services)
-Keep everything for sale in ONE plain list of objects in its own file (for example src/data/products.ts), each with a short unique id, a name and a price written as a plain number in the main currency unit (499, not "₹499/-" and not a computed value). Show prices on screen from that list and nowhere else. Buttons that buy ("Buy now", "Pay", "Checkout") must not fake a success message or ask for card numbers inside the app: let them open an "Order" panel that records the choice and says payment is switched on by the owner in the Payments tab. Real payment is connected there, after the build, with the owner's own provider keys.
+Keep everything for sale in ONE plain list of objects in its own file (for example src/data/products.ts), each with a short unique id, a name and a price written as a plain number in the main currency unit (499, not "₹499/-" and not a computed value). Show prices on screen from that list and nowhere else. Buttons that buy ("Buy now", "Pay", "Checkout") must not fake a success message or ask for card numbers inside the app: let them open an "Order" panel that records the choice and tells the customer the seller will arrange payment. Nothing a customer reads may mention setup, the owner switching something on, or the Payments tab. Real payment is connected there, after the build, with the owner's own provider keys.
 `
 
 function buildSystemPrompt(): string {

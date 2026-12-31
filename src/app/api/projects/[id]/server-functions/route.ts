@@ -6,7 +6,7 @@ import { getAnonConnector, getMgmtToken } from '@/lib/rls-scan-project'
 import { deployEdgeFunction, runSql, setProjectSecrets } from '@/lib/supabase-management'
 import { platformRef } from '@/lib/platform-ref'
 import { rateLimit } from '@/lib/rate-limit'
-import { listSql } from '@/lib/data-browser'
+import { listSql, queryProblem } from '@/lib/data-browser'
 import { appFunctions, callKey, EVERY, installable, newRowSql, scheduleSql, serverFunctionsOn, stopNewRowSql, unscheduleSql, type Every } from '@/lib/app-server-functions'
 
 type Params = { params: Promise<{ id: string }> }
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest, { params }: Params) {
         return fail('Unknown action.', 400)
     }
   } catch (e) {
-    return fail(e instanceof Error ? e.message.slice(0, 300) : 'That could not be done.', 502)
+    return fail(queryProblem(e, 'That could not be done.'), 502)
   }
   return NextResponse.json({ ok: true })
 }

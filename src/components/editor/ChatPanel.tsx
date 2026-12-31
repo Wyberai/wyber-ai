@@ -113,7 +113,6 @@ import sqlLang from 'react-syntax-highlighter/dist/esm/languages/prism/sql';
 import pythonLang from 'react-syntax-highlighter/dist/esm/languages/prism/python';
 import yamlLang from 'react-syntax-highlighter/dist/esm/languages/prism/yaml';
 import markdownLang from 'react-syntax-highlighter/dist/esm/languages/prism/markdown';
-import { wyberCloudCreationPaused } from '@/lib/wybercloud-pause'
 import { day100Path, copyWasTaken } from '@/lib/day100/path'
 import { toolsNamed } from '@/lib/tool-offer'
 
@@ -781,6 +780,7 @@ export function ChatPanel({ projectId, userId, projectType: projectTypeProp }: P
 
   const connectors = useEditorStore(s => s.connectors);
   const supabaseConnected = connectors.some(c => c.service === 'supabase');
+  const [moreTools, setMoreTools] = useState(false);
   const wyberCloudConnected = connectors.some(c => c.service === 'cloud-database');
   // After a build: an app with sign-in or business records whose data would be lost on reload gets a plain offer to connect a database.
   const databaseOffer = useMemo(() => (hasGeneratedFiles ? shouldOfferDatabase(files as Record<string, { content?: string }>, supabaseConnected).offer : false), [files, hasGeneratedFiles, supabaseConnected]);
@@ -4573,13 +4573,16 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                         const live = useEditorStore.getState().files as Record<string, { content?: string }>;
                         const route = day100Path({ projectType, files: live, published: !!project?.deployed_url, copyTaken: copyWasTaken(resolvedProjectId) });
                         const step = route.next;
-                        const label = step ? step.title : nextStepsFor(projectType, hasSignIn(live), /<form/.test(codeText(live)))[0];
+                        const useConnected = (supabaseConnected || wyberCloudConnected) && step?.id === 'data';
+                        const label = useConnected ? 'Save records in your connected database' : step ? step.title : nextStepsFor(projectType, hasSignIn(live), /<form/.test(codeText(live)))[0];
                         if (!label) return null;
                         return (
                           <>
                             <button key={label} type="button" title={step?.why} onClick={() => {
                                 track('chat_next_step_picked', { label, projectType: projectType || 'unknown', step: step?.id ?? 'general' });
-                                if (step) {
+                                if (useConnected) {
+                                  setInput('Keep the records this app collects in the connected database, so they stay after a reload. Add the tables with row level security and use them in place of the data held in the page.');
+                                } else if (step) {
                                   const a = step.action;
                                   if (a.kind === 'supabase') { window.dispatchEvent(new CustomEvent('wyber-open-supabase')); return; }
                                   if (a.kind === 'tab') { window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: a.tab })); return; }
@@ -4604,7 +4607,7 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
                           {heroStage === 'busy' ? 'Creating your hero…' : heroStage === 'confirm' ? `Confirm: spend ${heroCost} credits` : `✨ Premium hero image · ${heroCost} credits`}
                         </button>
                       )}
-                      {databaseOffer && (
+                      {databaseOffer && !wyberCloudConnected && !day100Path({ projectType, files: useEditorStore.getState().files as Record<string, { content?: string }>, published: !!project?.deployed_url, copyTaken: false }).steps.some(s => s.id === 'data' && !s.done) && (
                         <button type="button" title="Right now this app forgets what people enter when the page reloads, and other people cannot see it. A database fixes that."
                           onClick={() => { track('database_offer_clicked', { projectType: projectType || 'unknown' }); window.dispatchEvent(new CustomEvent('wyber-open-supabase')); }}
                           style={{ fontSize:12, fontWeight:700, padding:'6px 14px', borderRadius:999, border:'1px solid var(--app-warn)', background:'transparent', color:'var(--app-warn)', cursor:'pointer', fontFamily:'var(--font-sans)' }}>Save your data: connect a database</button>
@@ -4778,9 +4781,11 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
 
       {/* Input */}
       <div className="ed-composer" style={{ padding:'10px 14px 16px', borderTop:'none', background:'transparent', flexShrink:0 }}>
-        <AgentFeedBoundary>
-          <PluginTray phone={projectType === 'mobile'} projectId={resolvedProjectId} onAsk={request => { setInput(request); textareaRef.current?.focus(); }} />
-        </AgentFeedBoundary>
+        <div style={{ display: !hasGeneratedFiles || moreTools ? undefined : 'none' }}>
+          <AgentFeedBoundary>
+            <PluginTray phone={projectType === 'mobile'} projectId={resolvedProjectId} onAsk={request => { setInput(request); textareaRef.current?.focus(); }} />
+          </AgentFeedBoundary>
+        </div>
         <div style={{ background:'var(--bg-elevated)', borderRadius:22, border:`1px solid ${input.trim() ? 'color-mix(in srgb, var(--app-accent) 55%, transparent)' : 'var(--ide-border)'}`, boxShadow: input.trim() ? '0 0 0 4px var(--app-accent-soft)' : 'none', overflow:'visible', position:'relative', transition:'border-color 0.15s', display:'flex', flexDirection:'column' }}>{mentionQuery !== null && (
             <FileMentionDropdown
               query={mentionQuery}
@@ -4799,54 +4804,28 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
               <WebsiteLaunchChecklist projectId={resolvedProjectId} />
             </AgentFeedBoundary>
           )}
-          {/* Smart prompt suggestions — show contextual chips when input is empty */}
-          {!input && !isGenerating && !pendingGenArgs && !pendingPlan && !pendingPlanOffer && credits > 0 && messages.length > 0 && (
+          {/* Starting points for an empty project only. A built app has one "Recommended next" step in the chat. */}
+          {!input && !isGenerating && !pendingGenArgs && !pendingPlan && !pendingPlanOffer && credits > 0 && messages.length > 0 && !hasGeneratedFiles && Object.keys(files).length <= 2 && (
             <div style={{ display: 'flex', gap: 4, padding: '6px 10px 0', flexWrap: 'wrap' }}>
-              {(Object.keys(files).length > 2 || hasGeneratedFiles
-                ? [
-                    ...(wyberCloudConnected || wyberCloudCreationPaused() ? [] : [{ label: t('quickActionAddWyberCloud'), action: 'openCloud' as const }]),
-                    { label: t('quickActionDarkMode'), prompt: 'Add a dark/light mode toggle with persistent theme. Use CSS variables for all colors.' },
-                    ...(supabaseConnected ? [] : [{ label: t('quickActionConnectSupabase'), action: 'openSupabase' as const }]),
-                    { label: t('quickActionAddSettings'), prompt: 'Add a Settings page with profile info, notification preferences, and theme toggle.' },
-                    // A phone app has one screen size to fit; "make responsive" means nothing there.
-                    ...(projectType === 'mobile' ? [] : [{ label: t('quickActionMakeResponsive'), prompt: 'Make the entire app fully responsive. Mobile-first layout, collapsible sidebar, stacked cards on small screens.' }]),
-                  ]
-                : [
+              {[
                     { label: t('quickActionCrmDashboard'), prompt: 'Build a CRM dashboard with leads table, pipeline columns, and KPI cards.' },
                     { label: t('quickActionSaasLanding'), prompt: 'Build a modern SaaS landing page with hero, features, pricing, and CTA sections.' },
                     { label: t('quickActionProjectManager'), prompt: 'Build a project management app with Kanban board, task details, and team view.' },
                     { label: t('quickActionEcommerceStore'), prompt: 'Build an e-commerce store with product grid, shopping cart, and checkout flow.' },
-                  ]
-              ).slice(0, 4).map(s => {
-                const isWyberCloud = 'action' in s && s.action === 'openCloud';
-                return (
-                <button
-                  key={s.label}
-                  onClick={() => {
-                    if (isWyberCloud) {
-                      window.dispatchEvent(new CustomEvent('wyber-open-panel-tab', { detail: 'database' })); // 'database' is WyberCloud (free); 'cloud' is the bring-your-own Supabase form
-                    } else if ('action' in s && s.action === 'openSupabase') {
-                      window.dispatchEvent(new CustomEvent('wyber-open-supabase'));
-                    } else if ('prompt' in s) {
-                      setInput(s.prompt);
-                      textareaRef.current?.focus();
-                    }
-                  }}
-                  style={isWyberCloud ? {
-                    fontSize: 12.5, padding: '6px 13px', borderRadius: 999, cursor: 'pointer', fontFamily: 'var(--font-sans)',
-                    transition: 'all 0.15s', whiteSpace: 'nowrap', border: '1px solid transparent',
-                    background: 'linear-gradient(135deg, var(--app-accent), #2563eb)', color: 'var(--app-on-solid)', fontWeight: 600,
-                  } : {
-                    fontSize: 12.5, padding: '6px 13px', borderRadius: 999, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text2)', cursor: 'pointer', fontFamily: 'var(--font-sans)', transition: 'all 0.15s', whiteSpace: 'nowrap',
-                  }}
-                  onMouseEnter={e => { if (!isWyberCloud) { (e.target as HTMLElement).style.borderColor = 'var(--app-accent)'; (e.target as HTMLElement).style.color = 'var(--app-accent)'; } else { (e.target as HTMLElement).style.opacity = '0.9'; } }}
-                  onMouseLeave={e => { if (!isWyberCloud) { (e.target as HTMLElement).style.borderColor = 'var(--ide-border)'; (e.target as HTMLElement).style.color = 'var(--ide-text3)'; } else { (e.target as HTMLElement).style.opacity = '1'; } }}
+              ].map(s => (
+                <button key={s.label} type="button" onClick={() => { setInput(s.prompt); textareaRef.current?.focus(); }}
+                  style={{ fontSize: 12.5, padding: '6px 13px', borderRadius: 999, border: '1px solid var(--ide-border)', background: 'transparent', color: 'var(--ide-text2)', cursor: 'pointer', fontFamily: 'var(--font-sans)', whiteSpace: 'nowrap' }}
                 >{s.label}</button>
-                );
-              })}
+              ))}
             </div>
           )}
-          {socialStudioOffered() && hasGeneratedFiles && (
+          {hasGeneratedFiles && (
+            <button type="button" className="wy-tap" aria-expanded={moreTools} onClick={() => setMoreTools(v => !v)}
+              style={{ alignSelf: 'flex-start', margin: '8px 10px 0', background: 'none', border: '1px solid var(--ide-border)', borderRadius: 999, color: 'var(--ide-text2)', cursor: 'pointer', fontSize: 12, padding: '3px 10px', fontFamily: 'var(--font-sans)' }}>
+              {moreTools ? 'Hide tools' : 'Tools'}
+            </button>
+          )}
+          {socialStudioOffered() && hasGeneratedFiles && moreTools && (
             <div style={{ margin: '8px 10px 0', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {([['social', 'Social media'], ['competitors', 'Competitor watch']] as const).map(([view, label]) => (
                 <button key={view} type="button" className="app-btn app-sm app-secondary" onClick={() => openSocial(view)}>
@@ -4859,14 +4838,15 @@ SIMPLER VERSION — the user chose a simple build that fits their credits. Build
           {registerPhotoOffered() && !hasGeneratedFiles && (
             <ErrorBoundary fallbackMessage="Starting from a register is unavailable right now."><RegisterStart /></ErrorBoundary>
           )}
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+          <div style={{ display: !hasGeneratedFiles || moreTools ? 'flex' : 'none', flexWrap: 'wrap', alignItems: 'flex-start' }}>
             {ASKED_CHECK_ON && <AskedCheck onFix={setInput} />}
             {GOAL_LOOP_ON && hasGeneratedFiles && <GoalLoop />}
             {HELPERS_ON && hasGeneratedFiles && <CheckEverything projectId={projectId ?? ''} asked={messages.filter(m => m.role === 'user').map(m => m.content).slice(-1)[0] ?? ''} />}
-            {MUST_KEEP_ON && <MustKeep onFix={setInput} />}
             <DoneAlert />
             <SavedRequests asked={messages.filter(m => m.role === 'user').map(m => m.content)} onPick={text => setInput(prev => prev ? `${prev}\n${text}` : text)} />
           </div>
+          {/* Outside the tools: it warns when words the person asked to keep have gone. */}
+          {MUST_KEEP_ON && <MustKeep onFix={setInput} showControls={moreTools} />}
           {queued.map((text, i) => (
             <div key={`${i}:${text}`} style={{ display:'flex', alignItems:'flex-start', gap:8, margin:'8px 10px 0', padding:'6px 10px', borderRadius:8, background:'var(--bg-overlay)', border:'1px solid var(--ide-border)', fontSize: 12, color:'var(--ide-text2)' }}>
               <span style={{ flexShrink:0, color:'var(--accent)', fontWeight:600 }}>{i === 0 ? t('queueNext') : t('queueThen').replace('{n}', String(i + 1))}</span>

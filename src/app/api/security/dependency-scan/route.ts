@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import semver from 'semver'
 import { buildExpoProject } from '@/lib/expo-project'
 import { checkLicences } from '@/lib/licences'
+import { packageFix, type Advisory } from '@/lib/package-fixes'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 
 // Real dependency vulnerability scan — queries the free OSV.dev database
@@ -10,7 +11,7 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 // each result is a real published CVE/GHSA advisory for that exact package
 // and version range.
 
-interface OsvVuln {
+interface OsvVuln extends Advisory {
   id: string
   summary?: string
   details?: string
@@ -136,7 +137,13 @@ export async function POST(req: NextRequest) {
       ? await checkLicences(results.filter(r => !r.skipped))
       : undefined
 
+    // Off unless switched on. A stored mobile app's package.json is generated, so there is nothing to write back to.
+    const fixes = process.env.NEXT_PUBLIC_PACKAGE_FIX === 'on' && project.project_type !== 'mobile'
+      ? results.flatMap(r => packageFix(r.name, r.version, r.vulns) ?? [])
+      : undefined
+
     return NextResponse.json({
+      fixes,
       licences,
       packagesScanned: depEntries.length,
       packagesSkipped: results.filter(r => r.skipped).length,
