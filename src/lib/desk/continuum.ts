@@ -5,14 +5,14 @@
 const base = () => (process.env.DESK_CONTINUUM_URL ?? 'https://api.continuumapi.com/v1').replace(/\/$/, '')
 export const continuumReady = (): boolean => !!process.env.DESK_CONTINUUM_API_KEY
 
-export async function continuum<T = Record<string, unknown>>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<T> {
+export async function continuum<T = Record<string, unknown>>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown, timeoutMs = 20_000): Promise<T> {
   const key = process.env.DESK_CONTINUUM_API_KEY
   if (!key) throw new Error('DESK_CONTINUUM_API_KEY is not set')
   const res = await fetch(`${base()}${path}`, {
     method,
     headers: { 'X-API-Key': key, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(20_000),
+    signal: AbortSignal.timeout(timeoutMs),
   })
   const text = await res.text()
   if (!res.ok) throw new Error(`Continuum ${res.status}: ${text.slice(0, 200)}`)

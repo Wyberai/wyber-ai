@@ -16,6 +16,10 @@ import type { Admin } from './server'
 export const SOURCES = ['apollo', 'apify', 'finder'] as const
 export type Source = (typeof SOURCES)[number]
 export const MAX_PER_RUN = 100
+// The finder downloads and checks its results inside these calls, so they take far longer than the rest.
+const FINDER_WAIT_MS = 90_000
+const TIMED_OUT = 'The operation was aborted due to timeout'
+const GIVE_UP_MS = 86_400_000
 
 export interface Query { titles: string[]; countries: string[]; keywords: string; limit: number; actor: string; dataset: string }
 
@@ -47,7 +51,7 @@ export function fromRow(r: Record<string, unknown>, source: string): Found {
     company: business,
     title: person ? pick('jobTitle', 'job_title', 'position', 'title', 'headline') : null,
     country: pick('country', 'countryCode'),
-    website: pick('website', 'companyWebsite', 'company_website', 'domain') ?? (typeof org.website_url === 'string' ? org.website_url : null),
+    website: pick('website', 'companyWebsite', 'company_website', 'companyDomain', 'domain') ?? (typeof org.website_url === 'string' ? org.website_url : null),
     segment: 'business',
     source,
     notes: pick('categoryName', 'industry', 'city'),
@@ -129,7 +133,10 @@ export async function saveFound(admin: Admin, rows: Found[], owners: string[]): 
 export interface Run { id: number; source: string; status: string; query: Query & { owners?: string[] }; external_id: string | null; found: number; added: number; note: string | null; created_at: string }
 
 async function finish(admin: Admin, run: Run, rows: Record<string, unknown>[]) {
-  const r = await saveFound(admin, rows.map(x => fromRow(x, run.source)), run.query.owners ?? [])
+  // The finder gives no country of its own; a search of one country says which it is.
+  const only = run.query.countries?.length === 1 ? run.query.countries[0] : null
+  const found = rows.map(x => fromRow(x, run.source)).map(f => ({ ...f, country: f.country ?? (run.source === 'finder' ? only : null) }))
+  const r = await saveFound(admin, found, run.query.owners ?? [])
   await admin.from('desk_research_runs').update({ status: 'done', ...r }).eq('id', run.id)
 }
 
@@ -148,7 +155,7 @@ export async function startRun(admin: Admin, source: Source, query: Query, owner
       const r = await continuum<{ runId: string }>('POST', '/finder/search', {
         personTitleIncludes: query.titles, personLocationCountryIncludes: query.countries,
         companyKeywordIncludes: query.keywords ? [query.keywords] : undefined, hasEmail: true, totalResults: query.limit,
-      })
+      }, FINDER_WAIT_MS)
       await admin.from('desk_research_runs').update({ external_id: r.runId }).eq('id', run.id)
     }
   } catch (e) {
@@ -160,8 +167,11 @@ export async function startRun(admin: Admin, source: Source, query: Query, owner
 /** Collect the searches that run elsewhere and have since finished. */
 export async function collectRuns(admin: Admin): Promise<number> {
   const { data } = await admin.from('desk_research_runs').select('*').eq('status', 'running').limit(5)
+  // A search that only timed out here has still run over there, and been paid for. Ask again for a day.
+  const late = await admin.from('desk_research_runs').select('*').eq('status', 'failed').eq('note', TIMED_OUT)
+    .gte('created_at', new Date(Date.now() - GIVE_UP_MS).toISOString()).limit(5)
   let done = 0
-  for (const run of (data ?? []) as Run[]) {
+  for (const run of [...(data ?? []), ...(late.data ?? [])] as Run[]) {
     if (!run.external_id) continue
     try {
       let rows: Record<string, unknown>[]
@@ -171,15 +181,19 @@ export async function collectRuns(admin: Admin): Promise<number> {
         if (s.status !== 'SUCCEEDED') continue
         rows = await apifyDataset(s.dataset, run.query.limit)
       } else {
-        const s = await continuum<{ status: string }>('GET', `/finder/jobs/${run.external_id}/status`)
+        const s = await continuum<{ status: string }>('GET', `/finder/jobs/${run.external_id}/status`, undefined, FINDER_WAIT_MS)
         if (s.status === 'failed') throw new Error('The finder search failed')
         if (s.status !== 'succeeded') continue
-        rows = (await continuum<{ results: Record<string, unknown>[] }>('GET', `/finder/jobs/${run.external_id}/results?limit=${run.query.limit}`)).results
+        rows = (await continuum<{ results: Record<string, unknown>[] }>('GET', `/finder/jobs/${run.external_id}/results?limit=${run.query.limit}`, undefined, FINDER_WAIT_MS)).results
       }
       await finish(admin, run, rows)
       done++
     } catch (e) {
-      await admin.from('desk_research_runs').update({ status: 'failed', note: e instanceof Error ? e.message : 'failed' }).eq('id', run.id)
+      const slow = e instanceof Error && (e.name === 'TimeoutError' || e.message === TIMED_OUT)
+      const retry = slow && Date.now() - Date.parse(run.created_at) < GIVE_UP_MS
+      await admin.from('desk_research_runs').update(retry
+        ? { status: 'running', note: 'Slow to answer; it will be asked again' }
+        : { status: 'failed', note: e instanceof Error ? e.message : 'failed' }).eq('id', run.id)
     }
   }
   return done
