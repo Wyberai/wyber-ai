@@ -1,8 +1,8 @@
-// Holiday offer (founder's decision, 24 Dec 2026): the first project is free to create until 5 January.
-// Edits after the first build use credits as usual. Safe to import in the browser.
+// Holiday offer: the first project was free to create from 24 Dec 2026. The founder ended it on 1 Jan 2027.
+// Accounts that already used it keep the lock on publishing and downloading until they pay. Safe to import in the browser.
 
-/** The end of 5 January for everyone, the Americas included. */
-export const HOLIDAY_OFFER_ENDS = Date.parse('2027-01-06T08:00:00Z')
+/** When the offer stopped. Nothing new is free after this. */
+export const HOLIDAY_OFFER_ENDS = Date.parse('2027-01-01T00:00:00Z')
 export const HOLIDAY_OFFER_LINE = 'Holiday offer: build and preview your first project free until 5 January. Publishing and downloading need a paid plan or credit top-up.'
 export const HOLIDAY_LOCK_MESSAGE = 'This account used the free holiday build. To publish, download or share, choose a plan or buy credits on the Pricing page.'
 

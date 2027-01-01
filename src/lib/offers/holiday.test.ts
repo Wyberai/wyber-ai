@@ -41,9 +41,9 @@ const at = (iso: string) => (vi.useFakeTimers(), vi.setSystemTime(Date.parse(iso
 const christmas = () => at('2026-12-25T10:00:00Z')
 afterEach(() => vi.useRealTimers())
 
-describe('holiday offer: first project free until 5 January', () => {
-  it('runs to the end of 5 January and then stops', () => {
-    expect(holidayOfferLive(Date.parse('2027-01-05T23:00:00Z'))).toBe(true)
+describe('holiday offer: ended on 1 January', () => {
+  it('is over from 1 January', () => {
+    expect(holidayOfferLive(Date.parse('2026-12-31T23:00:00Z'))).toBe(true)
     expect(holidayOfferLive(HOLIDAY_OFFER_ENDS)).toBe(false)
   })
 
