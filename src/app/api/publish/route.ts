@@ -31,7 +31,7 @@ import { injectComments } from '@/lib/feedback/comment-snippet'
 import { extractThemeColor, BRAND_THEME_COLOR } from '@/lib/pwa/manifest'
 import { warmPwaIcons } from '@/lib/pwa/icon'
 import { keepAssets } from '@/lib/publish-assets'
-import { renderStaticSnapshot } from '@/lib/seo/static-snapshot'
+import { renderStaticSnapshot, renderSharePhoto, sharePhotoEnabled, SHARE_PHOTO_FILE } from '@/lib/seo/static-snapshot'
 import { keepPreviousVersion } from '@/lib/publish-history'
 import { liveSiteDecision, liveSiteMessage } from '@/lib/plan-limits'
 import { logSlopShadow } from '@/lib/slop-shadow'
@@ -289,7 +289,12 @@ export async function POST(req: NextRequest) {
     try {
       const { data: account } = await admin.auth.admin.getUserById(user.id)
       const harness = readHarness(account?.user?.user_metadata)
-      if (harness.blockUnsafe) reasons.push(...unsafeReasons(sanitized as ProjectFiles))
+      if (harness.blockUnsafe) {
+        reasons.push(...unsafeReasons(sanitized as ProjectFiles))
+        // The files can look right while the connected database is open: ask the database itself before the page goes out.
+        const { connected, report } = await runProjectRlsScan(supabase, projectId, user.id, 'publish-gate')
+        if (connected && hasCriticalLeak(report)) reasons.push('Strangers can read data in your connected database')
+      }
       if (harness.blockBroken && autoCheckEnabled() && project.project_type !== 'mobile') {
         const { checkBuild } = await import('@/lib/build-check')
         const { headlessBrowse } = await import('@/lib/dev-actions/headless')
@@ -485,6 +490,24 @@ export async function POST(req: NextRequest) {
           // Leave a readable reason where the snapshot would be, so a missing snapshot can be diagnosed (none of four live sites had one).
           const reason = `${new Date().toISOString()}\n${e instanceof Error ? (e.stack || e.message) : String(e)}`.slice(0, 4000)
           await admin.storage.from('published-apps').upload(`${projectId}/snapshot.error.txt`, reason, { contentType: 'text/plain', upsert: true }).catch(() => {})
+        }
+      })
+    }
+
+    // The picture on shared links: a photo of the page as it was just published. The old one goes first, so a failed
+    // photo falls back to the drawn card instead of showing the previous version.
+    if (sharePhotoEnabled() && !mobileWeb) {
+      after(async () => {
+        const path = `${projectId}/${SHARE_PHOTO_FILE}`
+        try {
+          await admin.storage.from('published-apps').remove([path])
+          const photo = await renderSharePhoto(htmlForSnapshot)
+          if (photo) {
+            const { error } = await admin.storage.from('published-apps').upload(path, photo, { contentType: 'image/jpeg', upsert: true })
+            if (error) console.error('[publish] share photo not saved:', error.message)
+          }
+        } catch (e) {
+          console.error('[publish] share photo failed:', e)
         }
       })
     }

@@ -17,6 +17,40 @@
 
 const MAX_SNAPSHOT_BYTES = 120_000
 
+/** A photo of the published page, used as the picture on shared links. Off unless switched on. */
+export const sharePhotoEnabled = () => process.env.SHARE_PHOTO === 'on'
+export const SHARE_PHOTO_FILE = 'share.jpg'
+
+export async function renderSharePhoto(html: string): Promise<Buffer | null> {
+  const chromium = await import('@sparticuz/chromium')
+  const puppeteer = await import('puppeteer-core')
+  const local = process.env.LOCAL_CHROME_PATH
+  const browser = await puppeteer.default.launch({
+    args: local ? [] : chromium.default.args,
+    defaultViewport: { width: 1200, height: 630 },
+    executablePath: local || await chromium.default.executablePath(),
+    headless: true,
+  })
+  try {
+    const page = await browser.newPage()
+    await page.setRequestInterception(true)
+    page.on('request', r => {
+      if (/^https?:\/\/(www\.)?wyberai\.com\/api\//.test(r.url())) r.abort().catch(() => {})
+      else r.continue().catch(() => {})
+    })
+    await page.setContent(html, { waitUntil: 'load', timeout: 20_000 })
+    await page.waitForNetworkIdle({ idleTime: 500, timeout: 10_000 }).catch(() => {})
+    // Entrance animations: give them time to finish before the photo.
+    await new Promise(r => setTimeout(r, 2500))
+    // A page that drew almost nothing makes a worse picture than the drawn card.
+    const drawn = await page.evaluate(() => (document.getElementById('root') || document.body).innerText.trim().length)
+    if (drawn < 40) return null
+    return Buffer.from(await page.screenshot({ type: 'jpeg', quality: 82 }))
+  } finally {
+    await browser.close()
+  }
+}
+
 export async function renderStaticSnapshot(html: string): Promise<string | null> {
   const chromium = await import('@sparticuz/chromium')
   const puppeteer = await import('puppeteer-core')
